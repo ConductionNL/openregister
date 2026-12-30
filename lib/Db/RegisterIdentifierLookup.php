@@ -89,11 +89,9 @@ final class RegisterIdentifierLookup {
 			return null;
 		}
 
-		if (is_string($cached) === true) {
-			$register = self::unserializedRegister(stored: $cached);
-			if ($register !== null) {
-				return $register;
-			}
+		$register = self::cachedRegister(cached: $cached);
+		if ($register !== null) {
+			return $register;
 		}
 
 		$register = $this->findEntityOrNull(qb: $qb);
@@ -101,6 +99,21 @@ final class RegisterIdentifierLookup {
 
 		return $register;
 	}//end lookupRegister()
+
+	/**
+	 * The register a cache entry holds, or null on a miss or an entry that no longer reads.
+	 *
+	 * @param mixed $cached What the cache returned.
+	 *
+	 * @return Register|null The register.
+	 */
+	private static function cachedRegister(mixed $cached): ?Register {
+		if (is_string($cached) === false) {
+			return null;
+		}
+
+		return self::unserializedRegister(stored: $cached);
+	}//end cachedRegister()
 
 	/**
 	 * The one register the query selects, or null when it selects none.

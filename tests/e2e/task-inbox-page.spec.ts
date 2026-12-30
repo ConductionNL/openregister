@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,6 +24,7 @@
  * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-inbox-surfaces-read-the-inbox-and-count-from-its-total
  * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -19,14 +19,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 /**
- * Tests for Schema::ANNOTATION_VOCABULARY and configuration round-trip.
+ * Tests for AnnotationVocabulary::keys() and configuration round-trip.
  */
 class SchemaAnnotationVocabularyTest extends TestCase {
 
@@ -44,7 +44,7 @@ class SchemaAnnotationVocabularyTest extends TestCase {
 		// ANNOTATION_VOCABULARY is a private constant on Schema; read it via
 		// reflection rather than direct access (mirrors the convention used
 		// by SchemaArchivalVocabularyTest).
-		$vocabulary = (new ReflectionClass(Schema::class))->getConstant('ANNOTATION_VOCABULARY');
+		$vocabulary = AnnotationVocabulary::keys();
 
 		$this->assertIsArray($vocabulary);
 		$this->assertContains('x-openregister-archival', $vocabulary);
@@ -155,7 +155,7 @@ class SchemaAnnotationVocabularyTest extends TestCase {
 	 * it — shillinq's BcfClaim declaration never reached the configuration
 	 * column and no gate listener could ever read it, however it was wired.
 	 *
-	 * @spec openspec/changes/approval-chains-declarative/specs/approval-workflow/spec.md
+	 * @spec openspec/specs/approval-workflow/spec.md
 	 */
 	public function testApprovalChainsAnnotationSurvivesRoundTrip(): void {
 		$chains = [

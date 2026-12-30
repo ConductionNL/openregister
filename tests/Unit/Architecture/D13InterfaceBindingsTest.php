@@ -141,7 +141,7 @@ final class D13InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('hiddenClasses')]
 	public function testTheRegistrarBindsTheInterface(string $class, string $contract, string $registrar): void {
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings, $registrar . ' binds ' . $contract);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheRegistrarBindsTheInterface()

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * flow gets a draft first, then is validated, updated and published again. A stored flow keeps
  * its owner.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class StoredFlowWriter implements StoredFlowWriterInterface {
 
@@ -70,22 +70,23 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function put(string $uuid, array $definition, string $owner): string {
 		$stored = $this->stored(uuid: $uuid);
 		if ($stored === null) {
-			return $this->create(uuid: $uuid, definition: $definition, owner: $owner);
+			return $this->create(definition: $definition, flow: self::newFlow(uuid: $uuid, owner: $owner));
 		}
 
+		$stored->setOwner((string)($stored->getOwner() ?? $owner));
 		if ($this->graphMatches(definition: $definition, flow: $stored) === true) {
-			$this->apply(definition: $definition, flow: $stored, owner: (string)($stored->getOwner() ?? $owner));
+			$this->apply(definition: $definition, flow: $stored);
 			$this->mapper->update($stored);
 			return (string)$stored->getUuid();
 		}
 
-		$this->republish(definition: $definition, flow: $stored, owner: (string)($stored->getOwner() ?? $owner));
+		$this->republish(definition: $definition, flow: $stored);
 
 		return (string)$stored->getUuid();
 	}//end put()
@@ -97,7 +98,7 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function remove(string $uuid): void {
@@ -116,7 +117,7 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	 *
 	 * @throws DoesNotExistException When no such flow is stored.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function startManual(string $uuid): string {
@@ -157,15 +158,31 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	}//end graphMatches()
 
 	/**
-	 * Copy the definition onto the flow.
+	 * A new, not yet stored flow with its uuid, owner and creation time.
+	 *
+	 * @param string $uuid  The flow uuid.
+	 * @param string $owner The owner.
+	 *
+	 * @return Flow
+	 */
+	private static function newFlow(string $uuid, string $owner): Flow {
+		$flow = new Flow();
+		$flow->setUuid($uuid);
+		$flow->setOwner($owner);
+		$flow->setCreated(new DateTime());
+
+		return $flow;
+	}//end newFlow()
+
+	/**
+	 * Copy the definition onto the flow; its owner is already set.
 	 *
 	 * @param array<string, mixed> $definition The definition.
 	 * @param Flow                 $flow       The flow.
-	 * @param string               $owner      The owner.
 	 *
 	 * @return void
 	 */
-	private function apply(array $definition, Flow $flow, string $owner): void {
+	private function apply(array $definition, Flow $flow): void {
 		$flow->setName((string)$definition['name']);
 		$flow->setApp((string)$definition['app']);
 		$flow->setTrigger(Flow::TRIGGER_SCHEDULE);
@@ -173,7 +190,6 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 		$flow->setNodes($definition['nodes']);
 		$flow->setEdges($definition['edges']);
 		$flow->setEnabled((bool)$definition['enabled']);
-		$flow->setOwner($owner);
 		$flow->setOrganisation($definition['organisation']);
 		$flow->setUpdated(new DateTime());
 	}//end apply()
@@ -181,21 +197,17 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	/**
 	 * Insert and publish a new flow.
 	 *
-	 * @param string               $uuid       The flow uuid.
 	 * @param array<string, mixed> $definition The definition.
-	 * @param string               $owner      The owner.
+	 * @param Flow                 $flow       The new flow, with its uuid and owner.
 	 *
 	 * @return string
 	 */
-	private function create(string $uuid, array $definition, string $owner): string {
-		$flow = new Flow();
-		$flow->setUuid($uuid);
-		$flow->setCreated(new DateTime());
-		$this->apply(definition: $definition, flow: $flow, owner: $owner);
+	private function create(array $definition, Flow $flow): string {
+		$this->apply(definition: $definition, flow: $flow);
 		$this->validator->validate(flow: $flow);
 
 		$stored = $this->mapper->insert($flow);
-		$this->versions->publish(flow: $stored, options: new FlowPublishOptions(publishedBy: $owner));
+		$this->versions->publish(flow: $stored, options: new FlowPublishOptions(publishedBy: (string)$flow->getOwner()));
 
 		return (string)$flow->getUuid();
 	}//end create()
@@ -204,19 +216,18 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	 * Draft a published flow, then validate, update and publish it again.
 	 *
 	 * @param array<string, mixed> $definition The definition.
-	 * @param Flow                 $flow       The stored flow.
-	 * @param string               $owner      The owner.
+	 * @param Flow                 $flow       The stored flow, its owner set.
 	 *
 	 * @return void
 	 */
-	private function republish(array $definition, Flow $flow, string $owner): void {
+	private function republish(array $definition, Flow $flow): void {
 		if ($flow->getLifecycleStatus() === FlowVersion::STATUS_PUBLISHED) {
 			$this->versions->createDraft(flow: $flow);
 		}
 
-		$this->apply(definition: $definition, flow: $flow, owner: $owner);
+		$this->apply(definition: $definition, flow: $flow);
 		$this->validator->validate(flow: $flow);
 		$this->mapper->update($flow);
-		$this->versions->publish(flow: $flow, options: new FlowPublishOptions(publishedBy: $owner));
+		$this->versions->publish(flow: $flow, options: new FlowPublishOptions(publishedBy: (string)$flow->getOwner()));
 	}//end republish()
 }//end class

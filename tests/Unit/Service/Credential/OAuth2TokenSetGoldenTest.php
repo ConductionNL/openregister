@@ -46,7 +46,7 @@ class OAuth2TokenSetGoldenTest extends TestCase {
 
 	public function testATokenResponseIsReadWithEveryFallback(): void {
 		$now = new DateTimeImmutable('2026-01-01T00:00:00+00:00');
-		$previous = OAuth2TokenSet::fromResponse(response: ['access_token' => 'OLD', 'refresh_token' => 'OLDRT', 'scope' => 'a b'], options: new TokenResponseOptions(now: $now))->withAccount(id: '1', handle: 'h', displayName: 'd');
+		$previous = OAuth2TokenSet::fromResponse(response: ['access_token' => 'OLD', 'refresh_token' => 'OLDRT', 'scope' => 'a b'], options: new TokenResponseOptions(now: $now))->withAccountOf(account: ['id' => '1', 'handle' => 'h', 'displayName' => 'd']);
 
 		$set = OAuth2TokenSet::fromResponse(response: ['access_token' => ' NEW ', 'expires_in' => '60', 'token_type' => ' ', 'scope' => ''], options: new TokenResponseOptions(requestedScopes: [], previous: $previous, now: $now));
 

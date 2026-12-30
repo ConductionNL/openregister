@@ -1,4 +1,4 @@
-/**
+/*!
  * The object page's Translate action (ai-translation-with-a-glossary task
  * 3.2): whether an object can be translated, and how a bulk-translate result
  * lands on the object before it is saved.

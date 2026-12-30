@@ -36,7 +36,6 @@ use OCA\OpenRegister\Service\Export\ExportAuditRecorder;
 use OCA\OpenRegister\Service\Export\ExportProfileService;
 use OCA\OpenRegister\Service\Export\ExportProfileSteps;
 use OCA\OpenRegister\Service\Export\ExportProfileStores;
-use OCA\OpenRegister\Service\Export\ExportProfileValidator;
 use OCA\OpenRegister\Service\Export\ExportProfileWriter;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\ExportService;
@@ -68,7 +67,6 @@ class ExportProfileScopeGoldenTest extends TestCase {
 			new ExportProfileSteps(
 				$this->createMock(ExportService::class),
 				$this->createMock(ExportProfileWriter::class),
-				new ExportProfileValidator(),
 			),
 			$this->createMock(ExportRightService::class),
 			$this->createMock(ExportAuditRecorder::class),

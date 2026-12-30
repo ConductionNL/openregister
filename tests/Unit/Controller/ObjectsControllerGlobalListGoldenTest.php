@@ -32,6 +32,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,38 +42,37 @@ use Psr\Container\ContainerInterface;
  * Golden test for GET /api/objects: which branch a request takes and what each branch asks and answers.
  *
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-global-list-golden.json.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Controller\Support\EmptyValueStripper
- * @uses   \OCA\OpenRegister\Controller\Support\GeoServices
- * @uses   \OCA\OpenRegister\Controller\Support\LinkedDataServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectRequestParams
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectStore
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
- * @covers \OCA\OpenRegister\Controller\Support\MagicMappedTable
- * @covers \OCA\OpenRegister\Controller\Support\ObjectsRouteScope
- * @covers \OCA\OpenRegister\Controller\Support\ObjectsTableRead
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsExtensions
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses   \OCA\OpenRegister\Exception\SchemaNotFoundException
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EmptyValueStripper::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGovernanceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRequestParams::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\MagicMappedTable::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectsRouteScope::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectsTableRead::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectsControllerGlobalListGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-global-list-golden.json';
 

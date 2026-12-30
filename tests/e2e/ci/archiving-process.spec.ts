@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  * next destruction sweep writing its lists into a register this run deleted. The
  * previous settings are read first and put back in `afterAll`.
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -564,7 +565,7 @@ test.describe('archiving-nomination', () => {
  * The unit tests cover which elements a mapping leaves unfilled. What they
  * cannot see is whether the schema editor accepts a mapping at all: the key has
  * to survive `setConfiguration()`, which silently DROPS any configuration key
- * not in Schema::ANNOTATION_VOCABULARY. A dropped key looks exactly like a
+ * not in AnnotationVocabulary::keys(). A dropped key looks exactly like a
  * saved one from the client's side, and the refusal it exists to drive would
  * then never fire on any instance.
  */

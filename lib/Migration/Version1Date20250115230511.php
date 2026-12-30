@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -31,6 +30,12 @@ use OCP\Migration\SimpleMigrationStep;
  * These columns are used to track object locking, ownership, access permissions and folder location
  */
 class Version1Date20250115230511 extends SimpleMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the object and register columns it adds.
+	 */
+	private const DATA_FILE = __DIR__ . '/object-register-columns.json';
+
 	/**
 	 * Execute actions before schema changes
 	 *
@@ -61,77 +66,28 @@ class Version1Date20250115230511 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		// Update the openregister_objects table.
-		$table = $schema->getTable('openregister_objects');
-
-		// Add locked column to store lock tokens as JSON array.
-		if ($table->hasColumn('locked') === false) {
-			$table->addColumn(
-				'locked',
-				Types::JSON,
-				[
-					'notnull' => false,
-					'default' => null,
-				]
-			);
-		}
-
-		// Add owner column to store user ID of object owner.
-		if ($table->hasColumn('owner') === false) {
-			$table->addColumn(
-				'owner',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 64,
-					'default' => '',
-				]
-			);
-		}
-
-		// Add authorization column to store access permissions as JSON object.
-		if ($table->hasColumn('authorization') === false) {
-			$table->addColumn(
-				'authorization',
-				Types::TEXT,
-				[
-					'notnull' => false,
-					'default' => null,
-				]
-			);
-		}
-
-		// Add folder column to store Nextcloud folder path.
-		if ($table->hasColumn('folder') === false) {
-			$table->addColumn(
-				'folder',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 4000,
-					'default' => '',
-				]
-			);
-		}
-
-		// Update the openregister_registers table.
-		$registersTable = $schema->getTable('openregister_registers');
-
-		// Add folder column to store Nextcloud folder path for registers.
-		if ($registersTable->hasColumn('folder') === false) {
-			$registersTable->addColumn(
-				'folder',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 4000,
-					'default' => '',
-				]
-			);
-		}
+		$data = (new MigrationData())->read(file: self::DATA_FILE);
+		$this->addMissingColumns(table: $schema->getTable('openregister_objects'), columns: $data['object_columns']);
+		$this->addMissingColumns(table: $schema->getTable('openregister_registers'), columns: $data['register_columns']);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add each of these columns the table lacks, in order.
+	 *
+	 * @param mixed                                                    $table   The table being changed.
+	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns Name => [type, options].
+	 *
+	 * @return void
+	 */
+	private function addMissingColumns(mixed $table, array $columns): void {
+		foreach ($columns as $name => $column) {
+			if ($table->hasColumn($name) === false) {
+				$table->addColumn($name, $column[0], $column[1]);
+			}
+		}
+	}//end addMissingColumns()
 
 	/**
 	 * Execute actions after schema changes

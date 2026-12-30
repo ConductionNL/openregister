@@ -1,0 +1,195 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "length": 20
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "description": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "app": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64,
+                "default": "openregister"
+            }
+        ],
+        "enabled": [
+            "boolean",
+            {
+                "notnull": false,
+                "default": false
+            }
+        ],
+        "trigger": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "trigger_register": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "trigger_schema": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "cron": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "execution_mode": [
+            "string",
+            {
+                "notnull": false,
+                "length": 16,
+                "default": "async"
+            }
+        ],
+        "nodes": [
+            "json",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "edges": [
+            "json",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "limits": [
+            "json",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "retention_days": [
+            "integer",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "audit_enabled": [
+            "boolean",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "oversight_enabled": [
+            "boolean",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "owner": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "organisation": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "notes": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "updated": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ]
+    },
+    "indexes": {
+        "or_flow_uuid_idx": [
+            [
+                "uuid"
+            ],
+            true
+        ],
+        "or_flow_app_idx": [
+            [
+                "app",
+                "id"
+            ],
+            false
+        ],
+        "or_flow_trigger_idx": [
+            [
+                "enabled",
+                "trigger"
+            ],
+            false
+        ],
+        "or_flow_org_idx": [
+            [
+                "organisation"
+            ],
+            false
+        ]
+    }
+}

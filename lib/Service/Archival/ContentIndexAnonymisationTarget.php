@@ -36,7 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
  * so dropping by id could reach another record's chunks.
  *
  * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
- * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
  */
 final class ContentIndexAnonymisationTarget implements AnonymisationTarget {
 
@@ -70,7 +70,7 @@ final class ContentIndexAnonymisationTarget implements AnonymisationTarget {
 	 * @return void
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	#[\Override]
 	public function prepare(AnonymisationPlan $plan): void {
@@ -85,7 +85,7 @@ final class ContentIndexAnonymisationTarget implements AnonymisationTarget {
 	 * @return void
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	#[\Override]
 	public function apply(AnonymisationPlan $plan): void {

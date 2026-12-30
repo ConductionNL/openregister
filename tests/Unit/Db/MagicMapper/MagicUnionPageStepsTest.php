@@ -23,12 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionPage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionPage
- * @uses   \OCA\OpenRegister\Support\QueryLimit
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
 class MagicUnionPageStepsTest extends TestCase {
 
 	/**

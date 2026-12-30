@@ -34,35 +34,36 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- * @uses \OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphBlock
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionCommand
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubmission
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngine::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEventScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices::class)]
 class TransitionEngineSubjectGapsTest extends TestCase {
 	private const PARENT = '00000000-0000-0000-0000-000000000000';
 

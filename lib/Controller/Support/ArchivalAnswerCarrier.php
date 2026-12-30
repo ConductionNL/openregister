@@ -23,9 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\ReviewOutcomeServiceInterface;
-use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Log\LoggerInterface;
@@ -100,33 +100,14 @@ final class ArchivalAnswerCarrier {
 	 * @throws RuntimeException         When the outcome could not be carried out.
 	 */
 	private function applyAnswer(ArchivalReviewEntry $target, ArchivalOverriddenAnswer $given): array {
-		$answer = $this->givenAnswer(answer: $given->answer);
+		$answer = $given->answer->validatedBy(reviews: $this->reviews);
 		$transferRef = $this->outcomes->apply(entryUuid: $target->entryId, given: $answer);
 
 		return $this->reviews->recordAnswer(
 			listData: $target->listData,
 			entryUuid: $target->entryId,
 			given: $answer,
-			transferRef: $transferRef,
-			overriddenConflicts: $given->overridden
+			outcome: new AnswerOutcome(transferRef: $transferRef, overriddenConflicts: $given->overridden)
 		);
 	}//end applyAnswer()
-
-	/**
-	 * The review service's form of a reviewer's answer.
-	 *
-	 * @param ArchivalReviewAnswer $answer The answer as the request gave it.
-	 *
-	 * @return ReviewerAnswer The validated answer.
-	 *
-	 * @throws InvalidArgumentException When the answer is not valid.
-	 */
-	private function givenAnswer(ArchivalReviewAnswer $answer): ReviewerAnswer {
-		return $this->reviews->reviewerAnswer(
-			answer: $answer->answer,
-			reason: $answer->reason,
-			newDate: $answer->newDate,
-			reviewer: $answer->reviewer
-		);
-	}//end givenAnswer()
 }//end class

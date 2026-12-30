@@ -33,11 +33,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
 use OCA\OpenRegister\Service\ExampleSet\ObjectCheck;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
-use OCA\OpenRegister\Service\Object\ValidateObject;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,40 +47,38 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrite
- * @uses \OCA\OpenRegister\Service\ExampleSet\ObjectCheck
- * @uses \OCA\OpenRegister\Service\Object\DraftOwner
- * @uses \OCA\OpenRegister\Service\Object\PlannedAccountsCheck
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\PresentationAnnotations
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ObjectCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PlannedAccountsCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipReassignment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PresentationAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetStoreBehaviourTest extends TestCase {
 	/**
 	 * The object service the container hands out.
@@ -170,7 +170,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 			$this->assertFalse($store->offers(register: 'r', schema: 's'));
 			$this->assertSame([], $store->find(table: $table, filters: []));
 			$this->assertSame(['row' => null, 'error' => $na], $store->readRow(ref: $ref));
-			$this->assertSame(['id' => '', 'error' => $na], $store->create(register: 'r', schema: 's', data: ['a' => 1]));
+			$this->assertSame(['id' => '', 'error' => $na], $store->create(table: new RegisterSchemaRef(register: 'r', schema: 's'), data: ['a' => 1]));
 			$this->assertSame($na, $store->update(ref: $ref, data: []));
 			$this->assertNull($store->ownerOf(ref: $ref));
 			$this->assertSame($na, $store->assignOwner(id: 'x', owner: 'u'));
@@ -196,11 +196,11 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$this->objects->method('getSchema')->willReturn(7);
 		$result = $this->createMock(ValidationResult::class);
 		$result->method('isValid')->willReturn(false);
-		$validator = $this->createMock(ValidateObject::class);
+		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->method('validateWithPlannedAccounts')->willReturn($result);
 		$validator->expects($this->once())->method('generateErrorMessage')->with($result)->willReturn('title is required');
 
-		$refusals = $this->store(services: [ValidateObject::class => $validator])
+		$refusals = $this->store(services: [ObjectValidatorInterface::class => $validator])
 			->refusalsFor(table: new RegisterSchemaRef(register: 'crm', schema: 'ticket'), check: new ObjectCheck(object: ['a' => 1]));
 
 		$this->assertSame(['title is required'], $refusals);
@@ -208,10 +208,10 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 
 	public function testAValidatorThatThrowsIsARefusal(): void {
 		$this->objects->method('getSchema')->willReturn(7);
-		$validator = $this->createMock(ValidateObject::class);
+		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->method('validateWithPlannedAccounts')->willThrowException(new RuntimeException('schema is broken'));
 
-		$refusals = $this->store(services: [ValidateObject::class => $validator])
+		$refusals = $this->store(services: [ObjectValidatorInterface::class => $validator])
 			->refusalsFor(table: new RegisterSchemaRef(register: 'crm', schema: 'ticket'), check: new ObjectCheck(object: ['a' => 1]));
 
 		$this->assertSame(['the validator could not run: schema is broken'], $refusals);
@@ -336,8 +336,9 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		);
 		$store = $this->store();
 
-		$this->assertSame(['id' => '', 'error' => 'validation failed: title'], $store->create(register: 'crm', schema: 'ticket', data: ['title' => 'T']));
-		$this->assertSame(['id' => '', 'error' => 'OpenRegister answered the write without an id'], $store->create(register: 'crm', schema: 'ticket', data: ['title' => 'T']));
+		$table = new RegisterSchemaRef(register: 'crm', schema: 'ticket');
+		$this->assertSame(['id' => '', 'error' => 'validation failed: title'], $store->create(table: $table, data: ['title' => 'T']));
+		$this->assertSame(['id' => '', 'error' => 'OpenRegister answered the write without an id'], $store->create(table: $table, data: ['title' => 'T']));
 	}
 
 	public function testAnUpdateDropsSelfAndIdAndNamesAFailureWithoutLifecycleContext(): void {
@@ -383,13 +384,13 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	}
 
 	public function testAHandOverThatThrowsOrFailsSeveralTimesNamesEveryReason(): void {
-		$ownership = $this->createMock(ObjectOwnershipService::class);
+		$ownership = $this->createMock(ObjectGrantsInterface::class);
 		$ownership->method('reassign')->willReturnOnConsecutiveCalls(
 			$this->throwException(new RuntimeException('not an admin')),
 			['failed' => [['reason' => 'a'], ['reason' => 'b']]],
 			[]
 		);
-		$store = $this->store(services: [ObjectOwnershipService::class => $ownership]);
+		$store = $this->store(services: [ObjectGrantsInterface::class => $ownership]);
 
 		$this->assertSame('not an admin', $store->assignOwner(id: 'x', owner: 'u'));
 		$this->assertSame('a; b', $store->assignOwner(id: 'x', owner: 'u'));
@@ -481,9 +482,9 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 
 	public function testAValidObjectHasNoRefusalAndAFaultyDraftIsRefusedBeforeValidating(): void {
 		$this->objects->method('getSchema')->willReturn(7);
-		$validator = $this->createMock(ValidateObject::class);
+		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->expects($this->once())->method('validateWithPlannedAccounts')->with(['title' => 'T'])->willReturn(new ValidationResult(null));
-		$store = $this->store(services: [ValidateObject::class => $validator]);
+		$store = $this->store(services: [ObjectValidatorInterface::class => $validator]);
 		$table = new RegisterSchemaRef(register: 'crm', schema: 'ticket');
 
 		$this->assertSame([], $store->refusalsFor(table: $table, check: new ObjectCheck(object: ['title' => 'T'])));
@@ -508,14 +509,15 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		);
 		$store = $this->store();
 
-		$this->assertSame(['id' => 'new-1', 'error' => ''], $store->create(register: 'crm', schema: 'ticket', data: ['title' => 'T'], owner: 'esra'));
+		$table = new RegisterSchemaRef(register: 'crm', schema: 'ticket');
+		$this->assertSame(['id' => 'new-1', 'error' => ''], $store->create(table: $table, data: ['title' => 'T'], owner: 'esra'));
 		$this->assertSame(
 			['id' => 'new-2', 'error' => ''],
-			$store->create(register: 'crm', schema: 'ticket', data: ['title' => 'D', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne']])
+			$store->create(table: $table, data: ['title' => 'D', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne']])
 		);
 		$this->assertSame(
 			['id' => '', 'error' => 'a draft names its own owner; it may not also name an owner from the cast'],
-			$store->create(register: 'crm', schema: 'ticket', data: ['title' => 'D', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne']], owner: 'esra')
+			$store->create(table: $table, data: ['title' => 'D', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne']], owner: 'esra')
 		);
 		$this->assertSame(
 			[
@@ -580,7 +582,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$this->assertSame(['row' => null, 'error' => 'db down'], $store->readRow(ref: new ObjectRef(register: 'r', schema: 's', id: 'x')));
 		$this->assertNull($store->registerId(register: 'r'));
 		$this->assertNull($store->schemaId(register: 'r', schema: 's'));
-		$created = $store->create(register: 'r', schema: 's', data: ['title' => 'T', '@self' => ['status' => 'published']]);
+		$created = $store->create(table: new RegisterSchemaRef(register: 'r', schema: 's'), data: ['title' => 'T', '@self' => ['status' => 'published']]);
 		$this->assertSame('', $created['id']);
 		$this->assertStringContainsString('@self status may only be "draft"', $created['error']);
 	}

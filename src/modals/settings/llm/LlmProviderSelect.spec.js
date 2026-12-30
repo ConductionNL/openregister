@@ -1,4 +1,4 @@
-/**
+/*!
  * The provider column of the LLM configuration modal: its heading, its
  * description, and a select that passes the picked provider on.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import LlmProviderSelect from './LlmProviderSelect.vue'
 

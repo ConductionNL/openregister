@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -141,7 +142,7 @@ class SaveObjectsTest extends TestCase {
 			];
 		}
 
-		$this->objectMapper->method('ultraFastBulkSave')
+		$this->objectMapper->method('ultraFastBulkSaveGroup')
 			->willReturn($bulkResult);
 	}
 
@@ -254,7 +255,7 @@ class SaveObjectsTest extends TestCase {
 			->willReturn($schema);
 
 		// Mock ultraFastBulkSave to simulate a successful save.
-		$this->objectMapper->method('ultraFastBulkSave')
+		$this->objectMapper->method('ultraFastBulkSaveGroup')
 			->willReturn([
 				'created' => [['uuid' => 'abc-123', 'id' => 'abc-123']],
 				'updated' => [],
@@ -2238,9 +2239,9 @@ class SaveObjectsTest extends TestCase {
 		$schema->setProperties([]);
 		$schema->setConfiguration([]);
 		$asked = [];
-		$this->objectMapper->method('ultraFastBulkSave')->willReturnCallback(
-			static function (array $insertObjects = [], array $updateObjects = [], $register = null, $schema = null, bool $needsPreUpdateState = true) use (&$asked): array {
-				$asked[] = $needsPreUpdateState;
+		$this->objectMapper->method('ultraFastBulkSaveGroup')->willReturnCallback(
+			static function (MagicBulkSaveGroup $group) use (&$asked): array {
+				$asked[] = $group->needsPreUpdateState;
 				return [];
 			}
 		);

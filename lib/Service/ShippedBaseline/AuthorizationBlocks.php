@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\ShippedBaseline;
 /**
  * Finds, settles and reports the authorization blocks of a definition.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 class AuthorizationBlocks {
 
@@ -55,7 +55,7 @@ class AuthorizationBlocks {
 	 *
 	 * @return string|null The block's root path, or null when the path is in no block.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function rootOf(string $path): ?string {
 		$segments = explode(DescriptorParts::SEPARATOR, $path);
@@ -88,7 +88,7 @@ class AuthorizationBlocks {
 	 *
 	 * @return array<int, string> The block roots, unique.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function roots(array ...$definitions): array {
 		$roots = [];
@@ -135,7 +135,7 @@ class AuthorizationBlocks {
 	 * @return array<string, array{state: string, decided: bool, localMoved: bool}> Block root to its settlement;
 	 *         a block in which nothing moved is left out, so its keys fold as before.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function settle(array $states, array $decisions): array {
 		$blocks = [];
@@ -212,7 +212,7 @@ class AuthorizationBlocks {
 	 *
 	 * @return array{applied: array<int, string>, replacedLocal: array<int, string>, conflicts: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function outcome(array $blocks, array $sources): array {
 		$outcome = ['applied' => [], 'replacedLocal' => [], 'conflicts' => []];

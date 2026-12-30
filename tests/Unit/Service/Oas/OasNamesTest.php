@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\OasNames;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Naming rules for generated OpenAPI identifiers.
- *
- * @covers \OCA\OpenRegister\Service\Oas\OasNames
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasNames::class)]
 class OasNamesTest extends TestCase {
 
 	/**

@@ -51,6 +51,8 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -68,31 +70,30 @@ if (class_exists('OCA\\Maps\\Service\\FavoritesService') === false) {
 
 /**
  * Golden pins for the link services' create/link methods.
- *
- * @covers \OCA\OpenRegister\Service\EmailLinkService
- * @covers \OCA\OpenRegister\Service\ShareLinkService
- * @covers \OCA\OpenRegister\Service\DeckLinkService
- * @covers \OCA\OpenRegister\Service\MapLinkService
- * @covers \OCA\OpenRegister\Service\LinkTarget
- * @covers \OCA\OpenRegister\Service\EmailMessageRef
- * @covers \OCA\OpenRegister\Service\ShareDraft
- * @covers \OCA\OpenRegister\Service\CardDraft
- * @covers \OCA\OpenRegister\Service\PoiDraft
- * @uses   \OCA\OpenRegister\Db\EmailLink
- * @uses   \OCA\OpenRegister\Db\DeckLink
- * @uses   \OCA\OpenRegister\Db\MapLink
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Service\MailTableQueries
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MailMessageKey
- * @uses \OCA\OpenRegister\Service\DeckCardRun
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\ShareRequest
- * @uses \OCA\OpenRegister\Service\Sharing\ObjectShareLookup
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Db\RfcMessageIdColumn
  */
+#[CoversClass(\OCA\OpenRegister\Service\EmailLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ShareLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\DeckLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MapLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Service\EmailMessageRef::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ShareDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Service\CardDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PoiDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DeckLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapLink::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MailTableQueries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MailMessageKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckCardRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShareRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\ObjectShareLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RfcMessageIdColumn::class)]
 class LinkServiceCreateGoldenTest extends TestCase {
 
 	/**

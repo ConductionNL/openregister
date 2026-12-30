@@ -18,15 +18,16 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Db;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Search\Db\View;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the configuration match (strict id), its serialised form and the presentation default.
- *
- * @covers \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
  */
+#[CoversClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
 final class ViewManagedByGoldenTest extends TestCase {
 
 	/**

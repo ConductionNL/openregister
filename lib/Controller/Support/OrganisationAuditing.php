@@ -23,9 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Organisation\OrganisationEditAuditorInterface;
+use OCA\OpenRegister\Service\Rbac\GrantChangeAuditorInterface;
 
 /**
- * The domain services of the organisation API.
+ * The auditors of the organisation API: edits of an organisation's details, and changes of who holds `grant_manage`.
  *
  * @spec openspec/specs/tenant-lifecycle/spec.md
  */
@@ -34,11 +35,14 @@ final class OrganisationAuditing {
 	 * Bundle the services.
 	 *
 	 * @param ?OrganisationEditAuditorInterface $lifecycleAuditor Records an edit of an organisation's details. Null only in legacy fixtures.
+	 * @param ?GrantChangeAuditorInterface      $grantAuditor     Records a change of who holds the special right
+	 *                                                            `grant_manage`. Null only in legacy fixtures.
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
 	public function __construct(
 		public readonly ?OrganisationEditAuditorInterface $lifecycleAuditor = null,
+		public readonly ?GrantChangeAuditorInterface $grantAuditor = null,
 	) {
 	}//end __construct()
 }//end class

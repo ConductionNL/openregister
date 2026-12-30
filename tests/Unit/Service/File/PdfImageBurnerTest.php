@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfImageUnreadableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\Ascii85Decoder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfPageBlanker::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 final class PdfImageBurnerTest extends TestCase {
 
 	private static function region(?int $page = 1, float $x = 0.0, float $y = 0.0): ImageRegion {

@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\MdtoBegrip;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins how an optional MDTO begrip is built.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\MdtoBegrip
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoBegrip::class)]
 final class MdtoBegripTest extends TestCase {
 
 	/**

@@ -28,12 +28,12 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\Dmn\DecisionEvaluationException;
 use OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator
- * @uses   \OCA\OpenRegister\Service\Dmn\DecisionEvaluationException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionEvaluationException::class)]
 class UnaryTestEvaluatorCoercionTest extends TestCase {
 
 	/**

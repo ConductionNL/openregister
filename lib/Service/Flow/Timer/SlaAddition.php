@@ -158,7 +158,7 @@ final class SlaAddition {
 	 * The rule NAME comes from the calendar's own `nonWorkingDates()`, the same
 	 * map `isWorkingDay()` consults, so the diagnostic cannot name a rule the
 	 * engine did not apply. A day that is non-working because the working week
-	 * does not include it has no rule, and the collector calls that `weekend`.
+	 * does not include it has no rule, and is called `weekend`.
 	 *
 	 * @param DateTimeImmutable  $day       The day examined.
 	 * @param WalkCollector|null $collector Records the walk when a diagnostic is asking.
@@ -170,24 +170,24 @@ final class SlaAddition {
 	 */
 	public function examine(DateTimeImmutable $day, ?WalkCollector $collector): bool {
 		$working = $this->calendar()->isWorkingDay($day);
-		$collector?->examineDay(day: $day, counted: $working, rule: $this->skipRule(day: $day, counted: $working));
+		$collector?->examine(day: $day, kind: $this->dayKind(day: $day, counted: $working));
 
 		return $working;
 	}//end examine()
 
 	/**
-	 * The calendar rule that made a day non-working, if any.
+	 * What a day was for the walk: working, or the calendar rule (or the weekend) that skipped it.
 	 *
 	 * @param DateTimeImmutable $day     The day.
 	 * @param bool              $counted Whether it counted.
 	 *
-	 * @return string|null The rule name, or null for a working day or a weekend.
+	 * @return string `working`, the rule's name, or `weekend`.
 	 */
-	private function skipRule(DateTimeImmutable $day, bool $counted): ?string {
+	private function dayKind(DateTimeImmutable $day, bool $counted): string {
 		if ($counted === true) {
-			return null;
+			return WalkCollector::WORKING;
 		}
 
-		return ($this->calendar()->nonWorkingDates(year: (int)$day->format('Y'))[$day->format('Y-m-d')] ?? null);
-	}//end skipRule()
+		return ($this->calendar()->nonWorkingDates(year: (int)$day->format('Y'))[$day->format('Y-m-d')] ?? WalkCollector::WEEKEND);
+	}//end dayKind()
 }//end class

@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -141,9 +142,9 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 		// Cache hit: getAdhoc returns the stored envelope; the runner MUST
 		// NOT execute the underlying dispatch (magicMapper::findAll would
 		// be called by bucketInPhp on a miss; assert it's not called).
-		$this->cache->method('getAdhoc')->willReturn($stored);
+		$this->cache->method('get')->willReturn($stored);
 		$this->magicMapper->expects($this->never())->method('findAllInRegisterSchemaTable');
-		$this->cache->expects($this->never())->method('setAdhoc');
+		$this->cache->expects($this->never())->method('set');
 
 		$query = AggregationQuery::create(
 			metric: 'count',
@@ -169,12 +170,12 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 	 */
 	public function testCacheMissPopulatesCacheWithEnvelope(): void {
 		// Cache miss: dispatch runs, envelope is written back via setAdhoc.
-		$this->cache->method('getAdhoc')->willReturn(null);
+		$this->cache->method('get')->willReturn(null);
 
 		$stored = null;
 		$this->cache->expects($this->once())
-			->method('setAdhoc')
-			->willReturnCallback(function ($_reg, $_sch, $_query, array $result) use (&$stored) {
+			->method('set')
+			->willReturnCallback(function ($_slot, array $result) use (&$stored) {
 				$stored = $result;
 			});
 
@@ -199,16 +200,14 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 	}//end testCacheMissPopulatesCacheWithEnvelope()
 
 	public function testCachePassesResolvedQueryToBothGetAndSet(): void {
-		$this->cache->method('getAdhoc')->willReturn(null);
-
 		$capturedGet = null;
 		$capturedSet = null;
-		$this->cache->method('getAdhoc')->willReturnCallback(function ($_reg, $_sch, AggregationQuery $q) use (&$capturedGet) {
-			$capturedGet = $q;
+		$this->cache->method('get')->willReturnCallback(function (AggregationSlot $slot) use (&$capturedGet) {
+			$capturedGet = $slot;
 			return null;
 		});
-		$this->cache->method('setAdhoc')->willReturnCallback(function ($_reg, $_sch, AggregationQuery $q) use (&$capturedSet) {
-			$capturedSet = $q;
+		$this->cache->method('set')->willReturnCallback(function (AggregationSlot $slot) use (&$capturedSet) {
+			$capturedSet = $slot;
 		});
 
 		$query = AggregationQuery::create(
@@ -225,9 +224,9 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 		$this->assertNotNull($capturedGet);
 		$this->assertNotNull($capturedSet);
 		$this->assertSame(
-			$capturedGet->toArray(),
-			$capturedSet->toArray(),
-			'cache read and cache write MUST use the same resolved query value'
+			[$capturedGet->registerSlug, $capturedGet->schemaSlug, $capturedGet->name, $capturedGet->filter],
+			[$capturedSet->registerSlug, $capturedSet->schemaSlug, $capturedSet->name, $capturedSet->filter],
+			'cache read and cache write MUST use the same slot of the resolved query'
 		);
 
 	}//end testCachePassesResolvedQueryToBothGetAndSet()
@@ -283,7 +282,7 @@ class AggregationRunnerAdhocCacheTest extends TestCase {
 			'backend' => 'postgres',
 			'cached' => false,
 		];
-		$this->cache->method('getAdhoc')->willReturn($stored);
+		$this->cache->method('get')->willReturn($stored);
 
 		$query = AggregationQuery::create(
 			metric: 'count',

@@ -24,8 +24,8 @@ namespace OCA\OpenRegister\Service\Exchange;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use Psr\Log\LoggerInterface;
 use SodiumException;
 use Throwable;
@@ -204,20 +204,32 @@ class BrokeredKeys {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public static function decode(#[\SensitiveParameter] ?string $secret): string {
-		if ($secret === null || $secret === '') {
-			throw new ExportKeyException();
-		}
-
-		try {
-			$key = sodium_base642bin($secret, SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
-		} catch (SodiumException $e) {
-			throw new ExportKeyException();
-		}
-
+		$key = self::bytesOf(secret: (string) $secret);
 		if (strlen($key) !== SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES) {
 			throw new ExportKeyException();
 		}
 
 		return $key;
 	}//end decode()
+
+	/**
+	 * The bytes a URL-safe base64 secret holds, without checking their length.
+	 *
+	 * @param string $secret The stored secret or recovery string; empty when absent.
+	 *
+	 * @return string
+	 *
+	 * @throws ExportKeyException When the secret is empty or not URL-safe base64.
+	 */
+	private static function bytesOf(#[\SensitiveParameter] string $secret): string {
+		if ($secret === '') {
+			throw new ExportKeyException();
+		}
+
+		try {
+			return sodium_base642bin($secret, SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
+		} catch (SodiumException $e) {
+			throw new ExportKeyException();
+		}
+	}//end bytesOf()
 }//end class

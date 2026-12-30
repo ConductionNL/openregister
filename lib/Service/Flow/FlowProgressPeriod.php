@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use InvalidArgumentException;
  * second, `to` ends at its last. A refusal names the parameter it is about,
  * so the caller can answer 400 with that message.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 final class FlowProgressPeriod {
 
@@ -76,17 +76,17 @@ final class FlowProgressPeriod {
 	 *
 	 * @throws InvalidArgumentException When a parameter does not parse, or the window is reversed or too long.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
-	public function __construct(?string $from, ?string $to, DateTime $now) {
+	public function __construct(string|null $from, string|null $to, DateTime $now) {
 		$end = (clone $now);
 		if ($this->given(value: $to) === true) {
-			$end = $this->moment(name: 'to', value: (string)$to, endOfDay: true);
+			$end = $this->moment(name: 'to', value: (string)$to);
 		}
 
 		$start = (clone $end)->sub(new DateInterval('P' . self::DEFAULT_DAYS . 'D'));
 		if ($this->given(value: $from) === true) {
-			$start = $this->moment(name: 'from', value: (string)$from, endOfDay: false);
+			$start = $this->moment(name: 'from', value: (string)$from);
 		}
 
 		if ($start > $end) {
@@ -116,17 +116,16 @@ final class FlowProgressPeriod {
 	}//end given()
 
 	/**
-	 * One parameter as a moment.
+	 * One parameter as a moment. A bare date as `to` means its last second, as `from` its first.
 	 *
-	 * @param string $name     The parameter's name, for the refusal.
-	 * @param string $value    The parameter.
-	 * @param bool   $endOfDay For a bare date, take its last second rather than its first.
+	 * @param string $name  The parameter's name, `from` or `to`; also named in the refusal.
+	 * @param string $value The parameter.
 	 *
 	 * @return DateTime The moment.
 	 *
 	 * @throws InvalidArgumentException When it does not parse.
 	 */
-	private function moment(string $name, string $value, bool $endOfDay): DateTime {
+	private function moment(string $name, string $value): DateTime {
 		$value = trim($value);
 		try {
 			$moment = new DateTime($value);
@@ -134,7 +133,7 @@ final class FlowProgressPeriod {
 			throw new InvalidArgumentException(sprintf('Parameter "%s" is not a date: %s', $name, $value));
 		}
 
-		if ($endOfDay === true && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+		if ($name === 'to' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
 			$moment->setTime(23, 59, 59);
 		}
 

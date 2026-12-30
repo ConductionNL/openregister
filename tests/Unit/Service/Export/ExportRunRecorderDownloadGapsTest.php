@@ -32,17 +32,17 @@ use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Export\ExportRunRecorder
- * @uses   \OCA\OpenRegister\Db\ExportRun
- * @uses   \OCA\OpenRegister\Service\Export\ExportRunFile
- * @uses   \OCA\OpenRegister\Service\Export\ExportRunOrigin
- * @uses   \OCA\OpenRegister\Service\Export\ExportRunViewer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Export\ExportRunRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunViewer::class)]
 class ExportRunRecorderDownloadGapsTest extends TestCase {
 
 	private ExportRunMapper&MockObject $mapper;
