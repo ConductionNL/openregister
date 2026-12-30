@@ -967,3 +967,11 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T15:26:41Z ag-1 end ConductionNL/pipelinq#6586 PR #6670 tags the override cascade scenario as covered
 - 2026-12-30T15:26:41Z ag-1 run-end 25m reason:other: sibling workers hold the other cleanup stories, one slice done stories:ConductionNL/pipelinq#6586,ConductionNL/dossiq#11018
 2026-12-30T15:37:23Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T15:46:25Z ag-8 end ConductionNL/openregister#22278 correction to the end line above: the run went on after it. Two more coverage PRs, #22653 (schema-import JSON-LD output is Schema.org-conformant) and #22656 (classification and catalogue survive export and import), both mutation-checked; five task lines ticked on the story.
+- 2026-12-30T15:46:25Z ag-8 run-end 35m reason:other: story list worked through (rest not built or held by sibling PRs), review queue empty, under 10 minutes left stories:ConductionNL/openregister#22446,ConductionNL/openregister#22330,ConductionNL/openregister#22278
+2026-12-30T15:43:02Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:59:54Z ag-4 end ConductionNL/dossiq#11018 PR dossiq#11097 six scenarios proven; ConductionNL/dossiq#11021 PR dossiq#11099 two; ConductionNL/openregister#22278 PR openregister#22660 one
+- 2026-12-30T15:59:54Z ag-4 run-end 24m reason:other: review post refused by auto mode, slices done, no further buildable item found stories:ConductionNL/dossiq#11018,ConductionNL/dossiq#11021,ConductionNL/openregister#22278
+2026-12-30T15:58:22Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
