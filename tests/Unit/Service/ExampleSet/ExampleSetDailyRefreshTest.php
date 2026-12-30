@@ -246,6 +246,23 @@ class ExampleSetDailyRefreshTest extends ExampleSetTestCase {
 	}//end testAMarkedSetThatIsNotInstalledIsSkipped()
 
 	/**
+	 * A marked set whose record holds only prerequisites (an imported register and a created organisation, left by a
+	 * refused install) is skipped as not installed, the answer example-set:list gives, and is never installed by the job.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-set-refused-install-not-installed/specs/example-sets/spec.md#requirement-only-a-set-that-wrote-its-own-data-reads-as-installed
+	 */
+	public function testAMarkedSetHoldingOnlyPrerequisitesIsSkippedAsNotInstalled(): void {
+		$this->record->write(set: 'demo', record: ['registers' => ['cases' => ['job-1']], 'organisations' => ['org-1']]);
+		$daily = $this->daily();
+		$daily->mark(set: 'demo', daily: true);
+
+		$this->assertSame(['demo' => ['ok' => false, 'skipped' => 'not installed']], $daily->run(today: $this->today()));
+		$this->assertSame([], $this->store->ids(register: 'cases', schema: 'case'));
+	}//end testAMarkedSetHoldingOnlyPrerequisitesIsSkippedAsNotInstalled()
+
+	/**
 	 * `--daily` marks the set while it installs; `--no-daily` takes the mark away.
 	 *
 	 * @return void
