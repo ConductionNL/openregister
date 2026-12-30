@@ -1537,3 +1537,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T12:39:45Z cb-8 end ConductionNL/openregister#22142 pushed 5e921132f with the last @spec tags on PR #22349 (gate 122 green, gate 16 was the last red); pipelinq#6589 slice PR #6618; .github#1233 to in-review
 - 2026-12-30T12:39:45Z cb-8 run-end 12m reason:other: time used; gates on #22349 pending stories:ConductionNL/openregister#22142,ConductionNL/pipelinq#6589,ConductionNL/.github#1233,ConductionNL/learniq#3316
 2026-12-30T12:38:09Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:52:35Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T13:00:35Z cb-3 run-end 25m reason:other: review queue empty, own PRs all approved; one coverage slice (pipelinq#6624); remaining pipelinq#6588 scenarios checked and not built stories:ConductionNL/pipelinq#6588
