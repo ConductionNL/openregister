@@ -2445,3 +2445,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T08:14:32Z bb-8 end ConductionNL/openregister#21767 conflict with main resolved, three long units split and php unit ceilings reset; FIXED, needs a second review
 2026-12-30T08:14:32Z bb-8 end reviews: approved openregister#22120, learniq#4284, keepiq#3056, dossiq#10905, openregister#20943
 - 2026-12-30T08:14:32Z bb-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#21767,ConductionNL/openregister#22120,ConductionNL/learniq#4284,ConductionNL/keepiq#3056,ConductionNL/dossiq#10905,ConductionNL/openregister#20943
+2026-12-30T08:19:34Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
