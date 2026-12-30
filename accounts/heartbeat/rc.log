@@ -2138,3 +2138,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T23:35:24Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:50:04Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:02:25Z rc-4 end ConductionNL/openregister#21880 approved; buildiq#2845 accepted; openregister#21185 review post refused by auto mode, unclaimed
+- 2026-12-30T00:02:25Z rc-4 run-end 19m reason:other: auto mode refused the review post on openregister#21185 twice stories:ConductionNL/openregister#21880,ConductionNL/buildiq#2845
