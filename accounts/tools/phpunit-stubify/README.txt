@@ -1,0 +1,1 @@
+Tools used on keepiq#2733 (cc-5, 30 Dec 2026): stubify.py turns never-expected mocks into stubs, attr.py adds AllowMockObjectsWithoutExpectations for shared fixtures, slice.sh/full.sh run one tests/Unit directory and open its PR. Paths inside assume ~/keepiq and a scratchpad dir; edit SP.
