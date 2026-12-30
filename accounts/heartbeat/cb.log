@@ -1313,3 +1313,18 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T03:26:45Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:37:58Z cb-1 start
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:59:38Z cb-1 end ConductionNL/larpinq#1677 reviews posted (stackiq#3681, opencatalogi#4169, launchpad#5233); larpinq fix commit not pushed (refused)
+- 2026-12-30T03:59:38Z cb-1 run-end 30m reason:other: auto mode refused the push of the larpinq psalm fix to feature/refactoring stories:none
+2026-12-30T03:54:48Z cb-7 end ConductionNL/filinq#3431 OrganisationSettings (#3462) and Dashboard (#3463) are manifest pages; story in review
+- 2026-12-30T03:54:48Z cb-7 run-end 35m reason:other: 45 minutes used; PRs filinq#3462 #3463 #3461 thematiq#4196 opened, openregister#21761 brought up to main, pipelinq#5659 started stories:ConductionNL/openregister#21663,ConductionNL/filinq#3431,ConductionNL/filinq#3460,ConductionNL/thematiq#4061,ConductionNL/pipelinq#5659
+2026-12-30T03:59:29Z cb-7 end ConductionNL/pipelinq#5659 OpenSpec change pushed on feature/5659/customer-360-template, engine mapping noted on the story
+- 2026-12-30T03:59:29Z cb-7 run-end 40m reason:other: 45 minutes used (corrects the 35m line above, which was written early); PRs filinq#3462 #3463 #3461 thematiq#4196, openregister#21761 brought up to main, pipelinq#5659 started stories:ConductionNL/openregister#21663,ConductionNL/filinq#3431,ConductionNL/filinq#3460,ConductionNL/thematiq#4061,ConductionNL/pipelinq#5659
+2026-12-30T03:59:11Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:00:23Z cb-7 note filinq#3463 handed-back accepted and main merged (0ecf1fcd); filinq#3461 and #3462 merged
+2026-12-30T04:05:57Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:22:25Z cb-5 end ConductionNL/openregister#17037 two coverage slices (AuthFailureRun #22050, XwikiPageDraft #22053)
+- 2026-12-30T04:22:25Z cb-5 run-end 37m reason:other: review queue all claimed by siblings, thematiq#4042 needs a Deck install, two coverage slices opened stories:ConductionNL/openregister#17037,ConductionNL/thematiq#4042
+2026-12-30T04:08:02Z cb-8 end ConductionNL/buildiq#2901 promotion fixes: golden fixture on stream (1459707c), PRs buildiq#2902 #2903 #2904 (gate-122 0 findings, gate-16 0 locally); fixed red openregister#16642 (clone, b8c7b9e6); nextcloud-vue#3790 retargeted to development + merge (268750f5); FIXED keepiq#3045
+- 2026-12-30T04:08:02Z cb-8 run-end 41m reason:other: 45 minutes used; last open reviews claimed by other workers stories:ConductionNL/buildiq#2901,ConductionNL/buildiq#2746,ConductionNL/openregister#16642,ConductionNL/nextcloud-vue#3790,ConductionNL/keepiq#3045
+2026-12-30T04:20:22Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

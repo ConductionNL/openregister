@@ -307,3 +307,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T23:06:06Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T23:19:02Z cb-5 end ConductionNL/launchpad#4672 slice RequestGuard test, PR #5220; closed superseded launchpad#4987
 - 2026-12-29T23:19:02Z cb-5 run-end 32m reason:other: every review in the queue was claimed by siblings, one coverage slice done stories:ConductionNL/launchpad#4672
+- 2026-12-30T03:04:55Z cb-5 start pat-check as=clydebarcode-conduction verdict=NO-GRAPHQL write=WRITE
+- 2026-12-30T03:45:22Z cb-5 end reviews: 12 APPROVE (openregister#22012 #22013 #22014 #22019 #22026 #22028 #22030, learniq#4261 #4264 #4266 #4269 #4273, keepiq#3042, portaliq#5932); stackiq#3676 promo left to a sibling (checks still running)
+- 2026-12-30T03:45:22Z cb-5 run-end 42m reason:other: review queue worked to the end of the time, 14 approvals posted, no story built stories:none
