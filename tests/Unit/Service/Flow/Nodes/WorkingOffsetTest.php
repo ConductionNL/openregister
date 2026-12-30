@@ -12,14 +12,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use DateInterval;
 use OCA\OpenRegister\Service\Flow\Nodes\WorkingOffset;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An offset's sign, interval and calendar, and the months it counts in plain time.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\WorkingOffset
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\WorkingOffset::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
 final class WorkingOffsetTest extends TestCase {
 
 	/**

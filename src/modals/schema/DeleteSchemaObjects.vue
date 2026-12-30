@@ -306,7 +306,17 @@ export default {
 	padding: 1rem;
 	background: var(--color-warning-light);
 	border-radius: var(--border-radius);
-	border-left: 4px solid var(--color-warning);
+	position: relative;
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.warning-text::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 4px solid var(--color-warning);
+	pointer-events: none;
 }
 
 .object-count-info {
@@ -338,12 +348,29 @@ export default {
 	margin-top: 1rem;
 }
 
-.deletion-warning {
-	border-left: 4px solid var(--color-warning);
+.deletion-warning,
+.deletion-danger {
+	position: relative;
 }
 
-.deletion-danger {
-	border-left: 4px solid var(--color-error);
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.deletion-warning::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-large);
+	border-inline-start: 4px solid var(--color-warning);
+	pointer-events: none;
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.deletion-danger::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-large);
+	border-inline-start: 4px solid var(--color-error);
+	pointer-events: none;
 }
 
 @include breakdown-item;

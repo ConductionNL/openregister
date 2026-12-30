@@ -75,8 +75,8 @@ class ObjectServiceBulkSaveContextTest extends TestCase {
 			'currentSchema'      => $schema,
 			'storage'            => new ObjectStorageServices(
 				fileService: $files,
-				cacheHandler: $this->createMock(originalClassName: CacheHandlerInterface::class),
-				objectSourceRegistry: $this->createMock(originalClassName: ObjectSourceRegistry::class)
+				cacheHandler: $this->createMock(type: CacheHandlerInterface::class),
+				objectSourceRegistry: $this->createMock(type: ObjectSourceRegistry::class)
 			),
 			'logger'             => $this->createMock(LoggerInterface::class),
 			'currentSchemaRef'   => 'a-schema-of-an-earlier-caller',

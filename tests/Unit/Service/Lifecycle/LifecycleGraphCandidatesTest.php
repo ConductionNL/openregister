@@ -52,12 +52,12 @@ final class LifecycleGraphCandidatesTest extends TestCase
 	 * @return LifecycleGraphCandidates The candidates.
 	 */
 	private function candidates(array $rows, int $reads): LifecycleGraphCandidates {
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->expects($this->exactly(count: $reads))->method('findAll')->willReturn($rows);
 
 		return new LifecycleGraphCandidates(
 			objectService: $objects,
-			permission: new LifecycleCallerPermission(permissionHandler: $this->createMock(originalClassName: ObjectAccessInterface::class), userSession: $this->createMock(originalClassName: IUserSession::class)),
+			permission: new LifecycleCallerPermission(permissionHandler: $this->createMock(type: ObjectAccessInterface::class), userSession: $this->createMock(type: IUserSession::class)),
 			loadSchema: static fn (ObjectEntity $object): mixed => null
 		);
 	}//end candidates()
