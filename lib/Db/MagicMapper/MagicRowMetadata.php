@@ -45,97 +45,6 @@ final class MagicRowMetadata {
 	public const NAME_MAX_LENGTH = 255;
 
 	/**
-	 * The metadata fields every object write names, in column order.
-	 *
-	 * @var string[]
-	 */
-	private const WRITE_FIELDS = [
-		'uuid',
-		'slug',
-		'uri',
-		'version',
-		'register',
-		'schema',
-		'owner',
-		'organisation',
-		'application',
-		'folder',
-		'name',
-		'description',
-		'summary',
-		'image',
-		'size',
-		'schema_version',
-		'files',
-		'relations',
-		'locked',
-		// `authorization` is DELIBERATELY absent from this list.
-		//
-		// authoritative() strips it because per-object RBAC must not be
-		// writable by ordinary create/update calls. Listing it here would resolve
-		// the stripped key to an explicit NULL, and the UPDATE would write it,
-		// destroying the stored rules on the next save of that object: a private
-		// object would silently become visible again, and the per-object action
-		// overrides would be wiped the same way.
-		//
-		// Omitting the field means the column is never named in the INSERT or
-		// UPDATE at all (`updateObjectInRegisterSchemaTable()` only sets keys that
-		// are PRESENT), so the stored value is carried forward untouched. Writes go
-		// through the dedicated authorization-management path.
-		'validation',
-		'quality',
-		'deleted',
-		// Listed, and therefore carried forward on every ordinary update, for the
-		// same reason `locked` is: the value comes from the ENTITY, and
-		// `setSelfMetadata()` never accepts either key from a client `@self`
-		// payload, so no write path can archive or freeze an object without the
-		// endpoint. Omitting them would make `updateObjectEntity()` stop naming the
-		// column, and the dedicated archive write would be the only write that
-		// could ever clear it.
-		'archived',
-		'frozen',
-		// Carried forward like `frozen`: setSelfMetadata() lets a client set
-		// `draft` on create only, and only the submit leaves it.
-		'status',
-		'geo',
-		'retention',
-		'groups',
-		'tmlo',
-		'created',
-		'updated',
-		'last_user_activity',
-		'expires',
-	];
-
-	/**
-	 * The metadata fields stored as JSON; the schema's active linked types are added per write.
-	 *
-	 * @var string[]
-	 */
-	private const JSON_FIELDS = [
-		'files',
-		'relations',
-		'locked',
-		'authorization',
-		'validation',
-		'quality',
-		'deleted',
-		'archived',
-		'frozen',
-		'geo',
-		'retention',
-		'groups',
-		'tmlo',
-	];
-
-	/**
-	 * Fields stored as a UTC datetime.
-	 *
-	 * @var string[]
-	 */
-	private const DATE_FIELDS = ['created', 'updated', 'last_user_activity', 'expires'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Resolves the date normalizer.
@@ -199,10 +108,10 @@ final class MagicRowMetadata {
 	 */
 	public function columns(array $metadata, Schema $schema): array {
 		$linked = $this->linkedFields(schema: $schema);
-		$jsonFields = array_merge(self::JSON_FIELDS, $linked);
+		$jsonFields = array_merge(self::fields(kind: 'json'), $linked);
 
 		$columns = [];
-		foreach (array_merge(self::WRITE_FIELDS, $linked) as $field) {
+		foreach (array_merge(self::fields(kind: 'write'), $linked) as $field) {
 			$value = $this->storedValue(field: $field, value: ($metadata[$field] ?? null));
 			if (in_array($field, $jsonFields) === true) {
 				$value = $this->jsonColumnValue(value: $value);
@@ -266,7 +175,7 @@ final class MagicRowMetadata {
 			return self::displayName(value: $value);
 		}
 
-		if (in_array($field, self::DATE_FIELDS) === false) {
+		if (in_array($field, self::fields(kind: 'date')) === false) {
 			return $value;
 		}
 
@@ -316,4 +225,29 @@ final class MagicRowMetadata {
 
 		return $value;
 	}//end jsonColumnValue()
+
+	/**
+	 * The metadata fields of one kind, read once per process from
+	 * magic-row-metadata-fields.json beside this class.
+	 *
+	 * `write` is every field an object write names, in column order; `json` the
+	 * fields stored as JSON (the schema's active linked types are added per
+	 * write); `date` the fields stored as a UTC datetime.
+	 *
+	 * 🔴 `authorization` is DELIBERATELY not a `write` field: listing it would
+	 * write NULL over the stored per-object rules on every ordinary save. The
+	 * file's `notes` say why, and why `archived`, `frozen` and `status` are.
+	 *
+	 * @param string $kind `write`, `json` or `date`.
+	 *
+	 * @return list<string> The fields.
+	 */
+	private static function fields(string $kind): array {
+		static $fields = null;
+		if ($fields === null) {
+			$fields = json_decode((string) file_get_contents(__DIR__.'/magic-row-metadata-fields.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $fields[$kind];
+	}//end fields()
 }//end class

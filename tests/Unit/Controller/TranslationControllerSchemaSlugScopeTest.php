@@ -34,24 +34,25 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
-use OCA\OpenRegister\Service\BulkTranslationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
 use OCA\OpenRegister\Service\TranslationStatusServiceInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Two registers carry a schema with one slug; the object's register decides which one completeness is measured on.
- *
- * @covers \OCA\OpenRegister\Controller\TranslationController
- * @uses   \OCA\OpenRegister\Controller\Support\TranslationControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\TranslationMappers
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  */
+#[CoversClass(\OCA\OpenRegister\Controller\TranslationController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TranslationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TranslationMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 final class TranslationControllerSchemaSlugScopeTest extends TestCase {
 
 	private TranslationStatusServiceInterface&MockObject $status;

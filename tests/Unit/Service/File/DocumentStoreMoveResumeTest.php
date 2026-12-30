@@ -20,34 +20,36 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Db\DocumentMove;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
+use OCA\OpenRegister\Service\File\DocumentRegisterMove;
 use OCA\OpenRegister\Service\File\DocumentMoveTarget;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveOptions;
 use OCP\Files\Node;
 use OCP\IDBConnection;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\DocumentStoreMove
- * @uses   \OCA\OpenRegister\Service\File\DocumentCopyRun
- * @uses   \OCA\OpenRegister\Service\File\DocumentMoveOutcome
- * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveOptions
- * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMovePlatform
- * @uses   \OCA\OpenRegister\Service\File\DocumentStore
- * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveGuard
- * @uses   \OCA\OpenRegister\Service\File\DocumentReferenceMap
- * @uses   \OCA\OpenRegister\Service\File\DocumentStreamHash
- * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveRecords
- * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveContent
- * @uses   \OCA\OpenRegister\Service\File\DocumentMoveTarget
- * @uses   \OCA\OpenRegister\Service\File\DocumentCopyInto
- * @uses   \OCA\OpenRegister\Db\DocumentMove
- * @uses   \OCA\OpenRegister\Db\Register
- * @covers \OCA\OpenRegister\Service\File\DocumentColumnRewriter
- * @covers \OCA\OpenRegister\Service\File\DocumentMoveLedger
- * @covers \OCA\OpenRegister\Service\File\DocumentShareCarrier
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentStoreMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentCopyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMovePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentReferenceMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStreamHash::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentCopyInto::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DocumentMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentColumnRewriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentMoveLedger::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentShareCarrier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentRegisterMove::class)]
 final class DocumentStoreMoveResumeTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 
@@ -73,7 +75,10 @@ final class DocumentStoreMoveResumeTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function copy(DocumentMoveOutcome $outcome): array {
-		return $this->move()->copyRegister(register: $this->registers[0], target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options()), outcome: $outcome);
+		return $this->move()->copyRegister(
+			move: new DocumentRegisterMove(register: $this->registers[0], outcome: $outcome),
+			target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options())
+		);
 	}//end copy()
 
 	/**
@@ -242,9 +247,8 @@ final class DocumentStoreMoveResumeTest extends TestCase {
 		$outcome = new DocumentMoveOutcome(5, 'Woo');
 
 		$changed = $this->move()->rewriteReferences(
-			$this->registers[0],
-			['moved' => [101 => 9002], 'kinds' => [101 => DocumentMove::KIND_FILE], 'pairs' => [], 'withoutVersions' => []],
-			$outcome
+			new DocumentRegisterMove($this->registers[0], $outcome),
+			['moved' => [101 => 9002], 'kinds' => [101 => DocumentMove::KIND_FILE], 'pairs' => [], 'withoutVersions' => []]
 		);
 
 		$this->assertSame(4, $changed);

@@ -28,7 +28,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -126,5 +126,53 @@ final class ReportFieldProductTest extends TestCase {
 		$this->expectException(NotAuthorizedException::class);
 
 		$this->service()->sum(source: self::source(), call: ['filter' => [], 'args' => ['factors' => ['position', 'impressions']]]);
+	}
+
+	public function testTheProductIsSummedPerGroupWithTheCallersRights(): void {
+		$this->objects->expects($this->once())->method('searchObjectsPaginated')
+			->with($this->anything(), true, true)
+			->willReturn([
+				'total' => 4,
+				'results' => [
+					['query' => 'a', 'position' => 2, 'impressions' => 10],
+					['query' => 'a', 'position' => '8', 'impressions' => 30],
+					['query' => 'b', 'position' => 4, 'impressions' => 5],
+					['query' => 'c', 'position' => 5],
+				],
+			]);
+
+		$sums = $this->service()->sumByGroup(
+			source: self::source(),
+			call: ['filter' => ['query' => 'nextcloud'], 'args' => ['factors' => ['position', 'impressions']]],
+			groupBy: 'query'
+		);
+
+		// 2 * 10 + 8 * 30 for a, 4 * 5 for b; c has no impressions, so its group is listed at 0.
+		$this->assertEqualsWithDelta(['a' => 260.0, 'b' => 20.0, 'c' => 0.0], $sums, 0.0001);
+		$this->assertSame('nextcloud', $this->queries[0]['query']);
+	}
+
+	public function testAGroupFieldTheCallerMayNotReadRefusesTheGroupedProduct(): void {
+		$this->objects->expects($this->never())->method('searchObjectsPaginated');
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('geheim');
+
+		$this->service()->sumByGroup(
+			source: self::source(),
+			call: ['filter' => [], 'args' => ['factors' => ['position', 'impressions']]],
+			groupBy: 'geheim'
+		);
+	}
+
+	public function testAnUnreadableSchemaRefusesTheGroupedProduct(): void {
+		$this->permissions->method('checkPermission')->willThrowException(new NotAuthorizedException('no'));
+		$this->objects->expects($this->never())->method('searchObjectsPaginated');
+		$this->expectException(NotAuthorizedException::class);
+
+		$this->service()->sumByGroup(
+			source: self::source(),
+			call: ['filter' => [], 'args' => ['factors' => ['position', 'impressions']]],
+			groupBy: 'query'
+		);
 	}
 }//end class

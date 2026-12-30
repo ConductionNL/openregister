@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Object;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
+use OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface;
 
 /**
  * The stores RelationHandler reads related objects, their registers and
@@ -42,7 +42,7 @@ final class RelationHandlerStores {
 	 * @param MagicMapperInterface      $objects       Mapper for object entities.
 	 * @param SchemaMapperInterface     $schemas       Mapper for schemas.
 	 * @param RegisterMapperInterface   $registers     Mapper for registers.
-	 * @param RelationTypeResolver|null $relationTypes Resolves what a relation is called from each side.
+	 * @param RelationTypeResolverInterface|null $relationTypes Resolves what a relation is called from each side.
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
@@ -50,7 +50,7 @@ final class RelationHandlerStores {
 		public readonly MagicMapperInterface $objects,
 		public readonly SchemaMapperInterface $schemas,
 		public readonly RegisterMapperInterface $registers,
-		public readonly ?RelationTypeResolver $relationTypes = null,
+		public readonly ?RelationTypeResolverInterface $relationTypes = null,
 	) {
 	}//end __construct()
 }//end class

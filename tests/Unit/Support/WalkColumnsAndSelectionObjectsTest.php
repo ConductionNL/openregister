@@ -24,16 +24,16 @@ use OCA\OpenRegister\Db\MagicMapper\LifecycleColumns;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary;
 use OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter;
 use OCA\OpenRegister\Service\Calculation\CalculationWalk;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationWalk
- * @covers \OCA\OpenRegister\Db\MagicMapper\LifecycleColumns
- * @covers \OCA\OpenRegister\Db\Flow\FlowSelection
- * @covers \OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter
- * @covers \OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary
- * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable
- */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationWalk::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\LifecycleColumns::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable::class)]
 final class WalkColumnsAndSelectionObjectsTest extends TestCase {
 
 	public function testCalculationWalkCollectsErrorsAndDepsPerName(): void {

@@ -59,6 +59,21 @@ final class FlowNodeInvoker {
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	public function execute(IFlowNode $node, FlowNodeCall $call): array {
+		// A run that suppresses events writes quietly in every node it calls.
+		return (array)(new FlowRunEvents())->around(context: $call->context, operation: fn (): array => $this->invoke(node: $node, call: $call));
+	}//end execute()
+
+	/**
+	 * Call the node's execute() in the form it declares.
+	 *
+	 * @param IFlowNode    $node The node.
+	 * @param FlowNodeCall $call The items, config and context.
+	 *
+	 * @return array The output items.
+	 *
+	 * @throws RuntimeException When the node declares no execute().
+	 */
+	private function invoke(IFlowNode $node, FlowNodeCall $call): array {
 		if ($node instanceof ICallFlowNode) {
 			return $node->execute($call);
 		}
@@ -67,15 +82,29 @@ final class FlowNodeInvoker {
 			return $node->execute($call->items, $call->config, $call->context);
 		}
 
+		return $this->executeUndeclared(node: $node, call: $call);
+	}//end invoke()
+
+	/**
+	 * Call a node that implements neither call interface, in the shape its own execute() declares.
+	 *
+	 * @param IFlowNode    $node The node.
+	 * @param FlowNodeCall $call The call.
+	 *
+	 * @return array The node's output items.
+	 *
+	 * @throws RuntimeException When the node has no execute() at all.
+	 */
+	private function executeUndeclared(IFlowNode $node, FlowNodeCall $call): array {
 		if (method_exists($node, 'execute') === false) {
 			throw new RuntimeException(sprintf('Flow node %s declares no execute().', $node::class));
 		}
 
 		$execute = [$node, 'execute'];
-		if ($this->form->takesObject(implementer: $node, method: 'execute', parameterClass: FlowNodeCall::class) === true) {
+		if ($this->form->takesObject(target: [$node, 'execute'], parameterClass: FlowNodeCall::class) === true) {
 			return $execute($call);
 		}
 
 		return $execute($call->items, $call->config, $call->context);
-	}//end execute()
+	}//end executeUndeclared()
 }//end class

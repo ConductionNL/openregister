@@ -24,13 +24,14 @@ namespace OCA\OpenRegister\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyUserOrganisationsInterface;
 
 /**
  * The current user's organisations and the active one, with the caches behind them.
  *
  * A role of OrganisationServiceInterface; type a caller against the role it uses instead of the whole interface.
  */
-interface OrganisationActiveContextInterface {
+interface OrganisationActiveContextInterface extends TenancyUserOrganisationsInterface {
 
 	/**
 	 * Get organisations for the current user
@@ -46,6 +47,7 @@ interface OrganisationActiveContextInterface {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	public function getUserOrganisations(bool $_useCache = true): array;
 
 	/**

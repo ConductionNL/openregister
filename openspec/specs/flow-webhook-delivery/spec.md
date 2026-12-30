@@ -43,6 +43,7 @@ never as the default for a misconfigured trigger.
 #### Scenario: An unauthenticated call is rejected before a run exists
 - **WHEN** a webhook declaring a shared secret is called without it
 - **THEN** the response is 401, and no flow run row is created.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\FlowWebhookControllerTest::testASharedSecretTriggerRefusesACallWithoutItWith401AndQueuesNothing
 
 #### Scenario: A misconfigured trigger rejects rather than opens
 - **WHEN** a webhook declares a shared secret but no secret is configured
@@ -52,6 +53,7 @@ never as the default for a misconfigured trigger.
 #### Scenario: Open access is explicit
 - **WHEN** a webhook trigger is created without choosing an authentication method
 - **THEN** it does not accept anonymous calls until `none` is chosen deliberately.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\TriggerWebhookNodeTest::testNoDeclarationMeansTheSignatureNeverNone, phpunit:Controller\FlowWebhookControllerTest::testAnEmptyDeclarationIsTheSignatureNotNone and phpunit:Controller\FlowWebhookControllerTest::testNoneDeclaredAcceptsAnUnsignedCall
 
 ### Requirement: A webhook returns a result
 
@@ -66,6 +68,7 @@ rather than returning an empty body at call time.
 #### Scenario: A caller receives the looked-up object
 - **WHEN** a webhook flow looks up an object and declares it as the response body
 - **THEN** the HTTP response carries that object, and the caller does not need a second request.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\FlowWebhookControllerTest::testADeclaredResponseAnswersWithTheLookedUpObject
 
 #### Scenario: A response-declaring flow cannot be asynchronous
 - **WHEN** a flow declaring a response is saved with an asynchronous execution mode
@@ -75,6 +78,7 @@ rather than returning an empty body at call time.
 #### Scenario: A failing flow answers honestly
 - **WHEN** a webhook flow fails mid-walk
 - **THEN** the caller receives an error status rather than a success with an empty body.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\FlowWebhookControllerTest::testAFailedRunAnswersAnErrorStatusNotAnEmptySuccess and phpunit:Controller\FlowWebhookControllerTest::testARunThatThrowsAnswersAnErrorStatus
 
 ### Requirement: A webhook trigger may verify with alternative credentials
 A webhook trigger's verification profile MAY carry `alternatives`, an ordered list of objects
@@ -87,13 +91,16 @@ is saved and SHALL admit no delivery.
 - GIVEN a profile whose own credential cannot verify, with an alternative naming an app credential and `secretSelector` `jsonMember:webhookSecret`
 - WHEN a delivery signed with that member's secret arrives
 - THEN the delivery is admitted
+- @e2e exclude a signed inbound webhook call, no browser involved; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\WebhookProfileVerifierTest::testAnAlternativeCredentialAdmitsTheCall
 
 #### Scenario: The plain secret still admits a delivery
 - GIVEN a profile whose own credential holds the plain secret, with an alternative declared
 - WHEN a delivery signed with the plain secret arrives
 - THEN the delivery is admitted
+- @e2e exclude a signed inbound webhook call, no browser involved; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\WebhookProfileVerifierTest::testTheProfilesOwnCredentialStillAdmits
 
 #### Scenario: Malformed alternatives are refused
 - GIVEN a profile whose `alternatives` is an object, a string, or a list holding a non-object
 - WHEN the flow is saved or a delivery arrives
 - THEN the save is refused and no delivery is admitted
+- @e2e exclude a signed inbound webhook call, no browser involved; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\WebhookProfileVerifierTest::testMalformedAlternativesAreRefused

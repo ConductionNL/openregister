@@ -149,45 +149,63 @@ class ContactsMenuProvider implements IProvider {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function doProcess(IEntry $entry): void {
-		// Extract contact metadata.
-		$emails = $entry->getEMailAddresses();
-		$primaryEmail = $emails[0] ?? '';
-		$fullName = $entry->getFullName();
-		$organization = $entry->getProperty('ORG');
-
-		if (empty($primaryEmail) === true && empty($fullName) === true) {
+		$contact = $this->contactOf(entry: $entry);
+		if ($contact === null) {
 			return;
 		}
 
 		// Match contact against OpenRegister entities.
-		$organizationString = null;
-		if (is_string($organization) === true) {
-			$organizationString = $organization;
-		}
-
-		$matches = $this->matchingService->matchContact(
-			contact: new ContactDetails(email: $primaryEmail, name: $fullName, organization: $organizationString)
-		);
-
+		$matches = $this->matchingService->matchContact(contact: $contact);
 		if (empty($matches) === true) {
 			return;
 		}
 
-		$run = new ContactMenuRun(
-			entry: $entry,
-			matches: $matches,
-			primaryEmail: $primaryEmail,
-			fullName: $fullName
+		$this->injectActions(
+			run: new ContactMenuRun(entry: $entry, found: new ContactMatches(contact: $contact, matches: $matches))
 		);
+	}//end doProcess()
 
+	/**
+	 * Add the count badge, then one action per matched entity, to the contact's menu.
+	 *
+	 * @param ContactMenuRun $run The entry, its matches and the contact's email and name.
+	 *
+	 * @return void
+	 */
+	private function injectActions(ContactMenuRun $run): void {
 		// Inject count badge (above the entity links, so it renders first).
 		$this->injectCountBadge(run: $run);
 
 		// Inject individual entity actions.
-		foreach ($matches as $match) {
+		foreach ($run->matches as $match) {
 			$this->injectEntityAction(run: $run, match: $match);
 		}
-	}//end doProcess()
+	}//end injectActions()
+
+	/**
+	 * The contact metadata to match on: the first email address, the full name and a textual ORG.
+	 *
+	 * @param IEntry $entry The contact entry
+	 *
+	 * @return ContactDetails|null The details, or null when the entry has neither an email address nor a name.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function contactOf(IEntry $entry): ContactDetails|null {
+		$emails       = $entry->getEMailAddresses();
+		$primaryEmail = ($emails[0] ?? '');
+		$fullName     = $entry->getFullName();
+		if (empty($primaryEmail) === true && empty($fullName) === true) {
+			return null;
+		}
+
+		$organization = $entry->getProperty('ORG');
+		if (is_string($organization) === false) {
+			$organization = null;
+		}
+
+		return new ContactDetails(email: $primaryEmail, name: $fullName, organization: $organization);
+	}//end contactOf()
 
 	/**
 	 * Inject a count badge summary action.

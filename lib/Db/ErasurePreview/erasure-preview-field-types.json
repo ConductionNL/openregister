@@ -1,0 +1,17 @@
+{
+    "uuid": "string",
+    "subject": "string",
+    "subjectType": "string",
+    "eraseMode": "string",
+    "requestId": "string",
+    "digest": "string",
+    "report": "json",
+    "outcome": "json",
+    "status": "string",
+    "createdBy": "string",
+    "approvedBy": "string",
+    "approvedAt": "datetime",
+    "consumedAt": "datetime",
+    "created": "datetime",
+    "updated": "datetime"
+}

@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Whether the app behind a source is installed, its services, and where a failed read is logged.
  *
- * @spec openspec/changes/object-source-providers/tasks.md#1-provider-interface-registry
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
  */
 final readonly class OptionalAppBridge {
 

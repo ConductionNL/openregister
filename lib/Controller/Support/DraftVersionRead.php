@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 
@@ -70,23 +69,21 @@ final class DraftVersionRead {
 	 * so the answer does not tell which drafts exist.
 	 *
 	 * @param DraftService $drafts The drafts.
-	 * @param ObjectEntity $object The live object.
-	 * @param Schema       $schema Its schema.
+	 * @param DraftAccess  $access The live object, its schema and the caller's uid.
 	 * @param string       $key    The draft key.
-	 * @param string|null  $caller The caller's uid.
 	 *
 	 * @return self|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
-	public static function of(DraftService $drafts, ObjectEntity $object, Schema $schema, string $key, ?string $caller): ?self {
-		$draft = $drafts->find(access: new DraftAccess(object: $object, schema: $schema, caller: $caller), key: $key);
+	public static function of(DraftService $drafts, DraftAccess $access, string $key): ?self {
+		$draft = $drafts->find(access: $access, key: $key);
 		if ($draft === null) {
 			return null;
 		}
 
-		$merged = clone $object;
-		$merged->setObject($drafts->merged(object: $object, draft: $draft));
+		$merged = clone $access->object;
+		$merged->setObject($drafts->merged(object: $access->object, draft: $draft));
 
 		return new self(
 			entity: $merged,

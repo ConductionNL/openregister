@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyException;
 use OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationValidator
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- * @uses \OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationRun::class)]
 final class RepeatingGroupDeclarationValidatorGoldenTest extends TestCase {
 
 	/**

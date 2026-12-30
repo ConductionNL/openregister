@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ class RegisterSourceFetchersEvent extends Event {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function registerFetcher(SourceFetcherInterface $fetcher, ?string $appId = null): void {
 		$this->registry->register(fetcher: $fetcher, appId: $appId);

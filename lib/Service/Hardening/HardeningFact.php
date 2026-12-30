@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Hardening;
 /**
  * One hardening fact as the audit trail records it: what happened, and the state before and after.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 final class HardeningFact {
 	/**

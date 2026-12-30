@@ -27,13 +27,12 @@ use OCP\WorkflowEngine\Events\RegisterEntitiesEvent;
 use OCP\WorkflowEngine\Events\RegisterOperationsEvent;
 use OCP\WorkflowEngine\IManager;
 use OCP\WorkflowEngine\IOperation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Listener\FlowEngineRegistrationListener
- */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowEngineRegistrationListener::class)]
 final class FlowEngineRegistrationListenerTest extends TestCase {
 
 	/**

@@ -13,19 +13,19 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Service\Object\ExtendedFieldCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ExtendedFieldCheck
- * @uses \OCA\OpenRegister\Formats\FormatFactory
- * @uses \OCA\OpenRegister\Formats\ExtendedFieldTypeValidator
- * @uses \OCA\OpenRegister\Formats\FormattedProperty
- * @uses \OCA\OpenRegister\Formats\CalendarRangeValue
- * @uses \OCA\OpenRegister\Formats\ImageUrlValue
- * @uses \OCA\OpenRegister\Formats\Iso8601DateTimeFormat
- * @uses \OCA\OpenRegister\Exception\CustomValidationException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ExtendedFieldCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\ExtendedFieldTypeValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormattedProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\CalendarRangeValue::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\ImageUrlValue::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\Iso8601DateTimeFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExtendedFieldCheckRangeImageTest extends TestCase {
 
 	public function testARangeEndingBeforeItStartsIsRefusedUnderThePropertyName(): void {

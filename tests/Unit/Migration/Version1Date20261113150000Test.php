@@ -13,13 +13,13 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\IColumn;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261113150000: nullable page and box on entity relations.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113150000
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261113150000::class)]
 class Version1Date20261113150000Test extends TestCase {
 	use SchemaTableMockTrait;
 

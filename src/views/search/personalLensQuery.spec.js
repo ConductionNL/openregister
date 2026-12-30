@@ -1,4 +1,4 @@
-/**
+/*!
  * The Tables page's personal lenses as list query params
  * (record-star-follow-and-unread-on-screen, task 3.1).
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
 
 const CLEARED = { _page: 1, _watching: null, _recent: null, _unread: null }

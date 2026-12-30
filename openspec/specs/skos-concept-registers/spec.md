@@ -118,7 +118,6 @@ scheme MAY declare an exclusive group, and an object holding two concepts
 of one group SHALL be refused.
 
 #### Scenario: a retired value keeps working on old records
-@e2e exclude an HTTP contract (an expired concept still resolves with its label on object read and is left out of GET /api/vocabulary/options) with no screen of its own
 
 - **GIVEN** a concept whose `validUntil` has passed and an object saved with it last year
 - **WHEN** the object is read and the property's options are read
@@ -126,7 +125,6 @@ of one group SHALL be refused.
 - **AND** the options do not offer it
 
 #### Scenario: a retired value cannot be written today
-@e2e exclude a validation rule (422 naming the concept and its validity window when an expired concept is saved on an object) with no screen of its own
 
 - **GIVEN** the same concept
 - **WHEN** a new object is saved with it
@@ -140,7 +138,6 @@ of one group SHALL be refused.
 - **THEN** the import reports that concept as invalid, naming `grondslag`
 
 #### Scenario: two concepts of one exclusive group are refused
-@e2e exclude a validation rule (422 naming the group and both concepts when an object holds two concepts of one exclusive group) with no screen of its own
 
 - **GIVEN** a scheme with concepts `spoed` and `regulier` in one exclusive group
 - **WHEN** an object is saved holding both
@@ -158,14 +155,12 @@ declare a score rolled up from the weights of the concepts it holds,
 evaluated by the calculation engine.
 
 #### Scenario: filtering by a branch finds the leaves
-@e2e exclude a query rule (a filter on a concept branch matches objects holding a narrower concept); no screen exists yet for filtering the object list by concept branch
 
 - **GIVEN** a scheme where `vergunning` is broader of `kapvergunning` and objects holding the narrower concept
 - **WHEN** the object list is filtered on the branch `vergunning`
 - **THEN** the objects holding `kapvergunning` are returned
 
 #### Scenario: one property serves two case types with different values
-@e2e exclude an HTTP contract (GET /api/vocabulary/options narrowed by the value of a context property such as zaaktype) with no screen of its own
 
 - **GIVEN** a property whose option subset is bound to the value of `zaaktype`
 - **WHEN** the options are read for `zaaktype: bezwaar` and for `zaaktype: melding`
@@ -194,14 +189,12 @@ name how many objects hold it. A concept nothing holds, and that the product
 does not define, SHALL stay deletable.
 
 #### Scenario: a system-defined value cannot be deleted
-@e2e exclude an HTTP contract (DELETE /api/objects/{id} of a system-defined concept is refused, pointing at the validity window) with no screen of its own
 
 - **GIVEN** a concept marked as system-defined
 - **WHEN** it is deleted through the objects API
 - **THEN** the delete is refused and the message points at the validity window
 
 #### Scenario: a value in use cannot be deleted, and the refusal names the count
-@e2e exclude an HTTP contract (DELETE /api/objects/{id} of a concept objects still hold is refused, naming the holder count) with no screen of its own
 
 - **GIVEN** a concept and objects holding it
 - **WHEN** it is deleted through the objects API
@@ -289,6 +282,7 @@ can never be filled correctly.
 - **THEN** the save fails with 422 naming the property
 
 #### Scenario: a scheme is a valid source
+@e2e exclude a validation rule with no screen of its own; asserted by phpunit:Service\Schemas\PropertyValidatorHandlerTest::testAConceptSchemeWithoutAnEnumIsAValidSource (a property naming a scheme in `x-openregister-concepts` with no `enum` passes the save-time property check)
 
 - **GIVEN** the same property with `x-openregister-concepts` naming a scheme and no `enum`
 - **WHEN** the schema is saved

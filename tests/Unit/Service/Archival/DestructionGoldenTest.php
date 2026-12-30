@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Archival\DestructionListCreator;
 use OCA\OpenRegister\Service\Archival\DestructionListWriter;
 use OCA\OpenRegister\Service\Archival\ArchivalRegisterMappers;
 use OCA\OpenRegister\Service\Archival\DestructionListRepository;
+use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
 use OCA\OpenRegister\Service\Archival\ApprovalChoice;
 use OCA\OpenRegister\Service\Archival\ApprovalRequest;
@@ -524,7 +525,7 @@ class DestructionGoldenTest extends TestCase {
 		$review = new DestructionReviewService(clock: $clock);
 		$list = ['objects' => [['uuid' => 'e1', 'reviewer' => 'rev'], ['uuid' => 'e2', 'reviewer' => 'rev']], 'decisions' => 'junk'];
 
-		$retained = $review->recordAnswer($list, 'e1', new ReviewerAnswer('retain', 'nodig', '2030-01-01', 'rev'), 'ignored');
+		$retained = $review->recordAnswer($list, 'e1', new ReviewerAnswer('retain', 'nodig', '2030-01-01', 'rev'), new AnswerOutcome(transferRef: 'ignored'));
 		$this->assertSame(
 			[
 				'objects' => [
@@ -538,13 +539,13 @@ class DestructionGoldenTest extends TestCase {
 			$retained
 		);
 
-		$moved = $review->recordAnswer($retained, 'e2', new ReviewerAnswer('transfer', 'e-Depot', '2031-01-01', 'rev'), 'tl-1');
+		$moved = $review->recordAnswer($retained, 'e2', new ReviewerAnswer('transfer', 'e-Depot', '2031-01-01', 'rev'), new AnswerOutcome(transferRef: 'tl-1'));
 		$this->assertSame(
 			['entry' => 'e2', 'answer' => 'transfer', 'reviewer' => 'rev', 'decidedAt' => '2026-01-02T03:04:05+00:00', 'reason' => 'e-Depot', 'transferListUuid' => 'tl-1'],
 			$moved['decisions'][1]
 		);
 
-		$destroyed = $review->recordAnswer($list, 'e2', new ReviewerAnswer('destroy', 'weg', null, 'rev'), 'tl-2');
+		$destroyed = $review->recordAnswer($list, 'e2', new ReviewerAnswer('destroy', 'weg', null, 'rev'), new AnswerOutcome(transferRef: 'tl-2'));
 		$this->assertSame(
 			[['entry' => 'e2', 'answer' => 'destroy', 'reviewer' => 'rev', 'decidedAt' => '2026-01-02T03:04:05+00:00', 'reason' => 'weg']],
 			$destroyed['decisions']

@@ -51,14 +51,14 @@ final class IntegrityAuditTrailDouble {
 	 */
 	public static function create(TestCase $test): AuditTrailMapper&MockObject {
 		$services = new AuditTrailMapperServices(
-			$test->getMockBuilder(ContainerInterface::class)->getMock(),
-			$test->getMockBuilder(LoggerInterface::class)->getMock(),
-			$test->getMockBuilder(IUserSession::class)->getMock(),
-			$test->getMockBuilder(IRequest::class)->getMock()
+			(new \PHPUnit\Framework\MockObject\MockBuilder($test, ContainerInterface::class))->getMock(),
+			(new \PHPUnit\Framework\MockObject\MockBuilder($test, LoggerInterface::class))->getMock(),
+			(new \PHPUnit\Framework\MockObject\MockBuilder($test, IUserSession::class))->getMock(),
+			(new \PHPUnit\Framework\MockObject\MockBuilder($test, IRequest::class))->getMock()
 		);
 
-		return $test->getMockBuilder(AuditTrailMapper::class)
-			->setConstructorArgs([$test->getMockBuilder(IDBConnection::class)->getMock(), $services])
+		return (new \PHPUnit\Framework\MockObject\MockBuilder($test, AuditTrailMapper::class))
+			->setConstructorArgs([(new \PHPUnit\Framework\MockObject\MockBuilder($test, IDBConnection::class))->getMock(), $services])
 			->onlyMethods(self::stubbedMethods())
 			->getMock();
 	}//end create()

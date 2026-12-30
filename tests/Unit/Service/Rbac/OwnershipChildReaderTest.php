@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\PartialObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -165,7 +166,7 @@ class OwnershipChildReaderTest extends TestCase {
 		$whole = $this->object('c1');
 		$this->assertSame($whole, $this->reader->whole($whole));
 		$reloaded = $this->object('c2');
-		$this->magic->method('findAcrossAllSources')->willReturnOnConsecutiveCalls(
+		$this->magic->method('findAcross')->willReturnOnConsecutiveCalls(
 			['object' => $reloaded],
 			['object' => $this->object('c2', 'bob', PartialObjectEntity::class)],
 			[],
@@ -232,7 +233,7 @@ class OwnershipChildReaderTest extends TestCase {
 	 */
 	public function testRecordNamed(): void {
 		$object = $this->object('n1');
-		$this->magic->method('findAcrossAllSources')->with('n1')->willReturnOnConsecutiveCalls(
+		$this->magic->method('findAcross')->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'n1' && $find->includeDeleted === false))->willReturnOnConsecutiveCalls(
 			['register' => new Register(), 'schema' => new Schema(), 'object' => $object],
 			['register' => null, 'schema' => new Schema(), 'object' => $object],
 			['register' => new Register(), 'schema' => 'x', 'object' => $object]

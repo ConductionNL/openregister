@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ObjectRelationsReachability;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden pruned relation graphs.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ObjectRelationsReachability
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsReachability::class)]
 final class ObjectRelationsReachabilityGoldenTest extends TestCase {
 
 	/**

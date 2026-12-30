@@ -131,8 +131,7 @@ class ListFacetCacheTest extends TestCase {
 	 */
 	private function read(ListFacetCache $cache, array $query = self::QUERY, ?string $organisation = 'org-a'): array {
 		return $cache->facets(
-			query: $query,
-			organisation: $organisation,
+			question: ['query' => $query, 'organisation' => $organisation],
 			compute: function (): array {
 				$this->computed++;
 				return ['status' => ['type' => 'terms', 'buckets' => [['key' => 'open', 'results' => $this->computed]]]];

@@ -24,6 +24,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\Transport\SftpTransport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
@@ -31,11 +33,9 @@ use phpseclib4\Net\SFTP;
 use Psr\Log\AbstractLogger;
 use Stringable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\Transport\SftpTransport
- * @uses   \OCA\OpenRegister\Service\Edepot\Transport\SipTransportSteps
- * @uses   \OCA\OpenRegister\Service\Edepot\Transport\TransportResult
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\Transport\SftpTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\Transport\SipTransportSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\Transport\TransportResult::class)]
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 class SftpTransportGoldenTest extends TestCase {

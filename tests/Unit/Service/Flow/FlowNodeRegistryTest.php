@@ -290,6 +290,8 @@ class FlowNodeRegistryTest extends TestCase {
 	 * is logged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md#scenario-an-old-export-still-imports
 	 */
 	public function testARenamedTypeStillResolvesThroughItsAliasAndIsLogged(): void {
 		$logger = $this->createMock(LoggerInterface::class);
@@ -354,9 +356,11 @@ class FlowNodeRegistryTest extends TestCase {
 		$l10n = $this->createMock(\OCP\IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$node = new TagObjectNode(
-			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class),
+			new \OCA\OpenRegister\Service\Flow\Nodes\TagPorts(
+				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class),
+				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface::class)
+			),
 			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface::class),
-			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface::class),
 			$this->createMock(\OCP\IUserManager::class),
 			new FlowNodePresentation($l10n, $urls)
 		);

@@ -41,7 +41,7 @@ interface PartyRelationshipRecordsInterface {
 	 *
 	 * @return array<string, array<string, mixed>> Record uuid => the record's data.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function recordsNaming(int $schemaId, string $property, string $partyUuid): array;
 
@@ -58,7 +58,7 @@ interface PartyRelationshipRecordsInterface {
 	 *
 	 * @return array<int, string> The party uuids, each once.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function partiesOfRecord(string $objectUuid, array $roles, \DateTime $today): array;
 }//end interface

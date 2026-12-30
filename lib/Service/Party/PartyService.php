@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Party;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Throwable;
@@ -45,7 +45,7 @@ use Throwable;
  *   its place in the tree, and which party an inbound address belongs to. Each
  *   reads the same declaration, so splitting them would mean four classes
  *   resolving it four times and able to disagree.
- * @SuppressWarnings(PHPMD.StaticAccess) `PartyDefinition::fromSchema()` is the
+ * @SuppressWarnings(PHPMD.StaticAccess) `PartyDefinitionReader::fromSchema()` is the
  *   value object's named constructor; there is no instance to call it on.
  */
 class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueInterface {
@@ -82,12 +82,12 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objects The object layer a party record lives in.
-	 * @param SchemaCatalogInterface    $catalog The schemas, for the party declaration, and the registers
+	 * @param RegisterSchemaCatalogInterface    $catalog The schemas, for the party declaration, and the registers
 	 *                                           carrying a party schema, so a lookup reads only the party tables.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 	) {
 		$this->entries = new PartyEntries();
 	}//end __construct()
@@ -200,7 +200,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @return ObjectEntity|null The object.
 	 *
-	 * @spec openspec/changes/example-set-install-agrees-with-the-store/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md
 	 */
 	#[\Override]
 	public function findUnscoped(string $uuid): ?ObjectEntity {
@@ -247,7 +247,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 */
 	private function loadDefinition(string $schemaId): ?PartyDefinition {
 		try {
-			return PartyDefinition::fromSchema(schema: $this->catalog->schemas()->find($schemaId));
+			return PartyDefinitionReader::fromSchema(schema: $this->catalog->schemas()->find($schemaId));
 		} catch (Throwable) {
 			return null;
 		}
@@ -264,7 +264,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	public function partySchemas(): array {
 		$found = [];
 		foreach ($this->catalog->schemas()->findAll() as $schema) {
-			$definition = PartyDefinition::fromSchema(schema: $schema);
+			$definition = PartyDefinitionReader::fromSchema(schema: $schema);
 			if ($definition !== null) {
 				$found[] = ['schema' => $schema, 'definition' => $definition, 'tables' => $this->tablesOf(schemaId: (int)$schema->getId())];
 			}

@@ -13,12 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Search\SearchSnippetAttacher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\SearchSnippetAttacher
- * @uses   \OCA\OpenRegister\Service\Search\SnippetBuilder
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchSnippetAttacher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SnippetBuilder::class)]
 final class SearchSnippetAttacherRowShapesTest extends TestCase {
 
 	/**

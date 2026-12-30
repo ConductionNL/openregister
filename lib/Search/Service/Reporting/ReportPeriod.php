@@ -59,6 +59,20 @@ final class ReportPeriod {
 	public readonly string $to;
 
 	/**
+	 * The exact start of a period of hours (ISO 8601, UTC), or null for a period of whole days.
+	 *
+	 * @var string|null
+	 */
+	public private(set) ?string $fromMoment = null;
+
+	/**
+	 * The exact, exclusive end of a period of hours (ISO 8601, UTC), or null for a period of whole days.
+	 *
+	 * @var string|null
+	 */
+	public private(set) ?string $toMoment = null;
+
+	/**
 	 * A period from two dates, refused when one does not parse or the end precedes the start.
 	 *
 	 * @param string $from First day, `Y-m-d`.
@@ -78,6 +92,57 @@ final class ReportPeriod {
 		$this->from = $start->format('Y-m-d');
 		$this->to = $end->format('Y-m-d');
 	}//end __construct()
+
+	/**
+	 * The hours before a moment: the days it touches as `from` and `to`, and the exact
+	 * moments as the bounds the date filter uses.
+	 *
+	 * @param DateTimeImmutable $end   The exclusive end, normally the run's moment.
+	 * @param int               $hours How many hours, 1 to 168.
+	 *
+	 * @return self
+	 *
+	 * @throws InvalidArgumentException When hours is outside 1 to 168.
+	 *
+	 * @spec openspec/changes/report-period-last-hours/specs/rapportage-bi-export/spec.md#requirement-a-scheduled-template-can-run-over-the-last-hours
+	 */
+	public static function lastHours(DateTimeImmutable $end, int $hours): self {
+		if ($hours < 1 || $hours > 168) {
+			throw new InvalidArgumentException('`hours` MUST be a whole number from 1 to 168');
+		}
+
+		$end = $end->setTimezone(new \DateTimeZone('UTC'));
+		$start = $end->modify(sprintf('-%d hours', $hours));
+		$period = new self(from: $start->format('Y-m-d'), to: $end->modify('-1 second')->format('Y-m-d'));
+		$period->fromMoment = $start->format('Y-m-d\TH:i:s\Z');
+		$period->toMoment = $end->format('Y-m-d\TH:i:s\Z');
+
+		return $period;
+	}//end lastHours()
+
+	/**
+	 * Whether this period is bounded by moments rather than whole days.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/report-period-last-hours/specs/rapportage-bi-export/spec.md#requirement-a-scheduled-template-can-run-over-the-last-hours
+	 */
+	public function isHours(): bool {
+		return $this->fromMoment !== null && $this->toMoment !== null;
+	}//end isHours()
+
+	/**
+	 * This period read on a render date.
+	 *
+	 * @param DateTimeImmutable $today The render date `TODAY` reads.
+	 *
+	 * @return ReportReadWindow
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function readWindow(DateTimeImmutable $today): ReportReadWindow {
+		return new ReportReadWindow(period: $this, today: $today);
+	}//end readWindow()
 
 	/**
 	 * The same days one year earlier.
@@ -102,6 +167,12 @@ final class ReportPeriod {
 	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
 	 */
 	public function previousPeriod(): self {
+		if ($this->isHours() === true) {
+			$start = new DateTimeImmutable((string)$this->fromMoment);
+			$hours = (int)(((new DateTimeImmutable((string)$this->toMoment))->getTimestamp() - $start->getTimestamp()) / 3600);
+			return self::lastHours(end: $start, hours: $hours);
+		}
+
 		$start = new DateTimeImmutable($this->from);
 		$end = new DateTimeImmutable($this->to);
 		if ($start->format('d') === '01' && $this->to === $end->format('Y-m-t')) {
@@ -260,7 +331,12 @@ final class ReportPeriod {
 			$existing = ['eq' => $existing];
 		}
 
-		$filter[$field] = array_merge($existing, ['gte' => $this->from, 'lt' => $this->exclusiveEnd()]);
+		$bounds = ['gte' => $this->from, 'lt' => $this->exclusiveEnd()];
+		if ($this->isHours() === true) {
+			$bounds = ['gte' => $this->fromMoment, 'lt' => $this->toMoment];
+		}
+
+		$filter[$field] = array_merge($existing, $bounds);
 
 		return $filter;
 	}//end narrow()

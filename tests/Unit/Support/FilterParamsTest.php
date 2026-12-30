@@ -23,15 +23,20 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Support\AggregationFilterRequest;
 use OCA\OpenRegister\Support\FilterParams;
 use OCA\OpenRegister\Support\UnknownFilterKeys;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The two spellings of a property filter, `x=v` and `filter[x]=v`, and the
  * rules that keep a control parameter out of both.
- *
- * @coversDefaultClass \OCA\OpenRegister\Support\FilterParams
  */
+#[CoversClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewObjectQueries::class)]
+#[UsesClass(\OCA\OpenRegister\Support\AggregationFilterRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Support\UnknownFilterKeys::class)]
 class FilterParamsTest extends TestCase {
 
 	/**
@@ -398,10 +403,11 @@ class FilterParamsTest extends TestCase {
 	}//end testAQueryLosesTheKeysOnlyTheSearchHandlerSets()
 
 	public function testAStoredViewFilterCannotNameAnotherReader(): void {
-		$service = (new \ReflectionClass(\OCA\OpenRegister\Search\Service\ViewPresentationService::class))->newInstanceWithoutConstructor();
-		$build = new \ReflectionMethod($service, 'buildBaseObjectQuery');
+		$queries = new \OCA\OpenRegister\Search\Service\ViewObjectQueries(
+			objects: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class)
+		);
 
-		$query = $build->invoke($service, ['filters' => ['status' => 'open', '_unreadFor' => 'alice'], 'sort' => ['title' => 'asc']]);
+		$query = $queries->baseObjectQuery(query: ['filters' => ['status' => 'open', '_unreadFor' => 'alice'], 'sort' => ['title' => 'asc']]);
 
 		$this->assertSame(['status' => 'open', '_order' => ['title' => 'asc']], $query);
 	}//end testAStoredViewFilterCannotNameAnotherReader()
