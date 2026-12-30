@@ -20,13 +20,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo::class)]
 class SaveHelperMemoTest extends TestCase
 {
     public function testAFreshMemoHoldsNothing(): void

@@ -5875,7 +5875,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function updatedResponse(ObjectUpdate $update, ObjectEntity $existing): JSONResponse {
 		try {
-			$objectEntity = $update->saved(uuid: ($existing->getUuid() ?? $update->target->id));
+			$objectEntity = $update->saved(uuid: ($existing->getUuid() ?? $update->target->id), existing: $existing);
 			$this->releaseOwnLockAfterWrite(objectEntity: $objectEntity);
 			\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.update.unlocked');
 			$body = $objectEntity->jsonSerialize();

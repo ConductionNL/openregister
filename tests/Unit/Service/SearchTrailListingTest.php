@@ -19,14 +19,14 @@ use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\SearchTrailListing;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SearchTrailListing
- * @uses \OCA\OpenRegister\Service\SearchTrailNameEnricher
- * @uses \OCA\OpenRegister\Service\SearchTrailQueryConfig
- */
+#[CoversClass(\OCA\OpenRegister\Service\SearchTrailListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchTrailNameEnricher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchTrailQueryConfig::class)]
 class SearchTrailListingTest extends TestCase {
 
 	/**

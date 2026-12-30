@@ -17,11 +17,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Service\Lifecycle\TransitionInputs;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSubmission;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionInputs
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
 final class TransitionInputsTest extends TestCase {
 	public function testNormaliseSkipsMalformedEntriesAndLetsALaterDeclarationWin(): void {
 		$declared = (new TransitionInputs())->normalise(inputs: [

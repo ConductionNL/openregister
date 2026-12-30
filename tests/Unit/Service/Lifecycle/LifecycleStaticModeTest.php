@@ -29,13 +29,12 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionRequest;
 use OCA\OpenRegister\Service\Lifecycle\TransitionRun;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSave;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode::class)]
 final class LifecycleStaticModeTest extends TestCase {
 	private const ANNOTATION = [
 		'field'       => 'status',

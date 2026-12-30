@@ -143,6 +143,13 @@ class BulkTranslationServiceGlossaryTest extends TestCase {
 		return $provider;
 	}
 
+	/**
+	 * A translation that misses a glossary term is stored as a draft for a person, naming the term.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-a-missed-term-goes-to-a-person
+	 */
 	public function testAMissedGlossaryTermIsStoredAsADraftAndNamed(): void {
 		$provider = $this->detailedProvider(
 			[
@@ -169,6 +176,13 @@ class BulkTranslationServiceGlossaryTest extends TestCase {
 		);
 	}
 
+	/**
+	 * An encrypted property is never sent to the provider, and the register is passed on with every request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-an-encrypted-field-stays-home
+	 */
 	public function testAnEncryptedPropertyIsNeverSentAndTheRegisterIsPassedOn(): void {
 		$provider = $this->detailedProvider(
 			[

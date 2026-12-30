@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface;
 
 /**
  * Registry of all IntegrationProvider implementations on this NC instance.

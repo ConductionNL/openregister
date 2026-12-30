@@ -1960,6 +1960,11 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafRegistryInterface",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\IntegrationCatalogueInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }
