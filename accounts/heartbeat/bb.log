@@ -2593,3 +2593,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T14:57:02Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:06:54Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:26:12Z bb-4 end ConductionNL/openregister#22271 slice HoldOrder PR #22627 opened; DisposalSweep slice test written, push and PR refused by the safety check
+- 2026-12-30T15:26:12Z bb-4 run-end 30m reason:other: safety check refused the DisposalSweep push and PR call twice stories:ConductionNL/openregister#22271
