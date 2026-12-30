@@ -3114,3 +3114,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T08:17:10Z dd-5 run-end 35m reason:other: story .github#1339 closed, #1363 three of six findings fixed and pushed, rest blocked on proto/integration lacking proto/base stories:ConductionNL/.github#1339,ConductionNL/.github#1363,ConductionNL/openregister#22151,ConductionNL/openregister#21998
 2026-12-30T08:21:05Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:28:03Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:35:07Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
