@@ -40,31 +40,31 @@ use OCA\OpenRegister\Service\Rules\RuleReplaySelection;
 use OCA\OpenRegister\Service\ScheduledReportRun;
 use OCA\OpenRegister\Service\SchemaSplitRun;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
- * @covers \OCA\OpenRegister\Service\SchemaSplitRun
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup
- * @covers \OCA\OpenRegister\Service\Rules\RuleReplaySelection
- * @covers \OCA\OpenRegister\Service\Object\ObjectDeleteRequest
- * @covers \OCA\OpenRegister\Service\Object\RenderContext
- * @covers \OCA\OpenRegister\Service\Merge\ReferenceMove
- * @uses   \OCA\OpenRegister\Service\Merge\ReferencingObject
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
- * @covers \OCA\OpenRegister\Service\ScheduledReportRun
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Service\Object\AccessFlags
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
- * @uses \OCA\OpenRegister\Notifications\Db\ScheduledReport
- * @uses \OCA\OpenRegister\Service\Object\RenderPath
- * @uses \OCA\OpenRegister\Service\Object\RenderPreloads
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipHandover
- * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobSelection
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\OwnershipReassignment::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaSplitRun::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rules\RuleReplaySelection::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectDeleteRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderContext::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Merge\ReferenceMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\ReferencingObject::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ScheduledReportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AccessFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ScheduledReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPreloads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipHandover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobSelection::class)]
 final class HandoverSelectionAndRequestObjectsTest extends TestCase {
 
 	public function testOwnershipReassignmentHandover(): void {

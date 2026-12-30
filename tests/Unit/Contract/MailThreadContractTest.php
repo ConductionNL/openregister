@@ -36,8 +36,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Service\Mail\MailThreadService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Mail\MailThreadAssembler::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\MailHeader::class)]

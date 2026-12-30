@@ -14,12 +14,10 @@ namespace OCA\OpenRegister\Tests\Unit\Formats;
 use OCA\OpenRegister\Formats\CalendarRangeValue;
 use OCA\OpenRegister\Formats\FormattedProperty;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Formats\CalendarRangeValue::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\FormattedProperty::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\Iso8601DateTimeFormat::class)]

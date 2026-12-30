@@ -24,12 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportValueSpan;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportValueSpan
- * @uses   \OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportValueSpan::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 class ReportValueSpanTest extends TestCase {
 
 	private static function source(): ReportSectionSource {

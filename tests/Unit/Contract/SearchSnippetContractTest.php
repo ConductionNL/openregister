@@ -40,7 +40,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- *
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
 #[CoversClass(\OCA\OpenRegister\Service\Search\SearchSnippetAttacher::class)]

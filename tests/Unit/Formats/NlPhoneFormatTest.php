@@ -35,7 +35,6 @@ use PHPUnit\Framework\TestCase;
  * `+31` / `0031` country code; a person's spaces, hyphens and parentheses are
  * ignored. The `06` mobile and `+31` forms are pinned.
  *
- *
  * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
  */
 #[CoversClass(\OCA\OpenRegister\Formats\NlPhoneFormat::class)]
