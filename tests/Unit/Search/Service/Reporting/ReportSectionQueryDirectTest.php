@@ -451,7 +451,8 @@ final class ReportSectionQueryDirectTest extends TestCase {
 	}
 
 	public function testAHistogramFilteredThroughARelationIsRefused(): void {
-		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)));
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class)));
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
 		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']]], []);
 
 		$this->expectException(InvalidArgumentException::class);
