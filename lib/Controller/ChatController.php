@@ -201,7 +201,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 		// Store remaining dependencies.
 		$this->feedbackWriter = new ChatFeedbackWriter(
 			feedbackMapper: $this->feedbackMapper,
-			conversationOfMessage: fn (int $messageId): ?int => $this->messageMapper->find($messageId)->getConversationId(),
+			messageConversation: fn (int $messageId): ?int => $this->messageMapper->find($messageId)->getConversationId(),
 			logger: $services->platform->logger
 		);
 		$this->stats = new OrganisationChatStats(db: $services->platform->db);
