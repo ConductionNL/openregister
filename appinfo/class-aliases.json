@@ -1921,6 +1921,16 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatcherInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\MessageDispatcherInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Configuration\\DescriptorConfigIdsInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\DescriptorConfigIdsInterface",
 			"eager": false,

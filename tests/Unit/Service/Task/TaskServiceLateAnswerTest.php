@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
 use OCA\OpenRegister\Service\Task\TaskCommit;
+use OCA\OpenRegister\Service\Task\TaskDecisionGuards;
 use OCA\OpenRegister\Service\Task\TaskGuards;
 use OCA\OpenRegister\Service\Task\TaskIntake;
 use OCA\OpenRegister\Service\Task\TaskLifecycleServices;
@@ -205,7 +206,7 @@ class TaskServiceLateAnswerTest extends TestCase {
 			->willThrowException(new TaskSeparationOfDutiesException('alice requested this approval'));
 
 		try {
-			$this->service(guards: new TaskGuards(sequenceGuard: $sequence))
+			$this->service(guards: new TaskGuards(decisions: new TaskDecisionGuards(sequenceGuard: $sequence)))
 				->completeLate(ref: new TaskActorRef(uuid: 't-1', actor: 'alice'), answer: new TaskAnswer(outcome: 'done'));
 			self::fail('the requester answered their own approval late');
 		} catch (TaskSeparationOfDutiesException $refused) {
