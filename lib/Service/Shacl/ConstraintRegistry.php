@@ -138,25 +138,37 @@ final class ConstraintRegistry {
 	private function terms(Graph $shapes, array $values): array {
 		$terms = [];
 		foreach ($values as $value) {
-			$first = null;
-			if ($value instanceof Resource) {
-				$first = $shapes->get($value->getUri(), '<'.self::RDF.'first>');
-			}
-
-			if ($value instanceof Resource && $value->getUri() === self::RDF.'nil') {
-				continue;
-			}
-
-			if ($first === null) {
-				$terms[] = $value->toRdfPhp();
-				continue;
-			}
-
-			$terms = array_merge($terms, $this->listMembers(shapes: $shapes, head: $value));
+			$terms = array_merge($terms, $this->termsOf(shapes: $shapes, value: $value));
 		}
 
 		return $terms;
 	}//end terms()
+
+	/**
+	 * The terms one parameter object stands for: itself, an RDF list's members, or none for rdf:nil.
+	 *
+	 * @param Graph            $shapes The shapes graph.
+	 * @param Resource|Literal $value  The parameter object.
+	 *
+	 * @return array<int, array<string, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 */
+	private function termsOf(Graph $shapes, Resource|Literal $value): array {
+		if ($value instanceof Literal) {
+			return [$value->toRdfPhp()];
+		}
+
+		if ($value->getUri() === self::RDF.'nil') {
+			return [];
+		}
+
+		if ($shapes->get($value->getUri(), '<'.self::RDF.'first>') === null) {
+			return [$value->toRdfPhp()];
+		}
+
+		return $this->listMembers(shapes: $shapes, head: $value);
+	}//end termsOf()
 
 	/**
 	 * The members of an RDF list, at most 1,000.

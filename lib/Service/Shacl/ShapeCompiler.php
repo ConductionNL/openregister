@@ -163,14 +163,24 @@ final class ShapeCompiler {
 			'path'        => $compiled,
 			'constraints' => $this->registry->declaredBy(shapes: $shapes, shape: $shape),
 			'properties'  => array_values(array_map(static fn (Resource $node): string => $node->getUri(), $nested)),
-			'messages'    => array_values(
-				array_map(
-					static fn (Literal $message): array => $message->toRdfPhp(),
-					array_filter($shapes->all($shape->getUri(), '<'.self::SH.'message>'), static fn ($node): bool => $node instanceof Literal)
-				)
-			),
+			'messages'    => $this->messages(shapes: $shapes, shape: $shape),
 		];
 	}//end shape()
+
+	/**
+	 * The shape's sh:message literals as RDF/PHP terms.
+	 *
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $shape  The shape.
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.5
+	 */
+	private function messages(Graph $shapes, Resource $shape): array {
+		$literals = array_filter($shapes->all($shape->getUri(), '<'.self::SH.'message>'), static fn ($node): bool => $node instanceof Literal);
+		return array_values(array_map(static fn (Literal $message): array => $message->toRdfPhp(), $literals));
+	}//end messages()
 
 	/**
 	 * The shapes the graph declares by type, target or path.
