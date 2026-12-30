@@ -88,11 +88,11 @@ final class OasByKeyPaths {
 			return null;
 		}
 
-		$keyParameters = self::keyParameters(schema: $schema, properties: $identity['properties']);
-		$pathItem      = [];
+		$key      = ['parameters' => self::keyParameters(schema: $schema, properties: $identity['properties']), 'name' => $identity['name']];
+		$pathItem = [];
 		foreach (self::METHODS as $method) {
 			if (isset($itemPath[$method]) === true) {
-				$pathItem[$method] = self::byKey(operation: $itemPath[$method], keyParameters: $keyParameters, identityName: $identity['name']);
+				$pathItem[$method] = self::byKey(operation: $itemPath[$method], key: $key);
 			}
 		}
 
@@ -103,20 +103,19 @@ final class OasByKeyPaths {
 	 * One item operation addressed by key: no id, the key parameters first,
 	 * a distinct operation id, and the key's own error responses.
 	 *
-	 * @param array<string, mixed>       $operation     The `.../{id}` operation.
-	 * @param list<array<string, mixed>> $keyParameters The key's query parameters.
-	 * @param string                     $identityName  The identity constraint's name.
+	 * @param array<string, mixed>                                        $operation The `.../{id}` operation.
+	 * @param array{parameters: list<array<string, mixed>>, name: string} $key       The key's query parameters and the identity constraint's name.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function byKey(array $operation, array $keyParameters, string $identityName): array {
+	private static function byKey(array $operation, array $key): array {
 		$others = self::nonPathParameters(operation: $operation);
 
 		$operation['operationId'] = (string)($operation['operationId'] ?? '') . 'ByKey';
 		$operation['summary']     = (string)($operation['summary'] ?? '') . ' by its key';
-		$addressing = ' Addressed by the identity "' . $identityName . '" instead of the id.';
+		$addressing = ' Addressed by the identity "' . $key['name'] . '" instead of the id.';
 		$operation['description'] = trim((string)($operation['description'] ?? '') . $addressing);
-		$operation['parameters']  = array_merge($keyParameters, $others);
+		$operation['parameters']  = array_merge($key['parameters'], $others);
 		$content = (array)($operation['responses']['404']['content'] ?? self::ERROR_CONTENT);
 		$operation['responses']   = (array)($operation['responses'] ?? []) + [
 			'400' => ['description' => 'A value of the key is missing.', 'content' => $content],

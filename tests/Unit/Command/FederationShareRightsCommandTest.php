@@ -28,17 +28,18 @@ use OCA\OpenRegister\Service\Federation\ShareGrantor;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The report lists shares past their creator's rights and changes nothing.
- *
- * @covers \OCA\OpenRegister\Command\FederationShareRightsCommand
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- * @uses \OCA\OpenRegister\Db\HydrationKey
- * @uses \OCA\OpenRegister\Service\Federation\ShareCreatorCheck
  */
+#[CoversClass(\OCA\OpenRegister\Command\FederationShareRightsCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class)]
 class FederationShareRightsCommandTest extends TestCase {
 
 	private function share(int $id, ?string $owner): FederatedShare {

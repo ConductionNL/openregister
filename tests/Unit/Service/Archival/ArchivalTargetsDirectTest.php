@@ -99,10 +99,12 @@ final class ArchivalTargetsDirectTest extends TestCase {
 
 	public function testContentIndexPrepareOnlyLooksUpTheObjectsChunks(): void {
 		$chunks = $this->createMock(ChunkMapperInterface::class);
-		$chunks->expects($this->once())->method('findBySource')->with('object', 42)->willReturn([]);
+		$chunks->expects($this->once())->method('findByObjectUuid')->with(self::UUID)->willReturn([]);
+		$chunks->expects($this->never())->method('deleteByObjectUuid');
+		$chunks->expects($this->never())->method('findBySource');
 		$chunks->expects($this->never())->method('deleteBySource');
 
-		(new ContentIndexAnonymisationTarget($chunks, 42))->prepare($this->plan());
+		(new ContentIndexAnonymisationTarget($chunks))->prepare($this->plan());
 	}//end testContentIndexPrepareOnlyLooksUpTheObjectsChunks()
 
 	public function testStateHistoryPrepareCountsTheChangedPropertiesAndDeletesNothing(): void {

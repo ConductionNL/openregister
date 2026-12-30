@@ -57,6 +57,7 @@ final class FederatedShareSerialisationGoldenTest extends TestCase {
 		'updated' => 'datetime',
 		'expiresAt' => 'datetime',
 		'crosses' => 'json',
+		'fields' => 'json',
 	];
 
 	/**
@@ -84,6 +85,7 @@ final class FederatedShareSerialisationGoldenTest extends TestCase {
 		'updated' => null,
 		'expiresAt' => null,
 		'crosses' => null,
+		'fields' => null,
 	];
 
 	/**
@@ -114,6 +116,9 @@ final class FederatedShareSerialisationGoldenTest extends TestCase {
 		'expiresAt' => '2026-01-02T03:04:05+00:00',
 		'crosses' => [
 			'k' => 'crosses',
+		],
+		'fields' => [
+			'k' => 'fields',
 		],
 	];
 

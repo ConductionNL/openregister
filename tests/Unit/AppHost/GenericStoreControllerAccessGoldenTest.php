@@ -31,6 +31,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,21 +42,23 @@ use RuntimeException;
  * Golden table of who may search and install from an app's store, and what
  * every refusal answers. Pins allowed AND refused outcomes (status + body)
  * and which collaborators are reached before the refusal.
- *
- * @covers \OCA\OpenRegister\AppHost\Controller\GenericStoreController
- * @uses \OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices
- * @uses \OCA\OpenRegister\AppHost\Controller\Support\GenericStoreInstall
- * @uses \OCA\OpenRegister\AppHost\Controller\Support\GenericStorePlatform
- * @uses \OCA\OpenRegister\AppHost\Controller\Support\GenericStoreSources
- * @uses \OCA\OpenRegister\AppHost\Service\StoreDescriptor
- * @uses \OCA\OpenRegister\AppHost\Service\StoreSearch
- * @uses \OCA\OpenRegister\AppHost\Store\StoreActionCheck
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifest
- * @uses \OCA\OpenRegister\AppHost\Service\StoreListing
- * @uses \OCA\OpenRegister\AppHost\Service\StoreSharing
- * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Controller\GenericStoreController::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Controller\Support\GenericStoreInstall::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Controller\Support\GenericStorePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Controller\Support\GenericStoreSources::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSearch::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreActionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreListing::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSharing::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestContent::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestPermissions::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestTarget::class)]
 class GenericStoreControllerAccessGoldenTest extends TestCase
 {
 

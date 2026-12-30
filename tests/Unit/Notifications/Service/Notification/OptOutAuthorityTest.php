@@ -33,18 +33,18 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class OptOutAuthorityTest extends TestCase {
 
 	/**

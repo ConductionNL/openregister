@@ -81,6 +81,20 @@ class ExAppJsonRequester {
 			throw new RuntimeException($appId . ' could not be reached: ' . $e->getMessage(), 0, $e);
 		}
 
+		return $this->decode(response: self::answered(response: $response, appId: $appId), appId: $appId);
+	}//end request()
+
+	/**
+	 * The response AppAPI answered, refusing its error array or a missing response.
+	 *
+	 * @param mixed  $response What AppAPI's exAppRequest returned.
+	 * @param string $appId    The ExApp, for the message.
+	 *
+	 * @return IResponse The response.
+	 *
+	 * @throws RuntimeException When AppAPI signalled an error or gave no response.
+	 */
+	private static function answered(mixed $response, string $appId): IResponse {
 		if (is_array($response) === true) {
 			// ExAppRequest returns an array only to signal an error.
 			throw new RuntimeException($appId . ' request failed: ' . (string)($response['error'] ?? 'unknown error'));
@@ -90,8 +104,8 @@ class ExAppJsonRequester {
 			throw new RuntimeException($appId . ' gave no response.');
 		}
 
-		return $this->decode(response: $response, appId: $appId);
-	}//end request()
+		return $response;
+	}//end answered()
 
 	/**
 	 * Decode an ExApp answer, refusing a non-2xx status or a body that is not a JSON object.

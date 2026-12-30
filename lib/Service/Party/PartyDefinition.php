@@ -29,8 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Party;
 
-use OCA\OpenRegister\Db\Schema;
-
 /**
  * The party declaration of one schema.
  *
@@ -74,96 +72,6 @@ class PartyDefinition {
 		private readonly PartyMergeRules $merge=new PartyMergeRules(survivingProperties: [], unionAddresses: true),
 	) {
 	}//end __construct()
-
-	/**
-	 * Read a schema's declaration, null when the schema is not a party schema.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return self|null The declaration.
-	 *
-	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
-	 */
-	public static function fromSchema(Schema $schema): ?self {
-		$annotation = $schema->getPartyAnnotation();
-		if ($annotation === []) {
-			return null;
-		}
-
-		return self::fromAnnotation(annotation: $annotation);
-	}//end fromSchema()
-
-	/**
-	 * Read a declaration from the raw annotation.
-	 *
-	 * @param array<string, mixed> $annotation The `x-openregister-party` value.
-	 *
-	 * @return self The declaration, every key defaulted.
-	 *
-	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
-	 */
-	public static function fromAnnotation(array $annotation): self {
-		return new self(
-			kind: (self::text(value: ($annotation['kind'] ?? null)) ?? self::DEFAULT_KIND),
-			properties: self::propertyNames(annotation: $annotation),
-			maxDepth: self::depth(value: ($annotation['maxDepth'] ?? null)),
-			merge: self::mergeRules(annotation: $annotation),
-		);
-	}//end fromAnnotation()
-
-	/**
-	 * The properties a party's name, addresses, indicators and parent live in.
-	 *
-	 * @param array<string, mixed> $annotation The `x-openregister-party` value.
-	 *
-	 * @return PartyPropertyNames The property names, defaulted.
-	 */
-	private static function propertyNames(array $annotation): PartyPropertyNames {
-		return new PartyPropertyNames(
-			nameProperty: self::text(value: ($annotation['nameProperty'] ?? null)),
-			addressesProperty: (self::text(value: ($annotation['addressesProperty'] ?? null)) ?? 'addresses'),
-			indicatorsProperty: (self::text(value: ($annotation['indicatorsProperty'] ?? null)) ?? 'indicators'),
-			parentProperty: self::text(value: ($annotation['parentProperty'] ?? null)),
-		);
-	}//end propertyNames()
-
-	/**
-	 * How two parties merge: which properties survive and whether addresses are united.
-	 *
-	 * @param array<string, mixed> $annotation The `x-openregister-party` value.
-	 *
-	 * @return PartyMergeRules The rules, defaulted.
-	 */
-	private static function mergeRules(array $annotation): PartyMergeRules {
-		$merge = ($annotation['merge'] ?? []);
-		if (is_array($merge) === false) {
-			$merge = [];
-		}
-
-		return new PartyMergeRules(
-			survivingProperties: self::survivorsIn(merge: $merge),
-			unionAddresses: (($merge['unionAddresses'] ?? true) !== false),
-		);
-	}//end mergeRules()
-
-	/**
-	 * The merge block's surviving properties, trimmed and without empties.
-	 *
-	 * @param array<string, mixed> $merge The merge block.
-	 *
-	 * @return array<int, string> The properties.
-	 */
-	private static function survivorsIn(array $merge): array {
-		$surviving = [];
-		foreach ((array)($merge['survivingProperties'] ?? []) as $property) {
-			$property = trim((string)$property);
-			if ($property !== '') {
-				$surviving[] = $property;
-			}
-		}
-
-		return $surviving;
-	}//end survivorsIn()
 
 	/**
 	 * The kind of party objects of this schema are.
@@ -252,36 +160,4 @@ class PartyDefinition {
 	public function unionAddresses(): bool {
 		return $this->merge->unionAddresses;
 	}//end unionAddresses()
-
-	/**
-	 * A trimmed non-empty string, or null.
-	 *
-	 * @param mixed $value The raw value.
-	 *
-	 * @return string|null The text.
-	 */
-	private static function text(mixed $value): ?string {
-		$text = trim((string)($value ?? ''));
-		if ($text === '') {
-			return null;
-		}
-
-		return $text;
-	}//end text()
-
-	/**
-	 * A positive depth bound, defaulted.
-	 *
-	 * @param mixed $value The raw value.
-	 *
-	 * @return int The bound.
-	 */
-	private static function depth(mixed $value): int {
-		$depth = (int)($value ?? 0);
-		if ($depth < 1) {
-			return self::DEFAULT_MAX_DEPTH;
-		}
-
-		return $depth;
-	}//end depth()
 }//end class
