@@ -36,13 +36,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Delegation;
 
 use OCA\OpenRegister\Db\DelegationGrant;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictInterface;
 
 /**
  * A permitted-or-not answer that says why.
  *
  * @spec openspec/specs/delegation-grants/spec.md
  */
-final class DelegationVerdict {
+final class DelegationVerdict implements DelegationVerdictInterface {
 
 	/**
 	 * The principal is the identity; no delegation was involved.
@@ -187,6 +188,39 @@ final class DelegationVerdict {
 	public static function refused(string $reason, string $detail): self {
 		return new self(permitted: false, reason: $reason, detail: $detail, grant: null);
 	}//end refused()
+
+	/**
+	 * Whether the principal may act as the other user.
+	 *
+	 * @return boolean True when permitted.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	public function permitted(): bool {
+		return $this->permitted;
+	}//end permitted()
+
+	/**
+	 * The reason code, one of the REASON_* constants.
+	 *
+	 * @return string The reason.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	public function reason(): string {
+		return $this->reason;
+	}//end reason()
+
+	/**
+	 * A sentence a person can read, saying why.
+	 *
+	 * @return string The detail.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	public function detail(): string {
+		return $this->detail;
+	}//end detail()
 
 	/**
 	 * Whether asking for consent is a sensible next step.

@@ -10,15 +10,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The comparator over a schema's own ordered vocabulary.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationScale
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearances::class)]
 final class ClassificationScaleTest extends TestCase {
 
 	public const ZGW = ['openbaar', 'beperkt_openbaar', 'intern', 'zaakvertrouwelijk', 'vertrouwelijk', 'confidentieel', 'geheim', 'zeer_geheim'];

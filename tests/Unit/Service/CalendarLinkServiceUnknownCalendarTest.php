@@ -35,12 +35,14 @@ use OCA\OpenRegister\Service\CalendarPickerWindow;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\CalendarLinkService
- */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarPickerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
 class CalendarLinkServiceUnknownCalendarTest extends TestCase {
 
 	/**

@@ -33,27 +33,28 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowInstall
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
- * @uses \OCA\OpenRegister\Service\ExampleSet\FilledRow
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentDeclarations
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentPart
- * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
- * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallStep
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowInstall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FilledRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RecordLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDate::class)]
 class ExampleSetEngineRowsGoldenTest extends TestCase {
 	/**
 	 * A kind of row for the test: refuses `bad`, fails a write of `broken`, fails a revert of `stuck`, and records

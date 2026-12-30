@@ -19,15 +19,15 @@ use OCA\OpenRegister\Db\MagicMapper\MagicDecimalWidener;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicDecimalWidener
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicDecimalWidener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class MagicDecimalWidenerDefaultSizesTest extends TestCase {
 
 	/**

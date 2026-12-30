@@ -63,6 +63,7 @@ use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
+use OCA\OpenRegister\Service\Export\Odt\OdtLayout;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
 use OCA\OpenRegister\Support\NameList;
@@ -866,8 +867,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		$odt = (new OdtWriter())->fromHtml(
 			html: implode('', $sections),
-			landscape: true,
-			houseStyle: $this->houseStyleFor(uid: $uid)
+			layout: new OdtLayout(landscape: true, houseStyle: $this->houseStyleFor(uid: $uid))
 		);
 
 		return $this->officeConverter->odtToPdf(odtBytes: $odt);

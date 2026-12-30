@@ -13,11 +13,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ConfigurationUpdateNotice;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ConfigurationUpdateNotice
- */
+#[CoversClass(\OCA\OpenRegister\Service\ConfigurationUpdateNotice::class)]
 final class ConfigurationUpdateNoticeTest extends TestCase {
 
 	public function testSubjectParametersCarryTheVersions(): void {

@@ -19,24 +19,25 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Formats\EmailFormat;
 use OCA\OpenRegister\Service\Schemas\SchemaCatalogue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Closed vocabularies, a 400 naming the field, no contact for an anonymous reader, and set-only serialisation.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
- * @covers \OCA\OpenRegister\Formats\EmailFormat
- * @covers \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses   \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
- * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator
- * @uses   \OCA\OpenRegister\Db\Schema\DeclaredActions
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\SchemaCatalogue::class)]
+#[CoversClass(\OCA\OpenRegister\Formats\EmailFormat::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 final class SchemaCatalogueTest extends TestCase {
 
 	private const CATALOGUE = [

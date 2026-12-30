@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait;
 use OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait;
 use OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IUserSession;
 
 /**
  * Trait MultiTenancyTrait
@@ -106,7 +107,7 @@ trait MultiTenancyTrait {
 		}
 
 		$user = $this->getUserFromSession();
-		if ($user !== null || isset($this->userSession) === true) {
+		if ($user !== null || $this->optionalHostProperty(name: 'userSession') instanceof IUserSession) {
 			$this->applyScopedFilter(qb: $qb, scope: $this->organisationScope(options: $options, user: $user));
 		}
 	}//end applyOrganisationScope()

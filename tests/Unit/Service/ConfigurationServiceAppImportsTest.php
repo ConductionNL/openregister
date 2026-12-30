@@ -44,19 +44,19 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ConfigurationService
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers
- */
+#[CoversClass(\OCA\OpenRegister\Service\ConfigurationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers::class)]
 class ConfigurationServiceAppImportsTest extends TestCase {
 	/**
 	 * Recorder double.

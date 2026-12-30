@@ -23,17 +23,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 use OCA\OpenRegister\Service\Export\RecordPdfHeading;
 use OCA\OpenRegister\Service\Export\RecordPdfRows;
 use OCA\OpenRegister\Service\Export\RowsTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One record's readable fields become label and value rows.
  *
- * @covers \OCA\OpenRegister\Service\Export\RecordPdfRows
- * @uses   \OCA\OpenRegister\Service\Export\RowsTable
- * @uses   \OCA\OpenRegister\Service\Export\RecordPdfHeading
- *
  * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
+#[CoversClass(\OCA\OpenRegister\Service\Export\RecordPdfRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\RowsTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\RecordPdfHeading::class)]
 final class RecordPdfRowsTest extends TestCase {
 
 	/**
