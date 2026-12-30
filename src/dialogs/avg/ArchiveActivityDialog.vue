@@ -99,14 +99,24 @@ export default {
 			this.error = null
 			try {
 				await avgStore.archiveActivity(this.identifier)
-				this.$emit('saved')
-				emit('cn:page:refresh', {})
-				this.$emit('close')
+				this.finish()
 			} catch (e) {
 				this.error = avgStore.getError ?? e.message ?? ''
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Tell the parent the activity is archived, reload the lists and close.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+		 */
+		finish() {
+			this.$emit('saved')
+			emit('cn:page:refresh', {})
+			this.$emit('close')
 		},
 	},
 }
