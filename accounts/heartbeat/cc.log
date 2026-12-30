@@ -1792,3 +1792,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T09:11:26Z cc-8 run-end 42m reason:other: 45-minute run used stories:ConductionNL/openregister#16984,ConductionNL/openregister#21996
 2026-12-30T09:16:54Z cc-6 start
 - pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:46:33Z cc-6 end ConductionNL/portaliq#5380 no config change needed, render blocked by portal sign-in and missing seed; progress comment posted, claim kept
+2026-12-30T09:46:33Z cc-6 end ConductionNL/portaliq#5084 10 coverage slices opened as PRs #5957 to #5968 (and the one for PlainQuery), released
+- 2026-12-30T09:46:33Z cc-6 run-end 33m reason:other: ran out of cheap buildable slices at my pace; every sibling-free class left needs mocks beyond a quick slice stories:ConductionNL/portaliq#5380,ConductionNL/portaliq#5084
