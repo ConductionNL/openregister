@@ -28,6 +28,8 @@ listed private address is refused with `unsafe_url` exactly as on the network.
   whose second `next` link points at another host and must not be followed, one objecttype and
   its versions with their `jsonSchema`.
 
-Still to add: a GGM release subset, an OpenAPI document and a Turtle vocabulary with SHACL
-shapes. The `schemaorg` preset needs no fixture: it reads the snapshot bundled with the app, not
+- `openapi/`: an OpenAPI 3 document in YAML on `api.fixture.example.org`, with two object
+  components and one string enum, which the browse leaves out.
+
+Still to add: a GGM release subset and a Turtle vocabulary with SHACL shapes. The `schemaorg` preset needs no fixture: it reads the snapshot bundled with the app, not
 the network.

@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Fetch;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\SchemaImport\BrowseQuery;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\CredentialHeaders;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchRequest;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchResponse;
@@ -36,9 +37,15 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchBinding;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
 use OCA\OpenRegister\Service\SchemaImport\JsonSchema\GithubTreeListing;
+use OCA\OpenRegister\Service\SchemaImport\JsonSchema\SchemaDocumentMapper;
 use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenApi;
+use OCA\OpenRegister\Service\SchemaImport\OpenApi\OpenApiImporter;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderStore;
+use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
@@ -397,5 +404,41 @@ class SchemaImportFixturesTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $versions);
 		$this->assertSame(expected: ['soort'], actual: $versions[0]['jsonSchema']['required']);
 	}//end testTheObjecttypenApiReadsItsFixtures()
+
+	/**
+	 * An OpenAPI document in YAML is fetched from the fixtures and lists its object components.
+	 *
+	 * @return void
+	 */
+	public function testAnOpenApiDocumentIsReadFromTheFixtures(): void {
+		$provider = SchemaProvider::fromArray(
+			[
+				'id' => 'openapi-fixture',
+				'kind' => 'openapi-document',
+				'title' => 'OpenAPI fixture',
+				'config' => ['url' => 'https://api.fixture.example.org/openapi.yaml'],
+			]
+		);
+		$bound    = new class implements BoundSchemaLookup {
+
+			/**
+			 * No upstream URL is bound to a register schema here.
+			 *
+			 * @param string $url The upstream URL.
+			 *
+			 * @return string|null Always null.
+			 */
+			public function slugForUpstreamUrl(string $url): ?string {
+				return null;
+			}//end slugForUpstreamUrl()
+		};
+		$hosts    = new RefHostPolicy(guard: SchemaFetchBinding::guard(FixtureManifest::load(self::FIXTURES)));
+		$mapper   = new SchemaDocumentMapper(resolver: new RefResolver(urls: new RefUrl(), hosts: $hosts), bound: $bound);
+		$importer = new OpenApiImporter(fetcher: $this->fetcher(), mapper: $mapper);
+
+		$result = $importer->browse(provider: $provider, query: BrowseQuery::fromArray([]));
+		$this->assertSame(expected: ['Case', 'Status'], actual: array_column($result->items, 'label'));
+		$this->assertSame(expected: '"openapi-v1.2.0"', actual: $result->upstreamVersion->etag);
+	}//end testAnOpenApiDocumentIsReadFromTheFixtures()
 
 }//end class

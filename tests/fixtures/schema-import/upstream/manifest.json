@@ -18,6 +18,9 @@
     ],
     "objecttypen.example.org": [
       "93.184.215.14"
+    ],
+    "api.fixture.example.org": [
+      "93.184.215.14"
     ]
   },
   "responses": {
@@ -182,6 +185,14 @@
         "Content-Type": "application/json"
       },
       "file": "objecttypen/versions-boom.json"
+    },
+    "https://api.fixture.example.org/openapi.yaml": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/yaml",
+        "ETag": "\"openapi-v1.2.0\""
+      },
+      "file": "openapi/cases.yaml"
     }
   }
 }
