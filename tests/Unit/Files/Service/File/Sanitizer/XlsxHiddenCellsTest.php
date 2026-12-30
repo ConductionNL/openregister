@@ -23,14 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxHiddenCells;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Clears the cells a reader of the visible cells does not see.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxHiddenCells
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxHiddenCells::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]
 final class XlsxHiddenCellsTest extends TestCase {
 
 	/**

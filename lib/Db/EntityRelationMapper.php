@@ -29,7 +29,6 @@ use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCP\IUser;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUserSession;
@@ -415,7 +414,9 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	#[\Override]
 	public function existsForFileAtPosition(int $fileId, EntityMention $mention): bool {
-		return $this->positions->existsAt(fileId: $fileId, mention: $mention);
+		$mentions = new EntityRelationMentions(db: $this->db, table: $this->getTableName());
+
+		return $mentions->existsForFileAtPosition(fileId: $fileId, mention: $mention);
 	}//end existsForFileAtPosition()
 
 	/**
@@ -685,7 +686,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	): EntityRelation {
 		$relation = $this->storedRow(relation: $relation);
 		if ($guarded === true) {
-			$this->swapStoredLink(qb: $this->decisionLinkUpdate(relation: $relation, decisionUuid: $decisionUuid), expectedUuid: $expectedUuid);
+			$guard = new EntityRelationLinkGuard(db: $this->db, table: $this->getTableName());
+			$guard->swapStoredLink(qb: $guard->decisionLinkUpdate(relation: $relation, decisionUuid: $decisionUuid), expectedUuid: $expectedUuid);
 		}
 
 		$relation->setDecisionUuid($decisionUuid);
@@ -709,57 +711,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $this->find(id: (int)$relation->getId());
 	}//end storedRow()
-
-	/**
-	 * The update that points one relation at a decision, before its guard.
-	 *
-	 * @param EntityRelation $relation     The relation.
-	 * @param string         $decisionUuid The decision's uuid.
-	 *
-	 * @return IQueryBuilder The update.
-	 */
-	private function decisionLinkUpdate(EntityRelation $relation, string $decisionUuid): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableName())
-			->set('decision_uuid', $qb->createNamedParameter($decisionUuid))
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($relation->getId(), IQueryBuilder::PARAM_INT)));
-
-		return $qb;
-	}//end decisionLinkUpdate()
-
-	/**
-	 * Run a link update only while the stored link is still the expected one.
-	 *
-	 * @param IQueryBuilder $qb           The link update.
-	 * @param string|null   $expectedUuid The link the caller read before deciding (null: none).
-	 *
-	 * @return void
-	 *
-	 * @throws DecisionConflictException When the stored link changed in the meantime.
-	 */
-	private function swapStoredLink(IQueryBuilder $qb, ?string $expectedUuid): void {
-		$qb->andWhere($this->storedLinkIs(qb: $qb, expectedUuid: $expectedUuid));
-
-		if ($qb->executeStatement() === 0) {
-			throw new DecisionConflictException(message: 'The relation was decided by somebody else in the meantime.');
-		}
-	}//end swapStoredLink()
-
-	/**
-	 * The condition "the stored decision link is still what the caller read".
-	 *
-	 * @param IQueryBuilder $qb The query builder the condition is for.
-	 * @param string|null $expectedUuid The link the caller read; null or empty means none.
-	 *
-	 * @return ICompositeExpression|string The condition for `andWhere()`.
-	 */
-	private function storedLinkIs(IQueryBuilder $qb, ?string $expectedUuid): ICompositeExpression|string {
-		if ($expectedUuid !== null && $expectedUuid !== '') {
-			return $qb->expr()->eq('decision_uuid', $qb->createNamedParameter($expectedUuid));
-		}
-
-		return $qb->expr()->orX($qb->expr()->isNull('decision_uuid'), $qb->expr()->eq('decision_uuid', $qb->createNamedParameter('')));
-	}//end storedLinkIs()
 
 	/**
 	 * One column list of entity-relation-columns.json beside this class, read once

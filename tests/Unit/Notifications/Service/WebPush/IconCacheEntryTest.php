@@ -21,11 +21,10 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\WebPush;
 use OCA\OpenRegister\Notifications\Service\WebPush\IconCacheEntry;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\WebPush\IconCacheEntry
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\WebPush\IconCacheEntry::class)]
 final class IconCacheEntryTest extends TestCase {
 
 	public function testWithoutAFolderNothingExistsAndAWriteIsANoOp(): void {

@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EntityRelationPositions;
-use OCA\OpenRegister\Files\Db\EntityMention;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -78,41 +77,4 @@ class EntityRelationPositionsTest extends TestCase {
 		$this->assertSame([], $this->positions()->rowsOnFiles(fileIds: []));
 		$this->assertSame([], $this->queryLog);
 	}//end testNoFilesReadNothing()
-
-	/**
-	 * A stored row at the mention's exact span answers true, and the probe reads one row at most.
-	 *
-	 * @return void
-	 */
-	public function testAStoredMentionIsFound(): void {
-		$this->queuedRows = [[['id' => 5]]];
-
-		$this->assertTrue($this->positions()->existsAt(fileId: 3, mention: $this->mention()));
-		$log = implode("\n", $this->queryLog);
-		foreach (['file_id', 'entity_id', 'chunk_id', 'position_start', 'position_end'] as $column) {
-			$this->assertStringContainsString('expr.eq(' . $column . ',', $log, $column . ' bounds the probe');
-		}
-
-		$this->assertStringContainsString('setMaxResults(1)', $log);
-	}//end testAStoredMentionIsFound()
-
-	/**
-	 * Without a stored row the probe answers false.
-	 *
-	 * @return void
-	 */
-	public function testAMissingMentionIsNotFound(): void {
-		$this->queuedRows = [[]];
-
-		$this->assertFalse($this->positions()->existsAt(fileId: 3, mention: $this->mention()));
-	}//end testAMissingMentionIsNotFound()
-
-	/**
-	 * The mention the probes look for.
-	 *
-	 * @return EntityMention
-	 */
-	private function mention(): EntityMention {
-		return new EntityMention(entityId: 7, chunkId: 11, positionStart: 142, positionEnd: 152);
-	}//end mention()
 }//end class
