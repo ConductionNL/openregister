@@ -18,12 +18,11 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Files\Service\NoteSourceVersions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\NoteSourceVersions
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\NoteSourceVersions::class)]
 final class NoteSourceVersionsTest extends TestCase {
 
 	/**
