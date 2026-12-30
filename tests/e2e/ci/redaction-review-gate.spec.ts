@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -26,6 +26,7 @@
  * Presidio, no LLM). The spec uploads its own text file, and afterAll deletes
  * the file and its copy and puts back every file setting it changed.
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'

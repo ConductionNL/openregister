@@ -49,10 +49,8 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ProcessingLogEntry;
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -105,15 +103,13 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 * Constructor.
 	 *
 	 * @param ProcessingLogMapperInterface $logMapper Append-only log mapper.
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper Activity resolver + fallback seed.
-	 * @param RegisterSchemaCatalogInterface $catalog Schema and register annotation readers (register inheritance).
+	 * @param ProcessingLogLookups $lookups The schema annotations and the processing activities an entry is built from.
 	 * @param IUserSession $userSession Actor identity.
 	 * @param LoggerInterface $logger Fail-soft diagnostics.
 	 */
 	public function __construct(
 		private readonly ProcessingLogMapperInterface $logMapper,
-		private readonly VerwerkingsactiviteitMapperInterface $vrwMapper,
-		private readonly RegisterSchemaCatalogInterface $catalog,
+		private readonly ProcessingLogLookups $lookups,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
@@ -199,7 +195,8 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function readLoggingConfig(ObjectEntity $anchor): ?array {
-		$config = (new ProcessingConfigResolver(catalog: $this->catalog))->resolve(schemaId: $anchor->getSchema(), registerId: $anchor->getRegister());
+		$resolver = new ProcessingConfigResolver(catalog: $this->lookups->catalog);
+		$config   = $resolver->resolve(schemaId: $anchor->getSchema(), registerId: $anchor->getRegister());
 		if ($config === null || ($config['logReads'] ?? false) !== true) {
 			return null;
 		}
@@ -215,7 +212,7 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 * @return ProcessingLogEntry
 	 */
 	private function newEntry(ReadCaptureRun $run): ProcessingLogEntry {
-		$activityUuid = (new ProcessingAttribution(vrwMapper: $this->vrwMapper))->activityUuid(run: $run);
+		$activityUuid = (new ProcessingAttribution(vrwMapper: $this->lookups->activities))->activityUuid(run: $run);
 
 		$entry = new ProcessingLogEntry();
 		$entry->setActivityId($activityUuid);

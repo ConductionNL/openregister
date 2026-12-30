@@ -30,6 +30,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRollUp;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRollUpSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
@@ -50,6 +51,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(AggregationQuery::class)]
 #[UsesClass(ReportPeriod::class)]
 #[UsesClass(ReportSectionSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 final class ReportRollUpSectionTest extends TestCase {
 
 	/**
@@ -83,7 +85,7 @@ final class ReportRollUpSectionTest extends TestCase {
 		});
 
 		return new ReportTemplateGenerator(
-			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
+			new ReportRowSections(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)))),
 			$this->render(),
 			grouped: new ReportGroupedExtras(rollUps: new ReportRollUpSection($reader))
 		);
@@ -163,7 +165,7 @@ final class ReportRollUpSectionTest extends TestCase {
 	public function testARollUpWithoutTheTreeReaderIsRefused(): void {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->method('runAdhocByRef')->willReturn(['groups' => []]);
-		$generator = new ReportTemplateGenerator(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))), $this->render());
+		$generator = new ReportTemplateGenerator(new ReportRowSections(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)))), $this->render());
 
 		$this->expectException(InvalidArgumentException::class);
 		self::rolledGroups($generator, ['groupBy' => 'node', 'rollUp' => ['key' => 'id']]);
@@ -172,7 +174,7 @@ final class ReportRollUpSectionTest extends TestCase {
 	public function testAMalformedRollUpIsRefusedBeforeAnythingIsRead(): void {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->expects($this->never())->method('runAdhocByRef');
-		$generator = new ReportTemplateGenerator(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))), $this->render());
+		$generator = new ReportTemplateGenerator(new ReportRowSections(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)))), $this->render());
 
 		$this->expectException(InvalidArgumentException::class);
 		self::rolledGroups($generator, ['groupBy' => 'node', 'rollUp' => ['parent' => 'up']]);

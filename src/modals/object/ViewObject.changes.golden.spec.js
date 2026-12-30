@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the record modal's property edits: the converted value
  * it stores, the debounced change notice and the toast it shows.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ViewObject from './ViewObject.vue'
 
 const mockLog = []

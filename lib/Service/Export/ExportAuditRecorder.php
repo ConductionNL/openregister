@@ -110,7 +110,7 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 		$summary = [
 			'profile' => $refusal->profile,
 			'rowCount' => 0,
-			'verb' => ExportRightService::ACTION,
+			'verb' => ExportRightServiceInterface::ACTION,
 			'rule' => $refusal->rule,
 			'reason' => $refusal->reason,
 		];

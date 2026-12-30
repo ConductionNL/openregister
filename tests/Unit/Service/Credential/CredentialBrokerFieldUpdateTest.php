@@ -34,29 +34,32 @@ use OCP\ICacheFactory;
 use OCP\IMemcache;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 use Stringable;
 
 /**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService
- * @covers \OCA\OpenRegister\Service\Credential\InjectableSecretWriter
- * @covers \OCA\OpenRegister\Service\Credential\CredentialFieldChanges
  *
  * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Credential\CredentialLock
- * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
- * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
- * @uses \OCA\OpenRegister\Service\Credential\CredentialSlot
- * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
- * @uses \OCA\OpenRegister\Service\Credential\InjectableSecretRequest
- * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
- * @uses \OCA\OpenRegister\Service\WriteCause
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Credential\InjectableSecretWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialFieldChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialLock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
 class CredentialBrokerFieldUpdateTest extends TestCase {
 
 	/**
@@ -374,6 +377,26 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 			$this->fail('a plain secret was overwritten');
 		} catch (CredentialAccessDeniedException) {
 			$this->assertSame(['alice|cred-1' => 'plain-api-key'], $this->vault);
+		}
+	}
+
+	/**
+	 * Valid JSON that is not an object (a list, a string, a number) is refused just like a plain secret.
+	 */
+	public function testJsonThatIsNotAnObjectIsNotTurnedIntoADocument(): void {
+		foreach (['["a","b"]', '"just-a-string"', '42'] as $stored) {
+			$this->vault = ['alice|cred-1' => $stored];
+
+			try {
+				$this->broker('alice', self::injectOnly())->updateInjectableFields(
+					new InjectableSecretRequest('cred-1', 'integriq'),
+					new CredentialFieldChanges(set: ['a' => 1])
+				);
+				$this->fail('the stored JSON ' . $stored . ' was overwritten');
+			} catch (CredentialAccessDeniedException $refused) {
+				$this->assertSame('The credential does not hold a JSON object, so its fields cannot be updated.', $refused->getMessage());
+				$this->assertSame(['alice|cred-1' => $stored], $this->vault);
+			}
 		}
 	}
 

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Notifications\Db\TimelineSearch;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntrySearch;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineHitObjects;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -91,9 +92,8 @@ class TimelineEntrySearchServiceTest extends TestCase {
 
 		$this->service = new TimelineEntrySearchService(
 			$this->entries,
-			$this->objects,
-			$this->visibility,
-			$this->createMock(LoggerInterface::class)
+			new TimelineHitObjects($this->objects, $this->createMock(LoggerInterface::class)),
+			$this->visibility
 		);
 	}
 

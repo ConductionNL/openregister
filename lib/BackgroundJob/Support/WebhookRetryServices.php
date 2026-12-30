@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
-use OCA\OpenRegister\Service\WebhookService;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 
 /**
  * The webhook stores and the service a webhook retry redelivers through.
@@ -34,13 +34,13 @@ final class WebhookRetryServices {
 	 * Bundle the services.
 	 *
 	 * @param WebhookDeliveryStores $stores         The webhook and webhook log mappers.
-	 * @param WebhookService        $webhookService Redelivers a failed webhook.
+	 * @param WebhookServiceInterface $webhookService Redelivers a failed webhook.
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
 	public function __construct(
 		public readonly WebhookDeliveryStores $stores,
-		public readonly WebhookService $webhookService,
+		public readonly WebhookServiceInterface $webhookService,
 	) {
 	}//end __construct()
 }//end class

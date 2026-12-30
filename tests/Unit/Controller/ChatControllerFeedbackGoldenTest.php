@@ -24,6 +24,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,19 +39,18 @@ use Psr\Log\LoggerInterface;
  * collaborator call and the response, and compares the recording with
  * fixtures/chat-feedback-golden.json. Log line numbers, file paths and traces
  * are left out. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\ChatController
- * @uses \OCA\OpenRegister\Controller\Support\ChatMappers
- * @uses \OCA\OpenRegister\Controller\Support\ChatDomain
- * @uses \OCA\OpenRegister\Controller\Support\ChatPlatform
- * @uses \OCA\OpenRegister\Controller\Support\ChatControllerServices
- * @uses   \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses   \OCA\OpenRegister\Db\Feedback
- * @uses   \OCA\OpenRegister\Notifications\Db\Message
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ChatController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Feedback::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Message::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ChatControllerFeedbackGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/chat-feedback-golden.json';
 

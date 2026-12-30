@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use OCA\OpenRegister\Db\WebhookMapperInterface;
-use OCA\OpenRegister\Service\WebhookService;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 
 /**
  * The webhook store and the service a queued webhook delivery goes through.
@@ -35,13 +35,13 @@ final class WebhookDeliveryServices {
 	 * Bundle the services.
 	 *
 	 * @param WebhookMapperInterface $webhookMapper  Reads the webhook to deliver.
-	 * @param WebhookService         $webhookService Delivers the webhook.
+	 * @param WebhookServiceInterface $webhookService Delivers the webhook.
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-delivery-must-support-async-processing-via-background-jobs
 	 */
 	public function __construct(
 		public readonly WebhookMapperInterface $webhookMapper,
-		public readonly WebhookService $webhookService,
+		public readonly WebhookServiceInterface $webhookService,
 	) {
 	}//end __construct()
 }//end class

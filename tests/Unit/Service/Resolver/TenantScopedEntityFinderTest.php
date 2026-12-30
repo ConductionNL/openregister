@@ -36,23 +36,23 @@ use OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Service\Resolver\TenantScopedEntityFinder;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Resolver\TenantScopedEntityFinder
- * @uses   \OCA\OpenRegister\Service\ConfigLookup
- * @uses   \OCA\OpenRegister\Service\RegisterSchemaMappers
- * @uses   \OCA\OpenRegister\Service\Resolver\Exception\RegisterNotFoundException
- * @uses   \OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException
- * @uses   \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigException
- * @uses   \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey
- * @uses   \OCA\OpenRegister\Service\Resolver\Exception\UnresolvedValueException
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- */
+#[CoversClass(\OCA\OpenRegister\Service\Resolver\TenantScopedEntityFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterSchemaMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\UnresolvedValueException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 final class TenantScopedEntityFinderTest extends TestCase {
 
 	/**

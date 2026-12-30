@@ -24,12 +24,16 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\LinkedEntityEnricher;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use OCA\OpenRegister\Service\UrnService;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -39,66 +43,65 @@ use RuntimeException;
 
 /**
  * Inverse properties hold only the objects the caller may read.
- *
- * @covers \OCA\OpenRegister\Service\Object\RenderObject
- * @uses \OCA\OpenRegister\Service\Object\RecordAnnotations
- * @uses \OCA\OpenRegister\Service\Object\RecurrenceOccurrences
- * @uses \OCA\OpenRegister\Service\Object\VirtualCalculations
- * @uses \OCA\OpenRegister\Service\Object\InverseBatch
- * @uses \OCA\OpenRegister\Service\Object\InverseLookup
- * @uses \OCA\OpenRegister\Service\Object\ExtendTargetReads
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationCache
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationPreload
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationRender
- * @uses \OCA\OpenRegister\Service\Object\InverseRenderSupport
- * @uses \OCA\OpenRegister\Service\Object\InverseSchemaLookups
- * @uses \OCA\OpenRegister\Service\Object\InverseObjectHooks
- * @uses \OCA\OpenRegister\Service\Object\InverseTarget
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver
- * @uses \OCA\OpenRegister\Service\Archival\UnestablishedValues
- * @uses \OCA\OpenRegister\Service\Object\RenderContext
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\Relation\LinkExposure
- * @uses \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionSources
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
- * @uses \OCA\OpenRegister\Service\Object\EntityRead
- * @uses \OCA\OpenRegister\Service\Object\ExtendDotRequest
- * @uses \OCA\OpenRegister\Service\Object\RenderDerivations
- * @uses \OCA\OpenRegister\Service\Object\RenderEnrichers
- * @uses \OCA\OpenRegister\Service\Object\RenderFileSources
- * @uses \OCA\OpenRegister\Service\Object\RenderMappers
- * @uses \OCA\OpenRegister\Service\Object\RenderPath
- * @uses \OCA\OpenRegister\Service\Object\RenderPreloads
- * @uses \OCA\OpenRegister\Service\Object\RenderReadExtensions
- * @uses \OCA\OpenRegister\Service\Object\RenderRequest
- * @uses \OCA\OpenRegister\Service\Object\RenderRun
- * @uses \OCA\OpenRegister\Service\Object\RenderRuntime
- * @uses \OCA\OpenRegister\Service\Object\RenderStores
- * @uses \OCA\OpenRegister\Service\Object\RenderTranslations
- * @uses \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses \OCA\OpenRegister\Service\Relation\DescribeRun
- * @uses \OCA\OpenRegister\Service\Relation\RelationValueReader
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
- * @uses \OCA\OpenRegister\Service\Object\LanguageMetaSubject
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecordAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecurrenceOccurrences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\VirtualCalculations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExtendTargetReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationCache::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationPreload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationRender::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRenderSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseSchemaLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseObjectHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\UnestablishedValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\LinkExposure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalDecisionSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\EntityRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExtendDotRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderDerivations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderEnrichers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderFileSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPreloads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderReadExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderTranslations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\DescribeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationValueReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LanguageMetaSubject::class)]
 class RenderObjectInverseReadCheckTest extends TestCase {
 	private const PARENT = '11111111-1111-4111-8111-111111111111';
 	private const OPEN = '22222222-2222-4222-8222-222222222222';
@@ -246,7 +249,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	 */
 	private function renderedChildren(RenderObject $renderer, bool $rbac = true): array {
 		$entity = $this->object(self::PARENT, '1', ['name' => 'parent']);
-		$rendered = $renderer->renderEntity(entity: $entity, _extend: ['children'], _rbac: $rbac)->getObject();
+		$rendered = $renderer->render(entity: $entity, request: RenderRequest::nested(extend: ['children'], path: new RenderPath(depth: 0, visitedIds: [])), _rbac: $rbac)->getObject();
 
 		return array_map(static fn (array $child): string => $child['@self']['id'] ?? $child['id'], $rendered['children'] ?? []);
 	}

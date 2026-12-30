@@ -37,21 +37,21 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
- * @uses \OCA\OpenRegister\Exception\AnalyzeRequestRejectedException
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeCall
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserTransport
- * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymiserCall
- * @uses \OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AnalyzeRequestRejectedException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymiserCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
 class OpenAnonymiserEntityTypeListTest extends TestCase {
 
 	/**

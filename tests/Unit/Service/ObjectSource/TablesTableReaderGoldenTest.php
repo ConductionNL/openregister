@@ -33,6 +33,8 @@ use OCA\Tables\Service\RowService;
 use OCA\Tables\Service\TableService;
 use OCA\Tables\Service\ViewService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
@@ -41,14 +43,13 @@ use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectSource\TablesTableReader
- * @covers \OCA\OpenRegister\Service\ObjectSource\TablesEntityDescriptors
- * @uses   \OCA\OpenRegister\Service\ObjectSource\ContainerServiceLookup
- * @uses   \OCA\OpenRegister\Service\ObjectSource\TablesReadScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\TablesTableReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\TablesEntityDescriptors::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\ContainerServiceLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TablesReadScope::class)]
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge::class)]
 class TablesTableReaderGoldenTest extends TestCase {
 
 	/**

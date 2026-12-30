@@ -26,7 +26,6 @@
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 
@@ -384,19 +383,18 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 * to a top-level `slug` property. Two queries per group (ADR-009).
 	 *
 	 * @param array<int|string, array{uuid: ?string, clientSlug: ?string, data: array}> $rows The group's rows.
-	 * @param Register $register The register of the group.
-	 * @param Schema   $schema   The schema of the group.
+	 * @param RegisterSchema                                                            $table The group's register and schema.
 	 *
 	 * @return array<int|string, string|null> Row index => slug; empty when the schema did not opt in.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-bulk-save-must-apply-the-same-slug-rules-as-a-single-save
 	 */
-	public function decideBatch(array $rows, Register $register, Schema $schema): array {
-		if ($this->isManaged(schema: $schema) === false) {
+	public function decideBatch(array $rows, RegisterSchema $table): array {
+		if ($this->isManaged(schema: $table->schema) === false) {
 			return [];
 		}
 
-		return $this->batch->decide(rows: $rows, scope: $this->store->scope(register: $register, schema: $schema));
+		return $this->batch->decide(rows: $rows, scope: $this->store->scope(register: $table->register, schema: $table->schema));
 	}//end decideBatch()
 
 	/**

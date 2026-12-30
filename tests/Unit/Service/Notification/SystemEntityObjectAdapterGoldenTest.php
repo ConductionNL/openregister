@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-3
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -24,16 +24,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\SystemEntityObjectAdapter;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins what the adapter reads from entities with and without uuid, title,
  * name and jsonSerialize(), including the odd values (empty title, int uuid,
  * non-string title, non-array serialization).
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\SystemEntityObjectAdapter
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\SystemEntityObjectAdapter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class SystemEntityObjectAdapterGoldenTest extends TestCase {
 
 	/**

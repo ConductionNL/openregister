@@ -32,19 +32,19 @@ use OCA\OpenRegister\Service\Relation\RelationGraphSources;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCP\IAppConfig;
 use OCA\OpenRegister\Service\Relation\GraphExportOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Relation\RelationGraphService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\ObjectRelation
- * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
- * @uses \OCA\OpenRegister\Service\Relation\GraphExportOptions
- * @uses \OCA\OpenRegister\Service\Relation\RelationGraphShapes
- * @uses \OCA\OpenRegister\Service\Relation\RelationGraphSources
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Service\Relation\RelationGraphService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\GraphExportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationGraphShapes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationGraphSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class RelationGraphServiceTest extends TestCase {
 	/**
 	 * Every uuid the object store was asked for, in order.

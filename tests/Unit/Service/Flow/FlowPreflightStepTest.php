@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowPreflightStep;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowPreflightStep
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowPreflightStep::class)]
 class FlowPreflightStepTest extends TestCase {
 
 	/**

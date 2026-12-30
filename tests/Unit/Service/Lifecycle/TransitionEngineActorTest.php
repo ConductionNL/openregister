@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.1
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -47,6 +47,8 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -58,25 +60,24 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * The schema here declares no lifecycle, so a move that passes the `update`
  * check stops right after it with "does not declare x-openregister-lifecycle":
  * that message proves the check let the caller through.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionCommand
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubmission
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngine::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEventScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
 class TransitionEngineActorTest extends TestCase {
 
 	/**
@@ -162,8 +163,6 @@ class TransitionEngineActorTest extends TestCase {
 	/**
 	 * An actor with `update` moves the object although the session user may not.
 	 *
-	 * @covers ::transition
-	 *
 	 * @return void
 	 */
 	public function testTheActorsRightsLetTheMoveThrough(): void {
@@ -185,8 +184,6 @@ class TransitionEngineActorTest extends TestCase {
 	/**
 	 * An actor without `update` is refused although the session user may update.
 	 *
-	 * @covers ::transition
-	 *
 	 * @return void
 	 */
 	public function testAnActorWithoutRightsIsRefusedWhateverTheSession(): void {
@@ -200,8 +197,6 @@ class TransitionEngineActorTest extends TestCase {
 
 	/**
 	 * Without an actor the session user's rights decide, and nothing runs as anyone else.
-	 *
-	 * @covers ::transition
 	 *
 	 * @return void
 	 */

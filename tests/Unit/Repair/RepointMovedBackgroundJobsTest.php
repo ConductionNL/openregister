@@ -18,14 +18,14 @@ use OCA\OpenRegister\Service\Operations\MovedJobState;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\RepointMovedBackgroundJobs
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Repair\RepointMovedBackgroundJobs::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RepointMovedBackgroundJobsTest extends TestCase {
 
 	private const OLD = 'OCA\\OpenRegister\\Old\\LogCleanUpTask';

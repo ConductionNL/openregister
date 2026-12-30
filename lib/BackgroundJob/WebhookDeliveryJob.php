@@ -32,7 +32,7 @@ use OCA\OpenRegister\BackgroundJob\Support\WebhookDeliveryServices;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
-use OCA\OpenRegister\Service\WebhookService;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 
@@ -72,9 +72,9 @@ class WebhookDeliveryJob extends QueuedJob {
 	 *
 	 * Handles webhook delivery logic and HTTP requests.
 	 *
-	 * @var WebhookService Webhook service instance
+	 * @var WebhookServiceInterface Webhook service instance
 	 */
-	private readonly WebhookService $webhookService;
+	private readonly WebhookServiceInterface $webhookService;
 
 	/**
 	 * Logger

@@ -13,6 +13,8 @@ use OCA\OpenRegister\Service\File\AntivirusScan;
 use OCA\OpenRegister\Service\File\AntivirusScannerAdapter;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -20,11 +22,10 @@ use RuntimeException;
 
 /**
  * The files_antivirus adapter over stubs whose methods mirror the real ones.
- *
- * @covers \OCA\OpenRegister\Service\File\AntivirusScannerAdapter
- * @covers \OCA\OpenRegister\Service\File\AntivirusScan
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\AntivirusScannerAdapter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\AntivirusScan::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AntivirusScannerAdapterTest extends TestCase {
 
 	/**

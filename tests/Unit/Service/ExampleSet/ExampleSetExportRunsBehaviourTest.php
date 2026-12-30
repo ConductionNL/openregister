@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use DateTime;
 use OCA\OpenRegister\Db\ExportRun;
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\Export\ExportRunContent;
@@ -53,8 +53,8 @@ class ExampleSetExportRunsBehaviourTest extends TestCase {
 	/** @var ExportRunRecorder&MockObject */
 	private ExportRunRecorder $recorder;
 
-	/** @var ExportRunMapper&MockObject */
-	private ExportRunMapper $mapper;
+	/** @var ExportRunMapperInterface&MockObject */
+	private ExportRunMapperInterface $mapper;
 
 	/** @var IRootFolder&MockObject */
 	private IRootFolder $root;
@@ -62,7 +62,7 @@ class ExampleSetExportRunsBehaviourTest extends TestCase {
 	protected function setUp(): void {
 		$this->folder   = $this->createMock(Folder::class);
 		$this->recorder = $this->createMock(ExportRunRecorder::class);
-		$this->mapper   = $this->createMock(ExportRunMapper::class);
+		$this->mapper   = $this->createMock(ExportRunMapperInterface::class);
 		$this->root     = $this->createMock(IRootFolder::class);
 		$this->root->method('getUserFolder')->willReturn($this->folder);
 	}//end setUp()
@@ -73,7 +73,7 @@ class ExampleSetExportRunsBehaviourTest extends TestCase {
 			[
 				[IRootFolder::class, $this->root],
 				[ExportRunRecorder::class, $this->recorder],
-				[ExportRunMapper::class, $this->mapper],
+				[ExportRunMapperInterface::class, $this->mapper],
 			]
 		);
 		return new ExampleSetExportRuns($container);

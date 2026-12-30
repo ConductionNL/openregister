@@ -39,6 +39,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,20 +49,23 @@ use RuntimeException;
 /**
  * GET /api/objects/{register}/{schema}/{id}/pdf: the checks run in order and the PDF is the record's.
  *
- * @covers \OCA\OpenRegister\Controller\RecordPdfController
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses   \OCA\OpenRegister\Exception\OfficeServerRequiredException
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- *
  * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RecordPdfController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\OfficeServerRequiredException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfReader::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfReading::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfRendering::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfServices::class)]
 final class RecordPdfControllerTest extends TestCase {
 
 	/**
@@ -197,7 +202,7 @@ final class RecordPdfControllerTest extends TestCase {
 			}
 		);
 		$this->export->expects($this->once())->method('recordToPdf')
-			->with($record, $this->schema, $this->user)
+			->with($record, ['schema' => $this->schema, 'user' => $this->user])
 			->willReturn('%PDF-1.7 record');
 
 		$response = $this->controller()->show(register: 'zaken', schema: 'zaak', id: 'uuid-42');

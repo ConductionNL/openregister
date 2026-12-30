@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * The matcher selects interception webhooks and caches whether any exist.
  */
 #[CoversClass(WebhookInterceptionMatcher::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 class WebhookInterceptionMatcherTest extends TestCase {
 
 	/**

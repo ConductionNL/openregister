@@ -50,31 +50,32 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Destroy refusals on DeletedController::destroy().
- *
- * @covers \OCA\OpenRegister\Controller\DeletedController
- * @uses \OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizer
- * @uses \OCA\OpenRegister\Service\Deletion\DeletionServiceBundle
- * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
- * @uses \OCA\OpenRegister\Service\Deletion\DestructionRefusedException
- * @uses \OCA\OpenRegister\Exception\RuleRefusedException
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Controller\Support\DeletedAccess
- * @uses \OCA\OpenRegister\Controller\Support\DeletedControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\DeletedStore
- * @uses \OCA\OpenRegister\Controller\Support\PurgeRequest
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
- * @uses \OCA\OpenRegister\Service\Deletion\RecordDestructionCommand
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\DeletedController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionServiceBundle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DestructionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DestructionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RuleRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PurgeRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionWindowQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\RecordDestructionCommand::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DeletedControllerDestroyRefusalsTest extends TestCase {
 
 	/**

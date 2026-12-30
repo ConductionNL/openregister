@@ -42,6 +42,8 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -268,10 +270,8 @@ final class FakeStatement implements IPreparedStatement {
 	}//end rowCount()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Repair\RenameDutchColumns
- * @uses \OCA\OpenRegister\Repair\Support\ColumnMove
- */
+#[CoversClass(\OCA\OpenRegister\Repair\RenameDutchColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ColumnMove::class)]
 class RenameDutchColumnsTest extends TestCase {
 	/** @var array<int, string> Every statement the step executed. */
 	private array $executed = [];

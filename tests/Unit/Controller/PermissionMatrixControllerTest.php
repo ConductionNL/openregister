@@ -82,6 +82,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixExport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixExporter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixScope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixSubject::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AdminGate::class)]

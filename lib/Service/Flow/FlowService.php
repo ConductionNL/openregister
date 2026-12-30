@@ -116,7 +116,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @return string|null The organisation uuid.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
 	 */
 	#[\Override]
 	public function activeOrganisation(): ?string {
@@ -414,7 +414,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @throws FlowRunRefused When the caller may not run it.
 	 *
-	 * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function assertRunnable(Flow $flow): void {
@@ -562,7 +562,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @return array<string, array{address: string, secret: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
 	 */
 	#[\Override]
 	public function issuedWebhookSecrets(): array {
@@ -708,7 +708,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @throws DoesNotExistException When no such flow exists.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+	 * @spec openspec/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
 	 */
 	#[\Override]
 	public function runForAction(string $uuid, FlowRunOptions $options): FlowRun {

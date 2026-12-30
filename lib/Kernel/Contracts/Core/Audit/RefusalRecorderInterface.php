@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
-use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 
 /**

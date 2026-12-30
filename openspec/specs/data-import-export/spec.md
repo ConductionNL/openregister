@@ -476,7 +476,7 @@ The `Configuration/ExportHandler` and `Configuration/ImportHandler` SHALL suppor
 #### Scenario: Import configuration into new instance
 - **GIVEN** an OpenAPI 3.0.0 JSON file exported from another instance
 - **WHEN** `ImportHandler` processes the file
-- **THEN** schemas SHALL be created first, then workflows deployed (per `workflow-in-import` spec), then objects imported
+- **THEN** schemas SHALL be created first, then objects imported (a `workflows` component is not deployed, per `workflow-in-import`)
 - **AND** slug-based references SHALL be resolved to new numeric IDs on the target instance
 - **AND** the import MUST be idempotent -- re-importing the same file SHALL update existing entities rather than creating duplicates
 
@@ -1436,7 +1436,7 @@ The import SHALL remember, per seed object, the hash of the content it last ship
 - if it equals the remembered hash, the import SHALL keep every value the stored object holds, and SHALL add only the shipped fields it lacks;
 - with no remembered hash, the import SHALL add only the shipped fields the stored object lacks (null or absent), and SHALL keep every value it holds.
 
-A change to the rules an import writes by SHALL invalidate the app-level fast-skip once.
+A change to the rules an import writes by SHALL invalidate the app-level fast-skip once. The hash the fast-skip compares SHALL cover the configuration's `components` and its `x-openregister.seedData`, so a change to the seed data alone is imported.
 
 #### Scenario: a status type gains its phase
 - **GIVEN** a stored status type without `phase`, and no remembered hash
@@ -1454,6 +1454,18 @@ A change to the rules an import writes by SHALL invalidate the app-level fast-sk
 - **GIVEN** a remembered hash equal to the shipped content
 - **WHEN** the app imports again
 - **THEN** the stored object, edits included, is left alone
+
+#### Scenario: only the seed data changed
+- **GIVEN** a configuration imported before, with the same version and the same `components`, whose `x-openregister.seedData` now holds one more object
+- **WHEN** the configuration is imported again without `force`
+- **THEN** the import is not skipped, and the new seed object is created
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerTest::testTheDefinitionHashCoversTheSeedData (the hash differs when the seed data differs, and the unchanged-configuration skip compares that hash)
+
+#### Scenario: nothing changed
+- **GIVEN** the same configuration, unchanged in every part
+- **WHEN** it is imported again without `force`
+- **THEN** the fast skip still fires and no component or seed is written
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerTest::testImportFromJsonStillSkipsWhenComponentsAndSeedDataAreUnchanged
 
 The import SHALL remember a seed's content hash only after the seed is written, so a refused write is tried again on the next import.
 - @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerSeedObjectUpgradeTest::testUnchangedShippedContentIsNotWrittenAgain
@@ -2387,7 +2399,7 @@ Each seed run SHALL produce a report: the digest, the moment, and per file the c
 ## Cross-References
 - **mock-registers** -- Mock register JSON files use the same `ConfigurationService -> ImportHandler` pipeline for seed data import. The `components.objects[]` array follows the `@self` envelope format processed by this import pipeline.
 - **data-sync-harvesting** -- The three-stage sync pipeline (gather, fetch, import) uses the import infrastructure for its final stage. Field mapping and transformation requirements overlap significantly with import mapping.
-- **workflow-in-import** -- Workflow definitions in import files are processed between schemas and objects. The `ImportHandler` handles workflow deployment during configuration import.
+- **workflow-in-import** -- A `workflows` component in an import file is not deployed; the result and the export keep an empty `workflows` section for readers of the format.
 - **workflow-engine-abstraction** -- Exported configurations include workflow definitions via `ExportHandler::exportWorkflowsForSchema()`.
 
 ## Specificity Assessment

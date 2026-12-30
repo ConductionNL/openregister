@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,9 +22,8 @@ use PHPUnit\Framework\TestCase;
  * When an operator or a combinator changes here, this test fails until the
  * fixture is regenerated, and the regenerated file goes to the gate as well,
  * so the gate and the parser cannot drift apart silently.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
 final class ScheduledFilterGrammarFixtureTest extends TestCase {
 
 	public function testTheGateFixtureIsTheGrammar(): void {

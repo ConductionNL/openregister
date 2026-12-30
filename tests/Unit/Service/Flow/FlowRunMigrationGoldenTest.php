@@ -46,33 +46,34 @@ use OCA\OpenRegister\Service\Flow\VersionRunsMigration;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationValidator;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunMigrationService
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowTimer
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationValidator
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigration
- * @uses \OCA\OpenRegister\Db\FlowRunFilter
- * @uses \OCA\OpenRegister\Db\FlowRunListing
- * @uses \OCA\OpenRegister\Db\FlowRunSubjectScope
- * @uses \OCA\OpenRegister\Db\FlowRunViewer
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerChange
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunCommit
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMarkingRemap
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers
- * @uses \OCA\OpenRegister\Service\Flow\SubjectRunsMigration
- * @uses \OCA\OpenRegister\Service\Flow\VersionRunsMigration
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunValues
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunSubjectScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMarkingRemap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\SubjectRunsMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\VersionRunsMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers::class)]
 final class FlowRunMigrationGoldenTest extends TestCase {
 
 	/**

@@ -111,25 +111,38 @@ class DeferredObjectEventJob extends QueuedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		$uuid = (string)(((array)$argument)['uuid'] ?? '');
+		$args = (array)$argument;
+		$uuid = (string)($args['uuid'] ?? '');
 		if ($uuid === '') {
 			return;
 		}
 
-		$restored = $this->restoreActingUser(uid: (string)(((array)$argument)['user'] ?? ''), uuid: $uuid);
+		$restored = $this->restoreActingUser(uid: (string)($args['user'] ?? ''), uuid: $uuid);
 		try {
-			// A quiet write's event stays quiet when it is dispatched here, outside the write.
-			$this->platform->dispatching(
-				quiet: (((array)$argument)['quiet'] ?? false) === true,
-				dispatch: fn () => $this->dispatch(argument: (array)$argument, ref: self::refOf(argument: $argument, uuid: $uuid))
-			);
+			$this->dispatchOutsideTheWrite(argument: $args, uuid: $uuid);
 		} catch (Throwable $e) {
 			$this->logUndispatched(uuid: $uuid, error: $e);
 		} finally {
 			$this->releaseActingUser(restored: $restored);
 		}//end try
-
 	}//end run()
+
+	/**
+	 * Dispatch the held event; a quiet write's event stays quiet when it is dispatched here, outside the write.
+	 *
+	 * @param array<string, mixed> $argument The job argument.
+	 * @param string               $uuid     The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 */
+	private function dispatchOutsideTheWrite(array $argument, string $uuid): void {
+		$this->platform->dispatching(
+			quiet: ($argument['quiet'] ?? false) === true,
+			dispatch: fn () => $this->dispatch(argument: $argument, ref: self::refOf(argument: $argument, uuid: $uuid))
+		);
+	}//end dispatchOutsideTheWrite()
 
 	/**
 	 * End the impersonation a run set up, so it does not stand for whatever job the worker runs next out of the same process.
