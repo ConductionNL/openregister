@@ -159,7 +159,7 @@ class JsonSchemaImporter implements SchemaDialectImporter
     {
         [$file, $pointer] = array_pad(explode('#', $source->reference, 2), 2, '');
         $notes  = [];
-        $loaded = $this->loadListed(provider: $source->provider, file: $file, notes: $notes);
+        $loaded = $this->loadListed(source: $source, notes: $notes);
         [$target, $name] = $this->picked(loaded: $loaded['decoded'], source: $source);
         $fetchUrl   = $loaded['fetched']->url;
         $resolution = $this->mapper->map(provider: $source->provider, source: new RefDocument(document: $target, fetchUrl: $fetchUrl));
@@ -230,16 +230,17 @@ class JsonSchemaImporter implements SchemaDialectImporter
     /**
      * Load a listed document; a tree file the published site does not have yet is read from the repository.
      *
-     * @param SchemaProvider    $provider The provider.
-     * @param string            $file     The listed file or document URL.
-     * @param array<int, mixed> $notes    Receives the "served from the repository" notice.
+     * @param SourceReference   $source The provider and the listed file (or document URL) before any `#` pointer.
+     * @param array<int, mixed> $notes  Receives the "served from the repository" notice.
      *
      * @return array{fetched: FetchedDocument, decoded: array<string, mixed>} The raw and decoded document.
      *
      * @throws SchemaFetchException When neither the published site nor the repository has it.
      */
-    private function loadListed(SchemaProvider $provider, string $file, array &$notes): array
+    private function loadListed(SourceReference $source, array &$notes): array
     {
+        $provider = $source->provider;
+        $file     = explode('#', $source->reference, 2)[0];
         try {
             return $this->load(provider: $provider, url: $this->fetchUrl(provider: $provider, file: $file));
         } catch (SchemaFetchException $error) {
@@ -248,11 +249,27 @@ class JsonSchemaImporter implements SchemaDialectImporter
             }
         }
 
-        $url     = $this->tree->repositoryUrlOf(provider: $provider, file: ltrim($file, '/'));
+        return $this->fromRepository(source: $source, notes: $notes);
+    }//end loadListed()
+
+    /**
+     * Read a listed file from the repository at the listed commit, with the notice that says so.
+     *
+     * @param SourceReference   $source The provider and the listed file.
+     * @param array<int, mixed> $notes  Receives the "served from the repository" notice.
+     *
+     * @return array{fetched: FetchedDocument, decoded: array<string, mixed>} The raw and decoded document.
+     *
+     * @throws SchemaFetchException When the repository does not have it either.
+     */
+    private function fromRepository(SourceReference $source, array &$notes): array
+    {
+        $file    = explode('#', $source->reference, 2)[0];
+        $url     = $this->tree->repositoryUrlOf(provider: $source->provider, file: ltrim($file, '/'));
         $message = 'served from the repository, not yet published on the static site';
         $notes[] = ['code' => 'served_from_repository', 'path' => '', 'message' => $message, 'resolvedUrl' => $url];
-        return $this->load(provider: $provider, url: $url);
-    }//end loadListed()
+        return $this->load(provider: $source->provider, url: $url);
+    }//end fromRepository()
 
     /**
      * Fetch and decode one document with the provider's Accept header.

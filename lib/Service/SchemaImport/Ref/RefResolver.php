@@ -69,18 +69,20 @@ class RefResolver {
 	/**
 	 * The fetchable URL of a remote `$ref`, or null when the host policy refuses it.
 	 *
-	 * @param RefDocument    $document The document carrying the reference, with its fetch URL.
-	 * @param string         $ref      The `$ref` value.
-	 * @param SchemaProvider $provider The provider the document came from.
+	 * @param RefOrigin $origin The document carrying the reference (with its fetch URL) and its provider.
+	 * @param string    $ref    The `$ref` value.
 	 *
 	 * @return string|null The resolved URL, or null for a local ref or a host that may not be fetched.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
 	 */
-	public function allowedUrl(RefDocument $document, string $ref, SchemaProvider $provider): ?string {
+	public function allowedUrl(RefOrigin $origin, string $ref): ?string {
 		if (str_starts_with($ref, '#') === true) {
 			return null;
 		}
+
+		$document = $origin->document;
+		$provider = $origin->provider;
 
 		$base = $this->urls->rewrite(url: $this->urls->base(document: $document->document, fetchUrl: $document->fetchUrl), provider: $provider);
 		$url  = $this->urls->rewrite(url: $this->urls->resolve(base: $base, ref: $ref), provider: $provider);

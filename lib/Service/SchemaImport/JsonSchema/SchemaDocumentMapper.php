@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefContext;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefOrigin;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefPointer;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolution;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
@@ -44,17 +45,6 @@ use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceSource;
  */
 class SchemaDocumentMapper
 {
-    private const DROPPED = [
-        '$schema',
-        '$id',
-        'example',
-        'readOnly',
-        'writeOnly',
-        'deprecated',
-        'xml',
-        'externalDocs',
-        'discriminator',
-    ];
 
     /**
      * @param RefResolver       $resolver The shared reference resolver.
@@ -82,62 +72,58 @@ class SchemaDocumentMapper
      */
     public function map(SchemaProvider $provider, RefDocument $source): RefResolution
     {
-        $document   = $source->document;
-        $flattened  = $this->flattened(document: $document, source: $source, provider: $provider);
-        $flat       = $flattened['schema'];
-        $resolution = $this->resolver->resolve(
-            document: new RefDocument(document: $flat + $this->carried(document: $document), fetchUrl: $source->fetchUrl),
-            context: new RefContext(provider: $provider, bound: $this->bound)
-        );
+        $flattened  = $this->flattened(source: $source, provider: $provider);
+        $merged     = new RefDocument(document: $flattened['schema'] + $this->carried(document: $source->document), fetchUrl: $source->fetchUrl);
+        $resolution = $this->resolver->resolve(document: $merged, context: new RefContext(provider: $provider, bound: $this->bound));
 
-        $dropped = [];
-        $resolution->properties = $this->cleanedAll(
-            properties: $resolution->properties,
-            required: (array) ($flat['required'] ?? []),
-            warnings: $dropped
-        );
-        $resolution->warnings   = array_merge($resolution->warnings, $flattened['warnings'], $dropped);
-        $resolution->references = array_merge($resolution->references, $this->parentReferences(parents: $flattened['parents']));
-        return $resolution;
+        $cleaner = new PropertyCleaner();
+        $resolution->properties = $cleaner->all(properties: $resolution->properties, required: (array) ($flattened['schema']['required'] ?? []));
+        return $this->withExtras(resolution: $resolution, extras: $this->extras(flattened: $flattened, cleaner: $cleaner));
     }//end map()
 
     /**
-     * Clean every resolved property, flagging the ones the schema requires.
+     * The notices and allOf parent references the mapping adds to the resolution.
      *
-     * @param array<string, mixed> $properties The resolved properties.
-     * @param array<int, mixed>    $required   The required property names.
-     * @param array<int, mixed>    $warnings   Receives one entry per dropped keyword.
+     * @param array<string, mixed> $flattened The flattened document: warnings and parents.
+     * @param PropertyCleaner      $cleaner   The cleaner that reported the dropped keywords.
      *
-     * @return array<string, mixed> The cleaned properties.
+     * @return array<string, array<int, mixed>> `warnings` and `references`.
      */
-    private function cleanedAll(array $properties, array $required, array &$warnings): array
+    private function extras(array $flattened, PropertyCleaner $cleaner): array
     {
-        $names = array_map('strval', $required);
-        foreach ($properties as $name => $property) {
-            $properties[$name] = $this->cleaned(
-                property: (array) $property,
-                required: in_array((string) $name, $names, true),
-                path: 'properties.'.$name,
-                warnings: $warnings
-            );
-        }
+        return [
+            'warnings' => array_merge($flattened['warnings'], $cleaner->warnings),
+            'references' => $this->parentReferences(parents: $flattened['parents']),
+        ];
+    }//end extras()
 
-        return $properties;
-    }//end cleanedAll()
+    /**
+     * The resolution with the notices and the allOf parent references of the mapping added.
+     *
+     * @param RefResolution        $resolution The resolution.
+     * @param array<string, mixed> $extras     The `warnings` and `references` to add.
+     *
+     * @return RefResolution The resolution.
+     */
+    private function withExtras(RefResolution $resolution, array $extras): RefResolution
+    {
+        $resolution->warnings   = array_merge($resolution->warnings, $extras['warnings']);
+        $resolution->references = array_merge($resolution->references, $extras['references']);
+        return $resolution;
+    }//end withExtras()
 
     /**
      * Flatten a document and collect the notices on the way.
      *
-     * @param array<string, mixed> $document The object schema, also the scope for local `$ref` members.
-     * @param RefDocument          $source   The document with its fetch URL.
-     * @param SchemaProvider       $provider The provider it came from.
+     * @param RefDocument    $source   The document (also the scope for local `$ref` members) with its fetch URL.
+     * @param SchemaProvider $provider The provider it came from.
      *
      * @return array{schema: array<string, mixed>, warnings: array<int, mixed>, parents: array<int, array>} Schema, notices, parents.
      */
-    private function flattened(array $document, RefDocument $source, SchemaProvider $provider): array
+    private function flattened(RefDocument $source, SchemaProvider $provider): array
     {
-        $state  = new FlattenState(scope: $document, source: $source, provider: $provider);
-        $schema = $this->flatten(document: $document, state: $state);
+        $state  = new FlattenState(scope: $source->document, source: $source, provider: $provider);
+        $schema = $this->flatten(document: $source->document, state: $state);
         return ['schema' => $schema, 'warnings' => $state->warnings, 'parents' => $state->parents];
     }//end flattened()
 
@@ -150,20 +136,21 @@ class SchemaDocumentMapper
      */
     private function parentReferences(array $parents): array
     {
-        return array_map(
-            static fn (array $parent): array => [
-                'kind' => 'allOf',
-                'property' => 'allOf:' . $parent['title'],
-                'ref' => $parent['ref'],
-                'resolvedUrl' => $parent['resolvedUrl'],
-                'title' => $parent['title'],
-                'array' => false,
-                'suggested' => 'imported',
-                'inherited' => $parent['inherited'],
-            ],
-            $parents
-        );
+        return array_map(fn (array $parent): array => $this->parentReference(parent: $parent), $parents);
     }//end parentReferences()
+
+    /**
+     * The reference-list entry of one remote allOf parent.
+     *
+     * @param array<string, mixed> $parent The parent fetched while flattening.
+     *
+     * @return array<string, mixed> The entry, kind `allOf`.
+     */
+    private function parentReference(array $parent): array
+    {
+        $entry = ['kind' => 'allOf', 'property' => 'allOf:'.$parent['title'], 'array' => false, 'suggested' => 'imported'];
+        return $entry + array_intersect_key($parent, array_flip(['ref', 'resolvedUrl', 'title', 'inherited']));
+    }//end parentReference()
 
     /**
      * Merge `allOf` members into the document's own properties and required list.
@@ -176,6 +163,26 @@ class SchemaDocumentMapper
     private function flatten(array $document, FlattenState $state): array
     {
         $document += ['properties' => (array) ($document['properties'] ?? []), 'required' => (array) ($document['required'] ?? [])];
+        $first     = count($state->parents);
+        $own       = array_map('strval', array_keys($document['properties']));
+        $document  = $this->withMembers(document: $document, state: $state);
+
+        $state->warnings = array_merge($state->warnings, $this->unmappedVariants(document: $document));
+        $state->childWins(first: $first, own: $own);
+        unset($document['allOf'], $document['oneOf'], $document['anyOf']);
+        return $document;
+    }//end flatten()
+
+    /**
+     * Merge every `allOf` member of the document into it.
+     *
+     * @param array<string, mixed> $document The object schema.
+     * @param FlattenState         $state    The scope, the nesting depth and the notices.
+     *
+     * @return array<string, mixed> The schema with its members merged.
+     */
+    private function withMembers(array $document, FlattenState $state): array
+    {
         foreach ((array) ($document['allOf'] ?? []) as $member) {
             $part = $this->flattenedMember(member: (array) $member, state: $state);
             if ($part !== null) {
@@ -183,10 +190,8 @@ class SchemaDocumentMapper
             }
         }
 
-        $state->warnings = array_merge($state->warnings, $this->unmappedVariants(document: $document));
-        unset($document['allOf'], $document['oneOf'], $document['anyOf']);
         return $document;
-    }//end flatten()
+    }//end withMembers()
 
     /**
      * Flatten one allOf member, or note that it was left out.
@@ -205,15 +210,30 @@ class SchemaDocumentMapper
             return null;
         }
 
-        $state->depth++;
-        $part = $this->flatten(document: $resolved, state: $state);
-        $state->depth--;
-        if (count($state->parents) > $before) {
+        $brought = count($state->parents) > $before;
+        $part    = $this->flattenedDeeper(document: $resolved, state: $state);
+        if ($brought === true) {
             $state->parents[$before]['inherited'] = array_map('strval', array_keys((array) ($part['properties'] ?? [])));
         }
 
         return $part;
     }//end flattenedMember()
+
+    /**
+     * Flatten a member one level down.
+     *
+     * @param array<string, mixed> $document The resolved member.
+     * @param FlattenState         $state    The scope, the nesting depth and the notices.
+     *
+     * @return array<string, mixed> The flattened member.
+     */
+    private function flattenedDeeper(array $document, FlattenState $state): array
+    {
+        $state->depth++;
+        $part = $this->flatten(document: $document, state: $state);
+        $state->depth--;
+        return $part;
+    }//end flattenedDeeper()
 
     /**
      * Merge one flattened allOf member: its properties after the document's own, its required names first.
@@ -280,25 +300,36 @@ class SchemaDocumentMapper
      */
     private function remoteMember(string $ref, FlattenState $state): ?array
     {
-        if ($this->source === null || $state->source === null || $state->provider === null) {
+        $origin = $state->origin();
+        if ($origin === null) {
             return null;
         }
 
-        $url = $this->resolver->allowedUrl(document: $state->source, ref: $ref, provider: $state->provider);
+        $url = $this->resolver->allowedUrl(origin: $origin, ref: $ref);
         if ($url === null) {
             return null;
         }
 
+        $parent = ['ref' => $ref, 'resolvedUrl' => $url];
+        return $state->noted(parent: $parent, document: $this->fetchedParent(origin: $origin, url: $url));
+    }//end remoteMember()
+
+    /**
+     * Fetch an allowed remote parent.
+     *
+     * @param RefOrigin $origin The document and provider the `$ref` is read from.
+     * @param string    $url    The parent's resolved URL.
+     *
+     * @return array<string, mixed>|null The parent schema, or null when it cannot be fetched.
+     */
+    private function fetchedParent(RefOrigin $origin, string $url): ?array
+    {
         try {
-            $document = $this->source->document(provider: $state->provider, url: $url)->document;
-            $title    = (string) ($document['title'] ?? pathinfo($url, PATHINFO_FILENAME));
-            $state->parents[] = ['ref' => $ref, 'resolvedUrl' => $url, 'title' => $title, 'inherited' => []];
-            return $document;
+            return $this->source?->document(provider: $origin->provider, url: $url)->document;
         } catch (SchemaFetchException) {
-            $state->warnings[] = ['code' => 'ref_unresolvable', 'path' => '', 'ref' => $ref, 'resolvedUrl' => $url];
             return null;
         }
-    }//end remoteMember()
+    }//end fetchedParent()
 
     /**
      * The parts of the document that local `$ref`s point into.
@@ -311,55 +342,4 @@ class SchemaDocumentMapper
     {
         return array_intersect_key($document, array_flip(['$id', '$defs', 'definitions', 'components']));
     }//end carried()
-
-    /**
-     * One property without annotation keys the register does not use.
-     *
-     * Every dropped keyword is listed in `$warnings` with its path, so nothing is lost silently.
-     * A nested `required` name list becomes `required: true` on each named child, because the
-     * register keeps `required` as a flag per property and the parent's own flag would overwrite a list.
-     *
-     * @param array<string, mixed> $property The resolved property, possibly an object or an array of objects.
-     * @param bool                 $required Whether the document lists it as required.
-     * @param string               $path     The property path, for the drop report.
-     * @param array<int, mixed>    $warnings Receives one entry per dropped keyword.
-     *
-     * @return array<string, mixed> The property.
-     */
-    private function cleaned(array $property, bool $required, string $path, array &$warnings): array
-    {
-        foreach (self::DROPPED as $keyword) {
-            if (array_key_exists($keyword, $property) === true) {
-                $warnings[] = ['code' => 'keyword_dropped', 'path' => $path.'.'.$keyword, 'message' => sprintf('keyword "%s" dropped', $keyword)];
-                unset($property[$keyword]);
-            }
-        }
-
-        if (is_array($property['items'] ?? null) === true) {
-            $property['items'] = $this->cleaned(property: $property['items'], required: false, path: $path.'.items', warnings: $warnings);
-        }
-
-        if (is_array($property['properties'] ?? null) === true) {
-            $names = [];
-            if (is_array($property['required'] ?? null) === true) {
-                $names = array_map('strval', $property['required']);
-            }
-
-            unset($property['required']);
-            foreach ($property['properties'] as $name => $child) {
-                $property['properties'][$name] = $this->cleaned(
-                    property: (array) $child,
-                    required: in_array((string) $name, $names, true),
-                    path: $path.'.properties.'.$name,
-                    warnings: $warnings
-                );
-            }
-        }
-
-        if ($required === true) {
-            $property['required'] = true;
-        }
-
-        return $property;
-    }//end cleaned()
 }//end class

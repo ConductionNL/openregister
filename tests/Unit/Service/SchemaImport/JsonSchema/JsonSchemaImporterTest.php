@@ -231,6 +231,52 @@ class JsonSchemaImporterTest extends TestCase {
 		$this->assertSame(['type', 'title', 'status'], $parents[0]['inherited']);
 	}
 
+	public function testAPropertyTheChildDeclaresItselfIsNotListedAsInherited(): void {
+		$importer = $this->importer();
+		$this->bodies[self::STATIC . 'adr/Base.schema.json'] = (string) json_encode([
+			'type'       => 'object',
+			'properties' => ['type' => ['type' => 'string'], 'title' => ['type' => 'string']],
+		]);
+		$this->bodies[self::STATIC . 'don/child.json'] = (string) json_encode([
+			'$id'        => self::STATIC . 'don/child',
+			'title'      => 'Child',
+			'type'       => 'object',
+			'allOf'      => [['$ref' => '../adr/Base.schema.json']],
+			'properties' => ['title' => ['type' => 'string', 'maxLength' => 5]],
+		]);
+
+		$result  = $importer->import(new SourceReference($this->don(), 'don/child.json'), ImportOptions::fromArray([]));
+		$parents = array_values(array_filter($result->references, static fn (array $r): bool => ($r['kind'] ?? '') === 'allOf'));
+
+		$this->assertSame(['type'], $parents[0]['inherited']);
+		$this->assertSame(5, $result->properties['title']['maxLength']);
+	}
+
+	public function testALocalMemberWithARemoteParentRecordsOnlyTheParentsOwnProperties(): void {
+		$importer = $this->importer();
+		$this->bodies[self::STATIC . 'adr/Base.schema.json'] = (string) json_encode([
+			'type'       => 'object',
+			'properties' => ['type' => ['type' => 'string']],
+		]);
+		$this->bodies[self::STATIC . 'don/nested.json'] = (string) json_encode([
+			'$id'        => self::STATIC . 'don/nested',
+			'title'      => 'Nested',
+			'type'       => 'object',
+			'allOf'      => [['$ref' => '#/$defs/Mid']],
+			'$defs'      => ['Mid' => [
+				'allOf'      => [['$ref' => '../adr/Base.schema.json']],
+				'properties' => ['localOnly' => ['type' => 'string']],
+			]],
+			'properties' => ['own' => ['type' => 'string']],
+		]);
+
+		$result  = $importer->import(new SourceReference($this->don(), 'don/nested.json'), ImportOptions::fromArray([]));
+		$parents = array_values(array_filter($result->references, static fn (array $r): bool => ($r['kind'] ?? '') === 'allOf'));
+
+		$this->assertSame(['type'], $parents[0]['inherited']);
+		$this->assertArrayHasKey('localOnly', $result->properties);
+	}
+
 	public function testARemoteAllOfParentOnAnUnlistedHostIsLeftOutWithANotice(): void {
 		$importer = $this->importer();
 		$this->bodies[self::STATIC . 'don/outside.json'] = (string) json_encode([

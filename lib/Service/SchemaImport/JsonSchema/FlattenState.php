@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\SchemaImport\JsonSchema;
 
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefOrigin;
 
 /**
  * The scope, nesting depth and notices of one allOf flattening.
@@ -66,5 +67,57 @@ final class FlattenState {
 		public readonly ?SchemaProvider $provider = null
 	) {
 	}//end __construct()
+
+	/**
+	 * Where remote `$ref` members are read from, when a source and provider are known.
+	 *
+	 * @return RefOrigin|null The document and its provider, or null without them.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public function origin(): ?RefOrigin {
+		if ($this->source === null || $this->provider === null) {
+			return null;
+		}
+
+		return new RefOrigin(document: $this->source, provider: $this->provider);
+	}//end origin()
+
+	/**
+	 * Record a fetched remote parent, or the notice that it could not be fetched.
+	 *
+	 * @param array<string, mixed>      $parent   The `$ref` and its resolved URL.
+	 * @param array<string, mixed>|null $document The fetched parent, or null.
+	 *
+	 * @return array<string, mixed>|null The document, unchanged.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public function noted(array $parent, ?array $document): ?array {
+		if ($document === null) {
+			$this->warnings[] = ['code' => 'ref_unresolvable', 'path' => ''] + $parent;
+			return null;
+		}
+
+		$title           = (string) ($document['title'] ?? pathinfo((string) $parent['resolvedUrl'], PATHINFO_FILENAME));
+		$this->parents[] = $parent + ['title' => $title, 'inherited' => []];
+		return $document;
+	}//end noted()
+
+	/**
+	 * A property the document declares itself is not inherited: the child keeps its own definition.
+	 *
+	 * @param int                $first Index of the first parent the document brought.
+	 * @param array<int, string> $own   The property names the document declares itself.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public function childWins(int $first, array $own): void {
+		for ($index = $first; $index < count($this->parents); $index++) {
+			$this->parents[$index]['inherited'] = array_values(array_diff((array) $this->parents[$index]['inherited'], $own));
+		}
+	}//end childWins()
 
 }//end class
