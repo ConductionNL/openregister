@@ -342,3 +342,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T10:32:26Z cc-4 run-end 34m reason:other: review queue empty, remaining coverage candidates already referenced by tests, other red-main stories already in review stories:ConductionNL/openregister#22288,ConductionNL/openregister#17037,ConductionNL/workspace-demo#405
 2026-12-30T14:01:52Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:18:02Z cc-4 end ConductionNL/openregister#22277 PRs #22553 (bulk import validation slice of #22272), #22554 (two scenarios name their covering tests) and #22556 (a throwing cascade is rolled back); portaliq#5380 released with a progress note
+- 2026-12-30T14:18:02Z cc-4 run-end 35m reason:other: review queue empty (the one open promotion was held by another worker), remaining coverage candidates are mostly not built or already excluded, portaliq#5380 needs a seeded keepiq stack for its render stories:ConductionNL/portaliq#5380,ConductionNL/openregister#22272,ConductionNL/openregister#22277
