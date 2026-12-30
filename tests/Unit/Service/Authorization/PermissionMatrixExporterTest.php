@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixExport;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixExporter;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixProvenance;
+use OCA\OpenRegister\Service\Authorization\PermissionMatrixScope;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixRequest;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixSubject;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PermissionMatrixExport::class)]
 #[CoversClass(PermissionMatrixSubject::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixScope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\HoldersRun::class)]
@@ -395,8 +397,7 @@ class PermissionMatrixExporterTest extends TestCase {
 			generatedAt: '2026-11-24T21:00:00+00:00',
 			generatedBy: 'beheerder',
 			instanceId: 'inst-1',
-			level: 'group',
-			denyEnforcement: 'enforcing'
+			scope: new PermissionMatrixScope(level: 'group', denyEnforcement: 'enforcing')
 		);
 	}//end provenance()
 

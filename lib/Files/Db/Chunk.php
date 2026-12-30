@@ -291,7 +291,7 @@ class Chunk extends Entity implements JsonSerializable {
 	 *     createdAt: null|string, updatedAt: null|string,
 	 *     positionReference: array|null}
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {

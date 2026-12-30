@@ -44,7 +44,7 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\EntityRelationDecisionAnswer;
 use OCA\OpenRegister\Controller\Support\EntityRelationPatch;
 use OCA\OpenRegister\Controller\Support\EntityRelationsControllerServices;
-use OCA\OpenRegister\Controller\Support\EntityRelationWriteAccess;
+use OCA\OpenRegister\Controller\Support\RelationSubjectWriteAccess;
 use OCA\OpenRegister\Controller\Trait\RequiresJsonBodyTrait;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
@@ -57,8 +57,6 @@ use OCP\IRequest;
 
 /**
  * Handles the PATCH endpoint for entity-relation decision metadata.
- *
- * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 class EntityRelationsController extends Controller {
 	use RequiresJsonBodyTrait;
@@ -78,18 +76,18 @@ class EntityRelationsController extends Controller {
 	private readonly ControllerSession $session;
 
 	/**
+	 * Whether the acting user may write the relation's parent file, object or email parent.
+	 *
+	 * @var RelationSubjectWriteAccess
+	 */
+	private readonly RelationSubjectWriteAccess $writeAccess;
+
+	/**
 	 * Records the decision and answers with the relation or the refusal.
 	 *
 	 * @var EntityRelationDecisionAnswer
 	 */
 	private readonly EntityRelationDecisionAnswer $decisions;
-
-	/**
-	 * Whether the acting user may write the relation's file, object or email parent.
-	 *
-	 * @var EntityRelationWriteAccess
-	 */
-	private readonly EntityRelationWriteAccess $writeAccess;
 
 	/**
 	 * Constructor.
@@ -109,14 +107,7 @@ class EntityRelationsController extends Controller {
 			decisionVisibility: $services->domain->decisionVisibility,
 			logger: $services->platform->session->logger,
 		);
-		$this->writeAccess = new EntityRelationWriteAccess(
-			rootFolder: $services->platform->rootFolder,
-			permissionHandler: $services->domain->permissionHandler,
-			catalog: $services->mappers->catalog,
-			emailLinkParents: $services->links->emailLinkParents,
-			logger: $services->platform->session->logger,
-			fileOwners: $services->domain->fileOwners,
-		);
+		$this->writeAccess = new RelationSubjectWriteAccess(services: $services);
 	}//end __construct()
 
 	/**

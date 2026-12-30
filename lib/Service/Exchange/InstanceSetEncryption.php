@@ -117,8 +117,7 @@ class InstanceSetEncryption {
 		$header = ($fileHeader ?? self::headerFromText(text: (string)($entry['header'] ?? '')));
 
 		return $this->jobKeys->withKey(
-			credentialId: (string)($entry['credential'] ?? ''),
-			organisation: $organisation,
+			entry: $entry,
 			work: static fn (string $key): mixed => $work($key, $header)
 		);
 	}//end withKey()
@@ -409,7 +408,7 @@ class InstanceSetEncryption {
 	private function passphraseEntry(JobKeyRequest $entry, #[\SensitiveParameter] array $stretch): array {
 		$header = $stretch['header'];
 		$key    = $this->keys->passphraseKey(passphrase: $stretch['passphrase'], header: $header);
-		$credential = $this->jobKeys->store(jobName: $entry->jobName, key: $key, organisation: $entry->organisation, owner: $entry->uid);
+		$credential = $this->jobKeys->store(job: $entry, key: $key);
 		sodium_memzero($key);
 
 		return [

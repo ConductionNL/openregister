@@ -164,7 +164,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @return array<int, string> The list of implemented absolute-IRI types (may be empty).
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Schemas advertise the canonical types they implement)
 	 */
 	public function getImplementedTypes(Schema $schema): array {
@@ -517,7 +517,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @return bool True when the value is a non-empty string with a scheme.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function isAbsoluteIriValue(mixed $value): bool {

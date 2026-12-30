@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
@@ -128,9 +129,7 @@ class MagicMapperPurgeExpiredTest extends TestCase {
 	}
 
 	private function inject(string $property, object $value): void {
-		$reflection = new ReflectionProperty(MagicMapper::class, $property);
-		$reflection->setAccessible(true);
-		$reflection->setValue($this->mapper, $value);
+		MagicMapperFields::set($property, $this->mapper, $value);
 	}
 
 	public function testAMissingTableHasNothingToPurge(): void {
