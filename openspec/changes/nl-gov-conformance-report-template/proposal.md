@@ -5,7 +5,7 @@ The NL GOV conformance report (how well a register's API document follows the Du
 
 ## What changes
 - A report template can name `dataSource.type: "apiConformance"`. Its rows are the rules of the NL GOV rule catalogue, one row per rule, with `id`, `title`, `level`, `result` (`pass`, `fail`, `deviation`, `manual`, `not-probed`), `findingCount` and `registerId`. `register` narrows it to one register; without it the combined document of every register is judged, as the all-registers route does today.
-- The template `nl-gov-conformance-report` ships in OpenRegister's own register configuration (`lib/Settings/report_templates_register.json`), owned by OpenRegister. It has a `grouped` section per `result` (the counts the dialog shows), a `rows` section listing the rules with their result and findings, and a `metric` for the share of rules that pass.
+- The template `nl-gov-conformance-report` ships in OpenRegister's own register configuration (`lib/Settings/report_templates_register.json`), owned by OpenRegister. It has a `grouped` section per `result` (the counts the dialog shows), an `entries` section listing the rules with their result and findings, and a `metric` for the share of rules that pass.
 - The conformance dialog and `GET /api/registers/oas/conformance` and `GET /api/registers/{id}/oas/conformance` read the engine's json render of that template. Exports (csv, xlsx, ods, html, pdf) and schedules use the engine's writers.
 - `NlGovConformanceReport` is deleted. Its result rules (which findings make a rule `fail`, `deviation`, `pass` or `manual`, and how a probe lifts `not-probed`) move, unchanged, into `ApiConformanceRows`, the row source.
 
@@ -15,7 +15,7 @@ The rule catalogue, the document rule classes (`NlGov*Rules`), the response prob
 ## Design
 - Search must not depend on the Oas area. A new Kernel port, `Kernel\Contracts\ApiConformanceRowsInterface`, is answered by `Service\Oas\ApiConformanceRows`, so the engine reads rows through the port and no new edge appears between the areas (the same shape as `ReadableAuditTrailInterface` for the audit trail source).
 - Rights: the rows are about documents, not stored objects, so the engine applies the rights the routes apply today: only a user who may read a register sees its rules judged against it; the all-registers view counts only the registers the user may read.
-- A `metric` or `rows` section over this source is allowed; a filter other than `register`, `result` and `level` is refused with 400, so a typo cannot silently judge everything.
+- A `total`, `grouped` or `entries` section works over this source; a filter other than `register`, `result` and `level` is refused with 400, so a typo cannot silently judge everything.
 - Parity: a fixture document and probe, the figures `NlGovConformanceReport::build` produced for them (captured before the class is removed, kept as a golden file in the test), and the template's render must agree rule by rule and in `counts`. Any deliberate difference is named in the spec delta.
 
 ## Out of scope

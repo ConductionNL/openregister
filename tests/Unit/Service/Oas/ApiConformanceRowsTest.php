@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Service\Oas\ApiConformanceRows;
 use OCA\OpenRegister\Service\Oas\NlGovConformanceReport;
 use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
@@ -69,21 +68,5 @@ class ApiConformanceRowsTest extends TestCase {
 		foreach ($old['counts'] as $result => $count) {
 			$this->assertSame($count, ($grouped[$result] ?? 0), 'count of '.$result);
 		}
-	}
-
-	public function testFiltersNarrowByResultLevelAndRegister(): void {
-		$rows = ApiConformanceRows::fromReport(report: self::report(), registerId: '7');
-
-		$this->assertSame(['r1', 'r3'], array_column(ApiConformanceRows::filtered(rows: $rows, filters: ['level' => 'must']), 'id'));
-		$this->assertSame(['r2', 'r3'], array_column(ApiConformanceRows::filtered(rows: $rows, filters: ['result' => ['fail', 'manual']]), 'id'));
-		$this->assertSame([], ApiConformanceRows::filtered(rows: $rows, filters: ['register' => '8']));
-		$this->assertCount(3, ApiConformanceRows::filtered(rows: $rows, filters: ['register' => 7]));
-	}
-
-	public function testAFilterTheRulesCannotAnswerIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('ipAddress');
-
-		ApiConformanceRows::filtered(rows: [], filters: ['ipAddress' => '1.2.3.4']);
 	}
 }

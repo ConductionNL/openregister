@@ -372,6 +372,11 @@ class ReportTemplateGenerator {
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	private function sectionData(ReportSectionRun $run, array $sets): array {
+		if ($run->source->type === 'apiConformance') {
+			// The rows come through ApiConformanceRowsInterface; it is wired together with its Oas implementation.
+			throw new InvalidArgumentException('The API conformance results are not available as a report data source here');
+		}
+
 		if ($run->source->type !== 'auditTrail') {
 			$run->assertCountsObjects();
 			return $this->objectData(run: $run, sets: $sets);
