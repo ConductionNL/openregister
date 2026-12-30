@@ -45,6 +45,12 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 final class FakeReadableAuditTrail implements ReadableAuditTrailInterface {
 	/**
 	 * The filters and user of the last walk.

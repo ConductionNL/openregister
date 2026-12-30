@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Archival\AnswerOutcome::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionReviewService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Archival\ReviewerAnswer::class)]
 final class AnswerOutcomeTest extends TestCase {
 
 	private const CONFLICT = ['object' => 'linked-1', 'retainedUntil' => '2040-01-01'];
