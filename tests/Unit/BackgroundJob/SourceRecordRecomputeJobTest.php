@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\SourceRecordRecomputeJob;
+use OCA\OpenRegister\BackgroundJob\ForwardedJobRunner;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -27,6 +28,8 @@ use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\Merge\MasterRecomputeService;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\ObjectWriteRunState;
+use OCA\OpenRegister\Service\Object\ObjectWriteChecks;
 use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
@@ -60,11 +63,14 @@ class SourceRecordRecomputeJobTest extends TestCase {
 
 		$job = new SourceRecordRecomputeJob(
 			time: $this->createMock(ITimeFactory::class),
-			actor: new ActorForwardingServices(
-				userSession: $this->createMock(IUserSession::class),
-				userManager: $this->createMock(IUserManager::class),
-				organisation: $this->createMock(OrganisationServiceInterface::class),
-				logger: $this->createMock(LoggerInterface::class)
+			forwarded: new ForwardedJobRunner(
+				time: $this->createMock(ITimeFactory::class),
+				actor: new ActorForwardingServices(
+					userSession: $this->createMock(IUserSession::class),
+					userManager: $this->createMock(IUserManager::class),
+					organisation: $this->createMock(OrganisationServiceInterface::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
 			),
 			recompute: $recompute
 		);
@@ -183,12 +189,11 @@ class SourceRecordRecomputeJobTest extends TestCase {
 		$this->runJob(
 			job: $this->job(
 				recompute: new ObjectWrites(
-					mapper: $this->createMock(MagicObjectWriterInterface::class),
-					saver: $this->createMock(SaveObjectWriterInterface::class),
-					validator: $this->createMock(ObjectValidatorInterface::class),
-					runLocks: $this->createMock(RunLockReleaseInterface::class),
-					masters: new MasterRecomputeService(objectService: $objects, logger: $logger)
-				)
+mapper: $this->createMock(MagicObjectWriterInterface::class),
+saver: $this->createMock(SaveObjectWriterInterface::class),
+checks: new ObjectWriteChecks(validator: $this->createMock(ObjectValidatorInterface::class)),
+runState: new ObjectWriteRunState(runLocks: $this->createMock(RunLockReleaseInterface::class), masters: new MasterRecomputeService(objectService: $objects, logger: $logger))
+)
 			),
 			userId: null,
 			entries: [['masterUuid' => 'm-gone'], ['masterUuid' => 'm-live']]
@@ -213,11 +218,14 @@ class SourceRecordRecomputeJobTest extends TestCase {
 	): SourceRecordRecomputeJob {
 		return new SourceRecordRecomputeJob(
 			time: $this->createMock(ITimeFactory::class),
-			actor: new ActorForwardingServices(
-				userSession: $session ?? $this->createMock(IUserSession::class),
-				userManager: $users ?? $this->createMock(IUserManager::class),
-				organisation: $this->createMock(OrganisationServiceInterface::class),
-				logger: $this->createMock(LoggerInterface::class)
+			forwarded: new ForwardedJobRunner(
+				time: $this->createMock(ITimeFactory::class),
+				actor: new ActorForwardingServices(
+					userSession: $session ?? $this->createMock(IUserSession::class),
+					userManager: $users ?? $this->createMock(IUserManager::class),
+					organisation: $this->createMock(OrganisationServiceInterface::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
 			),
 			recompute: $recompute
 		);

@@ -73,7 +73,7 @@ class UrlStreamOpener {
 	 *
 	 * @return int|null
 	 */
-	private static function statusOf(mixed $headers): ?int {
+	private static function statusOf(mixed $headers): int|null {
 		if (is_array($headers) === false) {
 			return null;
 		}

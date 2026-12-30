@@ -39,6 +39,18 @@ class ServiceRegistrarTest extends TestCase {
 	];
 
 	/**
+	 * Optional dependencies a service keeps inside a collaborator, mapped to the property holding it.
+	 *
+	 * The collaborator is a parameter object, so the assertion descends into it and checks the
+	 * dependency there (ManagedFolderPaths::$documentStore).
+	 *
+	 * @var array<string,string>
+	 */
+	private const HELD_BY = [
+		'OCA\OpenRegister\Service\File\FolderManagementHandler::$documentStore' => 'paths',
+	];
+
+	/**
 	 * register() registers the request-scoped services, the seams and the hand-built object services, in this order.
 	 *
 	 * @return void
@@ -59,6 +71,11 @@ class ServiceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\Object\CacheHandler',
 				'OCA\OpenRegister\Service\ObjectService',
 				'OCA\OpenRegister\Service\File\FolderManagementHandler',
+				'OCA\OpenRegister\Service\Schema\SchemaDiffService',
+				'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner',
+				'OCA\OpenRegister\Service\Schema\SchemaVersioningService',
+				'OCA\OpenRegister\Service\Schema\SchemaRevalidationService',
+				'OCA\OpenRegister\Service\Schema\SchemaMigrationService',
 				'OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices',
 				'OCA\OpenRegister\Service\Object\RenderFileSources',
 			],
@@ -106,7 +123,7 @@ class ServiceRegistrarTest extends TestCase {
 		foreach ($context->factories as $name => $factory) {
 			$service = $factory($container);
 			$this->assertInstanceOf($name, $service, $name);
-			$this->assertFactorySuppliedEveryOptionalDependency(service: $service, allowList: self::LEFT_OUT);
+			$this->assertFactorySuppliedEveryOptionalDependency(service: $service, allowList: self::LEFT_OUT, properties: self::HELD_BY);
 		}
 	}//end testEveryFactoryBuildsItsService()
 

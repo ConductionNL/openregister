@@ -3,7 +3,7 @@
 /**
  * A refused folder bind and the reason it was refused, as the audit trail records it.
  *
- * Built by {@see FolderManagementHandler::logFolderAccessDenied()} for each
+ * Built by {@see FolderBindGuard::logFolderAccessDenied()} for each
  * denial and announced as {@see FolderAccessDeniedEvent}; the Compliance
  * listener turns that into the `folder_access_denied` audit entry.
  *
@@ -70,27 +70,32 @@ final class FolderAccessDenial {
 	 */
 	public function event(): FolderAccessDeniedEvent {
 		$objectEntity = $this->bind->objectEntity;
-		$objectUuid   = null;
-		$register     = null;
-		$schema       = null;
-		if ($objectEntity instanceof ObjectEntity === true) {
-			$objectUuid = $objectEntity->getUuid();
-			if ($objectEntity->getRegister() !== null) {
-				$register = (int) $objectEntity->getRegister();
-			}
-
-			if ($objectEntity->getSchema() !== null) {
-				$schema = (int) $objectEntity->getSchema();
-			}
+		if ($objectEntity instanceof ObjectEntity === false) {
+			$objectEntity = null;
 		}
 
 		return new FolderAccessDeniedEvent(
 			folderId: $this->bind->folderId,
 			actorUid: $this->actorUid(),
 			reason: $this->reason,
-			objectUuid: $objectUuid,
-			register: $register,
-			schema: $schema,
+			objectUuid: $objectEntity?->getUuid(),
+			register: self::idOrNull(value: $objectEntity?->getRegister()),
+			schema: self::idOrNull(value: $objectEntity?->getSchema()),
 		);
 	}//end event()
+
+	/**
+	 * A register or schema id as an integer, or null when the object names none.
+	 *
+	 * @param int|string|null $value The id the object carries.
+	 *
+	 * @return int|null The id, or null.
+	 */
+	private static function idOrNull(int|string|null $value): ?int {
+		if ($value === null) {
+			return null;
+		}
+
+		return (int) $value;
+	}//end idOrNull()
 }//end class

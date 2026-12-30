@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Db\StateHistory;
 /**
  * The object and the lifecycle property whose state intervals the history keeps.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class TrackedProperty {
 

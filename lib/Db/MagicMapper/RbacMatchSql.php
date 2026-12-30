@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Rbac\NestedMatchPath;
 use OCA\OpenRegister\Service\Rbac\RuleColumns;
 
@@ -70,11 +70,11 @@ final class RbacMatchSql {
 	/**
 	 * Constructor.
 	 *
-	 * @param ConditionMatcher $matcher The matcher that resolves dynamic values and knows the metadata.
+	 * @param ConditionMatcherInterface $matcher The matcher that resolves dynamic values and knows the metadata.
 	 * @param RbacSqlDialect   $dialect The dialect values and columns are quoted in.
 	 */
 	public function __construct(
-		public readonly ConditionMatcher $matcher,
+		public readonly ConditionMatcherInterface $matcher,
 		public readonly RbacSqlDialect $dialect,
 	) {
 	}//end __construct()
@@ -453,6 +453,13 @@ final class RbacMatchSql {
 
 		if ($this->dialect->isPostgres() === true) {
 			return "COALESCE({$column}, '[]')::jsonb @> to_jsonb({$quoted}::text)";
+		}
+
+		if ($this->dialect->isSqlite() === true) {
+			// SQLite has no JSON_CONTAINS; json_each walks the array. Only a string
+			// element matches, as JSON_QUOTE makes the MySQL form compare strings.
+			return "EXISTS (SELECT 1 FROM json_each(COALESCE({$column}, '[]')) AS contained"
+				." WHERE contained.type = 'text' AND contained.value = {$quoted})";
 		}
 
 		return "JSON_CONTAINS(COALESCE({$column}, '[]'), JSON_QUOTE({$quoted}))";

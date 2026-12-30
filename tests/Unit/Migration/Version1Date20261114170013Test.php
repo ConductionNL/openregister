@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 
 declare(strict_types=1);
@@ -21,14 +21,15 @@ use OCA\OpenRegister\Migration\Version1Date20261114170013;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Created once with its unique trigger index; a present table is left alone.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114170013
- * @uses   \OCA\OpenRegister\Migration\TargetedMigrationStep
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261114170013::class)]
+#[UsesClass(\OCA\OpenRegister\Migration\TargetedMigrationStep::class)]
 class Version1Date20261114170013Test extends TestCase {
 	use SchemaTableMockTrait;
 

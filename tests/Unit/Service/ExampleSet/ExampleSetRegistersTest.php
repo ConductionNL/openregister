@@ -25,28 +25,29 @@ use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\RegisterDescriptorService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Service\ShippedRegister
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class ExampleSetRegistersTest extends TestCase {
 	/**
 	 * A registers adapter over a container that hands out the given services.
@@ -107,7 +108,7 @@ class ExampleSetRegistersTest extends TestCase {
 	 */
 	public function testRemoveImportForgetsTheJobOnlyWhenEveryObjectWent(): void {
 		$audit = $this->createMock(AuditTrailMapper::class);
-		$audit->method('objectUuidsByImportJobId')->willReturn(['u1', 'u2']);
+		$audit->method('findByImportJobId')->willReturn(array_map(static function (string $uuid): \OCA\OpenRegister\Db\AuditTrail { $row = new \OCA\OpenRegister\Db\AuditTrail(); $row->setObjectUuid($uuid); return $row; }, ['u1', 'u2']));
 		$refuse  = true;
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('deleteObject')->willReturnCallback(static function (ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false) use (&$refuse): bool {

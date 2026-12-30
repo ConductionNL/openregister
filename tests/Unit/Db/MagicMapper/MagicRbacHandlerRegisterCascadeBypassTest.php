@@ -244,13 +244,17 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$organisation->method('isAdminOverrideEnabled')->willReturn(false);
 
 		return new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$this->handler,
-			$organisation,
-			$this->createMock(SchemaTypeConverter::class),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->handler,
+				organizationHandler: $organisation,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 	}//end searchHandler()
@@ -645,15 +649,15 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$inherited = $this->createSchema(authorization: null);
 		$search = $this->searchHandler();
 
-		$this->assertFalse($search->organisationBoundaryWaivedByRbac(schema: $inherited));
-		$this->assertTrue($search->organisationlessRowsAdmittedByRbac(schema: $inherited));
+		$this->assertFalse($search->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $inherited));
+		$this->assertTrue($search->getOrganisationBoundary()->organisationlessRowsAdmittedByRbac(schema: $inherited));
 
 		$ownBlock = $this->createSchema(authorization: ['read' => ['instructors']]);
-		$this->assertFalse($search->organisationBoundaryWaivedByRbac(schema: $ownBlock));
-		$this->assertFalse($search->organisationlessRowsAdmittedByRbac(schema: $ownBlock));
+		$this->assertFalse($search->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $ownBlock));
+		$this->assertFalse($search->getOrganisationBoundary()->organisationlessRowsAdmittedByRbac(schema: $ownBlock));
 
 		$markedBlock = $this->createSchema(authorization: ['read' => [['group' => 'instructors', 'crossOrganisation' => true]]]);
-		$this->assertTrue($search->organisationBoundaryWaivedByRbac(schema: $markedBlock));
+		$this->assertTrue($search->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $markedBlock));
 
 	}//end testAggregationQuestionsFollowTheListDecision()
 
@@ -736,6 +740,6 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 	public function testQuotedCallerGroupsLeaveOutEmptyAndNonStringIds(): void {
 		$this->mockUser(uid: 'juf-01', groups: ['teachers', '', 7, "o'brien-groep"]);
 
-		$this->assertSame(["'teachers'", "'o''brien-groep'"], $this->handler->quotedCallerGroups());
+		$this->assertSame(["'teachers'", "'o''brien-groep'"], (fn (): array => $this->quotedCallerGroups())->call($this->handler));
 	}//end testQuotedCallerGroupsLeaveOutEmptyAndNonStringIds()
 }//end class

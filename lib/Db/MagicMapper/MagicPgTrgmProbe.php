@@ -81,7 +81,7 @@ final class MagicPgTrgmProbe {
 	}//end available()
 
 	/**
-	 * Ask the database.
+	 * Ask the database, remembering a present extension in the cache.
 	 *
 	 * @return bool
 	 */
@@ -95,14 +95,24 @@ final class MagicPgTrgmProbe {
 			return true;
 		}
 
+		$installed = $this->queryInstalled();
+		if ($installed === true) {
+			$this->cache?->set($cacheKey, true, self::PRESENT_TTL);
+		}
+
+		return $installed;
+	}//end isInstalled()
+
+	/**
+	 * Look pg_trgm up in pg_extension; a failed query counts as no.
+	 *
+	 * @return bool
+	 */
+	private function queryInstalled(): bool {
 		try {
 			$stmt = $this->db->prepare("SELECT COUNT(*) FROM pg_extension WHERE extname = 'pg_trgm'");
-			$installed = ((int)$stmt->execute()->fetchOne() > 0);
-			if ($installed === true) {
-				$this->cache?->set($cacheKey, true, self::PRESENT_TTL);
-			}
 
-			return $installed;
+			return ((int)$stmt->execute()->fetchOne() > 0);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[MagicMapper] Failed to check pg_trgm extension availability',
@@ -111,5 +121,5 @@ final class MagicPgTrgmProbe {
 
 			return false;
 		}
-	}//end isInstalled()
+	}//end queryInstalled()
 }//end class

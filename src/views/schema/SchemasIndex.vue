@@ -47,6 +47,18 @@ import {
 			@pageSizeChanged="onPageSizeChanged"
 			@viewModeChange="schemaStore.setViewMode($event)"
 			@select="onSelect">
+			<template #header-actions>
+				<NcButton
+					class="or-import-from-provider"
+					@click="
+						() => {
+							navigationStore.setTransferData(null)
+							navigationStore.setModal('importSchemaWizard')
+						}
+					">
+					{{ t('openregister', 'Import from provider') }}
+				</NcButton>
+			</template>
 			<!-- TODO: Convert EditSchema.vue to a component in @conduction/nextcloud-vue -->
 
 			<!-- Custom card template -->
@@ -69,6 +81,11 @@ import {
 							v-if="hasObjects(row)"
 							class="statusPill statusPill--success">
 							{{ t('openregister', 'In use') }}
+						</span>
+						<span
+							v-if="hasSourceUpdate(row)"
+							class="statusPill statusPill--alert">
+							{{ t('openregister', 'Update available') }}
 						</span>
 						<ManagedBadge :config="getManagingConfiguration(row)" />
 					</div>
@@ -101,7 +118,7 @@ import {
 
 <script>
 import { CnIndexPage } from '@conduction/nextcloud-vue'
-import { NcAppContent } from '@nextcloud/vue'
+import { NcAppContent, NcButton } from '@nextcloud/vue'
 import RegisterSchemaCard from '../../components/cards/RegisterSchemaCard.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import ManagedBadge from '../../components/shared/ManagedBadge.vue'
@@ -144,6 +161,7 @@ export default {
 		IndexRowDescription,
 		ActionMenu,
 		NcAppContent,
+		NcButton,
 		CnIndexPage,
 		ManagedBadge,
 		RegisterSchemaCard,
@@ -286,6 +304,19 @@ export default {
 
 	methods: {
 		classificationLabel,
+
+		/**
+		 * Whether the nightly source check found a newer version of the schema's imported source.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+		 * @param {object} row The schema.
+		 * @return {boolean} True when the last check marked an update.
+		 */
+		hasSourceUpdate(row) {
+			return (
+				row?.configuration?.importSource?.lastCheck?.updateAvailable === true
+			)
+		},
 
 		...headerListMethods(() => schemaStore),
 

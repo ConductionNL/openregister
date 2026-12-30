@@ -44,7 +44,7 @@ final class NoteReplies {
 	 *
 	 * @var string
 	 */
-	private const OBJECT_TYPE = 'openregister';
+	public const OBJECT_TYPE = 'openregister';
 
 	/**
 	 * Constructor.
@@ -134,16 +134,28 @@ final class NoteReplies {
 			throw new InvalidNoteParentException();
 		}
 
-		if ($parent->getObjectType() !== self::OBJECT_TYPE || $parent->getObjectId() !== $draft->objectUuid) {
-			throw new InvalidNoteParentException();
-		}
-
-		if ($draft->readable !== null && $this->visibilityOf(comment: $parent) !== $this->visibility->normalise(value: $draft->readable)) {
+		if ($this->canReplyTo(parent: $parent, draft: $draft) === false) {
 			throw new InvalidNoteParentException();
 		}
 
 		return $parent;
 	}//end parentOf()
+
+	/**
+	 * Whether a reply may hang under this parent: a note on the same object, read by the same audience.
+	 *
+	 * @param IComment  $parent The parent note.
+	 * @param NoteDraft $draft  The reply.
+	 *
+	 * @return bool True when the parent fits the reply.
+	 */
+	private function canReplyTo(IComment $parent, NoteDraft $draft): bool {
+		if ($parent->getObjectType() !== self::OBJECT_TYPE || $parent->getObjectId() !== $draft->objectUuid) {
+			return false;
+		}
+
+		return $draft->readable === null || $this->visibilityOf(comment: $parent) === $this->visibility->normalise(value: $draft->readable);
+	}//end canReplyTo()
 
 	/**
 	 * A note's visibility, as NoteService stores it in the comment's metadata.
@@ -183,4 +195,30 @@ final class NoteReplies {
 
 		return true;
 	}//end exists()
+	/**
+	 * The groups a new note is restricted to: the ones named, else its parent's.
+	 *
+	 * A reply to a note for named groups stays inside those groups, so a
+	 * conversation never leaks out of its audience one reply at a time.
+	 *
+	 * @param NoteDraft    $draft    The note being written.
+	 * @param NoteMetadata $metadata Reads the parent's audience.
+	 *
+	 * @return array<int, string> The groups, empty for none.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function audienceOf(NoteDraft $draft, NoteMetadata $metadata): array {
+		if ($draft->audienceGroups !== [] || $draft->parentId === null) {
+			return $draft->audienceGroups;
+		}
+
+		try {
+			$parent = $this->commentsManager->get((string)$draft->parentId);
+		} catch (CommentsNotFoundException $e) {
+			return [];
+		}
+
+		return $metadata->readAudience(comment: $parent);
+	}//end audienceOf()
 }//end class

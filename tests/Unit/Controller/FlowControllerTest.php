@@ -40,49 +40,51 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Controller\FlowController
- * @uses \OCA\OpenRegister\Controller\Support\FlowCatalogue
- * @uses \OCA\OpenRegister\Controller\Support\FlowNodeTypes
- * @uses \OCA\OpenRegister\Controller\Support\FlowDefinitions
- * @uses \OCA\OpenRegister\Controller\Support\FlowControllerServices
- *
  * The uses-list below is load-bearing, not decoration. phpunit.xml sets
  * `beStrictAboutCoverageMetadata`, so a covers-tagged test that executes an
  * unlisted class is RISKY and PHPUnit discards its coverage entirely — this
  * class's whole coverage was being thrown away over the real FlowAccess it
  * deliberately constructs, and the CI coverage guard read that as the
  * controller being untested.
- *
- * @uses \OCA\OpenRegister\Service\Flow\FlowAccess
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowState
- * @uses \OCA\OpenRegister\Service\Flow\FlowAdoptionRefused
- * @uses \OCA\OpenRegister\Exception\BpmnSchemaInvalid
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnExporter
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter
- * @uses \OCA\OpenRegister\Exception\FlowRunRefused
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport
- * @uses \OCA\OpenRegister\Db\Flow\FlowJson
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportDiagram
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportDocument
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportElements
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportGraph
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportGraphBuilder
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnReading
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchange
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
- * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- * @uses \OCA\OpenRegister\Exception\BpmnImportRefused
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FlowController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowNodeTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAdoptionRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BpmnSchemaInvalid::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnExporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FlowRunRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportDiagram::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportElements::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportGraphBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BpmnImportRefused::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
 class FlowControllerTest extends TestCase {
 
 	/**
@@ -1612,4 +1614,86 @@ class FlowControllerTest extends TestCase {
 
 		$this->assertSame([401, ['error' => 'Not signed in.']], [$response->getStatus(), $response->getData()]);
 	}//end testCreateRefusesWhenTheSessionEndsBeforeTheStepCheck()
+
+	/**
+	 * Update a scheduled, enabled flow through a controller whose version service answers $versions.
+	 *
+	 * @param array<int, \OCA\OpenRegister\Db\FlowVersion> $versions The flow's versions.
+	 *
+	 * @return array<string, mixed> The response body.
+	 */
+	private function enableScheduledFlow(array $versions): array {
+		$flow = new Flow();
+		$flow->setUuid('flow-1');
+		$flow->setEnabled(true);
+		$flow->setTrigger(Flow::TRIGGER_SCHEDULE);
+		$this->flows->method('find')->willReturn(new Flow());
+		$this->flows->method('save')->willReturn($flow);
+		$this->flows->method('issuedWebhookSecrets')->willReturn([]);
+		$this->request->method('getParams')->willReturn(['enabled' => true]);
+		$this->preflight->method('inspect')->willReturn(['blocking' => [], 'warnings' => []]);
+
+		$versionService = $this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionService::class);
+		$versionService->method('versionsOf')->with('flow-1')->willReturn($versions);
+
+		$controller = FlowControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->createMock(EventCatalogService::class),
+			$this->nodes,
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->preflight,
+			$this->flows,
+			$this->access($this->userSession, $this->groupManager, $this->actionAuth),
+			$versionService
+		);
+
+		$response = $controller->update(id: 'flow-1');
+		$this->assertSame(200, $response->getStatus());
+
+		return $response->getData();
+	}//end enableScheduledFlow()
+
+	/**
+	 * A version in the given lifecycle state.
+	 *
+	 * @param string $status The version's status.
+	 *
+	 * @return \OCA\OpenRegister\Db\FlowVersion The version.
+	 */
+	private function versionIn(string $status): \OCA\OpenRegister\Db\FlowVersion {
+		$version = new \OCA\OpenRegister\Db\FlowVersion();
+		$version->setStatus($status);
+
+		return $version;
+	}//end versionIn()
+
+	/**
+	 * Enabling a scheduled flow that has only a draft says it will not fire until a version is published.
+	 *
+	 * @return void
+	 */
+	public function testEnablingAnUnpublishedScheduledFlowWarnsItWillNotFire(): void {
+		$data = $this->enableScheduledFlow(versions: [$this->versionIn(status: \OCA\OpenRegister\Db\FlowVersion::STATUS_DRAFT)]);
+
+		$this->assertCount(1, $data['warnings']);
+		$this->assertSame(\OCA\OpenRegister\Service\Flow\FlowLifecycleRefused::REASON_NO_PUBLISHED_VERSION, $data['warnings'][0]['reason']);
+		$this->assertStringContainsString('will not fire', $data['warnings'][0]['detail']);
+	}//end testEnablingAnUnpublishedScheduledFlowWarnsItWillNotFire()
+
+	/**
+	 * A scheduled flow with a published version, even under an open draft, gets no such warning.
+	 *
+	 * @return void
+	 */
+	public function testAPublishedScheduledFlowGetsNoUnpublishedWarning(): void {
+		$data = $this->enableScheduledFlow(
+			versions: [
+				$this->versionIn(status: \OCA\OpenRegister\Db\FlowVersion::STATUS_DRAFT),
+				$this->versionIn(status: \OCA\OpenRegister\Db\FlowVersion::STATUS_PUBLISHED),
+			]
+		);
+
+		$this->assertSame([], $data['warnings']);
+	}//end testAPublishedScheduledFlowGetsNoUnpublishedWarning()
 }//end class

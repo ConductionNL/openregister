@@ -46,6 +46,9 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowAdoption
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSave
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSaveTarget
  * @uses \OCA\OpenRegister\Db\Flow
  * @uses \OCA\OpenRegister\Db\Flow\FlowViewer
  * @uses \OCA\OpenRegister\Service\Flow\FlowCaller
@@ -55,6 +58,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunDispatch
  * @uses \OCA\OpenRegister\Service\Flow\FlowServicePlatform
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerDelegation
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck
  * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
  */
 final class FlowServiceCoverageTest extends TestCase {

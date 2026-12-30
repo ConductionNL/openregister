@@ -38,14 +38,10 @@ namespace OCA\OpenRegister\Service\Integration;
 use LogicException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Support\FleetAppId;
 use OCP\App\IAppManager;
-use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Routes external integrations' CRUD calls through OpenConnector.
@@ -63,13 +59,6 @@ use RuntimeException;
 class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	use ConnectorRequestTrait;
 
-
-	/**
-	 * The schema slug the connector stores its sources under.
-	 *
-	 * @var string
-	 */
-	private const SOURCE_SCHEMA = 'source';
 
 	/**
 	 * The probe descriptor of a provider that is reachable (or not external).
@@ -99,6 +88,13 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	private readonly ConnectorResponseReader $responses;
 
 	/**
+	 * Finds the connector's source object in whichever register holds it.
+	 *
+	 * @var ConnectorSourceLookup
+	 */
+	private readonly ConnectorSourceLookup $sources;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppManager $appManager NC app manager — used to
@@ -118,6 +114,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 		private LoggerInterface $logger,
 	) {
 		$this->responses = new ConnectorResponseReader();
+		$this->sources   = new ConnectorSourceLookup(container: $container);
 	}//end __construct()
 
 	/**
@@ -169,7 +166,8 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 		// real path below stays 100% intact for non-mock sources; mock is
 		// opt-in per source. {@see resolveMockBody()} for the resolution.
 		if (($target['config']['mock'] ?? false) === true) {
-			return $this->resolveMockBody(config: $target['config'], sourceId: $target['sourceId']);
+			$mock = new ExternalSourceConfig(responses: $this->responses, logger: $this->logger);
+			return $mock->resolveMockBody(config: $target['config'], sourceId: $target['sourceId']);
 		}
 
 		try {
@@ -245,7 +243,8 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 		// audit record) gets a fully-shaped response without a real call.
 		if (($target['config']['mock'] ?? false) === true) {
 			$config = $target['config'];
-			return ['body' => $this->resolveMockBody(config: $config, sourceId: $target['sourceId']), 'meta' => $this->mockMeta(config: $config)];
+			$mock = new ExternalSourceConfig(responses: $this->responses, logger: $this->logger);
+			return ['body' => $mock->resolveMockBody(config: $config, sourceId: $target['sourceId']), 'meta' => $mock->mockMeta(config: $config)];
 		}
 
 		try {
@@ -464,7 +463,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 */
 	private function loadSource(IntegrationProvider $provider): ObjectEntity {
 		try {
-			$source = $this->findSource(sourceId: (string)$provider->getOpenConnectorSource());
+			$source = $this->sources->find(sourceId: (string)$provider->getOpenConnectorSource());
 		} catch (\Throwable $e) {
 			throw $this->sourceMissing(provider: $provider, previous: $e);
 		}
@@ -475,92 +474,6 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 
 		return $source;
 	}//end loadSource()
-
-	/**
-	 * Look the source up in each register slug the connector may use.
-	 *
-	 * This seam replaces `OCA\OpenConnector\Db\SourceMapper`, which ac47457f
-	 * deleted in the chain-C OpenRegister cutover (openregister#3562,
-	 * openregister#3706). The connector stores a source as an object in its own
-	 * register, schema `source`, and reads it with
-	 * `ObjectService::find(id, register, schema, _rbac: false, _multitenancy: false)`.
-	 * The router does the same.
-	 *
-	 * The register slug moved with the app id: integriq's `MigrateRegisterSlug`
-	 * repair step renames `openconnector` to `integriq`. An instance that has
-	 * not run that step still carries the old slug, so the lookup tries every
-	 * spelling {@see FleetAppId::candidates()} knows, newest first.
-	 *
-	 * `find()` matches an object's id, uuid, slug or uri, so a provider may
-	 * declare either the source uuid or its slug. This is a server-side routing
-	 * read, not a user read: RBAC, multitenancy and the read audit trail are off.
-	 *
-	 * @param string $sourceId Source uuid or slug.
-	 *
-	 * @return ObjectEntity|null The source, or null when no register holds it.
-	 *
-	 * @throws \Throwable When ObjectOperationsInterface cannot be resolved or fails for a
-	 *                    reason other than a missing register or object.
-	 *
-	 * @spec openspec/specs/integration-registry/spec.md#requirement-external-strategy-providers-must-route-through-openconnector
-	 */
-	private function findSource(string $sourceId): ?ObjectEntity {
-		if ($sourceId === '') {
-			return null;
-		}
-
-		$objectService = $this->objectService();
-		foreach (FleetAppId::candidates(canonical: 'integriq') as $register) {
-			$source = $this->absentAsNull(
-				read: static fn () => $objectService->find(
-					id: $sourceId,
-					options: new ObjectFindOptions(register: $register, schema: self::SOURCE_SCHEMA, audit: false),
-					_rbac: false,
-					_multitenancy: false
-				)
-			);
-
-			if ($source !== null) {
-				return $source;
-			}
-		}
-
-		return null;
-	}//end findSource()
-
-	/**
-	 * One register's answer to the source lookup, null when it holds none.
-	 *
-	 * A missing register slug or a missing source both surface as
-	 * DoesNotExistException; either way the next spelling may still answer.
-	 *
-	 * @param callable(): ?ObjectEntity $read The lookup in one register.
-	 *
-	 * @return ObjectEntity|null The source, or null when absent here.
-	 */
-	private function absentAsNull(callable $read): ?ObjectEntity {
-		try {
-			return $read();
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-	}//end absentAsNull()
-
-	/**
-	 * The object operations the source lookup reads through.
-	 *
-	 * @return ObjectOperationsInterface The object service, through its Kernel contract.
-	 *
-	 * @throws RuntimeException When the container hands back anything else.
-	 */
-	private function objectService(): ObjectOperationsInterface {
-		$objectService = $this->container->get(ObjectOperationsInterface::class);
-		if ($objectService instanceof ObjectOperationsInterface === false) {
-			throw new RuntimeException('The container did not return an ObjectService.');
-		}
-
-		return $objectService;
-	}//end objectService()
 
 	/**
 	 * Build the `openconnector-source-missing` failure.
@@ -583,172 +496,6 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	}//end sourceMissing()
 
 	/**
-	 * Read the `configuration` array off a resolved OpenConnector source,
-	 * whatever concrete shape the SourceMapper handed back. OpenConnector
-	 * sources are OpenRegister `ObjectEntity` objects whose payload lives
-	 * under `getObject()`; older builds returned a plain array or a
-	 * `jsonSerialize`-able entity. This reads the `configuration` sub-array
-	 * (where the mock flag + canned fixture live) defensively across all
-	 * three shapes, returning an empty array when there is none.
-	 *
-	 * This is the ONLY place the router introspects the source body — and it
-	 * reads transport configuration only (never a credential), so the mock
-	 * short-circuit stays foundation-safe and additive.
-	 *
-	 * @param mixed $source The resolved source entity.
-	 *
-	 * @return array<string,mixed> The source's `configuration` array (possibly empty).
-	 *
-	 * @spec openspec/changes/integration-mock-mode/tasks.md
-	 */
-	private function readSourceConfiguration($source): array {
-		if (is_array($source) === true) {
-			return $this->configurationOf(data: $source);
-		}
-
-		if (is_object($source) === false) {
-			return [];
-		}
-
-		return $this->objectConfiguration(source: $source);
-	}//end readSourceConfiguration()
-
-	/**
-	 * The configuration of a source object: through getObject(), jsonSerialize()
-	 * or getConfiguration(), in that order of preference.
-	 *
-	 * @param object $source The source object.
-	 *
-	 * @return array<string,mixed> The configuration (possibly empty).
-	 */
-	private function objectConfiguration(object $source): array {
-		if (method_exists($source, 'getObject') === true) {
-			return $this->configurationOf(data: $source->getObject());
-		}
-
-		if (method_exists($source, 'jsonSerialize') === true) {
-			return $this->configurationOf(data: $source->jsonSerialize());
-		}
-
-		if (method_exists($source, 'getConfiguration') === true) {
-			return $this->arrayOrEmpty(value: $source->getConfiguration());
-		}
-
-		return [];
-	}//end objectConfiguration()
-
-	/**
-	 * The `configuration` of serialized source data.
-	 *
-	 * @param mixed $data The source data.
-	 *
-	 * @return array<string,mixed> The configuration (possibly empty).
-	 */
-	private function configurationOf(mixed $data): array {
-		if (is_array($data) === false) {
-			return [];
-		}
-
-		return $this->arrayOrEmpty(value: ($data['configuration'] ?? []));
-	}//end configurationOf()
-
-	/**
-	 * The value when it is an array, else an empty array.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return array<mixed>
-	 */
-	private function arrayOrEmpty(mixed $value): array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return [];
-	}//end arrayOrEmpty()
-
-	/**
-	 * Resolve the canned mock body for a flagged source.
-	 *
-	 * The realistic, upstream-shaped fixture is taken from
-	 * `configuration.mockResponse` on the source (so each leaf's fixture lives
-	 * with its source fragment). When a source is flagged `mock:true` but
-	 * carries no `mockResponse`, an empty `{}` body is returned — the leaf's
-	 * own extractor then yields an empty result set rather than fataling, so
-	 * mock mode never produces a 500.
-	 *
-	 * @param array<string,mixed> $config The source's `configuration` array.
-	 * @param string $sourceId The source slug (diagnostics only).
-	 *
-	 * @return array<string,mixed> The canned upstream-shaped body.
-	 *
-	 * @spec openspec/changes/integration-mock-mode/tasks.md
-	 */
-	private function resolveMockBody(array $config, string $sourceId): array {
-		$body = ($config['mockResponse'] ?? []);
-		if (is_array($body) === false) {
-			$this->logger->warning(
-				sprintf(
-					'[ExternalIntegrationRouter] mock source "%s" has a non-array mockResponse; returning empty body.',
-					$sourceId
-				)
-			);
-			return [];
-		}
-
-		return $body;
-	}//end resolveMockBody()
-
-	/**
-	 * Synthesize the `meta` envelope for a mock `callWithMeta()` response. A
-	 * source may override any field via `configuration.mockMeta`; otherwise a
-	 * realistic default is produced — `status:200`, a small non-zero
-	 * `durationMs`, and a fresh fake `correlationId` (so a BRP-style consumer
-	 * that persists the Wet-BRP `X-Correlation-ID` always has a value). No real
-	 * call is made, so the `headers` map carries only the synthesized
-	 * correlation header.
-	 *
-	 * @param array<string,mixed> $config The source's `configuration` array.
-	 *
-	 * @return array{status: int, durationMs: int, correlationId: ?string, headers: array<string,string>}
-	 *
-	 * @spec openspec/changes/integration-mock-mode/tasks.md
-	 */
-	private function mockMeta(array $config): array {
-		$override      = $this->arrayOrEmpty(value: ($config['mockMeta'] ?? []));
-		$correlationId = $this->mockCorrelationId(override: $override);
-		$status        = (int)($override['status'] ?? 200);
-
-		$headers = $this->arrayOrEmpty(value: ($override['headers'] ?? []));
-		if ($correlationId !== null && isset($headers['X-Correlation-ID']) === false) {
-			$headers['X-Correlation-ID'] = $correlationId;
-		}
-
-		return [
-			'status' => $status,
-			'durationMs' => (int)($override['durationMs'] ?? 12),
-			'correlationId' => $correlationId,
-			'headers' => $this->responses->flattenHeaders(headers: $headers),
-		];
-	}//end mockMeta()
-
-	/**
-	 * The mock correlation id: the override's, else a fresh `MOCK-CID-…`.
-	 *
-	 * @param array<string,mixed> $override The `mockMeta` override.
-	 *
-	 * @return string|null
-	 */
-	private function mockCorrelationId(array $override): ?string {
-		$correlationId = ($override['correlationId'] ?? ('MOCK-CID-' . bin2hex(random_bytes(6))));
-		if ($correlationId !== null) {
-			$correlationId = (string)$correlationId;
-		}
-
-		return $correlationId;
-	}//end mockCorrelationId()
-
-	/**
 	 * The connector's CallService FQCN for the id this instance actually has.
 	 *
 	 * The class is OCA\Integriq\Service\CallService on development and
@@ -762,6 +509,17 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 		return (FleetAppId::resolveClass('integriq', 'Service\\CallService')
 			?? 'OCA\\Integriq\\Service\\CallService');
 	}//end callServiceClass()
+
+	/**
+	 * The configuration array of a source in any shape the object service returns.
+	 *
+	 * @param mixed $source The source.
+	 *
+	 * @return array<string, mixed> The configuration.
+	 */
+	private function readSourceConfiguration($source): array {
+		return (new ExternalSourceConfig(responses: $this->responses, logger: $this->logger))->readSourceConfiguration(source: $source);
+	}//end readSourceConfiguration()
 
 	/**
 	 * Invoke the upstream call via OpenConnector's CallService.
@@ -824,34 +582,13 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 * @spec openspec/specs/integration-person-lookup/spec.md#requirement-a-call-may-be-recorded-without-its-bodies
 	 */
 	private function dispatch($source, UpstreamRequest $request) {
-		$method  = $request->method;
-		$options = $request->options;
-		$withholdBodies = (($options['withholdBodies'] ?? false) === true);
-		unset($options['withholdBodies']);
-
+		$call        = $this->connectorCall(source: $source, request: $request);
 		$callService = $this->container->get($this->callServiceClass());
-		$this->assertCanWithholdBodies(callService: $callService, withholdBodies: $withholdBodies);
+		$this->assertCanWithholdBodies(callService: $callService, withholdBodies: $call['withhold']);
 
-		$options = $this->connectorOptions(options: $options);
-		$path = $this->connectorEndpoint(source: $source, path: $request->path);
-
-		if (method_exists($callService, 'call') === true) {
-			$named = self::withholdArguments(withholdBodies: $withholdBodies);
-
-			$response = $callService->call($source, $path, $method, $options, ...$named);
-			$this->assertUpstreamOk(response: $response);
-			return $response;
-		}
-
-		if (method_exists($callService, 'request') === true && $withholdBodies === false) {
-			$response = $callService->request($source, $method, $path, $options);
-			$this->assertUpstreamOk(response: $response);
-			return $response;
-		}
-
-		throw new RuntimeException(
-			'The connector CallService does not expose a known call/request method.'
-		);
+		$response = $this->callConnector(callService: $callService, call: $call);
+		$this->assertUpstreamOk(response: $response);
+		return $response;
 	}//end dispatch()
 
 	/**
@@ -875,21 +612,6 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 			);
 		}
 	}//end assertCanWithholdBodies()
-
-	/**
-	 * The named arguments that ask the connector to withhold bodies, when asked.
-	 *
-	 * @param bool $withholdBodies Whether the call must be recorded without its bodies.
-	 *
-	 * @return array<string, bool>
-	 */
-	private static function withholdArguments(bool $withholdBodies): array {
-		if ($withholdBodies === true) {
-			return ['withholdBodies' => true];
-		}
-
-		return [];
-	}//end withholdArguments()
 
 	/**
 	 * Treat a >= 400 upstream status (carried on the CallLog OpenConnector

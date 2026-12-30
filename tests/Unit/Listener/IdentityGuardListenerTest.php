@@ -26,26 +26,32 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Listener\IdentityGuardListener;
 use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An update may not change an identity value, except inside the migration's rewrite scope.
- *
- * @covers \OCA\OpenRegister\Listener\IdentityGuardListener
- * @uses \OCA\OpenRegister\Service\Schemas\IdentityRewriteScope
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Event\ObjectCreatingEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  */
+#[CoversClass(\OCA\OpenRegister\Listener\IdentityGuardListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\IdentityRewriteScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class IdentityGuardListenerTest extends TestCase {
 
 	private function listener(bool $withIdentity = true): IdentityGuardListener {
@@ -99,6 +105,29 @@ final class IdentityGuardListenerTest extends TestCase {
 		$this->assertSame('zaaksleutel', $errors['constraint']);
 		$this->assertStringContainsString('zaaknummer', $errors['message']);
 	}//end testChangingAnIdentityValueIsRefusedNamingTheProperty()
+
+	/**
+	 * A renumbering PATCH: the guard's refusal, thrown by the mapper as a HookStoppedException
+	 * before the write, reaches the client as 422 naming zaaknummer; the stored case keeps its number.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-caseworker-cannot-renumber-a-case-by-editing-it
+	 */
+	public function testARenumberingPatchIsAnswered422NamingTheProperty(): void {
+		$event = self::renumbering();
+		$this->listener()->handle($event);
+		$this->assertTrue($event->isPropagationStopped());
+
+		$refusal  = new HookStoppedException(message: (string) $event->getErrors()['message'], errors: $event->getErrors());
+		$method   = new \ReflectionMethod(ObjectsController::class, 'hookWriteRefusal');
+		$response = $method->invoke(null, $refusal);
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame('zaaknummer', $response->getData()['errors']['property']);
+		$this->assertStringContainsString('zaaknummer', $response->getData()['error']);
+		$this->assertSame('Z-2026-0042', $event->getOldObject()->getObject()['zaaknummer']);
+	}//end testARenumberingPatchIsAnswered422NamingTheProperty()
 
 	public function testChangingOtherPropertiesIsAllowed(): void {
 		$event = new ObjectUpdatingEvent(

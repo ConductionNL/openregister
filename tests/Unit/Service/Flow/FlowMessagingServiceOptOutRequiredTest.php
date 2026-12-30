@@ -55,6 +55,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageAudience
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageChannels
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 final class FlowMessagingServiceOptOutRequiredTest extends TestCase {
 
 	/**

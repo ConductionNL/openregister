@@ -38,6 +38,8 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
 use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\ObjectWriteRunState;
+use OCA\OpenRegister\Service\Object\ObjectWriteChecks;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
@@ -169,11 +171,10 @@ class ObjectActionFallbackBranchesTest extends TestCase {
 	 */
 	private function writes(): ObjectWrites {
 		return new ObjectWrites(
-			$this->createMock(MagicObjectWriterInterface::class),
-			$this->createMock(SaveObjectWriterInterface::class),
-			$this->createMock(ObjectValidatorInterface::class),
-			$this->createMock(RunLockReleaseInterface::class),
-			$this->createMock(MasterRecomputeInterface::class)
-		);
+$this->createMock(MagicObjectWriterInterface::class),
+$this->createMock(SaveObjectWriterInterface::class),
+new ObjectWriteChecks($this->createMock(ObjectValidatorInterface::class)),
+new ObjectWriteRunState($this->createMock(RunLockReleaseInterface::class), $this->createMock(MasterRecomputeInterface::class))
+);
 	}//end writes()
 }//end class

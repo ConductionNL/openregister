@@ -164,9 +164,33 @@
                     "key": "schema",
                     "label": "Schema",
                     "type": "select",
-                    "help": "Which objects of the register the flow is about. To narrow further, set a scope (one property and one value) in the JSON pane.",
+                    "help": "Which objects of the register the flow is about.",
                     "required": true,
                     "optionsFrom": "/apps/openregister/api/v1/schemas"
+                },
+                {
+                    "key": "scope",
+                    "label": "Scope",
+                    "type": "object",
+                    "help": "Which objects of the schema the flow is about, as {\"property\": \"status\", \"value\": \"open\"}. It is recorded for the overview of rules and does not narrow what starts the flow."
+                },
+                {
+                    "key": "changedFields",
+                    "label": "Changed fields",
+                    "type": "list",
+                    "help": "For \"object updated\": start only when one of these properties changed. Leave empty for every update."
+                },
+                {
+                    "key": "transition",
+                    "label": "Transition",
+                    "type": "object",
+                    "help": "For \"object transitioned\": lists of names, as {\"actions\": [..], \"from\": [..], \"to\": [..]}. Leave empty for every transition."
+                },
+                {
+                    "key": "ignoreWritesFrom",
+                    "label": "Ignore writes from",
+                    "type": "list",
+                    "help": "Flows whose own writes do not start this one, by slug or id, so two flows cannot keep starting each other."
                 }
             ]
         },

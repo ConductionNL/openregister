@@ -216,6 +216,7 @@ class TalkLinkServiceRefactorGoldenTestComment extends TalkLinkServiceRefactorGo
  * @uses \OCA\OpenRegister\Service\TalkLink\RoomPickerRun
  * @uses \OCA\OpenRegister\Service\TalkLink\RoomRefreshRun
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkGateway
+ * @uses \OCA\OpenRegister\Service\TalkLink\TalkInviter
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkLinkFactory
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkRoomFields
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkSession
@@ -378,7 +379,7 @@ class TalkLinkServiceRefactorGoldenTest extends TestCase {
 			);
 		}
 
-		return new TalkLinkService($mapper, $container, $l10n, $this->createMock(SchemaMapperInterface::class), new LinkServiceRuntime($apps, $session, $logger));
+		return new TalkLinkService($mapper, new \OCA\OpenRegister\Service\TalkLink\TalkGateway($container, new LinkServiceRuntime($apps, $session, $logger)), $l10n, $this->createMock(SchemaMapperInterface::class));
 	}//end service()
 
 	/**

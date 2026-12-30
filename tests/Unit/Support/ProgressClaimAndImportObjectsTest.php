@@ -32,22 +32,22 @@ use OCA\OpenRegister\Service\Operations\ReindexProgress;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchema;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
- * @covers \OCA\OpenRegister\Service\Case\CaseTransitionCause
- * @covers \OCA\OpenRegister\Service\Operations\ReindexProgress
- * @covers \OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate
- * @covers \OCA\OpenRegister\Service\Form\FormUploadClaim
- * @covers \OCA\OpenRegister\Service\SchemaImport\ImportedSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition
- * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\CaseItemAudit
- * @uses \OCA\OpenRegister\Service\Case\CaseStateChange
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\HistoryRedactionRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseTransitionCause::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Operations\ReindexProgress::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormUploadClaim::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseStateChange::class)]
 final class ProgressClaimAndImportObjectsTest extends TestCase {
 
 	public function testWithheldIsHiddenThenMasked(): void {
@@ -137,12 +137,12 @@ final class ProgressClaimAndImportObjectsTest extends TestCase {
 	}
 
 	public function testAnImportedSchemaBecomesASchemaArray(): void {
-		$schema = new ImportedSchema(
-			new ImportedSchemaHeading('Zaak', 'Een zaak'),
-			new ImportedSchemaDefinition(['title' => ['type' => 'string']], ['@context' => 'https://schema.org']),
-			['type' => 'url', 'url' => 'https://example.org/zaak.json'],
-			['missing-prop']
-		);
+		$schema = new ImportedSchema([
+			'heading' => new ImportedSchemaHeading('Zaak', 'Een zaak'),
+			'definition' => new ImportedSchemaDefinition(['title' => ['type' => 'string']], ['@context' => 'https://schema.org']),
+			'importSource' => ['type' => 'url', 'url' => 'https://example.org/zaak.json'],
+			'unknownRequested' => ['missing-prop'],
+		]);
 
 		$this->assertSame(['missing-prop'], $schema->unknownRequested());
 		$this->assertSame(
@@ -161,7 +161,7 @@ final class ProgressClaimAndImportObjectsTest extends TestCase {
 	}
 
 	public function testWithoutJsonLdNoJsonLdKeyIsAdded(): void {
-		$schema = new ImportedSchema(new ImportedSchemaHeading('A', ''), new ImportedSchemaDefinition([], []), ['type' => 'file']);
+		$schema = new ImportedSchema(['heading' => new ImportedSchemaHeading('A', ''), 'definition' => new ImportedSchemaDefinition([], []), 'importSource' => ['type' => 'file']]);
 
 		$this->assertSame([], $schema->unknownRequested());
 		$this->assertSame(['importSource' => ['type' => 'file']], $schema->toSchemaArray()['configuration']);

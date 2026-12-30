@@ -70,6 +70,13 @@ class DialectDetector {
 	public const DIALECT_GGM = 'ggm';
 
 	/**
+	 * The dialect for Objecttypen API version records (an objecttype version with its `jsonSchema`).
+	 *
+	 * @var string
+	 */
+	public const DIALECT_OBJECTTYPEN = 'objecttypen';
+
+	/**
 	 * The supported dialect identifiers.
 	 *
 	 * @return array<int, string> The dialect keys.
@@ -82,6 +89,7 @@ class DialectDetector {
 			self::DIALECT_OPENAPI,
 			self::DIALECT_SCHEMA_ORG,
 			self::DIALECT_GGM,
+			self::DIALECT_OBJECTTYPEN,
 		];
 	}//end supportedDialects()
 
@@ -99,6 +107,7 @@ class DialectDetector {
 	 */
 	public function detect(array $document): ?string {
 		return ($this->openApiMarker(document: $document)
+			?? $this->objecttypenMarker(document: $document)
 			?? $this->schemaOrgMarker(document: $document)
 			?? $this->ggmMarker(document: $document)
 			?? $this->jsonSchemaMarker(document: $document));
@@ -118,6 +127,23 @@ class DialectDetector {
 
 		return null;
 	}//end openApiMarker()
+
+	/**
+	 * Objecttypen: a version record with both a `jsonSchema` object and an `objectType` key.
+	 *
+	 * @param array<string, mixed> $document The decoded document.
+	 *
+	 * @return string|null The Objecttypen dialect, or null when not marked.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-005
+	 */
+	private function objecttypenMarker(array $document): ?string {
+		if (is_array($document['jsonSchema'] ?? null) === true && array_key_exists('objectType', $document) === true) {
+			return self::DIALECT_OBJECTTYPEN;
+		}
+
+		return null;
+	}//end objecttypenMarker()
 
 	/**
 	 * Schema.org JSON-LD: a @context referencing schema.org, or a schema.org `@type`.

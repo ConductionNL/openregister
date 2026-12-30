@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 
 /**
  * Where a task step's declared form is checked against: the subject schema and the transition's declared inputs.
@@ -33,11 +33,11 @@ final class TaskFormSources {
 	 * Bundle the services.
 	 *
 	 * @param SchemaMapperInterface      $schemas  Resolves the subject schema.
-	 * @param TransitionEngine           $engine   Reads a transition's declared inputs.
+	 * @param TransitionEngineInterface           $engine   Reads a transition's declared inputs.
 	 */
 	public function __construct(
 		public readonly SchemaMapperInterface $schemas,
-		public readonly TransitionEngine $engine,
+		public readonly TransitionEngineInterface $engine,
 	) {
 	}//end __construct()
 }//end class

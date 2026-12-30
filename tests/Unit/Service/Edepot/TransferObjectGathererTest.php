@@ -26,14 +26,15 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\PackagedFileChecksum;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferObjectGatherer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\TransferObjectGatherer
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Edepot\TransferStores
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferObjectGatherer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\PackagedFileChecksum::class)]
 class TransferObjectGathererTest extends TestCase {
 
 	/**

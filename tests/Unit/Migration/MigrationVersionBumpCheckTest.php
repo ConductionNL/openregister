@@ -281,6 +281,22 @@ class MigrationVersionBumpCheckTest extends TestCase {
 	}
 
 	/**
+	 * A helper class added beside the migrations is not a migration: Nextcloud
+	 * only runs `Version<n>Date<n>.php`, so the version need not move for it.
+	 *
+	 * @return void
+	 */
+	public function testAddingAHelperClassUnderMigrationNeedsNoVersionBump(): void {
+		$dir = $this->repoAtVersion('2.0.14');
+		$this->addMigration($dir, 'TableBlueprint');
+
+		$result = $this->check($dir);
+
+		$this->assertSame(0, $result['code'], "a helper class is not a migration, got:\n" . $result['output']);
+		$this->assertStringContainsString('nothing to check', $result['output']);
+	}
+
+	/**
 	 * A base ref it cannot resolve gets exit 2, never exit 0. A check that
 	 * cannot see the base has no verdict, and reporting a pass there is the
 	 * silent-skip failure this whole gate exists to remove.

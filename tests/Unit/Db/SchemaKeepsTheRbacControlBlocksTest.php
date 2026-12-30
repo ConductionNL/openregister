@@ -8,7 +8,7 @@
  * half of the same mistake: the layer a schema is SAVED through had not been
  * told the new key exists.
  *
- * - `x-openregister-hierarchy` was missing from `Schema::ANNOTATION_VOCABULARY`,
+ * - `x-openregister-hierarchy` was missing from `AnnotationVocabulary::keys()`,
  *   so `setConfiguration()` dropped it. The save-time validator then returned
  *   early on a key that could never be there, and the expander found no edge
  *   to descend: a grant on a root stopped at the root.

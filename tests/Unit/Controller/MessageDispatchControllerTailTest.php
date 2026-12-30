@@ -25,8 +25,10 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EmailDispatchMessage::class)]
 #[CoversClass(MessageDispatchController::class)]
 final class MessageDispatchControllerTailTest extends TestCase {
 

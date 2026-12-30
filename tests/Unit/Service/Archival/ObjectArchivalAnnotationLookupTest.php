@@ -24,24 +24,24 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup;
 use OCA\OpenRegister\Service\Archival\ObjectArchivalAnnotation;
 use OCA\OpenRegister\Service\Archival\RetentionEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use Stringable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\ObjectArchivalAnnotation
- * @uses   \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup
- * @uses   \OCA\OpenRegister\Service\Archival\RetentionEvaluator
- * @uses   \OCA\OpenRegister\Service\Archival\RetentionClock
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Archival\AnnotatedRow
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalContainment
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalParties
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ObjectArchivalAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionClock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnnotatedRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalContainment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalParties::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectArchivalAnnotationLookupTest extends TestCase {
 
 	/**

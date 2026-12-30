@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
  */
 
 declare(strict_types=1);
@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
 use OCA\OpenRegister\Service\Rbac\DenyResolver;
+use OCA\OpenRegister\Service\Rbac\SecondFactorProviders;
 use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\Authentication\TwoFactorAuth\IRegistry;
@@ -73,6 +74,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
  * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
@@ -105,7 +107,7 @@ class MagicRbacSecondFactorTest extends TestCase {
 		$registry->method('getProviderStates')->willReturn(['totp' => $secondFactor]);
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('getAllRegisterIdsWithSchema')->willReturn([]);
-		$gate = new SecondFactorReadGate($registry, $users, $this->createMock(ISession::class), $registers, new NullLogger());
+		$gate = new SecondFactorReadGate(new SecondFactorProviders(registry: $registry, users: $users), $this->createMock(ISession::class), $registers, new NullLogger());
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap([[SecondFactorReadGate::class, $gate]]);

@@ -38,12 +38,13 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Adds the chain-partner identity columns to `openregister_organisations`.
+ *
+ * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md
  */
 final class Version1Date20260901090000 extends SimpleMigrationStep {
 
@@ -55,6 +56,13 @@ final class Version1Date20260901090000 extends SimpleMigrationStep {
 	private const TABLE = 'openregister_organisations';
 
 	/**
+	 * The file that holds the columns this migration adds.
+	 *
+	 * @var string
+	 */
+	private const COLUMNS_FILE = __DIR__ . '/organisation-chain-partner-columns.json';
+
+	/**
 	 * Add the columns when they are absent.
 	 *
 	 * @param IOutput                   $output        Migration output.
@@ -62,6 +70,8 @@ final class Version1Date20260901090000 extends SimpleMigrationStep {
 	 * @param array<string, mixed>      $options       Migration options.
 	 *
 	 * @return ISchemaWrapper The changed schema.
+	 *
+	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper {
@@ -74,18 +84,7 @@ final class Version1Date20260901090000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable(self::TABLE);
-		$added = [];
-
-		foreach ($this->columnSpecifications() as $column) {
-			if ($table->hasColumn($column['name']) === true) {
-				continue;
-			}
-
-			$table->addColumn($column['name'], $column['type'], $column['options']);
-			$added[] = $column['name'];
-		}
-
+		$added = $this->addMissingColumns(table: $schema->getTable(self::TABLE));
 		if ($added === []) {
 			return $schema;
 		}
@@ -93,59 +92,29 @@ final class Version1Date20260901090000 extends SimpleMigrationStep {
 		$output->info(message: 'openregister_organisations: added ' . implode(', ', $added));
 
 		return $schema;
-
 	}//end changeSchema()
 
 	/**
-	 * The columns this migration adds.
+	 * Add the columns the table does not have yet.
 	 *
-	 * @return array<int, array<string, mixed>> The specifications.
+	 * The columns and their database comments are in organisation-chain-partner-columns.json.
+	 *
+	 * @param object $table The organisations table.
+	 *
+	 * @return list<string> The names of the columns added, in order.
 	 */
-	private function columnSpecifications(): array {
-		return [
-			[
-				'name' => 'contact_email',
-				'type' => Types::STRING,
-				'options' => [
-					'notnull' => false,
-					'length' => 255,
-					'comment' => 'Where to reach this organisation about the work, as opposed '
-						. 'to any individual user account inside it.',
-				],
-			],
-			[
-				'name' => 'default_permission_level',
-				'type' => Types::STRING,
-				'options' => [
-					'notnull' => false,
-					'length' => 64,
-					'comment' => 'The access level a share with this organisation starts at. '
-						. 'A DEFAULT, never an authorization decision: ADR-002 Rule 1 keeps '
-						. 'the organisation UUID as the only tenant key, and nothing may '
-						. 'read this column to decide whether an actor may act.',
-				],
-			],
-			[
-				'name' => 'quality_score',
-				'type' => Types::INTEGER,
-				'options' => [
-					'notnull' => false,
-					'comment' => 'Chain-partner quality score, as scored by the installation '
-						. 'that works with them. Nullable with no default: a zero would '
-						. 'read as "scored badly" rather than "not scored".',
-				],
-			],
-			[
-				'name' => 'quality_status',
-				'type' => Types::STRING,
-				'options' => [
-					'notnull' => false,
-					'length' => 64,
-					'comment' => 'The qualitative reading of quality_score.',
-				],
-			],
-		];
+	private function addMissingColumns(object $table): array {
+		$added = [];
+		foreach ((new MigrationData())->read(file: self::COLUMNS_FILE)['columns'] as $name => [$type, $options]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
 
-	}//end columnSpecifications()
+			$table->addColumn($name, $type, $options);
+			$added[] = $name;
+		}
+
+		return $added;
+	}//end addMissingColumns()
 
 }//end class

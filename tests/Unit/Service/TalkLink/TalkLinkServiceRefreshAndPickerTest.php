@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\TalkLink
  * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkGateway
+ * @uses \OCA\OpenRegister\Service\TalkLink\TalkInviter
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkLinkFactory
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkRoomFields
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkSession
@@ -286,10 +287,9 @@ final class TalkLinkServiceRefreshAndPickerTest extends TestCase {
 
 		return new TalkLinkService(
 			$this->mapper,
-			$container,
+			new \OCA\OpenRegister\Service\TalkLink\TalkGateway($container, new LinkServiceRuntime($appManager, $session, $this->logger)),
 			$l10n,
-			$this->createMock(SchemaMapperInterface::class),
-			new LinkServiceRuntime($appManager, $session, $this->logger)
+			$this->createMock(SchemaMapperInterface::class)
 		);
 	}
 

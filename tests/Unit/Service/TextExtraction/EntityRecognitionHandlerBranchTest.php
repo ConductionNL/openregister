@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityExtractionRequest;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
@@ -137,6 +138,8 @@ class EntityRecognitionHandlerBranchTest extends TestCase {
 	}
 
 	public function testExtractFromChunkUnknownMethodFallsBackToRegex(): void {
+		// The backend resolves an unknown method to the effective one, here regex.
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('regex');
 		// Since resolveMethod() was added, unknown methods fall back to regex
 		// (via AnonymisationBackendService::getState()->effectiveMethod or regex
 		// as last resort) instead of throwing. "Some text" contains no PII patterns
@@ -151,8 +154,7 @@ class EntityRecognitionHandlerBranchTest extends TestCase {
 
 		// resolveMethod delegates unknown methods to AnonymisationBackendService.
 		// Return a BackendState that echoes the unknown method so detectEntities throws.
-		$this->anonymisationBackendService->method('getState')
-			->willReturn(new BackendState(false, 'unknown_method', 'unknown_method', []));
+		$this->anonymisationBackendService->method('effectiveMethod')->willReturn('unknown_method');
 
 		$this->expectException(\Exception::class);
 		$this->expectExceptionMessage('Unknown detection method');
@@ -170,6 +172,24 @@ class EntityRecognitionHandlerBranchTest extends TestCase {
 		$this->chunkMapper->method('findBySource')->willReturn([$chunk]);
 		$result = $this->handler->processSourceChunks('file', 1);
 		$this->assertSame(0, $result['chunks_processed']);
+	}
+
+	public function testProcessSourceChunksReadsAnObjectsChunksByItsUuid(): void {
+		$metadata = $this->createChunkMock(1, 'object', 42, 'metadata', -1);
+		$content = $this->createChunkMock(2, 'object', 42, 'nothing personal here');
+		$this->chunkMapper->expects($this->once())->method('findByObjectUuid')->with('uuid-of-a')->willReturn([$metadata, $content]);
+		$this->chunkMapper->expects($this->never())->method('findBySource');
+
+		$result = $this->handler->extractEntities(new EntityExtractionRequest(sourceType: 'object', sourceId: 42, options: ['method' => 'regex'], objectUuid: 'uuid-of-a'));
+
+		$this->assertSame(1, $result['chunks_processed'], 'the object\'s one content chunk, found by its uuid, is processed');
+	}
+
+	public function testProcessSourceChunksWithoutAUuidReadsByTheSourceId(): void {
+		$this->chunkMapper->expects($this->once())->method('findBySource')->with('file', 7)->willReturn([]);
+		$this->chunkMapper->expects($this->never())->method('findByObjectUuid');
+
+		$this->assertSame(0, $this->handler->processSourceChunks('file', 7)['chunks_processed']);
 	}
 
 	public function testProcessSourceChunksHandlesChunkException(): void {

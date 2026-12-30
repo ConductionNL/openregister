@@ -23,7 +23,11 @@
 			{{ t('openregister', 'GraphQL query') }}
 		</p>
 		<div class="queryConsoleEditor" data-test="query-editor">
-			<CodeMirror v-model="query" :basic="true" :dark="dark" />
+			<CodeMirror
+				v-model="query"
+				:basic="true"
+				:dark="dark"
+				:extensions="queryExtensions" />
 		</div>
 
 		<p class="queryConsoleLabel">
@@ -34,7 +38,8 @@
 				v-model="variablesText"
 				:basic="true"
 				:dark="dark"
-				:lang="jsonLanguage" />
+				:lang="jsonLanguage"
+				:extensions="variablesExtensions" />
 		</div>
 
 		<div class="queryConsoleActions">
@@ -76,7 +81,10 @@
 			<table v-if="table !== null" class="queryConsoleTable">
 				<thead>
 					<tr>
-						<th v-for="column in table.columns" :key="column">
+						<th
+							v-for="column in table.columns"
+							:key="column"
+							scope="col">
 							{{ column }}
 						</th>
 					</tr>
@@ -103,6 +111,7 @@
 
 <script>
 import { json } from '@codemirror/lang-json'
+import { EditorView } from '@codemirror/view'
 import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
@@ -157,6 +166,36 @@ export default {
 		 */
 		jsonLanguage() {
 			return json()
+		},
+
+		/**
+		 * Names the query editor after its visible label, for screen readers.
+		 *
+		 * @spec openspec/specs/admin-query-console/spec.md
+		 *
+		 * @return {Array<object>} The editor extensions
+		 */
+		queryExtensions() {
+			return [
+				EditorView.contentAttributes.of({
+					'aria-label': t('openregister', 'GraphQL query'),
+				}),
+			]
+		},
+
+		/**
+		 * Names the variables editor after its visible label, for screen readers.
+		 *
+		 * @spec openspec/specs/admin-query-console/spec.md
+		 *
+		 * @return {Array<object>} The editor extensions
+		 */
+		variablesExtensions() {
+			return [
+				EditorView.contentAttributes.of({
+					'aria-label': t('openregister', 'Variables (JSON)'),
+				}),
+			]
 		},
 
 		/**

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Service\Export\ExportPage;
 use OCA\OpenRegister\Service\Export\ExportRequest;
+use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowStreamClosure;
 use OCA\OpenRegister\Service\Flow\FlowStreamRef;
 use OCA\OpenRegister\Service\Flow\FlowStreamRelease;
@@ -37,23 +38,23 @@ use OCA\OpenRegister\Service\Flow\FlowToken;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun
- * @covers \OCA\OpenRegister\Service\Flow\FlowStreamClosure
- * @covers \OCA\OpenRegister\Service\Export\ExportRequest
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\StoredEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRef
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRelease
- * @uses \OCA\OpenRegister\Service\Flow\FlowToken
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget
- * @uses \OCA\OpenRegister\Service\Export\ExportPage
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStreamClosure::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Export\ExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamRelease::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowToken::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportPage::class)]
 final class ChildRunAndRequestObjectsTest extends TestCase {
 
 	private function subFlowRun(array $config, array $context): SubFlowRun {
@@ -70,13 +71,18 @@ final class ChildRunAndRequestObjectsTest extends TestCase {
 		$token = new FlowToken(['caseId' => 7]);
 		$run = $this->subFlowRun([], [FlowToken::CONTEXT_KEY => $token]);
 
+		$held = FlowRunQueueOptions::HELD_BY_CALLER;
+
 		$child = $run->withChildToken(['input' => 1]);
-		$this->assertSame(['input' => 1, FlowToken::CONTEXT_KEY => ['caseId' => 7]], $child);
+		$this->assertSame(['input' => 1, FlowToken::CONTEXT_KEY => ['caseId' => 7], $held => true], $child);
 
 		// A stored (array) token is read as a value bag; integer keys are dropped.
 		$stored = $this->subFlowRun([], [FlowToken::CONTEXT_KEY => ['a' => 1, 0 => 'list']]);
-		$this->assertSame([FlowToken::CONTEXT_KEY => ['a' => 1]], $stored->withChildToken([]));
-		$this->assertSame([FlowToken::CONTEXT_KEY => []], $this->subFlowRun([], [])->withChildToken([]));
+		$this->assertSame([FlowToken::CONTEXT_KEY => ['a' => 1], $held => true], $stored->withChildToken([]));
+		$this->assertSame([FlowToken::CONTEXT_KEY => [], $held => true], $this->subFlowRun([], [])->withChildToken([]));
+
+		// A child the caller does not wait for is left to the worker.
+		$this->assertSame([FlowToken::CONTEXT_KEY => [], $held => false], $this->subFlowRun(['wait' => false], [])->withChildToken([]));
 	}
 
 	public function testAFinishedChildMergesItsTokenBack(): void {

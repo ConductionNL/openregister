@@ -156,20 +156,33 @@ class DsarController extends Controller {
 			return $subject;
 		}
 
-		$results = $this->objectsForSubject(subject: $subject);
-
-		$exportObjects = array_map(static fn (array $row) => $row['object'], $results);
-
-		return new JSONResponse(
-			data: [
-				'subject' => $subject,
-				'generated' => date('c'),
-				'count' => count($exportObjects),
-				'objects' => $exportObjects,
-			]
-		);
+		return new JSONResponse(data: $this->portabilityExport(subject: $subject));
 
 	}//end portability()
+
+	/**
+	 * The Art 20 export of one data subject: every object that references them.
+	 *
+	 * @param string $subject The data subject
+	 *
+	 * @return array{subject: string, generated: string, count: int, objects: array} The export
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 */
+	private function portabilityExport(string $subject): array {
+		$exportObjects = array_map(
+			static fn (array $row) => $row['object'],
+			$this->objectsForSubject(subject: $subject)
+		);
+
+		return [
+			'subject' => $subject,
+			'generated' => date('c'),
+			'count' => count($exportObjects),
+			'objects' => $exportObjects,
+		];
+
+	}//end portabilityExport()
 
 	/**
 	 * POST /api/avg/erasure — Art 17 right to erasure.
@@ -233,21 +246,28 @@ class DsarController extends Controller {
 			return $this->forbidden();
 		}
 
-		$objectId = (int)($this->request->getParam(key: 'objectId') ?? 0);
-		$changes = $this->request->getParam(key: 'changes', default: []);
-		if ($objectId === 0) {
-			return $this->unprocessable(error: '`objectId` is required');
+		$request = $this->rectificationRequest();
+		if ($request instanceof JSONResponse) {
+			return $request;
 		}
 
-		if (is_array($changes) === false || $changes === []) {
-			return $this->unprocessable(error: '`changes` must be a non-empty object');
-		}
+		[$objectId, $changes] = $request;
 
-		$updated = $this->dsarService->rectifyObjectForSubject(
+		return self::rectified(
 			objectId: $objectId,
-			changes: $changes
+			updated: $this->dsarService->rectifyObjectForSubject(objectId: $objectId, changes: $changes)
 		);
+	}//end rectification()
 
+	/**
+	 * The answer of a rectification: the updated object, or 404 when it was not found or not updated.
+	 *
+	 * @param int                       $objectId The object the rectification named.
+	 * @param array<string, mixed>|null $updated  The updated object, or null.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function rectified(int $objectId, ?array $updated): JSONResponse {
 		if ($updated === null) {
 			return new JSONResponse(
 				data: ['error' => 'Object not found or update failed', 'objectId' => $objectId],
@@ -256,7 +276,26 @@ class DsarController extends Controller {
 		}
 
 		return new JSONResponse(data: $updated);
-	}//end rectification()
+	}//end rectified()
+
+	/**
+	 * The object id and the changes a rectification names, or the 422 refusal.
+	 *
+	 * @return array{0: int, 1: array<string, mixed>}|JSONResponse The pair, or the refusal
+	 */
+	private function rectificationRequest(): array|JSONResponse {
+		$objectId = (int)($this->request->getParam(key: 'objectId') ?? 0);
+		$changes  = $this->request->getParam(key: 'changes', default: []);
+		if ($objectId === 0) {
+			return $this->unprocessable(error: '`objectId` is required');
+		}
+
+		if (is_array($changes) === false || $changes === []) {
+			return $this->unprocessable(error: '`changes` must be a non-empty object');
+		}
+
+		return [$objectId, $changes];
+	}//end rectificationRequest()
 
 	/**
 	 * The subject a subject-rights request names, once the caller is known to be an admin.

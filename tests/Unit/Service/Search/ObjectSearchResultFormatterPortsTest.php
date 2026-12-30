@@ -65,7 +65,7 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 		);
 
 		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
-		$deepLinks->method('resolveDisplayName')->with(3, 5)->willReturn('Dossiq');
+		$deepLinks->method('resolve')->with(3, 5)->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 		$deepLinks->method('resolveUrl')->willReturn($deepLink);
 		$deepLinks->method('resolveIcon')->with(3, 5)->willReturn('icon-dossiq');
 
@@ -74,7 +74,7 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 		$labels->method('resolveSchemaName')->with(5)->willReturn('Zaak');
 		$labels->method('resolveMdiIconUrl')->with(5)->willReturn($mdiIcon);
 
-		return new ObjectSearchResultFormatter($urls, $deepLinks, $labels);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $labels);
 	}
 
 	public function testAResultIsBuiltFromTheAppsLinkAndLabelAndTheRegisterAndSchemaNames(): void {
@@ -98,13 +98,13 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 	}
 
 	public function testIntegrationsBindsTheDeepLinkPortToItsRegistry(): void {
-		$this->assertSame(DeepLinkRegistryService::class, IntegrationWiring::BINDINGS[AppDeepLinksInterface::class]);
+		$this->assertSame(DeepLinkRegistryService::class, IntegrationWiring::bindings()[AppDeepLinksInterface::class]);
 		$this->assertTrue(is_subclass_of(DeepLinkRegistryService::class, AppDeepLinksInterface::class));
 		$this->assertTrue(is_subclass_of(AppDeepLinksInterface::class, DeepLinkResolverInterface::class));
 	}
 
 	public function testConfigurationBindsTheLabelsPortToItsPreviewFormatter(): void {
-		$this->assertSame(ObjectPreviewFormatter::class, ContractBindings::BINDINGS[RegisterSchemaLabelsInterface::class]);
+		$this->assertSame(ObjectPreviewFormatter::class, ContractBindings::bindings()[RegisterSchemaLabelsInterface::class]);
 		$this->assertTrue(is_subclass_of(ObjectPreviewFormatter::class, RegisterSchemaLabelsInterface::class));
 	}
 
@@ -121,7 +121,7 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 		$titleIn = function (string $language, mixed $title) use ($urls, $deepLinks, $labels): string {
 			$factory = $this->createMock(\OCP\L10N\IFactory::class);
 			$factory->method('findLanguage')->willReturn($language);
-			$formatter = new ObjectSearchResultFormatter($urls, $deepLinks, $labels, null, $factory);
+			$formatter = new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $labels, null, $factory);
 
 			return (string)$formatter->format(['title' => $title, '@self' => ['id' => 'u-1', 'register' => 3, 'schema' => 5]], null)->jsonSerialize()['title'];
 		};

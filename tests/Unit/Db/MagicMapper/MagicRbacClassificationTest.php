@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
 use OCA\OpenRegister\Db\Schema;
@@ -172,7 +173,7 @@ class MagicRbacClassificationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOpenSchemaIsNarrowedToTheCallersLabels(): void {
-		$predicate = $this->handlerFor('ann', ['medewerkers'])->buildRbacRowPredicateSql(new RbacAccessCall(schema: self::schema()));
+		$predicate = (new RbacRowPredicate($this->handlerFor('ann', ['medewerkers'])))->forCall(new RbacAccessCall(schema: self::schema()));
 
 		$this->assertNotNull($predicate);
 		$this->assertStringContainsString(' AND ' . self::IN_INTERN . ')', $predicate);
@@ -201,8 +202,8 @@ class MagicRbacClassificationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTopClearanceAndAnAdministratorAreNotNarrowed(): void {
-		$top = $this->handlerFor('cas', ['juristen'])->buildRbacRowPredicateSql(new RbacAccessCall(schema: self::schema()));
-		$admin = $this->handlerFor('root', ['admin'])->buildRbacRowPredicateSql(new RbacAccessCall(schema: self::schema()));
+		$top = (new RbacRowPredicate($this->handlerFor('cas', ['juristen'])))->forCall(new RbacAccessCall(schema: self::schema()));
+		$admin = (new RbacRowPredicate($this->handlerFor('root', ['admin'])))->forCall(new RbacAccessCall(schema: self::schema()));
 
 		$this->assertNotNull($top);
 		$this->assertStringNotContainsString('vertrouwelijkheidaanduiding', $top);
@@ -215,7 +216,7 @@ class MagicRbacClassificationTest extends TestCase {
 	 * @return void
 	 */
 	public function testACeilingAdmittingNoLabelDeniesTheAnonymousList(): void {
-		$predicate = $this->handlerFor(null)->buildRbacRowPredicateSql(
+		$predicate = (new RbacRowPredicate($this->handlerFor(null)))->forCall(
 			new RbacAccessCall(schema: self::schema(authorization: ['read' => ['public']], ceiling: 'openbaar'))
 		);
 
@@ -264,7 +265,7 @@ class MagicRbacClassificationTest extends TestCase {
 			$insert->execute(['uuid-' . $index, 'someone-else', $label]);
 		}
 
-		$predicate = $this->handlerFor('ann', ['medewerkers'])->buildRbacRowPredicateSql(new RbacAccessCall(schema: self::schema()));
+		$predicate = (new RbacRowPredicate($this->handlerFor('ann', ['medewerkers'])))->forCall(new RbacAccessCall(schema: self::schema()));
 
 		$page = $db->query('SELECT _uuid FROM rows WHERE ' . $predicate . ' ORDER BY _uuid LIMIT 20')->fetchAll(PDO::FETCH_COLUMN);
 		$total = (int)$db->query('SELECT COUNT(*) FROM rows WHERE ' . $predicate)->fetchColumn();

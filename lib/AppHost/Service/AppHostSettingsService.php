@@ -32,7 +32,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -340,11 +339,14 @@ class AppHostSettingsService {
 	/**
 	 * A setting value as the text it is stored as; non-scalars as JSON.
 	 *
-	 * @param mixed $value The value.
+	 * Settings arrive as decoded JSON or `IAppConfig` text, so a value is a
+	 * scalar, a list or map, or absent.
+	 *
+	 * @param string|int|float|bool|array<array-key, mixed>|null $value The value.
 	 *
 	 * @return string|null The text, or null when absent.
 	 */
-	private static function settingText(mixed $value): ?string {
+	private static function settingText(string|int|float|bool|array|null $value): ?string {
 		if ($value === null) {
 			return null;
 		}
@@ -619,22 +621,25 @@ class AppHostSettingsService {
 	/**
 	 * Read the app's register JSON and import it through the ConfigurationService.
 	 *
-	 * The service is reached through the Core import contract it implements,
-	 * AppConfigurationImporterInterface, bound to the same ConfigurationService.
+	 * The service is reached through the Kernel import port it implements,
+	 * AppConfigurationImportInterface, bound to the same ConfigurationService.
 	 *
 	 * @param bool $force Force re-import even when already configured.
 	 *
 	 * @return array<string, mixed> Result with `success`, `message`, and `version`.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RegisterDocumentLoader::importOf() is the named constructor of the import.
 	 */
 	private function importRegisterConfiguration(bool $force): array {
-		[$data, $version] = $this->resolveRegisterConfiguration();
-		if ($data === null) {
+		$document = $this->resolveRegisterConfiguration();
+		if ($document[0] === null) {
 			return $this->registerJsonNotFound();
 		}
 
-		$configurationService = $this->container->get('OCA\OpenRegister\Service\AppConfigurationImporterInterface');
+		$configurationService = $this->container->get('OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface');
 		$before = $this->getSettings();
-		$result = $configurationService->importApp(import: new AppImport(appId: $this->appId, data: $data, version: $version, force: $force));
+		$import = RegisterDocumentLoader::importOf(appId: $this->appId, document: $document, force: $force);
+		$result = $configurationService->importApp(import: $import);
 
 		if (empty($result) === false) {
 			$this->auditImport(before: $before, forced: $force);

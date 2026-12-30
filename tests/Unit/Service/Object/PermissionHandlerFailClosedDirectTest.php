@@ -251,12 +251,13 @@ final class PermissionHandlerFailClosedDirectTest extends TestCase {
 	}//end testTheContainersBreakGlassServiceIsUsed()
 
 	/**
-	 * Party role slots: the container's resolver is used, anything else or a failure is none.
+	 * Party role slots: the container's resolver answers, anything else or a failure holds no role.
 	 *
 	 * @return void
 	 */
 	public function testPartyRoleSlotsFromTheContainer(): void {
 		$resolver = $this->createMock(PartyRoleSlotResolver::class);
+		$resolver->expects($this->once())->method('rolesHeldBy')->with('alice', 'obj-1')->willReturn(['zaakbehandelaar']);
 		$answers = [$resolver, new \stdClass(), new RuntimeException('not registered')];
 		$this->container->method('get')->with(PartyRoleSlotResolver::class)->willReturnCallback(
 			static function () use (&$answers): mixed {
@@ -270,9 +271,9 @@ final class PermissionHandlerFailClosedDirectTest extends TestCase {
 		);
 		$handler = $this->handler();
 
-		$this->assertSame($resolver, $this->call($handler, 'partyRoleSlots'));
-		$this->assertNull($this->call($handler, 'partyRoleSlots'));
-		$this->assertNull($this->call($handler, 'partyRoleSlots'));
+		$this->assertSame(['zaakbehandelaar'], $this->call($handler, 'partyRolesHeldBy', 'alice', 'obj-1'));
+		$this->assertSame([], $this->call($handler, 'partyRolesHeldBy', 'alice', 'obj-1'));
+		$this->assertSame([], $this->call($handler, 'partyRolesHeldBy', 'alice', 'obj-1'));
 	}//end testPartyRoleSlotsFromTheContainer()
 
 	/**

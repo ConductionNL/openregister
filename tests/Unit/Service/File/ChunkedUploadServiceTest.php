@@ -39,24 +39,29 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\ChunkedUploadService
- * @covers \OCA\OpenRegister\Db\UploadSession
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses   \OCA\OpenRegister\Service\File\FileTarget
- * @uses   \OCA\OpenRegister\Service\File\FileUpload
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\File\MalwareScanRefusal
- * @uses \OCA\OpenRegister\Service\File\ChunkedUploadOutput
- * @uses \OCA\OpenRegister\Service\File\ChunkedUploadStorage
- * @covers \OCA\OpenRegister\Service\File\UploadCaller
- * @covers \OCA\OpenRegister\Service\File\UploadPart
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\ChunkedUploadService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\UploadSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\MalwareScanRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ChunkedUploadOutput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ChunkedUploadStorage::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\UploadCaller::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\UploadPart::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileActionRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 class ChunkedUploadServiceTest extends TestCase {
 
 	/**

@@ -65,6 +65,7 @@ use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use Exception;
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -1190,7 +1191,7 @@ class SaveObjects {
 	 *
 	 * @return string|null
 	 */
-	private function schemalessRowRefusal(array $row, BulkSafeguardRun $run): ?string {
+	private function schemalessRowRefusal(array $row, BulkSafeguardRun $run): string|null {
 		if ($run->rbac === false) {
 			return null;
 		}
@@ -1758,7 +1759,7 @@ class SaveObjects {
 	 *
 	 * The call-level register wins when the caller named one, because the writer
 	 * stores every row of such a call in that register's table
-	 * (MagicMapper::ultraFastBulkSave()). Screening a row against the register its
+	 * (MagicMapper::ultraFastBulkSaveGroup()). Screening a row against the register its
 	 * `@self.register` names would judge another table than the one written.
 	 * Only without a call-level register does `@self.register` decide.
 	 *
@@ -3622,13 +3623,10 @@ class SaveObjects {
 		$this->logBulkPersist(count: count($transformedObjects));
 
 		// MAXIMUM PERFORMANCE: Always use ultra-fast bulk operations for large imports.
-		return $this->stores->catalog->tables()->ultraFastBulkSave(
-			insertObjects: $transformedObjects,
-			updateObjects: [],
-			register: $this->persistRegister(register: $register),
-			schema: $this->persistSchema(schema: $schema),
-			needsPreUpdateState: $needsPreUpdateState
-		);
+		$group           = new MagicBulkSaveGroup(insertObjects: $transformedObjects, needsPreUpdateState: $needsPreUpdateState);
+		$group->register = $this->persistRegister(register: $register);
+		$group->schema   = $this->persistSchema(schema: $schema);
+		return $this->stores->catalog->tables()->ultraFastBulkSaveGroup(group: $group);
 	}//end persistChunk()
 
 	/**

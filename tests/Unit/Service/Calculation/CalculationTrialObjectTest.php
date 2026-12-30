@@ -25,7 +25,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilder;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialService;
@@ -51,7 +50,7 @@ class CalculationTrialObjectTest extends TestCase
         $evaluator = $this->createMock(CalculationEvaluatorInterface::class);
         $evaluator->expects($this->never())->method('evaluate');
 
-        $result = (new CalculationTrialService(new CalculationAnnotationValidator(), $evaluator, $builder))->tryObject(
+        $result = (new CalculationTrialService($evaluator, $builder))->tryObject(
             ['type' => 'integer', 'expression' => ['frobnicate' => [['prop' => 'aantal']]]],
             new TrialObject(new ObjectEntity(), $this->schemaWith(['aantal' => ['type' => 'integer']]))
         );
@@ -72,7 +71,7 @@ class CalculationTrialObjectTest extends TestCase
             ->willReturn(new DateTimeImmutable('2027-01-02T03:04:05', new DateTimeZone('UTC')));
         $evaluator->method('referencedProperties')->willReturn(['start']);
 
-        $result = (new CalculationTrialService(new CalculationAnnotationValidator(), $evaluator, $builder))->tryObject(
+        $result = (new CalculationTrialService($evaluator, $builder))->tryObject(
             ['type' => 'date', 'expression' => ['prop' => 'start']],
             new TrialObject($object, $schema)
         );

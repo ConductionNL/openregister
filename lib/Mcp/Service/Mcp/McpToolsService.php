@@ -382,8 +382,11 @@ class McpToolsService implements McpToolCatalogueInterface {
 	/**
 	 * Add a provider to the list at runtime (e.g. from external apps).
 	 *
-	 * Idempotent: if a provider with the same `getAppId()` is already
-	 * registered, the call is a no-op. This handles the dual-path case
+	 * Idempotent: if a provider of the same class with the same `getAppId()`
+	 * is already registered, the call is a no-op. An app may ship more than
+	 * one provider (say a workspace provider and a CRM provider): a provider
+	 * of another class is added next to the first, not dropped. The no-op
+	 * handles the dual-path case
 	 * where (a) OR's factory in `McpProviderDiscovery::register`
 	 * collects the provider the app announced on RegisterMcpToolProvidersEvent
 	 * AND (b) the consumer app's own `Application::boot()` also calls
@@ -397,7 +400,7 @@ class McpToolsService implements McpToolCatalogueInterface {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-6
 	 */
 	public function addProvider(IMcpToolProvider $provider): void {
-		$existing = $this->providerWithAppId(appId: $provider->getAppId());
+		$existing = $this->sameProvider(provider: $provider);
 		if ($existing === null) {
 			$this->providers[] = $provider;
 			return;
@@ -410,19 +413,21 @@ class McpToolsService implements McpToolCatalogueInterface {
 	}//end addProvider()
 
 	/**
-	 * The registered provider with the given app id, if any.
+	 * The registered provider that is the same as the given one: same app id and same class.
 	 *
-	 * @param string $appId The app id.
+	 * @param IMcpToolProvider $provider The provider being added.
 	 *
-	 * @return IMcpToolProvider|null The first provider with that app id, or null.
+	 * @return IMcpToolProvider|null The registered match, or null.
+	 *
+	 * @spec openspec/changes/mcp-provider-per-class/specs/mcp-discovery/spec.md
 	 */
-	private function providerWithAppId(string $appId): ?IMcpToolProvider {
+	private function sameProvider(IMcpToolProvider $provider): ?IMcpToolProvider {
 		foreach ($this->providers as $existing) {
-			if ($existing->getAppId() === $appId) {
+			if ($existing->getAppId() === $provider->getAppId() && get_class($existing) === get_class($provider)) {
 				return $existing;
 			}
 		}
 
 		return null;
-	}//end providerWithAppId()
+	}//end sameProvider()
 }//end class

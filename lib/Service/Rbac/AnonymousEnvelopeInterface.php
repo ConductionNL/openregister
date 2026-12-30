@@ -22,33 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface;
+
 /**
  * AnonymousEnvelope, typed for callers outside the Service component.
  *
  * Its outside caller, the anonymous envelope middleware, calls redact() and
- * redactConfiguration(), so that is the whole contract. Binding it in ContractBindings lets that caller resolve
+ * redactConfiguration() through the Core port AnonymousRedactionInterface, so that is
+ * the whole contract. Binding it in ContractBindings lets that caller resolve
  * AnonymousEnvelope without naming the class.
  */
-interface AnonymousEnvelopeInterface {
-	/**
-	 * The output as an anonymous caller may read it, at any depth.
-	 *
-	 * @param mixed $data The output.
-	 *
-	 * @return mixed The output without the withheld `@self` fields.
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 */
-	public function redact(mixed $data): mixed;
-
-	/**
-	 * A register or schema answer as an anonymous caller may read it.
-	 *
-	 * @param mixed $data The answer: one row or a `results` list of rows.
-	 *
-	 * @return mixed The answer without the rows' owner and authorization.
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 */
-	public function redactConfiguration(mixed $data): mixed;
+interface AnonymousEnvelopeInterface extends AnonymousRedactionInterface {
 }//end interface

@@ -23,12 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Search;
 use OCA\OpenRegister\Capabilities\PlatformIntegrations;
 use OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders;
 use OCA\OpenRegister\Search\ObjectsProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders
- * @uses   \OCA\OpenRegister\Capabilities\PlatformIntegrations
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders::class)]
+#[UsesClass(\OCA\OpenRegister\Capabilities\PlatformIntegrations::class)]
 final class UnifiedSearchProvidersTest extends TestCase {
 
 	/**

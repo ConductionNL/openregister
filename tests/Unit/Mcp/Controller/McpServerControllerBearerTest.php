@@ -14,19 +14,20 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\McpServerControllerFactory;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * OAuth 2.1 Bearer clients can reach the MCP endpoint (openregister#4374).
- *
- * @covers \OCA\OpenRegister\Mcp\Controller\McpServerController
- * @uses \OCA\OpenRegister\Mcp\Controller\Support\JsonRpcError
- * @uses \OCA\OpenRegister\Mcp\Controller\Support\McpServerControllerServices
- * @uses \OCA\OpenRegister\Mcp\Controller\Support\McpServerDomain
- * @uses \OCA\OpenRegister\Mcp\Controller\Support\McpServerPlatform
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Controller\McpServerController::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Controller\Support\JsonRpcError::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Controller\Support\McpServerControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Controller\Support\McpServerDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Controller\Support\McpServerPlatform::class)]
 class McpServerControllerBearerTest extends TestCase {
 	/**
 	 * A controller with nobody logged in and the given metadata service.

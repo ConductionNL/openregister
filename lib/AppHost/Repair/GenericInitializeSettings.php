@@ -293,7 +293,7 @@ class GenericInitializeSettings implements IRepairStep {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	protected function manifestDescription(): ?string {
+	protected function manifestDescription(): string|null {
 		$manifestPath = $this->readableManifestPath();
 		if ($manifestPath === null) {
 			return null;
@@ -340,14 +340,8 @@ class GenericInitializeSettings implements IRepairStep {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	protected function manifestDeclaresCredentials(): bool {
-		try {
-			$appManager = ($this->appManager ?? Server::get(IAppManager::class));
-			$manifestPath = $appManager->getAppPath($this->appId) . '/src/manifest.json';
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		if (is_readable($manifestPath) === false) {
+		$manifestPath = $this->readableManifestPath();
+		if ($manifestPath === null) {
 			return false;
 		}
 

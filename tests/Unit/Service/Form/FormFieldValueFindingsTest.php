@@ -18,13 +18,13 @@ use OCA\OpenRegister\Service\Form\FormFieldRules;
 use OCA\OpenRegister\Service\Form\FormFieldValueFindings;
 use OCA\OpenRegister\Service\Form\MappedField;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\FormFieldValueFindings
- * @uses \OCA\OpenRegister\Service\Form\FormFieldRules
- * @uses \OCA\OpenRegister\Service\Form\MappedField
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\MappedField::class)]
 class FormFieldValueFindingsTest extends TestCase {
 
 	private FormFieldValueFindings $findings;

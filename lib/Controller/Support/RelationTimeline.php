@@ -58,7 +58,7 @@ final class RelationTimeline {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-data-integrity-relations/tasks.md#task-3
 	 */
-	public static function build(array $relations): array {
+	public function build(array $relations): array {
 		$timeline = [];
 
 		foreach ($relations as $type => $data) {
@@ -69,12 +69,12 @@ final class RelationTimeline {
 			$singularType = (self::TIMELINE_TYPE_MAP[$type] ?? $type);
 			foreach ($data['results'] as $item) {
 				$item['type'] = $singularType;
-				$item['_sortDate'] = self::sortDate(item: $item);
+				$item['_sortDate'] = $this->sortDate(item: $item);
 				$timeline[] = $item;
 			}
 		}
 
-		return self::newestFirst(timeline: $timeline);
+		return $this->newestFirst(timeline: $timeline);
 	}//end build()
 
 	/**
@@ -84,7 +84,7 @@ final class RelationTimeline {
 	 *
 	 * @return mixed The date, or null when it carries none.
 	 */
-	private static function sortDate(array $item): mixed {
+	private function sortDate(array $item): mixed {
 		$rawDate = ($item['date'] ?? $item['linkedAt'] ?? null);
 		$rawDate = ($rawDate ?? $item['createdAt'] ?? $item['dtstart'] ?? null);
 
@@ -98,7 +98,7 @@ final class RelationTimeline {
 	 *
 	 * @return array<int, array<string, mixed>> The sorted items.
 	 */
-	private static function newestFirst(array $timeline): array {
+	private function newestFirst(array $timeline): array {
 		usort(
 			$timeline,
 			static function (array $a, array $b): int {

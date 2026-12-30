@@ -178,6 +178,15 @@ A schema whose `reference` is no longer found upstream MUST answer `reference_no
 - AND it is not overwritten without that confirmation
 - @e2e exclude {PHPUnit}
 
+#### Scenario: Each conflict is taken from the source or kept local
+- GIVEN an update with two conflicting properties `name` and `code`
+- WHEN the update is applied with `resolvedConflicts: ["name"]` and `keptConflicts: ["code"]`
+- THEN `name` takes the source definition and `code` keeps its local definition
+- AND the update is written through the standard update path (version bump, changelog, breaking-change gate)
+- AND a name in either list that is no conflict of this update is refused with 422 `unknown_conflict` and nothing is written
+- AND a name in both lists is refused with 422 `conflicting_decision` naming it, and nothing is written
+- @e2e exclude {PHPUnit}
+
 #### Scenario: An upstream format addition is a breaking update
 - GIVEN an imported property `postcode` of type `string` without `format`
 - AND the new upstream adds `format: regex`
@@ -257,6 +266,25 @@ All HTTP requests made while browsing, probing, importing or updating from a pro
 - THEN the fetch sends `If-None-Match` and a `304` answer is accepted as live
 - @e2e exclude {PHPUnit}
 
+#### Scenario: A name lookup that fails once is retried
+- GIVEN a host whose first name lookup returns no address and whose second returns a public address
+- WHEN the guard resolves it
+- THEN it asks again, at most twice and with a short wait, and allows the public address
+- @e2e exclude {a flaky resolver cannot be produced from the browser; asserted by tests/Unit/Service/Security/OutboundAddressGuardTest.php::testALookupThatFailsOnceIsRetriedAndAllowed and testALookupThatKeepsFailingStopsAfterTwoRetries}
+
+#### Scenario: A host that cannot be looked up is not called unsafe
+- GIVEN a host that still has no address after the retries
+- WHEN a fetch is attempted
+- THEN it fails with HTTP 502 `host_unresolved` and a message that the address could not be looked up and to try again
+- AND a host that resolves to a private, loopback or reserved address still fails with HTTP 400 `unsafe_url`
+- @e2e exclude {needs a resolver that fails on demand; asserted by tests/Unit/Service/SchemaImport/Fetch/FetchUrlGuardTest.php and tests/Unit/Service/Security/OutboundAddressGuardTest.php::testAPrivateAnswerIsNotRetried}
+
+#### Scenario: A new pick clears the old fetch error
+- GIVEN the import wizard shows a fetch error for a picked item
+- WHEN another item is picked, or "Next" is pressed again
+- THEN the old error banner is gone before anything new is fetched
+- @e2e exclude {asserted by src/modals/schema/ImportSchemaWizard.dom.spec.js "clears a preview error when another item is picked"}
+
 ### Requirement: `$ref` is resolved at import through a confirmed reference plan (REQ-SIE-003)
 
 The importer SHALL resolve `$ref` values before mapping: relative references against the document's `$id` (or its fetch URL), with the provider's `idRewrite` applied; `#/$defs/*`, `#/definitions/*` and `#/components/schemas/*` within the document; other references by fetching. A referenced non-object definition SHALL be inlined. Each referenced object SHALL appear in the preview's reference list with a suggestion: `bound` when a local schema already has that upstream URL as `importSource.upstream.url` or `source`, otherwise `imported`. The import SHALL refuse with HTTP 409 `reference_plan_required` while any reference is undecided. The plan options are `imported` (the referenced schema is imported in the same batch, recursively, depth at most five, a URL imported at most once per batch, a cycle closed by binding to the schema already in the batch), `bound` (an existing local schema by slug) and `inline`. Imported and bound references become OpenRegister relation properties. A reference whose URL fails the fetch guard or lies outside the allowed hosts SHALL be reported as `ref_unresolvable` and kept as a string property with `x-source-ref`.
@@ -321,7 +349,7 @@ The mapper SHALL never emit a `type` array; a nullable union takes its first non
 
 ### Requirement: Objecttypen API instances are schema providers (REQ-SIE-005)
 
-A provider of kind `objecttypen-api` SHALL browse `GET {baseUrl}/api/v2/objecttypes` and `GET .../objecttypes/{uuid}/versions`, offer each version (latest published by default), import the chosen version's `jsonSchema` through the JSON Schema mapper, use the objecttype's `name` and `description` as title and description, and record the version URL and integer as upstream. The token SHALL be sent as `Authorization: Token <token>` to the configured base host only.
+A provider of kind `objecttypen-api` SHALL browse `GET {baseUrl}/api/v2/objecttypes` and `GET .../objecttypes/{uuid}/versions`, offer each version (latest published by default), import the chosen version's `jsonSchema` through the JSON Schema mapper, use the objecttype's `name` and `description` as title and description, and record the version URL and integer as upstream. The token SHALL be sent as `Authorization: Token <token>` to the configured base host only. A `next` link is followed only when it has the same scheme, host and port as the base URL. `upstream.version` is the version integer written as a string (`"2"`). A reference pinned as `<uuid>@<n>` imports that version whatever its status, a draft included; without a pin only the latest published version is imported.
 
 #### Scenario: Import an objecttype version
 - GIVEN a provider with two objecttypes, `Boom` having versions 1 and 2 (2 published)
@@ -380,6 +408,13 @@ The schemas index SHALL offer "Import from provider" beside "Add schema", and a 
 - AND the apply button reads "Apply breaking update" and is enabled only after the acknowledgement checkbox
 - AND after applying, the schema version is bumped and the changelog names both properties
 - @e2e tests/e2e/schema-import/update-from-source.spec.ts
+
+#### Scenario: A folder reference is refused with a clear message
+- GIVEN a tree provider and a reference that is a folder in its listing (no `.json` file)
+- WHEN preview or import is called
+- THEN the answer is 400 `not_a_schema` with the message "This is a folder. Pick a schema inside it."
+- AND no outbound fetch is made
+- @e2e exclude: covered by the unit test JsonSchemaImporterTest::testAFolderReferenceIsRefusedBeforeAnythingIsFetched
 
 #### Scenario: An administrator adds and tests a provider
 - GIVEN an administrator on Settings, Integrations, Schema providers

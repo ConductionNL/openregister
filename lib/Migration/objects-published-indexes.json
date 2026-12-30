@@ -1,0 +1,13 @@
+{
+    "objects_published_indexes": [
+        "objects_published_idx",
+        "objects_depublished_idx",
+        "objects_published_depublished_idx",
+        "objects_register_schema_published_idx",
+        "objects_register_published_idx",
+        "objects_schema_published_idx",
+        "objects_org_published_idx",
+        "objects_created_published_idx",
+        "objects_updated_published_idx"
+    ]
+}

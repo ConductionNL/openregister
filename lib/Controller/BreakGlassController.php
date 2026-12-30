@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -23,12 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Controller\Support\BreakGlassTargets;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -51,25 +48,21 @@ use Throwable;
  * declared groups when the declaration names any, with a reason. Nothing is
  * returned of the record itself; the answer is the grant.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
  */
 class BreakGlassController extends Controller {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                $request    The request.
-	 * @param RegisterMapperInterface $registers  Finds the register.
-	 * @param SchemaMapperInterface   $schemas    Finds the schema.
-	 * @param MagicMapperInterface    $objects    Finds the record without the read check.
-	 * @param BreakGlassService       $breakGlass Takes the grant.
-	 * @param LoggerInterface         $logger     Logs an unexpected failure.
+	 * @param IRequest          $request    The request.
+	 * @param BreakGlassTargets $targets    Finds the schema and the record, declaration first.
+	 * @param BreakGlassService $breakGlass Takes the grant.
+	 * @param LoggerInterface   $logger     Logs an unexpected failure.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
-		private readonly MagicMapperInterface $objects,
+		private readonly BreakGlassTargets $targets,
 		private readonly BreakGlassService $breakGlass,
 		private readonly LoggerInterface $logger,
 	) {
@@ -87,37 +80,57 @@ class BreakGlassController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	#[NoAdminRequired]
 	public function take(string $register, string $schema, string $id): JSONResponse {
 		try {
-			$schemaEntity = $this->schemas->find(id: $schema, _rbac: false, _multitenancy: false);
-			if (BreakGlassDeclaration::fromSchema(schema: $schemaEntity) === null) {
-				throw new NotAuthorizedException(
-					message: 'Schema "' . ((string)($schemaEntity->getSlug() ?? $schemaEntity->getId())) . '" does not offer emergency access'
-				);
-			}
+			$found = $this->targets->find(register: $register, schema: $schema, id: $id);
 
-			$registerEntity = $this->registers->find(id: $register, _rbac: false, _multitenancy: false);
-			$object = $this->objects->find(identifier: $id, register: $registerEntity, schema: $schemaEntity, includeDeleted: false, _rbac: false);
-
-			$grant = $this->breakGlass->take(object: $object, schema: $schemaEntity, reason: $this->request->getParam('reason'));
+			$grant = $this->breakGlass->take(object: $found['object'], schema: $found['schema'], reason: $this->request->getParam('reason'));
 
 			return new JSONResponse($grant, Http::STATUS_CREATED);
-		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[BreakGlassController] Could not take emergency access: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
-			);
-
-			return new JSONResponse(['message' => 'Could not take emergency access'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
+			return $this->refusal(error: $e);
+		}
 	}//end take()
+
+	/**
+	 * The answer to a refused or failed take: 403, 400 or 404 with the reason, else a logged 500.
+	 *
+	 * @param Throwable $error Why the take did not happen.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function refusal(Throwable $error): JSONResponse {
+		if ($error instanceof NotAuthorizedException) {
+			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_FORBIDDEN);
+		}
+
+		if ($error instanceof InvalidArgumentException) {
+			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		if ($error instanceof DoesNotExistException) {
+			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		return $this->failed(error: $error);
+	}//end refusal()
+
+	/**
+	 * Log an unexpected failure and answer 500 without its text.
+	 *
+	 * @param Throwable $error The failure.
+	 *
+	 * @return JSONResponse The 500.
+	 */
+	private function failed(Throwable $error): JSONResponse {
+		$this->logger->error(
+			message: '[BreakGlassController] Could not take emergency access: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $error]
+		);
+
+		return new JSONResponse(['message' => 'Could not take emergency access'], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end failed()
 }//end class

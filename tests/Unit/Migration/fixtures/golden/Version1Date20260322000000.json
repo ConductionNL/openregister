@@ -1,0 +1,113 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_tenant_usage": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "organisation_uuid",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 36,
+                            "comment": "UUID of the organisation"
+                        }
+                    ],
+                    [
+                        "period",
+                        "datetime",
+                        {
+                            "notnull": true,
+                            "comment": "Hourly bucket timestamp for usage aggregation"
+                        }
+                    ],
+                    [
+                        "request_count",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "default": 0,
+                            "comment": "Number of API requests in this period"
+                        }
+                    ],
+                    [
+                        "bandwidth_bytes",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "default": 0,
+                            "comment": "Total response bandwidth in bytes for this period"
+                        }
+                    ],
+                    [
+                        "storage_bytes",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "default": 0,
+                            "comment": "Total storage usage in bytes at time of recording"
+                        }
+                    ],
+                    [
+                        "created",
+                        "datetime",
+                        {
+                            "notnull": false,
+                            "default": null
+                        }
+                    ],
+                    [
+                        "updated",
+                        "datetime",
+                        {
+                            "notnull": false,
+                            "default": null
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "or_tu_org_uuid_idx": [
+                        [
+                            "organisation_uuid"
+                        ],
+                        false
+                    ],
+                    "or_tu_period_idx": [
+                        [
+                            "period"
+                        ],
+                        false
+                    ],
+                    "or_tu_org_period_idx": [
+                        [
+                            "organisation_uuid",
+                            "period"
+                        ],
+                        true
+                    ]
+                }
+            }
+        },
+        "output": [
+            "info: Table openregister_organisations does not exist, skipping",
+            "info: Created table openregister_tenant_usage"
+        ]
+    },
+    "existing": {
+        "tables": [],
+        "output": [
+            "info: Table openregister_organisations does not exist, skipping",
+            "info: Table openregister_tenant_usage already exists, skipping"
+        ]
+    }
+}

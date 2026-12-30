@@ -7,7 +7,7 @@
  * The CalDAV leaf as a projection writer: an engine identity cannot be
  * forged through createObjectTask(); a projected VTODO's update goes through the
  * gate and stores the engine's rendering; without a gate it is refused;
- * findUserCalendar() resolves the NAMED user; and standalone VTODOs behave
+ * the calendar locator resolves the NAMED user; and standalone VTODOs behave
  * exactly as before.
  *
  * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\LinkedTaskDraft;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\TaskLocation;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
+use OCA\OpenRegister\Service\Task\VtodoCalendarLocator;
 use OCA\OpenRegister\Service\TaskService;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -101,8 +102,17 @@ class TaskServiceProjectionTest extends TestCase {
 				: [['id' => 5, 'uri' => 'personal', self::COMPONENTS => 'VTODO']]
 		);
 
-		$this->assertSame(['id' => 9, 'uri' => 'personal'], $this->service()->findUserCalendar('approver'));
-		$this->assertSame(['id' => 5, 'uri' => 'personal'], $this->service()->findUserCalendar());
+		$this->assertSame(['id' => 9, 'uri' => 'personal'], (new VtodoCalendarLocator(calDavBackend: $this->backend))->forUser(uid: 'approver'));
+
+		$read = [];
+		$this->backend->method('getCalendarObjects')->willReturnCallback(
+			static function (int $calendarId) use (&$read): array {
+				$read[] = $calendarId;
+				return [];
+			}
+		);
+		$this->assertSame([], $this->service()->getTasksForObject('obj'));
+		$this->assertSame([5], $read);
 	}
 
 	public function testAProjectedUpdateGoesThroughTheGateAndStoresTheEnginesRendering(): void {

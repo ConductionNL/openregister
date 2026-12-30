@@ -38,21 +38,22 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A non-archivist and an anonymous caller are refused before anything is read or written.
- *
- * @covers \OCA\OpenRegister\Controller\ArchivalController
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalDecisions
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalMappers
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalNomination
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Service\Archival\DestructionReviewService
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ArchivalController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDecisions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalNomination::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionReviewService::class)]
 class ArchivalControllerGateTailW12Test extends TestCase {
 
 	private IUserSession&MockObject $userSession;

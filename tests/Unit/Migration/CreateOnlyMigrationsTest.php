@@ -10,23 +10,23 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every migration step that only creates tables, run against an empty and a fully migrated schema.
  *
- * The steps are found by reading lib/Migration: a step whose source creates a table and neither
- * alters an existing one (`getTable`, `dropTable`), touches rows, nor takes constructor services
- * is in scope, so a new step of that kind is covered without editing this test. On an empty
+ * The steps are found by reading lib/Migration: a step whose source creates a table (itself or through
+ * a TableBlueprint) and neither alters an existing one (`getTable`, `dropTable`), touches rows, nor
+ * takes constructor services is in scope, so a new step of that kind is covered without editing this test. On an empty
  * schema each created table must get exactly one primary key, unique column names, and indexes
  * over columns it has; on a schema where those tables exist the step must create nothing and
  * hand the schema back.
  *
- * @coversNothing Contract over many migration classes; the per-class tests name their own.
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversNothing]
 class CreateOnlyMigrationsTest extends TestCase {
 	use SchemaTableMockTrait;
 
@@ -48,7 +48,7 @@ class CreateOnlyMigrationsTest extends TestCase {
 		$steps = [];
 		foreach (glob(__DIR__ . '/../../../lib/Migration/Version*.php') as $file) {
 			$source = (string) file_get_contents($file);
-			if (str_contains($source, 'createTable(') === false || preg_match(self::OUT_OF_SCOPE, $source) === 1) {
+			if (self::createsATable(source: $source) === false || preg_match(self::OUT_OF_SCOPE, $source) === 1) {
 				continue;
 			}
 
@@ -57,6 +57,17 @@ class CreateOnlyMigrationsTest extends TestCase {
 		}
 
 		return $steps;
+	}
+
+	/**
+	 * Whether a step's source creates a table, itself or through a TableBlueprint.
+	 *
+	 * @param string $source The step's source.
+	 *
+	 * @return bool
+	 */
+	private static function createsATable(string $source): bool {
+		return str_contains($source, 'createTable(') === true || str_contains($source, 'new TableBlueprint(') === true;
 	}
 
 	public function testTheDiscoveryFindsSteps(): void {

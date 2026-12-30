@@ -38,6 +38,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  *
  * @covers \OCA\OpenRegister\Service\Object\CorrectionService
+ * @covers \OCA\OpenRegister\Service\Object\CorrectionAuditing
+ * @covers \OCA\OpenRegister\Service\Object\Correction
+ * @covers \OCA\OpenRegister\Service\Object\CorrectionTarget
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException

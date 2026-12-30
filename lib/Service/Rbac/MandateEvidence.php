@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
@@ -88,24 +89,24 @@ class MandateEvidence implements MandateEvidenceInterface {
 	/**
 	 * The evidence of the grant, or null when the person does not hold it.
 	 *
-	 * @param string      $verb       The verb asked.
-	 * @param string      $uid        The person.
-	 * @param string|null $objectUuid The subject object, if any.
-	 * @param int|null    $registerId The subject's register, if known.
-	 * @param int|null    $schemaId   The schema when there is no subject.
+	 * @param string        $verb The verb asked.
+	 * @param string        $uid  The person.
+	 * @param TaskInterface $task The task: its subject object, that object's register, and the schema when there is no subject.
 	 *
 	 * @return array{verb: string, source: string, rule: mixed, until: string|null, app?: string}|null The evidence, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	#[\Override]
-	public function evidence(string $verb, string $uid, ?string $objectUuid, ?int $registerId, ?int $schemaId): ?array {
+	public function evidence(string $verb, string $uid, TaskInterface $task): array|null {
 		if ($this->isAnswerable(verb: $verb) === false) {
 			return null;
 		}
 
-		$object = $this->subjectOf(uuid: $objectUuid, registerId: $registerId, schemaId: $schemaId);
-		$schema = $this->schemaOf(schemaId: $schemaId, object: $object);
+		$registerId = $task->getRegisterId();
+		$schemaId   = $task->getSchemaId();
+		$object     = $this->subjectOf(uuid: $task->getObjectUuid(), registerId: $registerId, schemaId: $schemaId);
+		$schema     = $this->schemaOf(schemaId: $schemaId, object: $object);
 		if ($schema === null) {
 			return null;
 		}
@@ -188,7 +189,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 *
 	 * @throws \RuntimeException When a subject is named that cannot be loaded.
 	 */
-	private function subjectOf(?string $uuid, ?int $registerId, ?int $schemaId): ?ObjectEntity {
+	private function subjectOf(string|null $uuid, int|null $registerId, int|null $schemaId): ObjectEntity|null {
 		$uuid = trim((string)$uuid);
 		if ($uuid === '') {
 			return null;

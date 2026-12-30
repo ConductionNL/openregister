@@ -73,10 +73,11 @@ class CommentsCollectionCatalogTest extends TestCase {
 	}
 
 	public function testAnAppsCollectionAcceptsOnlyThePairsThatAppClaimed(): void {
-		$this->deepLinks->method('resolveAppId')->willReturnMap(
+		$claim = static fn (string $app): DeepLinkRegistration => new DeepLinkRegistration(appId: $app, registerSlug: 'r', schemaSlug: 's', urlTemplate: '');
+		$this->deepLinks->method('resolve')->willReturnMap(
 			[
-				[3, 7, 'dossiq'],
-				[3, 8, 'pipelinq'],
+				[3, 7, $claim('dossiq')],
+				[3, 8, $claim('pipelinq')],
 				[4, 9, null],
 			]
 		);
@@ -88,7 +89,7 @@ class CommentsCollectionCatalogTest extends TestCase {
 	}
 
 	public function testTheLegacyCollectionAcceptsEveryObject(): void {
-		$this->deepLinks->expects($this->never())->method('resolveAppId');
+		$this->deepLinks->expects($this->never())->method('resolve');
 
 		$this->assertTrue($this->catalog()->accepts('openregister', 4, 9));
 	}

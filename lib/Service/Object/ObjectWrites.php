@@ -21,13 +21,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use DateTime;
-use OCA\OpenRegister\Db\EmptyPropertyClaim;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use Opis\JsonSchema\ValidationResult;
 use UnexpectedValueException;
@@ -45,16 +43,14 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @param MagicObjectWriterInterface $mapper    The object mapper (update).
 	 * @param SaveObjectWriterInterface  $saver     The save path.
-	 * @param ObjectValidatorInterface   $validator The schema validator.
-	 * @param RunLockReleaseInterface    $runLocks  The run-lock registry.
-	 * @param MasterRecomputeInterface   $masters   The master recompute.
+	 * @param ObjectWriteChecks          $checks    The validation half.
+	 * @param ObjectWriteRunState        $runState  The run-lock, master and claim half.
 	 */
 	public function __construct(
 		private readonly MagicObjectWriterInterface $mapper,
 		private readonly SaveObjectWriterInterface $saver,
-		private readonly ObjectValidatorInterface $validator,
-		private readonly RunLockReleaseInterface $runLocks,
-		private readonly MasterRecomputeInterface $masters,
+		private readonly ObjectWriteChecks $checks,
+		private readonly ObjectWriteRunState $runState,
 	) {
 	}//end __construct()
 
@@ -135,7 +131,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 */
 	#[\Override]
 	public function validate(array $object, Schema|int|string|null $schema=null): ValidationResult {
-		return $this->validator->validateObject(object: $object, schema: $schema);
+		return $this->checks->validate(object: $object, schema: $schema);
 	}//end validate()
 
 	/**
@@ -149,7 +145,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 */
 	#[\Override]
 	public function releaseRunLocks(string $runId): int {
-		return $this->runLocks->releaseRunLocks(runUuid: $runId);
+		return $this->runState->releaseRunLocks(runId: $runId);
 	}//end releaseRunLocks()
 
 	/**
@@ -164,7 +160,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 */
 	#[\Override]
 	public function sweepOrphanedRunLocks(DateTime $now, int $limit=100): int {
-		return $this->runLocks->sweepOrphaned(now: $now, limit: $limit);
+		return $this->runState->sweepOrphanedRunLocks(now: $now, limit: $limit);
 	}//end sweepOrphanedRunLocks()
 
 	/**
@@ -178,7 +174,7 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 */
 	#[\Override]
 	public function recomputeMaster(string $objectUuid): void {
-		$this->masters->recompute(masterUuid: $objectUuid);
+		$this->runState->recomputeMaster(objectUuid: $objectUuid);
 	}//end recomputeMaster()
 
 	/**
@@ -190,17 +186,15 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 *
 	 * @return mixed What the write returned.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) EmptyPropertyClaim is the request-scoped claim the mapper reads.
-	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
 	#[\Override]
 	public function fillWhileEmpty(string $uuid, string $property, callable $write): mixed {
-		EmptyPropertyClaim::hold(uuid: $uuid, property: $property);
+		$this->runState->holdClaim(uuid: $uuid, property: $property);
 		try {
 			return $write();
 		} finally {
-			EmptyPropertyClaim::consume(uuid: $uuid);
+			$this->runState->releaseClaim(uuid: $uuid);
 		}
 	}//end fillWhileEmpty()
 
@@ -215,6 +209,6 @@ final class ObjectWrites implements ObjectWriterInterface {
 	 */
 	#[\Override]
 	public function generateErrorMessage(ValidationResult $result): string {
-		return $this->validator->generateErrorMessage(result: $result);
+		return $this->checks->generateErrorMessage(result: $result);
 	}//end generateErrorMessage()
 }//end class

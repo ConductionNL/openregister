@@ -96,7 +96,7 @@ class ObjectSearchResultSublineGoldenTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		return new ObjectSearchResultFormatter($urlGenerator, $this->deepLinkRegistry, $preview);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview);
 	}//end formatter()
 
 	/**
@@ -116,7 +116,7 @@ class ObjectSearchResultSublineGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testSublineNamesRegisterAndSchemaOnlyWhenKnown(): void {
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$formatter = $this->formatter();
 
 		$both = $formatter->format(['@self' => ['id' => 'u1', 'register' => 7, 'schema' => 9]], null)->jsonSerialize()['subline'];

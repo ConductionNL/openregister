@@ -23,17 +23,18 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Response;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A publish that succeeded with a refused schedule says so in a header.
- *
- * @covers \OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ScheduleRefusalMiddlewareTest extends TestCase {
 	/**
 	 * The response after the middleware saw these refusals.

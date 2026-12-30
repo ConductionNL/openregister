@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IUserManager;
 /**
  * The incoming-webhook trigger node.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeInterface, IFlowNodeConfigForm {
 
@@ -91,7 +91,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -103,7 +103,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	#[\Override]
 	public function getDisplayName(): string {
@@ -115,7 +115,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -130,7 +130,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	#[\Override]
 	public function getIcon(): string {
@@ -142,7 +142,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	#[\Override]
 	public function configKeys(): array {
@@ -163,7 +163,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	#[\Override]
 	public function configForm(): array {
@@ -185,11 +185,13 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	private function profileField(): array {
 		return $this->jsonField(
 			key: WebhookVerificationProfile::KEY,
-			label: $this->l10n->t('Signature profile'),
-			help: $this->l10n->t(
-				'Used when the caller signs as a profile describes. A JSON object: credentialRef, algorithm, header, prefix, encoding, '
-				. 'signedContent, timestampHeader, toleranceSeconds and secretSelector. The secret stays in the credential.'
-			)
+			text: [
+				'label' => $this->l10n->t('Signature profile'),
+				'help' => $this->l10n->t(
+					'Used when the caller signs as a profile describes. A JSON object: credentialRef, algorithm, header, prefix, encoding, '
+					. 'signedContent, timestampHeader, toleranceSeconds and secretSelector. The secret stays in the credential.'
+				),
+			]
 		);
 	}//end profileField()
 
@@ -201,11 +203,13 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	private function deliveryIdField(): array {
 		return $this->jsonField(
 			key: WebhookTriggerOptions::DELIVERY_ID,
-			label: $this->l10n->t('Delivery id'),
-			help: $this->l10n->t(
-				'Where the caller puts the id of a delivery, so a repeat starts no second run: {"header": "…"} or {"bodyPath": "…"}. '
-				. 'Empty reads X-Delivery-Id.'
-			)
+			text: [
+				'label' => $this->l10n->t('Delivery id'),
+				'help' => $this->l10n->t(
+					'Where the caller puts the id of a delivery, so a repeat starts no second run: {"header": "…"} or {"bodyPath": "…"}. '
+					. 'Empty reads X-Delivery-Id.'
+				),
+			]
 		);
 	}//end deliveryIdField()
 
@@ -217,8 +221,10 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	private function challengeField(): array {
 		return $this->jsonField(
 			key: WebhookTriggerOptions::CHALLENGE,
-			label: $this->l10n->t('Challenge'),
-			help: $this->l10n->t('Answer a GET that checks the address by echoing one query parameter: {"queryParam": "…", "pattern": "…"}.')
+			text: [
+				'label' => $this->l10n->t('Challenge'),
+				'help' => $this->l10n->t('Answer a GET that checks the address by echoing one query parameter: {"queryParam": "…", "pattern": "…"}.'),
+			]
 		);
 	}//end challengeField()
 
@@ -274,14 +280,13 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	/**
 	 * A form field holding a JSON object.
 	 *
-	 * @param string $key   The config key.
-	 * @param string $label The label.
-	 * @param string $help  The help text.
+	 * @param string                             $key  The config key.
+	 * @param array{label: string, help: string} $text The label and the help text.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function jsonField(string $key, string $label, string $help): array {
-		return ['key' => $key, 'label' => $label, 'type' => 'textarea', 'help' => $help];
+	private function jsonField(string $key, array $text): array {
+		return ['key' => $key, 'label' => $text['label'], 'type' => 'textarea', 'help' => $text['help']];
 	}//end jsonField()
 
 	/**
@@ -309,7 +314,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 * @throws InvalidArgumentException When it names no existing acting identity, an unknown authentication method, or a
 	 *                                  malformed response, verification profile, delivery-id rule or challenge.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
@@ -416,7 +421,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 */
 	private static function assertWebhookOptions(array $config): void {
 		if (self::authenticationOf(config: $config) === self::AUTH_PROFILE) {
-			WebhookVerificationProfile::fromConfig(config: $config);
+			WebhookVerificationProfile::allFromConfig(config: $config);
 		}
 
 		WebhookTriggerOptions::check(config: $config);

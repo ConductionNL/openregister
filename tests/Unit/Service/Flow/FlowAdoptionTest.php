@@ -66,6 +66,9 @@ use OCA\OpenRegister\Service\Flow\FlowServicePlatform;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowAdoption
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSave
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSaveTarget
  * @covers \OCA\OpenRegister\Service\Flow\FlowAdoptionRefused
  *
  * @uses \OCA\OpenRegister\Db\Flow

@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacMatchSql;
 use OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
@@ -84,6 +85,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
@@ -165,15 +167,17 @@ final class TokenCeilingTest extends TestCase {
 	/**
 	 * The ceiling under test.
 	 *
+	 * @param \Closure|null $tableColumns A table's columns by table name.
+	 *
 	 * @return TokenCeiling The ceiling.
 	 */
-	private function ceiling(): TokenCeiling {
+	private function ceiling(?\Closure $tableColumns = null): TokenCeiling {
 		$matcher = $this->matcher();
 
 		return new TokenCeiling(
-			narrower: new TokenGrantNarrower(),
 			compiler: new RbacMatchSql($matcher, new RbacSqlDialect($this->createMock(ContainerInterface::class), new NullLogger())),
-			matcher: $matcher
+			matcher: $matcher,
+			tableColumns: $tableColumns
 		);
 	}//end ceiling()
 
@@ -200,6 +204,25 @@ final class TokenCeilingTest extends TestCase {
 		$this->assertStringContainsString("'lev-42'", $predicate);
 		$this->assertNotSame(TokenCeiling::NONE, $predicate);
 	}//end testTheRowConditionBecomesThePredicate()
+
+	/**
+	 * A grant whose condition names a column the call's table lacks reaches no row there, without an error.
+	 *
+	 * @return void
+	 */
+	public function testAConditionOnAColumnTheQueriedTableLacksReachesNoRow(): void {
+		$columns = static fn (string $table): array => $table === 'openregister_table_1_3'
+			? ['_uuid' => true, 'status' => true]
+			: ['_uuid' => true, 'status' => true, 'leverancier' => true];
+		$ceiling = $this->ceiling(tableColumns: $columns);
+		$authorization = self::narrowed(grant: self::supplierGrant());
+
+		$this->assertSame(TokenCeiling::NONE, $ceiling->predicate(call: self::call(authorization: $authorization)->onTable(tableName: 'openregister_table_1_3')));
+
+		$having = $ceiling->predicate(call: self::call(authorization: $authorization)->onTable(tableName: 'openregister_table_2_3'));
+		$this->assertNotSame(TokenCeiling::NONE, $having);
+		$this->assertStringContainsString('leverancier', (string)$having);
+	}//end testAConditionOnAColumnTheQueriedTableLacksReachesNoRow()
 
 	public function testAVerbTheGrantLacksReachesNoRow(): void {
 		$this->assertSame(
@@ -302,13 +325,13 @@ final class TokenCeilingTest extends TestCase {
 
 	public function testTheAdministratorsRowPredicateIsTheCeiling(): void {
 		$call = (new RbacAccessCall(schema: self::schema(), columnPrefix: 't.'))->forAction(action: 'read');
-		$predicate = $this->adminHandler(grant: self::supplierGrant())->buildRbacRowPredicateSql(call: $call);
+		$predicate = (new RbacRowPredicate($this->adminHandler(grant: self::supplierGrant())))->forCall(call: $call);
 
 		$this->assertNotNull($predicate, 'an administrator holding a supplier token is not unfiltered');
 		$this->assertStringContainsString("'lev-42'", $predicate);
 
 		$this->assertNull(
-			$this->adminHandler(grant: null)->buildRbacRowPredicateSql(call: self::call(authorization: null)),
+			(new RbacRowPredicate($this->adminHandler(grant: null)))->forCall(call: self::call(authorization: null)),
 			'without a token the administrator keeps the bypass'
 		);
 	}//end testTheAdministratorsRowPredicateIsTheCeiling()

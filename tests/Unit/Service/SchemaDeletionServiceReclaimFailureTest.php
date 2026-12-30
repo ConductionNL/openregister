@@ -17,7 +17,9 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\SchemaDeletionService;
+use OCA\OpenRegister\Service\SchemaDefinitionMappers;
 use OCA\OpenRegister\Service\SchemaDeletionStores;
+use OCA\OpenRegister\Service\SchemaObjectPorts;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -52,14 +54,11 @@ class SchemaDeletionServiceReclaimFailureTest extends TestCase {
 				$this->callback(static fn (array $ctx): bool => $ctx['schemaId'] === 42 && $ctx['error'] === 'catalog offline')
 			);
 
-		$service = new SchemaDeletionService(
+		$service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$db,
 			new SchemaDeletionStores(
-				tables: $magic,
-				reader: $magic,
-				access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(),
-				registerMapper: $this->createMock(RegisterMapper::class),
-				schemaMapper: $this->createMock(SchemaMapper::class),
+				objects: new SchemaObjectPorts(tables: $magic, reader: $magic, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess()),
+				definitions: new SchemaDefinitionMappers(registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->createMock(SchemaMapper::class)),
 				auditTrailMapper: $this->createMock(AuditTrailMapper::class)
 			),
 			$logger

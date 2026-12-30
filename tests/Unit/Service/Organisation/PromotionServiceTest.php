@@ -32,8 +32,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface;
 use OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException;
+use OCA\OpenRegister\Service\Organisation\PromotionAudit;
 use OCA\OpenRegister\Service\Organisation\PromotionComponent;
 use OCA\OpenRegister\Service\Organisation\PromotionPackageReaderInterface;
+use OCA\OpenRegister\Service\Organisation\PromotionTransport;
 use OCA\OpenRegister\Service\Organisation\PromotionRemap;
 use OCA\OpenRegister\Service\Organisation\PromotionService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -48,6 +50,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(PromotionService::class)]
+#[UsesClass(PromotionAudit::class)]
 #[UsesClass(PromotionRemap::class)]
 #[UsesClass(PromotionComponent::class)]
 #[UsesClass(PromotionRefusedException::class)]
@@ -55,6 +58,7 @@ use RuntimeException;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Organisation\PromotionTransport::class)]
 final class PromotionServiceTest extends TestCase {
 
 	private const SOURCE = '11111111-1111-4111-8111-111111111111';
@@ -113,10 +117,8 @@ final class PromotionServiceTest extends TestCase {
 
 		return new PromotionService(
 			organisations: $this->organisations,
-			package: $this->package,
-			landing: $this->landing,
-			auditEntries: $this->audit,
-			userSession: $session,
+			transport: new PromotionTransport(package: $this->package, landing: $this->landing),
+			audits: new PromotionAudit(auditEntries: $this->audit, userSession: $session),
 			logger: $this->logger
 		);
 	}
