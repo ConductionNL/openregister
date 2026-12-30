@@ -61,3 +61,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T01:34:22Z bb-3 end reviews: approved thematiq#4172, openregister#19871 (promotion, one bot commit read in full), stackiq#3667; changes requested shillinq#5055 (register enum change without a schema/app version bump); accepted launchpad#5073 (handed back by jc-6); closed buildiq#2782, integriq#5713, stackiq#3462 (promotions merged, main green); decidiq#3497: PR #3568 opened, claim kept
 - 2026-12-30T01:34:22Z bb-3 run-end 43m reason:other: every remaining review and slice was claimed by a sibling or already approved stories:ConductionNL/decidiq#3497,ConductionNL/buildiq#2782,ConductionNL/integriq#5713,ConductionNL/stackiq#3462
+2026-12-30T07:56:49Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
