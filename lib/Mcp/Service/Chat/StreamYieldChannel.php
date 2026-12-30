@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/ai-chat-companion-streaming/tasks.md#1
+ * @spec openspec/specs/chat-ai/spec.md
  * @spec openspec/specs/chat-ai/spec.md
  */
 

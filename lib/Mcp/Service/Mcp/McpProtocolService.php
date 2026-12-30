@@ -135,7 +135,7 @@ class McpProtocolService {
 	 *
 	 * @return array{result: array, sessionId: string} Result and session ID
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-4
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function initialize(array $params, string $userId): array {
 		$sessionId = $this->createSession(userId: $userId);
@@ -156,7 +156,7 @@ class McpProtocolService {
 	 *
 	 * @return array Empty result per MCP spec
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-4
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function ping(): array {
 		return [];
@@ -169,7 +169,7 @@ class McpProtocolService {
 	 *
 	 * @return string Generated session ID (UUID v4 format)
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-4
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function createSession(string $userId): string {
 		$sessionId = $this->secureRandom->generate(length: 32, characters: ISecureRandom::CHAR_ALPHANUMERIC);
@@ -186,7 +186,7 @@ class McpProtocolService {
 	 *
 	 * @return string|null User ID if valid, null if expired/invalid
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-4
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function validateSession(string $sessionId): ?string {
 		$userId = $this->sessions()->get(key: $sessionId);
@@ -212,7 +212,7 @@ class McpProtocolService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-4
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function destroySession(string $sessionId): void {
 		$this->sessions()->remove(key: $sessionId);
