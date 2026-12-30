@@ -117,6 +117,16 @@ describe('openregister-push-sw', () => {
 			const [title] = self.registration.showNotification.mock.calls[0]
 			expect(title).toBe('OpenRegister')
 		})
+
+		// @spec openspec/specs/web-push-delivery/spec.md#requirement-duplicate-suppression-while-a-tab-is-open
+		it('with no tab open shows the push once and runs no suppression', async () => {
+			const { self, listeners } = loadServiceWorker()
+			await listeners.push(pushEvent({ title: 'Task due', body: 'Review the permit', tag: 'task-7' }))
+
+			expect(self.registration.showNotification).toHaveBeenCalledTimes(1)
+			expect(self.registration.showNotification.mock.calls[0][0]).toBe('Task due')
+			expect(self.clients.matchAll).not.toHaveBeenCalled()
+		})
 	})
 
 	describe('notificationclick handler', () => {

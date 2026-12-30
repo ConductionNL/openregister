@@ -95,6 +95,7 @@ When the `web-push` channel is active for a recipient AND a Nextcloud tab is ope
 
 - **WHEN** a `web-push` rule fires for a recipient with no open tab
 - **THEN** only the background web-push is delivered and no suppression logic runs
+- @e2e exclude a push to a browser with no open tab, which no Playwright run can hold; asserted by jest:src/tests/openregister-push-sw.spec.js::with no tab open shows the push once and runs no suppression (the service worker shows the push once and never asks for the open tabs)
 
 ### Requirement: Web Push REST endpoints
 
