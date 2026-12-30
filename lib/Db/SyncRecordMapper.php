@@ -188,7 +188,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @return SyncRecordTombstonesInterface
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function tombstones(): SyncRecordTombstonesInterface {
@@ -203,7 +203,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @return list<SyncRecord> The records, newest external id last.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function findLatestBySource(int $sourceId, ?string $status=null): array {
@@ -229,7 +229,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @return SyncRecord|null
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function findOfSource(int $sourceId, int $recordId): ?SyncRecord {
@@ -251,7 +251,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @return SyncRecord
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function save(SyncRecord $record): SyncRecord {

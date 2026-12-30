@@ -1,10 +1,7 @@
 <?php
 
 /**
- * ObjectFilesArchiveDownload
- *
- * The work behind the bulk download of an object's files: the purpose check,
- * the archive this caller may see, and the audit entry.
+ * OpenRegister object files archive download
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -16,11 +13,9 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * @version GIT: <git_id>
  *
  * @link https://www.OpenRegister.nl
- *
- * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -28,66 +23,37 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
-use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
-use OCA\OpenRegister\Service\LinkSessionRuntime;
+use OCA\OpenRegister\Kernel\Contracts\Files\ObjectFilesArchiveInterface;
 use OCP\AppFramework\Http\DataDownloadResponse;
-use OCP\AppFramework\Http\JSONResponse;
+use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Builds the ZIP of an object's files for ObjectFilesArchiveController.
+ * The ZIP of one object's files, answered as a download and audited once.
  *
- * Moved out of the controller unchanged: published files only for a caller
- * without a user, every file for a signed-in reader, one best-effort audit
- * entry per download.
+ * Moved unchanged from ObjectFilesArchiveController: a caller without a user gets the published
+ * files only, a signed-in reader every file; the temporary ZIP is removed after it is read; and
+ * one audit entry records the download without ever breaking it.
  *
  * @spec openspec/specs/file-actions/spec.md
  */
-class ObjectFilesArchiveDownload {
+final class ObjectFilesArchiveDownload {
 	/**
 	 * Build the download.
 	 *
-	 * @param ObjectFilesArchiveInterface $archive Builds the archive and records the download.
-	 * @param LinkSessionRuntime          $runtime The session (a caller without a user gets published files only)
-	 *                                             and the logger for an audit entry that could not be written.
+	 * @param ObjectFilesArchiveInterface $archive     Builds the archive and records the download.
+	 * @param LoggerInterface             $logger      Logs an audit entry that could not be written.
+	 * @param IUserSession                $userSession The session: a caller without a user gets published files only.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectFilesArchiveInterface $archive,
-		private readonly LinkSessionRuntime $runtime,
+		private readonly LoggerInterface $logger,
+		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
-
-	/**
-	 * The refusal of a download whose schema asks for a purpose the request does not carry, or null.
-	 *
-	 * @param ObjectOperationsInterface      $objectService The object service, register and schema set.
-	 * @param ReadPurposeCheckInterface|null $purposeGuard  The doelbinding guard the object GET runs; null reads as before.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the download may proceed.
-	 *
-	 * @spec openspec/specs/verwerkingsregister-api/spec.md
-	 */
-	public function purposeRefusal(ObjectOperationsInterface $objectService, ?ReadPurposeCheckInterface $purposeGuard): ?JSONResponse {
-		if ($purposeGuard === null) {
-			return null;
-		}
-
-		try {
-			$purposeGuard->enforce(
-				register: $objectService->getCurrentRegisterEntity(),
-				schema: $objectService->getCurrentSchemaEntity()
-			);
-		} catch (ReadPurposeRefusalReaderInterface $refusal) {
-			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
-		}
-
-		return null;
-	}//end purposeRefusal()
 
 	/**
 	 * Build the archive of the object's files, audit it, and answer it as a download.
@@ -97,15 +63,12 @@ class ObjectFilesArchiveDownload {
 	 *
 	 * @return DataDownloadResponse The ZIP file.
 	 *
+	 * @throws RuntimeException When the ZIP file cannot be read.
+	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function respond(ObjectEntity $object, ?string $zipName): DataDownloadResponse {
-		// The same file set as GET .../files (FilesController: sharedFilesOnly for
-		// anonymous callers): published files only without a user. A signed-in caller
-		// already passed the object read check and may list and download each file one
-		// by one, so the ZIP holds them too.
-		$zipInfo = $this->buildZip(object: $object, zipName: $zipName);
-
+		$zipInfo    = $this->buildZip(object: $object, zipName: $zipName);
 		$zipContent = self::takeZipContent(path: $zipInfo['path']);
 		$this->auditBulkDownload(object: $object, zipInfo: $zipInfo);
 
@@ -115,6 +78,10 @@ class ObjectFilesArchiveDownload {
 	/**
 	 * Build the ZIP this caller may download: published files only without a user, every file for a signed-in reader.
 	 *
+	 * The same file set as GET .../files (FilesController: sharedFilesOnly for anonymous callers).
+	 * A signed-in caller already passed the object read check and may list and download each file
+	 * one by one, so the ZIP holds them too.
+	 *
 	 * @param ObjectEntity $object  The object whose files are archived.
 	 * @param string|null  $zipName The requested file name, or null for the default.
 	 *
@@ -123,7 +90,7 @@ class ObjectFilesArchiveDownload {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function buildZip(ObjectEntity $object, ?string $zipName): array {
-		if ($this->runtime->userSession->getUser() === null) {
+		if ($this->userSession->getUser() === null) {
 			return $this->archive->createPublishedFilesZip(object: $object, zipName: $zipName);
 		}
 
@@ -172,7 +139,7 @@ class ObjectFilesArchiveDownload {
 			$this->archive->recordDownload(object: $object, zipInfo: $zipInfo);
 		} catch (\Throwable $auditError) {
 			// The audit trail must never break the download response.
-			$this->runtime->logger->warning(
+			$this->logger->warning(
 				message: '[ObjectFilesArchiveController] Bulk download audit entry not written',
 				context: [
 					'zipName' => $zipInfo['filename'],

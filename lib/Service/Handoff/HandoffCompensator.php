@@ -84,17 +84,29 @@ final class HandoffCompensator {
 			$writer = new HandoffProvenanceWriter(objects: $this->objects, providers: $this->providers);
 			$this->objects->objectMapper->delete(entity: $writer->rawTarget(target: $target));
 		} catch (\Throwable $e) {
-			$this->ledger->logger->error(
-				message: '[HandoffService] Compensation could not remove the created target — manual cleanup required',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'target' => (string)$target->object->getUuid(),
-					'error' => $e->getMessage(),
-				]
-			);
-		}//end try
+			$this->reportStrandedTarget(target: $target, error: $e);
+		}
 	}//end removeTarget()
+
+	/**
+	 * Log a created target that compensation could not remove, for manual cleanup.
+	 *
+	 * @param HandoffTarget $target The target that stays behind.
+	 * @param \Throwable    $error  Why it could not be removed.
+	 *
+	 * @return void
+	 */
+	private function reportStrandedTarget(HandoffTarget $target, \Throwable $error): void {
+		$this->ledger->logger->error(
+			message: '[HandoffService] Compensation could not remove the created target — manual cleanup required',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'target' => (string)$target->object->getUuid(),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end reportStrandedTarget()
 
 	/**
 	 * Restore the source object's pre-handoff data through the normal write path

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -64,6 +65,15 @@ interface ScheduledReportMapperInterface {
 	public function findAll(): array;
 
 	/**
+	 * A new, unsaved scheduled report, for a caller that must not name the entity class.
+	 *
+	 * @return ScheduledReport The new entity.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md
+	 */
+	public function newReport(): ScheduledReport;
+
+	/**
 	 * Insert through the mapper (QBMapper).
 	 *
 	 * @param ScheduledReport $entity The entity.
@@ -75,7 +85,7 @@ interface ScheduledReportMapperInterface {
 	/**
 	 * Update through the mapper (QBMapper).
 	 *
-	 * @param ScheduledReport $entity The entity.
+	 * @param ScheduledReportInterface&Entity $entity The entity.
 	 *
 	 * @return ScheduledReport The stored entity.
 	 */

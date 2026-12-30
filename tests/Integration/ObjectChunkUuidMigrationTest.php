@@ -40,7 +40,7 @@ use Symfony\Component\Uid\Uuid;
  * Object A's chunks get A's uuid from its metadata chunk. Object B has no metadata chunk, so nothing names its
  * uuid: its chunks are dropped and B is queued for extraction again. A file chunk under A's id is not touched.
  *
- * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
  */
 class ObjectChunkUuidMigrationTest extends TestCase {
 

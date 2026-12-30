@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Timeline;
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\EntriesClosedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Notifications\Db\EntryClosure;
 use OCA\OpenRegister\Notifications\Db\EntryClosureMapper;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntryClosureService;
@@ -69,8 +70,8 @@ final class EntryClosureServiceTest extends TestCase {
 		$visibility = $this->createMock(TimelineVisibilityService::class);
 		$visibility->method('mayManage')->willReturnCallback(fn (): bool => $this->mayManage);
 		$visibility->method('auditTimelineEvent')->willReturnCallback(
-			function (ObjectEntity $object, string $action, array $context): bool {
-				$this->audits[] = [$action, $context];
+			function (ObjectAuditEntry $event): bool {
+				$this->audits[] = [$event->action, $event->context];
 				return true;
 			}
 		);
