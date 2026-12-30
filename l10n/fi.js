@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Pinta-ala",
     "Floor area in square meters" : "Pinta-ala neliömetreinä",
     "Flow" : "Vuo",
+    "Flow run history" : "Vuojen suoritushistoria",
     "Flow settings updated" : "Vuoasetukset päivitetty",
     "Flow steps" : "Vuon vaiheet",
     "Flows" : "Vuot",
