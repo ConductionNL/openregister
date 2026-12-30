@@ -1400,3 +1400,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T02:10:52Z jc-6 run-end 18m reason:other: review queue held only conflicts/claimed PRs, remaining stories claimed by siblings or too large to start; stories:ConductionNL/learniq#3964
 2026-12-30T02:07:20Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:13:49Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:25:27Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:47:12Z jc-1 end ConductionNL/learniq#3964 PR #4257 merges main into feature/performance, unit suite green; reviews: opencatalogi#4079 CHANGES (superseded by main), #4075 APPROVE
+- 2026-12-30T02:47:12Z jc-1 run-end 33m reason:other: harness refusals on pushes slowed the run; stopped after learniq#3964 slice stories:ConductionNL/learniq#3964
