@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
@@ -1382,4 +1383,127 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->assertSame(3, $context['registerId']);
 		$this->assertSame(4, $context['schemaId']);
 	}//end testAFoundObjectIsLoggedWithItsUuidRegisterAndSchema()
+
+	/**
+	 * Run the per-table fallback of a ranked lookup against scripted tables.
+	 *
+	 * Each table answers per pass: 'uuid' is the pass that compares only the uuid column, 'any' the
+	 * pass that compares id, uuid, slug and uri. A value is the row id that matches, null a miss, and
+	 * an exception is thrown as the database would.
+	 *
+	 * @param array<string, array<string, int|\Throwable|null>> $script Pass => table => answer.
+	 * @param string[]                                          $tables The tables to probe, in order.
+	 * @param string[]                                          $probed Receives "pass:table" per probe, in order.
+	 *
+	 * @return array{table: string, id: int, rank: int}|null What the fallback located.
+	 */
+	private function locateRankedPerTable(array $script, array $tables, array &$probed): ?array {
+		$this->db = $this->createMock(IDBConnection::class);
+		$this->db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
+		$this->db->method('getQueryBuilder')->willReturnCallback(
+			function () use ($script, &$probed): IQueryBuilder {
+				$state = ['table' => null, 'columns' => 0];
+
+				$expr = $this->createMock(IExpressionBuilder::class);
+				$expr->method('eq')->willReturnCallback(
+					static function () use (&$state): string {
+						$state['columns']++;
+						return 'eq';
+					}
+				);
+				$expr->method('isNull')->willReturn('isNull');
+				$expr->method('orX')->willReturn($this->createMock(ICompositeExpression::class));
+
+				$qb = $this->createMock(IQueryBuilder::class);
+				$qb->method('expr')->willReturn($expr);
+				$qb->method('select')->willReturnSelf();
+				$qb->method('where')->willReturnSelf();
+				$qb->method('andWhere')->willReturnSelf();
+				$qb->method('setMaxResults')->willReturnSelf();
+				$qb->method('createNamedParameter')->willReturn(':param');
+				$qb->method('from')->willReturnCallback(
+					static function (string $table) use (&$state, $qb): IQueryBuilder {
+						$state['table'] = $table;
+						return $qb;
+					}
+				);
+				$qb->method('executeQuery')->willReturnCallback(
+					function () use (&$state, $script, &$probed): IResult {
+						$pass = ($state['columns'] === 1) ? 'uuid' : 'any';
+						$probed[] = $pass . ':' . $state['table'];
+						$answer = ($script[$pass][$state['table']] ?? null);
+						if ($answer instanceof \Throwable) {
+							throw $answer;
+						}
+
+						return $this->makeResult(rows: ($answer === null) ? [] : [['_id' => $answer]]);
+					}
+				);
+
+				return $qb;
+			}
+		);
+
+		$method = new \ReflectionMethod(MagicMapper::class, 'locateRankedPerTable');
+
+		return $method->invoke(
+			$this->makeMapper(),
+			$tables,
+			new MagicIdentifierProbe(identifier: '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d12', includeDeleted: false, rankUuid: true)
+		);
+	}//end locateRankedPerTable()
+
+	/**
+	 * The per-table fallback answers with the row that holds the uuid, at rank 0, and never runs the any-column pass.
+	 *
+	 * @return void
+	 */
+	public function testThePerTableFallbackLooksForTheUuidHolderFirst(): void {
+		$probed = [];
+		$found  = $this->locateRankedPerTable(
+			script: ['uuid' => ['t_b' => 4], 'any' => ['t_a' => 9]],
+			tables: ['t_a', 't_b'],
+			probed: $probed
+		);
+
+		$this->assertSame(['table' => 't_b', 'id' => 4, 'rank' => 0], $found);
+		$this->assertSame(['uuid:t_a', 'uuid:t_b'], $probed);
+	}//end testThePerTableFallbackLooksForTheUuidHolderFirst()
+
+	/**
+	 * With no uuid holder, the any-column pass answers at rank 1, after every table was tried for the uuid.
+	 *
+	 * @return void
+	 */
+	public function testThePerTableFallbackThenAcceptsAnyMatchingColumn(): void {
+		$probed = [];
+		$found  = $this->locateRankedPerTable(
+			script: ['any' => ['t_b' => 9]],
+			tables: ['t_a', 't_b'],
+			probed: $probed
+		);
+
+		$this->assertSame(['table' => 't_b', 'id' => 9, 'rank' => 1], $found);
+		$this->assertSame(['uuid:t_a', 'uuid:t_b', 'any:t_a', 'any:t_b'], $probed);
+	}//end testThePerTableFallbackThenAcceptsAnyMatchingColumn()
+
+	/**
+	 * A table that errors is skipped in both passes and a later table still answers; no match at all is null.
+	 *
+	 * @return void
+	 */
+	public function testThePerTableFallbackSkipsATableThatErrorsAndMissesCleanly(): void {
+		$probed = [];
+		$found  = $this->locateRankedPerTable(
+			script: ['uuid' => ['t_a' => new \RuntimeException('no such column'), 't_b' => 6]],
+			tables: ['t_a', 't_b'],
+			probed: $probed
+		);
+		$this->assertSame(['table' => 't_b', 'id' => 6, 'rank' => 0], $found);
+
+		$probed = [];
+		$missed = $this->locateRankedPerTable(script: [], tables: ['t_a', 't_b'], probed: $probed);
+		$this->assertNull($missed);
+		$this->assertCount(4, $probed);
+	}//end testThePerTableFallbackSkipsATableThatErrorsAndMissesCleanly()
 }//end class
