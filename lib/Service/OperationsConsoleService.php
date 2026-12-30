@@ -270,7 +270,6 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 		$statuses = $this->notifications->statistics->countByStatus(since: $since);
 		$delivered = (int)($statuses[self::STATUS_DISPATCHED] ?? 0);
 		$total = array_sum($statuses);
-		$byDesign = array_sum(array_map(static fn (string $status): int => (int)($statuses[$status] ?? 0), self::STATUSES_BY_DESIGN));
 		$gaps = $this->notifications->templates->gaps();
 
 		return [
@@ -279,13 +278,43 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 			// Anything the dispatcher did not send for a reason nobody chose, plus
 			// every platform event that would have no words if it fired. Both are
 			// things a reader has to decide about; neither is an error in the log.
-			'attention' => (($total - $delivered - $byDesign) + count($gaps)),
+			'attention' => (($total - $delivered - $this->heldByDesign(statuses: $statuses)) + count($gaps)),
 			'counts' => $statuses,
 			'delivered' => $delivered,
 			'queued' => $this->queueDepth(),
 			'templateGaps' => count($gaps),
 		];
 	}//end notificationsPane()
+
+	/**
+	 * How many dispatches the system held as configured.
+	 *
+	 * @param array<string, int> $statuses The dispatch counts by status.
+	 *
+	 * @return int The count of notices held by design.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 */
+	private function heldByDesign(array $statuses): int {
+		return (int)array_sum(array_intersect_key($statuses, array_flip(self::STATUSES_BY_DESIGN)));
+	}//end heldByDesign()
+
+	/**
+	 * Where a job's runs are kept when that is not the run log.
+	 *
+	 * @param string $class The job class.
+	 *
+	 * @return string|null The place, or null for the run log.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 */
+	private function recordedIn(string $class): ?string {
+		if (in_array($class, self::FLOW_RUN_JOBS, true) === true) {
+			return 'flow-runs';
+		}
+
+		return null;
+	}//end recordedIn()
 
 	/**
 	 * The rule pane: runs by verdict, and the rules holding an error.
@@ -481,18 +510,13 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 			return $row;
 		}
 
-		$recordedIn = null;
-		if (in_array($class, self::FLOW_RUN_JOBS, true) === true) {
-			$recordedIn = 'flow-runs';
-		}
-
 		return [
 			'class' => $class,
 			'name' => substr($class, (strrpos($class, '\\') + 1)),
 			'queued' => 1,
 			'lastRun' => $job->getLastRun(),
 			'observed' => $this->isObserved(class: $class),
-			'recordedIn' => $recordedIn,
+			'recordedIn' => $this->recordedIn(class: $class),
 		];
 	}//end inventoryRow()
 
