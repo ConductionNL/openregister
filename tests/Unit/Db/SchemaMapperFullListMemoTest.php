@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaPage::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]

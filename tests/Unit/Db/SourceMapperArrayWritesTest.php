@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -40,7 +40,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SourceMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class SourceMapperArrayWritesTest extends TestCase {
 
 	/**
@@ -52,12 +55,7 @@ final class SourceMapperArrayWritesTest extends TestCase {
 	 */
 	private function mapper(?Source $stored=null): SourceMapper&MockObject {
 		$mapper = $this->getMockBuilder(SourceMapper::class)
-			->setConstructorArgs([
-				$this->createMock(IDBConnection::class),
-				new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
-				$this->createMock(EntityEventsInterface::class),
-				$this->createMock(IAppConfig::class),
-			])
+			->setConstructorArgs([new \OCA\OpenRegister\Db\TenantedTable($db = $this->createMock(IDBConnection::class), new MapperTenancy($db, $this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class))), new \OCA\OpenRegister\Db\SourceMapperServices($this->createMock(EntityEventsInterface::class), $this->createMock(IAppConfig::class))])
 			->onlyMethods(['find', 'insert', 'update'])
 			->getMock();
 		$mapper->method('find')->willReturn($stored ?? new Source());

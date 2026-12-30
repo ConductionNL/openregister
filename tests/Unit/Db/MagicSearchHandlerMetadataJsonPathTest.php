@@ -57,12 +57,14 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Exception\UnknownMetadataFieldException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
-#[UsesClass(\OCA\OpenRegister\Support\NullFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NullFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\BoundQueryColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 
 	/**
@@ -96,13 +98,17 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 		$logger   = $this->createMock(LoggerInterface::class);
 
 		$this->handler = new MagicSearchHandler(
-			db: $this->db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 		$this->captured = [];

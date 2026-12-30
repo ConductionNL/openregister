@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
+use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Db\AgentMapperPlatform;
 use OCA\OpenRegister\Db\FlowRunMapper;
@@ -43,6 +45,7 @@ use ReflectionNamedType;
 #[CoversClass(\OCA\OpenRegister\Mcp\Db\AgentMapper::class)]
 #[CoversClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
@@ -176,7 +179,7 @@ class AgentAndFlowRunMapperGoldenTest extends TestCase {
 		$groups->method('isAdmin')->willReturn(true);
 
 		$platform = new AgentMapperPlatform($db, $this->createMock(IEventDispatcher::class));
-		$mapper = $this->build(class: AgentMapper::class, given: ['platform' => $platform, 'userSession' => $session, 'groupManager' => $groups]);
+		$mapper = $this->build(class: AgentMapper::class, given: ['platform' => $platform, 'tenancy' => new MapperTenancy($db, $this->createMock(OrganisationMapperInterface::class), $session, $groups)]);
 		if ($method === 'findAll' && $raw === false) {
 			$args = [self::agentQuery(args: $args)];
 		}

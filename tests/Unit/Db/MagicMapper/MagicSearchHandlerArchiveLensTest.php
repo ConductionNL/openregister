@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\ArchivedLens;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
@@ -58,12 +59,15 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftListing::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ArchivedLens::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 final class MagicSearchHandlerArchiveLensTest extends TestCase {
 
 	/**
 	 * A handler with no constructor run.
 	 *
-	 * `resolveArchivedMode()` reads nothing but its argument, so wiring the
+	 * The reserved-parameter list reads nothing but the handler, so wiring the
 	 * handler's full collaborator graph to ask it a question about an array
 	 * would test the container rather than the lens.
 	 *
@@ -86,7 +90,7 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	public function testNoParameterMeansTheWorkingSet(): void {
 		$this->assertSame(
 			MagicSearchHandler::ARCHIVED_EXCLUDE,
-			$this->handler()->resolveArchivedMode(query: ['_limit' => 20])
+			(new ArchivedLens())->modeOf(query: ['_limit' => 20])
 		);
 	}//end testNoParameterMeansTheWorkingSet()
 
@@ -101,7 +105,7 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	public function testTrueMeansTheArchivedLensAlone(mixed $value): void {
 		$this->assertSame(
 			MagicSearchHandler::ARCHIVED_ONLY,
-			$this->handler()->resolveArchivedMode(query: ['_archived' => $value])
+			(new ArchivedLens())->modeOf(query: ['_archived' => $value])
 		);
 	}//end testTrueMeansTheArchivedLensAlone()
 
@@ -131,7 +135,7 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	public function testAnyShowsBoth(): void {
 		$this->assertSame(
 			MagicSearchHandler::ARCHIVED_ANY,
-			$this->handler()->resolveArchivedMode(query: ['_archived' => 'any'])
+			(new ArchivedLens())->modeOf(query: ['_archived' => 'any'])
 		);
 	}//end testAnyShowsBoth()
 
@@ -144,7 +148,7 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	public function testAnyIsCaseInsensitive(): void {
 		$this->assertSame(
 			MagicSearchHandler::ARCHIVED_ANY,
-			$this->handler()->resolveArchivedMode(query: ['_archived' => 'ANY'])
+			(new ArchivedLens())->modeOf(query: ['_archived' => 'ANY'])
 		);
 	}//end testAnyIsCaseInsensitive()
 
@@ -162,7 +166,7 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	public function testAnUnrecognisedValueFallsBackToTheWorkingSet(mixed $value): void {
 		$this->assertSame(
 			MagicSearchHandler::ARCHIVED_EXCLUDE,
-			$this->handler()->resolveArchivedMode(query: ['_archived' => $value])
+			(new ArchivedLens())->modeOf(query: ['_archived' => $value])
 		);
 	}//end testAnUnrecognisedValueFallsBackToTheWorkingSet()
 
@@ -232,13 +236,17 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 		);
 
 		return new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$rbac,
-			$organisation,
-			$this->createMock(SchemaTypeConverter::class),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisation,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end handlerWithDb()
 

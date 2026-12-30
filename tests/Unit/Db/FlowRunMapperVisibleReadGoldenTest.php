@@ -27,9 +27,9 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use DateTimeZone;
-use OCA\OpenRegister\Db\FlowActivityWindow;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
+use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
 use OCA\OpenRegister\Db\FlowRunViewer;
@@ -40,11 +40,13 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Db\FlowActivityWindow;
 
 #[CoversClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Db\FlowActivityWindow::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowActivityWindow::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRunQueueExpiry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRunSubjectScope::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRunViewer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
@@ -148,7 +150,14 @@ final class FlowRunMapperVisibleReadGoldenTest extends TestCase {
 
 		$outcome = [];
 		try {
-			$outcome['result'] = $this->render(value: $mapper->$method(...$this->valueObjectArgs(method: $method, args: $args)));
+			$target = $mapper;
+			if ($method === 'expireQueuedBefore') {
+				// The expiry pass moved to its own class; it reads through the mapper.
+				$target = new FlowRunQueueExpirer(runs: $mapper);
+				$method = 'expire';
+			}
+
+			$outcome['result'] = $this->render(value: $target->$method(...$this->valueObjectArgs(method: $method, args: $args)));
 		} catch (\Throwable $e) {
 			$outcome['thrown'] = get_class($e) . ': ' . $e->getMessage();
 		}
@@ -177,7 +186,7 @@ final class FlowRunMapperVisibleReadGoldenTest extends TestCase {
 			'countSinceByFlow' => ['window' => new FlowActivityWindow(flowIds: $args['flowIds'], since: $args['since']), 'viewer' => $viewer],
 			'latestRunsByFlow' => ['flowIds' => $args['flowIds'], 'viewer' => $viewer],
 			'findActive', 'findCompletedForSubject' => ['scope' => $scope, 'limit' => ($args['limit'] ?? 25)],
-			'expireQueuedBefore' => ['expiry' => new FlowRunQueueExpiry(before: $args['before'], reason: $args['reason'], limit: ($args['limit'] ?? 500))],
+			'expire' => ['expiry' => new FlowRunQueueExpiry(before: $args['before'], reason: $args['reason'], limit: ($args['limit'] ?? 500))],
 		};
 	}//end valueObjectArgs()
 

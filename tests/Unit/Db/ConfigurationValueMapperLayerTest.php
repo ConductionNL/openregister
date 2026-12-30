@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use DateTime;
 use OCA\OpenRegister\Db\ConfigurationValue;
 use OCA\OpenRegister\Db\ConfigurationValueMapper;
@@ -42,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ConfigurationValue::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress::class)]
 final class ConfigurationValueMapperLayerTest extends TestCase {
 
 	private const TABLE = 'openregister_config_values';
@@ -110,7 +112,7 @@ final class ConfigurationValueMapperLayerTest extends TestCase {
 		$this->assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', (string) $created->getUuid());
 		$this->assertNotNull($created->getCreated());
 		$this->assertNotNull($created->getUpdated());
-		$this->assertSame(['a' => 1], $this->mapper->findAtAddress('organisation', 'org-3', 'mail.sender')?->getConfigValue());
+		$this->assertSame(['a' => 1], $this->mapper->findAtAddress(new ConfigurationAddress('organisation', 'org-3', 'mail.sender'))?->getConfigValue());
 
 		$kept = $this->mapper->createFromArray(
 			['uuid' => 'fixed-uuid', 'layer' => 'instance', 'configKey' => 'x', 'created' => new DateTime('2026-01-01')]
@@ -120,13 +122,13 @@ final class ConfigurationValueMapperLayerTest extends TestCase {
 	}//end testACreatedValueGetsAUuidAndTimestampsAndKeepsAGivenOne()
 
 	public function testASavedValueIsWrittenWithANewUpdatedStamp(): void {
-		$value = $this->mapper->findAtAddress('organisation', 'org-1', 'archive.years');
+		$value = $this->mapper->findAtAddress(new ConfigurationAddress('organisation', 'org-1', 'archive.years'));
 		$value->setConfigValue(['years' => 20]);
 		$value->setUpdated(new DateTime('2000-01-01'));
 
 		$saved = $this->mapper->save($value);
 
 		$this->assertGreaterThan(new DateTime('2026-01-01'), $saved->getUpdated());
-		$this->assertSame(['years' => 20], $this->mapper->findAtAddress('organisation', 'org-1', 'archive.years')?->getConfigValue());
+		$this->assertSame(['years' => 20], $this->mapper->findAtAddress(new ConfigurationAddress('organisation', 'org-1', 'archive.years'))?->getConfigValue());
 	}//end testASavedValueIsWrittenWithANewUpdatedStamp()
 }//end class

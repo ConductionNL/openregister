@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -100,6 +101,10 @@ use OCA\OpenRegister\Db\RegisterMapperServices;
 #[UsesClass(\OCA\OpenRegister\Db\RegisterListing::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\ConsumerRowsByName::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApplicationMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SourceMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class FindAllMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -438,7 +443,7 @@ final class FindAllMappersGoldenTest extends TestCase {
 	 */
 	private function applicationMapper(array $persona): ApplicationMapper {
 		[$session, $groups, $organisations] = $this->caller(persona: $persona);
-		return new ApplicationMapper($this->connection(), new TenancyServices($organisations, $session, $groups), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)));
+		return new ApplicationMapper($this->connection(), new \OCA\OpenRegister\Db\ApplicationMapperServices(new MapperTenancy($this->connection(), $organisations, $session, $groups), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))));
 	}//end applicationMapper()
 
 	/**
@@ -450,7 +455,7 @@ final class FindAllMappersGoldenTest extends TestCase {
 	 */
 	private function sourceMapper(array $persona): SourceMapper {
 		[$session, $groups, $organisations] = $this->caller(persona: $persona);
-		return new SourceMapper($this->connection(), new TenancyServices($organisations, $session, $groups), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)), $this->createMock(IAppConfig::class));
+		return new SourceMapper(new \OCA\OpenRegister\Db\TenantedTable($this->connection(), new MapperTenancy($this->connection(), $organisations, $session, $groups)), new \OCA\OpenRegister\Db\SourceMapperServices(new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)), $this->createMock(IAppConfig::class)));
 	}//end sourceMapper()
 
 	/**

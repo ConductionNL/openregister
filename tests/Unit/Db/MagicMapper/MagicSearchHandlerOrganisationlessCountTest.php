@@ -51,11 +51,13 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
-#[UsesClass(\OCA\OpenRegister\Support\OrderParameter::class)]
-#[UsesClass(\OCA\OpenRegister\Support\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReadPosture::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 class MagicSearchHandlerOrganisationlessCountTest extends TestCase {
 
 	/**
@@ -133,14 +135,18 @@ class MagicSearchHandlerOrganisationlessCountTest extends TestCase {
 		$logger = new NullLogger();
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
-			explicitReveal: $reveal
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class),
+				explicitReveal: $reveal
+			)
 		);
 	}//end handler()
 

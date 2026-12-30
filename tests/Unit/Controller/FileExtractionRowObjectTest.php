@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Controller\FileExtractionController;
@@ -88,8 +89,9 @@ class FileExtractionRowObjectTest extends TestCase {
 		$object->setUuid('obj-1');
 		$object->setFolder('7');
 		$this->objectFinder = $this->createMock(MagicObjectFinderInterface::class);
-		$this->objectFinder->method('findAcrossAllSources')->willReturnCallback(
-			static function (string|int $identifier) use ($object): array {
+		$this->objectFinder->method('findAcross')->willReturnCallback(
+			static function (MagicIdentifierFind $find) use ($object): array {
+				$identifier = $find->identifier;
 				if ($identifier === 'obj-1') {
 					return ['object' => $object];
 				}
@@ -196,7 +198,7 @@ class FileExtractionRowObjectTest extends TestCase {
 				throw new \RuntimeException('storage unavailable');
 			}
 		);
-		$this->objectFinder->expects(self::never())->method('findAcrossAllSources');
+		$this->objectFinder->expects(self::never())->method('findAcross');
 
 		$rows = $this->controller(finder: $this->objectFinder)->index()->getData()['data'];
 

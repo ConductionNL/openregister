@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
-use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
+use OCA\OpenRegister\Service\Query\RelatedRowColumnSql;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -40,14 +40,16 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
-#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Aggregation\AggregationRunner::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowColumnSql::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
 class MagicColumnNameTest extends TestCase {
 
 	private const LONG = 'aVeryLongPropertyNameThatKeepsGoingWellPastTheSixtyFourCharacterLimitOfMysql';
@@ -76,12 +78,12 @@ class MagicColumnNameTest extends TestCase {
 	public static function readers(): array {
 		return [
 			'writer MagicMapper'     => [MagicMapper::class, 'sanitizeColumnName'],
-			'bulk'                   => [MagicBulkRowPreparer::class, 'sanitizeColumnName'],
+			'bulk'                   => [MagicBulkPropertyColumns::class, 'sanitizeColumnName'],
 			'statistics'             => [MagicRowHydrator::class, 'sanitizeColumnName'],
 			'search'                 => [MagicSearchHandler::class, 'sanitizeColumnName'],
 			'facet'                  => [MagicFacetHandler::class, 'sanitizeColumnName'],
 			'aggregation'            => [AggregationRunner::class, 'sanitizeColumnName'],
-			'related-row filter'     => [RelatedRowExistsClause::class, 'sanitizeColumnName'],
+			'related-row filter'     => [RelatedRowColumnSql::class, 'sanitizeColumnName'],
 		];
 	}//end readers()
 

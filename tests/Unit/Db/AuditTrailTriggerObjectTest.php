@@ -25,7 +25,7 @@ use OCA\OpenRegister\Db\AuditTrail\AuditTrailFieldTypes;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -54,9 +54,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityAuditEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentAttribution::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentContext::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
@@ -120,7 +120,7 @@ class AuditTrailTriggerObjectTest extends TestCase {
 	}
 
 	public function testTheColumnIsOutsideTheSealedFormSoNoHashChanges(): void {
-		$this->assertArrayHasKey('triggerObject', AuditTrailFieldTypes::TYPES);
+		$this->assertArrayHasKey('triggerObject', AuditTrailFieldTypes::types());
 		$this->assertNotContains('triggerObject', AuditTrailFieldTypes::SEALED_FIELDS);
 
 		$row = new AuditTrail();

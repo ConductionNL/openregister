@@ -37,7 +37,7 @@ class AuditTrailSealedFormTest extends TestCase {
 
 	private function values(): array {
 		$values = ['id' => 12];
-		foreach (array_keys(AuditTrailFieldTypes::TYPES) as $field) {
+		foreach (array_keys(AuditTrailFieldTypes::types()) as $field) {
 			$values[$field] = 'v-'.$field;
 		}
 

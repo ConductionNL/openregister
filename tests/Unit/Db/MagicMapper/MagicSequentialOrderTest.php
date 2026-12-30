@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Support\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
 class MagicSequentialOrderTest extends TestCase {
 	public function testAMetadataKeyTheEntityLacksSortsAsNull(): void {
 		$first = new ObjectEntity();

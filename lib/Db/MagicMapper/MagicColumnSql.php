@@ -153,7 +153,7 @@ final class MagicColumnSql {
 		}
 
 		return match ($type) {
-			'string' => 'VARCHAR(' . self::size(value: $column['length'] ?? 255, min: 1, max: self::MAX_VARCHAR_LENGTH) . ')',
+			'string' => 'VARCHAR(' . self::size(value: $column['length'] ?? 255, bounds: [1, self::MAX_VARCHAR_LENGTH]) . ')',
 			'decimal' => $this->decimal(column: $column),
 			'datetime' => $this->platformType(postgres: 'TIMESTAMP', other: 'DATETIME'),
 			'json' => $this->platformType(postgres: 'JSONB', other: 'JSON'),
@@ -171,8 +171,8 @@ final class MagicColumnSql {
 	 * @throws InvalidArgumentException When the precision or scale is no integer in range.
 	 */
 	private function decimal(array $column): string {
-		$precision = self::size(value: $column['precision'] ?? 10, min: 1, max: self::MAX_DECIMAL_PRECISION);
-		$scale = self::size(value: $column['scale'] ?? 2, min: 0, max: $precision);
+		$precision = self::size(value: $column['precision'] ?? 10, bounds: [1, self::MAX_DECIMAL_PRECISION]);
+		$scale = self::size(value: $column['scale'] ?? 2, bounds: [0, $precision]);
 
 		return 'DECIMAL(' . $precision . ',' . $scale . ')';
 	}//end decimal()
@@ -183,19 +183,16 @@ final class MagicColumnSql {
 	 * The size becomes part of the statement text, so anything that is not a
 	 * whole number in range is refused rather than written into the DDL.
 	 *
-	 * @param mixed $value The size: an integer, or a string of digits.
-	 * @param int   $min   The smallest size accepted.
-	 * @param int   $max   The largest size accepted.
+	 * @param mixed           $value  The size: an integer, or a string of digits.
+	 * @param array{int, int} $bounds The smallest and the largest size accepted.
 	 *
 	 * @return int The size.
 	 *
 	 * @throws InvalidArgumentException When the value is no integer in range.
 	 */
-	private static function size(mixed $value, int $min, int $max): int {
-		if (is_string($value) === true && preg_match('/^[0-9]{1,10}$/', $value) === 1) {
-			$value = (int)$value;
-		}
-
+	private static function size(mixed $value, array $bounds): int {
+		[$min, $max] = $bounds;
+		$value = self::wholeNumber(value: $value);
 		if (is_int($value) === false || $value < $min || $value > $max) {
 			throw new InvalidArgumentException(
 				sprintf('A column size must be a whole number from %d to %d, got %s', $min, $max, get_debug_type($value))
@@ -204,6 +201,21 @@ final class MagicColumnSql {
 
 		return $value;
 	}//end size()
+
+	/**
+	 * A digit string of at most ten digits read as an integer; any other value as given.
+	 *
+	 * @param mixed $value The size as given.
+	 *
+	 * @return mixed The integer, or the value unchanged.
+	 */
+	private static function wholeNumber(mixed $value): mixed {
+		if (is_string($value) === true && preg_match('/^[0-9]{1,10}$/', $value) === 1) {
+			return (int)$value;
+		}
+
+		return $value;
+	}//end wholeNumber()
 
 	/**
 	 * The check that closes a column definition, with its leading space; empty when the type needs none.

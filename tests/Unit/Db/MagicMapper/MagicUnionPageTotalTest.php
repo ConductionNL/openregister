@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * Pins totalOfShortFirstPage() of MagicUnionPage.
  */
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionPage::class)]
-#[UsesClass(\OCA\OpenRegister\Support\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
 class MagicUnionPageTotalTest extends TestCase {
 
 	/**

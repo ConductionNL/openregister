@@ -85,11 +85,11 @@ class TaskSubstitution {
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function __construct(
-		private readonly ?IAvailabilityCoordinator $availability = null,
-		private readonly ?IUserManager $users = null,
-		private readonly ?TaskMandateGuard $mandates = null,
-		private readonly ?IConfig $config = null,
-		private readonly ?LoggerInterface $logger = null,
+		private readonly IAvailabilityCoordinator|null $availability = null,
+		private readonly IUserManager|null $users = null,
+		private readonly TaskMandateGuard|null $mandates = null,
+		private readonly IConfig|null $config = null,
+		private readonly LoggerInterface|null $logger = null,
 	) {
 	}//end __construct()
 
@@ -123,6 +123,17 @@ class TaskSubstitution {
 		$task->setAssignee($absence['replacement']);
 		$task->setMandateEvidence(self::keptEvidence(evidence: $evidence));
 
+		return self::substituted(absence: $absence);
+	}//end routeIfAbsent()
+
+	/**
+	 * The act that records a substitution: who is absent, when, and who stands in.
+	 *
+	 * @param array{absent: string, id: string, start: string, end: string, replacement: string} $absence The absence.
+	 *
+	 * @return TaskAct
+	 */
+	private static function substituted(array $absence): TaskAct {
 		return new TaskAct(
 			verb: self::ACTION_SUBSTITUTE,
 			actor: self::ACTOR_PREFIX . $absence['id'],
@@ -134,7 +145,7 @@ class TaskSubstitution {
 				$absence['replacement']
 			)
 		);
-	}//end routeIfAbsent()
+	}//end substituted()
 
 	/**
 	 * The absence of a user task's assignee that names a usable stand-in, with the assignee as `absent`.
@@ -224,12 +235,7 @@ class TaskSubstitution {
 		}
 
 		try {
-			$data = $this->currentAbsence(uid: $uid);
-			if ($data === null) {
-				return null;
-			}
-
-			return $this->describeAbsence(data: $data, uid: $uid);
+			return $this->readAbsence(uid: $uid);
 		} catch (Throwable $failure) {
 			// An absence that cannot be read is treated as no absence: the task
 			// stays with the person it was given to, which is what happened
@@ -242,6 +248,24 @@ class TaskSubstitution {
 			return null;
 		}
 	}//end absenceOf()
+
+	/**
+	 * The current absence of a user, described; null when the user is not absent.
+	 *
+	 * @param string $uid The user.
+	 *
+	 * @throws Throwable When the absence cannot be read, for absenceOf() to log.
+	 *
+	 * @return array{id: string, start: string, end: string, replacement: string|null}|null The absence, or null.
+	 */
+	private function readAbsence(string $uid): ?array {
+		$data = $this->currentAbsence(uid: $uid);
+		if ($data === null) {
+			return null;
+		}
+
+		return $this->describeAbsence(data: $data, uid: $uid);
+	}//end readAbsence()
 
 	/**
 	 * The absence in effect for a user, or null.

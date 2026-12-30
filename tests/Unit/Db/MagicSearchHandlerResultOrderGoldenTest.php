@@ -51,9 +51,11 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SortRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal::class)]
-#[UsesClass(\OCA\OpenRegister\Support\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FieldOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 class MagicSearchHandlerResultOrderGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/search-result-order-golden.json';
@@ -182,13 +184,17 @@ class MagicSearchHandlerResultOrderGoldenTest extends TestCase {
 		$db->method('prepare')->willReturn($stmt);
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end handler()
 

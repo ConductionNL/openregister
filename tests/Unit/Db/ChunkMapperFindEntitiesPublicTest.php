@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Files\Db\ChunkMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\ChunkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\ChunkKeywordSearch::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ChunkMapperFindEntitiesPublicTest extends TestCase {

@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -50,12 +50,15 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Db\ViewMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class MappingMapperListsTest extends TestCase {
 
 	private const TABLE = 'openregister_mappings';
@@ -103,7 +106,7 @@ final class MappingMapperListsTest extends TestCase {
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
-		return new MappingMapper($this->database->idbConnection(), new TenancyServices($organisations, $session, $groups), $caches, new NullLogger());
+		return new MappingMapper(new \OCA\OpenRegister\Db\TenantedTable($this->database->idbConnection(), new MapperTenancy($this->database->idbConnection(), $organisations, $session, $groups)), new \OCA\OpenRegister\Db\MappingMapperServices($caches, new NullLogger()));
 	}//end mapper()
 
 	public function testFindByRefReadsTheReferencesMappingsTheReaderSees(): void {

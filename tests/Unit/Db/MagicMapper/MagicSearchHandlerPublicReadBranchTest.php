@@ -145,6 +145,8 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 
 	/**
@@ -410,8 +412,8 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 		$this->logInAs(caller: 'team');
 		$schema = $this->schema(read: [self::PUBLIC_OPEN_MARKED, self::TEAM_RULE], inherit: true);
 
-		$this->assertFalse($this->searchHandler()->organisationBoundaryWaivedByRbac(schema: $schema));
-		$this->assertTrue($this->searchHandler()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema));
+		$this->assertFalse($this->searchHandler()->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $schema));
+		$this->assertTrue($this->searchHandler()->getOrganisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema));
 
 	}//end testTheAggregationDecisionSeesTheCrossOrganisationBranch()
 
@@ -431,7 +433,7 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 
 		foreach ($cases as $name => $read) {
 			$this->assertFalse(
-				$this->searchHandler()->organisationBoundaryHasCrossOrganisationBranch(
+				$this->searchHandler()->getOrganisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(
 					schema: $this->schema(read: $read, inherit: true)
 				),
 				$name
@@ -451,8 +453,8 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 			$this->logInAs(caller: $caller);
 			$schema = $this->schema(read: [self::PUBLIC_OPEN_MARKED, self::TEAM_RULE], inherit: true);
 
-			$this->assertTrue($this->searchHandler()->organisationBoundaryWaivedByRbac(schema: $schema), $caller);
-			$this->assertFalse($this->searchHandler()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema), $caller);
+			$this->assertTrue($this->searchHandler()->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $schema), $caller);
+			$this->assertFalse($this->searchHandler()->getOrganisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema), $caller);
 		}
 
 	}//end testAnonymousAndAdminGetNoBranch()
@@ -684,13 +686,17 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 		$db->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
 
 		return new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$this->rbac,
-			($organisation ?? $this->organisationHandler()),
-			$this->createMock(SchemaTypeConverter::class),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->rbac,
+				organizationHandler: ($organisation ?? $this->organisationHandler()),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 	}//end searchHandler()

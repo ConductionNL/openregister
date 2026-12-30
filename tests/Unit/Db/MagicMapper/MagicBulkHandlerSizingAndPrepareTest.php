@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IConfig;
@@ -56,6 +58,8 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectVersionHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand::class)]
 class MagicBulkHandlerSizingAndPrepareTest extends TestCase {
 
 	/** @var IDBConnection&MockObject */
@@ -165,7 +169,8 @@ class MagicBulkHandlerSizingAndPrepareTest extends TestCase {
 			['uuid' => 'u-flat', 'relations' => ['z-1']],
 		];
 
-		$prepared = $this->call($this->makeHandler(), 'prepareObjectsForDynamicTable', $objects, $register, $schema);
+		$command  = new BulkUpsertCommand(objects: $objects, table: new RegisterSchema(register: $register, schema: $schema), tableName: 't');
+		$prepared = $this->call($this->makeHandler(), 'preparedRows', $command);
 
 		self::assertCount(4, $prepared);
 		self::assertSame('u-array', $prepared[0]['_uuid']);

@@ -19,6 +19,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
 use OCA\OpenRegister\Db\MagicMapper\SortRequest;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
@@ -41,8 +42,8 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionPage::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Support\OrderParameter::class)]
-#[UsesClass(\OCA\OpenRegister\Support\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SortRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
@@ -51,6 +52,9 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FieldOrder::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch::class)]
 class CaseInsensitiveOrderingTest extends TestCase {
 
 	/**
@@ -76,13 +80,17 @@ class CaseInsensitiveOrderingTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($platform);
 		$handler = new MagicSearchHandler(
-			$db,
-			$logger,
-			$this->createMock(MagicRbacHandler::class),
-			$this->createMock(MagicOrganizationHandler::class),
-			new SchemaTypeConverter(),
-			new DateTimeNormalizer($logger),
-			$this->createMock(RelatedRowQueryApplier::class),
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 		$schema = new Schema();
@@ -249,7 +257,8 @@ class CaseInsensitiveOrderingTest extends TestCase {
 			['_uuid' => 'u4', 'title' => 'Besluit'],
 			['_uuid' => 'u0', 'title' => 'besluit'],
 		];
-		$merged = $this->mapperCall('mergeUnionBatchRows', ['rows' => $rows, 'query' => ['_order' => ['title' => 'asc']], 'textColumns' => ['title']], new MariaDBPlatform());
+		$search = new MagicUnionBatch(query: ['_order' => ['title' => 'asc']], registerSchemaPairs: [], textColumns: ['title']);
+		$merged = $this->mapperCall('mergeUnionBatchRows', ['rows' => $rows, 'search' => $search], new MariaDBPlatform());
 
 		// aanvraag before Besluit before Zienswijze; the raw value then the uuid break the ties.
 		$this->assertSame(['u3', 'u4', 'u0', 'u2', 'u1'], array_column($merged, '_uuid'));

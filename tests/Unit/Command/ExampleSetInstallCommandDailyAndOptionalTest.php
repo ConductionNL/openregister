@@ -22,6 +22,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ExampleSetInstallCommand;
+use OCA\OpenRegister\Command\ExampleSetInstallExtras;
+use OCA\OpenRegister\Command\ExampleSetInstallServices;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface;
@@ -115,7 +117,7 @@ class ExampleSetInstallCommandDailyAndOptionalTest extends TestCase {
 		$catalogue = $this->createMock(ExampleSetCatalogueInterface::class);
 		$catalogue->method('gather')->willReturn(['set' => 'demo', 'title' => 'Demo', 'fragments' => [['app' => 'openregister']], 'skipped' => []]);
 
-		return new CommandTester(new ExampleSetInstallCommand(catalogue: $catalogue, installer: $this->installer, daily: $this->daily));
+		return new CommandTester(new ExampleSetInstallCommand(services: new ExampleSetInstallServices(catalogue: $catalogue, installer: $this->installer), extras: new ExampleSetInstallExtras(daily: $this->daily)));
 	}//end tester()
 
 	/**

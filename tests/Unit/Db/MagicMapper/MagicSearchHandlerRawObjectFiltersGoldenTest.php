@@ -52,7 +52,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
-#[UsesClass(\OCA\OpenRegister\Support\NullFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NullFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermParser::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermSqlCompiler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun::class)]
@@ -67,6 +67,8 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TranslatableValueMatch::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 class MagicSearchHandlerRawObjectFiltersGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/raw-object-filters-golden.json';
@@ -188,13 +190,17 @@ class MagicSearchHandlerRawObjectFiltersGoldenTest extends TestCase {
 
 		$db->method('getDatabasePlatform')->willReturn($platform);
 		$handler = new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(MagicRbacHandler::class),
-			$this->createMock(MagicOrganizationHandler::class),
-			new SchemaTypeConverter(),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->relatedRows()
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->relatedRows()
+			)
 		);
 		$schema = new Schema();
 		$schema->setProperties(self::PROPERTIES);

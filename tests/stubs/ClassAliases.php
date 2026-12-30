@@ -31,6 +31,11 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Kernel\Contracts\Core {
+	interface JobRunRecordingInterface extends \OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
@@ -48,6 +53,11 @@ namespace OCA\OpenRegister\Service\Notification {
 
 namespace OCA\OpenRegister\Service\Notification {
 	interface RecipientResolverInterface extends \OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Schemas {
+	interface SemanticRoleHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface {
 	}
 }
 
@@ -234,6 +244,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ResponseGenerationHandler', 'OCA\\OpenRegister\\Service\\Chat\\ResponseGenerationHandler');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\StreamYieldChannel', 'OCA\\OpenRegister\\Service\\Chat\\StreamYieldChannel');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ToolManagementHandler', 'OCA\\OpenRegister\\Service\\Chat\\ToolManagementHandler');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMint', 'OCA\\OpenRegister\\Service\\Credential\\CredentialMint');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMintOptions', 'OCA\\OpenRegister\\Service\\Credential\\CredentialMintOptions');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\DashboardService', 'OCA\\OpenRegister\\Service\\DashboardService');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\EmailService', 'OCA\\OpenRegister\\Service\\EmailService');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\ExampleSet\\ExampleSetTimelineEntries', 'OCA\\OpenRegister\\Service\\ExampleSet\\ExampleSetTimelineEntries');
@@ -356,6 +368,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskPoolRecipientResolver', 'OCA\\OpenRegister\\Service\\Notification\\TaskPoolRecipientResolver');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TokenBucket', 'OCA\\OpenRegister\\Service\\Notification\\TokenBucket');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\UnsubscribeHeaders', 'OCA\\OpenRegister\\Service\\Notification\\UnsubscribeHeaders');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\JobRunContext', 'OCA\\OpenRegister\\Service\\Operations\\JobRunContext');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\JobRunStart', 'OCA\\OpenRegister\\Service\\Operations\\JobRunStart');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Party\\PartyNotificationService', 'OCA\\OpenRegister\\Service\\Party\\PartyNotificationService');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\PendingExtractionWalk', 'OCA\\OpenRegister\\Service\\PendingExtractionWalk');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\PresenceService', 'OCA\\OpenRegister\\Service\\PresenceService');
@@ -421,6 +435,13 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\WebPush\\WebPushService', 'OCA\\OpenRegister\\Service\\WebPush\\WebPushService');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Webhook\\CloudEventFormatter', 'OCA\\OpenRegister\\Service\\Webhook\\CloudEventFormatter');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Webhook\\WebhookInterceptionCache', 'OCA\\OpenRegister\\Service\\Webhook\\WebhookInterceptionCache');
+	class_alias('OCA\\OpenRegister\\Service\\Outbound\\AppConfigValue', 'OCA\\OpenRegister\\Support\\AppConfigValue');
+	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\ContentDisposition', 'OCA\\OpenRegister\\Support\\ContentDisposition');
+	class_alias('OCA\\OpenRegister\\Db\\MagicMapper\\NullFilter', 'OCA\\OpenRegister\\Support\\NullFilter');
+	class_alias('OCA\\OpenRegister\\Db\\MagicMapper\\OrderParameter', 'OCA\\OpenRegister\\Support\\OrderParameter');
+	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfPageTreeGuard', 'OCA\\OpenRegister\\Support\\Pdf\\PdfPageTreeGuard');
+	class_alias('OCA\\OpenRegister\\Db\\MagicMapper\\QueryLimit', 'OCA\\OpenRegister\\Support\\QueryLimit');
+	class_alias('OCA\\OpenRegister\\Service\\Object\\RouteUrlTemplate', 'OCA\\OpenRegister\\Support\\RouteUrlTemplate');
 	class_alias('OCA\\OpenRegister\\Mcp\\Tool\\AbstractTool', 'OCA\\OpenRegister\\Tool\\AbstractTool');
 	class_alias('OCA\\OpenRegister\\Mcp\\Tool\\AgentTool', 'OCA\\OpenRegister\\Tool\\AgentTool');
 	class_alias('OCA\\OpenRegister\\Mcp\\Tool\\ApplicationTool', 'OCA\\OpenRegister\\Tool\\ApplicationTool');

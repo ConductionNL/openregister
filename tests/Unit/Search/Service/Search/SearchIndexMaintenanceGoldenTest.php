@@ -35,6 +35,8 @@ use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -47,15 +49,14 @@ use OCA\OpenRegister\Search\Service\Search\SearchIndexPass;
  * runs, the config it stores and the log lines it writes (file and line left
  * out, dates replaced). Compared with fixtures/search-index-maintenance-golden.json;
  * set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexPass
- * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexRowCounts
- * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexSnapshotRestore
- * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexStores
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexPass::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexRowCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexSnapshotRestore::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexStores::class)]
 class SearchIndexMaintenanceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/search-index-maintenance-golden.json';

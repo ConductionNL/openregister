@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationFilter;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Db\Translation;
@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Db\TranslationMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Translation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TranslationBackfillScope::class)]
-#[UsesClass(\OCA\OpenRegister\Db\TranslationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TranslationFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TranslationSlot::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Translation\LanguageCoverageCheck::class)]

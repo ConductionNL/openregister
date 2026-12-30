@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
 use OCA\OpenRegister\Service\Organisation\OrganisationAnnotation;
@@ -87,7 +88,7 @@ class SchemaOrganisationAnnotationTest extends TestCase {
 			['fromProperty' => 'organization'],
 			($schema->getConfiguration()[OrganisationAnnotation::ANNOTATION] ?? null)
 		);
-		$this->assertContains(OrganisationAnnotation::ANNOTATION, Schema::ANNOTATION_VOCABULARY);
+		$this->assertContains(OrganisationAnnotation::ANNOTATION, AnnotationVocabulary::keys());
 	}//end testTheAnnotationSurvivesSetConfiguration()
 
 	/**

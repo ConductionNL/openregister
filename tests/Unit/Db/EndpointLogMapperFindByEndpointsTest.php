@@ -62,6 +62,12 @@ class EndpointLogMapperFindByEndpointsTest extends TestCase {
 		$this->assertSame(self::expectedLog('[3]', false), $this->queryLog);
 	}
 
+	public function testOneEndpointIsPagedByTheGivenQuery(): void {
+		$this->mapper()->findByEndpoint(3, new ListQuery(limit: 5, offset: 10));
+
+		$this->assertSame(self::expectedLog('[3]', true), $this->queryLog);
+	}
+
 	public function testAPageWithinVisibleEndpointsCoversAllOfThem(): void {
 		// The page, then the total counted in the database.
 		$this->queuedRows = [[['id' => 4]], [['count' => 2]]];

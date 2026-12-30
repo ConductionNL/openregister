@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Support\NullFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NullFilter::class)]
 final class NestedPathFilterConditionsGoldenTest extends TestCase {
 
 	/**

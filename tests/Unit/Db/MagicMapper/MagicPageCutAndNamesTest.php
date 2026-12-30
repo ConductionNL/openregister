@@ -41,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionPage::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter::class)]
-#[UsesClass(\OCA\OpenRegister\Support\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicPageCutAndNamesTest extends TestCase {
 

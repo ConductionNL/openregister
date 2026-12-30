@@ -21,17 +21,18 @@ use OCA\OpenRegister\AppHost\Scheduling\IntervalCron;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleCall;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An interval maps to the cron firing at exactly it, or to nothing.
- *
- * @covers \OCA\OpenRegister\AppHost\Scheduling\IntervalCron
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCall
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\IntervalCron::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleCall::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class IntervalCronTest extends TestCase {
 	#[DataProvider('exactIntervals')]

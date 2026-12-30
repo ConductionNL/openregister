@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 
 #[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaPage::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaComposition::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]

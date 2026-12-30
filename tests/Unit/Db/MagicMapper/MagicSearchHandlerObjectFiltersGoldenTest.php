@@ -49,7 +49,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
-#[UsesClass(\OCA\OpenRegister\Support\NullFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NullFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermParser::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermSqlCompiler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\BoundQueryColumn::class)]
@@ -62,6 +62,8 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TranslatableValueMatch::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 class MagicSearchHandlerObjectFiltersGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/object-filters-golden.json';
@@ -171,13 +173,17 @@ class MagicSearchHandlerObjectFiltersGoldenTest extends TestCase {
 
 		$db->method('getDatabasePlatform')->willReturn($platform);
 		$handler = new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(MagicRbacHandler::class),
-			$this->createMock(MagicOrganizationHandler::class),
-			new SchemaTypeConverter(),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 		$schema = new Schema();
 		$schema->setProperties(self::PROPERTIES);
@@ -211,6 +217,7 @@ class MagicSearchHandlerObjectFiltersGoldenTest extends TestCase {
 		$expr->method('andX')->willReturnCallback(static fn (...$parts): ICompositeExpression => self::composite(parts: $parts));
 
 		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('getColumnName')->willReturnArgument(0);
 		$qb->method('expr')->willReturn($expr);
 		$qb->method('createFunction')->willReturnCallback(static fn (string $sql): string => $sql);
 		$qb->method('createNamedParameter')->willReturnCallback(

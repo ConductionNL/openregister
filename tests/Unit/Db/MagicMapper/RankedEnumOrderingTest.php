@@ -41,8 +41,8 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionPage::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Support\OrderParameter::class)]
-#[UsesClass(\OCA\OpenRegister\Support\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SortRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
@@ -50,6 +50,8 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FieldOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 class RankedEnumOrderingTest extends TestCase {
 
 	/**
@@ -75,13 +77,17 @@ class RankedEnumOrderingTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($platform);
 		$handler = new MagicSearchHandler(
-			$db,
-			$logger,
-			$this->createMock(MagicRbacHandler::class),
-			$this->createMock(MagicOrganizationHandler::class),
-			new SchemaTypeConverter(),
-			new DateTimeNormalizer($logger),
-			$this->createMock(RelatedRowQueryApplier::class),
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 		$schema = new Schema();

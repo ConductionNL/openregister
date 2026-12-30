@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -40,6 +41,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
 final class EntityRelationWithBasesReadTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -108,9 +110,8 @@ final class EntityRelationWithBasesReadTest extends TestCase {
 
 		return new EntityRelationMapper(
 			$db,
-			$this->createMock(AuditTrailMapperInterface::class),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
 			$this->createMock(IUserSession::class),
-			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
 			new NullLogger()
 		);
 	}//end mapper()

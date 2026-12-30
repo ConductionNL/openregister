@@ -42,6 +42,7 @@ use Psr\Log\NullLogger;
  * @spec openspec/specs/zoeken-filteren/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Files\Db\ChunkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\ChunkKeywordSearch::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

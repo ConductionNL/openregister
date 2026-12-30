@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -71,6 +73,7 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Db\ViewMapper::class)]
@@ -90,9 +93,9 @@ class MapperPagingGoldenTest extends TestCase {
 			'anonymisation log by file' => [AnonymisationLogMapper::class, 'findByFileId', ['fileId' => 4, 'query' => ListQuery::class]],
 			'anonymisation log by object' => [AnonymisationLogMapper::class, 'findByObjectUuid', ['objectUuid' => 'o-1', 'query' => ListQuery::class]],
 			'audit trail all' => [AuditTrailMapper::class, 'findTrail', ['query' => ListQuery::class]],
-			'bulk job by actor' => [BulkJobMapper::class, 'findByActor', ['startedBy' => 'alice', 'state' => 'running']],
+			'bulk job by actor' => [BulkJobMapper::class, 'findJobsOf', ['startedBy' => 'alice', 'query' => ListQuery::class, 'filters' => ['state' => 'running']]],
 			'bulk job all' => [BulkJobMapper::class, 'findJobs', ['query' => ListQuery::class]],
-			'email link by object' => [EmailLinkMapper::class, 'findByObjectUuid', ['objectUuid' => 'o-2']],
+			'email link by object' => [EmailLinkMapper::class, 'findByObject', ['objectUuid' => 'o-2', 'query' => ListQuery::class]],
 			'endpoint log all (newest first trait)' => [EndpointLogMapper::class, 'findAll', []],
 			'import preview by actor' => [ImportPreviewMapper::class, 'findByActor', ['createdBy' => 'bob', 'query' => ListQuery::class]],
 			'schema changelog by schema' => [SchemaChangelogMapper::class, 'findBySchema', ['schemaId' => 3, 'query' => ListQuery::class]],
@@ -199,6 +202,12 @@ class MapperPagingGoldenTest extends TestCase {
 			$type = $param->getType();
 			if ($param->getName() === 'db') {
 				$args[] = $db;
+				continue;
+			}
+
+			if ($type instanceof ReflectionNamedType && $type->getName() === MapperTenancyInterface::class) {
+				// Core's real tenancy port over doubles, so the organisation filter it adds is recorded.
+				$args[] = $this->mapper(class: MapperTenancy::class, db: $db);
 				continue;
 			}
 

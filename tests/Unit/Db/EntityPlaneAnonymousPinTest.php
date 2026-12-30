@@ -37,7 +37,9 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SourceMapper;
 use OCA\OpenRegister\Db\Tenancy\EntityRbacTrait;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\WebhookMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
@@ -48,6 +50,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use ReflectionNamedType;
 
 #[CoversClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
@@ -56,6 +59,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\EndpointMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EntityPlaneAnonymousPinTest extends TestCase {
@@ -83,6 +87,44 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	}//end mappers()
 
 	/**
+	 * The class that makes a mapper's RBAC decision.
+	 *
+	 * A mapper outside Core no longer carries the trait: it takes Core's tenancy
+	 * port in its constructor, and the port's implementation decides for it.
+	 * A mapper with neither fails here, so no mapper escapes the pin.
+	 *
+	 * @param class-string $class The mapper.
+	 *
+	 * @return class-string The mapper itself, or Core's MapperTenancy.
+	 */
+	private static function decider(string $class): string {
+		if (method_exists($class, 'hasRbacPermission') === true) {
+			return $class;
+		}
+
+		foreach ((new ReflectionClass($class))->getConstructor()->getParameters() as $param) {
+			$type = $param->getType();
+			if ($type instanceof ReflectionNamedType && $type->getName() === MapperTenancyInterface::class) {
+				return MapperTenancy::class;
+			}
+
+			// A bundle of the mapper's services (ViewMapperAccess) may carry the port one level down.
+			if ($type instanceof ReflectionNamedType && $type->isBuiltin() === false && class_exists($type->getName()) === true
+				&& (new ReflectionClass($type->getName()))->getConstructor() !== null
+			) {
+				foreach ((new ReflectionClass($type->getName()))->getConstructor()->getParameters() as $inner) {
+					$innerType = $inner->getType();
+					if ($innerType instanceof ReflectionNamedType && $innerType->getName() === MapperTenancyInterface::class) {
+						return MapperTenancy::class;
+					}
+				}
+			}
+		}
+
+		self::fail(message: $class . ' neither carries the RBAC trait nor takes the tenancy port');
+	}//end decider()
+
+	/**
 	 * The mapper's own decision for a caller without a session user.
 	 *
 	 * The mapper is built without its constructor, so it has no session at
@@ -95,6 +137,7 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	 * @return bool The decision.
 	 */
 	private static function decide(string $class, string $verb, string $entityType): bool {
+		$class  = self::decider(class: $class);
 		$mapper = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 		$method = new ReflectionMethod($class, 'hasRbacPermission');
 		$method->setAccessible(true);
@@ -159,8 +202,16 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	public function testNoMapperDecidesOnItsOwn(string $class, string $entityType): void {
 		$traitFile = (new ReflectionClass(EntityRbacTrait::class))->getFileName();
 
+		$decider = self::decider(class: $class);
+
 		foreach (['hasRbacPermission', 'isTrustedSystemCaller', 'verifyRbacPermission'] as $method) {
-			$this->assertSame($traitFile, (new ReflectionMethod($class, $method))->getFileName(), $class . '::' . $method . ' must be the trait\'s');
+			// MapperTenancy's public verifyRbacPermission only forwards to the trait's, imported under an alias.
+			$probe = $method;
+			if ($decider === MapperTenancy::class && $method === 'verifyRbacPermission') {
+				$probe = 'traitVerifyRbacPermission';
+			}
+
+			$this->assertSame($traitFile, (new ReflectionMethod($decider, $probe))->getFileName(), $class . '::' . $method . ' must be the trait\'s');
 		}
 	}//end testNoMapperDecidesOnItsOwn()
 

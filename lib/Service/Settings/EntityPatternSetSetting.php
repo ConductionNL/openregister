@@ -143,6 +143,32 @@ class EntityPatternSetSetting {
 	}//end submitted()
 
 	/**
+	 * The enabled pattern sets to store from a save: the submitted list validated,
+	 * else the list already saved, else null so the setting keeps following the
+	 * phone region.
+	 *
+	 * @param array<string, mixed> $fileData The settings being saved.
+	 * @param array<string, mixed> $stored   The file settings stored before the save.
+	 *
+	 * @return array<int, string>|null
+	 *
+	 * @throws UnknownPatternSetException When the submitted list names a code no set has.
+	 *
+	 * @spec openspec/specs/pii-entity-detection/spec.md
+	 */
+	public function toStore(array $fileData, array $stored): ?array {
+		if (array_key_exists(self::SETTINGS_KEY, $fileData) === true) {
+			return $this->submitted(codes: $fileData[self::SETTINGS_KEY]);
+		}
+
+		if (is_array($stored[self::SETTINGS_KEY] ?? null) === true) {
+			return $stored[self::SETTINGS_KEY];
+		}
+
+		return null;
+	}//end toStore()
+
+	/**
 	 * A submitted code lower-cased and trimmed; anything but a string as given.
 	 *
 	 * @param mixed $code The submitted code.

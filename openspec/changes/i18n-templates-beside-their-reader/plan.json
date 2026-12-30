@@ -1,0 +1,15 @@
+{
+  "change": "i18n-templates-beside-their-reader",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "feature/refactoring",
+  "tracking_issue": 19399,
+  "feature_branch": "feature/19399/file-level-notification-templates",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "1.1 Spec delta: REQ-I18N-BE-002 names `ErrorMessageTemplates::all()` and the constant rule, with a scenario for it", "status": "done"},
+    {"id": 2, "title": "2.1 `ErrorMessageTemplates::all()` references the two `SchemaImportException` templates; the JSON copies are removed", "status": "done"},
+    {"id": 3, "title": "2.2 Test: every `*_TEMPLATE` constant under `lib/Exception` is matched exactly once", "status": "done"},
+    {"id": 4, "title": "2.3 Docblocks and `scripts/l10n/backend-en.js` name `ErrorMessageTemplates::all()` instead of the removed constant", "status": "done"}
+  ]
+}

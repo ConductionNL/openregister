@@ -59,7 +59,7 @@ class MagicInsertReturnsItsOwnIdTest extends TestCase {
 		$mapper = (new ReflectionClass(MagicMapper::class))->newInstanceWithoutConstructor();
 		$this->setPrivate(object: $mapper, name: 'db', value: $db);
 		$this->setPrivate(object: $mapper, name: 'objectIndex', value: $index);
-		$this->setPrivate(object: $mapper, name: 'liveRowOnlyWrites', value: []);
+		(new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper)->liveRowOnlyWrites = [];
 
 		$insert = new \ReflectionMethod(MagicMapper::class, 'insertObjectInRegisterSchemaTable');
 		$id = $insert->invoke($mapper, ['_uuid' => '11111111-2222-3333-4444-555555555555', '_name' => 'one'], 'openregister_table_28_43');

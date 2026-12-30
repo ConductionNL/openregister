@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Exception\EncryptedFieldSortException::class)]
 #[CoversClass(\OCA\OpenRegister\Exception\EncryptedFieldFilterException::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Support\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EncryptedOrderRefusalTest extends TestCase {
 	private function schema(array $properties): Schema {

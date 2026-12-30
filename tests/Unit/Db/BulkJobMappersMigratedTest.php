@@ -144,9 +144,9 @@ class BulkJobMappersMigratedTest extends TestCase {
 		$this->job(startedBy: 'ines', state: BulkJob::STATE_RUNNING, action: 'c');
 		$this->job(startedBy: 'ines', state: BulkJob::STATE_COMPLETED, action: 'd');
 
-		$this->assertSame(['d', 'c', 'a'], self::actions($this->jobs->findByActor(startedBy: 'ines')));
-		$this->assertSame(['d', 'a'], self::actions($this->jobs->findByActor(startedBy: 'ines', state: BulkJob::STATE_COMPLETED)));
-		$this->assertSame(['c'], self::actions($this->jobs->findByActor(startedBy: 'ines', limit: 1, offset: 1)));
+		$this->assertSame(['d', 'c', 'a'], self::actions($this->jobs->findJobsOf(startedBy: 'ines', query: new ListQuery(limit: ListQuery::UNBOUNDED))));
+		$this->assertSame(['d', 'a'], self::actions($this->jobs->findJobsOf(startedBy: 'ines', query: new ListQuery(limit: ListQuery::UNBOUNDED, filters: ['state' => BulkJob::STATE_COMPLETED]))));
+		$this->assertSame(['c'], self::actions($this->jobs->findJobsOf(startedBy: 'ines', query: new ListQuery(limit: 1, offset: 1))));
 		$this->assertSame(['d', 'c', 'b', 'a'], self::actions($this->jobs->findJobs(query: new ListQuery(limit: ListQuery::UNBOUNDED))));
 		$this->assertSame(['c', 'b'], self::actions($this->jobs->findJobs(query: new ListQuery(limit: 10, filters: ['state' => BulkJob::STATE_RUNNING]))));
 

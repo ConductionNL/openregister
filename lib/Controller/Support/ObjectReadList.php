@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+ * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Validates `{reads: [{register, schema, query}]}` and names the reads kept out.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+ * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
  */
 final class ObjectReadList {
 
@@ -71,7 +71,7 @@ final class ObjectReadList {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the batch may run.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
 	 */
 	public function refusal(mixed $reads): ?JSONResponse {
 		if (is_array($reads) === false || array_is_list($reads) === false) {
@@ -111,7 +111,7 @@ final class ObjectReadList {
 	 *
 	 * @return bool Whether it is well formed.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
 	 */
 	public function isWellFormed(mixed $read): bool {
 		if (is_array($read) === false) {
@@ -161,7 +161,7 @@ final class ObjectReadList {
 	 *
 	 * @return string|null The first parameter that keeps it out.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-read-the-batch-cannot-answer-like-its-get-is-sent-as-its-get
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-read-the-batch-cannot-answer-like-its-get-is-sent-as-its-get
 	 */
 	public function unbatchableParam(string $query, array $batchParams = []): ?string {
 		$params = [];
@@ -208,7 +208,7 @@ final class ObjectReadList {
 	 *
 	 * @return array<string, string|null> Name => value (null for a non-string value, which no read matches); route keys left out.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-read-the-batch-cannot-answer-like-its-get-is-sent-as-its-get
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-read-the-batch-cannot-answer-like-its-get-is-sent-as-its-get
 	 */
 	public function batchParams(array $requestParams): array {
 		$carried = [];
@@ -233,7 +233,7 @@ final class ObjectReadList {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
 	 */
 	public function key(array $read): string {
 		return json_encode(
@@ -249,7 +249,7 @@ final class ObjectReadList {
 	 *
 	 * @return JSONResponse The refusal.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
 	 */
 	private function badRequest(string $message): JSONResponse {
 		return new JSONResponse(data: ['error' => $message], statusCode: Http::STATUS_BAD_REQUEST);

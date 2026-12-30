@@ -42,8 +42,10 @@ use OCA\OpenRegister\Exception\FlowTimerValidationException;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) WorkingCalendar::fromArray() is the
  * value object's validating named constructor.
+ *
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
  */
-class WorkingCalendarService {
+class WorkingCalendarService implements WorkingCalendarServiceInterface {
 
 	/**
 	 * Resolved calendars, keyed by slug.
@@ -87,6 +89,7 @@ class WorkingCalendarService {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function resolve(?string $calendarSlug, ?string $organisation): WorkingCalendar {
 		$named = trim((string)$calendarSlug);
 		if ($named !== '') {
@@ -117,6 +120,7 @@ class WorkingCalendarService {
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
+	#[\Override]
 	public function resolveScoped(WorkingCalendarScope $scope): ResolvedWorkingCalendar {
 		[$slug, $named] = $this->scopedSlug(scope: $scope);
 		$person = $scope->person;
@@ -131,7 +135,8 @@ class WorkingCalendarService {
 
 		$key = $slug . "\0" . $named . "\0" . $person;
 		if (array_key_exists($key, $this->personal) === false) {
-			$this->personal[$key] = $this->withPattern(slug: $slug, named: $named, person: $person);
+			$plain = new ResolvedWorkingCalendar(calendar: $this->bySlug(slug: $slug), scope: $named, person: $person);
+			$this->personal[$key] = $this->withPattern(plain: $plain);
 		}
 
 		return $this->personal[$key];
@@ -148,6 +153,7 @@ class WorkingCalendarService {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
+	#[\Override]
 	public function resolveForTimer(FlowTimer $timer): ResolvedWorkingCalendar {
 		return $this->resolveScoped(scope: WorkingCalendarScope::ofTimer(timer: $timer));
 	}//end resolveForTimer()
@@ -161,6 +167,7 @@ class WorkingCalendarService {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
+	#[\Override]
 	public function recordTypeCalendar(string $schema): ?string {
 		if ($this->recordTypes === null) {
 			return null;
@@ -198,23 +205,18 @@ class WorkingCalendarService {
 	 * rules and blackouts stay: a person's pattern says when they work, not
 	 * when the organisation is closed. Nothing of the pattern is stored.
 	 *
-	 * @param string $slug   The scope calendar.
-	 * @param string $named  Which scope named it.
-	 * @param string $person The user.
+	 * @param ResolvedWorkingCalendar $plain The scope calendar for the person, without a pattern.
 	 *
 	 * @return ResolvedWorkingCalendar The resolution.
-	 *
-	 * @throws FlowTimerValidationException When the scope calendar does not exist.
 	 */
-	private function withPattern(string $slug, string $named, string $person): ResolvedWorkingCalendar {
-		$calendar = $this->bySlug(slug: $slug);
-		$pattern = $this->patterns?->patternFor(userId: $person);
+	private function withPattern(ResolvedWorkingCalendar $plain): ResolvedWorkingCalendar {
+		$pattern = $this->patterns?->patternFor(userId: (string)$plain->person);
 		if ($pattern === null) {
-			return new ResolvedWorkingCalendar(calendar: $calendar, scope: $named, person: $person);
+			return $plain;
 		}
 
 		try {
-			$overlaid = $calendar->withPersonalDays(
+			$overlaid = $plain->calendar->withPersonalDays(
 				weekdays: $pattern['workingWeekdays'],
 				hours: $pattern['hoursPerWorkingDay'],
 				absences: $pattern['absences']
@@ -222,14 +224,13 @@ class WorkingCalendarService {
 		} catch (FlowTimerValidationException $refused) {
 			// A pattern the calendar cannot carry is not applied: the calendar
 			// decides, and the diagnostic says so, rather than failing a term.
-			return new ResolvedWorkingCalendar(calendar: $calendar, scope: $named, person: $person);
+			return $plain;
 		}
 
 		return new ResolvedWorkingCalendar(
 			calendar: $overlaid,
-			scope: $named,
-			pattern: ResolvedWorkingCalendar::PATTERN_PERSON,
-			person: $person,
+			scope: $plain->scope,
+			person: $plain->person,
 			patternSource: $pattern['source']
 		);
 	}//end withPattern()
@@ -241,6 +242,7 @@ class WorkingCalendarService {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function reset(): void {
 		$this->resolved = [];
 		$this->personal = [];
@@ -297,7 +299,7 @@ class WorkingCalendarService {
 	 *
 	 * @return string|null The slug, or null when the organisation has no calendar of its own.
 	 */
-	private function organisationCalendarSlug(?string $organisation): ?string {
+	private function organisationCalendarSlug(string|null $organisation): string|null {
 		$organisation = trim((string)$organisation);
 		if ($organisation === '') {
 			return null;

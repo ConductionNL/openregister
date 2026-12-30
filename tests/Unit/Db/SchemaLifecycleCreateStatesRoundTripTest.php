@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStaticModeChecks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionOptionsValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleMessageValidator::class)]

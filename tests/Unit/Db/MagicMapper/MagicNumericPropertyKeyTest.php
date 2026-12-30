@@ -65,6 +65,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
 class MagicNumericPropertyKeyTest extends TestCase {
 	private const PROPERTIES = ['7' => ['type' => 'string', 'facetable' => true], 'title' => ['type' => 'string']];
 
@@ -122,7 +123,7 @@ class MagicNumericPropertyKeyTest extends TestCase {
 
 	public function testTheFreeTextSearchMatchesTheColumn(): void {
 		$handler = (new ReflectionClass(MagicSearchHandler::class))->newInstanceWithoutConstructor();
-		(new ReflectionProperty(MagicSearchHandler::class, 'searchProfile'))->setValue($handler, new PropertySearchProfile());
+		(new ReflectionProperty(MagicSearchHandler::class, 'columns'))->setValue($handler, new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(searchProfile: new PropertySearchProfile()));
 		$scope = new SearchLeafScope(schema: $this->schema(), isPostgres: true);
 		$scope->connection = new class {
 			public function quote(string $value): string {

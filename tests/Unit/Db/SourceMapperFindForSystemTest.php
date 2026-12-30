@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -42,7 +42,10 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Db\SourceMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SourceMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SourceMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class SourceMapperFindForSystemTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -64,12 +67,7 @@ final class SourceMapperFindForSystemTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->never())->method($this->anything());
 
-		return new SourceMapper(
-			$db,
-			new TenancyServices($organisations, $session, $groups),
-			$this->createMock(EntityEventsInterface::class),
-			$appConfig
-		);
+		return new SourceMapper(new \OCA\OpenRegister\Db\TenantedTable($db, new MapperTenancy($db, $organisations, $session, $groups)), new \OCA\OpenRegister\Db\SourceMapperServices($this->createMock(EntityEventsInterface::class), $appConfig));
 	}
 
 	/**

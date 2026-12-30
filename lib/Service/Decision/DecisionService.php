@@ -124,7 +124,7 @@ class DecisionService {
 	 *
 	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
-	public function find(?string $uuid): ?Decision {
+	public function find(string|null $uuid): Decision|null {
 		if ($uuid === null || $uuid === '') {
 			return null;
 		}

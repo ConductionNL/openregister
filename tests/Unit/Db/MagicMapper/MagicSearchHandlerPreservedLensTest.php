@@ -71,6 +71,8 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QuotedSqlColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 final class MagicSearchHandlerPreservedLensTest extends TestCase {
 
 	/**
@@ -118,13 +120,17 @@ final class MagicSearchHandlerPreservedLensTest extends TestCase {
 		$organisation->method('resolveOrganizationScope')->willReturn(['mode' => MagicOrganizationHandler::SCOPE_ALL, 'uuids' => []]);
 
 		return new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$rbac,
-			$organisation,
-			$this->createMock(SchemaTypeConverter::class),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisation,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end handler()
 
@@ -211,7 +217,7 @@ final class MagicSearchHandlerPreservedLensTest extends TestCase {
 		foreach ($calls as [$query, $expected]) {
 			$this->functions = [];
 			$handler = $this->handler(userId: null);
-			$queryBuilder = (new ReflectionClass(MagicSearchHandler::class))->getProperty('db')->getValue($handler)->getQueryBuilder();
+			$queryBuilder = (new ReflectionClass(MagicSearchHandler::class))->getProperty('core')->getValue($handler)->db->getQueryBuilder();
 			$apply->invoke($handler, new TableFilterRun(qb: $queryBuilder, query: (['_deleted' => DeletedLens::ANY, '_drafts' => 'any'] + $query), table: new MagicReadTable(schema: self::preserving())));
 
 			$this->assertSame($expected, $this->functions);

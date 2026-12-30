@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchValue::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedColumnRef::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RbacNestedPathSqlTest extends TestCase {
 

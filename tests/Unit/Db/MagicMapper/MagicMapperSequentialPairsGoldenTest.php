@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCA\OpenRegister\Service\SettingsService;
-use OCA\OpenRegister\Support\QueryLimit;
+use OCA\OpenRegister\Db\MagicMapper\QueryLimit;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -81,8 +81,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionPage::class)]
-#[UsesClass(\OCA\OpenRegister\Support\OrderParameter::class)]
-#[UsesClass(\OCA\OpenRegister\Support\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime::class)]

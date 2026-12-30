@@ -59,12 +59,14 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterLanguages::class)]
-#[UsesClass(\OCA\OpenRegister\Support\OrderParameter::class)]
-#[UsesClass(\OCA\OpenRegister\Support\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FieldOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\ReferencedField::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 class MagicSearchHandlerSearchTableTest extends TestCase {
 
 	/**
@@ -90,13 +92,17 @@ class MagicSearchHandlerSearchTableTest extends TestCase {
 		$handler = $this->getMockBuilder(MagicSearchHandler::class)
 			->setConstructorArgs(
 				[
-					$db,
-					$logger,
-					$this->createMock(MagicRbacHandler::class),
-					$this->createMock(MagicOrganizationHandler::class),
-					new SchemaTypeConverter(),
-					new DateTimeNormalizer($logger),
-					($relations ?? $this->createMock(RelatedRowQueryApplier::class)),
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+						db: $db,
+						logger: $logger,
+						schemaTypeConverter: new SchemaTypeConverter(),
+						dateTimeNormalizer: new DateTimeNormalizer($logger)
+					),
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+						rbacHandler: $this->createMock(MagicRbacHandler::class),
+						organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+						relatedRows: ($relations ?? $this->createMock(RelatedRowQueryApplier::class))
+					)
 				]
 			)
 			->onlyMethods(['buildFilteredQuery', 'hasPgTrgmExtension', 'searchFolding'])

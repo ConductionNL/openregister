@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\ICache;
@@ -42,9 +42,12 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 class MappingMapperDeleteTest extends TestCase {
 
 	/**
@@ -89,16 +92,12 @@ class MappingMapperDeleteTest extends TestCase {
 			$factory->method('createDistributed')->willReturn($cache);
 		}
 
-		return new MappingMapper(
-			$db,
-			new TenancyServices(
+		return new MappingMapper(new \OCA\OpenRegister\Db\TenantedTable($db, new MapperTenancy(
+				$db,
 				$this->createMock(OrganisationMapper::class),
 				$this->createMock(IUserSession::class),
 				$this->createMock(IGroupManager::class)
-			),
-			$factory,
-			$this->createMock(LoggerInterface::class)
-		);
+			)), new \OCA\OpenRegister\Db\MappingMapperServices($factory, $this->createMock(LoggerInterface::class)));
 	}//end mapper()
 
 	/**
