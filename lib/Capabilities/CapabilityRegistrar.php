@@ -103,7 +103,7 @@ final class CapabilityRegistrar {
 			groupManager: $container->get('OCP\IGroupManager'),
 			services: new IntegrationsCapabilityServices(
 				appManager: $container->get('OCP\App\IAppManager'),
-				leafRegistry: $container->get(\OCA\OpenRegister\Service\Integration\LeafRegistryInterface::class),
+				leafRegistry: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface::class),
 				semanticProviders: $container->get(\OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface::class),
 				cache: $container->get('OCP\ICacheFactory')->createDistributed(IntegrationsCapability::CACHE_PREFIX),
 				l10nFactory: $container->get('OCP\L10N\IFactory')
