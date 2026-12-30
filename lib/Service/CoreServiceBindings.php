@@ -329,7 +329,7 @@ use OCA\OpenRegister\Service\Schema\SchemaObjectReaderInterface;
 use OCA\OpenRegister\Service\Schema\SchemaRevalidationService;
 use OCA\OpenRegister\Service\Schema\SchemaRevalidatorInterface;
 use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration;
-use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclarationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface;
 use OCA\OpenRegister\Service\Schemas\ExtendingFormValidatorInterface;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearerInterface;
