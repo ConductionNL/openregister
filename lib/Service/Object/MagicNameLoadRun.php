@@ -83,7 +83,7 @@ final class MagicNameLoadRun {
 		return new NameTableQuery(
 			tableName: $table->tableName(),
 			uuids: $this->remainingUuids(),
-			source: CacheHandler::objectNameSource(register: $table->registerId, schema: $table->schemaId)
+			source: ObjectNameSource::of(register: $table->registerId, schema: $table->schemaId)
 		);
 	}//end tableQuery()
 }//end class
