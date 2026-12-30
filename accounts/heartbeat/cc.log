@@ -1635,3 +1635,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T03:08:12Z cc-8 run-end 39m reason:other: review queue held by other workers near the 45-minute mark stories:ConductionNL/portaliq#5380
 2026-12-30T03:09:04Z cc-5 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T03:13:50Z cc-1 end ConductionNL/openregister#17193 PR #21996 accepted after hand-back; pipelinq#6388 first half in PR #6564, claim kept
+- 2026-12-30T03:13:50Z cc-1 run-end 30m reason:other: review queue and cleanup streams fully claimed or exhausted stories:ConductionNL/openregister#17193,ConductionNL/pipelinq#6388
