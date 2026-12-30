@@ -51,6 +51,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptHolding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle::class)]
 class ConceptDeleteGuardUsageGoldenTest extends TestCase {
 
 	private const SCHEME = 'urn:scheme';

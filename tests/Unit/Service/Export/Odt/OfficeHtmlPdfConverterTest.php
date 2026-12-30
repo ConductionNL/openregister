@@ -22,13 +22,13 @@ use OCA\OpenRegister\Kernel\Contracts\Search\HtmlPdfConverterInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriterInterface;
 use OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see OfficeHtmlPdfConverter}.
- *
- * @covers \OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter
  */
+#[CoversClass(\OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter::class)]
 class OfficeHtmlPdfConverterTest extends TestCase {
 
 	/**

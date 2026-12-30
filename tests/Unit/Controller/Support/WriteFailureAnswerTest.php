@@ -104,6 +104,28 @@ class WriteFailureAnswerTest extends TestCase {
 	}//end testADatabaseFailureAnswersByItsSqlState()
 
 	/**
+	 * A wrapper that kept only the driver's message is still answered as a database failure.
+	 *
+	 * The report in openregister#16731 got a 403 carrying this text, table name and row values included.
+	 *
+	 * @return void
+	 */
+	public function testAnSqlStateWithoutItsDriverExceptionIsNotHandedOut(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error');
+		$failure = new Exception(
+			message: 'An exception occurred while executing a query: SQLSTATE[23502]: Not null violation: 7 ERROR:  null value in column "slug" of relation "oc_openregister_table_34_34" violates not-null constraint'
+		);
+
+		$response = (new WriteFailureAnswer(logger: $logger))->respond(exception: $failure);
+		$body     = (string)json_encode(value: $response->getData());
+
+		$this->assertSame(409, $response->getStatus());
+		$this->assertStringNotContainsString('SQLSTATE', $body);
+		$this->assertStringNotContainsString('oc_openregister_table', $body);
+	}//end testAnSqlStateWithoutItsDriverExceptionIsNotHandedOut()
+
+	/**
 	 * A PostgreSQL duplicate answers the duplicate sentence, not the generic one.
 	 *
 	 * @return void

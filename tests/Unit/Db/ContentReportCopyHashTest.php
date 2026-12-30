@@ -24,15 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ContentReport;
 use OCA\OpenRegister\Db\ContentReportCopyHash;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins ContentReportCopyHash::of, that ContentReport::hashCopy delegates, and that a report checks its copy with it.
- *
- * @covers \OCA\OpenRegister\Db\ContentReportCopyHash
- * @covers \OCA\OpenRegister\Db\ContentReport
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\ContentReportCopyHash::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ContentReport::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ContentReportCopyHashTest extends TestCase {
 
 	/**

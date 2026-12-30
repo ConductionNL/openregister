@@ -54,6 +54,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptRelations::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle::class)]
 class CodedFilterExpanderSchemaRefTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;

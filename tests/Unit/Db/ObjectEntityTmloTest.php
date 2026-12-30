@@ -23,15 +23,16 @@
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for ObjectEntity TMLO field
- *
- * @covers \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\EmptyJsonHydration
- * @uses \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmptyJsonHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class ObjectEntityTmloTest extends TestCase {
 
 	/**
