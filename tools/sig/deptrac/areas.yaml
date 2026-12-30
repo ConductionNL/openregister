@@ -1838,6 +1838,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/OperatorActionAudit[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/ReadRuleBlock[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/ReadRuleCaller[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ReadRuleCallers[.]php$'
@@ -1845,6 +1847,8 @@ deptrac:
           value: 'lib/Service/Audit/ReadRuleRequests[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ReadRuleResolver[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/ReadRuleSchemaBlocks[.]php$'
         - type: directory
           value: 'lib/Service/Audit/RuleDigest[.]php$'
         - type: directory
@@ -9561,6 +9565,8 @@ deptrac:
           value: 'lib/Notifications/Db/ReferencePatternMapper[.]php$'
         - type: directory
           value: 'lib/Notifications/Db/ReminderProgress[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Db/ReminderSighting[.]php$'
         - type: directory
           value: 'lib/Notifications/Db/ScheduledReport[.]php$'
         - type: directory
