@@ -33,6 +33,7 @@ collections, and the default SHALL be that they may not.
 - **GIVEN** a schema that declares nothing
 - **WHEN** a user searches for one of its objects to add
 - **THEN** it is not offered
+- @e2e exclude the offer is the gate the platform's collection picker asks, with no screen of OpenRegister's own; covered by tests/Unit/Collaboration/ObjectResourceProviderTest.php::testOnlyASchemaDeclaringTrueMayJoin (a schema that declares nothing may not join) and ::testNoCardForAnOptedOutSchemaAnUnreadableObjectOrAMalformedId (no card for it), and tests/Unit/Collaboration/ObjectMembershipTest.php::testAnOptedOutSchemaIsNotJoinable (adding it is refused) (phpunit)
 
 ### Requirement: Membership is changed by anyone who may update the object, and is readable from it (REQ-PCR-002)
 
