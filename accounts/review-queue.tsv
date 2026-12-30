@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T18:24:53Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/learniq#4387	041dc2d8a2e003e9ac48aa92f850858f7b484ffd	-	2026-12-30	feature/test-coverage<-feature/3614/roll-call-day-lessons-test	test(attendance): RollCallDayLessons is covered (slice of #3614)	review
-ConductionNL/learniq#4388	af69efa1a6b86b56269691a804e9b41d3969f03c	-	2026-12-30	feature/test-coverage<-feature/3614/employer-accounts-test	test(portal): EmployerAccounts is covered (slice of #3614)	review
-ConductionNL/thematiq#4311	29b06ca8ab8922f2eae4b924a5b21d9d1870d6b2	-	2026-12-30	feature/test-coverage<-feature/3757/cov-kvk-bar-end	test(kvk-token-set): the bar's end spacing scenario (slice of #3757)	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T19:23:40Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/hermiq#3156	12ef0c6645bb536fe06ff7c2032712f59da93223	-	2026-12-30	feature/test-coverage<-feature/2604/vector-rag-scoped-passages	test(vector-rag): the unreadable-file scenario names the tests that prove it	review
+ConductionNL/hermiq#3157	59e5477248dfee7bea8e04057707f0ae558af9eb	-	2026-12-30	feature/test-coverage<-feature/2604/tenant-model-policy-ollama-only	test(tenant-model-policy): the ollama-only scenario names the tests that prove i	review
+ConductionNL/openregister#22700	eac92ede171c699e042c0a43c9a9a2a0146442eb	-	2026-12-30	feature/test-coverage<-feature/22277/cov-unit-object-access-contract	test(referential-integrity): a failing cascade delete is rolled back whole (slic	review
