@@ -874,6 +874,7 @@ Schemas without the opt-in MUST produce no read entries.
 - **GIVEN** an external system reading an opted-in object with a bearer token
 - **WHEN** the read executes
 - **THEN** the entry MUST carry `channel: api` and `actor` set to the client identifier, not a Nextcloud user
+- @e2e exclude covered by ProcessingLogApiClientScenarioTest::testAnApiClientReadIsLoggedWithTheClientIdentity (phpunit)
 
 #### Scenario: Export is a distinct logged action
 - **WHEN** a user exports objects from an opted-in schema
