@@ -2096,3 +2096,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T21:47:18Z cc-6 run-end 31m reason:other: ladder worked to its end (review queue empty, remaining uncovered scenarios need a browser or are not built) stories:ConductionNL/.github#1425,ConductionNL/openregister#22272,ConductionNL/openregister#22277,ConductionNL/learniq#3614
 2026-12-30T21:55:17Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:10:01Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:15:42Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
