@@ -23,15 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Exception\RegisterNotFoundException;
-use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
-use Psr\Log\LoggerInterface;
-use RuntimeException;
-use Throwable;
 
 /**
  * Counts an instance-wide `objects` section: the same query on every register and
@@ -47,13 +40,11 @@ final class ReportInstanceObjects {
 	 * Constructor.
 	 *
 	 * @param RegisterSchemaPairsInterface $pairs  Lists the register and schema pairs that hold objects.
-	 * @param AggregationRunnerInterface   $runner Runs one pair's query with the reader's rights.
-	 * @param LoggerInterface              $logger Logs a pair whose aggregation failed.
+	 * @param InstancePairAnswer           $runner Runs one pair's query with the reader's rights.
 	 */
 	public function __construct(
 		private readonly RegisterSchemaPairsInterface $pairs,
-		private readonly AggregationRunnerInterface $runner,
-		private readonly LoggerInterface $logger,
+		private readonly InstancePairAnswer $runner,
 	) {
 	}//end __construct()
 
@@ -120,7 +111,7 @@ final class ReportInstanceObjects {
 	private function answers(AggregationQuery $query): array {
 		$answers = [];
 		foreach ($this->pairs() as $pair) {
-			$answer = $this->answer(pair: $pair, query: $query);
+			$answer = $this->runner->of(pair: $pair, query: $query);
 			if ($answer !== null) {
 				$answers[] = $answer;
 			}
@@ -142,56 +133,6 @@ final class ReportInstanceObjects {
 
 		return $pairs;
 	}//end pairs()
-
-	/**
-	 * One pair's answer, null when the reader may not aggregate it or it no longer resolves.
-	 *
-	 * @param array{0: string, 1: string} $pair  The register id and the schema id.
-	 * @param AggregationQuery            $query The query.
-	 *
-	 * @return array<string, mixed>|null The runner's envelope.
-	 *
-	 * @throws Throwable Any failure other than not-authorized and not-found, after it is logged.
-	 */
-	private function answer(array $pair, AggregationQuery $query): ?array {
-		try {
-			return $this->runner->runAdhocByRef(registerRef: $pair[0], schemaRef: $pair[1], query: $query);
-		} catch (NotAuthorizedException) {
-			return null;
-		} catch (Throwable $failure) {
-			if ($this->isNotFound(failure: $failure) === true) {
-				return null;
-			}
-
-			$this->logger->error(
-				'An instance-wide report count failed on register {register}, schema {schema}',
-				['register' => $pair[0], 'schema' => $pair[1], 'exception' => $failure]
-			);
-			throw $failure;
-		}
-	}//end answer()
-
-	/**
-	 * Whether the runner reported the register or schema as not found.
-	 *
-	 * The runner raises a plain RuntimeException for it, so the message and the cause tell it apart from other failures.
-	 *
-	 * @param Throwable $failure What the runner threw.
-	 *
-	 * @return bool True for a register or schema that no longer resolves.
-	 */
-	private function isNotFound(Throwable $failure): bool {
-		if (($failure instanceof RuntimeException) === false) {
-			return false;
-		}
-
-		$cause = $failure->getPrevious();
-		if (($cause instanceof SchemaNotInRegisterException) === true || ($cause instanceof RegisterNotFoundException) === true) {
-			return true;
-		}
-
-		return preg_match('/\bnot found\b/i', $failure->getMessage()) === 1;
-	}//end isNotFound()
 
 	/**
 	 * The sum of the ungrouped answers.

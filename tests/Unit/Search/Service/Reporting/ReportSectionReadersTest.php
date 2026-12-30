@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
+use OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders;
@@ -35,8 +36,7 @@ final class ReportSectionReadersTest extends TestCase {
 		$related = new ReportRelatedReaders();
 		$instance = new ReportInstanceObjects(
 			$this->createMock(RegisterSchemaPairsInterface::class),
-			$this->createMock(AggregationRunnerInterface::class),
-			$this->createMock(LoggerInterface::class)
+			new InstancePairAnswer($this->createMock(AggregationRunnerInterface::class), $this->createMock(LoggerInterface::class))
 		);
 		$readers = new ReportSectionReaders(related: $related, instance: $instance);
 

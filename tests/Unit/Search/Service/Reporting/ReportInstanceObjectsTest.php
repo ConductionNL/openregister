@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
+use OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
@@ -35,6 +36,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
+ * @covers \OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer
  * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects
  * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery
  */
@@ -71,7 +73,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 			}
 		);
 
-		return new ReportInstanceObjects($registers, $runner, $this->createMock(LoggerInterface::class));
+		return new ReportInstanceObjects($registers, new InstancePairAnswer($runner, $this->createMock(LoggerInterface::class)));
 	}//end instance()
 
 	/**
@@ -179,7 +181,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 			}
 		);
 
-		$instance = new ReportInstanceObjects($registers, $runner, $this->createMock(LoggerInterface::class));
+		$instance = new ReportInstanceObjects($registers, new InstancePairAnswer($runner, $this->createMock(LoggerInterface::class)));
 		$result = $instance->run(AggregationQuery::grouped(metric: 'count', field: null, filter: [], groupBy: null));
 
 		$this->assertSame(['count' => 6], $result);
@@ -206,7 +208,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('connection lost');
 
-		(new ReportInstanceObjects($registers, $runner, $logger))->run(
+		(new ReportInstanceObjects($registers, new InstancePairAnswer($runner, $logger)))->run(
 			AggregationQuery::grouped(metric: 'count', field: null, filter: [], groupBy: null)
 		);
 	}//end testAFailureOtherThanNotFoundIsLoggedAndRethrownNotCountedAsZero()
@@ -226,7 +228,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
-		$instance = new ReportInstanceObjects($registers, $runner, $logger);
+		$instance = new ReportInstanceObjects($registers, new InstancePairAnswer($runner, $logger));
 		$result = $instance->run(AggregationQuery::grouped(metric: 'count', field: null, filter: [], groupBy: null));
 
 		$this->assertSame(['count' => 4], $result);

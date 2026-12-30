@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
+use OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
@@ -34,8 +35,7 @@ final class ReportInstanceRouteTest extends TestCase {
 	private function runner(): ReportInstanceObjects {
 		return new ReportInstanceObjects(
 			$this->createMock(RegisterSchemaPairsInterface::class),
-			$this->createMock(AggregationRunnerInterface::class),
-			$this->createMock(LoggerInterface::class)
+			new InstancePairAnswer($this->createMock(AggregationRunnerInterface::class), $this->createMock(LoggerInterface::class))
 		);
 	}//end runner()
 
