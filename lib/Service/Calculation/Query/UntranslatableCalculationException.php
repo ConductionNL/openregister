@@ -50,6 +50,8 @@ class UntranslatableCalculationException extends InvalidArgumentException
 	 * The body of the 400 a refused filter or sort answers with.
 	 *
 	 * @return array{error: string, calculation: string, message: string}
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
 	 */
 	public function toResponseBody(): array
 	{

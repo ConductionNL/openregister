@@ -4962,6 +4962,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * The writer of filters and sorts on calculations that are not stored, made once per request.
 	 *
 	 * @return VirtualCalculationQuery
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
 	 */
 	private function virtualCalculations(): VirtualCalculationQuery {
 		$this->virtualCalculations ??= new VirtualCalculationQuery();
@@ -6860,6 +6862,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When the field is a
 	 *                                                                                       calculation without a query form.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
 	 */
 	private function applyCalculationOrPropertyOrder(SortRequest $sort, FieldOrder $term): bool {
 		if ($this->virtualCalculations()->order(properties: $sort->schema->getProperties(), term: $term) === true) {
