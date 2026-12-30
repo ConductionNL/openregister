@@ -1409,3 +1409,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T07:15:08Z cb-3 run-end 24m reason:other: review queue emptied, two stories handled, run ended near the 45 minute mark stories:ConductionNL/decidiq#3582,ConductionNL/shillinq#4374
 2026-12-30T07:19:13Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:26:18Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:38:25Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:02:11Z cb-1 end ConductionNL/keepiq#3055 PR keepiq#3056 opens jwt-library 5 fix; portaliq#4497 test fix pushed (b9b2fd5f), FIXED review post refused by auto mode, unclaimed
+- 2026-12-30T08:02:11Z cb-1 run-end 37m reason:other: review post refused by auto mode, no further buildable work found stories:ConductionNL/keepiq#3055
