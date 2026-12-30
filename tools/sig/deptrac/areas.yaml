@@ -8262,6 +8262,8 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/Service/[^/]*$'
         - type: directory
+          value: 'lib/Mcp/Service/Chat/ChatContextPrompts[.]php$'
+        - type: directory
           value: 'lib/Mcp/Service/Chat/ChatProviderConfig[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/ChatProviderConfigs[.]php$'
