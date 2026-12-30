@@ -1829,3 +1829,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T02:34:09Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:41:33Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:01:52Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:47:23Z rn-5 end ConductionNL/pipelinq#6562 first check run built the pinned beta.10 and passed; second run on pipelinq main dispatched (52673711415), claim kept
+- 2026-12-30T03:47:23Z rn-5 run-end 46m reason:story-done-next-taken stories:ConductionNL/pipelinq#6562 (reviews: launchpad#5233, pipelinq#6563, larpinq#1677, openregister#22012, #22030, portaliq#5931, integriq#5925, learniq#4262, buildiq#2903)
