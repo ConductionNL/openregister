@@ -8,15 +8,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 
 use OCA\OpenRegister\Service\Handoff\HandoffMappingEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The identifier a handoff carries for an embedded object: the first non-empty uuid, id or @id.
- *
- * @covers \OCA\OpenRegister\Service\Handoff\HandoffMappingEvaluator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Handoff\HandoffMappingEvaluator::class)]
 final class HandoffMappingEvaluatorEmbeddedIdTest extends TestCase {
 
 	public static function embedded(): array {

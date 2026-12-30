@@ -64,6 +64,8 @@ final class ShapeCompiler {
 	 * @param Graph $shapes The shapes graph.
 	 *
 	 * @return array{shapes: array<string, array<string, mixed>>}
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function compile(Graph $shapes): array {
 		$compiled = [];

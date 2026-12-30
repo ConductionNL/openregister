@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
@@ -71,8 +72,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
@@ -180,6 +181,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict::class)]
 final class SaveObjectTailW12Test extends TestCase {
 
 	private const UUID = 'dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4';
@@ -307,11 +309,13 @@ final class SaveObjectTailW12Test extends TestCase {
 	}
 
 	private static function preview(SaveObject $handler): void {
-		(new ReflectionProperty(SaveObject::class, 'previewing'))->setValue($handler, true);
+		$verdict = new SaveVerdict();
+		$verdict->previewing = true;
+		(new ReflectionProperty(SaveObject::class, 'verdict'))->setValue($handler, $verdict);
 	}
 
 	private static function outcome(SaveObject $handler): ?string {
-		return (new ReflectionProperty(SaveObject::class, 'lastSaveOutcome'))->getValue($handler);
+		return (new ReflectionProperty(SaveObject::class, 'verdict'))->getValue($handler)?->outcome;
 	}
 
 	public function testAnOverriddenDuplicateIsRecordedAgainstTheCreatedObject(): void {

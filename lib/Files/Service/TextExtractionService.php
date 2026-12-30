@@ -81,7 +81,7 @@ use Throwable;
  * (PDF/DOCX/XLSX/EML/text/object/file) plus chunking strategies; splitting into sub-services would
  * break the encapsulated extraction workflow.
  */
-class TextExtractionService implements TextExtractionServiceInterface {
+class TextExtractionService implements TextExtractionServiceInterface, TextExtractionRunsInterface {
 	/**
 	 * Default chunk size in characters
 	 *
@@ -428,8 +428,8 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function indexArchive(OpenedFile $file, FileExtractionOptions $options): void {
@@ -474,7 +474,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return ArchiveExtraction The members read, and the report.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 */
 	private function archiveExtraction(ExtractionSource $source): ArchiveExtraction {
 		$ncFile = $source->sourceMeta;
@@ -496,7 +496,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, string>} The chunks, and each member's text.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function archiveMemberChunks(ExtractionSource $source, ArchiveExtraction $extraction): array {
 		$chunks = [];

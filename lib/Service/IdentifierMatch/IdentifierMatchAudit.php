@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\IdentifierMatch;
 use OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
+use OCA\OpenRegister\Service\Rbac\RevealScope;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -80,8 +81,7 @@ class IdentifierMatchAudit {
 				property: $property,
 				matchedUuids: $matchedUuids
 			),
-			schemaId: self::idOf(value: ($provider['schema'] ?? null)),
-			registerId: self::idOf(value: ($provider['register'] ?? null))
+			scope: RevealScope::ofProvider(provider: $provider)
 		);
 
 		return $this->flushed(provider: $provider);
@@ -112,19 +112,4 @@ class IdentifierMatchAudit {
 		);
 		return false;
 	}//end flushed()
-
-	/**
-	 * A numeric register or schema id, or null.
-	 *
-	 * @param mixed $value The provider's id.
-	 *
-	 * @return int|null
-	 */
-	private static function idOf(mixed $value): ?int {
-		if (is_numeric($value) === false) {
-			return null;
-		}
-
-		return (int) $value;
-	}//end idOf()
 }//end class

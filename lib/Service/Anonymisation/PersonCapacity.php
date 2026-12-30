@@ -65,10 +65,7 @@ class PersonCapacity {
 			$source = $this->fileSettings->officialsSource();
 		}
 
-		$officials = [];
-		if ($this->officials !== null) {
-			$officials = $this->officials->officials(source: $source);
-		}
+		$officials = $this->officialsFrom(source: $source);
 
 		$suggester = new CapacitySuggester();
 		return static function (string $name, string $context) use ($suggester, $officials, $policy): array {
@@ -76,4 +73,19 @@ class PersonCapacity {
 			return ['capacity' => $suggestion['capacity'], 'capacitySource' => $suggestion['capacitySource']];
 		};
 	}//end forBatch()
+
+	/**
+	 * The officials the directory lists for a source, none when there is no directory.
+	 *
+	 * @param array<string, mixed>|null $source The officials source the file settings name.
+	 *
+	 * @return list<array{name: string, capacity: string}> The officials.
+	 */
+	private function officialsFrom(?array $source): array {
+		if ($this->officials === null) {
+			return [];
+		}
+
+		return $this->officials->officials(source: $source);
+	}//end officialsFrom()
 }//end class

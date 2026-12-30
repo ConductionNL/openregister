@@ -40,11 +40,11 @@ final class DeckCardFields {
 	/**
 	 * Constructor.
 	 *
-	 * @param LinkServiceRuntime $runtime     Supplies the logger.
+	 * @param LinkServiceRuntimeInterface $runtime     Supplies the logger.
 	 * @param IUserManager       $userManager User lookup for assignee displayName.
 	 */
 	public function __construct(
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly IUserManager $userManager,
 	) {
 	}//end __construct()

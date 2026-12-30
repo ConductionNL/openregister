@@ -44,6 +44,8 @@ final class PatternConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -54,6 +56,8 @@ final class PatternConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -69,6 +73,9 @@ final class PatternConstraint implements ConstraintComponent {
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
@@ -80,6 +87,20 @@ final class PatternConstraint implements ConstraintComponent {
 			return $values;
 		}
 
+		return self::notMatching(values: $values, pcre: $pcre);
+	}//end validate()
+
+	/**
+	 * The value nodes whose text does not match the pattern, or that have no text.
+	 *
+	 * @param array<int, Resource|Literal> $values The value nodes.
+	 * @param string                       $pcre   The translated PCRE pattern.
+	 *
+	 * @return array<int, Resource|Literal> The failing value nodes, in order.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
+	 */
+	private static function notMatching(array $values, string $pcre): array {
 		return array_values(
 			array_filter(
 				$values,
@@ -89,5 +110,5 @@ final class PatternConstraint implements ConstraintComponent {
 				}
 			)
 		);
-	}//end validate()
+	}//end notMatching()
 }//end class

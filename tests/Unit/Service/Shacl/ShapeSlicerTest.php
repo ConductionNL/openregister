@@ -24,19 +24,21 @@ use EasyRdf\Graph;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
 use OCA\OpenRegister\Service\Shacl\ShapeSlicer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only the shapes reachable from the shape that targets the schema's class are
  * kept (shacl-validation REQ-SHV-001, design 3.1).
  *
- * @covers \OCA\OpenRegister\Service\Shacl\ShapeSlicer
- * @covers \OCA\OpenRegister\Service\Shacl\ShapeTriples
- * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapeSlicer::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapeTriples::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
 class ShapeSlicerTest extends TestCase
 {
 

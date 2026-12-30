@@ -24,21 +24,23 @@ use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
 use OCA\OpenRegister\Service\Shacl\ShapesDocument;
 use OCA\OpenRegister\Service\Shacl\ShapesParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An attached shapes document is parsed within the 8 MiB cap, and a parse
  * error names its position (shacl-validation REQ-SHV-001).
  *
- * @covers \OCA\OpenRegister\Service\Shacl\ShapesParser
- * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
- * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\InlineJsonLdLoader
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
- * @uses \OCA\OpenRegister\Service\Shacl\ShapesDocument
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Rdf\InlineJsonLdLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Shacl\ShapesDocument::class)]
 class ShapesParserTest extends TestCase
 {
 

@@ -27,21 +27,23 @@ use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderStore;
 use OCA\OpenRegister\Service\Shacl\ShapesSource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A shapes URL is fetched through the safe fetcher, and a provider's licence
  * and release travel into the slice source (shacl-validation REQ-SHV-001).
  *
- * @covers \OCA\OpenRegister\Service\Shacl\ShapesSource
- * @uses \OCA\OpenRegister\Service\Shacl\ShapesDocument
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Shacl\ShapesDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
 class ShapesSourceTest extends TestCase
 {
 

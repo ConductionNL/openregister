@@ -81,12 +81,36 @@ final class PhotoExifStoreTest extends TestCase {
 	}//end testASaveReplacesTheFilesRow()
 
 	/**
+	 * The rows after a file id come back with their decoded EXIF, and the page is bound to the id and the limit.
+	 *
+	 * @return void
+	 */
+	public function testRowsAfterGivesDecodedRows(): void {
+		$store = new PhotoExifStore(db: $this->db(row: ['file_id' => '7', 'etag' => 'e', 'exif_metadata' => '{"Make":"Canon"}']));
+
+		$this->assertSame(expected: [['fileId' => 7, 'exif' => ['Make' => 'Canon']]], actual: $store->rowsAfter(afterFileId: 5, limit: 200));
+		$this->assertSame(expected: [5], actual: $this->bound);
+	}//end testRowsAfterGivesDecodedRows()
+
+	/**
+	 * Replacing a file's EXIF is one update that binds the JSON and the file id.
+	 *
+	 * @return void
+	 */
+	public function testReplaceExifUpdatesTheRow(): void {
+		(new PhotoExifStore(db: $this->db(row: false)))->replaceExif(fileId: 41, exif: ['Make' => 'Canon']);
+
+		$this->assertSame(expected: ['update'], actual: $this->statements);
+		$this->assertSame(expected: ['{"Make":"Canon"}', 41], actual: $this->bound);
+	}//end testReplaceExifUpdatesTheRow()
+
+	/**
 	 * Scenario "two first views at once": the request that loses the insert race stores nothing and does not fail.
 	 *
 	 * @return void
 	 */
 	public function testALostInsertRaceIsNotAnError(): void {
-		$duplicate = $this->createMock(originalClassName: Exception::class);
+		$duplicate = $this->createMock(type: Exception::class);
 		$duplicate->method('getReason')->willReturn(value: Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION);
 
 		$store = new PhotoExifStore(db: $this->db(row: false, insertFails: $duplicate));
@@ -101,7 +125,7 @@ final class PhotoExifStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherInsertFailureIsThrown(): void {
-		$failure = $this->createMock(originalClassName: Exception::class);
+		$failure = $this->createMock(type: Exception::class);
 		$failure->method('getReason')->willReturn(value: Exception::REASON_CONNECTION_LOST);
 
 		$this->expectException(exception: Exception::class);
@@ -123,14 +147,21 @@ final class PhotoExifStoreTest extends TestCase {
 			function () use ($row, $insertFails): IQueryBuilder {
 				$expr = $this->createMock(IExpressionBuilder::class);
 				$expr->method('eq')->willReturn('eq');
+				$expr->method('gt')->willReturn('gt');
 				$qb = $this->createMock(IQueryBuilder::class);
-				foreach (['select', 'from', 'where', 'setMaxResults', 'values'] as $fluent) {
+				foreach (['select', 'from', 'where', 'setMaxResults', 'values', 'orderBy', 'set'] as $fluent) {
 					$qb->method($fluent)->willReturnSelf();
 				}
 
 				$qb->method('delete')->willReturnCallback(
 					function () use ($qb): IQueryBuilder {
 						$this->statements[] = 'delete';
+						return $qb;
+					}
+				);
+				$qb->method('update')->willReturnCallback(
+					function () use ($qb): IQueryBuilder {
+						$this->statements[] = 'update';
 						return $qb;
 					}
 				);

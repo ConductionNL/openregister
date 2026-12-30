@@ -22,18 +22,19 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationRule;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The value rules of the `shacl` block: allowed values, exact slice keys, caps.
  *
- * @covers \OCA\OpenRegister\Db\Schema\ShaclConfigurationRule
- * @covers \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
- * @covers \OCA\OpenRegister\Db\Schema\ShaclValuePath
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationRule::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Schema\ShaclValuePath::class)]
 class ShaclConfigurationRuleTest extends TestCase
 {
 

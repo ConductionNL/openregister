@@ -85,6 +85,11 @@ class OAuth2InstanceClientTest extends TestCase {
 		$this->assertSame('minted-uuid', $claims[OAuth2InstanceClient::MINTED_KEY], 'a fresh client is named so a failed start can remove it');
 	}
 
+	/**
+	 * A client secret the server issues becomes its own brokered credential, never a field on the connection.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-a-client-secret-is-referenced-never-stored
+	 */
 	public function testTheIssuedClientSecretBecomesItsOwnBrokeredCredential(): void {
 		$this->makeClient()->ensure(registration: new \OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration(
 			provider: $this->mastodon(),
