@@ -2183,3 +2183,12 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T18:23:40Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:23:40Z rn-8 budget-stop n/a/99
 - 2026-12-30T18:23:40Z rn-8 run-end 2m reason:other: budget-stop, week at 99% (USAGE 18:07Z) stories:
+2026-12-30T18:35:09Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:36:37Z rn-1 budget-stop 99%(week, USAGE 18:07Z) ; run-end 1m reason:other: budget-stop, week at 99% stories:
+- 2026-12-30T18:41:49Z rn-2 start
+- 2026-12-30T18:41:49Z rn-2 budget-stop n/a/99
+- 2026-12-30T18:41:49Z rn-2 run-end 0m reason:other: budget-stop, week at 99% (guard 98%) stories:none
+- 2026-12-30T18:52:14Z rn-3 start
+- 2026-12-30T18:52:14Z rn-3 budget-stop n/a/99
+- 2026-12-30T18:52:14Z rn-3 run-end 0m reason:other: budget-stop, week at 99% (guard 98%) stories:none
+- 2026-12-30T19:03:45Z rn-5 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL (usage row 18:07Z older than 45m, ignored)
