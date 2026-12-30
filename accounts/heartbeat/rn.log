@@ -1827,3 +1827,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T02:34:09Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:41:33Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:55:12Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:33:04Z rn-4 end ConductionNL/openregister#21999,21993,21998,21994,21995 portaliq#5927,5930 shillinq#4823,4775 reviewed (8 approve, 1 fixed conflict); thematiq#4195 lint fix into feature/refactoring
+2026-12-30T03:33:04Z rn-4 run-end 45m reason:other: promotions red on PHPUnit need main merged into the stream; no ready reviews left stories:ConductionNL/thematiq#4184,ConductionNL/shillinq#4775
