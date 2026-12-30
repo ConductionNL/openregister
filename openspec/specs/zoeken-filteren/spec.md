@@ -1796,6 +1796,7 @@ The consistency check SHALL include five index probes: `index-file-missing` (a f
 - **GIVEN** 240 publications of one Woo request selected by the filter `wooVerzoek=2026-118`
 - **WHEN** an administrator starts a reindex of that selection from the operations console
 - **THEN** a run appears with total 240, its processed count rises while it runs, and it ends with processed 240 and the failures named
+- @e2e exclude the run is a background job whose counts are asserted without a screen; covered by tests/Unit/Service/Operations/ReindexSelectionTest.php::testAFilterSelectionOfOneRequestIsQueuedWithItsTotalAndRunsToTheEnd (phpunit)
 
 #### Scenario: a selection too large is refused
 
