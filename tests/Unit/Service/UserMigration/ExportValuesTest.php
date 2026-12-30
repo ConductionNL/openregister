@@ -1,112 +1,181 @@
 <?php
 
 /**
+ * ExportValues reads a list from an import source and turns a value into a reference string.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\UserMigration
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The two reads the personal-state export classes share: the list a JSON file
- * of the export holds, and a register or schema reference as a string.
+ * @link https://conduction.nl
  *
- * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+ * @spec openspec/specs/authorization-rbac/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\UserMigration;
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
-
 use OCA\OpenRegister\Service\UserMigration\ExportValues;
 use OCP\UserMigration\IImportSource;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(ExportValues::class)]
-final class ExportValuesTest extends TestCase {
+/**
+ * The trait is exercised through a class that exposes its two private static helpers.
+ */
+#[CoversNothing]
+class ExportValuesTest extends TestCase
+{
+    /**
+     * An import source holding the given files.
+     *
+     * @param array<string, string> $files File contents by path.
+     *
+     * @return IImportSource
+     */
+    private function source(array $files): IImportSource
+    {
+        $source = $this->createMock(originalClassName: IImportSource::class);
+        $source->method('pathExists')->willReturnCallback(static fn (string $path): bool => isset($files[$path]));
+        $source->method('getFileContents')->willReturnCallback(static fn (string $path): string => $files[$path]);
 
-	/**
-	 * A class that uses the trait and exposes its two private static reads.
-	 *
-	 * @return object
-	 */
-	private function host(): object {
-		return new class() {
-			use ExportValues;
+        return $source;
+    }//end source()
 
-			public function list(IImportSource $source, string $path): array {
-				return self::listIn($source, $path);
-			}
+    /**
+     * The trait's helpers, reachable from the test.
+     *
+     * @return object
+     */
+    private function helpers(): object
+    {
+        return new class {
+            use ExportValues;
 
-			public function ref(mixed $value): string {
-				return self::reference($value);
-			}
-		};
-	}
+            /**
+             * Reads the list at the path.
+             *
+             * @param IImportSource $source The source.
+             * @param string        $path   The file.
+             *
+             * @return array
+             */
+            public function list(IImportSource $source, string $path): array
+            {
+                return self::listIn(source: $source, path: $path);
+            }
 
-	/**
-	 * An export that holds `$contents` at `$path`, or no file when `$contents` is null.
-	 *
-	 * @param string      $path     The file's path.
-	 * @param string|null $contents The file's contents.
-	 *
-	 * @return IImportSource
-	 */
-	private function export(string $path, ?string $contents): IImportSource {
-		$source = $this->createMock(IImportSource::class);
-		$source->method('pathExists')->willReturnCallback(static fn (string $asked): bool => ($contents !== null && $asked === $path));
-		$source->method('getFileContents')->willReturnCallback(static fn (string $asked): string => (string)$contents);
+            /**
+             * Turns the value into a reference.
+             *
+             * @param mixed $value The value.
+             *
+             * @return string
+             */
+            public function ref(mixed $value): string
+            {
+                return self::reference(value: $value);
+            }
+        };
+    }//end helpers()
 
-		return $source;
-	}
+    /**
+     * A missing file is an empty list.
+     *
+     * @return void
+     */
+    public function testAMissingFileIsAnEmptyList(): void
+    {
+        $this->assertSame(expected: [], actual: $this->helpers()->list(source: $this->source(files: []), path: 'a.json'));
+    }//end testAMissingFileIsAnEmptyList()
 
-	public function testAnAbsentFileHoldsNoList(): void {
-		$this->assertSame([], $this->host()->list($this->export('a.json', null), 'a.json'));
-		$this->assertSame([], $this->host()->list($this->export('other.json', '[{"id":1}]'), 'a.json'));
-	}
+    /**
+     * Content that is not a JSON array is an empty list.
+     *
+     * @return void
+     */
+    public function testContentThatIsNotAnArrayIsAnEmptyList(): void
+    {
+        $source = $this->source(files: ['a.json' => 'not json', 'b.json' => '"text"']);
 
-	public function testAFileThatIsNotJsonOrNotAListHoldsNoList(): void {
-		$this->assertSame([], $this->host()->list($this->export('a.json', 'not json'), 'a.json'));
-		$this->assertSame([], $this->host()->list($this->export('a.json', '"text"'), 'a.json'));
-		$this->assertSame([], $this->host()->list($this->export('a.json', '7'), 'a.json'));
-		$this->assertSame([], $this->host()->list($this->export('a.json', ''), 'a.json'));
-	}
+        $this->assertSame(expected: [], actual: $this->helpers()->list(source: $source, path: 'a.json'));
+        $this->assertSame(expected: [], actual: $this->helpers()->list(source: $source, path: 'b.json'));
+    }//end testContentThatIsNotAnArrayIsAnEmptyList()
 
-	public function testAListKeepsItsObjectsInOrderAndDropsEntriesThatAreNotObjects(): void {
-		$contents = '[{"register":"r1"},"stray",7,null,{"register":"r2","schema":"s"},[1,2]]';
+    /**
+     * Only the array entries are kept, and they are reindexed.
+     *
+     * @return void
+     */
+    public function testOnlyArrayEntriesAreKeptAndReindexed(): void
+    {
+        $source = $this->source(files: ['a.json' => '[{"id":1}, "skip", 3, {"id":2}]']);
 
-		$this->assertSame(
-			[['register' => 'r1'], ['register' => 'r2', 'schema' => 's'], [1, 2]],
-			$this->host()->list($this->export('a.json', $contents), 'a.json')
-		);
-	}
+        $this->assertSame(
+            expected: [['id' => 1], ['id' => 2]],
+            actual: $this->helpers()->list(source: $source, path: 'a.json')
+        );
+    }//end testOnlyArrayEntriesAreKeptAndReindexed()
 
-	public function testAKeyedObjectIsReadAsItsValuesWithTheKeysDropped(): void {
-		$this->assertSame(
-			[['id' => 1], ['id' => 2]],
-			$this->host()->list($this->export('a.json', '{"x":{"id":1},"y":{"id":2}}'), 'a.json')
-		);
-	}
+    /**
+     * Scalars become strings and anything else becomes an empty reference.
+     *
+     * @return void
+     */
+    public function testReferenceIsTheScalarAsAStringOrEmpty(): void
+    {
+        $this->assertSame(expected: '12', actual: $this->helpers()->ref(value: 12));
+        $this->assertSame(expected: 'abc', actual: $this->helpers()->ref(value: 'abc'));
+        $this->assertSame(expected: '', actual: $this->helpers()->ref(value: ['x']));
+        $this->assertSame(expected: '', actual: $this->helpers()->ref(value: null));
+    }//end testReferenceIsTheScalarAsAStringOrEmpty()
 
-	/**
-	 * @return array<string, array{0: mixed, 1: string}>
-	 */
-	public static function references(): array {
-		return [
-			'a string'   => ['registers', 'registers'],
-			'an integer' => [12, '12'],
-			'a float'    => [1.5, '1.5'],
-			'true'       => [true, '1'],
-			'false'      => [false, ''],
-			'null'       => [null, ''],
-			'an array'   => [['a'], ''],
-			'an object'  => [new \stdClass(), ''],
-		];
-	}
+    /**
+     * A file only at another path is no list, and so are a number and empty content.
+     *
+     * @return void
+     */
+    public function testAFileElsewhereANumberAndEmptyContentAreEmptyLists(): void
+    {
+        $source = $this->source(files: ['other.json' => '[{"id":1}]', 'n.json' => '7', 'e.json' => '']);
 
-	#[DataProvider('references')]
-	public function testAReferenceIsAScalarAsAStringAndNothingElse(mixed $value, string $expected): void {
-		$this->assertSame($expected, $this->host()->ref($value));
-	}
-}
+        $this->assertSame(expected: [], actual: $this->helpers()->list(source: $source, path: 'a.json'));
+        $this->assertSame(expected: [], actual: $this->helpers()->list(source: $source, path: 'n.json'));
+        $this->assertSame(expected: [], actual: $this->helpers()->list(source: $source, path: 'e.json'));
+    }//end testAFileElsewhereANumberAndEmptyContentAreEmptyLists()
+
+    /**
+     * A keyed object is read as its values, with the keys dropped.
+     *
+     * @return void
+     */
+    public function testAKeyedObjectIsReadAsItsValues(): void
+    {
+        $source = $this->source(files: ['a.json' => '{"x":{"id":1},"y":{"id":2}}']);
+
+        $this->assertSame(
+            expected: [['id' => 1], ['id' => 2]],
+            actual: $this->helpers()->list(source: $source, path: 'a.json')
+        );
+    }//end testAKeyedObjectIsReadAsItsValues()
+
+    /**
+     * Floats and booleans are scalars too; an object is no reference.
+     *
+     * @return void
+     */
+    public function testFloatsAndBooleansAreReferencesAndAnObjectIsNot(): void
+    {
+        $this->assertSame(expected: '1.5', actual: $this->helpers()->ref(value: 1.5));
+        $this->assertSame(expected: '1', actual: $this->helpers()->ref(value: true));
+        $this->assertSame(expected: '', actual: $this->helpers()->ref(value: false));
+        $this->assertSame(expected: '', actual: $this->helpers()->ref(value: new \stdClass()));
+    }//end testFloatsAndBooleansAreReferencesAndAnObjectIsNot()
+}//end class

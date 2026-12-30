@@ -30,8 +30,6 @@ use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Event\RegisterFlowTriggersEvent::class)]
 class RegisterFlowTriggersEventTest extends TestCase {
 

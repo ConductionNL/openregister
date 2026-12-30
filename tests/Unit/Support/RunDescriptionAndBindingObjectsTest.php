@@ -33,19 +33,19 @@ use OCA\OpenRegister\Service\Relation\AffectedSetQuery;
 use OCA\OpenRegister\Service\Relation\ProseMention;
 use OCA\OpenRegister\Service\Relation\RelationEndpoint;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction
- * @covers \OCA\OpenRegister\Service\Relation\ProseMention
- * @covers \OCA\OpenRegister\Service\Relation\AffectedSetQuery
- * @covers \OCA\OpenRegister\Service\Handoff\HandoffKindBinding
- * @covers \OCA\OpenRegister\Notifications\Db\TimelineEntryScope
- * @covers \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses \OCA\OpenRegister\Service\Relation\RelationEndpoint
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Relation\ProseMention::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Relation\AffectedSetQuery::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Handoff\HandoffKindBinding::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\TimelineEntryScope::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ReadRuleTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationEndpoint::class)]
 final class RunDescriptionAndBindingObjectsTest extends TestCase {
 
 	public function testAPlainReplacementHasNoOptions(): void {

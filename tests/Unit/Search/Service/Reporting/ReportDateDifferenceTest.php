@@ -246,4 +246,39 @@ final class ReportDateDifferenceTest extends TestCase {
 			span: new ReportValueSpan(source: self::source(), read: ['value' => ['dates' => ['later' => 'a', 'earlier' => 'b', 'unit' => 'fortnights']]])
 		);
 	}
+
+	/**
+	 * TODAY is one moment per read: it is taken once, and every object's age is measured from it.
+	 *
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	public function testTodayIsOneMomentPerRead(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn([
+			'total' => 2,
+			'results' => [
+				self::row(created: '2026-03-01T10:00:00+00:00', updated: null),
+				self::row(created: '2026-03-07T10:00:00+00:00', updated: null),
+			],
+		]);
+		$service = new class($this->service()) extends ReportDateDifference {
+			public int $asked = 0;
+
+			public function __construct(ReportDateDifference $inner) {
+				parent::__construct(reader: (fn () => $this->reader)->call($inner));
+			}
+
+			protected function now(): \DateTimeInterface {
+				$this->asked++;
+				return new \DateTimeImmutable('2026-03-08T10:00:00+00:00');
+			}
+		};
+
+		$span = new \OCA\OpenRegister\Search\Service\Reporting\ReportValueSpan(
+			source: self::source(),
+			read: ['filter' => [], 'value' => ['dates' => ['later' => 'TODAY', 'earlier' => '@self.created', 'unit' => 'days']]]
+		);
+
+		$this->assertSame([7.0, 1.0], $service->values(span: $span));
+		$this->assertSame(1, $service->asked, 'the moment is taken once for the whole read');
+	}
 }//end class
