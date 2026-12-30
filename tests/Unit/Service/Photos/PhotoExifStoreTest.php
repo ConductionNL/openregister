@@ -110,7 +110,7 @@ final class PhotoExifStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testALostInsertRaceIsNotAnError(): void {
-		$duplicate = $this->createMock(originalClassName: Exception::class);
+		$duplicate = $this->createMock(type: Exception::class);
 		$duplicate->method('getReason')->willReturn(value: Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION);
 
 		$store = new PhotoExifStore(db: $this->db(row: false, insertFails: $duplicate));
@@ -125,7 +125,7 @@ final class PhotoExifStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherInsertFailureIsThrown(): void {
-		$failure = $this->createMock(originalClassName: Exception::class);
+		$failure = $this->createMock(type: Exception::class);
 		$failure->method('getReason')->willReturn(value: Exception::REASON_CONNECTION_LOST);
 
 		$this->expectException(exception: Exception::class);

@@ -100,6 +100,7 @@ class SchemaLinkedTypesTest extends TestCase {
 	 * A schema saved with `files` and `notes` before the registry keeps validating and keeps exactly those two types.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#scenario-existing-schema-with-linkedtypes-works-unchanged
+	 * @spec openspec/specs/cleanup-linked-entity-type-map/spec.md#scenario-existing-schemas-continue-to-validate
 	 *
 	 * @return void
 	 */

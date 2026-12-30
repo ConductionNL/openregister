@@ -5200,6 +5200,7 @@ Service/ObjectRelationCleanupLinks.php,,Service,,,,,Integrations
 Service/ObjectRelationCleanupServiceInterface.php,,Service,,,,,Kernel
 Service/ObjectStreamingSaveInterface.php,,Service,,,,,Core
 Service/OpenProjectLinkServiceInterface.php,,Service,,,,,Integrations
+Service/OperationsConsoleFlowRuns.php,,Service,,,,,Processes
 Service/OperationsConsoleJobs.php,,Service,,,,,Processes
 Service/OperationsConsoleNotifications.php,,Service,,,,,Configuration
 Service/OperationsConsoleRules.php,,Service,,,,,Processes
@@ -5528,15 +5529,7 @@ Service/Import/InstanceSecretFilter.php,56,Service,Configuration,Configuration/S
 Service/Import/InstanceSetObjectReaders.php,,Service,,,,,Configuration
 Service/Import/InstanceSetSerialiser.php,86,Service,Configuration,Configuration/Service/Import/InstanceSetSerialiser.php,0,,Configuration
 Service/AdminRecipientExpander.php,,Service,,,,,Configuration
-Service/Connection/ConnectionHealthReport.php,,Service,,,,,Integrations
-Service/Connection/ConnectionHealthReportBuilder.php,,Service,,,,,Integrations
-Service/Connection/ConnectionHealthReportWriter.php,,Service,,,,,Integrations
-Service/Connection/ConnectionAttentionRules.php,,Service,,,,,Integrations
-Service/Connection/ConnectionRowValues.php,,Service,,,,,Integrations
-Service/Connection/ConnectionHealthParts.php,,Service,,,,,Integrations
-Service/Connection/ConnectionRunWindow.php,,Service,,,,,Integrations
-Service/Connection/ConnectionRegistryMissingException.php,,Service,,,,,Integrations
-Service/Connection/ConnectionRegistryReader.php,,Service,,,,,Integrations
+Service/Connection/ConnectionHealthTemplateMail.php,,Service,,,,,Integrations
 Service/Connection/ConnectionReportForbiddenException.php,,Service,,,,,Kernel
 Service/Connection/ConnectionReportKind.php,,Service,,,,,Integrations
 Service/Object/SaveObjects/BulkObjectQuota.php,,Service,,,,,Core
@@ -5657,8 +5650,8 @@ Files/Service/TextExtraction/ArchiveReading.php,,Files,,,,,Files
 Service/Flow/FlowStateDelta.php,,Service,,,,,Processes
 Db/MagicMapper/MagicTableIdentityIndex.php,169,Db,Service,Service/Db/MagicMapper/MagicTableIdentityIndex.php,0,,Core
 Middleware/ConditionGroupMiddleware.php,17,Middleware,Platform,Platform/Middleware/ConditionGroupMiddleware.php,0,,Platform
-Db/TextSignature.php,,Db,,,,,Search
-Db/TextSignatureMapper.php,,Db,,,,,Search
+Db/TextSignature.php,,Db,,,,,Core
+Db/TextSignatureMapper.php,,Db,,,,,Core
 Search/Service/Quality/TextGroupFinder.php,,Search,,,,,Search
 Search/Service/Quality/TextGroups.php,,Search,,,,,Search
 Search/Service/Quality/NearDuplicateScope.php,,Search,,,,,Search

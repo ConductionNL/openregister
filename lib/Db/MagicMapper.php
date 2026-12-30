@@ -13133,14 +13133,15 @@ class MagicMapper extends AbstractObjectMapper implements
 	}//end primeTableExistenceForPairs()
 
 	/**
-	 * Mark the wanted tables that exist, one catalogue query per chunk (not on SQLite).
+	 * Mark the wanted tables that exist: one sqlite_master read on SQLite, otherwise one catalogue query per chunk.
 	 *
 	 * @param array $wanted The tables whose existence is not yet known.
 	 *
 	 * @return void
 	 */
 	private function markWantedTablesInChunks(array $wanted): void {
-		if ($this->db->getDatabasePlatform() instanceof SqlitePlatform) {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			$this->markExistingSqliteTables(wanted: $wanted);
 			return;
 		}
 
@@ -13199,6 +13200,31 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		return null;
 	}//end tableNameOfPair()
+
+	/**
+	 * Record which of the wanted tables exist on SQLite, with one sqlite_master read.
+	 *
+	 * SQLite has no information_schema. Without this, a cross-register search
+	 * on SQLite knew none of its tables to exist, so the row probe left every
+	 * empty table in the union (223 arms where 58 tables held rows).
+	 *
+	 * @param array<string, string> $wanted Table names keyed by their lower-cased prefixed name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
+	 */
+	private function markExistingSqliteTables(array $wanted): void {
+		$tables = (new SqliteCatalogue(db: $this->db))->tablesLike(
+			pattern: $this->getTablePrefix() . MagicMapperInterface::TABLE_PREFIX . '%'
+		);
+		foreach ($tables as $row) {
+			$found = strtolower($row['table_name']);
+			if (isset($wanted[$found]) === true) {
+				$this->requestMemo()->tableExists[$wanted[$found]] = true;
+			}
+		}
+	}//end markExistingSqliteTables()
 
 	/**
 	 * Record which tables of one chunk exist, with one information_schema.tables read.

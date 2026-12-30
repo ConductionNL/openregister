@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Object\AdvisoryLockStore;
 use OCA\OpenRegister\Service\Object\LockReleaseRecorder;
 use OCA\OpenRegister\Service\Object\LockStores;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use Psr\Log\LoggerInterface;
 /**
  * A release is recorded in order: the displaced run is forgotten, a break is
  * written under its own action, and the unlock row and log always follow.
- *
- * @covers \OCA\OpenRegister\Service\Object\LockReleaseRecorder
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\LockReleaseRecorder::class)]
 class LockReleaseRecorderTest extends TestCase {
 	/** @var AuditTrailMapperInterface&MockObject */
 	private AuditTrailMapperInterface $audit;
@@ -62,7 +62,7 @@ class LockReleaseRecorderTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->events = [];
-		$this->audit  = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$this->audit  = $this->createMock(type: AuditTrailMapperInterface::class);
 		$this->audit->method('writeObjectEvent')->willReturnCallback(
 			function (ObjectAuditEntry $entry): void {
 				$this->events[] = 'event:' . $entry->action;
@@ -75,13 +75,13 @@ class LockReleaseRecorderTest extends TestCase {
 				return new AuditTrail();
 			}
 		);
-		$this->runLocks = $this->createMock(originalClassName: RunLockRegistry::class);
+		$this->runLocks = $this->createMock(type: RunLockRegistry::class);
 		$this->runLocks->method('forget')->willReturnCallback(
 			function (string $runUuid, string $objectUuid): void {
 				$this->events[] = 'forget:' . $runUuid . ':' . $objectUuid;
 			}
 		);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->logger->method('info')->willReturnCallback(
 			function (string $message): void {
 				$this->events[] = 'info:' . $message;
@@ -103,9 +103,9 @@ class LockReleaseRecorderTest extends TestCase {
 		}
 
 		$stores = new LockStores(
-			magicMapper: $this->createMock(originalClassName: MagicMapperInterface::class),
+			magicMapper: $this->createMock(type: MagicMapperInterface::class),
 			auditTrailMapper: $this->audit,
-			advisory: $this->createMock(originalClassName: AdvisoryLockStore::class),
+			advisory: $this->createMock(type: AdvisoryLockStore::class),
 			runLocks: $runLocks
 		);
 
