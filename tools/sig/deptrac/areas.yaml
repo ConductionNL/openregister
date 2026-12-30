@@ -6250,6 +6250,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/RegisterBundles[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/RegisterSchemaLinks[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/RegisterScopedSchemaIds[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/RejectedSchemaReport[.]php$'

@@ -3143,6 +3143,7 @@ components:
       - ".*/lib/Service/Configuration/RegisterBundleBindingInterface[.]php"
       - ".*/lib/Service/Configuration/RegisterBundleEntryRules[.]php"
       - ".*/lib/Service/Configuration/RegisterBundles[.]php"
+      - ".*/lib/Service/Configuration/RegisterSchemaLinks[.]php"
       - ".*/lib/Service/Configuration/RegisterScopedSchemaIds[.]php"
       - ".*/lib/Service/Configuration/RejectedSchemaReport[.]php"
       - ".*/lib/Service/Configuration/RepositoryApiCall[.]php"
