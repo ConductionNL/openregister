@@ -1012,3 +1012,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T17:57:55Z ag-8 run-end 42m reason:story-done-next-taken stories:
 2026-12-30T17:37:50Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:58:26Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:31:02Z ag-6 end ConductionNL/nextcloud-vue#3855 built PR nextcloud-vue#3856 (flow runs source columns and Failed filter); reviewed humaniq#2196 (CHANGES: phpmd StaticAccess, PHPUnit red); pipelinq#6642 duplicate of #6683, released
+- 2026-12-30T18:31:02Z ag-6 run-end 38m reason:other: review queue held by siblings, github rate limit slowed calls stories:ConductionNL/nextcloud-vue#3855,ConductionNL/openregister#22415,ConductionNL/pipelinq#6642
