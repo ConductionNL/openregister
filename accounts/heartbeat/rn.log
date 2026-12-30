@@ -2003,7 +2003,21 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T09:46:36Z rn-2 run-end 22m reason:other: own PRs approved/clean (pipelinq#6401, hermiq#3062 awaiting review), review queue empty, continue-stories wait on CI or merges (pipelinq#6502, openregister#21762, hermiq#2940); no slice started stories:ConductionNL/hermiq#2940,ConductionNL/pipelinq#6502
 2026-12-30T09:48:30Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:11:07Z rn-3 end ConductionNL/shillinq#4222,#4223 eight coverage slice PRs (#5117-#5130) fixing scenario markers, two new unit tests
+- 2026-12-30T10:11:07Z rn-3 run-end 24m reason:other: review post refused by auto mode once (thematiq#3939 unclaimed, unread-in-full goldens), vitest not runnable here, stopped after coverage slices stories:ConductionNL/shillinq#4222,ConductionNL/shillinq#4223
 2026-12-30T09:54:51Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:15:23Z rn-4 end ConductionNL/humaniq#2030 PR #2147 (double booking lock, ratchet fix); ConductionNL/shillinq#4222 six test slices (#5121 #5123 #5125 #5129 #5131 #5133); accepted openregister#21480
+- 2026-12-30T10:15:23Z rn-4 run-end 21m reason:other: context grew large after six slices and one story fix; review queue empty, hydra#982 red only on billing (hydra#985) stories:ConductionNL/humaniq#2030,ConductionNL/shillinq#4222
 2026-12-30T09:58:19Z rn-8 end ConductionNL/openregister#16962 twelve complexity slices as PRs #22242-#22263; openregister#16967 closed (done via #18053); opencatalogi#3896 five slices #4183-#4187; openregister#16985 ObjectAccess enum on branch, claim kept; .github#1181 set blocked on .github#1363
 - 2026-12-30T09:58:19Z rn-8 run-end 35m reason:story-done-next-taken stories:ConductionNL/.github#1181,ConductionNL/openregister#16962,ConductionNL/openregister#16967,ConductionNL/openregister#16985,ConductionNL/opencatalogi#3896
+2026-12-30T10:02:43Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:06:19Z rn-5 end ConductionNL/pipelinq#6562 diagnostics pushed to workspace-demo#447 
+- 2026-12-30T10:06:19Z rn-5 run-end 25m reason:other: review queue empty, own PRs approved or billing-red (hydra#985); one story slice pushed stories:ConductionNL/pipelinq#6562
+2026-12-30T10:09:15Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:20:18Z rn-6 end ConductionNL/shillinq#4222 four coverage slices as PRs 5132, 5134, 5135, 5136 into feature/test-coverage
+2026-12-30T10:16:11Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:21:57Z rn-6 end ConductionNL/shillinq#4222 five coverage slices as PRs 5132, 5134, 5135, 5136, 5137 into feature/test-coverage
+- 2026-12-30T10:21:57Z rn-6 run-end 13m reason:other: stopped early by choice after five coverage slices; the ladder had no review or own-PR work for this account stories:ConductionNL/shillinq#4222
+- 2026-12-30T10:24:31Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
