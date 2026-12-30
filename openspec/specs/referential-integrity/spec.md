@@ -299,6 +299,7 @@ Bulk delete operations via `ObjectService::deleteObjects()` MUST process integri
 Each integrity action MUST produce an audit trail entry via `ReferentialIntegrityService::logIntegrityAction()` and `AuditTrailMapper::createAuditTrail()`. The audit trail MUST distinguish user-initiated deletions from system-triggered integrity actions.
 
 #### Scenario: Audit CASCADE action
+<!-- @e2e exclude partly covered by PHPUnit CascadeShapesTest::testCascadeContextCountsEffectsOrIsNull (the root deletion's context carries `referential_integrity.root_delete` and the cascade, set-null and set-default counts) and AuditTrailMapperCascadeDeleteRowTest::testACascadeTaggedDeleteIsOneRowWrittenOnce (a cascade-tagged delete writes one row whose `changed` carries `triggeredBy: referential_integrity` and the `triggerObject`, `triggerSchema`, `action_type` and `property` of its context). The row's `action` column reads `delete` with the cascade action type in that context; the count of one row per cascaded dependant across a whole deletion is not asserted. -->
 - **GIVEN** person deletion triggers CASCADE deletion of 3 orders
 - **THEN** at least 4 audit trail entries MUST be created:
   - 1 for the person deletion with `action_type: referential_integrity.root_delete` and cascade counts
