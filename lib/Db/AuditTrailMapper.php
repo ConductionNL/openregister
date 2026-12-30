@@ -66,6 +66,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\ComputedChangeMarker;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -197,6 +198,13 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @var list<AuditTrail>
 	 */
 	private array $deferredReads = [];
+
+	/**
+	 * The properties of each schema the mapper marked computed changes for, by schema id.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $schemaProperties = [];
 
 	/**
 	 * Whether the end-of-request write is registered.
@@ -1559,9 +1567,41 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		// chain covers whatever is in the row.
 		$changed = $this->markTransitionOrigin(changed: $changed, objectEntity: $objectEntity);
 		$changed = $this->markClientSuppliedCause(changed: $changed, objectEntity: $objectEntity);
+		$changed = $this->markComputedChanges(changed: $changed, objectEntity: $objectEntity);
 
 		return [$action, $objectEntity, $changed];
 	}//end entryParts()
+
+	/**
+	 * Name the changed fields that the computed field engine wrote.
+	 *
+	 * A schema that cannot be loaded leaves the entry as it is: the mark is
+	 * extra context and must never fail the write it describes.
+	 *
+	 * @param array        $changed      The changed fields.
+	 * @param ObjectEntity $objectEntity The entity the row describes.
+	 *
+	 * @return array The changed fields with the computed fields named.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-audit-trail-for-computed-values
+	 */
+	private function markComputedChanges(array $changed, ObjectEntity $objectEntity): array {
+		$schemaId = $objectEntity->getSchema();
+		if ($changed === [] || self::isUnsetIdentifier(identifier: $schemaId) === true) {
+			return $changed;
+		}
+
+		$key = (string)$schemaId;
+		if (isset($this->schemaProperties[$key]) === false) {
+			try {
+				$this->schemaProperties[$key] = (array)$this->findUnscoped(mapperClass: SchemaMapperInterface::class, identifier: $schemaId)->getProperties();
+			} catch (\Throwable $unavailable) {
+				return $changed;
+			}
+		}
+
+		return (new ComputedChangeMarker())->mark(changed: $changed, properties: $this->schemaProperties[$key]);
+	}//end markComputedChanges()
 
 	/**
 	 * A new record-history row for an object and action.

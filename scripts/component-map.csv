@@ -7529,6 +7529,8 @@ Service/Shacl/Constraint/ShippedConstraints.php,,Service,,,,,Core
 Service/Shacl/,,Service,,,,,Core
 BackgroundJob/ShaclAttachJob.php,,BackgroundJob,,,,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
+Db/AuditTrail/ComputedChangeMarker.php,,Db,,,,,Kernel
+Service/Object/SaveObject/ReferenceShape.php,,Service,,,,,Core
 Db/MagicMapper/PlanRecursion.php,,Db,,,,,Core
 Db/MagicMapper/PlanGroupClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
