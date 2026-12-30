@@ -111,3 +111,4 @@ Both example applications were imported from the shipped templates on the sandbo
 - A card grid never showed a file column's photo: the rows listing gives a file cell as `{id, name, mimetype}` and the card only took a bare id. Fixed in `listWidget.js` (`cardOf.cy.js` +1, passes), and the asset template's cards now name the photo column.
 - `examples/*.manifest.json` re-exported from the imported templates (slugs now use underscores, as base's slug rule writes them).
 - Still open: the Home's open-case count skips cases on the default status (3 instead of 6), ConductionNL/.github#1394. Access by department is shown as a group share of the whole application, not per-department rows. Parties needs the Contacts app.
+- Access by department (bf3b038): the case template ships the view "My department's cases" (Department contains @me, sorted by deadline); a member of Permits sees only the permit cases. The application share still reaches the whole table.
