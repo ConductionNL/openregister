@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
  * cleartext header; an export key is named by its id and read through the
  * broker when the job runs. Neither a passphrase nor a key is ever returned.
  *
- * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class InstanceSetEncryption {
 
@@ -75,7 +75,7 @@ class InstanceSetEncryption {
 	 * @throws InvalidArgumentException When the block is malformed, the passphrase too short or no organisation is active.
 	 * @throws EncryptedSetException    When a load's header cannot take a passphrase.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function forJob(mixed $block, string $jobName, string $uid, ?EncryptedSetHeader $fileHeader=null): ?array {
 		if (in_array($block, [null, '', []], true) === true) {
@@ -104,7 +104,7 @@ class InstanceSetEncryption {
 	 *
 	 * @throws EncryptedSetException When an export key does not match the file's fingerprint.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function withKey(array $entry, ?EncryptedSetHeader $fileHeader, callable $work): mixed {
 		$organisation = (string)($entry['organisation'] ?? '');
@@ -117,8 +117,7 @@ class InstanceSetEncryption {
 		$header = ($fileHeader ?? self::headerFromText(text: (string)($entry['header'] ?? '')));
 
 		return $this->jobKeys->withKey(
-			credentialId: (string)($entry['credential'] ?? ''),
-			organisation: $organisation,
+			entry: $entry,
 			work: static fn (string $key): mixed => $work($key, $header)
 		);
 	}//end withKey()
@@ -167,7 +166,7 @@ class InstanceSetEncryption {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function writeSet(string $json, array $entry, string $path): void {
 		$plain = self::plainStream(json: $json);
@@ -228,7 +227,7 @@ class InstanceSetEncryption {
 	 *
 	 * @throws EncryptedSetException When the file was changed or the key is wrong; nothing is written then.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function readSet(string $path, array $entry): string {
 		return $this->withKey(
@@ -292,7 +291,7 @@ class InstanceSetEncryption {
 	 *
 	 * @return bool True for an encrypted set.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function isEncrypted(string $path): bool {
 		if (is_file($path) === false || is_readable($path) === false) {
@@ -319,7 +318,7 @@ class InstanceSetEncryption {
 	 *
 	 * @throws EncryptedSetException When the file has no readable header.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function headerOf(string $path): EncryptedSetHeader {
 		$handle = false;
@@ -409,7 +408,7 @@ class InstanceSetEncryption {
 	private function passphraseEntry(JobKeyRequest $entry, #[\SensitiveParameter] array $stretch): array {
 		$header = $stretch['header'];
 		$key    = $this->keys->passphraseKey(passphrase: $stretch['passphrase'], header: $header);
-		$credential = $this->jobKeys->store(jobName: $entry->jobName, key: $key, organisation: $entry->organisation, owner: $entry->uid);
+		$credential = $this->jobKeys->store(job: $entry, key: $key);
 		sodium_memzero($key);
 
 		return [

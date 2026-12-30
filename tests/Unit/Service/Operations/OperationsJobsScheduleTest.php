@@ -55,6 +55,7 @@ use stdClass;
 #[UsesClass(\OCA\OpenRegister\Db\JobRunFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JobRun::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\JobRunRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class OperationsJobsScheduleTest extends TestCase {
 
 	private const JOB = 'OCA\\OpenRegister\\BackgroundJob\\SomeTimedJob';

@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\QualityAudit;
 use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\Quality\QualityAuditService;
+use OCA\OpenRegister\Service\Quality\QualityAuditServiceInterface;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -74,9 +74,9 @@ class QualityAuditController extends Controller {
 	/**
 	 * The audits.
 	 *
-	 * @var QualityAuditService
+	 * @var QualityAuditServiceInterface
 	 */
-	private readonly QualityAuditService $service;
+	private readonly QualityAuditServiceInterface $service;
 
 	/**
 	 * The audit and run lookups.

@@ -35,8 +35,8 @@ use DateTimeZone;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
@@ -69,8 +69,8 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]

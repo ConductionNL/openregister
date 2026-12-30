@@ -46,6 +46,7 @@ final class ExpiryRequest implements ExpiryRequestInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function declares(Schema $schema): bool {
 		return ExpiryDeclaration::of(schema: $schema) !== null;
 	}//end declares()
@@ -61,6 +62,7 @@ final class ExpiryRequest implements ExpiryRequestInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function stampRequestedExpiry(Schema $schema, ObjectEntity $object, array $selfData): void {
 		ExpiryDeclaration::stampRequestedExpiry(schema: $schema, object: $object, selfData: $selfData);
 	}//end stampRequestedExpiry()

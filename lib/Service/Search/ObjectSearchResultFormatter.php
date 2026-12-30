@@ -64,7 +64,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-abstractschemasearchprovider-must-search-only-within-its-configured-schema-under-the-same-rbac-and-multitenancy-contract-as-the-generic-search-provider
 	 */
 	public function __construct(
 		private readonly SearchHitLinks $links,
@@ -118,7 +118,8 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 
 		return [
 			($declared?->title(object: $hit->object()) ?? $card?->title(objectData: $hit->object()) ?? $this->titleOf(hit: $hit)),
-			$this->buildSubline(hit: $hit, term: $term, declaredSubline: $declaredSubline),
+			// A declared subline takes the excerpt's place; it is never empty.
+			$this->buildSubline(hit: $hit, tail: ($declaredSubline ?? $this->excerptOf(hit: $hit, term: $term))),
 		];
 	}//end titleAndSubline()
 
@@ -240,25 +241,17 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * `Open Register` for unclaimed pairs. The excerpt is appended when a
 	 * term-driven match (or fallback summary/description) is available.
 	 *
-	 * @param ObjectSearchHit $hit             The search hit.
-	 * @param string|null     $term            The search term, or null for filter-only.
-	 * @param string|null     $declaredSubline The subline the hit's schema declares (its search result, else its card's summary), or null.
+	 * @param ObjectSearchHit $hit  The search hit.
+	 * @param string          $tail What follows the dash: the declared subline, else the excerpt; empty for none.
 	 *
 	 * @return string The composed subline.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
-	private function buildSubline(ObjectSearchHit $hit, ?string $term, ?string $declaredSubline=null): string {
-		$subline = implode(' · ', $this->sublineParts(hit: $hit));
-
-		// A declared subline takes the excerpt's place; the owner, register
-		// and schema in front of it stay, so the result still says whose it is.
-		if ($declaredSubline !== null) {
-			return $subline . ' — ' . $declaredSubline;
-		}
-
-		return self::withExcerpt(subline: $subline, excerpt: $this->excerptOf(hit: $hit, term: $term));
+	private function buildSubline(ObjectSearchHit $hit, string $tail): string {
+		// The owner, register and schema stay in front of the tail, so the result still says whose it is.
+		return self::withExcerpt(subline: implode(' · ', $this->sublineParts(hit: $hit)), excerpt: $tail);
 	}//end buildSubline()
 
 	/**
@@ -342,7 +335,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return array<int, string> The owning app (or Open Register), then the register and schema names when known,
 	 *     then `archive › member` for a hit inside a zip attachment.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function sublineParts(ObjectSearchHit $hit): array {
 		$parts = [self::ownerOf(appLabel: $hit->appLabel())];
@@ -372,7 +365,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string|null The archive and member, or null for any other hit.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function matchedMemberOf(array $object): ?string {
 		$self = ($object['@self'] ?? []);

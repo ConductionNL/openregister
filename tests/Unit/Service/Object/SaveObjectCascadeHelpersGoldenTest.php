@@ -84,6 +84,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 class SaveObjectCascadeHelpersGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/save-object-cascade-helpers-golden.json';
@@ -161,10 +162,10 @@ class SaveObjectCascadeHelpersGoldenTest extends TestCase {
 		$reflection = new ReflectionClass(SaveObject::class);
 		$reflection->getProperty('urlGenerator')->setValue($handler, $this->createMock(IURLGenerator::class));
 		$reflection->getProperty('objectEntityMapper')->setValue($handler, $mapper);
-		$reflection->getProperty('registerMapper')->setValue($handler, $registers);
 		$schemas = $this->createMock(\OCA\OpenRegister\Db\SchemaMapper::class);
 		$schemas->method('findAll')->willReturn([$note]);
-		$reflection->getProperty('schemaMapper')->setValue($handler, $schemas);
+		$catalog = new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registers, schemas: $schemas, tables: $mapper);
+		$reflection->getProperty('catalog')->setValue($handler, $catalog);
 		SaveLookupsAccess::set($handler, 'schemaReferenceCache', ['note' => '2']);
 		SaveLookupsAccess::set($handler, 'schemaCache', ['2' => $note]);
 		$reflection->getProperty('userSession')->setValue($handler, $this->createMock(IUserSession::class));

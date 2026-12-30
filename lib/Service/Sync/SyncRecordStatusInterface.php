@@ -82,14 +82,14 @@ interface SyncRecordStatusInterface {
 	/**
 	 * A collision the source's strategy left to the local object (local-wins), or a conflict resolved as keep-local.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public const SHADOWED = 'shadowed';
 
 	/**
 	 * A collision the strategy refused (reject), or a conflict resolved as discard. Never linked.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public const REJECTED = 'rejected';
 

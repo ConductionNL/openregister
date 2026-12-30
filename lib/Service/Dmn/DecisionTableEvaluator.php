@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface;
 /**
  * Evaluates a decisionTable definition against a runtime inputs map.
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  */
 class DecisionTableEvaluator implements DecisionTableEvaluatorInterface {
 
@@ -121,8 +121,9 @@ class DecisionTableEvaluator implements DecisionTableEvaluatorInterface {
 	 *                                     `invalid_expression`, `no_rule_matched`,
 	 *                                     `hit_policy_violation`, `hit_policy_not_implemented`.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
+	#[\Override]
 	public function evaluate(array $decisionTable, array $inputs): array {
 		$declaredInputs = self::normaliseFields(fields: ($decisionTable['inputs'] ?? []));
 		$declaredOutputs = self::normaliseFields(fields: ($decisionTable['outputs'] ?? []));
@@ -293,7 +294,7 @@ class DecisionTableEvaluator implements DecisionTableEvaluatorInterface {
 	 *
 	 * @throws DecisionEvaluationException `hit_policy_violation` when they differ.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	private function assertAllOutputsAgree(RuleMatch $match): void {
 		$first = $match->outputsOf(rule: $match->rules[0]);
@@ -317,7 +318,7 @@ class DecisionTableEvaluator implements DecisionTableEvaluatorInterface {
 	 *
 	 * @return array<string, array<int, mixed>> The collected outputs.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	private function collectOutputs(RuleMatch $match): array {
 		$outputs = [];
@@ -345,7 +346,7 @@ class DecisionTableEvaluator implements DecisionTableEvaluatorInterface {
 	 *
 	 * @return array<string, mixed> The winning rule.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	private function selectWinner(string $hitPolicy, array $matchedRules): array {
 		if ($hitPolicy === 'PRIORITY') {
@@ -367,7 +368,7 @@ class DecisionTableEvaluator implements DecisionTableEvaluatorInterface {
 	 *
 	 * @return array<string, mixed> The winning rule.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	private function highestPriority(array $matchedRules): array {
 		$winner = $matchedRules[0];

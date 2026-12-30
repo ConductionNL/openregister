@@ -194,11 +194,14 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 		$data       = ($object->getObject() ?? []);
 		$current    = (string)($data[$field] ?? '');
 
-		$this->checkTarget(toState: $toState, current: $current, known: $this->subject->knownStates(annotation: $annotation, object: $object));
+		$known      = $this->subject->knownStates(annotation: $annotation, object: $object);
+
+		self::checkTarget(toState: $toState, current: $current);
+		self::checkKnown(toState: $toState, known: $known);
 
 		$data[$field] = $toState;
 
-		return [$this->withStringTypesRestored(properties: $subject['properties'], data: $data, field: $field), $current];
+		return [$this->withStringTypesRestored(data: $data, properties: array_diff_key($subject['properties'], [$field => true])), $current];
 	}//end movedData()
 
 	/**
@@ -248,17 +251,16 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 	}//end logMove()
 
 	/**
-	 * Refuse an empty, current or unknown target state.
+	 * Refuse an empty target state, or the state the object is already in.
 	 *
-	 * @param string             $toState The state asked for.
-	 * @param string             $current The object's state now.
-	 * @param array<string, int> $known   The states the lifecycle knows, as keys.
+	 * @param string $toState The state asked for.
+	 * @param string $current The object's state now.
 	 *
 	 * @return void
 	 *
-	 * @throws LifecycleOffEdgeRefusedException When the state may not be moved to.
+	 * @throws LifecycleOffEdgeRefusedException When the state is empty or the current one.
 	 */
-	private function checkTarget(string $toState, string $current, array $known): void {
+	private static function checkTarget(string $toState, string $current): void {
 		if ($toState === '') {
 			throw new LifecycleOffEdgeRefusedException(reason: 'no state was given.');
 		}
@@ -266,29 +268,40 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 		if ($toState === $current) {
 			throw new LifecycleOffEdgeRefusedException(reason: sprintf('the object is already in state "%s".', $toState));
 		}
+	}//end checkTarget()
 
+	/**
+	 * Refuse a target state the lifecycle does not know.
+	 *
+	 * @param string             $toState The state asked for.
+	 * @param array<string, int> $known   The states the lifecycle knows, as keys.
+	 *
+	 * @return void
+	 *
+	 * @throws LifecycleOffEdgeRefusedException When the lifecycle does not know the state.
+	 */
+	private static function checkKnown(string $toState, array $known): void {
 		if (isset($known[$toState]) === false) {
 			throw new LifecycleOffEdgeRefusedException(reason: sprintf('"%s" is not a state this lifecycle knows.', $toState));
 		}
-	}//end checkTarget()
+	}//end checkKnown()
 
 	/**
 	 * String-typed values the read decoded, put back as text; the lifecycle field is left as set.
 	 *
-	 * @param array<string, mixed> $properties The schema's properties.
 	 * @param array<string, mixed> $data       The data about to be saved.
-	 * @param string               $field      The lifecycle field.
+	 * @param array<string, mixed> $properties The schema's properties without the lifecycle field.
 	 *
 	 * @return array<string, mixed> The data to save.
 	 */
-	private function withStringTypesRestored(array $properties, array $data, string $field): array {
+	private function withStringTypesRestored(array $data, array $properties): array {
 		if ($this->stringTypes === null) {
 			return $data;
 		}
 
 		return $this->stringTypes->restoreStringTypedValues(
 			data: $data,
-			properties: array_diff_key($properties, [$field => true])
+			properties: $properties
 		);
 	}//end withStringTypesRestored()
 }//end class

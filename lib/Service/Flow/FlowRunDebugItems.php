@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\FlowRun\FlowRunTerminalPlaceItems;
  * in its limits, for every run it starts. A run that already sets the key keeps
  * its own value.
  *
- * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-debug-run-keeps-more-items-up-to-its-own-cap
+ * @spec openspec/specs/flow-runs/spec.md#requirement-a-debug-run-keeps-more-items-up-to-its-own-cap-req-frls-004
  */
 final class FlowRunDebugItems {
 
@@ -45,7 +45,7 @@ final class FlowRunDebugItems {
 	 *
 	 * @return FlowRunQueueOptions The options to queue with.
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-debug-run-keeps-more-items-up-to-its-own-cap
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-debug-run-keeps-more-items-up-to-its-own-cap-req-frls-004
 	 */
 	public function options(FlowRunQueueOptions $options, ?Flow $flow): FlowRunQueueOptions {
 		$asked = (($flow?->getLimits() ?? [])[FlowRunTerminalPlaceItems::DEBUG_KEY] ?? null);

@@ -52,6 +52,7 @@ final class ObjectSharingEndpoints implements ObjectSharingEndpointsInterface {
 	 *
 	 * @return ObjectSharingEndpointInterface
 	 */
+	#[\Override]
 	public function endpoint(string $file, string $failure): ObjectSharingEndpointInterface {
 		return new ObjectSharingEndpoint(objectService: $this->objectService, logger: $this->logger, file: $file, failure: $failure);
 	}//end endpoint()
