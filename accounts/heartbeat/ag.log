@@ -1154,3 +1154,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T23:51:27Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:57:43Z ag-6 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:58:11Z ag-2 note: the run-end line written at 23:40Z was premature (it said 50m; the run had used about 11m) and is superseded by the line below
+2026-12-30T23:58:11Z ag-2 end ConductionNL/shillinq#5113 slices declarative-calc-layer, dba-compliance-marker, contract-lifecycle-management, consume-platform-abstractions, compliance-deadline-calendar, gl-account-suggestion-consume, fees-payments-and-the-contract-register, financial-documents-on-any-object: PRs shillinq#5238-5244 and #5248; review APPROVE thematiq#4408
+2026-12-30T23:58:11Z ag-2 run-end 30m reason:other: remaining slice lists were stale or held by siblings, review queue claims lost to siblings stories:ConductionNL/shillinq#5113,ConductionNL/design-system#1632,ConductionNL/.github#1425
