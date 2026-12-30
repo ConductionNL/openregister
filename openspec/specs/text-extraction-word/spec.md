@@ -140,6 +140,7 @@ When the MIME is generic or ambiguous, the reader MAY be selected from the file 
 - **GIVEN** an ODT file (mime `application/vnd.oasis.opendocument.text`) with a paragraph "Hallo wereld"
 - **WHEN** `TextExtractionService::extractFile($fileId)` is called
 - **THEN** the persisted extracted-text contains "Hallo wereld"
+- @e2e exclude no screen of its own; the text the Word extractor returns for an ODT, which extractFile persists, is asserted by phpunit:tests/Unit/Service/TextExtraction/WordExtractorBodyTextTest.php::testAnOdtParagraphIsExtracted
 
 #### Scenario: DOC input is converted by the office server
 
@@ -196,6 +197,7 @@ DOCX extraction MUST keep all body, table, header, footer and note text the prio
 - **GIVEN** a DOCX document with a plain body paragraph "Onderwerp: Besluit"
 - **WHEN** `extractWord` runs after this change is applied
 - **THEN** the flat output still contains "Onderwerp: Besluit"
+- @e2e exclude no screen of its own; asserted by phpunit:tests/Unit/Service/TextExtraction/WordExtractorBodyTextTest.php::testADocxBodyParagraphIsExtracted
 
 #### Scenario: PDF extraction unchanged
 
