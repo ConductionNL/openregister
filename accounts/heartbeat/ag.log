@@ -945,3 +945,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T14:37:44Z ag-8 run-end 26m reason:other: every backend-coverage slice of the account's three stories is read and named; remaining scenarios need a browser, OpenRegister or code changes stories:ConductionNL/dossiq#11018,ConductionNL/dossiq#11021,ConductionNL/pipelinq#6586
 2026-12-30T14:43:25Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:51:38Z ag-4 end ConductionNL/openregister#20360 slices Rbac #22563, Anonymisation #22565, Object #22566
+- 2026-12-30T14:51:38Z ag-4 run-end 12m reason:other: budget of the run not reached, session asked to wrap up stories:ConductionNL/openregister#20360
