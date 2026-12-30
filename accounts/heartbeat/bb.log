@@ -2379,3 +2379,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:03:49Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:32:40Z bb-4 end ConductionNL/openregister#20949 conflict resolved (fbbdaad), review in progress, 8 reviews posted this run
+2026-12-30T01:32:40Z bb-4 run-end 38m reason:review-queue-drained-then-large-pr-in-progress stories:none
