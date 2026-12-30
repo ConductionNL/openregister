@@ -2041,3 +2041,13 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T19:20:25Z cc-5 run-end 35m reason:other: slice built, PR opened, only one small story slice fit (setup of composer and clones took long) stories:ConductionNL/openregister#22277
 2026-12-30T19:17:38Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:24:10Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:30:16Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:39:24Z cc-4 end ConductionNL/openregister#22340 PRs #22699 (stale tests), integriq#6015 (coupling), pipelinq#6694 (phpcs); reviewed hermiq#3135, openregister#22493, humaniq#2164, integriq#5957/#6011/#6012/#6013, shillinq#5199 (all approved)
+- 2026-12-30T19:39:24Z cc-4 run-end 43m reason:other: ladder steps 0 to 2 worked; remaining queue items too large for the time left stories:ConductionNL/integriq#5608,ConductionNL/openregister#22340
+2026-12-30T19:41:02Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:50:57Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:55:47Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
