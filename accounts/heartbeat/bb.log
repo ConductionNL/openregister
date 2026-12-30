@@ -2467,6 +2467,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T06:10:24Z bb-12 end ConductionNL/launchpad#4672 three migration test slices (PRs 5257, 5259, 5261); six reviews approved
 - 2026-12-30T06:10:24Z bb-12 run-end 38m reason:other: about 45 minutes used with the remaining time too short for another slice stories:ConductionNL/launchpad#4672
 2026-12-30T05:55:47Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:57:35Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:14:46Z bb-3 end ConductionNL/filinq#3085 PR #3469 OutputLayoutResolver slice; reviews approved: opencatalogi#4173, openregister#22097, #22098; WizardGenerationGate slice push/PR refused by safety check, not retried
+- 2026-12-30T06:14:46Z bb-3 run-end 27m reason:other: a push and PR step was refused by the safety check and not retried stories:ConductionNL/filinq#3085
 - 2026-12-30T06:05:32Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:10:13Z bb-14 end opencatalogi#4166 phpmd WooService complexity fixed (5be8304); phpunit 104 failing left (OR drift)
 2026-12-30T06:08:36Z bb-8 end ConductionNL/.github#1335 application route twins and both example templates started on proto/integration (5fe787b); reviewed integriq#5939, opencatalogi#4173, launchpad#5252, openregister#22114; integriq#5940 fixes the gate on promotion #5654
@@ -2474,3 +2477,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T06:11:26Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:20:32Z bb-5 end ConductionNL/versioniq#1207 slice PR #1548 opened (InstallRequest, LifecycleCard tests)
 - 2026-12-30T06:20:32Z bb-5 run-end 28m reason:other: review queue held by siblings, one coverage slice PR opened; session ended by operator limits stories:ConductionNL/versioniq#1207
+- 2026-12-30T06:12:04Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:17:49Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
