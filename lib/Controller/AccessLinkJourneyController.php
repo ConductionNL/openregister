@@ -79,7 +79,7 @@ class AccessLinkJourneyController extends Controller {
 	 *
 	 * @return JSONResponse 200 with `{link, run}`, 401, 403 or 404.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -129,7 +129,7 @@ class AccessLinkJourneyController extends Controller {
 	 *
 	 * @return JSONResponse 200 with `{journey, object, changed, answers}`, 400, 401, 403, 404 or 422 with findings.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -159,7 +159,7 @@ class AccessLinkJourneyController extends Controller {
 	 *
 	 * @return JSONResponse 200 with `{journey, object, changed, answers}`, or the refusal.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	private function applied(LinkAct $act, array $answers): JSONResponse {
 		try {
@@ -187,7 +187,7 @@ class AccessLinkJourneyController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	private function recordChange(LinkAct $act, array $outcome): void {
 		$this->gate->record(

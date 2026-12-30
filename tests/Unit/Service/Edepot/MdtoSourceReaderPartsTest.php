@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+ * @spec openspec/specs/edepot-transfer/spec.md
  */
 
 declare(strict_types=1);

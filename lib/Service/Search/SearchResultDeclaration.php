@@ -121,6 +121,20 @@ final class SearchResultDeclaration {
 			return [self::ANNOTATION . ' must be an object.'];
 		}
 
+		return self::unknownPropertyFaults(block: $block, properties: $properties);
+	}//end faults()
+
+	/**
+	 * One fault for each declared key that names something that is not a property of the schema.
+	 *
+	 * @param array<string, mixed> $block      The annotation's value.
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return array<int, string> The faults, empty when every declared key names a property.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 */
+	private static function unknownPropertyFaults(array $block, array $properties): array {
 		$faults = [];
 		foreach (self::KEYS as $key) {
 			$named = ($block[$key] ?? null);
@@ -130,7 +144,7 @@ final class SearchResultDeclaration {
 		}
 
 		return $faults;
-	}//end faults()
+	}//end unknownPropertyFaults()
 
 	/**
 	 * Whether a declared value names something that is not a property of the schema.
