@@ -334,3 +334,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T02:49:58Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T03:25:38Z cb-3 end integriq#5159 11 slice PRs #5916-#5927 into feature/test-coverage (Refs); nextcloud-vue#3790 accepted
 - 2026-12-30T03:25:38Z cb-3 run-end 46m reason:story-done-next-taken stories:ConductionNL/integriq#5159,ConductionNL/nextcloud-vue#3790
+- 2026-12-30T03:27:04Z cb-3 end integriq#5159 12 slice PRs #5916-#5928 into feature/test-coverage (Refs); corrects the run-end line above (that run used 38m, not 46m)
+- 2026-12-30T03:27:04Z cb-3 run-end 38m reason:other: context long after 12 slices; nothing left in the review queue but red promotions stories:ConductionNL/integriq#5159,ConductionNL/nextcloud-vue#3790
