@@ -1388,3 +1388,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T06:45:27Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:59:45Z cb-2 end ConductionNL/dossiq#10431 PR 11002 opened
 - 2026-12-30T06:59:45Z cb-2 run-end 33m reason:story-done-next-taken stories:ConductionNL/dossiq#10431
+- 2026-12-30T06:39:17Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:47:38Z cb-1 end ConductionNL/integriq#5159 slice dead-letter listing filters, PR integriq#5941
+- 2026-12-30T06:47:38Z cb-1 run-end 43m reason:other: queue empty, thematiq#4061 needs a docker stack, one coverage slice opened stories:ConductionNL/integriq#5159
+- 2026-12-30T06:49:12Z cb-1 run-end 25m reason:other: queue empty, thematiq#4061 needs a docker stack; two coverage slices opened on integriq#5159 (dead-letter listing, product analytics); the earlier 43m line above overstated the time stories:ConductionNL/integriq#5159
+2026-12-30T06:50:42Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:58:11Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
