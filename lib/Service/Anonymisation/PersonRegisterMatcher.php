@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/specs/person-aware-detection/spec.md
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ class PersonRegisterMatcher {
 	 *
 	 * @return PersonRegisterRun
 	 *
-	 * @spec openspec/specs/person-aware-detection/spec.md
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public function run(PersonRegisterSettings $persons, ?array $placeRegister): PersonRegisterRun {
 		$personRegister = $persons->personRegister;

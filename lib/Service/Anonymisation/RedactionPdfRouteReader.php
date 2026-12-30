@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ final class RedactionPdfRouteReader {
 	 *
 	 * @return array<string, string>|null The region of each route.
 	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function regions(string $bytes): ?array {
 		if (str_starts_with(ltrim($bytes, "\xEF\xBB\xBF \t\r\n"), '%PDF-') === false) {

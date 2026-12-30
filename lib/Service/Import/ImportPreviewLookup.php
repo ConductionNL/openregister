@@ -31,7 +31,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * Resolves what an import preview names: its register, its schema and its
  * saved column mapping, refusing a reference that resolves to nothing.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ImportPreviewLookup {
 	/**
@@ -55,7 +55,7 @@ final class ImportPreviewLookup {
 	 *
 	 * @throws InvalidArgumentException When it resolves to nothing.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function register(mixed $value): Register {
 		if ($value instanceof Register) {
@@ -82,7 +82,7 @@ final class ImportPreviewLookup {
 	 *
 	 * @throws InvalidArgumentException When it resolves to nothing.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function schema(mixed $value): Schema {
 		if ($value instanceof Schema) {
@@ -111,7 +111,7 @@ final class ImportPreviewLookup {
 	 *
 	 * @throws InvalidArgumentException When the mapping is unknown or does not fit the schema.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function pack(string $packSlug, Schema $schema): array {
 		$definition = $this->packDefinition(packSlug: $packSlug);

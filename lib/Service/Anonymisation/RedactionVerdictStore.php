@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 
 declare(strict_types=1);
@@ -69,7 +69,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 * @return array{verdict: string, mayBePublished: bool, outputMode: string, routesChecked: list<string>,
 	 *     findings: list<array{route: string, count: int}>}
 	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public static function publicForm(array $verification): array {
 		$verdict = (string)($verification['verdict'] ?? RedactionIrreversibilityVerifier::UNVERIFIABLE);
@@ -114,7 +114,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 *
 	 * @return bool True when the verdict was kept.
 	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function record(int $fileId, array $verification): bool {
 		$encoded = json_encode(self::publicForm(verification: $verification));
@@ -183,7 +183,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 *
 	 * @throws Throwable When the file's metadata cannot be read.
 	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function read(int $fileId): ?array {
 		$metadata = $this->metadataManager->getMetadata($fileId, true);
@@ -213,7 +213,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 *
 	 * @throws RedactionNotPublishableException When the copy is leaking, unverifiable, or its verdict cannot be read.
 	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function assertMayBePublished(File $file): void {
 		if (str_contains((string)$file->getName(), '_anonymized') === false) {

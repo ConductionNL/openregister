@@ -364,7 +364,7 @@ class ViewShareResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-1
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function testAUserShareGrantsItsModeToThatUserOnly(): void {
 		$view = $this->view(['sharedWith' => [['user' => 'fatma', 'mode' => 'read'], ['user' => 'joris', 'mode' => 'write']]]);
@@ -381,7 +381,7 @@ class ViewShareResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-1
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function testTheWidestOfAUserAndAGroupShareWins(): void {
 		$view = $this->view(['sharedWith' => [['user' => 'fatma', 'mode' => 'read'], ['group' => 'vth', 'mode' => 'write']]]);
@@ -395,7 +395,7 @@ class ViewShareResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-2
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function testAUserShareIsValidated(): void {
 		$groups = static fn (string $gid): bool => ($gid === 'vth');

@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/specs/person-aware-detection/spec.md
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 
 declare(strict_types=1);
@@ -73,7 +73,7 @@ class RegisterNameReader {
 	 *
 	 * @throws RuntimeException When the address book is not there.
 	 *
-	 * @spec openspec/specs/person-aware-detection/spec.md
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public function names(array $source): array {
 		if (($source['type'] ?? null) === PersonRegisterSource::CONTACTS) {

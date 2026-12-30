@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 
 declare(strict_types=1);
@@ -76,7 +76,7 @@ class RedactionIrreversibilityVerifier {
 	 * @return array<string, mixed> `verdict`, `outputMode`, `routesChecked`, `findings` (route, description, count),
 	 *                              `mayBePublished`, and `reason` when unverifiable.
 	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function verify(string $bytes, array $redactedValues, string $outputMode): array {
 		$needles = $this->needles(values: $redactedValues);
@@ -124,7 +124,7 @@ class RedactionIrreversibilityVerifier {
 	 *
 	 * @return bool True only when the copy was examined and found clean.
 	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function mayBePublished(array $result): bool {
 		return (($result['verdict'] ?? '') === self::CLEAN && ($result['mayBePublished'] ?? false) === true);
@@ -143,7 +143,7 @@ class RedactionIrreversibilityVerifier {
 	 *
 	 * @return array<string, mixed> The result, leaking when any value was left.
 	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function withResiduals(array $result, int $residualCount): array {
 		if ($residualCount <= 0) {

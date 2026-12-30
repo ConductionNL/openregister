@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
  */
 
 declare(strict_types=1);
@@ -82,7 +82,7 @@ class RedactionReviewGate {
 	 * @throws ReviewRequiredException When a detection is undecided, no mark matches the current run,
 	 *                                 or under four eyes the checker is the one anonymising or unknown.
 	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
 	 */
 	public function assertMayAnonymise(int $fileId, bool|null $fourEyes = null): void {
 		// Four eyes needs a check by someone, so it requires review on its own.
@@ -199,7 +199,7 @@ class RedactionReviewGate {
 	 *
 	 * @throws ReviewRequiredException When the checker anonymises, or nobody is signed in.
 	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
 	 */
 	private function assertSomeoneElseChecked(string $checkedBy): void {
 		if ($this->anonymiser() === trim($checkedBy)) {

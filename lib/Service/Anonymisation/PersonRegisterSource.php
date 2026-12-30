@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/specs/person-aware-detection/spec.md
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 
 declare(strict_types=1);
@@ -79,7 +79,7 @@ final class PersonRegisterSource {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/specs/person-aware-detection/spec.md
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public static function personRegister(mixed $value): ?array {
 		$source = self::source(value: $value, contacts: true);
@@ -104,7 +104,7 @@ final class PersonRegisterSource {
 	 *
 	 * @throws PersonRegisterPurposeMissingException When a source is named without a purpose.
 	 *
-	 * @spec openspec/specs/person-aware-detection/spec.md
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public static function submittedPersonRegister(mixed $value): ?array {
 		$source = self::source(value: $value, contacts: true);
@@ -129,7 +129,7 @@ final class PersonRegisterSource {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/specs/person-aware-detection/spec.md
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public static function placeRegister(mixed $value): ?array {
 		return self::source(value: $value, contacts: false);
@@ -142,7 +142,7 @@ final class PersonRegisterSource {
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/specs/person-aware-detection/spec.md
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public static function boost(mixed $value): float {
 		if (self::isNumber(value: $value) === false) {
@@ -175,7 +175,7 @@ final class PersonRegisterSource {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/specs/person-aware-detection/spec.md
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public static function label(array $source): string {
 		if (($source['type'] ?? null) === self::CONTACTS) {

@@ -544,7 +544,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @return array{objectA: string, objectB: string, score: float, matchedOn: array<int, string>}
 	 *
-	 * @spec openspec/changes/mdm-dedup-nested-paths/tasks.md#task-2
+	 * @spec openspec/specs/duplicate-detection/spec.md
 	 */
 	private function scorePair(array $pair, DedupRun $run): array {
 		[$a, $b] = $pair;
