@@ -7336,8 +7336,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	}//end crossTableTemplate()
 
 	/**
-	 * Scan every candidate table, MAGIC_TABLE_SCAN_CHUNK_SIZE at a time; a uuid is looked for in the
-	 * _uuid columns of all of them before any other column is tried.
+	 * Scan every candidate table, MAGIC_TABLE_SCAN_CHUNK_SIZE at a time; a uuid held in a _uuid
+	 * column wins over any other column's match ({@see self::scanForUuid()}).
 	 *
 	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $candidates The live tables in scope.
 	 * @param MagicCrossTableHit                                                 $template   The identifier and flags of the lookup.
@@ -7345,17 +7345,72 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The first readable hit, or null.
 	 */
 	private function scanMagicTables(array $candidates, MagicCrossTableHit $template): ?array {
-		foreach ($this->identifierPasses(identifier: (string)$template->identifier) as $uuidOnly) {
-			foreach (array_chunk($candidates, self::MAGIC_TABLE_SCAN_CHUNK_SIZE, true) as $chunk) {
-				$found = $this->findInMagicTableChunk(chunk: $chunk, template: $template, uuidOnly: $uuidOnly);
-				if ($found !== null) {
-					return $found;
-				}
+		$chunks = array_chunk($candidates, self::MAGIC_TABLE_SCAN_CHUNK_SIZE, true);
+		if (Uuid::isValid((string)$template->identifier) === true) {
+			return $this->scanForUuid(chunks: $chunks, template: $template);
+		}
+
+		foreach ($chunks as $chunk) {
+			$found = $this->findInMagicTableChunk(chunk: $chunk, template: $template);
+			if ($found !== null) {
+				return $found;
 			}
 		}
 
 		return null;
 	}//end scanMagicTables()
+
+	/**
+	 * Scan for a uuid in one ranked pass: a row holding it in `_uuid` wins over a row
+	 * whose id, slug or uri merely equals it, whichever chunk either sits in.
+	 *
+	 * A miss reads every chunk once instead of twice. Only when a located row could
+	 * not be read does the old any-column pass run again, so an unreadable uuid
+	 * holder cannot hide a readable slug holder in the same chunk.
+	 *
+	 * @param array<int, array<string, array{registerId: int|string, schemaId: int|string}>> $chunks   The live tables in scope, chunked.
+	 * @param MagicCrossTableHit                                                             $template The identifier and flags of the lookup.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The first readable hit, or null.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function scanForUuid(array $chunks, MagicCrossTableHit $template): ?array {
+		$fallback   = null;
+		$unreadable = false;
+		foreach ($chunks as $chunk) {
+			$probe   = new MagicIdentifierProbe(identifier: (string)$template->identifier, includeDeleted: $template->includeDeleted, rankUuid: true);
+			$located = $this->locateIdentifierInMagicTables(tables: array_keys($chunk), probe: $probe);
+			if ($located === null) {
+				continue;
+			}
+
+			$found = $this->resolveLocated(chunk: $chunk, template: $template, located: $located);
+			if ($found === null) {
+				$unreadable = true;
+				continue;
+			}
+
+			if (($located['rank'] ?? 1) === 0) {
+				return $found;
+			}
+
+			$fallback ??= $found;
+		}//end foreach
+
+		if ($fallback !== null || $unreadable === false) {
+			return $fallback;
+		}
+
+		foreach ($chunks as $chunk) {
+			$found = $this->findInMagicTableChunk(chunk: $chunk, template: $template);
+			if ($found !== null) {
+				return $found;
+			}
+		}
+
+		return null;
+	}//end scanForUuid()
 
 	/**
 	 * The passes of a cross-table lookup: a uuid first by the _uuid column only, then by every column.
@@ -7715,6 +7770,19 @@ class MagicMapper extends AbstractObjectMapper implements
 			return null;
 		}
 
+		return $this->resolveLocated(chunk: $chunk, template: $template, located: $located);
+	}//end findInMagicTableChunk()
+
+	/**
+	 * Fetch and resolve the row a locate query named, or null when it cannot be read.
+	 *
+	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $chunk    The chunk's tables.
+	 * @param MagicCrossTableHit                                                 $template The identifier and flags of the lookup.
+	 * @param array{table: string, id: int}                                      $located  The located table and row id.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null The answer, or null.
+	 */
+	private function resolveLocated(array $chunk, MagicCrossTableHit $template, array $located): ?array {
 		$hit = $this->hitForLocated(template: $template, located: $located);
 		$row = $this->fetchMagicRowById(hit: $hit);
 		if ($row === null) {
@@ -7724,7 +7792,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		}
 
 		return $this->resolveCrossTableHit(hit: $this->hitWithRow(hit: $hit, found: ($chunk[$located['table']] + ['row' => $row])));
-	}//end findInMagicTableChunk()
+	}//end resolveLocated()
 
 	/**
 	 * Copy the lookup template and point it at the located table row.
@@ -8269,7 +8337,12 @@ class MagicMapper extends AbstractObjectMapper implements
 			return null;
 		}
 
-		return ['table' => (string)$hitTable, 'id' => (int)$hitId];
+		$rank = self::rowValue(row: $row, lower: 'hit_rank', upper: 'HIT_RANK');
+		if ($rank === null) {
+			return ['table' => (string)$hitTable, 'id' => (int)$hitId];
+		}
+
+		return ['table' => (string)$hitTable, 'id' => (int)$hitId, 'rank' => (int)$rank];
 	}//end identifierHit()
 
 	/**
@@ -8306,12 +8379,17 @@ class MagicMapper extends AbstractObjectMapper implements
 		$quote      = fn (string $name): string => $this->quoteIdentifier(name: $name, isPostgres: $isPostgres);
 
 		[$idCol, $where] = $this->identifierWhere(quote: $quote, probe: $probe);
+		$rank            = '';
+		if ($probe->rankUuid === true) {
+			$rank = sprintf(', CASE WHEN %s = ? THEN 0 ELSE 1 END AS hit_rank', $quote(self::METADATA_PREFIX . 'uuid'));
+		}
 
 		return array_map(
 			fn (string $tableName): string => sprintf(
-				"(SELECT '%s' AS src_table, %s AS hit_id FROM %s WHERE %s)",
+				"(SELECT '%s' AS src_table, %s AS hit_id%s FROM %s WHERE %s)",
 				$tableName,
 				$idCol,
+				$rank,
 				$quote($this->getTablePrefix() . $tableName),
 				$where
 			),
@@ -8374,9 +8452,19 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function runIdentifierUnion(array $branches, MagicIdentifierProbe $probe): mixed {
-		$stmt = $this->db->prepare(implode(' UNION ALL ', $branches) . ' LIMIT 1');
+		$sql = implode(' UNION ALL ', $branches) . ' LIMIT 1';
+		if ($probe->rankUuid === true) {
+			$sql = 'SELECT * FROM (' . implode(' UNION ALL ', $branches) . ') ranked_hits ORDER BY hit_rank LIMIT 1';
+		}
 
-		$parameterCount = (4 * count($branches));
+		$stmt = $this->db->prepare($sql);
+
+		$perBranch = 4;
+		if ($probe->rankUuid === true) {
+			$perBranch = 5;
+		}
+
+		$parameterCount = ($perBranch * count($branches));
 		for ($position = 1; $position <= $parameterCount; $position++) {
 			[$value, $type] = $this->probeBinding(probe: $probe, position: $position);
 			$stmt->bindValue($position, $value, $type);
@@ -8400,6 +8488,16 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function probeBinding(MagicIdentifierProbe $probe, int $position): array {
+		if ($probe->rankUuid === true) {
+			// A ranked branch binds the rank's uuid first, then the four WHERE values.
+			$slot = ($position % 5);
+			if ($slot === 1) {
+				return [$probe->identifier, IQueryBuilder::PARAM_STR];
+			}
+
+			$position = ($slot + 4 - 1);
+		}
+
 		$slot = ($position % 4);
 		if ($slot === 1) {
 			return [$probe->idParam, IQueryBuilder::PARAM_INT];
@@ -8427,6 +8525,27 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function locateIdentifierPerTable(array $tables, MagicIdentifierProbe $probe): ?array {
+		if ($probe->rankUuid === true) {
+			// Per table there is no shared ORDER BY: look for the uuid holder first, then any match.
+			$byUuid = $this->locateIdentifierPerTable(
+				tables: $tables,
+				probe: new MagicIdentifierProbe(identifier: $probe->identifier, includeDeleted: $probe->includeDeleted, uuidOnly: true)
+			);
+			if ($byUuid !== null) {
+				return $byUuid + ['rank' => 0];
+			}
+
+			$any = $this->locateIdentifierPerTable(
+				tables: $tables,
+				probe: new MagicIdentifierProbe(identifier: $probe->identifier, includeDeleted: $probe->includeDeleted)
+			);
+			if ($any === null) {
+				return null;
+			}
+
+			return $any + ['rank' => 1];
+		}
+
 		foreach ($tables as $tableName) {
 			try {
 				$hitId = $this->probeTableForIdentifier(tableName: $tableName, probe: $probe);

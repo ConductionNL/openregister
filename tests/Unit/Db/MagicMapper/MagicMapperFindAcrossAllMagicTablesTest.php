@@ -289,8 +289,14 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	 * @return array<int, array<string, mixed>> At most one (src_table, hit_id) row.
 	 */
 	private function evaluateUnion(string $sql, int $statementIndex): array {
-		// The bound parameters repeat per branch: (_id, _uuid, _slug, _uri).
-		$bound = $this->boundValues[$statementIndex];
+		// The bound parameters repeat per branch: (_id, _uuid, _slug, _uri), after
+		// the rank's uuid when the query ranks a _uuid match first.
+		$bound  = $this->boundValues[$statementIndex];
+		$ranked = str_contains($sql, 'hit_rank');
+		if ($ranked === true) {
+			$bound = array_combine(range(1, 4), array_slice(array_values($bound), 1, 4));
+		}
+
 		$idParam = ($bound[1][0] ?? null);
 		$identifier = ($bound[2][0] ?? null);
 		$slugParam = ($bound[3][0] ?? null);
@@ -305,6 +311,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		// Only filter deleted rows when the generated SQL says so.
 		$excludeDeleted = str_contains($sql, 'IS NULL');
+		$hits           = [];
 
 		foreach ($this->tableRows as $tableName => $rows) {
 			// The table can only be searched if the code actually emitted it.
@@ -327,15 +334,25 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 					continue;
 				}
 
-				// LIMIT 1.
-				return [
-					[
-						'src_table' => $tableName,
-						'hit_id' => $row['_id'],
-					],
+				$hit = [
+					'src_table' => $tableName,
+					'hit_id' => $row['_id'],
 				];
+				if ($ranked === false) {
+					// LIMIT 1.
+					return [$hit];
+				}
+
+				$hit['hit_rank'] = (int)($row['_uuid'] !== $identifier);
+				$hits[]          = $hit;
 			}
 		}//end foreach
+
+		if ($ranked === true && empty($hits) === false) {
+			// ORDER BY hit_rank LIMIT 1; the sort keeps table order within a rank.
+			usort($hits, static fn (array $a, array $b): int => $a['hit_rank'] <=> $b['hit_rank']);
+			return [$hits[0]];
+		}
 
 		return [];
 	}//end evaluateUnion()
@@ -728,6 +745,53 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		$this->assertSame('11111111-1111-4111-8111-111111111111', $result['object']->getUuid());
 	}//end testAUuidShapedSlugIsFoundWhenNoRowHoldsThatUuid()
+
+	/**
+	 * A uuid that no row holds reads every chunk once: one ranked union per chunk,
+	 * not a uuid pass and then an any-column pass over the same tables.
+	 *
+	 * @return void
+	 */
+	public function testAUuidMissReadsEveryChunkOnce(): void {
+		for ($i = 1; $i <= 150; $i++) {
+			$this->givenLiveTable(registerId: $i, schemaId: 1, rows: [$this->row(id: $i, uuid: 'other-' . $i, slug: 's-' . $i, uri: 'u-' . $i)]);
+		}
+
+		try {
+			$this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d0f', includeDeleted: true));
+			$this->fail('A uuid no row holds must be a miss.');
+		} catch (DoesNotExistException $e) {
+			$this->assertStringContainsString('not found in any magic table', $e->getMessage());
+		}
+
+		$locates = $this->unionQueries();
+		$this->assertCount(2, $locates, 'two chunks of 100 tables, each read once');
+		foreach ($locates as $sql) {
+			$this->assertStringContainsString('ORDER BY hit_rank LIMIT 1', $sql);
+		}
+	}//end testAUuidMissReadsEveryChunkOnce()
+
+	/**
+	 * A uuid-shaped slug in a later chunk is found in the same single pass, and a
+	 * ranked branch binds the rank's uuid before its four WHERE values.
+	 *
+	 * @return void
+	 */
+	public function testAUuidShapedSlugInALaterChunkIsFoundInOnePass(): void {
+		$uuid = '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d10';
+		for ($i = 1; $i <= 120; $i++) {
+			$this->givenLiveTable(registerId: $i, schemaId: 1, rows: []);
+		}
+
+		$this->givenLiveTable(registerId: 121, schemaId: 1, rows: [$this->row(id: 5, uuid: '22222222-2222-4222-8222-222222222222', slug: $uuid, uri: 'u-5')]);
+
+		$result = $this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame('22222222-2222-4222-8222-222222222222', $result['object']->getUuid());
+		$this->assertCount(2, $this->unionQueries());
+		$first = $this->boundValues[array_key_first(array_filter($this->preparedSql, static fn (string $sql): bool => str_contains($sql, 'hit_rank')))];
+		$this->assertSame([$uuid, -1, $uuid, $uuid, $uuid], array_column(array_slice(array_values($first), 0, 5), 0));
+	}//end testAUuidShapedSlugInALaterChunkIsFoundInOnePass()
 
 	/**
 	 * An object is found by its slug.
