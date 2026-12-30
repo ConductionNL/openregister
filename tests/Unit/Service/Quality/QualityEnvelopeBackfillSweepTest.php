@@ -45,21 +45,21 @@ final class QualityEnvelopeBackfillSweepTest extends TestCase {
 		$schemas[10]->setId(10);
 		$schemas[11]->setId(11);
 
-		$registerMapper = $this->createMock(RegisterMapper::class);
+		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
 		$registerMapper->expects($this->once())->method('findAll')->with([], false)->willReturn([$first, $empty]);
-		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
 		$schemaMapper->expects($this->once())->method('findMultiple')->with([10, 11], false, false)->willReturn(array_values($schemas));
 
 		$pairs = [];
-		$run = $this->createMock(QualityEnvelopeBackfillRun::class);
+		$run = $this->createMock(originalClassName: QualityEnvelopeBackfillRun::class);
 		$run->method('pair')->willReturnCallback(static function (Register $register, Schema $schema) use (&$pairs): int {
 			$pairs[] = [$register->getId(), $schema->getId()];
 			return $schema->getId() === 10 ? 2 : 1;
 		});
 
-		$written = (new QualityEnvelopeBackfillSweep(new QualityScopeMappers($schemaMapper, $registerMapper), $run))->all(new DateTimeImmutable('2026-12-29'));
+		$written = (new QualityEnvelopeBackfillSweep(mappers: new QualityScopeMappers(schemaMapper: $schemaMapper, registerMapper: $registerMapper), run: $run))->all(new DateTimeImmutable('2026-12-29'));
 
-		$this->assertSame(3, $written);
-		$this->assertSame([[1, 10], [1, 11]], $pairs);
+		$this->assertSame(expected: 3, actual: $written);
+		$this->assertSame(expected: [[1, 10], [1, 11]], actual: $pairs);
 	}//end testBackfillsEveryRegistersSchemasAndSumsTheWrites()
 }//end class

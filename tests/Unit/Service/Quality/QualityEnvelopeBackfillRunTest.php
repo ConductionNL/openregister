@@ -63,15 +63,15 @@ final class QualityEnvelopeBackfillRunTest extends TestCase {
 		$schema->setId(7);
 		$schema->setConfiguration($configuration);
 
-		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
 		$objects->method('findAll')->willReturnCallback(static function (array $query) use (&$pages, &$calls): array {
 			$calls['queries'][] = $query;
 			return (array_shift($pages) ?? []);
 		});
-		$tables = $this->createMock(MagicTablePresenceInterface::class);
+		$tables = $this->createMock(originalClassName: MagicTablePresenceInterface::class);
 		$tables->method('getTableNameForRegisterSchema')->willReturn('openregister_table_3_7');
-		$write = $this->getMockBuilder(MagicQualityEnvelopeWrite::class)
-			->setConstructorArgs([$this->createMock(IDBConnection::class)])
+		$write = $this->getMockBuilder(className: MagicQualityEnvelopeWrite::class)
+			->setConstructorArgs([$this->createMock(originalClassName: IDBConnection::class)])
 			->onlyMethods(['fillEmpty'])
 			->getMock();
 		$write->method('fillEmpty')->willReturnCallback(static function (string $table, string $uuid, array $envelope) use (&$calls): bool {
@@ -79,7 +79,7 @@ final class QualityEnvelopeBackfillRunTest extends TestCase {
 			return true;
 		});
 
-		return (new QualityEnvelopeBackfillRun($objects, $tables, $write))->pair($register, $schema, new DateTimeImmutable('2026-12-29'));
+		return (new QualityEnvelopeBackfillRun(objects: $objects, tables: $tables, write: $write))->pair($register, $schema, new DateTimeImmutable('2026-12-29'));
 	}//end backfillPair()
 
 	/**
@@ -92,16 +92,16 @@ final class QualityEnvelopeBackfillRunTest extends TestCase {
 		$written = $this->backfillPair(
 			configuration: ['x-openregister-quality' => ['rules' => []]],
 			pages: [[
-				self::object('a', ['qualityScore' => 0.7]),
-				self::object('b', ['qualityScore' => 0.9], ['score' => 0.2, 'status' => 'poor']),
-				self::object('c', []),
+				self::object(uuid: 'a', body: ['qualityScore' => 0.7]),
+				self::object(uuid: 'b', body: ['qualityScore' => 0.9], quality: ['score' => 0.2, 'status' => 'poor']),
+				self::object(uuid: 'c', body: []),
 			]],
 			calls: $calls
 		);
 
-		$this->assertSame(1, $written);
-		$this->assertSame([['openregister_table_3_7', 'a', 0.7]], $calls['written']);
-		$this->assertSame(['register' => 3, 'schema' => 7], $calls['queries'][0]['filters']);
+		$this->assertSame(expected: 1, actual: $written);
+		$this->assertSame(expected: [['openregister_table_3_7', 'a', 0.7]], actual: $calls['written']);
+		$this->assertSame(expected: ['register' => 3, 'schema' => 7], actual: $calls['queries'][0]['filters']);
 	}//end testWritesOnlyTheObjectsThatHaveABodyScoreAndNoEnvelope()
 
 	/**
@@ -110,17 +110,17 @@ final class QualityEnvelopeBackfillRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadsPageAfterPageUntilAShortOne(): void {
-		$full = array_map(static fn (int $i): ObjectEntity => self::object('u'.$i, []), range(1, QualityEnvelopeBackfillRun::PAGE));
+		$full = array_map(static fn (int $i): ObjectEntity => self::object(uuid: 'u'.$i, body: []), range(1, QualityEnvelopeBackfillRun::PAGE));
 		$calls = [];
 		$written = $this->backfillPair(
 			configuration: ['x-openregister-quality' => []],
-			pages: [$full, [self::object('last', ['qualityScore' => 0.3])]],
+			pages: [$full, [self::object(uuid: 'last', body: ['qualityScore' => 0.3])]],
 			calls: $calls
 		);
 
-		$this->assertSame(1, $written);
-		$this->assertCount(2, $calls['queries']);
-		$this->assertSame(QualityEnvelopeBackfillRun::PAGE, $calls['queries'][1]['offset']);
+		$this->assertSame(expected: 1, actual: $written);
+		$this->assertCount(expectedCount: 2, haystack: $calls['queries']);
+		$this->assertSame(expected: QualityEnvelopeBackfillRun::PAGE, actual: $calls['queries'][1]['offset']);
 	}//end testReadsPageAfterPageUntilAShortOne()
 
 	/**
@@ -130,7 +130,7 @@ final class QualityEnvelopeBackfillRunTest extends TestCase {
 	 */
 	public function testSkipsASchemaWithoutAQualityAnnotation(): void {
 		$calls = [];
-		$this->assertSame(0, $this->backfillPair(configuration: [], pages: [[self::object('a', ['qualityScore' => 0.7])]], calls: $calls));
-		$this->assertArrayNotHasKey('queries', $calls);
+		$this->assertSame(expected: 0, actual: $this->backfillPair(configuration: [], pages: [[self::object(uuid: 'a', body: ['qualityScore' => 0.7])]], calls: $calls));
+		$this->assertArrayNotHasKey(key: 'queries', array: $calls);
 	}//end testSkipsASchemaWithoutAQualityAnnotation()
 }//end class

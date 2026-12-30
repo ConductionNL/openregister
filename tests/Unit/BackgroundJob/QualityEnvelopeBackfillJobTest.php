@@ -65,17 +65,17 @@ final class QualityEnvelopeBackfillJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->sweep = $this->createMock(QualityEnvelopeBackfillSweep::class);
-		$this->appConfig = $this->createMock(IAppConfig::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
-		$container = $this->createMock(ContainerInterface::class);
+		$this->sweep = $this->createMock(originalClassName: QualityEnvelopeBackfillSweep::class);
+		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				[QualityEnvelopeBackfillSweep::class, $this->sweep],
 				[LoggerInterface::class, $this->logger],
 			]
 		);
-		$this->job = new QualityEnvelopeBackfillJob(time: $this->createMock(ITimeFactory::class), appConfig: $this->appConfig, container: $container);
+		$this->job = new QualityEnvelopeBackfillJob(time: $this->createMock(originalClassName: ITimeFactory::class), appConfig: $this->appConfig, container: $container);
 	}//end setUp()
 
 	/**
@@ -93,7 +93,7 @@ final class QualityEnvelopeBackfillJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRunsDaily(): void {
-		$this->assertSame(86400, $this->job->getInterval());
+		$this->assertSame(expected: 86400, actual: $this->job->getInterval());
 	}//end testItRunsDaily()
 
 	/**
@@ -131,7 +131,7 @@ final class QualityEnvelopeBackfillJobTest extends TestCase {
 		$this->appConfig->method('getValueBool')->willReturn(false);
 		$this->sweep->method('all')->willThrowException(new RuntimeException('database gone'));
 		$this->appConfig->expects($this->never())->method('setValueBool');
-		$this->logger->expects($this->once())->method('error')->with($this->stringContains('database gone'));
+		$this->logger->expects($this->once())->method('error')->with($this->stringContains(string: 'database gone'));
 
 		$this->runJob();
 	}//end testAFailedSweepIsLoggedAndTriedAgain()

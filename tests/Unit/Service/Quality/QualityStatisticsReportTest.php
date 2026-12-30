@@ -46,7 +46,7 @@ final class QualityStatisticsReportTest extends TestCase {
 			}
 		}
 
-		self::fail('report_templates_register.json ships no quality-statistics template');
+		self::fail(message: 'report_templates_register.json ships no quality-statistics template');
 	}//end shippedTemplate()
 
 	/**
@@ -65,17 +65,17 @@ final class QualityStatisticsReportTest extends TestCase {
 		$schema = new Schema();
 		$schema->setConfiguration($configuration);
 
-		$registerMapper = $this->createMock(RegisterMapper::class);
+		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
 		$registerMapper->method('find')->willReturnCallback(static function ($id) use ($register, &$calls) {
 			$calls['registers'][] = $id;
 			return $register;
 		});
-		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
 		$schemaMapper->method('findInIds')->willReturn($schema);
 
 		$template = new ObjectEntity();
 		$template->setObject(self::shippedTemplate());
-		$objects = $this->createMock(MagicObjectFinderInterface::class);
+		$objects = $this->createMock(originalClassName: MagicObjectFinderInterface::class);
 		$objects->method('find')->willReturnCallback(static function ($identifier, $reg, $sch) use ($template, $register, $schema, &$calls) {
 			$calls['find'] = [$identifier, $reg === $register, $sch === $schema];
 			return $template;
@@ -86,13 +86,13 @@ final class QualityStatisticsReportTest extends TestCase {
 			['key' => 'buckets', 'groups' => [['key' => 'good', 'value' => 2], ['key' => 'fair', 'value' => 1], ['key' => 'poor', 'value' => 1], ['key' => 'unscored', 'value' => 3]]],
 			['key' => 'histogram', 'groups' => array_map(static fn (int $i): array => ['key' => (string)$i, 'value' => ($i === 9 ? 2 : ($i === 5 ? 1 : ($i === 0 ? 1 : 0)))], range(0, 9))],
 		]];
-		$generator = $this->createMock(ReportTemplateGenerator::class);
+		$generator = $this->createMock(originalClassName: ReportTemplateGenerator::class);
 		$generator->method('generate')->willReturnCallback(static function (array $tpl, ReportPeriod $period, string $format) use ($document, &$calls): array {
 			$calls['generate'] = ['template' => $tpl, 'period' => $period, 'format' => $format];
 			return ['mime' => 'application/json', 'filename' => 'q.json', 'bytes' => json_encode($document)];
 		});
 
-		return new QualityStatisticsReport(new QualityScopeMappers($schemaMapper, $registerMapper), $objects, $generator);
+		return new QualityStatisticsReport(mappers: new QualityScopeMappers(schemaMapper: $schemaMapper, registerMapper: $registerMapper), objects: $objects, generator: $generator);
 	}//end report()
 
 	/**
@@ -104,13 +104,13 @@ final class QualityStatisticsReportTest extends TestCase {
 		$calls = [];
 		$this->report(configuration: [], calls: $calls)->statisticsFor('reg', 'sch', new DateTimeImmutable('2026-12-29'));
 
-		$this->assertSame(['quality-statistics', true, true], $calls['find']);
-		$this->assertContains('report-templates', $calls['registers']);
-		$this->assertSame('json', $calls['generate']['format']);
-		$this->assertSame('1970-01-01', $calls['generate']['period']->from);
-		$this->assertSame('2026-12-29', $calls['generate']['period']->to);
-		$this->assertSame('reg', $calls['generate']['template']['dataSource']['register']);
-		$this->assertSame('sch', $calls['generate']['template']['dataSource']['schema']);
+		$this->assertSame(expected: ['quality-statistics', true, true], actual: $calls['find']);
+		$this->assertContains(needle: 'report-templates', haystack: $calls['registers']);
+		$this->assertSame(expected: 'json', actual: $calls['generate']['format']);
+		$this->assertSame(expected: '1970-01-01', actual: $calls['generate']['period']->from);
+		$this->assertSame(expected: '2026-12-29', actual: $calls['generate']['period']->to);
+		$this->assertSame(expected: 'reg', actual: $calls['generate']['template']['dataSource']['register']);
+		$this->assertSame(expected: 'sch', actual: $calls['generate']['template']['dataSource']['schema']);
 	}//end testRendersTheTemplateFromItsOwnRegisterAsJsonOverAllTime()
 
 	/**
@@ -123,14 +123,14 @@ final class QualityStatisticsReportTest extends TestCase {
 		$this->report(configuration: ['x-openregister-quality' => ['thresholds' => ['good' => 0.9, 'fair' => 0.6]]], calls: $calls)
 			->statisticsFor('reg', 'sch', new DateTimeImmutable('2026-12-29'));
 		$values = $this->classifyValues(template: $calls['generate']['template']);
-		$this->assertEqualsWithDelta(0.9, $values['goodThreshold'], 0.0001);
-		$this->assertEqualsWithDelta(0.6, $values['fairThreshold'], 0.0001);
+		$this->assertEqualsWithDelta(expected: 0.9, actual: $values['goodThreshold'], delta: 0.0001);
+		$this->assertEqualsWithDelta(expected: 0.6, actual: $values['fairThreshold'], delta: 0.0001);
 
 		$calls = [];
 		$this->report(configuration: [], calls: $calls)->statisticsFor('reg', 'sch', new DateTimeImmutable('2026-12-29'));
 		$values = $this->classifyValues(template: $calls['generate']['template']);
-		$this->assertEqualsWithDelta(0.8, $values['goodThreshold'], 0.0001);
-		$this->assertEqualsWithDelta(0.5, $values['fairThreshold'], 0.0001);
+		$this->assertEqualsWithDelta(expected: 0.8, actual: $values['goodThreshold'], delta: 0.0001);
+		$this->assertEqualsWithDelta(expected: 0.5, actual: $values['fairThreshold'], delta: 0.0001);
 	}//end testBindsTheSchemasThresholdsAndFallsBackToTheDefaults()
 
 	/**
@@ -142,11 +142,11 @@ final class QualityStatisticsReportTest extends TestCase {
 		$calls = [];
 		$stats = $this->report(configuration: [], calls: $calls)->statisticsFor('reg', 'sch', new DateTimeImmutable('2026-12-29'));
 
-		$this->assertEqualsWithDelta(0.65, $stats['average'], 0.0001);
-		$this->assertSame(['good' => 2, 'fair' => 1, 'poor' => 1], $stats['buckets']);
-		$this->assertSame(4, $stats['total']);
-		$this->assertCount(10, $stats['histogram']);
-		$this->assertSame(['min' => 0.9, 'max' => 1.0, 'count' => 2], $stats['histogram'][9]);
+		$this->assertEqualsWithDelta(expected: 0.65, actual: $stats['average'], delta: 0.0001);
+		$this->assertSame(expected: ['good' => 2, 'fair' => 1, 'poor' => 1], actual: $stats['buckets']);
+		$this->assertSame(expected: 4, actual: $stats['total']);
+		$this->assertCount(expectedCount: 10, haystack: $stats['histogram']);
+		$this->assertSame(expected: ['min' => 0.9, 'max' => 1.0, 'count' => 2], actual: $stats['histogram'][9]);
 	}//end testAnswersInTheRoutesShape()
 
 	/**
@@ -163,6 +163,6 @@ final class QualityStatisticsReportTest extends TestCase {
 			}
 		}
 
-		$this->fail('The template has no classify section');
+		$this->fail(message: 'The template has no classify section');
 	}//end classifyValues()
 }//end class

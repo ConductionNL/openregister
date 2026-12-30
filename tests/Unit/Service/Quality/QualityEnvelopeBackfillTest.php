@@ -50,8 +50,8 @@ final class QualityEnvelopeBackfillTest extends TestCase {
 
 		$filled = (new QualityEnvelopeBackfill())->fill($object, ['thresholds' => ['good' => 0.9, 'fair' => 0.6]], $now);
 
-		$this->assertTrue($filled);
-		$this->assertSame(['score' => 0.85, 'status' => 'fair', 'scoredAt' => '2026-12-29T12:00:00+00:00'], $object->getQuality());
+		$this->assertTrue(condition: $filled);
+		$this->assertSame(expected: ['score' => 0.85, 'status' => 'fair', 'scoredAt' => '2026-12-29T12:00:00+00:00'], actual: $object->getQuality());
 	}//end testCopiesTheBodyScoreWithTheStatusUnderTheSchemasThresholds()
 
 	/**
@@ -62,9 +62,9 @@ final class QualityEnvelopeBackfillTest extends TestCase {
 	public function testReadsTheAnnotationsFieldAndTheDefaultThresholds(): void {
 		$object = self::object(body: ['qualityScore' => 0.1, 'kwaliteit' => 0.8]);
 
-		$this->assertTrue((new QualityEnvelopeBackfill())->fill($object, ['field' => 'kwaliteit'], new DateTimeImmutable()));
-		$this->assertSame(0.8, $object->getQuality()['score']);
-		$this->assertSame('good', $object->getQuality()['status']);
+		$this->assertTrue(condition: (new QualityEnvelopeBackfill())->fill($object, ['field' => 'kwaliteit'], new DateTimeImmutable()));
+		$this->assertSame(expected: 0.8, actual: $object->getQuality()['score']);
+		$this->assertSame(expected: 'good', actual: $object->getQuality()['status']);
 	}//end testReadsTheAnnotationsFieldAndTheDefaultThresholds()
 
 	/**
@@ -76,8 +76,8 @@ final class QualityEnvelopeBackfillTest extends TestCase {
 		$envelope = ['score' => 0.4, 'status' => 'poor', 'scoredAt' => '2026-12-01T00:00:00+00:00'];
 		$object = self::object(body: ['qualityScore' => 0.95], quality: $envelope);
 
-		$this->assertFalse((new QualityEnvelopeBackfill())->fill($object, [], new DateTimeImmutable()));
-		$this->assertSame($envelope, $object->getQuality());
+		$this->assertFalse(condition: (new QualityEnvelopeBackfill())->fill($object, [], new DateTimeImmutable()));
+		$this->assertSame(expected: $envelope, actual: $object->getQuality());
 	}//end testLeavesAnEnvelopeThatHasAScore()
 
 	/**
@@ -88,8 +88,8 @@ final class QualityEnvelopeBackfillTest extends TestCase {
 	public function testLeavesAnObjectWithoutABodyScoreUnscored(): void {
 		foreach ([[], ['qualityScore' => null], ['qualityScore' => 'high']] as $body) {
 			$object = self::object(body: $body);
-			$this->assertFalse((new QualityEnvelopeBackfill())->fill($object, [], new DateTimeImmutable()));
-			$this->assertArrayNotHasKey('score', (array)$object->getQuality());
+			$this->assertFalse(condition: (new QualityEnvelopeBackfill())->fill($object, [], new DateTimeImmutable()));
+			$this->assertArrayNotHasKey(key: 'score', array: (array)$object->getQuality());
 		}
 	}//end testLeavesAnObjectWithoutABodyScoreUnscored()
 }//end class

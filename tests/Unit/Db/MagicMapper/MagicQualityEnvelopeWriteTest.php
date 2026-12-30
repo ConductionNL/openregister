@@ -42,9 +42,9 @@ final class MagicQualityEnvelopeWriteTest extends TestCase {
 	 * @return MagicQualityEnvelopeWrite
 	 */
 	private function write(string $platform, int $rows = 1): MagicQualityEnvelopeWrite {
-		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
 		$expr->method('eq')->willReturnCallback(static fn (string $column, string $value): string => $column.' = '.$value);
-		$qb = $this->createMock(IQueryBuilder::class);
+		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
 		$qb->method('expr')->willReturn($expr);
 		$params = 0;
 		$qb->method('createNamedParameter')->willReturnCallback(
@@ -64,7 +64,7 @@ final class MagicQualityEnvelopeWriteTest extends TestCase {
 		}
 
 		$qb->method('executeStatement')->willReturn($rows);
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(originalClassName: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 		$db->method('getDatabaseProvider')->willReturnCallback(
 			fn (bool $strict = false): string => ($platform === IDBConnection::PLATFORM_MARIADB && $strict === false) ? IDBConnection::PLATFORM_MYSQL : $platform
@@ -99,9 +99,9 @@ final class MagicQualityEnvelopeWriteTest extends TestCase {
 	public function testWritesTheEnvelopeOnlyWhileTheColumnIsEmpty(string $platform, string $empty): void {
 		$envelope = ['score' => 0.85, 'status' => 'good', 'scoredAt' => '2026-12-29T12:00:00+00:00'];
 
-		$this->assertTrue($this->write(platform: $platform)->fillEmpty('openregister_table_1_2', 'u-1', $envelope));
+		$this->assertTrue(condition: $this->write(platform: $platform)->fillEmpty('openregister_table_1_2', 'u-1', $envelope));
 		$this->assertSame(
-			[
+			expected: [
 				'update openregister_table_1_2',
 				':p1='.json_encode($envelope),
 				'set _quality :p1',
@@ -109,7 +109,7 @@ final class MagicQualityEnvelopeWriteTest extends TestCase {
 				'where _uuid = :p2',
 				'andWhere '.$empty,
 			],
-			$this->trace
+			actual: $this->trace
 		);
 	}//end testWritesTheEnvelopeOnlyWhileTheColumnIsEmpty()
 
@@ -119,7 +119,7 @@ final class MagicQualityEnvelopeWriteTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUpdateThatChangesNoRowOrMoreThanOneIsNoWrite(): void {
-		$this->assertFalse($this->write(platform: IDBConnection::PLATFORM_SQLITE, rows: 0)->fillEmpty('t', 'u-1', ['score' => 0.5]));
-		$this->assertFalse($this->write(platform: IDBConnection::PLATFORM_SQLITE, rows: 2)->fillEmpty('t', 'u-1', ['score' => 0.5]));
+		$this->assertFalse(condition: $this->write(platform: IDBConnection::PLATFORM_SQLITE, rows: 0)->fillEmpty('t', 'u-1', ['score' => 0.5]));
+		$this->assertFalse(condition: $this->write(platform: IDBConnection::PLATFORM_SQLITE, rows: 2)->fillEmpty('t', 'u-1', ['score' => 0.5]));
 	}//end testAnUpdateThatChangesNoRowOrMoreThanOneIsNoWrite()
 }//end class
