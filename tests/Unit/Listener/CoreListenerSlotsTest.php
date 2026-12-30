@@ -27,15 +27,15 @@ final class CoreListenerSlotsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEverySlotNamesExistingClassesInItsOrder(): void {
-		self::assertNotEmpty(CoreListenerSlots::SLOTS);
+		self::assertNotEmpty(actual: CoreListenerSlots::SLOTS);
 		foreach (CoreListenerSlots::SLOTS as $slot => $lines) {
-			self::assertNotEmpty($lines, $slot);
+			self::assertNotEmpty(actual: $lines, message: $slot);
 			foreach ($lines as [$event, $listener]) {
-				self::assertTrue(class_exists($event) || interface_exists($event), $slot . ': ' . $event);
-				self::assertTrue(class_exists($listener), $slot . ': ' . $listener);
+				self::assertTrue(condition: class_exists($event) || interface_exists($event), message: $slot . ': ' . $event);
+				self::assertTrue(condition: class_exists($listener), message: $slot . ': ' . $listener);
 			}
 
-			self::assertSame($lines, CoreListenerSlots::linesOf(slot: $slot));
+			self::assertSame(expected: $lines, actual: CoreListenerSlots::linesOf(slot: $slot));
 		}
 	}//end testEverySlotNamesExistingClassesInItsOrder()
 
@@ -49,7 +49,7 @@ final class CoreListenerSlotsTest extends TestCase {
 			$context = new RecordingRegistrationContext();
 			CoreListenerRegistrar::slot(context: $context, slot: $slot);
 			$expected = array_map(static fn (array $line): array => ['event' => $line[0], 'listener' => $line[1]], CoreListenerSlots::linesOf(slot: $slot));
-			self::assertSame($expected, $context->listeners, $slot);
+			self::assertSame(expected: $expected, actual: $context->listeners, message: $slot);
 		}
 	}//end testTheRegistrarRegistersTheTablesLines()
 
@@ -59,8 +59,8 @@ final class CoreListenerSlotsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownSlotIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Unknown Core listener slot "nope"');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'Unknown Core listener slot "nope"');
 		CoreListenerSlots::linesOf(slot: 'nope');
 	}//end testAnUnknownSlotIsRefused()
 }//end class

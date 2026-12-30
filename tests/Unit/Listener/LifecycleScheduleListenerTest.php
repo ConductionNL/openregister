@@ -54,9 +54,9 @@ class LifecycleScheduleListenerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->schemas = $this->createMock(SchemaMapperInterface::class);
-		$this->reconciler = $this->createMock(LifecycleScheduleReconciler::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$this->reconciler = $this->createMock(originalClassName: LifecycleScheduleReconciler::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->listener = new LifecycleScheduleListener(schemaMapper: $this->schemas, reconciler: $this->reconciler, logger: $this->logger);
 	}//end setUp()
 
@@ -89,19 +89,19 @@ class LifecycleScheduleListenerTest extends TestCase {
 	 */
 	public static function writes(): array {
 		return [
-			'create' => [static fn (ObjectEntity $object): Event => new ObjectCreatedEvent($object)],
-			'update' => [static fn (ObjectEntity $object): Event => new ObjectUpdatedEvent($object, null)],
+			'create' => [static fn (ObjectEntity $object): Event => new ObjectCreatedEvent(object: $object)],
+			'update' => [static fn (ObjectEntity $object): Event => new ObjectUpdatedEvent(newObject: $object, oldObject: null)],
 		];
 	}//end writes()
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('writes')]
 	public function testAWriteReconcilesTheObjectAgainstItsLifecycle(callable $event): void {
 		$annotation = ['field' => 'status', 'transitions' => ['close-booking' => ['from' => ['booking-open'], 'to' => 'booking-closed', 'firesAt' => 'bookingClosesAt']]];
-		$this->schema($annotation);
+		$this->schema(annotation: $annotation);
 		$this->reconciler->expects(self::once())
 			->method('reconcile')
 			->with(
-				self::callback(static fn (LifecycleScheduleWrite $write): bool => $write->object->getUuid() === 'round-1'
+				self::callback(callback: static fn (LifecycleScheduleWrite $write): bool => $write->object->getUuid() === 'round-1'
 					&& $write->annotation === $annotation
 					&& $write->properties === ['bookingClosesAt' => ['type' => 'string', 'format' => 'date-time']])
 			);
@@ -110,25 +110,25 @@ class LifecycleScheduleListenerTest extends TestCase {
 	}//end testAWriteReconcilesTheObjectAgainstItsLifecycle()
 
 	public function testASchemaWithoutALifecycleIsLeftAlone(): void {
-		$this->schema(null);
+		$this->schema(annotation: null);
 		$this->reconciler->expects(self::never())->method('reconcile');
 
-		$this->listener->handle(new ObjectUpdatedEvent($this->object(), null));
+		$this->listener->handle(new ObjectUpdatedEvent(newObject: $this->object(), oldObject: null));
 	}//end testASchemaWithoutALifecycleIsLeftAlone()
 
 	public function testAnObjectWithoutASchemaIsLeftAlone(): void {
 		$this->schemas->expects(self::never())->method('find');
 
-		$this->listener->handle(new ObjectCreatedEvent($this->object(schema: '')));
+		$this->listener->handle(new ObjectCreatedEvent(object: $this->object(schema: '')));
 	}//end testAnObjectWithoutASchemaIsLeftAlone()
 
 	public function testAFailureIsLoggedAndNeverReachesTheWrite(): void {
-		$this->schema(['field' => 'status', 'transitions' => []]);
+		$this->schema(annotation: ['field' => 'status', 'transitions' => []]);
 		$this->reconciler->method('reconcile')->willThrowException(new RuntimeException('database gone'));
 		$this->logger->expects(self::once())
 			->method('warning')
-			->with(self::stringContains('were not reconciled'), self::callback(static fn (array $context): bool => $context['reason'] === 'database gone'));
+			->with(self::stringContains(string: 'were not reconciled'), self::callback(callback: static fn (array $context): bool => $context['reason'] === 'database gone'));
 
-		$this->listener->handle(new ObjectUpdatedEvent($this->object(), null));
+		$this->listener->handle(new ObjectUpdatedEvent(newObject: $this->object(), oldObject: null));
 	}//end testAFailureIsLoggedAndNeverReachesTheWrite()
 }//end class
