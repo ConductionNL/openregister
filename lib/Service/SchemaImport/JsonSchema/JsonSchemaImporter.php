@@ -157,7 +157,7 @@ class JsonSchemaImporter implements SchemaDialectImporter
     #[\Override]
     public function import(SourceReference $source, ImportOptions $options): ImportedSchema
     {
-        [$file, $pointer] = array_pad(explode('#', $source->reference, 2), 2, '');
+        $pointer = (string) (explode('#', $source->reference, 2)[1] ?? '');
         $notes  = [];
         $loaded = $this->loadListed(source: $source, notes: $notes);
         [$target, $name] = $this->picked(loaded: $loaded['decoded'], source: $source);

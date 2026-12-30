@@ -115,7 +115,8 @@ final class FlattenState {
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function childWins(int $first, array $own): void {
-		for ($index = $first; $index < count($this->parents); $index++) {
+		$total = count($this->parents);
+		for ($index = $first; $index < $total; $index++) {
 			$this->parents[$index]['inherited'] = array_values(array_diff((array) $this->parents[$index]['inherited'], $own));
 		}
 	}//end childWins()
