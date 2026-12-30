@@ -25,6 +25,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -32,18 +34,17 @@ use ReflectionMethod;
 /**
  * The address is a public IP literal, so the SEC-SVC-2 guard passes without DNS; the
  * namespaced file_get_contents() shadow stands in for the network.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FileInputReader
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyConfigs
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard
- * @uses   \OCA\OpenRegister\Service\SecurityService
- * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileInputReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyConfigs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SecurityService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
 class FilePropertyHandlerUnsharedFetchTest extends TestCase {
 
 	private const URL = 'http://93.184.216.34/a.pdf';

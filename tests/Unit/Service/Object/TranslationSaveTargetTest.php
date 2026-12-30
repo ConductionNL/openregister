@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\TranslationSaveTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\TranslationSaveTarget
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\TranslationSaveTarget::class)]
 class TranslationSaveTargetTest extends TestCase {
 
 	public function testTargetLanguageWinsWhenSet(): void {

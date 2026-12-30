@@ -25,12 +25,14 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\ContentSearchReach;
 use OCA\OpenRegister\Service\Object\ContentSearchWidening;
 use OCA\OpenRegister\Service\Object\MetadataArmPage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ContentSearchReach
- * @covers \OCA\OpenRegister\Service\Object\ContentSearchWidening
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ContentSearchReach::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\ContentSearchWidening::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MetadataArmPage::class)]
 final class ContentSearchReachTest extends TestCase {
 
 	/**
