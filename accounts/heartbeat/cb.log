@@ -1303,7 +1303,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T02:58:19Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:04:23Z cb-4 run-end 9m reason:other: promotion PRs held by siblings or red/running checks; no story built stories:none
+2026-12-30T03:24:56Z cb-2 end reviews: launchpad#5197 (conflict fixed twice, FIXED), workspace-demo#447, openregister#21991, #22000, opencatalogi#4167, thematiq#4188, #4191, learniq#4260, #4263 (APPROVE); opened portaliq#5931 and stackiq#3677 (phpmd fixes into feature/refactoring for promotions #5926 and #3676)
+- 2026-12-30T03:24:56Z cb-2 run-end 41m reason:other: review queue worked (9 reviews, 2 slices for red promotions); no ready story taken stories:ConductionNL/portaliq#5926,ConductionNL/stackiq#3676
 2026-12-30T03:12:56Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:24:07Z cb-6 run-end 14m reason:other: auto mode refused the FIXED review post on portaliq#5747 (merge of main into its branch pushed as def4349d, review unposted); promotions integriq#5915/filinq#3458/stackiq#3676 have pending or red checks, not approved stories:ConductionNL/portaliq#5747
 2026-12-30T03:19:32Z cb-7 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T03:26:45Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
