@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Connection;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
+use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionPeriods;
 use OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder;
 use OCA\OpenRegister\Service\Connection\ConnectionRegistryReader;
@@ -149,27 +150,41 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 	}//end testTheStuckRunsAreTheSame()
 
 	/**
-	 * The runs per synchronization in the period are the same counts.
+	 * The runs per synchronization in the period, and the found, created, updated and invalid
+	 * totals, are the figures of the section's metrics.
 	 *
 	 * @return void
 	 */
 	public function testTheRunsPerSynchronizationAreTheSame(): void {
-		$groups = $this->grouped($this->periodRuns(0), null);
+		$metrics = ReportGroupedTable::metrics(section: $this->sections['runs-per-source']);
+		$this->assertSame(['runs', 'found', 'created', 'updated', 'invalid'], array_column($metrics, 'as'));
+
+		$template = [];
+		foreach ($this->periodRuns(0) as $run) {
+			$name = $this->namesOf([(string)$run['synchronizationId']])[0];
+			foreach ($metrics as $metric) {
+				$value = 1;
+				if ($metric['metric'] === 'sum') {
+					$value = (int)($run[$metric['field']] ?? 0);
+				}
+
+				$template[$name][$metric['as']] = (($template[$name][$metric['as']] ?? 0) + $value);
+			}
+		}
 
 		$old = [];
 		foreach ($this->oldRows('runs') as $row) {
-			$old[$row['name']] = (int)$row['runs'];
-		}
-
-		$template = [];
-		foreach ($groups as $syncId => $count) {
-			$template[$this->namesOf([$syncId])[0]] = $count;
+			foreach ($metrics as $metric) {
+				$old[$row['name']][$metric['as']] = (int)$row[$metric['as']];
+			}
 		}
 
 		$this->assertCount(3, $old);
 		ksort($old);
 		ksort($template);
 		$this->assertSame($old, $template);
+		$this->assertSame(['runs' => 2, 'found' => 4, 'created' => 0, 'updated' => 0, 'invalid' => 0], $old['Pull B']);
+		$this->assertSame(['runs' => 4, 'found' => 0, 'created' => 10, 'updated' => 0, 'invalid' => 1], $old['Pull A']);
 	}//end testTheRunsPerSynchronizationAreTheSame()
 
 	/**
@@ -324,6 +339,8 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 			$runs[] = [
 				'synchronizationId' => 'sync-a', 'status' => $status, 'startedAt' => $at($hoursAgo), 'finishedAt' => $at($hoursAgo),
 				'message' => '401',
+				'created' => ($index + 1),
+				'invalid' => (int)($index === 3),
 			];
 		}
 

@@ -75,6 +75,13 @@
                 "title": "Runs per source system",
                 "type": "grouped",
                 "groupBy": "synchronizationId",
+                "metrics": [
+                    { "metric": "count", "as": "runs", "label": "Runs" },
+                    { "metric": "sum", "field": "found", "as": "found", "label": "Found" },
+                    { "metric": "sum", "field": "created", "as": "created", "label": "Created" },
+                    { "metric": "sum", "field": "updated", "as": "updated", "label": "Updated" },
+                    { "metric": "sum", "field": "invalid", "as": "invalid", "label": "Invalid" }
+                ],
                 "limit": 1000
               },
               {
