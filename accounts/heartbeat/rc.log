@@ -2158,6 +2158,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-30T00:17:42Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:42:39Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:28:29Z rc-3 end reviews: openregister#19623 FIXED (main merged), stackiq#3653 APPROVE, humaniq#2117 FIXED, openregister#21185 APPROVE, #19693 FIXED, #21915 APPROVE, #21754 APPROVE, #19570 FIXED
+- 2026-12-30T01:28:29Z rc-3 run-end 47m reason:other: review ladder worked until the queue held only PRs claimed by siblings; no story built stories:none
 - 2026-12-30T00:51:02Z rc-7 end ConductionNL/thematiq#3742 merged main into own PR #4011 (conflict with #4097 resolved, button padding kept out of the nldesign layer), needs re-review
 - 2026-12-30T00:51:02Z rc-7 end ConductionNL/integriq#5160 slices up: #5908 MatchRule, #5910 PdokQuery, #5911 AdoptCaseJiraIds+AdoptCaseGitHubIds; integriq#5897 was closed before my conflict fix landed; promo integriq#5654 passes promo-check but checks still queued, unclaimed
 - 2026-12-30T00:51:02Z rc-7 run-end 40m reason:other: 45-minute budget nearly used, last item (promotion review) waits for its checks stories:ConductionNL/thematiq#3742,ConductionNL/integriq#5160
@@ -2165,3 +2167,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-30T00:59:07Z rc-8 run-end 41m reason:other: review queue left only conflicts claimed by siblings; the coverage slice picker offered only logic-free value classes with too little time left for a real slice stories:ConductionNL/openregister#21093,ConductionNL/hermiq#2912,ConductionNL/keepiq#2968
 2026-12-30T01:09:49Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:17:05Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:40:21Z rc-7 end ConductionNL/thematiq#3742 slice PR #4173 (plain nav entries of frankendesk and rijkshuisstijl behind --thematiq-nav-entry-plain); found three vitest tests red on main, filed thematiq#4174 and built it as PR #4175; reviews: APPROVE openregister#21916, FIXED planninq#2008 (phpmd ElseExpression), FIXED humaniq#2053 (baseline conflict)
+- 2026-12-30T01:40:21Z rc-7 run-end 37m reason:other: review queue left only conflicts claimed by siblings or too large for the minutes left (openregister#21555, 2,400 lines) stories:ConductionNL/thematiq#3742,ConductionNL/thematiq#4174,ConductionNL/openregister#21916,ConductionNL/planninq#2008,ConductionNL/humaniq#2053
+- 2026-12-30T01:50:20Z rc-4 start
+pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
+2026-12-30T01:54:36Z rc-8 end ConductionNL/nextcloud-vue#3781 timeline sources and union-rows helper pushed on feature/3781/multi-source-index-timeline (9f3998bd), claim kept; reviews: approved openregister#21923 #21924, fixed pipelinq#6475 openregister#19556 launchpad#5197, progress on versioniq#1332 openregister#19254; openregister#21764 blocked on #21664, workspace-demo#434 in review
+- 2026-12-30T01:54:36Z rc-8 run-end 37m reason:other: stopped early to log before the window closed; the review queue held only conflicts other workers had claimed stories:ConductionNL/nextcloud-vue#3781,ConductionNL/openregister#21764,ConductionNL/workspace-demo#434,ConductionNL/.github#1181
