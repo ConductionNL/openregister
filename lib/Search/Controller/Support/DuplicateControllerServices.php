@@ -29,7 +29,7 @@ use OCA\OpenRegister\Search\Service\Quality\DismissedPairStore;
 /**
  * The services of the duplicate-detection API.
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 final class DuplicateControllerServices {
 	/**
@@ -40,7 +40,7 @@ final class DuplicateControllerServices {
 	 * @param ObjectOperationsInterface $objectService The object operations
 	 * @param ControllerSession         $session       The caller's session
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	public function __construct(
 		public readonly DuplicateDetection $detection,
