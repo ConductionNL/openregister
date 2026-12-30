@@ -13,12 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Exchange;
 
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Exchange\JobKeyRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Exchange\JobKeyRequest
- * @uses   \OCA\OpenRegister\Service\Exchange\BrokeredKeyRecord
- */
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\JobKeyRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\BrokeredKeyRecord::class)]
 final class JobKeyRequestTest extends TestCase {
 
 	/**

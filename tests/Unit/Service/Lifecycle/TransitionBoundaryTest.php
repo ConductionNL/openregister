@@ -36,13 +36,12 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionBoundary
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionBoundary::class)]
 final class TransitionBoundaryTest extends TestCase {
 	private ObjectService&MockObject $objects;
 

@@ -32,13 +32,12 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts::class)]
 final class TransitionEnginePartsTest extends TestCase {
 	private function services(ObjectService $objects): TransitionEngineServices {
 		return new TransitionEngineServices(
