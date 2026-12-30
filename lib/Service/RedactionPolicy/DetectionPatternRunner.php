@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
  * time (it was stored before the check existed, or the document is worse than
  * the test texts) is reported as failed rather than silently finding nothing.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
  */
 final class DetectionPatternRunner {
 
@@ -66,7 +66,7 @@ final class DetectionPatternRunner {
 	 *                           detectionMethod: string, bases: array<int, string>}>, failed: array<string, string>}
 	 *         The detections in pattern then text order, and the slugs that could not run with why.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	public function run(array $patterns, string $text): array {
 		$detections = [];
@@ -79,8 +79,8 @@ final class DetectionPatternRunner {
 				continue;
 			}
 
-			foreach ($found as [$value, $start]) {
-				$detections[] = $this->detection(pattern: $pattern, value: $value, start: $start);
+			foreach ($found as $match) {
+				$detections[] = $this->detection(pattern: $pattern, match: $match);
 			}
 		}
 
@@ -179,19 +179,14 @@ final class DetectionPatternRunner {
 	/**
 	 * One detection.
 	 *
-	 * @param array<string, mixed> $pattern The pattern.
-	 * @param string               $value   The matched text.
-	 * @param int                  $start   Its byte offset.
+	 * @param array<string, mixed>     $pattern The pattern.
+	 * @param array{0: string, 1: int} $match   The matched text and its byte offset.
 	 *
 	 * @return array{entityType: string, text: string, start: int, end: int, confidence: float, detectionMethod: string, bases: array<int,
 	 *                           string>} The detection.
 	 */
-	private function detection(array $pattern, string $value, int $start): array {
-		$bases = $pattern['bases'] ?? [];
-		if (is_array($bases) === false) {
-			$bases = [];
-		}
-
+	private function detection(array $pattern, array $match): array {
+		[$value, $start] = $match;
 		return [
 			'entityType' => (string)$pattern['entityType'],
 			'text' => $value,
@@ -199,7 +194,23 @@ final class DetectionPatternRunner {
 			'end' => $start + strlen($value),
 			'confidence' => (float)($pattern['confidence'] ?? 1.0),
 			'detectionMethod' => self::METHOD_PREFIX.(string)($pattern['slug'] ?? ''),
-			'bases' => array_values(array_filter($bases, 'is_string')),
+			'bases' => self::basesOf(pattern: $pattern),
 		];
 	}//end detection()
+
+	/**
+	 * The legal bases a pattern names, keeping only the strings.
+	 *
+	 * @param array<string, mixed> $pattern The pattern.
+	 *
+	 * @return array<int, string> The bases, or none when the pattern carries no list.
+	 */
+	private static function basesOf(array $pattern): array {
+		$bases = $pattern['bases'] ?? [];
+		if (is_array($bases) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($bases, 'is_string'));
+	}//end basesOf()
 }//end class

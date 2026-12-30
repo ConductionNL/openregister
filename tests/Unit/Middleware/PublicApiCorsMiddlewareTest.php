@@ -31,15 +31,15 @@ use OCP\AppFramework\Utility\IControllerMethodReflector;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\PublicApiCorsMiddleware
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningPolicy
- * @uses \OCA\OpenRegister\Middleware\DispatchedMethod
- * @uses \OCA\OpenRegister\Middleware\InboundCall
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\PublicApiCorsMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\DispatchedMethod::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\InboundCall::class)]
 class PublicApiCorsMiddlewareTest extends TestCase {
 
 	/**

@@ -320,7 +320,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 		$created = [];
 		foreach ((array) ($data['labels'] ?? []) as $label) {
 			$label = $this->labelSpec(label: $label);
-			$found = $store->label(board: $board, title: $label['title'], color: $label['color']);
+			$found = $store->label(board: $board, label: ['title' => $label['title'], 'color' => $label['color']]);
 			if ($found['created'] === true) {
 				$created[] = $found['id'];
 			}

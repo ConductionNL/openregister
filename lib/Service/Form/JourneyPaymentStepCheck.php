@@ -70,7 +70,7 @@ final class JourneyPaymentStepCheck {
 		$messages = array_filter(
 			[
 				$this->providerProblem(step: $step, stepId: $id),
-				$this->subjectProblem(step: $step, stepId: $id, written: $written),
+				$this->subjectProblem(step: (['id' => $id] + $step), written: $written),
 				$this->amountProblem(step: $step, stepId: $id),
 				$this->gateProblem(step: $step, stepId: $id),
 			],
@@ -104,13 +104,12 @@ final class JourneyPaymentStepCheck {
 	/**
 	 * The step's subject is no write of a step before it.
 	 *
-	 * @param array<string, mixed> $step    The payment step.
-	 * @param string               $stepId  Its id or position.
+	 * @param array<string, mixed> $step    The payment step, its `id` set to its id or position.
 	 * @param list<string>         $written The write names of the steps before it.
 	 *
 	 * @return string|null The message, or null when the subject is written before it.
 	 */
-	private function subjectProblem(array $step, string $stepId, array $written): ?string {
+	private function subjectProblem(array $step, array $written): ?string {
 		$subject = $step['subject'] ?? null;
 		if (is_string($subject) === true && in_array($subject, $written, true) === true) {
 			return null;
@@ -122,7 +121,7 @@ final class JourneyPaymentStepCheck {
 
 		return $this->l10n->t(
 			'Payment step %1$s names in subject an object a step before it writes; %2$s is not one (written before it: %3$s).',
-			[$stepId, $subject, implode(', ', $written)]
+			[(string)$step['id'], $subject, implode(', ', $written)]
 		);
 	}//end subjectProblem()
 

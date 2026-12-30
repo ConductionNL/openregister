@@ -127,22 +127,19 @@ final class LockStepContext {
 	 * The distinct objects the items name: the configured `uuid` template when
 	 * set, otherwise each item's own `uuid`.
 	 *
-	 * @param array  $items   The input items.
-	 * @param array  $config  The step configuration.
-	 * @param string $refusal The translated refusal when an item names no object.
+	 * @param array $items  The input items.
+	 * @param array $config The step configuration.
 	 *
-	 * @return array<int, string> The target UUIDs, first occurrence first.
-	 *
-	 * @throws RuntimeException When an item resolves to no object.
+	 * @return array<int, string>|null The target UUIDs, first occurrence first; null when an item resolves to no object.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public function targets(array $items, array $config, string $refusal): array {
+	public function targets(array $items, array $config): ?array {
 		$targets = [];
 		foreach ($items as $item) {
 			$uuid = $this->targetOf(item: $item, configured: ($config['uuid'] ?? null));
 			if ($uuid === '') {
-				throw new RuntimeException($refusal);
+				return null;
 			}
 
 			$targets[$uuid] = $uuid;

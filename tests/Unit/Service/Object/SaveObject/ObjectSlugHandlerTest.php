@@ -308,7 +308,7 @@ class ObjectSlugHandlerTest extends TestCase {
 		$this->magicMapper->method('findSlugState')->willReturn(['holders' => ['zaak-2026-0042' => [self::UUID_A]], 'stored' => [self::UUID_A => 'zaak-2026-0042']]);
 		$rows = [0 => ['uuid' => self::UUID_A, 'clientSlug' => 'Zaak_2026-0042', 'data' => ['title' => 'Other']]];
 
-		$decisions = $this->handler->decideBatch($rows, $this->register, $this->schema(['objectSlugField' => 'title']));
+		$decisions = $this->handler->decideBatch($rows, new RegisterSchema(register: $this->register, schema: $this->schema(['objectSlugField' => 'title'])));
 
 		$this->assertSame([0 => 'zaak-2026-0042'], $decisions);
 		$this->assertSame([], $this->warnings);
@@ -318,7 +318,7 @@ class ObjectSlugHandlerTest extends TestCase {
 		$this->magicMapper->method('findSlugState')->willReturn(['holders' => ['zaak-2026-0042' => [self::UUID_A]], 'stored' => [self::UUID_A => 'zaak-2026-0042']]);
 		$rows = [0 => ['uuid' => self::UUID_A, 'clientSlug' => 'Other_Slug', 'data' => ['title' => 'Other']]];
 
-		$this->handler->decideBatch($rows, $this->register, $this->schema(['objectSlugField' => 'title']));
+		$this->handler->decideBatch($rows, new RegisterSchema(register: $this->register, schema: $this->schema(['objectSlugField' => 'title'])));
 
 		$this->assertCount(1, $this->warnings);
 		$this->assertStringContainsString('Ignored client slug "Other_Slug"', $this->warnings[0]);
@@ -371,7 +371,7 @@ class ObjectSlugHandlerTest extends TestCase {
 		$this->magicMapper->method('findSlugState')->willReturn(['holders' => ['hello' => [self::UUID_C]], 'stored' => []]);
 		$rows = [0 => ['uuid' => self::UUID_A, 'clientSlug' => 'Hello', 'data' => ['title' => 'Other']]];
 
-		$decisions = $this->handler->decideBatch($rows, $this->register, $this->schema(['objectSlugField' => 'title']));
+		$decisions = $this->handler->decideBatch($rows, new RegisterSchema(register: $this->register, schema: $this->schema(['objectSlugField' => 'title'])));
 
 		$this->assertSame([0 => null], $decisions);
 		$this->assertStringContainsString(self::UUID_C, $this->warnings[0]);
@@ -382,7 +382,7 @@ class ObjectSlugHandlerTest extends TestCase {
 		$this->magicMapper->method('findSlugState')->willReturn(['holders' => ['Hello' => [self::UUID_C]], 'stored' => []]);
 		$rows = [0 => ['uuid' => self::UUID_A, 'clientSlug' => null, 'data' => ['title' => 'Hello']]];
 
-		$decisions = $this->handler->decideBatch($rows, $this->register, $this->schema(['objectSlugField' => 'title']));
+		$decisions = $this->handler->decideBatch($rows, new RegisterSchema(register: $this->register, schema: $this->schema(['objectSlugField' => 'title'])));
 
 		$this->assertSame([0 => null], $decisions);
 	}
@@ -394,7 +394,7 @@ class ObjectSlugHandlerTest extends TestCase {
 			1 => ['uuid' => self::UUID_B, 'clientSlug' => 'SAME', 'data' => []],
 		];
 
-		$decisions = $this->handler->decideBatch($rows, $this->register, $this->schema(['objectSlugField' => 'title']));
+		$decisions = $this->handler->decideBatch($rows, new RegisterSchema(register: $this->register, schema: $this->schema(['objectSlugField' => 'title'])));
 
 		$this->assertSame([0 => 'same', 1 => null], $decisions);
 	}
@@ -494,7 +494,7 @@ class ObjectSlugHandlerTest extends TestCase {
 			1 => ['uuid' => self::UUID_B, 'clientSlug' => null, 'data' => ['title' => 'Bulk Item']],
 		];
 
-		$decisions = $this->handler->decideBatch($rows, $this->register, $this->schema(['objectSlugField' => 'title']));
+		$decisions = $this->handler->decideBatch($rows, new RegisterSchema(register: $this->register, schema: $this->schema(['objectSlugField' => 'title'])));
 
 		$this->assertSame([0 => 'bulk-item', 1 => null], $decisions);
 		$this->assertCount(1, $this->warnings);
@@ -514,7 +514,7 @@ class ObjectSlugHandlerTest extends TestCase {
 			1 => ['uuid' => self::UUID_B, 'clientSlug' => null, 'data' => ['title' => 'Bulk Item']],
 		];
 
-		$decisions = $this->handler->decideBatch($rows, $this->register, $this->schema(['objectSlugField' => 'title']));
+		$decisions = $this->handler->decideBatch($rows, new RegisterSchema(register: $this->register, schema: $this->schema(['objectSlugField' => 'title'])));
 
 		$this->assertSame([0 => 'kept', 1 => null], $decisions);
 		$this->assertStringContainsString(self::UUID_C, $this->warnings[0]);
@@ -526,7 +526,7 @@ class ObjectSlugHandlerTest extends TestCase {
 		);
 		$rows = [0 => ['uuid' => self::UUID_A, 'clientSlug' => null, 'data' => ['title' => 'Bulk Item']]];
 
-		$decisions = $this->handler->decideBatch($rows, $this->register, $this->schema(['objectSlugField' => 'title']));
+		$decisions = $this->handler->decideBatch($rows, new RegisterSchema(register: $this->register, schema: $this->schema(['objectSlugField' => 'title'])));
 
 		$this->assertSame([0 => 'bulk-item'], $decisions);
 	}
@@ -549,8 +549,7 @@ class ObjectSlugHandlerTest extends TestCase {
 
 		$decisions = $this->handler->decideBatch(
 			$rows,
-			$this->register,
-			$this->schema(['objectSlugField' => 'title', 'objectSlugSuffix' => true])
+			new RegisterSchema(register: $this->register, schema: $this->schema(['objectSlugField' => 'title', 'objectSlugSuffix' => true]))
 		);
 
 		$this->assertContains('same-20261022120000', $askedFor);
@@ -565,7 +564,7 @@ class ObjectSlugHandlerTest extends TestCase {
 			1 => ['uuid' => self::UUID_A, 'clientSlug' => null, 'data' => ['title' => 'Beta']],
 		];
 
-		$decisions = $this->handler->decideBatch($rows, $this->register, $this->schema(['objectSlugField' => 'title']));
+		$decisions = $this->handler->decideBatch($rows, new RegisterSchema(register: $this->register, schema: $this->schema(['objectSlugField' => 'title'])));
 
 		$this->assertSame([0 => 'alpha', 1 => 'alpha'], $decisions);
 	}
@@ -581,8 +580,7 @@ class ObjectSlugHandlerTest extends TestCase {
 
 		$decisions = $this->handler->decideBatch(
 			[0 => ['uuid' => self::UUID_A, 'clientSlug' => 'x', 'data' => []]],
-			$this->register,
-			$this->schema([])
+			new RegisterSchema(register: $this->register, schema: $this->schema([]))
 		);
 
 		$this->assertSame([], $decisions);
