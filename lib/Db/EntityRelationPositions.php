@@ -26,11 +26,12 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
- * The position reads of the entity-relation table: the (entity, file, start)
- * rows of a set of files, and whether a mention is already stored at a span.
+ * The position read of the entity-relation table: the (entity, file, start)
+ * rows of a set of files.
  *
  * Split out of EntityRelationMapper to bring its method count down; the mapper
- * keeps its public methods and delegates these two reads here.
+ * keeps its public method and delegates the read here. The existence probe of a
+ * mention's span lives in EntityRelationMentions.
  *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
