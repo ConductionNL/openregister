@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\DocumentStreamHash;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The hash of a document's bytes.
- *
- * @covers \OCA\OpenRegister\Service\File\DocumentStreamHash
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentStreamHash::class)]
 class DocumentStreamHashTest extends TestCase {
 
 	/**

@@ -24,10 +24,10 @@ use OCA\OpenRegister\Service\Flow\FlowExitChooser;
 use OCA\OpenRegister\Service\Flow\FlowExitPlaces;
 use OCA\OpenRegister\Service\Flow\FlowNodeExits;
 use OCA\OpenRegister\Service\Flow\FlowStepOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\FlowExitChooser
  * @uses   \OCA\OpenRegister\Service\Flow\FlowExitPlaces
  * @uses   \OCA\OpenRegister\Service\Flow\FlowExitChoice
  * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeExits
@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowExitChooser::class)]
 class FlowExitChooserTest extends TestCase {
 
 	private const CANDIDATES = ['p-big', 'p-small', 'p-left', 'p-right'];
