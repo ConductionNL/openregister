@@ -30,7 +30,6 @@
  * @link https://OpenRegister.app
  *
  * @spec openspec/specs/chat-ai/spec.md
- * @spec openspec/specs/chat-ai/spec.md
  */
 
 declare(strict_types=1);
