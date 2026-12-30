@@ -68,7 +68,7 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -93,7 +93,7 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function installSchema(Schema $schema): void {
 		$config = ($schema->getConfiguration() ?? []);
