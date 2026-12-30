@@ -2999,8 +2999,28 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T04:25:46Z dd-8 end ConductionNL/openregister#22040 PR #22058 opened (Search->Core edge); reviewed #22042 APPROVE, fixed promotion #19871 conflict (FIXED)
 - 2026-12-30T04:25:46Z dd-8 run-end 49m reason:story-done-next-taken stories:ConductionNL/openregister#22040
 2026-12-30T04:14:21Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:47:36Z dd-1 end ConductionNL/openregister#21505 PR #22060 into feature/refactoring maps the Translation controller support classes to Core, removing the last two component edges (0 beyond baseline locally); promotion #19871 conflict with main resolved on feature/test-coverage (ad4e8e48), FIXED post refused by auto mode so unclaimed with a plain comment; #18065 EntityRelationMapper analysed and released with a plan
+- 2026-12-30T04:47:36Z dd-1 run-end 35m reason:other: review post refused and unclaimed; coverage slice candidates on the stream were all covered or not testable; stopping with the main fixes pushed stories:ConductionNL/openregister#21505,ConductionNL/openregister#19871,ConductionNL/openregister#18065
 - 2026-12-30T04:21:28Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:28:10Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:00:47Z dd-3 end ConductionNL/openregister#17011 PRs #22079 and #22089 (Core contract moves); promotion #21767 conflict resolved at ddcf2dc6b4; duplicate #22083 closed
+- 2026-12-30T05:00:47Z dd-3 run-end 35m reason:other: next free #17011 slices need a larger move than fits the time left stories:ConductionNL/openregister#17011
 2026-12-30T04:29:58Z dd-5 end ConductionNL/openregister#17189 PR #22061: the connection-health schedule renders the engine template, old report code removed
 - 2026-12-30T04:29:58Z dd-5 run-end 48m reason:other: 45-minute run used, story built and in review stories:ConductionNL/openregister#17189
 2026-12-30T04:35:32Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:42:05Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:49:10Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:04:05Z dd-2 end ConductionNL/openregister#17011 three modularity slices up: #22072 PropertyRbacHandlerInterface, #22075 SettingsServiceInterface (Core contracts), #22085 IntegrationCatalogueInterface (Integrations contract); slice locks released; reviews offered were all held by other workers
+- 2026-12-30T05:04:05Z dd-2 run-end 44m reason:other: run time used stories:ConductionNL/openregister#17011
+2026-12-30T04:56:37Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:22:57Z dd-5 end ConductionNL/portaliq#5264 reviewed openregister#22071 (changes), #22070 (approve), #22068 (approve), #22076 (changes); traced the Alles count on portaliq#5264, claim kept
+- 2026-12-30T05:22:57Z dd-5 run-end 40m reason:other: 45-minute run used, story continued and claim kept stories:ConductionNL/portaliq#5264
+- 2026-12-30T05:06:51Z dd-3 end ConductionNL/openregister#17011 third slice #22092 (AggregationRunnerInterface to Core contracts)
+- 2026-12-30T05:06:51Z dd-3 run-end 39m reason:other: three slices of #17011 up, about 5 minutes left stories:ConductionNL/openregister#17011
+2026-12-30T05:03:24Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:15:30Z dd-4 end ConductionNL/openregister#17037 eight coverage slices: PRs #22078 #22080 #22088 #22090 #22091 #22093 #22094 #22096; openregister#22066 APPROVE
+- 2026-12-30T05:15:30Z dd-4 run-end 41m reason:other: one review, eight coverage slices, review queue otherwise held by siblings stories:ConductionNL/openregister#17037,ConductionNL/openregister#22066
+2026-12-30T05:16:16Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:20:14Z dd-6 end ConductionNL/openregister#17024 archive PR ready as #22099 (main merged in, draft #18627 replaced); also FIXED promotion #21767 (modularity baseline after the SchemaListing move, 4ac029b8) and approved #22071 after its change request
+- 2026-12-30T05:20:14Z dd-6 run-end 32m reason:other: run time used stories:ConductionNL/openregister#17024,ConductionNL/openregister#21767,ConductionNL/openregister#22071
+- 2026-12-30T05:21:13Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
