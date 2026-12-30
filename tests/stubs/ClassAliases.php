@@ -51,6 +51,11 @@ namespace OCA\OpenRegister\Service\Integration {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Integration\Providers {
+	interface MessageDispatcherInterface extends \OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Notification {
 	interface OutboundTransportInterface extends \OCA\OpenRegister\Notifications\Service\Notification\OutboundTransportInterface {
 	}
@@ -320,6 +325,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\GraphQL\\SubscriptionService', 'OCA\\OpenRegister\\Service\\GraphQL\\SubscriptionService');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\Integration\\AttachTargetFilter', 'OCA\\OpenRegister\\Service\\Integration\\AttachTargetFilter');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\Integration\\ContactSearch', 'OCA\\OpenRegister\\Service\\Integration\\ContactSearch');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage', 'OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\Integration\\TalkChatExporter', 'OCA\\OpenRegister\\Service\\Integration\\TalkChatExporter');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\MapsOverviewService', 'OCA\\OpenRegister\\Service\\MapsOverviewService');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Mcp\\McpAnnotationValidator', 'OCA\\OpenRegister\\Service\\Mcp\\McpAnnotationValidator');

@@ -1188,20 +1188,22 @@ class TransitionEngine implements TransitionEngineInterface {
 			return [];
 		}
 
-		return $this->actionsFromAnnotation(annotation: $annotation, object: $object);
+		return $this->actionsFromAnnotation(annotation: $annotation, subject: ['object' => $object, 'schema' => $schema]);
 	}//end availableActions()
 
 	/**
 	 * The actions a lifecycle annotation offers on an object the caller may read.
 	 *
-	 * @param array<string, mixed> $annotation The schema's lifecycle annotation.
-	 * @param ObjectEntity         $object     The object the actions are asked for.
+	 * @param array<string, mixed>                        $annotation The schema's lifecycle annotation.
+	 * @param array{object: ObjectEntity, schema: Schema} $subject    The object the actions are asked for, and its schema,
+	 *                                                                which the transitions' authorization is checked against.
 	 *
 	 * @return list<array<string, mixed>> The actions, in the shape availableActions() returns.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function actionsFromAnnotation(array $annotation, ObjectEntity $object): array {
+	private function actionsFromAnnotation(array $annotation, array $subject): array {
+		$object = $subject['object'];
 		$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
 		$transitions = (array)($annotation['transitions'] ?? []);
 
@@ -1219,7 +1221,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		}
 
 		$data = $object->getObject();
-		$available = $this->staticActions(transitions: $transitions, at: ['value' => (string)($data[$field] ?? ''), 'schema' => $schema]);
+		$available = $this->staticActions(transitions: $transitions, at: ['value' => (string)($data[$field] ?? ''), 'schema' => $subject['schema']]);
 
 		return $this->withEdgeVerdicts(annotation: $annotation, available: $available, object: $data);
 	}//end actionsFromAnnotation()
