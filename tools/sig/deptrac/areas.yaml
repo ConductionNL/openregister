@@ -35,6 +35,8 @@ deptrac:
             - type: directory
               value: 'lib/Command/(RegisterRepairOptions)[.]php$'
             - type: directory
+              value: 'lib/Command/Support/CommandOptions[.]php$'
+            - type: directory
               value: 'lib/Contract/[^/]*$'
             - type: directory
               value: 'lib/Controller/Support/AccessLinkPlatform[.]php$'
@@ -5560,6 +5562,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Lifecycle/GraphMoveCatalogue[.]php$'
         - type: directory
+          value: 'lib/Service/Lifecycle/GraphMoveForms[.]php$'
+        - type: directory
           value: 'lib/Service/Lifecycle/GraphSiblingRead[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/KeepLifecycleStatesScope[.]php$'
@@ -5817,8 +5821,6 @@ deptrac:
           value: 'lib/BulkAction/(ExportSelectionAction|ExportSelectionFile|ExportSelectionTarget|ExportWholeSetAction|WholeSetExportReads|WholeSetExportRun|WholeSetExportWrites)[.]php$'
         - type: directory
           value: 'lib/Command/(ApplicationIdRename|BackfillTranslationSourceLanguageCommand|DedupeConfigurationsCommand|DedupeSharedSchemasCommand|DescriptorImportTarget|DescriptorListCommand|ExampleSetAdminBusy|ExampleSetInstallCommand|ExampleSetInstallExtras|ExampleSetInstallServices|ExampleSetListCommand|ExampleSetListSources|ExampleSetRemoveCommand|ExampleSetReportPrinter|ImportFilinqPolicyCommand|ImportSkosCsvCommand|MetadataReconcileRun|MigrateSchemaApplicationCommand|MigrateStorageCommand|MigrateStorageRun|PlannedSchemaSplit|ReconcileMagicTablesCommand|ResetSchemaToShippedCommand|ResetToShippedRun|RotateTenantKeyCommand|SeedImportCommand|SharedSchemaSplitRun)[.]php$'
-        - type: directory
-          value: 'lib/Command/Support/CommandOptions[.]php$'
         - type: directory
           value: 'lib/Command/Support/OccActor[.]php$'
         - type: directory
