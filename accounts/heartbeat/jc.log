@@ -1888,3 +1888,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T22:56:05Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:07:44Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:48:49Z jc-7 end ConductionNL/openregister#22205 found the slow miss (two cross-table searches, find's schema retry plus the trash lookup) and opened #22815; reviewed dossiq#11118, shillinq#5236, integriq#6043, dossiq#11119; static notes on thematiq#3742 slice 3; opened shillinq#5237
+- 2026-12-30T23:48:49Z jc-7 run-end 42m reason:other: review queue drained and the thematiq slice needs a browser measurement that does not fit the minutes left stories:ConductionNL/openregister#22205,ConductionNL/thematiq#3742,ConductionNL/shillinq#5237
