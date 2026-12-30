@@ -48,7 +48,7 @@ use Throwable;
  *   - `updateSettings()`→ writes configured keys, returns refreshed settings.
  *   - `loadConfiguration()` → imports register JSON via ConfigurationService.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class AppHostSettingsService {
 	/**
@@ -149,7 +149,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function getSettings(): array {
 		$settings = [];
@@ -178,7 +178,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, mixed> Refreshed settings.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function updateSettings(array $data): array {
 		// Read BEFORE the write, because after it there is nothing to compare
@@ -492,7 +492,7 @@ class AppHostSettingsService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
@@ -629,7 +629,7 @@ class AppHostSettingsService {
 	 *                                                        `$data` is `null` when
 	 *                                                        no register JSON was found.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	protected function resolveRegisterConfiguration(): array {
 		return (new RegisterDocumentLoader(appManager: $this->appManager))->load(appId: $this->appId);
