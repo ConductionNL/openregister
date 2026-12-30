@@ -38,6 +38,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,32 +47,31 @@ use RuntimeException;
 
 /**
  * Each verdict the existence check reaches.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceCheck
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @uses \OCA\OpenRegister\Event\AbstractReferenceValidationEvent
- * @uses \OCA\OpenRegister\Event\ReferenceValidatedEvent
- * @uses \OCA\OpenRegister\Event\ReferenceValidationFailedEvent
- * @uses \OCA\OpenRegister\Exception\BrokenReference
- * @uses \OCA\OpenRegister\Exception\ReferenceValidationException
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Exception\CircularReferenceException
- * @uses \OCA\OpenRegister\Exception\ReferenceCycle
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractReferenceValidationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ReferenceValidatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ReferenceValidationFailedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BrokenReference::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReferenceValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CircularReferenceException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReferenceCycle::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ReferenceExistenceBehaviourTest extends TestCase {
 
 	/**

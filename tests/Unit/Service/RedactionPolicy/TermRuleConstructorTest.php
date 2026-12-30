@@ -14,12 +14,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\RedactionPolicy\TermRule;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 
-/**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\TermRule
- */
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\TermRule::class)]
 final class TermRuleConstructorTest extends TestCase {
 
 	/**

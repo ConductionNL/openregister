@@ -28,17 +28,18 @@ use OCA\OpenRegister\Service\UserMigration\PersonalStateRestore;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateStores;
 use OCA\OpenRegister\Service\UserMigration\RegisterReferences;
 use OCP\UserMigration\IImportSource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Watches are restored against this instance's registers and schemas, or reported as skipped.
- *
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateRestore
- * @uses \OCA\OpenRegister\Service\UserMigration\ImportReport
- * @uses \OCA\OpenRegister\Service\UserMigration\ImportTarget
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateStores
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
  */
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateRestore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\ImportReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\ImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class)]
 final class PersonalStateRestoreTest extends TestCase {
 
 	/**

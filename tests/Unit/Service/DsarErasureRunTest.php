@@ -13,12 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\DsarErasureRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\DsarErasureRun
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\DsarErasureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class DsarErasureRunTest extends TestCase {
 
 	public function testStampWritesTheDeletionDataAndTheActivityWhenSet(): void {

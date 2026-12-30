@@ -45,6 +45,7 @@ use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\TransitionGate;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -1218,7 +1219,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		}
 
 		$data = $object->getObject();
-		$available = $this->staticActions(transitions: $transitions, currentValue: (string)($data[$field] ?? ''));
+		$available = $this->staticActions(transitions: $transitions, at: ['value' => (string)($data[$field] ?? ''), 'schema' => $schema]);
 
 		return $this->withEdgeVerdicts(annotation: $annotation, available: $available, object: $data);
 	}//end actionsFromAnnotation()
@@ -1256,22 +1257,17 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * An edge's label may be a per-language map: the reader's text is published.
 	 *
 	 * @param array<array-key, mixed> $transitions  The annotation's static `transitions` map.
-	 * @param string                  $currentValue The lifecycle field's current value.
+	 * @param array{value: string, schema: Schema} $at The lifecycle field's current value and the schema the transitions belong to.
 	 *
 	 * @return list<array<string, mixed>> One published item per available action.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function staticActions(array $transitions, string $currentValue): array {
+	private function staticActions(array $transitions, array $at): array {
 		$language  = (string)($this->l10nFactory?->findLanguage(appId: 'openregister') ?? '');
 		$available = [];
 		foreach ($transitions as $action => $spec) {
-			if (is_array($spec) === false) {
-				continue;
-			}
-
-			$from = (array)($spec['from'] ?? []);
-			if (in_array($currentValue, $from, true) === false) {
+			if ($this->isOffered(spec: $spec, at: $at) === false) {
 				continue;
 			}
 
@@ -1280,6 +1276,44 @@ class TransitionEngine implements TransitionEngineInterface {
 
 		return $available;
 	}//end staticActions()
+
+	/**
+	 * Whether a static transition leaves the current value and the caller may make it.
+	 *
+	 * @param mixed                                $spec The transition's declaration.
+	 * @param array{value: string, schema: Schema} $at   The current value and the schema.
+	 *
+	 * @return bool
+	 */
+	private function isOffered(mixed $spec, array $at): bool {
+		if (is_array($spec) === false || in_array($at['value'], (array)($spec['from'] ?? []), true) === false) {
+			return false;
+		}
+
+		return $this->callerMayMove(spec: $spec, schema: $at['schema']);
+	}//end isOffered()
+
+	/**
+	 * Whether the caller satisfies the move's `authorization` list, so the list never offers a move the save would refuse.
+	 *
+	 * @param array<array-key, mixed> $spec   The static transition's declaration.
+	 * @param Schema                  $schema The schema the transition belongs to.
+	 *
+	 * @return bool True when the move declares no list or the caller satisfies it.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-declarative-per-transition-authorization-gate
+	 */
+	private function callerMayMove(array $spec, Schema $schema): bool {
+		$authorizationList = ($spec['authorization'] ?? null);
+		if (is_array($authorizationList) === false || $authorizationList === []) {
+			return true;
+		}
+
+		return $this->permissionHandler->isTransitionAuthorized(
+			gate: new TransitionGate(authorizationList: $authorizationList, schema: $schema),
+			userId: $this->userSession->getUser()?->getUID()
+		);
+	}//end callerMayMove()
 
 	/**
 	 * Whether the session user may read the object (RBAC), and so enumerate its actions.

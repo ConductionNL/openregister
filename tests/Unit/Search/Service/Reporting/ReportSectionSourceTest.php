@@ -82,4 +82,31 @@ class ReportSectionSourceTest extends TestCase {
 		$this->expectExceptionMessage('dataSource.type');
 		new ReportSectionSource(template: ['dataSource' => ['type' => 'logins', 'register' => 'zaken', 'schema' => 'meldingen']], section: []);
 	}
+	public function testAnInstanceWideSectionNamesNoRegisterOrSchema(): void {
+		$fromTemplate = new ReportSectionSource(template: ['dataSource' => ['scope' => 'instance']], section: []);
+		$fromSection = new ReportSectionSource(template: [], section: ['scope' => 'instance']);
+
+		$this->assertTrue($fromTemplate->instance);
+		$this->assertTrue($fromSection->instance);
+		$this->assertSame(['', ''], [$fromTemplate->register, $fromTemplate->schema]);
+		$this->assertFalse((new ReportSectionSource(template: ['dataSource' => ['register' => 'r', 'schema' => 's']], section: []))->instance);
+	}
+
+	public function testASectionWithoutAScopeIsStillRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
+		new ReportSectionSource(template: ['dataSource' => []], section: []);
+	}
+
+	public function testAnInstanceWideSectionThatAlsoNamesASchemaIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`scope: instance` MUST count `objects` and name no register or schema');
+		new ReportSectionSource(template: ['dataSource' => ['scope' => 'instance']], section: ['schema' => 'case']);
+	}
+
+	public function testAnUnknownScopeIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`scope` MUST be `instance`');
+		new ReportSectionSource(template: ['dataSource' => ['register' => 'r', 'schema' => 's', 'scope' => 'register']], section: []);
+	}
 }
