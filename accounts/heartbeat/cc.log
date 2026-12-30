@@ -1937,3 +1937,11 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T14:53:50Z cc-1 run-end 14m reason:tool-limit: auto mode refused review post on openregister#22291, review unclaimed stories:none
 2026-12-30T14:47:46Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:16:49Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:23:15Z cc-6 end ConductionNL/openregister#22279 slice PR #22626 (MariaDB keyword fallback)
+- 2026-12-30T15:23:15Z cc-6 run-end 25m reason:other: one coverage slice opened; review queue empty, own PRs need only a reviewer stories:ConductionNL/openregister#22279
+- 2026-12-30T15:26:02Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:31:03Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:42:42Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

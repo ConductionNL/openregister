@@ -2119,5 +2119,23 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T14:41:36Z rn-2 budget-stop n/a/98
 - 2026-12-30T14:41:36Z rn-2 run-end 1m reason:other: budget-stop week at 98% stories:
 2026-12-30T14:48:21Z rn-3 budget-stop n/a/98
+2026-12-30T14:55:29Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T15:11:41Z rn-4 end ConductionNL/openregister#22418 backend list slice pushed (0113f511), PR not yet open
+- 2026-12-30T15:11:41Z rn-4 run-end 33m reason:other: week at 98%, one story slice built; hydra Actions billing failure notified stories:ConductionNL/openregister#22418
 2026-12-30T15:03:06Z rn-5 budget-stop n/a/98
 - 2026-12-30T15:03:06Z rn-5 run-end 1m reason:other: budget-stop week at 98% stories:
+2026-12-30T15:10:05Z rn-6 start
+2026-12-30T15:10:05Z rn-6 budget-stop 0/98
+- 2026-12-30T15:10:05Z rn-6 run-end 1m reason:other: budget-stop, account week at 98% stories:none
+2026-12-30T15:16:54Z rn-7 start
+2026-12-30T15:16:54Z rn-7 budget-stop n/a/98
+- 2026-12-30T15:16:54Z rn-7 run-end 1m reason:other: budget-stop, account week at 98% stories:none
+2026-12-30T15:23:57Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:23:57Z rn-8 budget-stop n/a/98
+- 2026-12-30T15:23:57Z rn-8 run-end 1m reason:other: budget stop, week at 98% stories:
+2026-12-30T15:35:34Z rn-1 start
+2026-12-30T15:35:34Z rn-1 budget-stop n/a/98
+- 2026-12-30T15:35:34Z rn-1 run-end 1m reason:other: budget stop, week at 98% stories:
+2026-12-30T15:41:56Z rn-2 start
+2026-12-30T15:41:56Z rn-2 budget-stop n/a/98
+- 2026-12-30T15:41:56Z rn-2 run-end 1m reason:other: budget stop, week at 98% stories:

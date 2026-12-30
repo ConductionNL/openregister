@@ -1,0 +1,1 @@
+- 2026-12-30T15:20:54Z or-phpmd-coupling-2 (pool ag-6) WITHDRAWN openregister#16665 diverged from main: add/add conflict on FederatedConfigTrust (main now has its own, commit c3161ead3) and the service CBO is 30 on main. Redo from main: reuse the Publisher/Fetcher/Bundles/GitHub split, claim FederatedConfigService (CBO 30) fresh.
