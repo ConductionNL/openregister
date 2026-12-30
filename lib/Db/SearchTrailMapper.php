@@ -44,7 +44,6 @@ use OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterConditions;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailPage;
 use OCA\OpenRegister\Db\SearchTrail\CreatedRange;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics;
-use LogicException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
