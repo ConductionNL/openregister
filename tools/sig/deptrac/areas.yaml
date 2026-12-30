@@ -59,6 +59,8 @@ deptrac:
             - type: directory
               value: 'lib/Controller/Support/RequestListPage[.]php$'
             - type: directory
+              value: 'lib/Controller/Support/ResourceWrite[.]php$'
+            - type: directory
               value: 'lib/Controller/Support/ResultWindow[.]php$'
             - type: directory
               value: 'lib/Controller/Support/RetentionPlatform[.]php$'
@@ -66,6 +68,8 @@ deptrac:
               value: 'lib/Controller/Support/SessionPrincipal[.]php$'
             - type: directory
               value: 'lib/Controller/Support/TasksPlatform[.]php$'
+            - type: directory
+              value: 'lib/Controller/Trait/AnswersResourceWrites[.]php$'
             - type: directory
               value: 'lib/Controller/Trait/HandlesExceptionsTrait[.]php$'
             - type: directory
@@ -340,6 +344,10 @@ deptrac:
               value: 'lib/Service/Form/JourneyDefinition[.]php$'
             - type: directory
               value: 'lib/Service/Form/JourneyFieldNames[.]php$'
+            - type: directory
+              value: 'lib/Service/Integration/Providers/MessageDispatcherInterface[.]php$'
+            - type: directory
+              value: 'lib/Service/Integration/Providers/OutboundMessage[.]php$'
             - type: directory
               value: 'lib/Service/Interaction/AddressedObject[.]php$'
             - type: directory
@@ -8020,8 +8028,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RelationsRecords[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ResourceWrite[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ShareLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SourcePayload[.]php$'
@@ -8097,8 +8103,6 @@ deptrac:
           value: 'lib/Controller/Support/WellKnownControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/XwikiLinksControllerServices[.]php$'
-        - type: directory
-          value: 'lib/Controller/Trait/AnswersResourceWrites[.]php$'
         - type: directory
           value: 'lib/Controller/Trait/ChecksObjectUpdateRight[.]php$'
         - type: directory
@@ -10069,10 +10073,6 @@ deptrac:
           value: 'lib/Push/[^/]*$'
         - type: directory
           value: 'lib/Service/(NotificationsServiceBindings|NotificationsServiceRegistrar)[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/MessageDispatcherInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/OutboundMessage[.]php$'
         - type: directory
           value: 'lib/Service/Interaction/FavouriteService[.]php$'
         - type: directory
