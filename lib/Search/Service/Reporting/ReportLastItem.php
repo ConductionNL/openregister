@@ -37,46 +37,64 @@ use InvalidArgumentException;
 final class ReportLastItem {
 
 	/**
-	 * Constructor.
+	 * The field of the entry to show, or null when the column has no `last`.
 	 *
-	 * @param string                     $field     The field of the entry to show.
-	 * @param int|float|string|bool|null $otherwise The value when there is no entry.
+	 * @var string|null
 	 */
-	private function __construct(
-		public readonly string $field,
-		public readonly int|float|string|bool|null $otherwise,
-	) {
-	}//end __construct()
+	public readonly ?string $field;
 
 	/**
-	 * The option of a column, checked; null when the column has no `last`.
+	 * The value when there is no entry.
+	 *
+	 * @var int|float|string|bool|null
+	 */
+	public readonly int|float|string|bool|null $otherwise;
+
+	/**
+	 * Read the option of a column, checked; a column without `last` leaves its value as it is.
 	 *
 	 * @param mixed $column The configured column.
-	 *
-	 * @return self|null
 	 *
 	 * @throws InvalidArgumentException When `last` is not a field name or `otherwise` is not a single value.
 	 *
 	 * @spec openspec/changes/report-rows-last-item/specs/rapportage-bi-export/spec.md
 	 */
-	public static function of(mixed $column): ?self {
-		if (is_array($column) === false || array_key_exists('last', $column) === false) {
+	public function __construct(mixed $column) {
+		$option = [];
+		if (is_array($column) === true && array_key_exists('last', $column) === true) {
+			$option = $column;
+		}
+
+		$this->field = self::fieldOf(option: $option);
+		$this->otherwise = self::otherwiseOf(otherwise: ($option['otherwise'] ?? null));
+	}//end __construct()
+
+	/**
+	 * Whether the column reads the last entry of a list.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/report-rows-last-item/specs/rapportage-bi-export/spec.md
+	 */
+	public function isSet(): bool {
+		return $this->field !== null;
+	}//end isSet()
+
+	/**
+	 * The `last` field name, checked; null when the column has no `last`.
+	 *
+	 * @param array<string, mixed> $option The column, or [] when it has no `last`.
+	 *
+	 * @return string|null
+	 *
+	 * @throws InvalidArgumentException When `last` is not a non-empty string.
+	 */
+	private static function fieldOf(array $option): ?string {
+		if ($option === []) {
 			return null;
 		}
 
-		return new self(field: self::fieldOf(last: $column['last']), otherwise: self::otherwiseOf(otherwise: ($column['otherwise'] ?? null)));
-	}//end of()
-
-	/**
-	 * The `last` field name, checked.
-	 *
-	 * @param mixed $last The configured value.
-	 *
-	 * @return string
-	 *
-	 * @throws InvalidArgumentException When it is not a non-empty string.
-	 */
-	private static function fieldOf(mixed $last): string {
+		$last = $option['last'];
 		if (is_string($last) === false || $last === '') {
 			throw new InvalidArgumentException('`last` of a rows column names a field of the list entries');
 		}
@@ -106,11 +124,15 @@ final class ReportLastItem {
 	 *
 	 * @param mixed $list The value of the column's list field.
 	 *
-	 * @return mixed The entry's field, or `otherwise` when there is no entry.
+	 * @return mixed The entry's field, `otherwise` when there is no entry, or the value itself when the column has no `last`.
 	 *
 	 * @spec openspec/changes/report-rows-last-item/specs/rapportage-bi-export/spec.md
 	 */
 	public function valueOf(mixed $list): mixed {
+		if ($this->field === null) {
+			return $list;
+		}
+
 		if (is_array($list) === false || $list === []) {
 			return $this->otherwise;
 		}

@@ -55,7 +55,7 @@ final class ReportRowList {
 	/**
 	 * The columns, each with a title and either a field or a classifier.
 	 *
-	 * @var array<int, array{title: string, field: string|null, classifier: ReportClassifier|null, object?: bool, last?: ReportLastItem|null}>
+	 * @var array<int, array{title: string, field: string|null, classifier: ReportClassifier|null, object?: bool, last?: ReportLastItem}>
 	 */
 	private array $columns = [];
 
@@ -135,7 +135,7 @@ final class ReportRowList {
 	 * @param mixed   $column The column.
 	 * @param integer $index  Its position, for the refusal.
 	 *
-	 * @return array{title: string, field: string|null, classifier: ReportClassifier|null, object?: bool, last?: ReportLastItem|null}
+	 * @return array{title: string, field: string|null, classifier: ReportClassifier|null, object?: bool, last?: ReportLastItem}
 	 *
 	 * @throws InvalidArgumentException When it names no field and no rules.
 	 */
@@ -159,7 +159,7 @@ final class ReportRowList {
 	 *
 	 * @param mixed $column The column.
 	 *
-	 * @return array{title: string, field: string, classifier: null, object: bool, last: ReportLastItem|null}|null Null when it names no field.
+	 * @return array{title: string, field: string, classifier: null, object: bool, last: ReportLastItem}|null Null when it names no field.
 	 *
 	 * @throws InvalidArgumentException When its `last` or `otherwise` is malformed.
 	 */
@@ -177,7 +177,7 @@ final class ReportRowList {
 
 		$object = is_array($column) && isset($column['object']);
 
-		return ['title' => (string) $title, 'field' => $field, 'classifier' => null, 'object' => $object, 'last' => ReportLastItem::of(column: $column)];
+		return ['title' => (string) $title, 'field' => $field, 'classifier' => null, 'object' => $object, 'last' => new ReportLastItem(column: $column)];
 	}//end fieldColumn()
 
 	/**
@@ -343,7 +343,7 @@ final class ReportRowList {
 			}
 
 			$value = $this->itemRows->valueOf(row: $object, column: $column);
-			if (($column['last'] ?? null) !== null) {
+			if (isset($column['last']) === true) {
 				$value = $column['last']->valueOf(list: $value);
 			}
 

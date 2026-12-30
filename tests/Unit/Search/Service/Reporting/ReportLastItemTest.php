@@ -226,8 +226,13 @@ class ReportLastItemTest extends TestCase {
 	 * @return void
 	 */
 	public function testAColumnWithoutLastHasNoOption(): void {
-		$this->assertNull(ReportLastItem::of('title'));
-		$this->assertNull(ReportLastItem::of(['field' => 'title']));
-		$this->assertSame('pending', ReportLastItem::of(['last' => 'x', 'otherwise' => 'pending'])->otherwise);
+		$plain = new ReportLastItem('title');
+		$this->assertFalse($plain->isSet());
+		$this->assertSame(['a', 'b'], $plain->valueOf(['a', 'b']));
+		$this->assertFalse((new ReportLastItem(['field' => 'title']))->isSet());
+
+		$last = new ReportLastItem(['last' => 'x', 'otherwise' => 'pending']);
+		$this->assertTrue($last->isSet());
+		$this->assertSame('pending', $last->otherwise);
 	}//end testAColumnWithoutLastHasNoOption()
 }//end class
