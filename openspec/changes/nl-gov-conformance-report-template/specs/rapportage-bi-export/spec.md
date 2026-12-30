@@ -1,0 +1,34 @@
+## ADDED Requirements
+
+### Requirement: A report template can judge a register's API document
+A report template MAY set `dataSource.type` to `apiConformance`. Its rows MUST be the rules of the NL GOV rule catalogue, one row per rule, with `id`, `title`, `level`, `result`, `findingCount` and `registerId`, where `result` is one of `pass`, `fail`, `deviation`, `manual` and `not-probed`, decided by the same rules the former conformance report used. `register` (slug, uuid or id) MUST narrow the rows to one register; without it the rows MUST judge the combined document of the registers the rendering user may read. `filters` MAY name `register`, `result` and `level`; any other filter MUST be refused with 400. A `grouped`, `rows` or `metric` section MUST work over this source and every writer MUST render it unchanged. A register the user may not read MUST NOT be judged.
+
+#### Scenario: The template gives the same figures
+- GIVEN a fixture of objects and the figures the current NL GOV conformance report code produces for it
+- WHEN the template `nl-gov-conformance-report` renders through the engine for the same period and filters
+- THEN every figure equals the old output, and the spec names each deliberate difference
+
+#### Scenario: The screen and the route read the engine
+- GIVEN the NL GOV conformance report in OpenRegister
+- WHEN a user opens it or a caller asks for its figures or an export
+- THEN the figures come from the engine's json render or its csv, xlsx, ods, html and pdf writers, and exports and schedules use the engine's
+
+#### Scenario: A filter the rules cannot answer is refused
+- GIVEN a template with data source `apiConformance` and a filter on `ipAddress`
+- WHEN it is rendered
+- THEN the render is refused with 400 naming the filter
+
+#### Scenario: Rights limit what is judged
+- GIVEN a user who may read register A but not register B
+- WHEN the user renders the template without a `register`
+- THEN only the rules judged against register A's document are counted
+
+#### Scenario: The app's own report code is gone
+- GIVEN OpenRegister main after this change
+- WHEN the tree is searched for `NlGovConformanceReport`
+- THEN the class does not exist and the conformance routes answer from the engine render
+
+## MODIFIED Requirements
+
+### Requirement: The conformance routes answer from the engine
+`GET /api/registers/oas/conformance` and `GET /api/registers/{id}/oas/conformance` MUST answer with the engine's json render of `nl-gov-conformance-report` for the given register or for all of them. `POST /api/registers/{id}/oas/conformance/probe` MUST keep running the probe and then answer with the same render.
