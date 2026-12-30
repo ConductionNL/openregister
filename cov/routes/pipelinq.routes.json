@@ -276,13 +276,13 @@
 "verb": "POST"
 },
 {
-"name": "mailAddIn#manifest",
+"name": "mailAddInPage#manifest",
 "req": {},
 "url": "/mail-add-in/manifest.xml",
 "verb": "GET"
 },
 {
-"name": "mailAddIn#taskpane",
+"name": "mailAddInPage#taskpane",
 "req": {},
 "url": "/mail-add-in/taskpane",
 "verb": "GET"
@@ -664,6 +664,12 @@
 "verb": "GET"
 },
 {
+"name": "clientVcard#export",
+"req": {},
+"url": "/api/clients/{id}/vcard",
+"verb": "GET"
+},
+{
 "name": "clientIdentifier#check",
 "req": {},
 "url": "/api/clients/{id}/identifiers/check",
@@ -712,13 +718,13 @@
 "verb": "GET"
 },
 {
-"name": "record_document#template",
+"name": "recordDocument#template",
 "req": {},
 "url": "/api/records/{schema}/document-template",
 "verb": "GET"
 },
 {
-"name": "record_document#document",
+"name": "recordDocument#document",
 "req": {},
 "url": "/api/records/{schema}/{id}/document",
 "verb": "GET"
@@ -757,6 +763,30 @@
 "name": "quote#requestSignature",
 "req": {},
 "url": "/api/leads/{id}/quotes/signing",
+"verb": "POST"
+},
+{
+"name": "quoteVersion#create",
+"req": {},
+"url": "/api/quotes/{id}/versions",
+"verb": "POST"
+},
+{
+"name": "quoteRequest#create",
+"req": {},
+"url": "/api/quotes/{id}/request",
+"verb": "POST"
+},
+{
+"name": "quoteLeadLines#offer",
+"req": {},
+"url": "/api/quotes/{id}/lead-lines",
+"verb": "GET"
+},
+{
+"name": "quoteLeadLines#copy",
+"req": {},
+"url": "/api/quotes/{id}/lead-lines",
 "verb": "POST"
 },
 {
@@ -920,12 +950,6 @@
 "req": {},
 "url": "/api/programme-cycles/{cycleId}/chart",
 "verb": "GET"
-},
-{
-"name": "programme#closeCycle",
-"req": {},
-"url": "/api/programme-cycles/{cycleId}/close",
-"verb": "POST"
 },
 {
 "name": "cti#webhook",
@@ -2416,9 +2440,63 @@
 "verb": "POST"
 },
 {
+"name": "portalContract#sign",
+"req": {},
+"url": "/api/portal/contracts/sign",
+"verb": "POST"
+},
+{
+"name": "portalContract#refuse",
+"req": {},
+"url": "/api/portal/contracts/refuse",
+"verb": "POST"
+},
+{
+"name": "portalQuoteSigning#sign",
+"req": {},
+"url": "/api/portal/quotes/sign",
+"verb": "POST"
+},
+{
+"name": "portalQuoteSigning#decline",
+"req": {},
+"url": "/api/portal/quotes/decline",
+"verb": "POST"
+},
+{
+"name": "portalQuoteSigning#document",
+"req": {},
+"url": "/api/portal/quotes/document",
+"verb": "POST"
+},
+{
+"name": "portalOwnTicket#resolve",
+"req": {},
+"url": "/api/portal/requests/resolve",
+"verb": "POST"
+},
+{
+"name": "portalOwnTicket#approve",
+"req": {},
+"url": "/api/portal/requests/approve",
+"verb": "POST"
+},
+{
+"name": "portalMessage#replyToRequest",
+"req": {},
+"url": "/api/portal/requests/reply",
+"verb": "POST"
+},
+{
 "name": "portalMessage#reply",
 "req": {},
 "url": "/api/portal/messages/reply",
+"verb": "POST"
+},
+{
+"name": "portalMessage#send",
+"req": {},
+"url": "/api/portal/messages",
 "verb": "POST"
 },
 {
@@ -3082,6 +3160,12 @@
 "req": {},
 "url": "/api/contracts/{id}/figures",
 "verb": "GET"
+},
+{
+"name": "contractSigning#offerSignature",
+"req": {},
+"url": "/api/contracts/{id}/offer-signature",
+"verb": "POST"
 },
 {
 "name": "contract#summary",

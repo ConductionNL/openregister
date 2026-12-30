@@ -42,9 +42,34 @@ def helper(cmd, ref):
     return (r.stdout or r.stderr).strip().splitlines()[-1:] or [""]
 
 
+# Repo and base pairs only shard 0 (Ruben's login) can merge: mergingmary's fine-grained token is refused there with
+# "Resource not accessible by personal access token" (29 Dec 2026: 15 of 15 openregister refactoring PRs).
+SHARD0_ONLY = {("openregister", "feature/refactoring")}
+
+
+def handed_off():
+    """PRs another shard could not merge with its token (MERGE_HANDOFF names the file; one owner/repo#n per line)."""
+    try:
+        return {l.strip() for l in open(os.environ.get("MERGE_HANDOFF", ""))}
+    except OSError:
+        return set()
+
+
+def in_shard(repo, base=""):
+    """MERGE_SHARD=i/n keeps the repos whose place in rq.REPOS is i modulo n, so n workers with their own API budgets
+    merge side by side without racing on one PR (29 Dec 2026: one login's 5,000 calls an hour capped merging)."""
+    shard = os.environ.get("MERGE_SHARD", "")
+    if not shard:
+        return True
+    i, n = (int(x) for x in shard.split("/"))
+    if (repo, base) in SHARD0_ONLY:
+        return i == 0
+    return sorted(rq.REPOS).index(repo) % n == i
+
+
 def approved_prs():
     """(repo, number) of open, non-draft PRs with an approving review, per base; a few search calls in all."""
-    seen = []
+    seen, handoff = [], handed_off()
     for base in BASES:
         for page in range(1, 11):
             try:
@@ -55,7 +80,11 @@ def approved_prs():
             for i in res.get("items", []):
                 r = i["repository_url"].rsplit("/", 1)[-1]
                 if r in rq.REPOS and r not in rq.NEVER and (r, i["number"]) not in NEVER_LAND:
-                    seen.append((r, i["number"]))
+                    # A PR another shard's token was refused on goes to shard 0, whatever its repo (29 Dec 2026:
+                    # mergingmary's token was refused on some openregister and dossiq PRs with no pattern found).
+                    gone = f"{rq.ORG}/{r}#{i['number']}" in handoff
+                    if (os.environ.get("MERGE_SHARD", "0/").startswith("0/") and gone) or (not gone and in_shard(r, base)):
+                        seen.append((r, i["number"]))
             if len(res.get("items", [])) < 100:
                 break
             time.sleep(2)
@@ -131,6 +160,9 @@ def main():
                 return "merged"
             except RuntimeError as e:
                 print(f"{ref}: merge refused ({str(e)[:120]})")
+                if "not accessible by personal access token" in str(e) and os.environ.get("MERGE_HANDOFF"):
+                    with open(os.environ["MERGE_HANDOFF"], "a") as f:
+                        f.write(ref + "\n")
         if rq.STREAMS.match(b):
             return "skipped"
         result = "skipped"

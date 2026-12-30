@@ -175,3 +175,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T07:12:27Z rn-3 end ConductionNL/shillinq#4222 slice BookingType test, PR shillinq#4964; reviewed larpinq#1648 #1649, humaniq#2021, stackiq#3568 (approved)
 - 2026-12-29T07:12:27Z rn-3 run-end 27m reason:other: review queue emptied (remaining PRs held by siblings or red promotions); shillinq coverage finds no more uncovered classes stories:ConductionNL/shillinq#4222
 2026-12-29T08:48:40Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:26:10Z rn-3 end reviews: learniq#4079, integriq#5825, #5824, #5826, hermiq#2992 approved; stackiq#3596 unclaimed after the safety check refused the post
+- 2026-12-29T09:26:10Z rn-3 run-end 40m reason:error: slice.py claim lost every lock push (8 retries) and auto mode refused one review post (stackiq#3596, unclaimed) stories:none
+2026-12-29T09:49:08Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:31:59Z rn-3 end reviews: openregister#21464, #21469, #21435, #21486, #21489, versioniq#1485, buildiq#2848 approved; nextcloud-vue#3760 opened for dossiq#10919 (claim kept); openregister#21478 moved to in-review
+- 2026-12-29T10:31:59Z rn-3 run-end 44m reason:other: review queue emptied of unclaimed PRs, then built the library half of dossiq#10919 stories:ConductionNL/dossiq#10919,ConductionNL/nextcloud-vue#3757,ConductionNL/openregister#21478
+2026-12-30T12:49:26Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:13:03Z rn-3 end ConductionNL/openregister#16962 two coverage slices, PRs #22508 #22512; review queue empty, hydra#982 red only from the Actions billing block (hydra#985)
+- 2026-12-30T13:13:03Z rn-3 run-end 43m reason:other: review queue empty, priority PRs already reviewed; two unit-test slices built stories:ConductionNL/openregister#16962

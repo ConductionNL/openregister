@@ -6,6 +6,8 @@ Run: python3 -m unittest bin/test_slice.py
 import importlib.util
 import os
 import random
+import sys
+from unittest import mock
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -59,9 +61,16 @@ class OpenPullRequests(unittest.TestCase):
         ]}]
         self.assertEqual(slice_tool.pr_slices(prs), {"ReferencedRowJoinSql": "PR #20688"})
 
-    def test_the_workers_own_pr_does_not_block_it(self):
-        prs = [{"number": 1, "body": "text\nWorker: dd-6\n", "files": ["lib/A.php"]}]
-        self.assertEqual(slice_tool.pr_slices(prs, worker="dd-6"), {})
+    def test_the_workers_own_open_pr_from_an_earlier_run_blocks_the_same_slice(self):
+        prs = [{"number": 1, "body": "text\nWorker: dd-6\n", "files": ["lib/A.php"]},
+               {"number": 2, "body": "Worker: cx-1", "files": ["lib/B.php"]}]
+        self.assertEqual(slice_tool.pr_slices(prs, worker="dd-6"),
+                         {"A": "PR #1 (your own open PR)", "B": "PR #2"})
+        self.assertEqual(slice_tool.offer(["lib/A.php", "lib/C.php"], slice_tool.pr_slices(prs, worker="dd-6")), "lib/C.php")
+
+    def test_the_workers_own_recent_slice_comment_still_does_not_block_it(self):
+        taken = slice_tool.comment_slices([comment("Slice: Foo by dd-2", 20)], NOW, worker="dd-2")
+        self.assertEqual(taken, {})
 
 
 class Offer(unittest.TestCase):
@@ -79,6 +88,38 @@ class Offer(unittest.TestCase):
         self.assertEqual(files, ["lib/Service/FooService.php", "README.md"])
         self.assertEqual(slice_tool.pr_slices([{"number": 1, "body": "", "files": files}]), {"FooService": "PR #1"})
         self.assertEqual(slice_tool.pr_files([{"filename": "scripts/component-map.csv"}]), ["scripts/component-map.csv"])
+
+    def test_a_coverage_pr_that_only_adds_a_test_takes_its_class(self):
+        files = ["tests/Unit/Search/Service/Reporting/HtmlReportWriterTest.php", "tests/javascript/store/fooStore.spec.js",
+                 "tests/Unit/bootstrap.php"]
+        taken = slice_tool.pr_slices([{"number": 21617, "body": "Refs #21587", "files": files}])
+        self.assertEqual(taken, {"HtmlReportWriter": "PR #21617", "fooStore": "PR #21617"})
+
+    def test_a_test_with_a_suffix_takes_the_class_it_tests(self):
+        files = ["tests/Unit/Service/FlowStepConditionReaderBehaviourTest.php", "tests/Unit/Service/AuditCoverageTest.php"]
+        taken = slice_tool.pr_slices([{"number": 21583, "body": "Refs #17037", "files": files}])
+        self.assertEqual(taken["FlowStepConditionReader"], "PR #21583")
+        self.assertEqual(taken["Audit"], "PR #21583")
+        self.assertEqual(taken["AuditCoverage"], "PR #21583")
+
+    def test_a_test_only_pr_refuses_the_claim_and_hides_the_class_from_pick(self):
+        pull = {"number": 21583, "body": "Refs ConductionNL/openregister#17037\nWorker: dd-1"}
+        files = [{"filename": "tests/Unit/Service/FlowStepConditionReaderTest.php"}]
+        calls = []
+
+        def fake_gh(path):
+            calls.append(path)
+            if "/comments" in path:
+                return []
+            return [pull] if path.startswith("repos/ConductionNL/openregister/pulls?") else files
+
+        story = "ConductionNL/openregister#17037"
+        with mock.patch.object(slice_tool, "_gh", fake_gh):
+            self.assertEqual(slice_tool.taken_for(story, "rc-3"), {"FlowStepConditionReader": "PR #21583"})
+            with mock.patch.object(sys, "argv", ["slice.py", "claim", "ConductionNL/openregister",
+                                                 "lib/Service/FlowStepConditionReader.php", "--worker", "rc-3", "--story", story]):
+                self.assertEqual(slice_tool.main(), 3)
+            self.assertIsNone(slice_tool.offer(["lib/Service/FlowStepConditionReader.php"], slice_tool.taken_for(story, "rc-3")))
 
     def test_a_taken_class_is_never_offered(self):
         taken = {"Foo": "cx-1", "Bar": "PR #2"}

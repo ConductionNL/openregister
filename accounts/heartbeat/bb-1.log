@@ -43,3 +43,22 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T09:00:05Z bb-1 start
 - 2026-12-29T09:03:24Z bb-1 end ConductionNL/pipelinq#6465 PR pipelinq#6468 opened
 - 2026-12-29T09:03:24Z bb-1 run-end 57m reason:story-done-next-taken stories:ConductionNL/pipelinq#6465
+2026-12-29T13:43:53Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:32:34Z bb-1 end reviews: portaliq#5861 openregister#21590 #21588 #21600 #21597 #21617 dossiq#10982 #10985 launchpad#5139 #5140 decidiq#3538 #3540 portaliq#5864 stackiq#3608 humaniq#2054 learniq#4111 #4119 #4124 (all APPROVE)
+- 2026-12-29T14:32:34Z bb-1 run-end 53m reason:other: review queue emptied for the time left (remaining items claimed by siblings) stories:none
+2026-12-29T14:44:48Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:29:58Z bb-1 end ConductionNL/portaliq#5800 read the client-link code, posted findings and next steps; no PR
+- 2026-12-29T15:29:58Z bb-1 run-end 45m reason:other: reviewed openregister#21584, learniq#4116 and #4117 (approved), learniq#4141 and #4142 (changes, duplicates); review queue then held by siblings; the data-holder classes in humaniq have no logic to test; the first 7 minutes waited for the API rate limit stories:ConductionNL/portaliq#5800,ConductionNL/humaniq#1748
+2026-12-30T05:44:50Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:06:58Z bb-1 end ConductionNL/stackiq#3432 verified pickers fail without nextcloud-vue#3744 and pass with it; progress comment posted, claim kept
+2026-12-30T06:23:51Z bb-1 end reviews: openregister#22120 learniq#4299 (APPROVE); released openregister#20131 #20311 unread
+- 2026-12-30T06:23:51Z bb-1 run-end 46m reason:other: priority promotions (openregister#21767, keepiq#3040, integriq#5654) and most reviews claimed by siblings; stackiq#3432 verified, blocked on nextcloud-vue#3744 release; reviewed openregister#22120 and learniq#4299 stories:ConductionNL/stackiq#3432
+2026-12-30T07:04:34Z bb-1 end ConductionNL/shillinq#4933 refactored 18 maintainability units, pushed bb4bc1ac, gate result pending
+- 2026-12-30T07:04:34Z bb-1 run-end 52m reason:other: REST limit exhausted until 06:58, then fixed own red PR shillinq#4933 stories:ConductionNL/shillinq#4699
+- 2026-12-30T07:44:24Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:12:12Z bb-1 end ConductionNL/hermiq#2604 3 coverage slices (PRs #3054, #3058, #3059); shillinq#4933 phpcs fixed, pushed e0cb85895
+- 2026-12-30T08:12:12Z bb-1 run-end 47m reason:other: slices done, reviews queue empty or timed out stories:ConductionNL/hermiq#2604,ConductionNL/shillinq#4699
+- 2026-12-30T08:18:44Z bb-1 end ConductionNL/hermiq#2604 5 coverage slices in total (PRs #3054, #3058, #3059, #3060, #3061); shillinq#4933 phpcs green
+- 2026-12-30T08:18:44Z bb-1 run-end 47m reason:other: review queue empty, own red PR fixed, 5 coverage slices opened stories:ConductionNL/hermiq#2604,ConductionNL/shillinq#4699

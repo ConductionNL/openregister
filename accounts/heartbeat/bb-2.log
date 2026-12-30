@@ -64,3 +64,25 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T04:03:14Z bb-2 run-end 25m reason:other: review queue held by siblings; own ticket story held by bb-7; one coverage slice (keepiq PR 2896) stories:ConductionNL/keepiq#2458
 2026-12-29T09:04:25Z bb-2 end ConductionNL/hermiq#2604 two coverage slices: PR 2991 ResearchAuthor, PR 2993 ResearchAsUser
 - 2026-12-29T09:04:25Z bb-2 run-end 55m reason:other: ladder empty (review queue empty, priority promo PRs already merged), two hermiq coverage slices built stories:ConductionNL/hermiq#2604
+- 2026-12-29T09:50:16Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T10:35:26Z bb-2 reviewed buildiq#2745 APPROVE, pipelinq#6470 CHANGES (fixed the red unit test, create-right scenario open), openregister#21476 APPROVE, openregister#21475 APPROVE, dossiq#10949 APPROVE (head df9e03be), versioniq#1484 APPROVE, integriq#5832 APPROVE, openregister#21489 APPROVE, openregister#21471 APPROVE
+- 2026-12-29T10:35:26Z bb-2 workspace-demo#432: progress comment posted; the one-line seed fix (cron.php memory_limit) is not on the branch, the safety check refused every command in that clone
+- 2026-12-29T10:35:26Z bb-2 run-end 55m reason:other: review queue emptied (remaining items held by siblings or too large: dossiq#10949 second slice) stories:ConductionNL/workspace-demo#432
+- 2026-12-29T15:50:35Z bb-2 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
+2026-12-29T21:51:14Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:23:52Z bb-2 end ConductionNL/buildiq#2782: PR buildiq#2899 (prettier) open; branch feature/2782/phpunit-green (commit 'test: main's PHPUnit run passes again') is pushed but its PR could not be opened because the GitHub core rate limit of the bb token is spent until ~22:53Z; PR body is in accounts/handoff/buildiq-2782-phpunit-green-pr-body.md, base main, then comment on the story. Reviews posted: openregister#19453, launchpad#5214 (approve)
+- 2026-12-29T22:23:52Z bb-2 run-end 34m reason:tool-limit (GitHub core rate limit of account bb spent, resets 22:53Z) stories:ConductionNL/buildiq#2782
+- 2026-12-30T01:50:35Z bb-2 budget-stop n/a/99
+2026-12-30T07:51:24Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:04:11Z bb-2 end ConductionNL/shillinq#4304 PR shillinq#5076 open (cash flow forecast on the engine template)
+2026-12-30T08:08:39Z bb-2 end ConductionNL/hermiq#2605 slice PR hermiq#3056 (SessionController methods)
+- 2026-12-30T08:08:39Z bb-2 run-end 33m reason:other: stories done, limit of wall clock at 08:20 per session clock stories:ConductionNL/shillinq#4304,ConductionNL/hermiq#2605
+2026-12-30T08:09:51Z bb-2 end ConductionNL/hermiq#2605 second slice PR hermiq#3057
+- 2026-12-30T08:09:51Z bb-2 run-end 28m reason:other: ladder worked through, PRs shillinq#5076 hermiq#3056 hermiq#3057 open (correcting the earlier 33m line) stories:ConductionNL/shillinq#4304,ConductionNL/hermiq#2605
+2026-12-30T10:51:36Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:26:03Z bb-2 end ConductionNL/dossiq#11013 five slices as PRs dossiq#11034 #11035 #11037 #11038 #11040 into feature/test-coverage; unbuilt scenarios named on #11013 and #11014
+- 2026-12-30T11:26:03Z bb-2 run-end 38m reason:other: coverage slices done, remaining scenarios in the two stories are unbuilt or drift and named in comments stories:ConductionNL/dossiq#11013,ConductionNL/dossiq#11014
+2026-12-30T13:51:47Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:09:32Z bb-2 end ConductionNL/openregister#21666 files page: dialog row action (nextcloud-vue feature/21666/files-page-filters), Share by link and FilesIndex deleted (openregister feature/21666/declarative-pages-own-gap-2), tables gap analysis posted; #22271 four unbuildable scenarios noted
+- 2026-12-30T14:09:32Z bb-2 run-end 18m reason:other: files page finished on its branches and waits for the nextcloud-vue release, tables page needs a split recommended on the story, avg scenarios checked are unbuildable stories:ConductionNL/openregister#21666,ConductionNL/openregister#22271

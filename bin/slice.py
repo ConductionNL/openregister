@@ -37,6 +37,10 @@ import claimlock  # noqa: E402
 HOURS = 6
 COMMENT_HOURS = 2
 SOURCE_DIRS = ("lib/", "src/")
+TEST_DIRS = ("tests/",)
+TEST_FILE = re.compile(r"/([A-Za-z0-9_]+?)(?:Test|\.test|\.spec)\.(?:php|js|ts)$")
+# A second test of a class is often named FooCoverageTest or FooBehaviourTest: the same class Foo (.github#1358).
+TEST_SUFFIX = re.compile(r"(?<=[a-z0-9])(?:Behaviou?r|Coverage|Golden|EdgeCases|Edge|Extra|Integration|Unit)$")
 # A component-independence slice often only maps a class to a component in this file (openregister#16986).
 COMPONENT_MAPS = ("scripts/component-map.csv",)
 SLICE_LINE = re.compile(r"^\s*Slice:\s*(.+?)(?:\s+by\s+([A-Za-z0-9_.-]+))?\s*$", re.MULTILINE | re.IGNORECASE)
@@ -45,7 +49,8 @@ SLICE_LINE = re.compile(r"^\s*Slice:\s*(.+?)(?:\s+by\s+([A-Za-z0-9_.-]+))?\s*$",
 def key(name):
     """The class a slice names: `lib/Service/Foo.php`, `Service/Foo` and `Foo` are the same slice."""
     # A slice often names its method too: `lib/Service/Foo.php (bar)` or `Foo::bar` is the class Foo.
-    name = re.sub(r"\(.*$|::.*$", "", name).strip().strip("`").split()[0].rstrip("/") if name.strip() else name
+    stripped = re.sub(r"\(.*$|::.*$", "", name).strip().strip("`").split()
+    name = stripped[0].rstrip("/") if stripped else name
     return re.sub(r"\.(php|js|ts|vue)$", "", os.path.basename(name)) or name
 
 
@@ -84,18 +89,33 @@ def refs_story(body, repo, number):
 
 
 def pr_slices(prs, worker=None):
-    """{class: 'PR #n'} for every lib/ or src/ file the open PRs change; a PR whose `Worker:` is this worker is skipped.
+    """{class: 'PR #n'} for every lib/ or src/ file the open PRs change.
 
+    A PR whose `Worker:` is this worker is marked `PR #n (your own open PR)` and still counts: worker names repeat
+    across runs, so it is usually an earlier run's PR that this run knows nothing about (.github#1347).
     `prs` is a list of {number, body, files: [path, ...]}.
     """
     taken = {}
     for pr in prs:
         m = re.search(r"^Worker:\s*(\S+)", pr.get("body") or "", re.MULTILINE)
-        if worker and m and m.group(1) == worker:
-            continue
-        for path in pr.get("files", []):
+        own = bool(worker and m and m.group(1) == worker)
+        label = f"PR #{pr['number']}" + (" (your own open PR)" if own else "")
+        files = pr.get("files", [])
+        # A coverage PR changes no lib/ or src/ file, only adds tests/Unit/.../FooTest.php: it takes class Foo
+        # (29 Dec 2026: openregister#21587 had 28 open slice PRs, several classes covered twice, because test files
+        # were not counted). A PR that also changes source keeps counting its source only, so a refactor that
+        # adjusts a neighbour's test does not take the neighbour.
+        tests_only = not any(path.startswith(SOURCE_DIRS) for path in files)
+        for path in files:
             if path.startswith(SOURCE_DIRS):
-                taken.setdefault(key(path), f"PR #{pr['number']}")
+                taken.setdefault(key(path), label)
+            elif tests_only and path.startswith(TEST_DIRS):
+                m = TEST_FILE.search(path)
+                if m:
+                    taken.setdefault(m.group(1), label)
+                    covered = TEST_SUFFIX.sub("", m.group(1))
+                    if covered:
+                        taken.setdefault(covered, label)
     return taken
 
 
@@ -161,7 +181,7 @@ def split_story(story):
 
 
 def taken_for(story, worker=None, now=None):
-    """Every class another worker is changing for this story: {class: who}."""
+    """Every class another worker, or an open PR of this worker, is changing for this story: {class: who}."""
     repo, number = split_story(story)
     now = now or datetime.now(timezone.utc)
     since = (now - timedelta(hours=COMMENT_HOURS)).strftime("%Y-%m-%dT%H:%M:%SZ")

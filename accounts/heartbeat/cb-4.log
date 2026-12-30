@@ -301,3 +301,17 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T06:59:05Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T07:37:39Z cb-4 end ConductionNL/launchpad#4810 4 refactoring slices: FirstPaintLayout #5118, MetadataService #5119, DashboardTreeService #5120, DashboardTranslationApiController #5121 (complexity entry); accepted handed-back openregister#20983 and #21029; released shillinq#4231 (waits on a person for the OECD XSDs)
 - 2026-12-29T07:37:39Z cb-4 run-end 45m reason:other: review post for planninq#1947 refused by the safety check (unclaimed, not retried); work went to refactoring slices stories:ConductionNL/launchpad#4810
+2026-12-29T09:58:45Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:29:28Z cb-4 end ConductionNL/planninq#1741 board-list tests PR #1963; portaliq#5264 render not reached (sign-in), claim released
+- 2026-12-29T10:29:28Z cb-4 run-end 40m reason:other: review queue and priority PRs all claimed by others; ended after one coverage slice stories:ConductionNL/portaliq#5264,ConductionNL/planninq#1741
+2026-12-29T11:58:20Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:39:33Z cb-4 end ConductionNL/buildiq#2605 four coverage slices PRs #2857 #2858 #2859 #2860 into feature/test-coverage; reviewed versioniq#1486, portaliq#5834, portaliq#5845, dossiq#10964, openregister#21542, learniq#4101 (all approved); claims released
+- 2026-12-29T12:39:33Z cb-4 run-end 43m reason:other: review queue emptied or claimed by siblings, four buildiq coverage slices done, budget time used stories:ConductionNL/buildiq#2605
+2026-12-29T22:58:49Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:36:21Z cb-4 end reviews posted: learniq#4246, openregister#20378, integriq#5903, decidiq#3565, shillinq#5047, larpinq#1674 (APPROVE); portaliq#5727 promotion conflict fixed (FIXED, needs second reviewer)
+- 2026-12-29T23:36:21Z cb-4 run-end 40m reason:other: review queue worked until siblings held every remaining PR, filinq#3444 review post refused by the safety check and unclaimed stories:none
+2026-12-30T11:59:21Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:18:39Z cb-4 end launchpad#5305 and integriq#5965 opened (coverage slices, Refs #4672 and #5159); thematiq#3939 review approved in full but the post was refused by the safety check and unclaimed
+- 2026-12-30T12:18:39Z cb-4 run-end 25m reason:other: review post refused by the safety check (thematiq#3939 unclaimed), then ladder worked down to coverage slices where the rest needs build stories stories:ConductionNL/launchpad#4672,ConductionNL/integriq#5159

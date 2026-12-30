@@ -346,3 +346,25 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T19:25:01Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:25:10Z jc-1 budget-stop n/a/99
 - 2026-12-27T19:25:10Z jc-1 run-end 1m reason:other: budget-stop week 99% stories:none
+- 2026-12-29T12:25:35Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:02:30Z jc-1 end ConductionNL/pipelinq#5946 PRs #6476 and #6477 remove 13 stale phpstan baseline entries; reviewed 7 PRs (buildiq#2857, keepiq#2944, keepiq#2950, thematiq#4092, openregister#21549, openregister#21561 approved)
+- 2026-12-29T13:02:30Z jc-1 run-end 38m reason:other: review queue emptied by siblings, ladder step 6 slices done; no work left that fits the time stories:ConductionNL/pipelinq#5946
+2026-12-29T16:25:20Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:06:58Z jc-1 end review-queue 14 reviews posted (11 approve, 1 fixed, 4 changes for superseded PRs)
+- 2026-12-29T17:06:58Z jc-1 run-end 42m reason:other: review queue worked down to contested items, every remaining PR claimed by siblings stories:none
+2026-12-29T18:45:59Z jc-1 end ConductionNL/launchpad#4810 slice ConditionalService boolean flag -> launchpad#5178
+- 2026-12-29T18:45:59Z jc-1 run-end 20m reason:other: review queue and coverage slices all claimed by siblings or saturated, one refactor slice built; no further buildable item found stories:ConductionNL/launchpad#4810,ConductionNL/hydra#954
+- 2026-12-29T22:24:24Z jc-1 start
+- pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:05:45Z jc-1 end reviews: APPROVE launchpad#5213 learniq#4227 learniq#4243 learniq#4242 planninq#2000 hermiq#3029 hermiq#3028 shillinq#5046; FIXED buildiq#2808 versioniq#1464 learniq#4055; CHANGES stackiq#3469 (reader conflict, intent needed) versioniq#1463 planninq#1930 planninq#1931 versioniq#1475 (duplicate slices, base already has the test) openregister#20324 (base already refactored). Note: five coverage PRs duplicated a test file already on feature/test-coverage; the slice lock came after those PRs were written.
+- 2026-12-29T23:05:45Z jc-1 run-end 41m reason:other: review queue empty of PRs this run could claim (rest claimed by siblings or openregister conflicts) and the story ladder items need a live stack stories:none
+2026-12-30T07:25:28Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:42:24Z jc-1 end ConductionNL/portaliq#5268 read-only pass, progress comment (English switch likely a missing language choice, render still to do); larpinq#1663 waits on nextcloud-vue#3828 release; openregister#16959 measured, no big unit left
+- 2026-12-30T07:42:24Z jc-1 run-end 17m reason:other: review queue held only claimed PRs; portaliq#5268 needs a render with shillinq and thematiq, larpinq#1663 waits on nextcloud-vue#3828, openregister#16959 has no large unit left stories:ConductionNL/portaliq#5268,ConductionNL/larpinq#1663,ConductionNL/openregister#16959
+2026-12-30T08:26:30Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:02:00Z jc-1 end ConductionNL/.github#1376 pushed paging fixes to the tables proto branch and proto/integration, four progress comments
+2026-12-30T09:02:00Z jc-1 end ConductionNL/keepiq#2459 three refactor slices, PRs #3058, #3059, #3060 into feature/refactoring
+- 2026-12-30T09:02:00Z jc-1 run-end 37m reason:other: time used, stories worked and handed on stories:ConductionNL/.github#1376,ConductionNL/keepiq#2459

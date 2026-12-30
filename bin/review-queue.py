@@ -64,7 +64,7 @@ SIGNED = re.compile(r"^(Reviewed|Accepted) by (\S+) at ([0-9a-f]{7,40})\.?\s*$",
 FOOTER = re.compile(r"Generated (with|by) .*Claude Code", re.I)
 STORY_CLAIM = re.compile(r"^claim (\S+) (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) ([0-9a-f]{8})", re.M)
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:([\w.-]+)/([\w.-]+))?#(\d+)", re.I)
-BRANCH_WORKER = re.compile(r"[-/](ag|jc|rc|cb|cx|cc|dd|rn|gm)-?([1-8])(?:-|$)")  # feature/cov-scenarios-cb6-1224
+BRANCH_WORKER = re.compile(r"[-/](ag|jc|rc|cb|cx|cc|dd|rn|bb|gm)-?([1-9]|1[0-6])(?:-|$)")  # feature/cov-scenarios-cb6-1224; bb and workers 9-16 since 29 Dec 2026
 CLAIM_HOURS = 1
 SHARED = "rubenvdlinde"  # the login every worker without its own GitHub user still acts as
 
@@ -177,8 +177,22 @@ def exempt(pr):
     return ""
 
 
+# A promotion's head is a frozen snapshot of the stream, feature/promote/<stream>-<UTC stamp> (Ruben, 30 Dec 2026: a
+# promotion from the live stream branch grew with every stream merge, restarted its CI on each, and reached 1,965
+# commits without ever finishing a run); the old live-branch form feature/<stream> is still recognised.
+SNAPSHOT = re.compile(r"^feature/promote/(test-coverage|performance|refactoring)-\d{8}-\d{4}$")
+
+
+def promotion_stream(head):
+    """The stream branch a promotion head comes from (feature/<stream>), or None for any other branch."""
+    m = SNAPSHOT.match(head)
+    if m:
+        return f"feature/{m.group(1)}"
+    return head if STREAMS.match(head) else None
+
+
 def is_promotion(pr):
-    return pr["base"]["ref"] in ("main", "development") and bool(STREAMS.match(pr["head"]["ref"]))
+    return pr["base"]["ref"] in ("main", "development") and promotion_stream(pr["head"]["ref"]) is not None
 
 
 def author_worker(o, r, pr):
@@ -360,6 +374,19 @@ def searched(repos, seed=""):
             items += res.get("items", [])
             if len(res.get("items", [])) < 100:
                 break
+    # Approved PRs that conflict with their base: the merge worker never touches a conflicting PR and leaves it to this
+    # queue, and the review:none search above never finds an approved one, so they sat forever (29 Dec 2026: 2,977 open
+    # PRs approved, most of them into main conflicting after the refactoring promotions). Offered as kind conflict.
+    approved = []
+    for base in ("main", "feature/refactoring", "feature/test-coverage", "feature/performance"):
+        try:
+            res = gh(f"search/issues?q=org:{ORG}+is:pr+is:open+draft:false+review:approved+base:{base}"
+                     f"&sort=created&order=asc&per_page=100")
+        except RuntimeError:
+            continue
+        approved += res.get("items", [])
+    conflict_numbers = {(i["repository_url"].rsplit("/", 1)[-1], i["number"]) for i in approved}
+    items += approved
     rows = []
     for i in items:
         r = i["repository_url"].rsplit("/", 1)[-1]
@@ -378,6 +405,18 @@ def searched(repos, seed=""):
             continue
         b, h = pr["base"]["ref"], pr["head"]["ref"]
         live = "development" if r == "nextcloud-vue" else "main"
+        if (r, n) in conflict_numbers:
+            if pr.get("mergeable_state") == "unknown":
+                # GitHub computes mergeability on the first read; read once more (30 Dec 2026: nearly every approved PR
+                # read "unknown" the first time, so the queue held 1 conflict row while about 400 conflicted).
+                time.sleep(1)
+                try:
+                    pr = gh(f"repos/{ORG}/{r}/pulls/{n}")
+                except RuntimeError:
+                    continue
+            if pr.get("mergeable_state") != "dirty":
+                continue  # approved and mergeable: the merge worker's
+            pr["_kind"] = "conflict"
         if pr["state"] == "open" and not pr["draft"] and ((b == live and INTO_MAIN.match(h)) or STREAMS.match(b)):
             yield r, pr
 
@@ -486,7 +525,9 @@ def cmd_list(a):
                 yield r, pr
     if fast is not None:
         # Alternate the two sources, so a run of claimed or reviewed file rows cannot use up the scan.
-        allc = itertools.chain(prioritised(), (x for pair in itertools.zip_longest(fast, searched(a.repos, seed)) for x in pair if x is not None))
+        rest = (x for pair in itertools.zip_longest(fast, searched(a.repos, seed)) for x in pair if x is not None)
+        # --conflicts skips the priority list: its rows are reviews, and they used up the 40-row scan (30 Dec 2026).
+        allc = rest if getattr(a, "conflicts", False) else itertools.chain(prioritised(), rest)
     else:
         allc = sorted(candidates(a.repos or REPOS), key=lambda x: x[1]["created_at"])
     scanned = 0
@@ -520,6 +561,8 @@ def cmd_list(a):
         if a.login and pr["user"]["login"] == a.login and a.login != SHARED:
             continue
         kind = pr.get("_kind", "review")
+        if getattr(a, "conflicts", False) and kind != "conflict":
+            continue  # --conflicts: conflict rows only (local conflict agents, 30 Dec 2026)
         if kind != "conflict":
             state, why, valid = verdict(ORG, r, pr, author)
             if state != "needs-review" or valid:
@@ -661,7 +704,7 @@ def cmd_promo_check(a):
     if not is_promotion(pr):
         print(f"{a.ref} is not a promotion PR")
         sys.exit(2)
-    stream, prs, loose = pr["head"]["ref"], set(), []
+    stream, prs, loose = promotion_stream(pr["head"]["ref"]), set(), []
     for c in gh(f"repos/{o}/{r}/pulls/{n}/commits?per_page=100", paginate=True):
         if len(c.get("parents", [])) >= 2:
             continue  # a merge commit: main brought into the stream, or a PR merged into it
@@ -763,6 +806,7 @@ def main():
     ap.add_argument("--worker", default=os.environ.get("WORKER", ""))
     ap.add_argument("--login", default="", help="your GitHub login, to skip PRs you opened as your own user")
     ap.add_argument("--limit", type=int, default=3)
+    ap.add_argument("--conflicts", action="store_true", help="list only PRs that conflict with their base")
     ap.add_argument("--repos", nargs="*")
     ap.add_argument("--live", action="store_true", help="ignore accounts/review-queue.tsv and check every PR live")
     ap.add_argument("--head", default="")

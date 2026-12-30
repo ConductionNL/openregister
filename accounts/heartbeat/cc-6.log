@@ -212,3 +212,21 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T07:35:24Z cc-6 end reviews: hermiq#2911, portaliq#5747, launchpad#5115, stackiq#3573, thematiq#3982 approved; pipelinq#6463 branch pushed (feature/6463/create-deep-links f9a67e99), claim kept
 - 2026-12-29T07:35:24Z cc-6 run-end 37m reason:other: review queue emptied (keepiq#2908, learniq#3886 held by siblings); one story slice pushed, tickets side and PR left to the next run stories:pipelinq#6463
+2026-12-29T12:20:17Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:55:07Z cc-6 end ConductionNL/learniq#3614 slices api-contract (#4100), navigation (#4101), enrolment (#4103); reviewed portaliq#5846, openregister#21549, keepiq#2951, buildiq#2863 (all approved)
+- 2026-12-29T12:55:07Z cc-6 run-end 38m reason:other: review queue empty after four approvals, three coverage slices opened; portaliq#5795 stays blocked on a seeded ticket render stories:ConductionNL/learniq#3614,ConductionNL/portaliq#5795
+2026-12-29T22:15:57Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:56:08Z cc-6 end ConductionNL/learniq#3614 reviews only: approved learniq#4238, workspace-demo#444, openregister#19384, #19556; fixed+handed back pipelinq#6355; openregister#19560 verdict refused by auto mode, unclaimed
+- 2026-12-29T22:56:08Z cc-6 run-end 43m reason:other: queue mostly claimed by siblings; one review post refused by auto mode stories:ConductionNL/learniq#3614
+2026-12-29T23:15:48Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:16:26Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:29:35Z cc-6 end ConductionNL/filinq#3431 Anonymization page PR #3453 opened, render checked
+- 2026-12-30T01:29:35Z cc-6 run-end 30m reason:other: reviews all held by siblings, own PRs waiting on CI; one slice PR built stories:ConductionNL/filinq#3431
+2026-12-30T12:15:50Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:21:35Z cc-6 end ConductionNL/dossiq#11016 slice PR #11055 opened (financial-integration IBAN); portaliq#5380 released after read-check
+2026-12-30T12:27:50Z cc-6 end ConductionNL/learniq#3614 slices: PRs #4359, #4360, #4361, #4362 (spec excludes and tests); ConductionNL/dossiq#11016 PR #11055; portaliq#5380 released (needs a stack for the render)
+- 2026-12-30T12:27:50Z cc-6 run-end 14m reason:context-full stories:ConductionNL/dossiq#11016,ConductionNL/learniq#3614,ConductionNL/portaliq#5380

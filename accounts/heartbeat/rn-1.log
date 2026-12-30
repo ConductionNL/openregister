@@ -177,3 +177,33 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-28T19:06:24Z rn-1 end ConductionNL/pipelinq#6251 stackiq#3498 opened for the Veldhuis ticket environment link
 2026-12-28T19:06:24Z rn-1 end ConductionNL/openregister#20007 PR #20879 opened ready (class and table rename, main merged in)
 - 2026-12-28T19:06:24Z rn-1 run-end 32m reason:other: review queue held by sibling workers after 8 reviews; two stories advanced stories:ConductionNL/pipelinq#6251,ConductionNL/openregister#20007
+2026-12-29T13:33:29Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:00:16Z rn-1 end ConductionNL/humaniq#1913 four phpmd StaticAccess slices (PRs 2048, 2049, 2051, 2052), one review approved (openregister#21591)
+- 2026-12-29T14:00:24Z rn-1 run-end 33m reason:other: remaining humaniq phpmd candidates need design decisions, reviews were claimed by siblings stories:ConductionNL/humaniq#1913
+- 2026-12-29T14:05:51Z rn-1 run-end 38m reason:other: review queue emptied by siblings (all claims lost), remaining humaniq phpmd slices need design decisions stories:ConductionNL/humaniq#1913,ConductionNL/openregister#21591,ConductionNL/openregister#21596
+2026-12-29T14:34:36Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:13:24Z rn-1 end ConductionNL/thematiq#4061 password toggle name pushed (feature/4061/signin-password-toggle-name); thematiq#3757 four coverage slices PR #4106-#4109; approved integriq#5654 shillinq#4889 pipelinq#6360 openregister#21648 learniq#4143
+- 2026-12-29T15:13:24Z rn-1 run-end 42m reason:other: review queue held by siblings, time used on one story and coverage slices stories:ConductionNL/thematiq#4061,ConductionNL/thematiq#3757
+- 2026-12-29T16:34:35Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:13:28Z rn-1 end reviews approved: stackiq#3634 stackiq#3635 openregister#21691 openregister#21692 openregister#21693 openregister#21695 openregister#20162 openregister#21697 portaliq#5873; hydra#982 red is a billing refusal (jobs not started, payments failed), not fixable by a worker
+- 2026-12-29T17:13:28Z rn-1 run-end 41m reason:other: review queue emptied by siblings (every remaining PR claimed on lost races), no story reached stories:none
+2026-12-29T17:34:12Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:20:40Z rn-1 end reviews: learniq#4179 launchpad#5158 openregister#21738 openregister#21737 opencatalogi#4131 keepiq#2989 openregister#21742 opencatalogi#4132 launchpad#5161 workspace-demo#446 launchpad#5163 keepiq#2990 (12 approvals)
+- 2026-12-29T18:20:40Z rn-1 run-end 47m reason:other: 45 minutes used reviewing, queue still held by sibling workers stories:learniq#4179,launchpad#5158,openregister#21738,openregister#21737,opencatalogi#4131,keepiq#2989,openregister#21742,opencatalogi#4132,launchpad#5161,workspace-demo#446,launchpad#5163,keepiq#2990
+2026-12-29T19:34:38Z rn-1 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
+2026-12-29T20:02:22Z rn-1 end ConductionNL/thematiq#3757 PR #4143 nine classes tested (slices); dossiq#10711 waits on #10715/#10751/#10799/#10800 and main-green #10905
+- 2026-12-29T20:02:22Z rn-1 run-end 31m reason:other: slices exhausted or held by siblings; PHPUnit 13 slice 3 waits on four attribute PRs stories:ConductionNL/thematiq#3757,ConductionNL/dossiq#10711
+- 2026-12-29T23:33:57Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:47:42Z rn-1 end ConductionNL/decidiq#3238 slice roll-call-publication PR #3567; filed decidiq#3566
+- 2026-12-29T23:47:42Z rn-1 run-end 20m reason:other: review queue held by siblings or red promotions; one coverage slice done; remaining ladder items not buildable here stories:ConductionNL/decidiq#3238,ConductionNL/decidiq#3566
+- 2026-12-29T23:52:17Z rn-1 end ConductionNL/nextcloud-vue#3782 schema compute, docs, inlineCreate util pushed; claim kept
+- 2026-12-29T23:52:17Z rn-1 run-end 28m reason:other: stories continued in pieces, review queue held by siblings; next run continues nextcloud-vue#3782 stories:ConductionNL/nextcloud-vue#3782,ConductionNL/decidiq#3238
+2026-12-30T00:33:48Z rn-1 start
+- 2026-12-30T00:33:48Z rn-1 pat-check as=reinecluade-conduction verdict=NO-GRAPHQL
+- 2026-12-30T01:13:56Z rn-1 end ConductionNL/openregister#21102,#21099,#21050,#21225,#21266,#21233,#21272,#21373,#21898,#21907 reviews; portaliq#5859,versioniq#1513,decidiq#3568,humaniq#2118 reviews
+- 2026-12-30T01:13:56Z rn-1 run-end 41m reason:other: review queue worked down until the claimable PRs were taken by siblings; no story built, nextcloud-vue#3782 claim kept from the earlier run stories:ConductionNL/openregister#21102,ConductionNL/openregister#21099,ConductionNL/openregister#21050,ConductionNL/openregister#21225,ConductionNL/openregister#21266,ConductionNL/openregister#21233,ConductionNL/openregister#21272,ConductionNL/openregister#21373,ConductionNL/openregister#21898,ConductionNL/openregister#21907,ConductionNL/portaliq#5859,ConductionNL/versioniq#1513,ConductionNL/decidiq#3568,ConductionNL/humaniq#2118
+2026-12-30T04:33:28Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:44:03Z rn-1 end ConductionNL/pipelinq#6562 seed check now needs the lead schema (workspace-demo#447), progress comment posted
+- 2026-12-30T04:44:03Z rn-1 run-end 17m reason:other: review queue held by siblings, one story slice pushed, context/tool budget kept short stories:ConductionNL/pipelinq#6562

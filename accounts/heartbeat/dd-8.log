@@ -19,3 +19,12 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T07:03:06Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T07:40:28Z dd-8 end ConductionNL/openregister#18065 two TransitionEngine slices ready for review: #21398 (declared inputs to TransitionDeclaredInputs, complexity 210 to 170) and #21405 (graph-mode candidates out, complexity to 118; stacked on #21398); component-map slices for #16986 measured as exhausted (remaining wins need ports already claimed); review queue empty all run
 - 2026-12-29T07:40:28Z dd-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#18065,ConductionNL/openregister#16986
+2026-12-29T16:03:14Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:39Z dd-8 end ConductionNL/openregister#21506 phpmd compare stream vs main: 2 new pairs left; #21691 fixes the StaticAccess one, ExampleSetChanges complexity next
+- 2026-12-29T16:39Z dd-8 run-end 43m reason:other: time used, story progress posted stories:ConductionNL/openregister#21506
+2026-12-29T22:03:24Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:47Z dd-8 end ConductionNL/openregister#18235 #21865 merges main into feature/refactoring (80 conflicts, incl. a duplicate interface method and binding counts) so promotion #21767 can merge; #21578 gate-122 findings fixed for #21575; #21859 archives report-computed-metrics for #17178
+- 2026-12-29T22:47Z dd-8 run-end 45m reason:other: run time used, progress posted stories:ConductionNL/openregister#21575,ConductionNL/openregister#17178,ConductionNL/openregister#18235
+2026-12-30T09:03:13Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:44Z dd-8 end ConductionNL/.github#1384 #1386 adds newman-redis (shared Redis cache for the Newman job's php -S workers), pipelinq opt-in next; reviews: approved openregister#21998, #21803, #22227, #22247, #22245; #22225 conflict resolved (FIXED)
+- 2026-12-30T09:44Z dd-8 run-end 42m reason:other: run time used, progress posted stories:ConductionNL/.github#1384
