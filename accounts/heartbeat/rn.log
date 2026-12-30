@@ -1802,3 +1802,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:49:17Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:57:14Z rn-3 end ConductionNL/thematiq#4177 approved; openregister#20957 review post refused by auto mode, unclaimed
+- 2026-12-30T01:57:14Z rn-3 run-end ~25m reason:other: auto mode refused a review post (openregister#20957), claim released stories:ConductionNL/thematiq#4177
