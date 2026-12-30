@@ -61,7 +61,7 @@ class ProviderSetTest extends TestCase
 	 */
 	protected function setUp(): void
 	{
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->set    = new ProviderSet(logger: $this->logger, duplicateWarning: 'Provider "%s" is already registered');
 
 	}//end setUp()
@@ -75,9 +75,9 @@ class ProviderSetTest extends TestCase
 	{
 		$provider = new stdClass();
 
-		$this->assertTrue($this->set->add(id: 'saml', provider: $provider));
-		$this->assertSame($provider, $this->set->get(id: 'saml'));
-		$this->assertNull($this->set->get(id: 'other'));
+		$this->assertTrue(condition: $this->set->add(id: 'saml', provider: $provider));
+		$this->assertSame(expected: $provider, actual: $this->set->get(id: 'saml'));
+		$this->assertNull(actual: $this->set->get(id: 'other'));
 
 	}//end testAddStoresAProviderUnderItsId()
 
@@ -94,8 +94,8 @@ class ProviderSetTest extends TestCase
 
 		$this->set->add(id: 'saml', provider: $first);
 
-		$this->assertFalse($this->set->add(id: 'saml', provider: $second));
-		$this->assertSame($first, $this->set->get(id: 'saml'));
+		$this->assertFalse(condition: $this->set->add(id: 'saml', provider: $second));
+		$this->assertSame(expected: $first, actual: $this->set->get(id: 'saml'));
 
 	}//end testAddRefusesADuplicateIdAndKeepsTheFirst()
 
@@ -111,9 +111,9 @@ class ProviderSetTest extends TestCase
 		$this->set->add(id: 'saml', provider: $provider);
 		$this->logger->expects($this->never())->method('warning');
 
-		$resolved = $this->set->resolve(selectorId: 'saml', fallback: new ProviderFallback($default, 'none', 'Selector "%s" unknown, using "%s"'));
+		$resolved = $this->set->resolve(selectorId: 'saml', fallback: new ProviderFallback(default: $default, defaultId: 'none', warning: 'Selector "%s" unknown, using "%s"'));
 
-		$this->assertSame($provider, $resolved);
+		$this->assertSame(expected: $provider, actual: $resolved);
 
 	}//end testResolveReturnsTheRegisteredProvider()
 
@@ -147,9 +147,9 @@ class ProviderSetTest extends TestCase
 		$this->set->add(id: 'saml', provider: new stdClass());
 		$this->logger->expects($this->once())->method('warning')->with($warning);
 
-		$resolved = $this->set->resolve(selectorId: $selectorId, fallback: new ProviderFallback($default, 'none', 'Selector "%s" unknown, using "%s"'));
+		$resolved = $this->set->resolve(selectorId: $selectorId, fallback: new ProviderFallback(default: $default, defaultId: 'none', warning: 'Selector "%s" unknown, using "%s"'));
 
-		$this->assertSame($default, $resolved);
+		$this->assertSame(expected: $default, actual: $resolved);
 
 	}//end testResolveFailsClosedToTheDefault()
 
@@ -165,14 +165,14 @@ class ProviderSetTest extends TestCase
 		$this->set->add(id: 'b', provider: $b);
 		$this->set->add(id: 'a', provider: $a);
 
-		$this->assertSame(['b', 'a'], $this->set->ids());
-		$this->assertSame([$b, $a], $this->set->all());
+		$this->assertSame(expected: ['b', 'a'], actual: $this->set->ids());
+		$this->assertSame(expected: [$b, $a], actual: $this->set->all());
 
 		$this->set->clear();
 
-		$this->assertSame([], $this->set->ids());
-		$this->assertSame([], $this->set->all());
-		$this->assertNull($this->set->get(id: 'a'));
+		$this->assertSame(expected: [], actual: $this->set->ids());
+		$this->assertSame(expected: [], actual: $this->set->all());
+		$this->assertNull(actual: $this->set->get(id: 'a'));
 
 	}//end testAllAndIdsKeepRegistrationOrderAndClearEmptiesTheSet()
 }//end class
