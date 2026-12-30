@@ -33,11 +33,11 @@ class NoOwnRbacTest extends TestCase {
 
 	public function testAdapterAsksTheEngine(): void {
 		$files = glob(dirname(__DIR__, 4).'/lib/Service/Rdf/*.php');
-		$this->assertNotEmpty($files);
+		$this->assertNotEmpty(actual: $files);
 		foreach ($files as $file) {
 			$code = (string) file_get_contents($file);
 			foreach (self::FORBIDDEN as $name) {
-				$this->assertStringNotContainsString($name, $code, basename($file).' must not reference '.$name);
+				$this->assertStringNotContainsString(needle: $name, haystack: $code, message: basename($file).' must not reference '.$name);
 			}
 		}
 	}

@@ -115,16 +115,16 @@ class RdfIsomorphismGoldenTest extends TestCase {
 		}
 
 		$parsed = (new TriGParser(['format' => $parser]))->parse($document);
-		$this->assertSame($this->canonical($this->jsonLdQuads()), $this->canonical($parsed));
+		$this->assertSame(expected: $this->canonical(quads: $this->jsonLdQuads()), actual: $this->canonical(quads: $parsed));
 	}
 
 	public function testSubjectIriIsStableAcrossFormats(): void {
 		$subjects = array_values(array_unique(array_filter(array_column($this->jsonLdQuads(), 'subject'), static fn (string $s): bool => str_starts_with($s, '_:') === false)));
 		sort($subjects);
-		$this->assertSame([self::DOC, self::DOC.'#this'], $subjects);
+		$this->assertSame(expected: [self::DOC, self::DOC.'#this'], actual: $subjects);
 
 		$turtle = (new TriGParser(['format' => 'turtle']))->parse((new RdfSerialiserRegistry())->serialise($this->jsonLdQuads(), RdfFormat::Turtle));
-		$this->assertContains(self::DOC.'#this', array_column($turtle, 'subject'));
-		$this->assertContains(self::DOC, array_column($turtle, 'subject'));
+		$this->assertContains(needle: self::DOC.'#this', haystack: array_column($turtle, 'subject'));
+		$this->assertContains(needle: self::DOC, haystack: array_column($turtle, 'subject'));
 	}
 }

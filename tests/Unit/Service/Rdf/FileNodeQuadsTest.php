@@ -44,30 +44,30 @@ class FileNodeQuadsTest extends TestCase {
 		$quads = (new FileNodeQuads())->quads([$this->file()], self::THING);
 		$byPredicate = array_column($quads, 'object', 'predicate');
 
-		$this->assertSame(['subject' => self::THING, 'predicate' => 'https://schema.org/associatedMedia', 'object' => self::URL], $quads[0]);
-		$this->assertSame('https://schema.org/MediaObject', $byPredicate['http://www.w3.org/1999/02/22-rdf-syntax-ns#type']);
-		$this->assertSame('"besluit.pdf"', $byPredicate['https://schema.org/name']);
-		$this->assertSame('"application/pdf"', $byPredicate['https://schema.org/encodingFormat']);
-		$this->assertSame('"2048"^^http://www.w3.org/2001/XMLSchema#integer', $byPredicate['https://schema.org/contentSize']);
-		$this->assertSame('"2026-12-28T09:00:00+00:00"^^http://www.w3.org/2001/XMLSchema#dateTime', $byPredicate['https://schema.org/dateModified']);
-		$this->assertSame([self::THING, self::URL], array_values(array_unique(array_column($quads, 'subject'))));
+		$this->assertSame(expected: ['subject' => self::THING, 'predicate' => 'https://schema.org/associatedMedia', 'object' => self::URL], actual: $quads[0]);
+		$this->assertSame(expected: 'https://schema.org/MediaObject', actual: $byPredicate['http://www.w3.org/1999/02/22-rdf-syntax-ns#type']);
+		$this->assertSame(expected: '"besluit.pdf"', actual: $byPredicate['https://schema.org/name']);
+		$this->assertSame(expected: '"application/pdf"', actual: $byPredicate['https://schema.org/encodingFormat']);
+		$this->assertSame(expected: '"2048"^^http://www.w3.org/2001/XMLSchema#integer', actual: $byPredicate['https://schema.org/contentSize']);
+		$this->assertSame(expected: '"2026-12-28T09:00:00+00:00"^^http://www.w3.org/2001/XMLSchema#dateTime', actual: $byPredicate['https://schema.org/dateModified']);
+		$this->assertSame(expected: [self::THING, self::URL], actual: array_values(array_unique(array_column($quads, 'subject'))));
 	}
 
 	public function testUnsharedFileGetsNoNodeAndEmptyValuesAreLeftOut(): void {
 		$unshared = ['title' => 'concept.docx', 'downloadUrl' => null];
 		$bare = ['downloadUrl' => self::URL, 'title' => '', 'size' => null];
 
-		$this->assertSame([], (new FileNodeQuads())->quads([$unshared], self::THING));
-		$this->assertCount(2, (new FileNodeQuads())->quads([$bare], self::THING));
+		$this->assertSame(expected: [], actual: (new FileNodeQuads())->quads([$unshared], self::THING));
+		$this->assertCount(expectedCount: 2, haystack: (new FileNodeQuads())->quads([$bare], self::THING));
 	}
 
 	public function testQuadsAreInTheGraphAndSerialise(): void {
 		$builder = new FileNodeQuads();
 		$quads = $builder->withGraph(self::GRAPH)->quads([$this->file()], self::THING);
 
-		$this->assertSame([self::GRAPH], array_values(array_unique(array_column($quads, 'graph'))));
-		$this->assertSame([], array_column($builder->quads([$this->file()], self::THING), 'graph'));
+		$this->assertSame(expected: [self::GRAPH], actual: array_values(array_unique(array_column($quads, 'graph'))));
+		$this->assertSame(expected: [], actual: array_column($builder->quads([$this->file()], self::THING), 'graph'));
 		$parsed = (new TriGParser(['format' => 'trig']))->parse((new RdfSerialiserRegistry())->serialise($quads, RdfFormat::TriG));
-		$this->assertCount(count($quads), $parsed);
+		$this->assertCount(expectedCount: count($quads), haystack: $parsed);
 	}
 }

@@ -40,7 +40,7 @@ class RdfFormatNegotiatorTest extends TestCase {
 	}
 
 	private function request(?string $format, string $accept): IRequest {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key) => $key === '_format' ? $format : null);
 		$request->method('getHeader')->willReturnCallback(static fn (string $name) => $name === 'Accept' ? $accept : '');
 		return $request;
@@ -60,9 +60,9 @@ class RdfFormatNegotiatorTest extends TestCase {
 
 	#[DataProvider('everyTableRow')]
 	public function testEveryTableRowNegotiatesByAccept(string $mediaType, RdfFormat $format): void {
-		$this->assertSame($format, $this->negotiator->negotiate($this->request(null, $mediaType)));
-		$this->assertSame($format, $this->negotiator->negotiate($this->request($format->value, '')));
-		$this->assertSame($mediaType, $format->mediaType());
+		$this->assertSame(expected: $format, actual: $this->negotiator->negotiate($this->request(format: null, accept: $mediaType)));
+		$this->assertSame(expected: $format, actual: $this->negotiator->negotiate($this->request(format: $format->value, accept: '')));
+		$this->assertSame(expected: $mediaType, actual: $format->mediaType());
 	}
 
 	/** @return array<string, array{string, RdfFormat}> */
@@ -78,22 +78,22 @@ class RdfFormatNegotiatorTest extends TestCase {
 
 	#[DataProvider('aliases')]
 	public function testAliasesNameTheirFormat(string $key, RdfFormat $format): void {
-		$this->assertSame($format, $this->negotiator->negotiate($this->request($key, '')));
+		$this->assertSame(expected: $format, actual: $this->negotiator->negotiate($this->request(format: $key, accept: '')));
 	}
 
 	public function testFormatParameterWinsOverAccept(): void {
-		$this->assertSame(RdfFormat::NQuads, $this->negotiator->negotiate($this->request('nquads', 'text/turtle')));
+		$this->assertSame(expected: RdfFormat::NQuads, actual: $this->negotiator->negotiate($this->request(format: 'nquads', accept: 'text/turtle')));
 	}
 
 	public function testUnknownFormatKeyThrowsWithTheKnownKeys(): void {
 		try {
-			$this->negotiator->negotiate($this->request('csv', 'text/turtle'));
-			$this->fail('An unknown _format must throw.');
+			$this->negotiator->negotiate($this->request(format: 'csv', accept: 'text/turtle'));
+			$this->fail(message: 'An unknown _format must throw.');
 		} catch (UnknownRdfFormat $exception) {
-			$this->assertSame('csv', $exception->key());
-			$this->assertContains('turtle', $exception->known());
-			$this->assertContains('ttl', $exception->known());
-			$this->assertCount(10, $exception->known());
+			$this->assertSame(expected: 'csv', actual: $exception->key());
+			$this->assertContains(needle: 'turtle', haystack: $exception->known());
+			$this->assertContains(needle: 'ttl', haystack: $exception->known());
+			$this->assertCount(expectedCount: 10, haystack: $exception->known());
 		}
 	}
 
@@ -112,47 +112,47 @@ class RdfFormatNegotiatorTest extends TestCase {
 
 	#[DataProvider('plainJson')]
 	public function testPlainJsonReturnsNull(string $accept): void {
-		$this->assertNull($this->negotiator->negotiate($this->request(null, $accept)));
-		$this->assertNull($this->negotiator->negotiate($this->request('', $accept)));
+		$this->assertNull(actual: $this->negotiator->negotiate($this->request(format: null, accept: $accept)));
+		$this->assertNull(actual: $this->negotiator->negotiate($this->request(format: '', accept: $accept)));
 	}
 
 	public function testHighestWeightWins(): void {
-		$this->assertSame(RdfFormat::RdfXml, $this->negotiator->fromAccept('text/turtle;q=0.4, application/rdf+xml;q=0.9, */*;q=0.1'));
+		$this->assertSame(expected: RdfFormat::RdfXml, actual: $this->negotiator->fromAccept('text/turtle;q=0.4, application/rdf+xml;q=0.9, */*;q=0.1'));
 	}
 
 	public function testSpecificRangeBeatsWildcardAtEqualWeight(): void {
-		$this->assertSame(RdfFormat::Turtle, $this->negotiator->fromAccept('*/*, text/turtle'));
+		$this->assertSame(expected: RdfFormat::Turtle, actual: $this->negotiator->fromAccept('*/*, text/turtle'));
 	}
 
 	public function testTableOrderBreaksTiesBetweenRdfTypes(): void {
-		$this->assertSame(RdfFormat::Turtle, $this->negotiator->fromAccept('application/rdf+xml, application/trig, text/turtle'));
+		$this->assertSame(expected: RdfFormat::Turtle, actual: $this->negotiator->fromAccept('application/rdf+xml, application/trig, text/turtle'));
 	}
 
 	public function testMediaTypeParametersAndCaseAreIgnored(): void {
-		$this->assertSame(RdfFormat::Turtle, $this->negotiator->fromAccept('Text/Turtle; charset=utf-8'));
+		$this->assertSame(expected: RdfFormat::Turtle, actual: $this->negotiator->fromAccept('Text/Turtle; charset=utf-8'));
 	}
 
 	public function testStreamingAndNamedGraphFollowTheTable(): void {
 		$streams = array_values(array_filter(RdfFormat::cases(), static fn (RdfFormat $format): bool => $format->streams()));
 		$graphs = array_values(array_filter(RdfFormat::cases(), static fn (RdfFormat $format): bool => $format->hasNamedGraph()));
-		$this->assertSame([RdfFormat::Turtle, RdfFormat::NTriples, RdfFormat::NQuads, RdfFormat::TriG], $streams);
-		$this->assertSame([RdfFormat::NQuads, RdfFormat::TriG], $graphs);
+		$this->assertSame(expected: [RdfFormat::Turtle, RdfFormat::NTriples, RdfFormat::NQuads, RdfFormat::TriG], actual: $streams);
+		$this->assertSame(expected: [RdfFormat::NQuads, RdfFormat::TriG], actual: $graphs);
 	}
 
 	public function testPrefersJsonLdOnlyWhenJsonLdWins(): void {
 		$negotiator = new RdfFormatNegotiator();
-		$this->assertTrue($negotiator->prefersJsonLd('application/ld+json'));
-		$this->assertTrue($negotiator->prefersJsonLd('text/turtle, application/ld+json'));
-		$this->assertFalse($negotiator->prefersJsonLd('text/turtle'));
-		$this->assertFalse($negotiator->prefersJsonLd('application/json, application/ld+json'));
-		$this->assertFalse($negotiator->prefersJsonLd(''));
+		$this->assertTrue(condition: $negotiator->prefersJsonLd('application/ld+json'));
+		$this->assertTrue(condition: $negotiator->prefersJsonLd('text/turtle, application/ld+json'));
+		$this->assertFalse(condition: $negotiator->prefersJsonLd('text/turtle'));
+		$this->assertFalse(condition: $negotiator->prefersJsonLd('application/json, application/ld+json'));
+		$this->assertFalse(condition: $negotiator->prefersJsonLd(''));
 	}
 
 	public function testRegistryLooksUpByKeyAndMediaType(): void {
 		$registry = new RdfFormatRegistry();
-		$this->assertSame(RdfFormat::cases(), $registry->all());
-		$this->assertNull($registry->byKey('csv'));
-		$this->assertNull($registry->byMediaType('application/json'));
-		$this->assertSame(RdfFormat::TriG, $registry->byMediaType('APPLICATION/TRIG'));
+		$this->assertSame(expected: RdfFormat::cases(), actual: $registry->all());
+		$this->assertNull(actual: $registry->byKey('csv'));
+		$this->assertNull(actual: $registry->byMediaType('application/json'));
+		$this->assertSame(expected: RdfFormat::TriG, actual: $registry->byMediaType('APPLICATION/TRIG'));
 	}
 }

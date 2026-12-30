@@ -40,7 +40,7 @@ class NoSidecarTest extends TestCase {
 		foreach (glob(dirname(__DIR__, 4).'/lib/Service/Rdf/*.php') as $file) {
 			$code = (string) file_get_contents($file);
 			foreach (self::NETWORK as $call) {
-				$this->assertStringNotContainsString($call, $code, basename($file).' must not use '.$call);
+				$this->assertStringNotContainsString(needle: $call, haystack: $code, message: basename($file).' must not use '.$call);
 			}
 		}
 	}
@@ -56,13 +56,13 @@ class NoSidecarTest extends TestCase {
 
 		foreach (RdfFormat::cases() as $format) {
 			if ($format !== RdfFormat::JsonLd) {
-				$this->assertStringContainsString('Offline', $registry->serialise($quads, $format), $format->value);
+				$this->assertStringContainsString(needle: 'Offline', haystack: $registry->serialise($quads, $format), message: $format->value);
 			}
 		}
 	}
 
 	public function testRemoteContextIsRefusedNotFetched(): void {
-		$this->expectException(RdfRemoteContextRefused::class);
+		$this->expectException(exception: RdfRemoteContextRefused::class);
 		(new QuadsFromJsonLd())->quads(['@context' => 'http://127.0.0.1:9/never', 'name' => 'x'], null);
 	}
 }

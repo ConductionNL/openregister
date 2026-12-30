@@ -72,18 +72,18 @@ class RdfSerialiserRegistryTest extends TestCase {
 		$document = (new RdfSerialiserRegistry())->serialise($this->quads(), $format);
 		$parsed = (new TriGParser(['format' => $parserFormat]))->parse($document);
 
-		$this->assertSame($this->triples($this->quads()), $this->triples($parsed));
+		$this->assertSame(expected: $this->triples(quads: $this->quads()), actual: $this->triples(quads: $parsed));
 	}
 
 	public function testNamedGraphOnlyInNQuadsAndTrig(): void {
 		$registry = new RdfSerialiserRegistry();
 		foreach ([RdfFormat::NQuads, RdfFormat::TriG] as $format) {
 			$parsed = (new TriGParser(['format' => $format === RdfFormat::NQuads ? 'n-quads' : 'trig']))->parse($registry->serialise($this->quads(), $format));
-			$this->assertSame([self::GRAPH], array_values(array_unique(array_column($parsed, 'graph'))));
+			$this->assertSame(expected: [self::GRAPH], actual: array_values(array_unique(array_column($parsed, 'graph'))));
 		}
 
-		$this->assertStringNotContainsString(self::GRAPH, $registry->serialise($this->quads(), RdfFormat::NTriples));
-		$this->assertStringNotContainsString(self::GRAPH, $registry->serialise($this->quads(), RdfFormat::Turtle));
+		$this->assertStringNotContainsString(needle: self::GRAPH, haystack: $registry->serialise($this->quads(), RdfFormat::NTriples));
+		$this->assertStringNotContainsString(needle: self::GRAPH, haystack: $registry->serialise($this->quads(), RdfFormat::Turtle));
 	}
 
 	public function testRdfXmlHoldsTheSameTriples(): void {
@@ -92,11 +92,11 @@ class RdfSerialiserRegistryTest extends TestCase {
 		$graph->parse($xml, 'rdfxml');
 		$roundTrip = (new TriGParser(['format' => 'n-triples']))->parse($graph->serialise('ntriples'));
 
-		$this->assertSame($this->triples($this->quads()), $this->triples($roundTrip));
+		$this->assertSame(expected: $this->triples(quads: $this->quads()), actual: $this->triples(quads: $roundTrip));
 	}
 
 	public function testJsonLdIsNotWrittenFromQuads(): void {
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(exception: InvalidArgumentException::class);
 		(new RdfSerialiserRegistry())->serialise($this->quads(), RdfFormat::JsonLd);
 	}
 }

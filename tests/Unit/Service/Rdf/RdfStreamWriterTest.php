@@ -48,52 +48,52 @@ class RdfStreamWriterTest extends TestCase {
 	}
 
 	private function stream(RdfFormat $format): string {
-		$writer = new RdfStreamWriter($format);
+		$writer = new RdfStreamWriter(format: $format);
 		$out = $writer->open(RdfSerialiserRegistry::PREFIXES, self::GRAPH);
 		foreach ([1, 2, 3] as $page) {
-			$out .= $writer->write($this->page($page));
+			$out .= $writer->write($this->page(page: $page));
 		}
 
 		return $out.$writer->close();
 	}
 
 	public function testTrigStreamPutsEveryQuadInTheRegisterGraph(): void {
-		$parsed = (new TriGParser(['format' => 'trig']))->parse($this->stream(RdfFormat::TriG));
+		$parsed = (new TriGParser(['format' => 'trig']))->parse($this->stream(format: RdfFormat::TriG));
 
-		$this->assertCount(18, $parsed);
-		$this->assertSame([self::GRAPH], array_values(array_unique(array_column($parsed, 'graph'))));
+		$this->assertCount(expectedCount: 18, haystack: $parsed);
+		$this->assertSame(expected: [self::GRAPH], actual: array_values(array_unique(array_column($parsed, 'graph'))));
 	}
 
 	public function testNQuadsStreamWritesOneLinePerQuadInTheRegisterGraph(): void {
-		$lines = array_filter(explode("\n", $this->stream(RdfFormat::NQuads)));
+		$lines = array_filter(explode("\n", $this->stream(format: RdfFormat::NQuads)));
 
-		$this->assertCount(18, $lines);
+		$this->assertCount(expectedCount: 18, haystack: $lines);
 		foreach ($lines as $line) {
-			$this->assertMatchesRegularExpression('#<'.preg_quote(self::GRAPH, '#').'> ?\.$#', $line);
+			$this->assertMatchesRegularExpression(pattern: '#<'.preg_quote(self::GRAPH, '#').'> ?\.$#', string: $line);
 		}
 	}
 
 	public function testTurtleAndNTriplesStreamsHaveNoGraph(): void {
-		$turtle = (new TriGParser(['format' => 'turtle']))->parse($this->stream(RdfFormat::Turtle));
-		$ntriples = (new TriGParser(['format' => 'n-triples']))->parse($this->stream(RdfFormat::NTriples));
-		$this->assertCount(18, $turtle);
-		$this->assertCount(18, $ntriples);
-		$this->assertStringNotContainsString(self::GRAPH, $this->stream(RdfFormat::NTriples));
+		$turtle = (new TriGParser(['format' => 'turtle']))->parse($this->stream(format: RdfFormat::Turtle));
+		$ntriples = (new TriGParser(['format' => 'n-triples']))->parse($this->stream(format: RdfFormat::NTriples));
+		$this->assertCount(expectedCount: 18, haystack: $turtle);
+		$this->assertCount(expectedCount: 18, haystack: $ntriples);
+		$this->assertStringNotContainsString(needle: self::GRAPH, haystack: $this->stream(format: RdfFormat::NTriples));
 	}
 
 	public function testJsonLdAndRdfXmlCannotStream(): void {
 		foreach ([RdfFormat::JsonLd, RdfFormat::RdfXml] as $format) {
 			try {
-				new RdfStreamWriter($format);
-				$this->fail($format->value.' must not stream.');
+				new RdfStreamWriter(format: $format);
+				$this->fail(message: $format->value.' must not stream.');
 			} catch (InvalidArgumentException $exception) {
-				$this->assertStringContainsString($format->value, $exception->getMessage());
+				$this->assertStringContainsString(needle: $format->value, haystack: $exception->getMessage());
 			}
 		}
 	}
 
 	public function testWriteBeforeOpenIsRefused(): void {
-		$this->expectException(LogicException::class);
-		(new RdfStreamWriter(RdfFormat::NQuads))->write($this->page(1));
+		$this->expectException(exception: LogicException::class);
+		(new RdfStreamWriter(format: RdfFormat::NQuads))->write($this->page(page: 1));
 	}
 }

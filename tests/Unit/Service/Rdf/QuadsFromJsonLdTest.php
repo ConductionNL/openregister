@@ -93,58 +93,58 @@ class QuadsFromJsonLdTest extends TestCase {
 	public function testMetadataOnDocumentDataOnThing(): void {
 		foreach ($this->quads() as $quad) {
 			if (str_starts_with($quad['predicate'], QuadsFromJsonLd::OR_NAMESPACE) === true) {
-				$this->assertSame(self::DOC, $quad['subject']);
+				$this->assertSame(expected: self::DOC, actual: $quad['subject']);
 			}
 
 			if (str_starts_with($quad['predicate'], 'https://schema.org/') === true) {
-				$this->assertSame(self::DOC.'#this', $quad['subject']);
+				$this->assertSame(expected: self::DOC.'#this', actual: $quad['subject']);
 			}
 		}
 
-		$this->assertSame(['"1.0.0"'], $this->objectsOf($this->quads(), QuadsFromJsonLd::OR_NAMESPACE.'version'));
+		$this->assertSame(expected: ['"1.0.0"'], actual: $this->objectsOf(quads: $this->quads(), predicate: QuadsFromJsonLd::OR_NAMESPACE.'version'));
 	}
 
 	public function testMetaFalseStripsOrTerms(): void {
 		$all = $this->quads();
 		$stripped = (new QuadsFromJsonLd())->withoutMeta($all);
 
-		$this->assertSame([], array_filter($stripped, static fn (array $q): bool => str_starts_with($q['predicate'], QuadsFromJsonLd::OR_NAMESPACE)));
-		$this->assertSame([self::DOC.'#this'], $this->objectsOf($stripped, 'http://xmlns.com/foaf/0.1/primaryTopic'));
-		$this->assertSame([self::DOC], $this->objectsOf($stripped, 'http://xmlns.com/foaf/0.1/isPrimaryTopicOf'));
-		$this->assertCount(count($all) - 2, $stripped);
+		$this->assertSame(expected: [], actual: array_filter($stripped, static fn (array $q): bool => str_starts_with($q['predicate'], QuadsFromJsonLd::OR_NAMESPACE)));
+		$this->assertSame(expected: [self::DOC.'#this'], actual: $this->objectsOf(quads: $stripped, predicate: 'http://xmlns.com/foaf/0.1/primaryTopic'));
+		$this->assertSame(expected: [self::DOC], actual: $this->objectsOf(quads: $stripped, predicate: 'http://xmlns.com/foaf/0.1/isPrimaryTopicOf'));
+		$this->assertCount(expectedCount: count($all) - 2, haystack: $stripped);
 	}
 
 	public function testLanguageMapBecomesTaggedLiterals(): void {
-		$this->assertSame(['"Permit"@en', '"Vergunning"@nl'], $this->objectsOf($this->quads(), 'https://schema.org/title'));
+		$this->assertSame(expected: ['"Permit"@en', '"Vergunning"@nl'], actual: $this->objectsOf(quads: $this->quads(), predicate: 'https://schema.org/title'));
 	}
 
 	public function testDatatypesFollowTheContext(): void {
 		$quads = $this->quads();
-		$this->assertSame(['"2026-12-28"^^'.self::XSD.'date'], $this->objectsOf($quads, 'https://schema.org/validFrom'));
-		$this->assertSame(['"3"^^'.self::XSD.'integer'], $this->objectsOf($quads, 'https://schema.org/count'));
-		$this->assertSame(['"Kapvergunning"'], $this->objectsOf($quads, 'https://schema.org/name'));
+		$this->assertSame(expected: ['"2026-12-28"^^'.self::XSD.'date'], actual: $this->objectsOf(quads: $quads, predicate: 'https://schema.org/validFrom'));
+		$this->assertSame(expected: ['"3"^^'.self::XSD.'integer'], actual: $this->objectsOf(quads: $quads, predicate: 'https://schema.org/count'));
+		$this->assertSame(expected: ['"Kapvergunning"'], actual: $this->objectsOf(quads: $quads, predicate: 'https://schema.org/name'));
 	}
 
 	public function testRelationIsTheRelatedThingIri(): void {
-		$this->assertSame([self::BASE.'objects/vergunningen/zaak/77#this'], $this->objectsOf($this->quads(), 'https://schema.org/isRelatedTo'));
+		$this->assertSame(expected: [self::BASE.'objects/vergunningen/zaak/77#this'], actual: $this->objectsOf(quads: $this->quads(), predicate: 'https://schema.org/isRelatedTo'));
 	}
 
 	public function testGraphIsTheRegisterIri(): void {
-		$this->assertSame([self::GRAPH], array_values(array_unique(array_column($this->quads(self::GRAPH), 'graph'))));
-		$this->assertSame([], array_column($this->quads(), 'graph'));
+		$this->assertSame(expected: [self::GRAPH], actual: array_values(array_unique(array_column($this->quads(graph: self::GRAPH), 'graph'))));
+		$this->assertSame(expected: [], actual: array_column($this->quads(), 'graph'));
 	}
 
 	public function testRemoteContextIsRefusedWithoutFetching(): void {
 		$document = $this->document();
 		$document['@context'] = 'https://schema.org/';
 
-		$this->expectException(RdfRemoteContextRefused::class);
-		$this->expectExceptionMessage('https://schema.org/');
+		$this->expectException(exception: RdfRemoteContextRefused::class);
+		$this->expectExceptionMessage(message: 'https://schema.org/');
 		(new QuadsFromJsonLd())->quads($document, null);
 	}
 
 	public function testOwnContextIsNotServedWithoutBeingGiven(): void {
-		$this->expectException(RdfRemoteContextRefused::class);
+		$this->expectException(exception: RdfRemoteContextRefused::class);
 		(new QuadsFromJsonLd())->quads($this->document(), null);
 	}
 
@@ -152,7 +152,7 @@ class QuadsFromJsonLdTest extends TestCase {
 		$original = new QuadsFromJsonLd();
 		$configured = $original->withContexts([self::CONTEXT_URL => $this->context()]);
 
-		$this->assertNotSame($original, $configured);
-		$this->assertNotEmpty($configured->quads($this->document(), null));
+		$this->assertNotSame(expected: $original, actual: $configured);
+		$this->assertNotEmpty(actual: $configured->quads($this->document(), null));
 	}
 }
