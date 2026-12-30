@@ -117,36 +117,59 @@ class DeckCardBackLink {
 		}
 
 		try {
-			$cardService = $this->deck->container->get(self::CARD_SERVICE);
-			$card        = $cardService->find($cardId);
-			$description = (string) $card->getDescription();
-			$without     = $this->removeFrom(description: $description, objectUuid: $objectUuid);
-			if ($without === $description) {
-				return false;
-			}
-
-			$cardService->update(
-				$cardId,
-				(string) $card->getTitle(),
-				(int) $card->getStackId(),
-				(string) $card->getType(),
-				(string) $card->getOwner(),
-				$without,
-				(int) $card->getOrder(),
-				$this->cardReader->extractDueDate(card: $card),
-				$card->getDeletedAt(),
-				$card->getArchived()
-			);
-			return true;
+			return $this->rewrite(cardId: $cardId, objectUuid: $objectUuid);
 		} catch (Throwable $e) {
 			$this->runtime->logger()->warning(
 				'Deck card back-link not removed: '.$e->getMessage(),
 				['cardId' => $cardId, 'objectUuid' => $objectUuid]
 			);
-		}//end try
+		}
 
 		return false;
 	}//end removeFromCard()
+
+	/**
+	 * Rewrite one card's description without the object's back-link, through Deck's CardService.
+	 *
+	 * @param int    $cardId     The Deck card.
+	 * @param string $objectUuid The deleted object.
+	 *
+	 * @return bool True when the card was updated, false when it held no back-link to the object.
+	 */
+	private function rewrite(int $cardId, string $objectUuid): bool {
+		$cardService = $this->deck->container->get(self::CARD_SERVICE);
+		$card        = $cardService->find($cardId);
+		$description = (string) $card->getDescription();
+		$without     = $this->removeFrom(description: $description, objectUuid: $objectUuid);
+		if ($without === $description) {
+			return false;
+		}
+
+		$cardService->update($cardId, ...$this->cardFields(card: $card, description: $without));
+		return true;
+	}//end rewrite()
+
+	/**
+	 * The arguments of Deck's CardService::update() after the card id: the card's own fields, with the new description.
+	 *
+	 * @param object $card        The Deck card as Deck's CardService found it.
+	 * @param string $description The description to write.
+	 *
+	 * @return list<mixed> Title, stack, type, owner, description, order, due date, deleted-at and archived.
+	 */
+	private function cardFields(object $card, string $description): array {
+		return [
+			(string) $card->getTitle(),
+			(int) $card->getStackId(),
+			(string) $card->getType(),
+			(string) $card->getOwner(),
+			$description,
+			(int) $card->getOrder(),
+			$this->cardReader->extractDueDate(card: $card),
+			$card->getDeletedAt(),
+			$card->getArchived(),
+		];
+	}//end cardFields()
 
 	/**
 	 * The back-link line itself.
