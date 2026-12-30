@@ -47,6 +47,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningReading::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningSettingsStore::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class HardeningReportServiceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/hardening-report-service-golden.json';

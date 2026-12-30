@@ -30,9 +30,14 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSourceReaders;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportSourceReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ReportSourceReadersTest extends TestCase {
 
 	/**

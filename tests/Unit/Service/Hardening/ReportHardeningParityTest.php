@@ -36,11 +36,28 @@ use OCA\OpenRegister\Service\Hardening\HardeningSettingsStore;
 use OCA\OpenRegister\Service\Hardening\PlatformSecurityReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(ReportHardeningControls::class)]
 #[CoversClass(HardeningReportAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\AddressAllowlist::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\FloorRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningReportService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningSettingsStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\ThrottledSurfaces::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ReportHardeningParityTest extends TestCase {
 
 	/**
