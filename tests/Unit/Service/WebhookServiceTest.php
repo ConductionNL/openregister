@@ -285,7 +285,8 @@ class WebhookServiceTest extends TestCase {
 	 * Invoke a method on the service, or on the collaborator that took it over.
 	 *
 	 * The payload methods moved to WebhookPayloadBuilder (build) and WebhookMappingRunner (apply,
-	 * getShortEventName); the old names still reach them.
+	 * getShortEventName), and the interception selection to WebhookInterceptionMatcher; the old
+	 * names still reach them.
 	 *
 	 * @param object $object     The service
 	 * @param string $methodName The method name as the service used to have it
@@ -299,8 +300,17 @@ class WebhookServiceTest extends TestCase {
 			'applyMappingTransformation' => ['runner', 'apply'],
 			'getShortEventName' => ['runner', 'getShortEventName'],
 		];
+		$matched = [
+			'findWebhooksForInterception' => 'find',
+			'hasInterceptionWebhooks' => 'any',
+			'matchesInterception' => 'matches',
+			'eventTypeToEventClass' => 'eventClass',
+		];
 		$target = $object;
-		if (isset($moved[$methodName]) === true) {
+		if (isset($matched[$methodName]) === true) {
+			$target = (new \ReflectionMethod(objectOrMethod: $object, method: 'interceptionMatcher'))->invoke($object);
+			$methodName = $matched[$methodName];
+		} elseif (isset($moved[$methodName]) === true) {
 			$builder = (new \ReflectionMethod(objectOrMethod: $object, method: 'payloadBuilder'))->invoke($object);
 			$target = $builder;
 			if ($moved[$methodName][0] === 'runner') {

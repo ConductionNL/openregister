@@ -99,53 +99,43 @@ class MailThreadService {
 	 * @return array<int, string> The file names by file id.
 	 */
 	private function readableSiblings(int $fileId, callable $mayRead): array {
-		$node = $this->nodeById(fileId: $fileId);
-		if ($node === null) {
+		$node = ($this->rootFolder->getById($fileId)[0] ?? null);
+		if (($node instanceof Node) === false) {
 			return [];
 		}
 
-		$readable = array_filter(
-			$this->mailSiblingsOf(node: $node, fileId: $fileId),
-			static fn (int $id): bool => $mayRead($id) === true,
-			ARRAY_FILTER_USE_KEY
-		);
+		$files = [$fileId => $node->getName()];
+		$siblings = self::listingBeside(node: $node);
 
-		return ([$fileId => $node->getName()] + $readable);
+		return ($files + self::readableOf(mails: self::mailSiblings(siblings: ($siblings ?? []), fileId: $fileId), mayRead: $mayRead));
 	}//end readableSiblings()
 
 	/**
-	 * The node of a file id, or null when there is none.
+	 * The listing of the folder a node sits in, or null when the folder cannot be listed.
 	 *
-	 * @param int $fileId The file id.
+	 * @param Node $node The node.
 	 *
-	 * @return Node|null The first node for the id.
+	 * @return array<int, Node>|null The listing, or null.
 	 */
-	private function nodeById(int $fileId): ?Node {
-		$node = ($this->rootFolder->getById($fileId)[0] ?? null);
-		if (($node instanceof Node) === false) {
+	private static function listingBeside(Node $node): ?array {
+		try {
+			return $node->getParent()->getDirectoryListing();
+		} catch (\Throwable) {
 			return null;
 		}
-
-		return $node;
-	}//end nodeById()
+	}//end listingBeside()
 
 	/**
-	 * The mail files beside a node, by file id; none when its folder cannot be listed.
+	 * The mail files the caller may read.
 	 *
-	 * @param Node $node   The mail file.
-	 * @param int  $fileId The file's id, left out of the result.
+	 * @param array<int, string> $mails   File names by id.
+	 * @param callable           $mayRead Whether the caller may read a file.
 	 *
 	 * @return array<int, string> File names by id.
 	 */
-	private function mailSiblingsOf(Node $node, int $fileId): array {
-		try {
-			$siblings = $node->getParent()->getDirectoryListing();
-		} catch (\Throwable) {
-			return [];
-		}
-
-		return self::mailSiblings(siblings: $siblings, fileId: $fileId);
-	}//end mailSiblingsOf()
+	private static function readableOf(array $mails, callable $mayRead): array {
+		return array_filter($mails, static fn (int $id): bool => $mayRead($id) === true, ARRAY_FILTER_USE_KEY);
+	}//end readableOf()
 
 	/**
 	 * The mail files beside the given one, by file id, without the file itself.

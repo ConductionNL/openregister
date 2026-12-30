@@ -103,16 +103,16 @@ class ErasurePreviewService implements ErasurePreviewServiceInterface {
 	 * The runner discovers once and uses the same hits for the staleness check
 	 * and for acting, instead of scanning every register twice.
 	 *
-	 * @param SubjectQuery                      $subject   Subject identifier value and optional type filter.
-	 * @param string                            $eraseMode `pseudonymise` or `whole-object`.
-	 * @param array<int, array<string, mixed>>  $hits      DataSubjectRequestServiceInterface::findSubjectObjects() output.
+	 * @param ErasurePreviewRun                $request The subject, its optional type filter and the requested mode, as asked.
+	 * @param array<int, array<string, mixed>> $hits    DataSubjectRequestServiceInterface::findSubjectObjects() output.
 	 *
 	 * @return array<string, mixed> The preview: counts, items, protected, digest.
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
-	public function previewFromHits(SubjectQuery $subject, string $eraseMode, array $hits): array {
-		$run = new ErasurePreviewRun(subjectId: trim($subject->subjectId), type: $subject->type, eraseMode: $this->normaliseMode(eraseMode: $eraseMode));
+	public function previewFromHits(ErasurePreviewRun $request, array $hits): array {
+		$mode = $this->normaliseMode(eraseMode: $request->eraseMode);
+		$run  = new ErasurePreviewRun(subjectId: trim($request->subjectId), type: $request->type, eraseMode: $mode);
 
 		return $this->previewOfHits(run: $run, hits: $hits);
 	}//end previewFromHits()

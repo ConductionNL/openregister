@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\SearchTrailOutcome;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\OpenRegister\Service\AuditSessionDigest;
+use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -81,7 +83,15 @@ class SearchTrailMapperMigratedTest extends TestCase {
 		$request->method('getMethod')->willReturn('GET');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->user);
-		return new SearchTrailMapper(db: $this->database->idbConnection(), request: $request, userSession: $session, logger: new NullLogger());
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValueString')->willReturn('instance-secret');
+		return new SearchTrailMapper(
+			db: $this->database->idbConnection(),
+			request: $request,
+			userSession: $session,
+			logger: new NullLogger(),
+			sessionDigest: new AuditSessionDigest($config)
+		);
 	}//end mapper()
 
 	/**
@@ -139,7 +149,8 @@ class SearchTrailMapperMigratedTest extends TestCase {
 		self::assertSame('GET', $stored->getHttpMethod());
 		self::assertSame('alice', $stored->getUser());
 		self::assertSame('Alice', $stored->getUserName());
-		self::assertSame('sess-1', $stored->getSession());
+		self::assertNotSame('sess-1', $stored->getSession(), 'the raw session id is never stored');
+		self::assertTrue(AuditSessionDigest::isHashed($stored->getSession()));
 		self::assertGreaterThanOrEqual(14, $stored->getSize());
 
 		$this->user = null;
