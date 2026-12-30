@@ -2104,3 +2104,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T22:26:49Z cc-5 end ConductionNL/openregister#22277 slice cascade rollback PR #22768
 2026-12-30T22:30:05Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T22:32:35Z cc-5 run-end 37m reason:other: no further buildable item: review queue held by siblings, remaining 22277 scenarios checked and not built or needing a browser or database; slices done: 22761, 22766, 22768 stories:ConductionNL/openregister#22272,ConductionNL/openregister#22277,ConductionNL/keepiq#3156
+2026-12-30T22:41:18Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
