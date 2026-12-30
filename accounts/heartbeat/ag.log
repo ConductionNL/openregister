@@ -675,4 +675,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T02:38:00Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T02:41:50Z ag-1 run-end 19m reason:other: reviews done, two coverage slice PRs opened (#21980, #21982); stopped here, clock shows under 45m but no further work took shape stories:ConductionNL/openregister#17037
 - 2026-12-30T02:44:04Z ag-1 run-end 22m reason:other: reviews done and three coverage slice PRs opened (#21980, #21982, #21983); run ended with time left, more untested classes remain stories:ConductionNL/openregister#17037
+2026-12-30T02:57:15Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:08:58Z ag-6 end ConductionNL/launchpad#5233,ConductionNL/stackiq#3676 resolved promotion conflicts, posted FIXED; approvals for learniq#4258 and portaliq#5926 refused by auto mode, claims released
+- 2026-12-30T03:08:58Z ag-6 run-end 16m reason:other: auto mode refused the APPROVE post on two promotion PRs stories:ConductionNL/launchpad#5233,ConductionNL/stackiq#3676
 2026-12-30T03:04:17Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
