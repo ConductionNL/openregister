@@ -313,3 +313,5 @@
 - 2026-12-27T04:10:16Z ag-8 run-end 6m reason:other: budget-stop, account week at 98% (USAGE 04:07Z) stories:
 2026-12-29T05:11:42Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T09:11:00Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:18:17Z ag-8 end ConductionNL/planninq#1922 PR #2037 (default columns in one bulk write) and branch feature/1922/copy-batch-columns (copy columns/phases in one write, waits on #2033)
+- 2026-12-30T09:18:17Z ag-8 run-end 7m reason:story-done-next-taken stories:ConductionNL/planninq#1922
