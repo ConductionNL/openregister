@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\DsarErasureRun;
 use OCA\OpenRegister\Service\DsarErasureStep;
+use OCA\OpenRegister\Service\DsarObjectAccess;
 use OCA\OpenRegister\Service\DsarStores;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -40,6 +41,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\DsarErasureStep
  * @uses   \OCA\OpenRegister\Service\DsarErasureRun
  * @uses   \OCA\OpenRegister\Service\DsarStores
+ * @uses   \OCA\OpenRegister\Service\DsarObjectAccess
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  *
  * @spec openspec/specs/gdpr-data-subject-rights/spec.md
@@ -89,8 +91,7 @@ final class DsarErasureStepTest extends TestCase {
 
 		$stores = new DsarStores(
 			db: $this->createMock(IDBConnection::class),
-			objects: $this->objects,
-			writer: $this->writer,
+			access: new DsarObjectAccess(objects: $this->objects, writer: $this->writer),
 			vrwMapper: $this->createMock(VerwerkingsactiviteitMapperInterface::class),
 			appConfig: $this->createMock(IAppConfig::class)
 		);

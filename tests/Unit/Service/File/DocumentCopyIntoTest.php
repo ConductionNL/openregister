@@ -83,7 +83,7 @@ class DocumentCopyIntoTest extends TestCase
         $old->method('getId')->willReturn(5);
         $new = $this->createMock(Folder::class);
         $new->method('getId')->willReturn(50);
-        $deeper->run->map($old, $new, 'folder');
+        $deeper->run->map([$old, $new], 'folder');
 
         $this->assertSame([5 => 50], $into->run->moved);
     }

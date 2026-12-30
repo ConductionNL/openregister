@@ -27,7 +27,11 @@ use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderBindGuard;
 use OCA\OpenRegister\Service\File\FolderBindRun;
+use OCA\OpenRegister\Service\File\FolderCaller;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
@@ -95,16 +99,15 @@ final class FolderBindGuardTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$services = new FolderManagementHandlerServices(
-			rootFolder: $this->root,
-			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-			registerMapper: $this->createMock(RegisterMapperInterface::class),
-			userSession: $this->createMock(IUserSession::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->logger,
-			eventDispatcher: $this->events,
-			mountCache: $this->createMock(IUserMountCache::class),
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
-		);
+ 	tree: new FolderTree(rootFolder: $this->root, mountCache: $this->createMock(IUserMountCache::class)),
+ 	records: new FolderRecordMappers(
+ 		objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+ 		registerMapper: $this->createMock(RegisterMapperInterface::class),
+ 		folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+ 	),
+ 	caller: new FolderCaller(userSession: $this->createMock(IUserSession::class), groupManager: $this->createMock(IGroupManager::class)),
+ 	signals: new FolderSignals(logger: $this->logger, eventDispatcher: $this->events)
+ );
 
 		$this->guard = new FolderBindGuard(services: $services);
 	}//end setUp()
