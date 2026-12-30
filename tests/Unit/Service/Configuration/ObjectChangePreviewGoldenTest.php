@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Configuration\ObjectChangePreview;
 use OCA\OpenRegister\Service\Configuration\ObjectPreviewTargets;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -38,14 +40,13 @@ use PHPUnit\Framework\TestCase;
  * slugs and what the object lookup finds. The preview row, every lookup and
  * every comparison are compared with fixtures/object-change-preview-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ObjectChangePreview
- * @uses   \OCA\OpenRegister\Service\Configuration\ObjectPreviewTargets
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ObjectChangePreview::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ObjectPreviewTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectChangePreviewGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/object-change-preview-golden.json';
 
