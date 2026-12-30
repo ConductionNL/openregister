@@ -23,12 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 use OCA\OpenRegister\Notifications\Service\Notification\SmsMessage;
 use OCA\OpenRegister\Notifications\Service\Notification\SmsRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SMS request is built from the source configuration, a number and a text.
  */
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\SmsMessage::class)]
+#[UsesClass(SmsRequest::class)]
 final class SmsMessageTest extends TestCase {
 
 	private const CONFIG = [SmsMessage::PATH_KEY => '/send', SmsMessage::SENDER_KEY => 'Gemeente'];

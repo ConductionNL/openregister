@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\SmsSender::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\SmsMessage::class)]
+#[UsesClass(SmsRequest::class)]
 final class SmsSenderTest extends TestCase {
 
 	/** @var MessageDispatcherInterface&MockObject */
