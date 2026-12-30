@@ -1385,3 +1385,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T06:28:47Z cb-5 end ConductionNL/launchpad#4672 slice QuicklinksContentValidator edge cases, PR launchpad#5263 into feature/test-coverage
 - 2026-12-30T06:28:47Z cb-5 run-end 30m reason:other: review queue claims all taken by siblings, learniq promotion held back by a red lint-check, launchpad lib already fully covered; one coverage slice opened stories:ConductionNL/launchpad#4672
 2026-12-30T06:31:05Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:45:27Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:59:45Z cb-2 end ConductionNL/dossiq#10431 PR 11002 opened
+- 2026-12-30T06:59:45Z cb-2 run-end 33m reason:story-done-next-taken stories:ConductionNL/dossiq#10431
