@@ -20,6 +20,7 @@ Every transition MUST be audited through the existing immutable hash-chained aud
 - **WHEN** a case in an intermediate state is advanced by a declared transition (e.g. `assign` then `collectEvidence`)
 - **THEN** the case `status` MUST change to the transition's target state
 - **AND** the transition MUST be recorded in the object's immutable audit trail
+- @e2e exclude covered in part by tests/Unit/Settings/DsarRegisterJsonTest.php::testAssignThenCollectEvidenceAdvancesTheCaseThroughItsDeclaredStates (phpunit, the shipped register JSON): `assign` then `collectEvidence` take a received case to `verifying` and then `evidence-collection`, and neither is open to a case that skipped the step before; the audit-trail entry is the lifecycle engine's and is not asserted there
 
 #### Scenario: Initial and final semantics are preserved
 - **WHEN** the extended lifecycle is imported
