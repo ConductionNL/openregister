@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 #[CoversClass(PublishedDigestRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class PublishedDigestRecordsTest extends TestCase {
 
 	/**

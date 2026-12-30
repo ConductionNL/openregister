@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ExpiredObjectSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryRequest::class)]
 final class ExpiredObjectSourcesTest extends TestCase {
 	public function testCarriesEverySource(): void {
 		$registers = $this->createMock(RegisterMapperInterface::class);

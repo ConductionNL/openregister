@@ -48,6 +48,7 @@ use OCP\IL10N;
 use OCP\IServerContainer;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -55,13 +56,10 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess;
 use OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Listener\LifecycleValidationListener
- * @uses \OCA\OpenRegister\Listener\LifecycleAttempt
- * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
- * @uses \OCA\OpenRegister\Listener\LifecycleEdit
- * @uses \OCA\OpenRegister\Listener\LifecycleEditReader
- */
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
 class LifecycleValidationListenerTest extends TestCase {
 
 	/**

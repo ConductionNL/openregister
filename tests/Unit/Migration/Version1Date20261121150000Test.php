@@ -30,17 +30,18 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Migration\Version1Date20261121150000
- * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
- *
  * @spec openspec/specs/zoeken-filteren/spec.md
- * @uses \OCA\OpenRegister\Service\Search\TextSearchSql
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261121150000::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchSql::class)]
 final class Version1Date20261121150000Test extends TestCase {
 
 	private IDBConnection&MockObject $db;

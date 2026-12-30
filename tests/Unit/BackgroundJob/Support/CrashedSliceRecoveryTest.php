@@ -23,14 +23,17 @@ use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\Support\CrashedSliceRecovery
- * @uses \OCA\OpenRegister\BackgroundJob\Support\CrashedSliceResume
- * @uses \OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim
- * @uses \OCA\OpenRegister\BackgroundJob\Support\FlowReapRun
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\Support\CrashedSliceRecovery::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\CrashedSliceResume::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\FlowReapRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowStream::class)]
 class CrashedSliceRecoveryTest extends TestCase {
 
 	private FlowRun $run;

@@ -25,14 +25,13 @@ use OCA\OpenRegister\Exception\ObjectStateMarker;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission;
 use OCA\OpenRegister\Search\Service\SizeTally;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation
- * @covers \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission
- * @covers \OCA\OpenRegister\Exception\ObjectStateMarker
- * @covers \OCA\OpenRegister\Search\Service\SizeTally
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\SizeTally::class)]
 final class MessageAndLocationObjectsTest extends TestCase {
 
 	public function testGitHubFileLocation(): void {

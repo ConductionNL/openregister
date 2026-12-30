@@ -11,6 +11,7 @@ use OCA\OpenRegister\Migration\Version1Date20260624000000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,10 +20,9 @@ use PHPUnit\Framework\TestCase;
  * The file_texts table loses `file_texts_solr_idx` and `indexed_in_solr`; registers and schemas lose
  * `published` and `depublished`. Each drop happens only when the index or column exists.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260624000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260624000000::class)]
 class Version1Date20260624000000Test extends TestCase {
 	use SchemaTableMockTrait;
 

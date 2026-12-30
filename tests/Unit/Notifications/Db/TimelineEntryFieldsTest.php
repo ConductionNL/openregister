@@ -16,11 +16,10 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Db;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\TimelineEntry
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
 final class TimelineEntryFieldsTest extends TestCase {
 
 	/**
