@@ -177,8 +177,22 @@ def exempt(pr):
     return ""
 
 
+# A promotion's head is a frozen snapshot of the stream, feature/promote/<stream>-<UTC stamp> (Ruben, 30 Dec 2026: a
+# promotion from the live stream branch grew with every stream merge, restarted its CI on each, and reached 1,965
+# commits without ever finishing a run); the old live-branch form feature/<stream> is still recognised.
+SNAPSHOT = re.compile(r"^feature/promote/(test-coverage|performance|refactoring)-\d{8}-\d{4}$")
+
+
+def promotion_stream(head):
+    """The stream branch a promotion head comes from (feature/<stream>), or None for any other branch."""
+    m = SNAPSHOT.match(head)
+    if m:
+        return f"feature/{m.group(1)}"
+    return head if STREAMS.match(head) else None
+
+
 def is_promotion(pr):
-    return pr["base"]["ref"] in ("main", "development") and bool(STREAMS.match(pr["head"]["ref"]))
+    return pr["base"]["ref"] in ("main", "development") and promotion_stream(pr["head"]["ref"]) is not None
 
 
 def author_worker(o, r, pr):
@@ -690,7 +704,7 @@ def cmd_promo_check(a):
     if not is_promotion(pr):
         print(f"{a.ref} is not a promotion PR")
         sys.exit(2)
-    stream, prs, loose = pr["head"]["ref"], set(), []
+    stream, prs, loose = promotion_stream(pr["head"]["ref"]), set(), []
     for c in gh(f"repos/{o}/{r}/pulls/{n}/commits?per_page=100", paginate=True):
         if len(c.get("parents", [])) >= 2:
             continue  # a merge commit: main brought into the stream, or a PR merged into it
