@@ -16,7 +16,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Listener\Support\PartyCarryOver;
 use OCA\OpenRegister\Service\Party\PartyAddressUnion;
-use OCA\OpenRegister\Service\Party\PartyDefinitionReader;
+use OCA\OpenRegister\Service\Party\PartyDefinition;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Listener\PartyAddressUnionRun
  * @uses   \OCA\OpenRegister\Listener\Support\PartyCarryOver
  * @uses   \OCA\OpenRegister\Service\Party\PartyDefinition
- * @uses   \OCA\OpenRegister\Service\Party\PartyDefinitionReader
+ * @uses   \OCA\OpenRegister\Service\Party\PartyDefinition
  */
 final class PartyAddressUnionTest extends TestCase {
 
@@ -87,7 +87,7 @@ final class PartyAddressUnionTest extends TestCase {
 	 * @return PartyCarryOver
 	 */
 	private function step(bool $union=true): PartyCarryOver {
-		$definition = PartyDefinitionReader::fromAnnotation(annotation: ['addressesProperty' => 'adressen', 'merge' => ['unionAddresses' => $union]]);
+		$definition = PartyDefinition::fromAnnotation(annotation: ['addressesProperty' => 'adressen', 'merge' => ['unionAddresses' => $union]]);
 
 		return new PartyCarryOver(survivorUuid: 'survivor', fromUuid: 'loser', operationId: 'op-1', definition: $definition);
 	}//end step()
@@ -172,7 +172,7 @@ final class PartyAddressUnionTest extends TestCase {
 	 */
 	public function testDefinitionOf(): void {
 		$survivor   = $this->party(uuid: 'survivor', addresses: []);
-		$definition = PartyDefinitionReader::fromAnnotation(annotation: []);
+		$definition = PartyDefinition::fromAnnotation(annotation: []);
 		$this->parties->method('definitionFor')->with($survivor)->willReturn($definition);
 		$union = new PartyAddressUnion(parties: $this->parties, objects: $this->objects);
 
