@@ -175,6 +175,14 @@ final class ObjectNoteNodeTest extends TestCase {
 
 		$notes->method('linkNote')->willReturnCallback(function (int $noteId, NoteSource $source): array {
 			$this->linked[$noteId] = $source->toArray();
+			foreach ($this->stored as $uuid => $list) {
+				foreach ($list as $i => $stored) {
+					if ($stored['id'] === $noteId && $source->externalId() !== null) {
+						$this->stored[$uuid][$i]['externalId'] = $source->externalId();
+					}
+				}
+			}
+
 			return ['id' => $noteId];
 		});
 
@@ -185,6 +193,11 @@ final class ObjectNoteNodeTest extends TestCase {
 
 		$notes->method('syncNote')->willReturnCallback(function (int $noteId, NoteDraft $draft): array {
 			$current = array_values(array_filter($this->stored[$draft->objectUuid] ?? [], static fn (array $n): bool => $n['id'] === $noteId))[0];
+			// As NoteSyncGuard::assertSyncable(): only a note whose stored id matches the draft's is rewritten.
+			if (($current['externalId'] ?? null) === null || $current['externalId'] !== $draft->externalId()) {
+				throw new \RuntimeException('Note is not linked to this source');
+			}
+
 			$changed = ($current['message'] !== $draft->message);
 			if ($changed === true) {
 				$this->synced[$noteId] = $draft->message;
@@ -356,7 +369,7 @@ final class ObjectNoteNodeTest extends TestCase {
 	private const BY_NOTE_ID = ['uuid' => '{{case}}', 'message' => '{{comment.body}}', 'noteId' => '{{comment.note}}', 'dedupe' => 'noteId'];
 
 	public function testAStepThatNamesANoteOnTheObjectSkipsIt(): void {
-		$this->stored['case-1'] = [['id' => 5, 'message' => 'First']];
+		$this->stored['case-1'] = [['id' => 5, 'message' => 'First', 'externalId' => 'note:5']];
 
 		$out = $this->note([['case' => 'case-1', 'comment' => ['note' => '5', 'body' => 'First']]], self::BY_NOTE_ID);
 
@@ -365,7 +378,7 @@ final class ObjectNoteNodeTest extends TestCase {
 	}
 
 	public function testANamedNoteIsSyncedWhenItsTextChanged(): void {
-		$this->stored['case-1'] = [['id' => 5, 'message' => 'First']];
+		$this->stored['case-1'] = [['id' => 5, 'message' => 'First', 'externalId' => 'note:5']];
 
 		$out = $this->note([['case' => 'case-1', 'comment' => ['note' => '5', 'body' => 'First, edited']]], ['sync' => true] + self::BY_NOTE_ID);
 
@@ -375,7 +388,7 @@ final class ObjectNoteNodeTest extends TestCase {
 	}
 
 	public function testANamedNoteIsRetiredWhenItsCommentWasDeleted(): void {
-		$this->stored['case-1'] = [['id' => 5, 'message' => 'First']];
+		$this->stored['case-1'] = [['id' => 5, 'message' => 'First', 'externalId' => 'note:5']];
 		$gone = [['case' => 'case-1', 'comment' => ['note' => '5', 'body' => '', 'deleted' => true]]];
 
 		$withSync = $this->note($gone, ['sync' => true, 'deleted' => '{{comment.deleted}}'] + self::BY_NOTE_ID);
@@ -395,9 +408,29 @@ final class ObjectNoteNodeTest extends TestCase {
 
 		$out = $this->note($items, self::BY_NOTE_ID);
 
-		$this->assertSame(['created', 'created'], array_column(array_column($out, '_note'), 'outcome'));
+		$this->assertSame([['outcome' => 'created', 'noteId' => 1], ['outcome' => 'created', 'noteId' => 2]], array_column($out, '_note'));
 		$this->assertSame(['New', 'Also new'], array_map(static fn (array $p): string => $p['draft']->message, $this->posted));
 		$this->assertNull($this->posted[0]['draft']->externalId(), 'the note carries no outside id');
+		$this->assertSame([1 => ['externalId' => 'note:1'], 2 => ['externalId' => 'note:2']], $this->linked, 'each new note is marked with its own id');
+	}
+
+	public function testANoteCreatedByIdIsSyncedOnTheNextRun(): void {
+		$out = $this->note([['case' => 'case-1', 'comment' => ['note' => '', 'body' => 'First']]], self::BY_NOTE_ID);
+		$noteId = $out[0]['_note']['noteId'];
+
+		$next = $this->note([['case' => 'case-1', 'comment' => ['note' => (string)$noteId, 'body' => 'First, edited']]], ['sync' => true] + self::BY_NOTE_ID);
+
+		$this->assertSame(['outcome' => 'updated', 'noteId' => $noteId], $next[0]['_note']);
+		$this->assertSame([$noteId => 'First, edited'], $this->synced);
+	}
+
+	public function testANamedNoteWrittenByHandIsNotRewritten(): void {
+		$this->stored['case-1'] = [['id' => 5, 'message' => 'Typed by a person']];
+
+		$out = $this->note([['case' => 'case-1', 'comment' => ['note' => '5', 'body' => 'Overwritten']]], ['sync' => true] + self::BY_NOTE_ID);
+
+		$this->assertSame('failed', $out[0]['_note']['outcome']);
+		$this->assertSame([], $this->synced, 'the sync guard keeps a note the flow did not write');
 	}
 
 	public function testAdoptionWithoutAnOutsideIdStampsNothing(): void {
@@ -406,7 +439,7 @@ final class ObjectNoteNodeTest extends TestCase {
 		$out = $this->note([['case' => 'case-1', 'comment' => ['note' => '', 'body' => 'Two words']]], ['adopt' => true] + self::BY_NOTE_ID);
 
 		$this->assertSame(['outcome' => 'adopted', 'noteId' => 40], $out[0]['_note']);
-		$this->assertSame([], $this->linked, 'no outside id is written onto the note');
+		$this->assertSame([40 => ['externalId' => 'note:40']], $this->linked, 'the note is marked with its own id, never an outside id');
 		$this->assertSame([], $this->posted);
 	}
 

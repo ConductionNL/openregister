@@ -22,14 +22,23 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
+
 /**
  * Finds the named note among the notes on its object, so skip, sync and retire can treat it as a known note.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) NoteSource::fromArray is the value's named constructor.
  *
  * @spec openspec/changes/object-note-by-note-id/specs/flow-object-notes-and-follows/spec.md
  */
 final class ObjectNoteById {
 
 	public const MODE = 'noteId';
+
+	/**
+	 * The prefix of the id a note this mode writes is marked with: its own note id, never an outside id.
+	 */
+	public const SELF = 'note:';
 
 	/**
 	 * Whether the step finds its note by note id.
@@ -126,4 +135,31 @@ final class ObjectNoteById {
 	public function linkable(array $note): bool {
 		return ($note['externalId'] ?? null) !== null || $this->applies(note: $note);
 	}//end linkable()
+	/**
+	 * The note as the step owns it: in this mode a note without an outside id is marked with its own
+	 * id (`note:<id>`), so the sync guard, which only rewrites a note whose stored id matches the
+	 * draft's, accepts the step's rewrite of a note it wrote and still refuses a note written by hand.
+	 *
+	 * @param array $note   The note.
+	 * @param int   $noteId The note the step means.
+	 *
+	 * @return array The note with `externalId` and `source` set to the self id; unchanged outside this
+	 *               mode or when the step gives an outside id.
+	 *
+	 * @spec openspec/changes/object-note-by-note-id/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function owned(array $note, int $noteId): array {
+		if ($this->applies(note: $note) === false || ($note['externalId'] ?? null) !== null || $noteId <= 0) {
+			return $note;
+		}
+
+		$raw = [];
+		if (($note['source'] ?? null) instanceof NoteSource) {
+			$raw = $note['source']->toArray();
+		}
+
+		$raw['externalId'] = self::SELF . $noteId;
+
+		return ['externalId' => $raw['externalId'], 'source' => NoteSource::fromArray(raw: $raw)] + $note;
+	}//end owned()
 }//end class

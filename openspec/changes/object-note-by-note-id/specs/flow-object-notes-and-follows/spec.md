@@ -23,13 +23,19 @@ The object-note step SHALL accept `dedupe: noteId` with a `noteId` key, and SHAL
 - GIVEN a note step with `dedupe: noteId` whose `noteId` is empty or names a note that is not on the object
 - WHEN the step runs
 - THEN the note is created without an outside id and its id is returned in `_note.noteId`
+- AND the note is marked with its own id (`note:<id>`), so a later run of the step may sync it
 
 #### Scenario: Adoption without an outside id stamps nothing
 - GIVEN a note step with `dedupe: noteId`, `adopt` and no `externalId`, and one unlinked note with the same text
 - WHEN the step runs
-- THEN the outcome is `adopted` with that note's id, and no external id is written onto it
+- THEN the outcome is `adopted` with that note's id, and the note is marked with its own id (`note:<id>`), never with an outside id
 
 #### Scenario: A note-id step without a noteId key is refused
 - GIVEN a note step with `dedupe: noteId` and no `noteId` key
 - WHEN its configuration is validated
 - THEN it is refused with a message naming `noteId`
+
+#### Scenario: A note the step did not write is never rewritten
+- GIVEN a note step with `dedupe: noteId`, `sync: true` and `noteId` set to a note on the object that carries no id (a note a person wrote)
+- WHEN the step runs with a different message
+- THEN the sync guard refuses the rewrite, the item fails and the note keeps its text

@@ -123,12 +123,17 @@ final class ObjectNotePosting {
 
 		$writer = $author();
 		$saved  = $this->created(draft: $this->draftOf(note: $note, author: $writer), author: $writer);
-
-		if ($note['externalId'] !== null && isset($this->present[$note['uuid']]) === true) {
-			$this->present[$note['uuid']]['ids'][$note['externalId']] = (int)($saved['id'] ?? 0);
+		$noteId = (int)($saved['id'] ?? 0);
+		$owned  = $this->byId->owned(note: $note, noteId: $noteId);
+		if ($owned['externalId'] !== $note['externalId']) {
+			$this->linked(noteId: $noteId, source: $owned['source']);
 		}
 
-		return ['outcome' => 'created', 'noteId' => (int)($saved['id'] ?? 0)];
+		if ($owned['externalId'] !== null && isset($this->present[$note['uuid']]) === true) {
+			$this->present[$note['uuid']]['ids'][$owned['externalId']] = $noteId;
+		}
+
+		return ['outcome' => 'created', 'noteId' => $noteId];
 	}//end post()
 
 	/**
@@ -248,6 +253,7 @@ final class ObjectNotePosting {
 	 */
 	private function adopt(array $note, int $noteId): array {
 		unset($this->present[$note['uuid']]['unlinked'][$noteId]);
+		$note = $this->byId->owned(note: $note, noteId: $noteId);
 		if ($note['externalId'] !== null) {
 			$source = (($note['source'] ?? null) ?? NoteSource::fromArray(raw: ['externalId' => $note['externalId']]));
 			$this->linked(noteId: $noteId, source: $source);
@@ -387,7 +393,9 @@ final class ObjectNotePosting {
 			return ['synced' => ($this->present[$note['uuid']]['texts'][$noteId] ?? null) !== $note['message']];
 		}
 
-		return $this->notes->syncNote(noteId: $noteId, draft: $this->linkedDraft(note: $note));
+		$draft = $this->linkedDraft(note: $this->byId->owned(note: $note, noteId: $noteId));
+
+		return $this->notes->syncNote(noteId: $noteId, draft: $draft);
 	}//end synced()
 
 	/**

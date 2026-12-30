@@ -91,4 +91,21 @@ class ObjectNoteByIdTest extends TestCase {
 		$this->assertTrue($byId->linkable(['externalId' => null, 'dedupe' => 'noteId']));
 		$this->assertFalse($byId->linkable(['externalId' => null, 'dedupe' => 'externalId']));
 	}//end testANoteIsLinkableBySourceIdOrNoteIdMode()
+	/**
+	 * In this mode a note without an outside id is owned through its own id; an outside id, another
+	 * mode or no note leaves it as it is.
+	 *
+	 * @return void
+	 */
+	public function testANoteIsOwnedThroughItsOwnId(): void {
+		$byId  = new ObjectNoteById();
+		$note  = ['dedupe' => 'noteId', 'externalId' => null, 'source' => null];
+		$owned = $byId->owned($note, 5);
+
+		$this->assertSame('note:5', $owned['externalId']);
+		$this->assertSame(['externalId' => 'note:5'], $owned['source']->toArray());
+		$this->assertSame($note, $byId->owned($note, 0));
+		$this->assertSame(['externalId' => 'c-1'] + $note, $byId->owned(['externalId' => 'c-1'] + $note, 5));
+		$this->assertSame(['dedupe' => 'externalId', 'externalId' => null], $byId->owned(['dedupe' => 'externalId', 'externalId' => null], 5));
+	}//end testANoteIsOwnedThroughItsOwnId()
 }//end class
