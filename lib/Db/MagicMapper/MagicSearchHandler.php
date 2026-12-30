@@ -189,11 +189,11 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private array $ignoredFilters = [];
 
 	/**
-	 * The organisation boundary decisions, created on first use (see getOrganisationBoundary()).
+	 * The organisation boundary decisions, created with the handler (see getOrganisationBoundary()).
 	 *
-	 * @var OrganisationBoundaryRules|null
+	 * @var OrganisationBoundaryRules
 	 */
-	private ?OrganisationBoundaryRules $organisationBoundary = null;
+	private readonly OrganisationBoundaryRules $organisationBoundary;
 
 	/**
 	 * The pg_trgm probe, built on first use.
@@ -289,18 +289,14 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @param MagicSearchSettings|null       $settings             Accent folding, stemmed text search and the probe
 	 *                                                             cache; none folds wherever the database can and
 	 *                                                             probes every request
-	 * @param OrganisationBoundaryRules|null $organisationBoundary The organisation boundary decisions the caller also
-	 *                                                             reads, so both share one state; none creates them
-	 *                                                             on first use
 	 */
 	public function __construct(
 		MagicSearchCore $core,
 		MagicSearchAccess $access,
 		?MagicSearchColumns $columns = null,
 		?MagicSearchSettings $settings = null,
-		?OrganisationBoundaryRules $organisationBoundary = null,
 	) {
-		$this->organisationBoundary = $organisationBoundary;
+		$this->organisationBoundary = new OrganisationBoundaryRules(access: $access);
 		$this->core     = $core;
 		$this->access   = $access;
 		$this->columns  = ($columns ?? new MagicSearchColumns());
@@ -1192,18 +1188,13 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * The organisation boundary decisions this handler's reads take.
 	 *
 	 * The handler's own SQL is built from these decisions. MagicMapper
-	 * creates the rules and passes them in, so it reads the same decision
-	 * without going through this handler.
+	 * reads the same rules from here, so both share one state.
 	 *
-	 * @return OrganisationBoundaryRules The rules, given or created on first use.
+	 * @return OrganisationBoundaryRules The rules, created with the handler.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function getOrganisationBoundary(): OrganisationBoundaryRules {
-		if ($this->organisationBoundary === null) {
-			$this->organisationBoundary = new OrganisationBoundaryRules(access: $this->access);
-		}
-
 		return $this->organisationBoundary;
 	}//end getOrganisationBoundary()
 
@@ -4322,7 +4313,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string One of the ARCHIVED_* constants.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function resolveArchivedMode(array $query): string {
 		return (new ArchivedLens())->modeOf(query: $query);

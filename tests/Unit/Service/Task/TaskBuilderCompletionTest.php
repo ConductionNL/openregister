@@ -26,16 +26,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The completion carry-over of a migrated task (#3575).
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskBuilder
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Task\TaskPriority
- * @uses \OCA\OpenRegister\Service\Task\TaskState
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskPriority::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
 class TaskBuilderCompletionTest extends TestCase {
 
 	/**

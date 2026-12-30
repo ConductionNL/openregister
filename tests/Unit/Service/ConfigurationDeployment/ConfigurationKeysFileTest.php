@@ -26,61 +26,81 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationKeyRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
 /**
- * Every declared key is stored in one of the registry's types, reserved keys say why and are
- * never also declared, and the registry answers from the file.
- *
- * @covers \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationKeyRegistry
+ * The key tables ConfigurationKeyRegistry reads from configuration-keys.json:
+ * every declared key has one of the registry's TYPE_* shapes, every reserved
+ * key gives a reason, and every open prefix ends in a dot.
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationKeyRegistry::class)]
 class ConfigurationKeysFileTest extends TestCase {
-	private const FILE = __DIR__ . '/../../../../lib/Service/ConfigurationDeployment/configuration-keys.json';
 
-	private function tables(): array {
-		return json_decode((string) file_get_contents(self::FILE), true, 3, JSON_THROW_ON_ERROR);
+	/**
+	 * @param string $table The table's key in the JSON file
+	 *
+	 * @return array<int|string, string>
+	 */
+	private static function keys(string $table): array {
+		return (new ReflectionMethod(ConfigurationKeyRegistry::class, 'keys'))->invoke(null, $table);
 	}
 
-	public function testTheFileHoldsTheThreeTables(): void {
-		$this->assertSame(['declared', 'reserved', 'openPrefixes'], array_keys($this->tables()));
-	}
-
-	public function testEveryDeclaredKeyHasAKnownType(): void {
-		$types = [
+	public function testEveryDeclaredKeyHasOneOfTheRegistrysShapes(): void {
+		$shapes = [
 			ConfigurationKeyRegistry::TYPE_OBJECT,
 			ConfigurationKeyRegistry::TYPE_STRING,
 			ConfigurationKeyRegistry::TYPE_BOOLEAN,
 			ConfigurationKeyRegistry::TYPE_INTEGER,
 		];
-		foreach ($this->tables()['declared'] as $key => $type) {
-			$this->assertContains($type, $types, $key);
+
+		$this->assertCount(12, self::keys('declared'));
+		$this->assertSame([], array_diff(self::keys('declared'), $shapes));
+		$this->assertSame(ConfigurationKeyRegistry::TYPE_OBJECT, self::keys('declared')['rbac']);
+		$this->assertSame(ConfigurationKeyRegistry::TYPE_BOOLEAN, self::keys('declared')['flow_kill_switch']);
+		$this->assertSame(ConfigurationKeyRegistry::TYPE_INTEGER, self::keys('declared')['party_query_cap']);
+	}
+
+	public function testEveryReservedKeyGivesAReasonAndIsNotDeclared(): void {
+		$this->assertSame(
+			['configuration_four_eyes', 'configuration_drafting', 'configuration_draft_set'],
+			array_keys(self::keys('reserved'))
+		);
+		foreach (self::keys('reserved') as $key => $reason) {
+			$this->assertNotSame('', trim($reason), $key);
+			$this->assertArrayNotHasKey($key, self::keys('declared'));
 		}
 	}
 
-	public function testReservedKeysSayWhyAndAreNotDeclared(): void {
-		$tables = $this->tables();
-		foreach ($tables['reserved'] as $key => $reason) {
-			$this->assertNotSame('', $reason, $key);
-			$this->assertArrayNotHasKey($key, $tables['declared']);
-		}
+	public function testEveryOpenPrefixEndsInADot(): void {
+		$this->assertSame(
+			['register.', 'schema.', 'integration.', 'notification.', 'lifecycle.', 'permission.', 'bundle.'],
+			self::keys('openPrefixes')
+		);
 	}
 
-	public function testOpenPrefixesAreAListEndingInADot(): void {
-		$prefixes = $this->tables()['openPrefixes'];
-		$this->assertTrue(array_is_list($prefixes));
-		foreach ($prefixes as $prefix) {
-			$this->assertStringEndsWith('.', $prefix);
-		}
+	public function testTheFileHoldsTheThreeTables(): void {
+		$this->assertSame(['declared', 'reserved', 'openPrefixes'], array_keys(self::tables()));
 	}
 
 	public function testTheRegistryAnswersFromTheFile(): void {
-		$registry = new ConfigurationKeyRegistry();
-		$tables = $this->tables();
+		$registry   = new ConfigurationKeyRegistry();
+		$tables     = self::tables();
 		$vocabulary = $registry->vocabulary();
 		$this->assertSame($tables['declared'], $vocabulary['instanceKeys']);
 		$this->assertSame($tables['openPrefixes'], $vocabulary['openPrefixes']);
 		$this->assertSame($tables['reserved'], $vocabulary['reserved']);
 		$this->assertSame(ConfigurationKeyRegistry::TYPE_INTEGER, $registry->typeOf('party_query_cap'));
 		$this->assertSame(ConfigurationKeyRegistry::TYPE_ANY, $registry->typeOf('register.anything'));
+	}
+
+	/**
+	 * @return array<string, array<int|string, string>>
+	 */
+	private static function tables(): array {
+		$file = __DIR__.'/../../../../lib/Service/ConfigurationDeployment/configuration-keys.json';
+
+		return json_decode((string) file_get_contents($file), true, 3, JSON_THROW_ON_ERROR);
 	}
 }

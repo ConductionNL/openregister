@@ -39,24 +39,25 @@ use OCA\OpenRegister\Service\Schema\SchemaRevalidationService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * A preview of renaming `omschrijving` lists the saved view that sorts on it, next to the sample.
  *
- * @covers \OCA\OpenRegister\Controller\SchemaMigrationController
- * @uses \OCA\OpenRegister\Controller\Support\RetentionPlatform
- * @uses \OCA\OpenRegister\Controller\Support\SchemaMigrationControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\SchemaMigrationDomain
- * @uses \OCA\OpenRegister\Controller\Support\SchemaMigrationMappers
- * @uses \OCA\OpenRegister\Service\Schema\RenameReferenceWarnings
- * @uses \OCA\OpenRegister\Service\Schema\MigrationRequest
- * @uses \OCA\OpenRegister\Db\Schema
- *
- * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @spec openspec/specs/schema-migration/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Controller\SchemaMigrationController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\RenameReferenceWarnings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\MigrationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SchemaMigrationControllerRenameWarningsTest extends TestCase {
 
 	public function testThePreviewListsTheSavedViewThatNamesTheRenamedProperty(): void {

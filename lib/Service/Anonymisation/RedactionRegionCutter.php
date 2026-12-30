@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ trait RedactionRegionCutter {
 	 *
 	 * @return string The concatenated regions, or an empty string.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	private function between(string $haystack, array $markers): string {
 		[$start, $end] = $markers;
@@ -72,7 +72,7 @@ trait RedactionRegionCutter {
 	 *
 	 * @return string The region followed by its text.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	private function withText(string $region): string {
 		if ($region === '' || str_contains($region, '<') === false) {

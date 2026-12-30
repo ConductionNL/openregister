@@ -18,15 +18,15 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Files\FilesRegistrar;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each registrar reads its interface => class pairs from a JSON file beside it.
- *
- * @covers \OCA\OpenRegister\Db\DbRegistrar
- * @covers \OCA\OpenRegister\Files\FilesRegistrar
  */
+#[CoversClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Files\FilesRegistrar::class)]
 final class RegistrarBindingFilesTest extends TestCase {
 
 	/**
@@ -36,8 +36,8 @@ final class RegistrarBindingFilesTest extends TestCase {
 	 */
 	public static function registrars(): array {
 		return [
-			'db'    => [DbRegistrar::class, 97],
-			'files' => [FilesRegistrar::class, 59],
+			'db'    => [DbRegistrar::class, 98],
+			'files' => [FilesRegistrar::class, 61],
 		];
 	}//end registrars()
 

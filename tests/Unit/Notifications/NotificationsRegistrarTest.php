@@ -31,18 +31,18 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\IAppContainer;
 use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\IAppData;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\NotificationsRegistrar
- * @uses   \OCA\OpenRegister\Notifications\Service\WebPush\HexIconService
- * @uses \OCA\OpenRegister\Notifications\NotificationsWiring
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
- * @uses \OCA\OpenRegister\Notification\NotifierRegistrar
- * @uses \OCA\OpenRegister\Notifications\Service\ObjectTimeline
- * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\NotificationsRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\WebPush\HexIconService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\NotificationsWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\NotifierRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\ObjectTimeline::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class NotificationsRegistrarTest extends TestCase {
 
 	/**

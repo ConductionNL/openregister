@@ -45,36 +45,36 @@ use OCA\OpenRegister\Search\Service\Quality\TextGroupFinder;
 use OCA\OpenRegister\Search\Service\Quality\TextGroups;
 use OCA\OpenRegister\Service\Quality\TextSignature;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Quality\TextGroups
- * @covers \OCA\OpenRegister\Search\Service\Quality\TextGroupFinder
- * @covers \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::findTextGroups
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
- * @uses   \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
- * @uses   \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Service\Quality\TextSignature
- * @uses   \OCA\OpenRegister\Db\TextSignature
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRunSources
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupTextSources
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\TextGroups::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)]
+#[CoversMethod(\OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::class, 'findTextGroups')]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupScoringSources::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\PayloadComparator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRunSources::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupTextSources::class)]
 final class TextGroupsTest extends TestCase {
 
 	/**

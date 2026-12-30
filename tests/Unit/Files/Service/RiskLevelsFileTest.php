@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -21,9 +22,8 @@ use ReflectionMethod;
  * The risk tables RiskLevelService reads from risk-levels.json: every entity
  * type the vocabulary names has a base tier, every tier is one of the
  * service's RISK_* levels, and the levels rank from none to very high.
- *
- * @covers \OCA\OpenRegister\Files\Service\RiskLevelService
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\RiskLevelService::class)]
 class RiskLevelsFileTest extends TestCase {
 
 	/**

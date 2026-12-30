@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Rdf;
 
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -31,12 +33,11 @@ use PHPUnit\Framework\TestCase;
  * REQ-SIE-010: Turtle and JSON-LD parse into one graph; an unparseable document is refused
  * with 422 rdf_parse_failed and its position; a JSON-LD context is never fetched.
  *
- * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
- * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\InlineJsonLdLoader
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException
- *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
  */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Rdf\InlineJsonLdLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException::class)]
 class RdfDocumentParserTest extends TestCase {
 
 	private const EX = 'https://example.org/vocab/trees#';

@@ -52,7 +52,7 @@ final class FlowLogItemCap {
 	 *
 	 * @return array{count: int, truncated: bool, items: array<int, mixed>} The sample.
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-step-trace-keeps-each-sampled-item-under-a-byte-cap
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-step-trace-keeps-each-sampled-item-under-a-byte-cap-req-frls-006
 	 */
 	public function sample(array $items): array {
 		$total = count($items);
@@ -71,7 +71,7 @@ final class FlowLogItemCap {
 	 *
 	 * @return array<int, mixed> The same items, an oversize one replaced by its marker.
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-step-trace-keeps-each-sampled-item-under-a-byte-cap
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-step-trace-keeps-each-sampled-item-under-a-byte-cap-req-frls-006
 	 */
 	public function capAll(array $items): array {
 		return array_map(fn (mixed $item): mixed => $this->cap(item: $item), $items);
@@ -84,7 +84,7 @@ final class FlowLogItemCap {
 	 *
 	 * @return mixed The item, or `{json: {_logTruncated: true, bytes, preview}}`.
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-step-trace-keeps-each-sampled-item-under-a-byte-cap
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-step-trace-keeps-each-sampled-item-under-a-byte-cap-req-frls-006
 	 */
 	public function cap(mixed $item): mixed {
 		$encoded = json_encode($item, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR));

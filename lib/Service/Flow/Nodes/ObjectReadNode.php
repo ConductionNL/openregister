@@ -180,9 +180,9 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
-	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	#[\Override]
 	public function configForm(): array {
@@ -221,7 +221,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @throws UnexpectedValueException When an option has the wrong shape.
 	 *
-	 * @spec openspec/changes/flow-object-read-pages/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-object-read-step-can-read-one-page-per-repeat-pass
 	 */
 	private function assertOptionShapes(array $config): void {
 		if (array_key_exists('filters', $config) === true && is_array($config['filters']) === false) {

@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The read side of the object sharing API: its targets and its logger.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class ObjectSharingReads {
 	/**
@@ -36,7 +36,7 @@ final class ObjectSharingReads {
 	 * @param ObjectSharingTargets $targets The object and its register and schema.
 	 * @param LoggerInterface      $logger  Records unexpected failures.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectSharingTargets $targets,

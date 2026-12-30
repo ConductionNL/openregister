@@ -34,18 +34,18 @@ use OCA\OpenRegister\Db\AuditTrailPayloadHelper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrailPageQuery
- * @covers \OCA\OpenRegister\Db\AuditTrailPayloadHelper
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrailFilterTerm
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditPageRequest
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailPageQuery::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailPayloadHelper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailFilterTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditPageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class AuditTrailQueryHelpersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

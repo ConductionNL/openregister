@@ -11,27 +11,29 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service
  *
- * @spec openspec/changes/platform-comments-entity/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Service\CommentsCollectionCatalog;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\CommentsCollectionCatalog
- * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
- */
+#[CoversClass(\OCA\OpenRegister\Service\CommentsCollectionCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class CommentsCollectionCatalogTest extends TestCase {
 
 	private AppDeepLinksInterface&MockObject $deepLinks;
@@ -49,6 +51,14 @@ class CommentsCollectionCatalogTest extends TestCase {
 
 	private function catalog(): CommentsCollectionCatalog {
 		return new CommentsCollectionCatalog($this->deepLinks, $this->apps, $this->urls, $this->createMock(LoggerInterface::class));
+	}
+
+	private function object(int $registerId, int $schemaId): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setRegister((string)$registerId);
+		$object->setSchema((string)$schemaId);
+
+		return $object;
 	}
 
 	private function claims(string ...$appIds): void {
@@ -83,15 +93,15 @@ class CommentsCollectionCatalogTest extends TestCase {
 		);
 		$catalog = $this->catalog();
 
-		$this->assertTrue($catalog->accepts('dossiq', 3, 7));
-		$this->assertFalse($catalog->accepts('dossiq', 3, 8));
-		$this->assertFalse($catalog->accepts('dossiq', 4, 9));
+		$this->assertTrue($catalog->accepts('dossiq', $this->object(registerId: 3, schemaId: 7)));
+		$this->assertFalse($catalog->accepts('dossiq', $this->object(registerId: 3, schemaId: 8)));
+		$this->assertFalse($catalog->accepts('dossiq', $this->object(registerId: 4, schemaId: 9)));
 	}
 
 	public function testTheLegacyCollectionAcceptsEveryObject(): void {
 		$this->deepLinks->expects($this->never())->method('resolve');
 
-		$this->assertTrue($this->catalog()->accepts('openregister', 4, 9));
+		$this->assertTrue($this->catalog()->accepts('openregister', $this->object(registerId: 4, schemaId: 9)));
 	}
 
 	public function testEachCollectionCarriesTheAppsNameAndIcon(): void {

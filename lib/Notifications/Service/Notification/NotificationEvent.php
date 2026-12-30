@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * The object an event happened on, the trigger, and the trigger's extras.
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class NotificationEvent {
 

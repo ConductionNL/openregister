@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\Operations;
 use DateTime;
 use OCA\OpenRegister\Exception\ConsistencyCheckWouldWriteException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IAppConfig;
 use OCP\IDBConnection;
 use Throwable;
 
@@ -73,6 +74,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 * @param array<string, array<string, mixed>>|null $probes      The probes, or null for the shipped set.
 	 * @param IndexReconciliationProbes|null           $indexProbes  The search index probes, added to the shipped set.
 	 * @param PublishedDigestProbes|null               $digestProbes The published file digest probe, added to the shipped set.
+	 * @param IAppConfig|null                          $appConfig    Says whether the object index is complete; null skips that check.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
@@ -82,6 +84,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 		?array $probes = null,
 		?IndexReconciliationProbes $indexProbes = null,
 		?PublishedDigestProbes $digestProbes = null,
+		private readonly ?IAppConfig $appConfig = null,
 	) {
 		$this->probes = ($probes ?? array_merge(
 			$this->shippedProbes(),
@@ -313,6 +316,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 			'description' => 'A relation row whose target object no longer exists in the object table.',
 			'repair' => 'Delete the relation rows.',
 			'table' => 'openregister_object_relations',
+			'skip' => $this->objectIndexSkip(),
 			'query' => static function (IQueryBuilder $qb): IQueryBuilder {
 				$qb->select('id', 'uuid', 'source_uuid', 'target_uuid')
 					->from('openregister_object_relations');
@@ -334,6 +338,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 			'description' => 'A follow row whose object no longer exists in the object table.',
 			'repair' => 'Delete the follow rows.',
 			'table' => 'openregister_watchers',
+			'skip' => $this->objectIndexSkip(),
 			'query' => static function (IQueryBuilder $qb): IQueryBuilder {
 				$qb->select('id', 'object_uuid', 'user_id')
 					->from('openregister_watchers');
@@ -345,7 +350,28 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	}//end orphanFollowsProbe()
 
 	/**
-	 * Narrow a query to rows whose object column names an object that no longer exists.
+	 * Why the orphan probes cannot run yet, or null when they can.
+	 *
+	 * Objects live in the magic tables, and `openregister_object_index` lists every one of them once its
+	 * backfill is complete. Until then a live object may be missing from it, and a probe over it would
+	 * report that object's relations and follows as orphaned.
+	 *
+	 * @return string|null The reason, or null when the object index is complete.
+	 */
+	private function objectIndexSkip(): ?string {
+		if ($this->appConfig === null || $this->appConfig->getValueString('openregister', 'object_index_complete', '0') === '1') {
+			return null;
+		}
+
+		return 'The object index is not complete yet, so a live object could be reported as gone. Run the object index backfill first.';
+
+	}//end objectIndexSkip()
+
+	/**
+	 * Narrow a query to rows whose object column names an object that exists nowhere.
+	 *
+	 * An object is there when the legacy `openregister_objects` table or the object index of the magic
+	 * tables lists its uuid, soft-deleted or not.
 	 *
 	 * @param IQueryBuilder $qb     The query, already selecting from the table.
 	 * @param string        $column The column holding the object uuid.
@@ -353,16 +379,14 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 * @return IQueryBuilder The narrowed query.
 	 */
 	private static function whereObjectIsGone(IQueryBuilder $qb, string $column): IQueryBuilder {
-		$sub = $qb->getConnection()->getQueryBuilder();
-		$sub->select('uuid')->from('openregister_objects');
+		$legacy = $qb->getConnection()->getQueryBuilder();
+		$legacy->select('uuid')->from('openregister_objects');
+		$indexed = $qb->getConnection()->getQueryBuilder();
+		$indexed->select('uuid')->from('openregister_object_index');
 
 		return $qb->where($qb->expr()->isNotNull($column))
-			->andWhere(
-				$qb->expr()->notIn(
-					$column,
-					$qb->createFunction($sub->getSQL())
-				)
-			);
+			->andWhere($qb->expr()->notIn($column, $qb->createFunction($legacy->getSQL())))
+			->andWhere($qb->expr()->notIn($column, $qb->createFunction($indexed->getSQL())));
 
 	}//end whereObjectIsGone()
 

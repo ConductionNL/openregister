@@ -75,5 +75,8 @@ regression risk). The verdict and reasoning MUST be recorded with `file:line`
 evidence.
 
 #### Scenario: A deferred opt-in marker validator is left in place, documented
-- **WHEN** orphan-auth flags a DI-registered but unconsumed marker validator whose own docblock defers wiring ("wire into schema-save when write-time enforcement is desired")
-- **THEN** the method MUST be left in place with a recorded UNSURE/deferred verdict and a follow-up note, NOT force-wired or force-deleted
+- **GIVEN** `PropertyReferenceTypeValidator` and `PropertySemanticReferenceValidator` in `lib/Service/Integration/`, both registered in DI by `IntegrationServiceWiring` and neither called from the schema-save path, whose docblocks defer wiring them into schema create and update
+- **WHEN** orphan-auth flags their `validate()` or `validateAll()` (the latter shared through `PropertyReferenceValidationTrait`)
+- **THEN** the methods MUST be left in place with a recorded UNSURE/deferred verdict and a follow-up note, NOT force-wired or force-deleted
+- **AND** both validators MUST stay registered and `validateAll()` MUST keep refusing an invalid property by name, so wiring them later needs no new code
+- @e2e exclude a code-wide property of two unwired validators, no screen of its own; asserted by phpunit:Service\Integration\IntegrationWiringTest::testTheRegistryRouterValidatorsLeavesControllersAndProvidersAreRegistered, phpunit:Service\Integration\PropertySemanticReferenceValidatorTest::testValidateAllNamesStringKeyedPropertiesAndSkipsNonArrays and phpunit:Service\Integration\PropertyReferenceTypeValidatorTest::testValidateAllStopsAtFirstInvalidProperty

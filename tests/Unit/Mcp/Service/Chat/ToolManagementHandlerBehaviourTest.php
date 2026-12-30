@@ -30,15 +30,15 @@ use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler;
 use OCA\OpenRegister\Mcp\Service\ToolRegistry;
 use OCA\OpenRegister\Mcp\Tool\ToolInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ToolParameterSchema
- * @uses   \OCA\OpenRegister\Mcp\Db\Agent
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ToolParameterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
 class ToolManagementHandlerBehaviourTest extends TestCase {
 
 	private ToolRegistry&MockObject $registry;

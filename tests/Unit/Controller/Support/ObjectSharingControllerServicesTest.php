@@ -23,19 +23,19 @@ use OCA\OpenRegister\Service\Authorization\GrantCeiling;
 use OCA\OpenRegister\Service\Rbac\ObjectDenyWriter;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The object sharing controller reaches every service under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices
- * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingGranter
- * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingReads
- * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingStores
- * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingTargets
- * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingWrites
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectSharingGranter::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectSharingReads::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectSharingStores::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectSharingTargets::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectSharingWrites::class)]
 class ObjectSharingControllerServicesTest extends TestCase {
 
 	/**

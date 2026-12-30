@@ -16,17 +16,19 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\EntityRelationRows;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\EntityRelationRows
- * @uses \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
 class EntityRelationBuildGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/entity-relation-build-golden.json';
 

@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/skos-concept-registers/specs/skos-concept-registers/spec.md#skos-003
+ * @spec openspec/specs/skos-concept-registers/spec.md#requirement-bundled-tooi-seed-vocabularies-skos-003
  */
 
 declare(strict_types=1);

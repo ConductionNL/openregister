@@ -522,7 +522,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|false|null The template, false when uncompilable, null without a sequence store.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
+	 * @spec openspec/specs/approval-workflow/spec.md
 	 */
 	private function chainTemplate(ObjectEntity $object, string $chainKey): array|false|null {
 		if ($this->sequences === null) {
@@ -550,7 +550,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
+	 * @spec openspec/specs/approval-workflow/spec.md
 	 */
 	private function startDecision(array $pending, string $submitter): void {
 		if ($this->sequences === null) {
@@ -566,7 +566,8 @@ class ChangeGateListener implements IEventListener {
 		$service = $this->sequences->sequenceService;
 		$service->provision(
 			chain: $service->chain(template: $pending['template']),
-			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: $requester, registerId: self::registerIdOf(object: $base))
+			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: $requester)
+				->inRegister(registerId: self::registerIdOf(object: $base))
 		);
 	}//end startDecision()
 

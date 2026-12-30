@@ -1,4 +1,4 @@
-/**
+/*!
  * BulkRecomputeDialog: a dry run over the selection first, then the real
  * recompute, and a queued run above the endpoint's limit.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import BulkRecomputeDialog, { countsOf } from './BulkRecomputeDialog.vue'

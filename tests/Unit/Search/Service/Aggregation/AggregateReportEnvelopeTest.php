@@ -22,12 +22,12 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
 class AggregateReportEnvelopeTest extends TestCase {
 
 	public function testSingleMetricGroupsBecomeRowsNamedByFieldAndMetric(): void {
@@ -65,6 +65,12 @@ class AggregateReportEnvelopeTest extends TestCase {
 
 		$this->assertSame(['sum_bedrag' => 'sum_bedrag', 'sum_btw' => 'sum_btw'], $names);
 	}//end testAMetricUsedTwiceKeepsTheRunnerKey()
+
+	public function testThePrimaryMetricNameIsTheFirstEntrysColumn(): void {
+		$this->assertSame('avg', AggregateReportEnvelope::primaryMetricName(metrics: [['metric' => 'avg', 'field' => 'bedrag'], ['metric' => 'count', 'field' => null]]));
+		$this->assertSame('sum_bedrag', AggregateReportEnvelope::primaryMetricName(metrics: [['metric' => 'sum', 'field' => 'bedrag'], ['metric' => 'sum', 'field' => 'btw']]));
+		$this->assertSame('', AggregateReportEnvelope::primaryMetricName(metrics: []));
+	}//end testThePrimaryMetricNameIsTheFirstEntrysColumn()
 
 	public function testCrossTabKeysAreReadThroughTheSelfColumn(): void {
 		$rows = AggregateReportEnvelope::rows(

@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
  */
 
 declare(strict_types=1);
@@ -45,8 +45,6 @@ use Psr\Log\LoggerInterface;
  * take none either. Both return the same object to the caller whether a number
  * was burnt or not, so the call count is the only thing that separates a
  * working guard from a counter quietly running away.
- *
- * @coversDefaultClass \OCA\OpenRegister\Listener\GeneratedIdentifierListener
  */
 class GeneratedIdentifierListenerTest extends TestCase {
 

@@ -59,18 +59,14 @@ final class FlowRunConsentGate {
 	 * or be denied after a schedule is saved and before it fires, and the point
 	 * of a revocation is that the next firing stops.
 	 *
-	 * @param string               $flowId      The flow.
-	 * @param string               $trigger     How the run was triggered.
-	 * @param array<string, mixed> $attribution The resolved attribution (declaredBy, user).
+	 * @param DelegatedRun $run The flow, how it was triggered, who declared it and whom it runs as.
 	 *
 	 * @return array<string, mixed>|null What to park the run for, or null when it may run.
 	 *
 	 * @spec openspec/specs/delegated-identity/spec.md
 	 */
-	public function check(string $flowId, string $trigger, array $attribution): ?array {
-		return (new FlowDelegationCheck($this->container, $this->logger))->verify(
-			run: new DelegatedRun(flowId: $flowId, trigger: $trigger, declaredBy: $attribution['declaredBy'], runAs: $attribution['user'])
-		);
+	public function check(DelegatedRun $run): ?array {
+		return (new FlowDelegationCheck($this->container, $this->logger))->verify(run: $run);
 	}//end check()
 
 	/**
@@ -97,15 +93,33 @@ final class FlowRunConsentGate {
 			return $run;
 		}
 
-		$parking = new FlowConsentParking(
+		return $this->parking()->parkFor(run: $run, ask: $this->askFor(park: $park));
+	}//end parkIfAwaiting()
+
+	/**
+	 * The parking collaborator, with the delegation verdicts resolved from the container.
+	 *
+	 * @return FlowConsentParking The parking for an unanswered delegation.
+	 */
+	private function parking(): FlowConsentParking {
+		return new FlowConsentParking(
 			runs: $this->runs,
 			delegation: $this->container->get(DelegationVerdictsInterface::class),
 			logger: $this->logger
 		);
+	}//end parking()
 
-		return $parking->parkFor(
-			run: $run,
-			ask: new ConsentAsk(declaredBy: $park['principal'], runAs: $park['actingAs'], reason: $park['reason'])
+	/**
+	 * What the run is parked to ask: who declared it, whom it runs as, and why.
+	 *
+	 * @param array<string, mixed> $park Park instructions from the delegation check.
+	 *
+	 * @return ConsentAsk The ask.
+	 */
+	private function askFor(array $park): ConsentAsk {
+		return new ConsentAsk(
+			parties: new ConsentParties(declaredBy: $park['principal'], runAs: $park['actingAs']),
+			reason: $park['reason']
 		);
-	}//end parkIfAwaiting()
+	}//end askFor()
 }//end class

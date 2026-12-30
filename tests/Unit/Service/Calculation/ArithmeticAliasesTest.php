@@ -25,20 +25,21 @@ use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Service\Calculation\OperatorCatalogue;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `add`, `sub`, `mul` and `div` are the same operators as `+`, `-`, `*` and `/`.
- *
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator
- * @uses   \OCA\OpenRegister\Service\Calculation\OperatorCatalogue
- * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses \OCA\OpenRegister\Service\Calculation\CalculationWalk
- * @uses \OCA\OpenRegister\Service\Calculation\DependencyCycleFinder
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\OperatorCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\DependencyCycleFinder::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ArithmeticAliasesTest extends TestCase {
 
 	/**

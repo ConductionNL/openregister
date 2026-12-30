@@ -27,13 +27,13 @@ use GraphQL\Type\Definition\Type;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\GraphQLNames;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\TypeMapperHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\TypeMapperHandler
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\AggregationTypes
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\TypeMapperHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\AggregationTypes::class)]
 final class TypeMapperHandlerNonNullFieldTest extends TestCase {
 
 	/**
@@ -42,7 +42,7 @@ final class TypeMapperHandlerNonNullFieldTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFieldConfigHasItsTypeMadeNonNull(): void {
-		$handler  = new TypeMapperHandler([], static fn () => null, $this->createMock(GraphQLNames::class), $this->createMock(PropertyRbacHandler::class));
+		$handler  = new TypeMapperHandler([], static fn () => null, $this->createMock(GraphQLNames::class), \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class)));
 		$nonNull  = new ReflectionMethod(TypeMapperHandler::class, 'nonNullField');
 		$string   = Type::string();
 

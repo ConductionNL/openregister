@@ -37,7 +37,6 @@ use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalDesks;
 use OCA\OpenRegister\Controller\Support\ArchivalEntryRoute;
-use OCA\OpenRegister\Controller\Support\ArchivalReclassification;
 use OCA\OpenRegister\Controller\Support\ArchivalRepliesTrait;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -221,7 +220,7 @@ class ArchivalController extends Controller {
 		try {
 			return $this->approveAndSave(id: $id, params: $this->request->getParams());
 		} catch (\Exception $e) {
-			return $this->failedWrite(action: 'approve destruction list', e: $e, context: ['id' => $id]);
+			return $this->failedWrite(e: $e, what: ['action' => 'approve destruction list', 'id' => $id]);
 		}//end try
 	}//end approveDestructionList()
 
@@ -285,7 +284,7 @@ class ArchivalController extends Controller {
 
 			return new JSONResponse(data: $this->destructionService->rejectList($destructionList, $reason), statusCode: Http::STATUS_OK);
 		} catch (\Exception $e) {
-			return $this->failedWrite(action: 'reject destruction list', e: $e, context: ['id' => $id]);
+			return $this->failedWrite(e: $e, what: ['action' => 'reject destruction list', 'id' => $id]);
 		}//end try
 	}//end rejectDestructionList()
 
@@ -310,7 +309,7 @@ class ArchivalController extends Controller {
 		try {
 			return $this->placeLegalHold(params: $params, reason: $reason);
 		} catch (\Exception $e) {
-			return $this->failedWrite(action: 'create legal hold', e: $e);
+			return $this->failedWrite(e: $e, what: ['action' => 'create legal hold']);
 		}//end try
 	}//end createLegalHold()
 
@@ -321,6 +320,8 @@ class ArchivalController extends Controller {
 	 * @param mixed $reason The reason for the hold, already checked non-blank.
 	 *
 	 * @return JSONResponse 202 for a queued schema-wide hold, 200 for a placed one, 400 when no target is named.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the object the hold names does not exist; createLegalHold() translates it
 	 */
 	private function placeLegalHold(array $params, mixed $reason): JSONResponse {
 		// Bulk hold on schema.
@@ -410,7 +411,7 @@ class ArchivalController extends Controller {
 
 			return self::holdAnswer(message: 'Bewaarplicht opgeheven', result: $result);
 		} catch (\Exception $e) {
-			return $this->failedWrite(action: 'release legal hold', e: $e, context: ['id' => $id]);
+			return $this->failedWrite(e: $e, what: ['action' => 'release legal hold', 'id' => $id]);
 		}
 	}//end releaseLegalHold()
 
@@ -614,36 +615,6 @@ class ArchivalController extends Controller {
 	}//end recomputeNomination()
 
 	/**
-	 * Give one record its own selectielijst category and derive its nomination again.
-	 *
-	 * PUT /api/archival/objects/{id}/classification with `classification` (the
-	 * selectielijst category, or null to remove an earlier assignment) and a
-	 * required `reason`. Archivists and admins only. The category must match a
-	 * selectielijst row; it wins over the record's own override property and the
-	 * schema's category, and the act is written to the audit trail
-	 * (openregister#2030).
-	 *
-	 * @param string $id The record uuid.
-	 *
-	 * @return JSONResponse 200 with the classification and nomination; 400, 403, 404 or 409 otherwise.
-	 *
-	 * @spec openspec/specs/archival-destruction-workflow/spec.md
-	 */
-	#[NoAdminRequired]
-	public function classify(string $id): JSONResponse {
-		$reason = $this->request->getParam('reason');
-		$textReason = null;
-		if (is_string($reason) === true) {
-			$textReason = $reason;
-		}
-
-		return $this->desks->nominationDesk->classifyFor(
-			id: $id,
-			change: new ArchivalReclassification(classification: $this->request->getParam('classification'), reason: $textReason)
-		);
-	}//end classify()
-
-	/**
 	 * Log a failed archival write and answer it.
 	 *
 	 * A typed failure (unknown object, refused access, validation) answers
@@ -651,15 +622,17 @@ class ArchivalController extends Controller {
 	 * 500 naming the action; the exception message goes to the server log
 	 * only, never into the response body.
 	 *
-	 * @param string               $action  What failed, after "Failed to ".
-	 * @param \Exception           $e       The failure.
-	 * @param array<string, mixed> $context Log context between the line and the exception.
+	 * @param \Exception                         $e    The failure.
+	 * @param array{action: string, id?: string} $what What failed, after "Failed to ", and the id
+	 *                                                 it failed on, logged between the line and the exception.
 	 *
 	 * @return JSONResponse The error response.
 	 *
 	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
-	private function failedWrite(string $action, \Exception $e, array $context = []): JSONResponse {
+	private function failedWrite(\Exception $e, array $what): JSONResponse {
+		$action  = $what['action'];
+		$context = array_diff_key($what, ['action' => true]);
 		if ($this->exceptionStatus(e: $e) !== null) {
 			return $this->handleApiException(e: $e, context: 'Failed to ' . $action);
 		}
@@ -683,7 +656,7 @@ class ArchivalController extends Controller {
 	 * @return ApprovalChoice
 	 */
 	private function approvalChoiceOf(array $params): ApprovalChoice {
-		return $this->destructionService->approvalChoice(
+		return new ApprovalChoice(
 			action: ($params['action'] ?? 'approve_all'),
 			excludedIds: ($params['excluded'] ?? []),
 			exclusionReasons: ($params['exclusionReasons'] ?? [])

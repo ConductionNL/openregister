@@ -29,11 +29,10 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetParties;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds::class)]
 class ExampleSetLinkRowKindsTest extends TestCase {
 	/**
 	 * Without writers every part is there, without a writer.

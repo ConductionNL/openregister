@@ -46,6 +46,8 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -55,18 +57,17 @@ use ReflectionNamedType;
  * Pins what execute() returns and hands its resolvers, whatever shape the
  * service's constructor takes: the service is built by reflection from a map
  * of the collaborators below, so the pin survives regrouping them.
- *
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\GraphQLService
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLContextFactory
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLDataServices
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequestGuard
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLSchemaServices
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLContextFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequestGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLSchemaServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\BoundedRun::class)]
 class GraphQLServiceGoldenTest extends TestCase {
 
 	/**

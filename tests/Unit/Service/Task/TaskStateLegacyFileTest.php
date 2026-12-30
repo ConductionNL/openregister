@@ -14,14 +14,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Task\TaskState;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The legacy mapping TaskState reads from task-state-legacy.json, held to the
  * Task::STATE_* constants entry for entry and in order.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskState
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
 class TaskStateLegacyFileTest extends TestCase {
 
 	public function testTheMappingIsTheTwentyFourPublishedValuesInOrder(): void {

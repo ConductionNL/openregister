@@ -31,20 +31,20 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler
- * @uses   \OCA\OpenRegister\Service\Settings\SettingsSectionDefaults
- * @uses \OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport
- * @uses \OCA\OpenRegister\Service\Settings\SettingsDirectory
- * @uses \OCA\OpenRegister\Service\Audit\ReadEventVisibility
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsSectionDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadEventVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval::class)]
 class ConfigurationSettingsHandlerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/configuration-settings-handler-golden.json';
