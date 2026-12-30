@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\DB\IPreparedStatement;
@@ -68,7 +69,7 @@ final class MagicMapperDeletedAcrossDirectTest extends TestCase {
 			->onlyMethods(['getTableNameForRegisterSchema'])
 			->getMock();
 		foreach (['db' => $db, 'logger' => new NullLogger(), 'config' => $config] as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

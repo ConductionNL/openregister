@@ -499,6 +499,13 @@ mapper/service.
 - **AND** an unknown id MUST return HTTP 404 with `{error: "Schema not found"}`
 - @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testDownloadReturnsSchema (200 with the schema as the body) and Controller\SchemasControllerTest::testDownloadReturns404WhenNotFound (404 with error "Schema not found")
 
+#### Scenario: An upload to an unknown schema id answers 404
+- **GIVEN** no schema with id 999
+- **WHEN** a client calls `PUT /api/schemas/999/upload` with a schema document
+- **THEN** the response MUST return HTTP 404 with `{error: "Schema not found"}`
+- **AND** no schema MUST be written
+- @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testUploadToAnUnknownSchemaIdAnswers404 (404 with error "Schema not found" and the mapper's update never called)
+
 #### Scenario: Explore discovers undeclared properties
 - **GIVEN** a schema whose objects carry properties not present in the schema definition
 - **WHEN** `GET /api/schemas/{id}/explore` is called
@@ -800,3 +807,33 @@ SHALL contain the token, under the unversioned and the `/api/v1/` path alike.
 **Nextcloud Core Integration**: The auto-generation pipeline is tightly integrated with Nextcloud's infrastructure. Register and schema metadata stored in Nextcloud's database (via `OCP\AppFramework\Db\Entity` mappers) drives the generation. Server URLs are derived from `IURLGenerator::getAbsoluteURL()`. The security schemes include Nextcloud-native Basic Auth and OAuth2 with scopes derived from Nextcloud group memberships. Routes are registered via `appinfo/routes.php` using Nextcloud's standard routing system. The generated spec is compatible with Nextcloud's own OpenAPI tooling initiative (attribute annotations on controllers).
 
 **Recommendation**: The core generation pipeline is production-ready. Priority enhancements: (1) Swagger UI -- bundle a static HTML page using swagger-ui-dist that loads the generated JSON; serve at `/api/docs/{register}`. (2) YAML format -- use Symfony's YAML component (already a Nextcloud dependency) for JSON-to-YAML conversion. (3) Example payloads -- generate from schema defaults and existing object data via `ObjectMapper::findAll()`. (4) NLGov markers -- add `x-nl-api-design-rules` extension and RFC 7807 error schema. (5) i18n -- leverage Nextcloud's `IL10N` service for auto-generated descriptions. (6) Versioning -- compute SHA-256 hash of generated spec for ETag support.
+
+### Requirement: Error responses never echo a secret-bearing path
+
+An address that is itself the credential (a flow webhook trigger, a run
+signal, a public case token, a calendar feed, a share link, an import
+progress token) MUST NOT be repeated in any error answer. The problem details
+of such a request SHALL have no `instance` member, and no member of the answer
+SHALL contain the token, under the unversioned and the `/api/v1/` path alike.
+
+#### Scenario: a webhook delivery with a bad signature
+@e2e exclude a machine-to-machine webhook answer with no screen; asserted by PHPUnit (ProblemDetailsMiddlewareTest)
+
+- **GIVEN** a flow with an incoming webhook trigger
+- **WHEN** a delivery to `/api/v1/flows/hooks/{token}` fails its signature check and is answered 401
+- **THEN** the answer SHALL be problem details without an `instance`
+- **AND** no member of the answer SHALL contain the token
+
+#### Scenario: the other refusals of a hook address
+@e2e exclude a machine-to-machine webhook answer with no screen; asserted by PHPUnit (ProblemDetailsMiddlewareTest)
+
+- **GIVEN** a request to a flow webhook address
+- **WHEN** it is answered 404 or 413
+- **THEN** the answer SHALL NOT contain the token
+
+#### Scenario: a share link that is gone
+@e2e exclude an error answer of a token address with no screen of its own; asserted by PHPUnit (ProblemDetailsMiddlewareTest)
+
+- **GIVEN** a share link under `/api/shared/{token}`
+- **WHEN** it is answered with an error
+- **THEN** the answer SHALL have no `instance` and SHALL NOT contain the token

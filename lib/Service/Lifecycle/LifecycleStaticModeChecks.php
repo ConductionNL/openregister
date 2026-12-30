@@ -230,7 +230,7 @@ final class LifecycleStaticModeChecks {
 	 *
 	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-create-starts-in-the-declared-initial-state
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-starts-in-the-declared-initial-state
 	 */
 	public function validateCreateStates(mixed $createStates, array $enumSet): array {
 		if (is_array($createStates) === false || array_is_list($createStates) === false) {

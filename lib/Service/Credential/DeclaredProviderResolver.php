@@ -173,11 +173,16 @@ class DeclaredProviderResolver {
 	/**
 	 * The discovered declaration of an identifier, or null outside the declared space or when none.
 	 *
+	 * DeclaredProviderDecisions reads the declaration it decides on here, so it
+	 * sees exactly the declaration this resolver admits.
+	 *
 	 * @param string $identifier The provider identifier.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
 	 */
-	private function declarationOf(string $identifier): ?array {
+	public function declarationOf(string $identifier): ?array {
 		if ($this->isDeclaredIdentifier(identifier: $identifier) === false) {
 			return null;
 		}
@@ -282,18 +287,12 @@ class DeclaredProviderResolver {
 	private function reviewRow(string $identifier, array $declaration): array {
 		$entry   = $declaration['entry'];
 		$baseUrl = self::stringField(entry: $entry, key: 'baseUrl');
-		$valid   = $declaration['valid'] === true;
-		$lane    = '';
 		$reason  = '';
-		if ($valid === true) {
-			$lane = $declaration['lane'];
-		}
-
-		if ($valid === false) {
+		if ($declaration['valid'] !== true) {
 			$reason = $declaration['reason'];
 		}
 
-		return $this->reviewHead(identifier: $identifier, declaration: $declaration, lane: $lane) + [
+		return $this->reviewHead(identifier: $identifier, declaration: $declaration) + [
 			'host'       => (string) (parse_url($baseUrl, PHP_URL_HOST) ?? ''),
 			'baseUrl'    => $baseUrl,
 			'allowRules' => $this->reviewRules(rules: ($entry['allowRules'] ?? [])),
@@ -306,11 +305,11 @@ class DeclaredProviderResolver {
 	 *
 	 * @param string               $identifier  The identifier.
 	 * @param array<string, mixed> $declaration The discovered declaration, valid or not.
-	 * @param string               $lane        Its lane; empty for an invalid one.
 	 *
 	 * @return array<string, mixed> Identifier, title, origin, status, lane and autoAdmitted.
 	 */
-	private function reviewHead(string $identifier, array $declaration, string $lane): array {
+	private function reviewHead(string $identifier, array $declaration): array {
+		$lane  = self::laneOf(declaration: $declaration);
 		$title = trim(self::stringField(entry: $declaration['entry'], key: 'title'));
 		if ($title === '') {
 			$title = $identifier;
@@ -325,6 +324,21 @@ class DeclaredProviderResolver {
 			'autoAdmitted' => $lane === DeclarationValidator::LANE_NARROWING,
 		];
 	}//end reviewHead()
+
+	/**
+	 * The lane of a declaration as a review row shows it: empty for an invalid one.
+	 *
+	 * @param array<string, mixed> $declaration The discovered declaration, valid or not.
+	 *
+	 * @return string The lane.
+	 */
+	private static function laneOf(array $declaration): string {
+		if ($declaration['valid'] !== true) {
+			return '';
+		}
+
+		return $declaration['lane'];
+	}//end laneOf()
 
 	/**
 	 * A string field of a declared entry, '' when it is absent or not a string.

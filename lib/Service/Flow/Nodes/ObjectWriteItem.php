@@ -113,6 +113,14 @@ final class ObjectWriteItem
 	public string $writtenUuid = '';
 
 	/**
+	 * The record the write left, with its uuid, register and schema, once it is saved
+	 * (the matched object's when it is unchanged); [] before.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public array $written = [];
+
+	/**
 	 * The account the step's `owner` resolved to for this item, or null.
 	 *
 	 * @var string|null

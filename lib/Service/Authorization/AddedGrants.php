@@ -220,12 +220,12 @@ final class AddedGrants {
 		}
 
 		$actions = $this->roleActions(definitions: $definitions);
-		$entries = [];
+		$perRole = [];
 		foreach ($matrix as $role => $groups) {
-			$entries = $this->withRoleGroups(entries: $entries, actions: ($actions[$role] ?? []), groups: $groups);
+			$perRole[] = $this->roleGroupEntries(actions: ($actions[$role] ?? []), groups: $groups);
 		}
 
-		return $entries;
+		return array_merge_recursive([], ...$perRole);
 	}//end roleEntries()
 
 	/**
@@ -249,15 +249,15 @@ final class AddedGrants {
 	}//end roleMatrix()
 
 	/**
-	 * Add one role's groups as entries of each of its actions.
+	 * One role's groups as entries of each of its actions.
 	 *
-	 * @param array<string, array<int, string>> $entries The entries so far.
-	 * @param array<int, string>                $actions The role's actions.
-	 * @param array<int, mixed>                 $groups  The groups assigned the role.
+	 * @param array<int, string> $actions The role's actions.
+	 * @param array<int, mixed>  $groups  The groups assigned the role.
 	 *
-	 * @return array<string, array<int, string>> The entries.
+	 * @return array<string, array<int, string>> The role's entries per action.
 	 */
-	private function withRoleGroups(array $entries, array $actions, array $groups): array {
+	private function roleGroupEntries(array $actions, array $groups): array {
+		$entries = [];
 		foreach ($actions as $action) {
 			foreach ($groups as $group) {
 				$entries[$action][] = $this->canonical(value: $group);
@@ -265,7 +265,7 @@ final class AddedGrants {
 		}
 
 		return $entries;
-	}//end withRoleGroups()
+	}//end roleGroupEntries()
 
 	/**
 	 * One entry as text that does not depend on key order.

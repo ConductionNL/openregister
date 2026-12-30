@@ -234,6 +234,18 @@ interface TaskMapperInterface {
 	public function findOpenByRunUuid(string $runUuid): array;
 
 	/**
+	 * The open tasks of one kind, oldest first, at most `$limit` of them.
+	 *
+	 * @param string $kind  The kind, as the creator named it.
+	 * @param int    $limit The most tasks to return; floored at one.
+	 *
+	 * @return array<int, Task> The open tasks, ascending by id.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	public function findOpenByKind(string $kind, int $limit): array;
+
+	/**
 	 * One page of a person's open tasks, in id order after a watermark.
 	 *
 	 * Reads the `(assignee, is_terminal, due_at)` index; the substitution job

@@ -39,6 +39,7 @@ use OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface;
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\RowsTable;
+use OCA\OpenRegister\Service\Export\PdfReportHtml;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
@@ -148,7 +149,8 @@ class ExportServicePdfTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
 			),
 			new ExportServiceOutput(
 				$converter
@@ -481,7 +483,7 @@ class ExportServicePdfTest extends TestCase {
 
 		$object = $this->createObjectEntity('uuid-42', 'Z-2026-0042', ['omschrijving' => 'Bouwvergunning', 'status' => 'open', 'bsn' => '999999990', 'intern' => 'geheim']);
 
-		$pdf = $this->service->recordToPdf(object: $object, schema: $schema, currentUser: null);
+		$pdf = $this->service->recordToPdf(object: $object, reader: ['schema' => $schema, 'user' => null]);
 		$text = $this->convertedOdtText();
 
 		$this->assertSame('%PDF-1.7 converted', $pdf);
@@ -504,7 +506,7 @@ class ExportServicePdfTest extends TestCase {
 		$this->propertyRbacHandler->expects($this->never())->method('canReadProperty');
 
 		$this->expectException(OfficeServerRequiredException::class);
-		$this->service->recordToPdf(object: $this->createObjectEntity('u', 'n', []), schema: new Schema(), currentUser: null);
+		$this->service->recordToPdf(object: $this->createObjectEntity('u', 'n', []), reader: ['schema' => new Schema(), 'user' => null]);
 	}
 
 	public function testBuildPdfSectionEscapesHtmlInCellValues(): void {
@@ -643,7 +645,8 @@ class ExportServicePdfTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
 			),
 			new ExportServiceOutput(
 				$this->converter,
@@ -696,7 +699,8 @@ class ExportServicePdfTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
 			),
 			new ExportServiceOutput(
 				$this->converter,
@@ -761,7 +765,8 @@ class ExportServicePdfTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
 			),
 			new ExportServiceOutput(
 				$this->converter,
@@ -844,10 +849,10 @@ class ExportServicePdfTest extends TestCase {
 	 * @return void
 	 */
 	public function testPdfTableEscapesItsHeaders(): void {
-		$method = new ReflectionMethod(ExportService::class, 'pdfTableHtml');
-		$method->setAccessible(true);
-
-		$html = $method->invoke($this->service, new ExportTable(objects: [], headers: ['A' => 'Name <b>', 'B' => 'R&D'], nameColumns: [], uuidToNameMap: []));
+		$html = (new PdfReportHtml())->table(
+			table: new ExportTable(objects: [], headers: ['A' => 'Name <b>', 'B' => 'R&D'], nameColumns: [], uuidToNameMap: []),
+			rowValues: static fn (): array => []
+		);
 
 		$this->assertSame('<table><thead><tr><th>Name &lt;b&gt;</th><th>R&amp;D</th></tr></thead><tbody></tbody></table>', $html);
 	}//end testPdfTableEscapesItsHeaders()

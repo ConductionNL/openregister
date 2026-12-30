@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Sharing;
 
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 
 /**
  * Mints an object link for a declared account, behind the mint guard.
@@ -59,6 +60,7 @@ final class DeclaredObjectLinkMint implements DeclaredObjectLinkMintInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
+	#[\Override]
 	public function mayPublishObject(string $objectUuid): bool {
 		return $this->guard->mayMint(subjectType: AccessLink::SUBJECT_OBJECT, subjectId: $objectUuid);
 	}//end mayPublishObject()
@@ -75,6 +77,7 @@ final class DeclaredObjectLinkMint implements DeclaredObjectLinkMintInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
+	#[\Override]
 	public function mintObjectLink(string $minter, string $objectUuid, AccessLinkTerms $terms): array {
 		return $this->links->mint(
 			new LinkMintRequest(

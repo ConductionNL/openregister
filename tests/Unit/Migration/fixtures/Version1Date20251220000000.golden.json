@@ -1,0 +1,20 @@
+{
+    "table absent": [],
+    "table present": [
+        [
+            "openregister_registers",
+            "addColumn",
+            "configuration",
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added configuration column to openregister_registers table for magic mapping support."
+        ]
+    ]
+}

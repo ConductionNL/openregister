@@ -60,6 +60,7 @@ final class A05InterfaceBindingsTest extends TestCase {
 	private const WHOLE_INTERFACE_USERS = [
 		'Service/CoreServiceBindings.php',
 		'Service/Object/BulkSaveStores.php',
+		'Service/Object/CascadeCreator.php',
 		'Service/Object/CascadingHandler.php',
 		'Service/Object/Collaborators/ObjectSaveServices.php',
 		'Service/Object/SaveObject.php',

@@ -25,15 +25,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import\RecordImport;
 use OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Files are written to a temporary directory and read back by the real reader.
- *
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader::class)]
 class FailedRowExportTest extends TestCase {
 
 	/**

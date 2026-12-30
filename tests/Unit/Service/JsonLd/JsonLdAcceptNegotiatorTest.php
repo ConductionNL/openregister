@@ -68,9 +68,9 @@ final class JsonLdAcceptNegotiatorTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('headers')]
-	public function testPrefers(string $accept, bool $expected): void {
+	public function testAcceptHeaderNegotiation(string $accept, bool $expected): void {
 		$this->assertSame(expected: $expected, actual: (new JsonLdAcceptNegotiator())->prefers(accept: $accept, mediaType: self::LD));
-	}//end testPrefers()
+	}//end testAcceptHeaderNegotiation()
 
 	/**
 	 * The media type asked about is a parameter, not baked in.

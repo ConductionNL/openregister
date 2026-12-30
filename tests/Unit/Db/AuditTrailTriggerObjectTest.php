@@ -51,6 +51,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailContainerReads
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution

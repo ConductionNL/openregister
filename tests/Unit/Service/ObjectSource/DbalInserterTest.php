@@ -74,13 +74,13 @@ final class DbalInserterTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testSingleKey(): void {
+	public function testGeneratedKeyIsReadBackAndSuppliedKeyWins(): void {
 		$target = $this->target(config: ['table' => 'people', 'idColumn' => 'id']);
 		$first  = $this->inserter()->executeInsert(target: $target, values: ['name' => 'A']);
 		$this->assertSame('1', $first);
 		$this->assertSame('40', $this->inserter()->executeInsert(target: $target, values: ['id' => 40, 'name' => 'B']));
 		$this->assertSame('B', $this->connection->fetchOne('SELECT name FROM people WHERE id = 40'));
-	}//end testSingleKey()
+	}//end testGeneratedKeyIsReadBackAndSuppliedKeyWins()
 
 	/**
 	 * A composite key is joined from the payload, and must be complete.
@@ -104,9 +104,9 @@ final class DbalInserterTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testNoKey(): void {
+	public function testTableWithoutKeyAnswersNoId(): void {
 		$target = $this->target(config: ['table' => 'notes']);
 		$this->assertNull($this->inserter()->executeInsert(target: $target, values: ['name' => 'N']));
 		$this->assertSame(1, (int)$this->connection->fetchOne('SELECT COUNT(*) FROM notes'));
-	}//end testNoKey()
+	}//end testTableWithoutKeyAnswersNoId()
 }//end class

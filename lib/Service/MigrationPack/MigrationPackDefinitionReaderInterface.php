@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+ * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ interface MigrationPackDefinitionReaderInterface {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\InvalidPackDefinitionException When the raw form's id is the route id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
 	public function definition(IRequest $request): array;
 
@@ -81,7 +81,7 @@ interface MigrationPackDefinitionReaderInterface {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\MigrationPackRequestException When the body is malformed, or has too many or too large rows.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 	 */
 	public function previewInput(IRequest $request): array;
 }//end interface

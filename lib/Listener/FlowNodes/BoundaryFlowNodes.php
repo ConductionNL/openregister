@@ -66,7 +66,7 @@ final readonly class BoundaryFlowNodes {
 	 *
 	 * @return list<IFlowNode>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	private function harvestNodes(): array {
 		if ($this->harvest === null) {

@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -37,6 +36,12 @@ use OCP\Migration\IOutput;
  * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
  */
 class Version1Date20261113200000 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/text-signatures-table.json';
 
 	/**
 	 * Change the database schema.
@@ -51,30 +56,17 @@ class Version1Date20261113200000 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_text_signatures') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_text_signatures');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('file_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('signature', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('shingle_count', Types::INTEGER, ['notnull' => true, 'unsigned' => true, 'default' => 0]);
-		$table->addColumn('text_sha256', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => true]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['file_id'], 'idx_or_tsig_file');
-
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_text_signatures');
 		$output->info('Created openregister_text_signatures table');
 
 		return $schema;
-
 	}//end changeTargetedSchema()
 }//end class

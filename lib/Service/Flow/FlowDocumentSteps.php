@@ -1,7 +1,10 @@
 <?php
 
 /**
- * The typed steps of a flow document, read from its nodes and (older shape) its edges.
+ * The typed steps of a flow document.
+ *
+ * Split out of FlowNodeRightsGuard, whose class complexity sat over the
+ * configured threshold. Behaviour is unchanged.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -15,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
  */
 
 declare(strict_types=1);
@@ -23,11 +26,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 /**
- * Reads the typed steps out of a flow document, tolerating malformed entries.
+ * Reads the typed steps off a flow document's nodes and (older shape) edges.
  *
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
  */
-final class FlowDocumentSteps {
+class FlowDocumentSteps {
 
 	/**
 	 * The typed steps of a document, on its nodes and (older shape) its edges.
@@ -41,54 +44,58 @@ final class FlowDocumentSteps {
 	public function of(array $document): array {
 		$steps = [];
 		foreach (['nodes', 'edges'] as $list) {
-			foreach ($this->arrayOrEmpty(value: ($document[$list] ?? null)) as $index => $entry) {
-				$step = $this->stepOf(entry: $entry, index: $index);
-				if ($step !== null) {
-					$steps[] = $step;
-				}
+			foreach (self::entriesIn(document: $document, list: $list) as $index => $entry) {
+				$steps[] = self::stepFrom(entry: $entry, index: $index);
 			}
 		}
 
-		return $steps;
+		return array_values(array_filter($steps, static fn (?array $step): bool => $step !== null));
 	}//end of()
 
 	/**
-	 * One typed step of a node or edge entry, or null when the entry carries no type.
+	 * The entries of one list of the document that are maps; none when the list is absent or not a list.
 	 *
-	 * @param mixed      $entry The node or edge entry.
-	 * @param int|string $index Its position in the list.
+	 * @param array<string, mixed> $document The document.
+	 * @param string               $list     `nodes` or `edges`.
+	 *
+	 * @return array<int|string, array<string, mixed>>
+	 */
+	private static function entriesIn(array $document, string $list): array {
+		return array_filter(self::listOrNone(value: ($document[$list] ?? null)), 'is_array');
+	}//end entriesIn()
+
+	/**
+	 * One typed step of a node or edge map, or null when it carries no type.
+	 *
+	 * @param array<string, mixed> $entry The node or edge map.
+	 * @param int|string           $index Its position in the list.
 	 *
 	 * @return array{type: string, config: array<string, mixed>, label: string}|null
 	 */
-	private function stepOf(mixed $entry, int|string $index): ?array {
-		if (is_array($entry) === false) {
-			return null;
-		}
-
+	private static function stepFrom(array $entry, int|string $index): ?array {
 		$type = trim((string) ($entry['type'] ?? ''));
-		if ($type === '') {
-			return null;
-		}
 
-		return [
-			'type' => $type,
-			'config' => $this->arrayOrEmpty(value: ($entry['config'] ?? [])),
-			'label' => (string) ($entry['label'] ?? $entry['name'] ?? $entry['id'] ?? $index),
-		];
-	}//end stepOf()
+		return match ($type) {
+			'' => null,
+			default => [
+				'type' => $type,
+				'config' => self::listOrNone(value: ($entry['config'] ?? [])),
+				'label' => (string) ($entry['label'] ?? $entry['name'] ?? $entry['id'] ?? $index),
+			],
+		};
+	}//end stepFrom()
 
 	/**
-	 * The value when it is an array, otherwise an empty array.
+	 * The value itself when it is an array; an empty array for anything else.
 	 *
 	 * @param mixed $value The value.
 	 *
 	 * @return array<mixed>
 	 */
-	private function arrayOrEmpty(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return $value;
-	}//end arrayOrEmpty()
+	private static function listOrNone(mixed $value): array {
+		return match (is_array($value)) {
+			true => $value,
+			false => [],
+		};
+	}//end listOrNone()
 }//end class

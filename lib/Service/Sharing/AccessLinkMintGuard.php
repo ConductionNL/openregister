@@ -40,6 +40,7 @@ namespace OCA\OpenRegister\Service\Sharing;
 use Closure;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\ViewInterface;
@@ -88,13 +89,9 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 	 */
 	#[\Override]
 	public function mayMint(string $subjectType, string $subjectId): bool {
-		if (trim($subjectId) === '') {
-			return false;
-		}
-
 		// A draft preview link is minted only through the draft's own preview
 		// route, which asks who may see the draft; this general route refuses it.
-		if ($subjectType === AccessLink::SUBJECT_OBJECT_DRAFT) {
+		if (trim($subjectId) === '' || $subjectType === AccessLink::SUBJECT_OBJECT_DRAFT) {
 			return false;
 		}
 

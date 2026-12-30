@@ -417,7 +417,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		return array_filter(
 			$notifications,
 			static fn (mixed $spec, int|string $name): bool => is_array($spec) === true
-				&& self::reminderAllows(spec: $spec, name: (string)$name, context: $context) === true,
+				&& self::reminderAllows(rule: ['name' => (string)$name, 'spec' => $spec], context: $context) === true,
 			ARRAY_FILTER_USE_BOTH
 		);
 	}//end firableRules()
@@ -431,20 +431,19 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * other scheduled rule on the schema would send the reminder past its
 	 * count and its stop condition.
 	 *
-	 * @param array<string, mixed> $spec    The rule.
-	 * @param string               $name    The rule's key.
-	 * @param array<string, mixed> $context The dispatch context.
+	 * @param array{name: string, spec: array<string, mixed>} $rule    The rule's key and the rule.
+	 * @param array<string, mixed>                           $context The dispatch context.
 	 *
 	 * @return boolean True when the rule may fire.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	private static function reminderAllows(array $spec, string $name, array $context): bool {
+	private static function reminderAllows(array $rule, array $context): bool {
 		if (array_key_exists('reminderSequence', $context) === true) {
-			return $name === (string)($context['notificationName'] ?? '');
+			return $rule['name'] === (string)($context['notificationName'] ?? '');
 		}
 
-		return is_array($spec['reminder'] ?? null) === false;
+		return is_array($rule['spec']['reminder'] ?? null) === false;
 	}//end reminderAllows()
 
 	/**
@@ -460,7 +459,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @throws \Throwable Whatever the dispatch throws, after recording it.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function fireAndRecord(RuleFiring $firing, string $trigger): void {
 		try {
@@ -483,7 +482,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function recordRun(RuleFiring $firing, ?string $failure = null): void {
 		if ($this->ledger->runRecords === null) {
@@ -522,7 +521,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return NotificationRunResult The outcome, reason, error and per-channel counts.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private static function runResult(RuleFiring $firing, ?string $failure): NotificationRunResult {
 		$outcome = $firing->tally->outcome();
@@ -549,7 +548,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return void
 	 *
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-one-rule-reaches-a-person-and-an-integration-recorded-once-req-nrg-004
 	 */
 	private function fireRule(RuleFiring $firing, string $trigger): void {
@@ -637,7 +636,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 */
 	private function fireWithoutAccounts(RuleFiring $firing, int $addressesReached): void {
 		if ($addressesReached === 0) {
@@ -676,7 +675,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return;
 		}
 
-		$firing->recipients = $readable->filter(uids: $uids, object: $firing->object, schema: $firing->schema);
+		$firing->recipients = $readable->filter(uids: $uids, target: new ReadTarget(object: $firing->object, schema: $firing->schema));
 	}//end narrowToNoteReaders()
 
 	/**
@@ -1035,7 +1034,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * inject.
 	 */
 	private function applyPreference(RuleFiring $firing, RecipientDelivery $delivery): bool {
-		$delivery->channels = $firing->channels;
+		// SMS costs money and reaches a phone, so it is opt-in: a recipient with no stored choice does not get it.
+		$delivery->channels = array_values(array_diff($firing->channels, ['sms']));
 		$pref = $this->storedPreference(firing: $firing, uid: $delivery->uid);
 		if ($pref['enabled'] === false) {
 			return false;
@@ -1045,6 +1045,10 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			$delivery->channels = array_values(
 				array_intersect(NotificationPreferenceService::availableChannelsOf(spec: $firing->spec), $pref['channels'])
 			);
+			// The resolved channels start from the rule's own, which name `sms`; only a stored choice keeps it.
+			if (($pref['source'] ?? 'schema-default') === 'schema-default') {
+				$delivery->channels = array_values(array_diff($delivery->channels, ['sms']));
+			}
 		}
 
 		return true;
@@ -1059,7 +1063,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param RuleFiring $firing The rule and the event.
 	 * @param string     $uid    The recipient.
 	 *
-	 * @return array{enabled: bool, channels: array<int, string>|null} The preference as the preference service resolves it.
+	 * @return array{enabled: bool, channels: array<int, string>|null, source?: string} The preference as the preference service resolves it.
 	 */
 	private function storedPreference(RuleFiring $firing, string $uid): array {
 		if ($this->gates->preferenceService === null) {
@@ -1098,9 +1102,13 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 				'nc-notification' => $this->ncSender()->notify(notice: $this->inAppNotice(firing: $firing, delivery: $delivery)),
 				'email' => $this->emailSender()->send(uid: $delivery->uid, subject: $subject, body: $subject),
 				'activity' => $this->emitActivity(origin: $origin, record: $record),
+				'sms' => $this->emitSms(firing: $firing, text: $subject),
 			};
 
 			$firing->tally->delivery(channel: $channel, delivered: $outcome === NcNotificationSender::OUTCOME_DISPATCHED);
+			if ($channel === 'sms' && $outcome !== NcNotificationSender::OUTCOME_DISPATCHED) {
+				continue;
+			}
 
 			$this->recordHistory(origin: $origin, record: $record);
 		}//end foreach
@@ -1108,16 +1116,41 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	}//end emitToRecipient()
 
 	/**
-	 * The personal channels the recipient keeps, in sending order: in-app notice, e-mail, activity.
+	 * Send the rule's SMS to the number the object holds in the rule's `phoneField`.
+	 *
+	 * A missing number, a missing source or no wired sender is a skip, never a failure, so the
+	 * rule's other channels still deliver.
+	 *
+	 * @param RuleFiring $firing The rule and the event.
+	 * @param string     $text   The message, the recipient's rendered subject.
+	 *
+	 * @return string One of the SmsSender OUTCOME_* constants.
+	 */
+	private function emitSms(RuleFiring $firing, string $text): string {
+		$sender = $this->channels->smsSender;
+		if ($sender === null) {
+			return SmsSender::OUTCOME_SKIPPED;
+		}
+
+		$phone = $firing->data[(string)($firing->spec['phoneField'] ?? '')] ?? '';
+		if (is_scalar($phone) === false) {
+			$phone = '';
+		}
+
+		return $sender->send(source: (string)($firing->spec['source'] ?? ''), phone: trim((string)$phone), text: $text);
+	}//end emitSms()
+
+	/**
+	 * The personal channels the recipient keeps, in sending order: in-app notice, e-mail, activity, SMS.
 	 *
 	 * @param RecipientDelivery $delivery The recipient and the channels kept.
 	 *
-	 * @return list<'nc-notification'|'email'|'activity'> The channels to send on.
+	 * @return list<'nc-notification'|'email'|'activity'|'sms'> The channels to send on.
 	 */
 	private static function keptPersonalChannels(RecipientDelivery $delivery): array {
 		return array_values(
 			array_filter(
-				['nc-notification', 'email', 'activity'],
+				['nc-notification', 'email', 'activity', 'sms'],
 				static fn (string $channel): bool => in_array($channel, $delivery->channels, true)
 			)
 		);
@@ -2670,7 +2703,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return array<int, string> Language codes, empty when the register is unknown.
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
 	 */
 	private function resolveRegisterLanguages(ObjectEntity $object): array {
 		try {

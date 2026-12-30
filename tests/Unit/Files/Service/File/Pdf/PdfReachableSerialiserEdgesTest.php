@@ -21,13 +21,12 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser::class)]
 final class PdfReachableSerialiserEdgesTest extends TestCase {
 
 	/**

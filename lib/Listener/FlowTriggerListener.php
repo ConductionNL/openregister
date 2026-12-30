@@ -52,6 +52,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugsInterface;
 use OCA\OpenRegister\Service\Flow\FlowFiringOrigin;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
@@ -112,6 +113,11 @@ class FlowTriggerListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		// A quiet write starts no flow, so a resync cannot echo back to its source.
+		if ((new QuietWrites())->silences(event: $event) === true) {
+			return;
+		}
+
 		if ($this->firedCaseOrNoteTrigger(event: $event) === true) {
 			return;
 		}
@@ -198,12 +204,15 @@ class FlowTriggerListener implements IEventListener {
 	 *
 	 * The context names the note, its author and its visibility, so a trigger
 	 * can narrow on visibility and a flow can read the note it was started by.
+	 * It carries the note's text only for a public note without an audience:
+	 * whoever may read the flow's runs reads the context, so a restricted
+	 * note's text stays out and the flow reads the note by its id instead.
 	 *
 	 * @param ObjectNoteAddedEvent $event The note event.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md#requirement-an-object-trigger-can-start-a-flow-when-a-note-is-added-g-or9
 	 */
 	private function fireNoteTrigger(ObjectNoteAddedEvent $event): void {
 		$context = [
@@ -211,8 +220,10 @@ class FlowTriggerListener implements IEventListener {
 			'actorType' => $event->getActorType(),
 			'actorId' => $event->getActorId(),
 			'visibility' => $event->getVisibility(),
-			'message' => $event->getMessage(),
 		];
+		if ($event->getVisibility() === 'public' && $event->getAudienceGroups() === []) {
+			$context['message'] = $event->getMessage();
+		}
 
 		$this->fireOnNoteObject(uuid: $event->getObjectUuid(), trigger: new NoteTriggerFiring(event: 'object.noteAdded', context: $context));
 	}//end fireNoteTrigger()

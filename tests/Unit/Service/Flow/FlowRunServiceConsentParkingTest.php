@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Flow\FlowRunConsentGate
  * @uses   \OCA\OpenRegister\Service\Flow\FlowConsentParking
  * @uses   \OCA\OpenRegister\Service\Flow\ConsentAsk
+ * @uses   \OCA\OpenRegister\Service\Flow\ConsentParties
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStores
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunWalkServices

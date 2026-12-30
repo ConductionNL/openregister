@@ -21,18 +21,17 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ObjectTransferInput;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Organisation\GraphTransferRequest;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransfer;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransferRefusal;
 use OCP\AppFramework\Controller;
@@ -48,7 +47,7 @@ use Throwable;
  * Both routes are administrator-only: no NoAdminRequired attribute, so the
  * framework refuses anybody else before the action runs.
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
  */
 class ObjectTransferController extends Controller {
 
@@ -60,7 +59,7 @@ class ObjectTransferController extends Controller {
 	 * @param ObjectGraphTransfer       $transfer Plans and runs the transfer.
 	 * @param LoggerInterface           $logger   Logs a transfer that failed while writing.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
 	public function __construct(
 		IRequest $request,
@@ -82,20 +81,20 @@ class ObjectTransferController extends Controller {
 	 *
 	 * @return JSONResponse The plan, or the refusal with its status.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function preview(string $register, string $schema, string $id): JSONResponse {
-		$root = $this->read(register: $register, schema: $schema, id: $id);
+		$root = $this->input()->root(register: $register, schema: $schema, id: $id);
 		if ($root === null) {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
 
 		try {
 			return new JSONResponse(
-				$this->transfer->preview(request: $this->transferRequest(root: $root))
+				$this->transfer->preview(request: $this->input()->transferRequest(root: $root))
 			);
 		} catch (ObjectGraphTransferRefusal $e) {
 			return new JSONResponse(['message' => $e->getMessage()], $e->getCode());
@@ -111,13 +110,13 @@ class ObjectTransferController extends Controller {
 	 *
 	 * @return JSONResponse What moved, was copied and was dropped, with the correlation; or the refusal.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function run(string $register, string $schema, string $id): JSONResponse {
-		$root = $this->read(register: $register, schema: $schema, id: $id);
+		$root = $this->input()->root(register: $register, schema: $schema, id: $id);
 		if ($root === null) {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
@@ -133,14 +132,14 @@ class ObjectTransferController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
 	private function transferred(ObjectEntity $root, string $id): JSONResponse {
 		try {
 			return new JSONResponse(
 				$this->transfer->transfer(
-					request: $this->transferRequest(root: $root),
-					approval: (string)$this->request->getParam('approval', '')
+					request: $this->input()->transferRequest(root: $root),
+					approval: $this->input()->approval()
 				)
 			);
 		} catch (ObjectGraphTransferRefusal $e) {
@@ -158,7 +157,7 @@ class ObjectTransferController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
 	private function failed(string $id, Throwable $failure): JSONResponse {
 		$this->logger->error(
@@ -170,81 +169,11 @@ class ObjectTransferController extends Controller {
 	}//end failed()
 
 	/**
-	 * The root as the caller may read it, or null.
+	 * The root and the transfer this request names.
 	 *
-	 * @param string $register The register id or slug.
-	 * @param string $schema   The schema id or slug.
-	 * @param string $id       The object id or uuid.
-	 *
-	 * @return ObjectEntity|null
+	 * @return ObjectTransferInput
 	 */
-	private function read(string $register, string $schema, string $id): ?ObjectEntity {
-		try {
-			return $this->objects->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false),
-				_rbac: true,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end read()
-
-	/**
-	 * The transfer the body asks for, of this root.
-	 *
-	 * @param ObjectEntity $root The root as the caller may read it.
-	 *
-	 * @return GraphTransferRequest
-	 */
-	private function transferRequest(ObjectEntity $root): GraphTransferRequest {
-		return new GraphTransferRequest(root: $root, target: $this->target(), policies: $this->policies(), depth: $this->depth());
-	}//end transferRequest()
-
-	/**
-	 * The target organisation uuid from the body.
-	 *
-	 * @return string
-	 */
-	private function target(): string {
-		$target = $this->request->getParam('targetOrganisation', '');
-
-		if (is_string($target) === false) {
-			return '';
-		}
-
-		return $target;
-	}//end target()
-
-	/**
-	 * The policy per schema id from the body; a non-object body names no policy.
-	 *
-	 * @return array<string, string>
-	 */
-	private function policies(): array {
-		$policies = $this->request->getParam('policies', []);
-		if (is_array($policies) === false) {
-			return [];
-		}
-
-		$named = [];
-		foreach ($policies as $schema => $policy) {
-			$named[(string)$schema] = '';
-			if (is_string($policy) === true) {
-				$named[(string)$schema] = $policy;
-			}
-		}
-
-		return $named;
-	}//end policies()
-
-	/**
-	 * How far the relations are followed, from the body.
-	 *
-	 * @return int
-	 */
-	private function depth(): int {
-		return (int)$this->request->getParam('depth', 1);
-	}//end depth()
+	private function input(): ObjectTransferInput {
+		return new ObjectTransferInput(request: $this->request, objects: $this->objects);
+	}//end input()
 }//end class

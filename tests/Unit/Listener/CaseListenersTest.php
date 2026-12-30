@@ -33,27 +33,28 @@ use OCA\OpenRegister\Listener\CaseTaskTerminalListener;
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Case\CasePlanTrigger;
 
 /**
  * Listener coverage.
- *
- * @covers \OCA\OpenRegister\Listener\CaseTaskTerminalListener
- * @covers \OCA\OpenRegister\Listener\CaseRunTerminalListener
- * @covers \OCA\OpenRegister\Listener\CaseObjectEventListener
- * @covers \OCA\OpenRegister\Event\TaskTerminalEvent
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Event\ObjectTransitionedEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses \OCA\OpenRegister\Event\FlowRunTerminalEvent
- * @uses \OCA\OpenRegister\Event\AbstractTaskEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTrigger
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionActor
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
  */
+#[CoversClass(\OCA\OpenRegister\Listener\CaseTaskTerminalListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\CaseRunTerminalListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\CaseObjectEventListener::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskTerminalEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectTransitionedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowRunTerminalEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractTaskEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionActor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
 class CaseListenersTest extends TestCase {
 
 	/**

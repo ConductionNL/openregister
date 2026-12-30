@@ -40,6 +40,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,13 +49,12 @@ use ReflectionMethod;
 
 /**
  * Originals past their retention, deleted or held.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\OriginalRetentionJob
- * @uses   \OCA\OpenRegister\Db\OriginalCustody
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @covers \OCA\OpenRegister\BackgroundJob\OriginalRetentionReads
- * @covers \OCA\OpenRegister\BackgroundJob\OriginalRetentionWrites
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\OriginalRetentionJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\OriginalCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\OriginalRetentionReads::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\OriginalRetentionWrites::class)]
 class OriginalRetentionJobTest extends TestCase {
 
 	/**

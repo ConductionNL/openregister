@@ -31,14 +31,15 @@ use OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\ExpiredObjectSweepJob
- * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper
- * @uses   \OCA\OpenRegister\Service\Archival\TrailRedactionRequest
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ExpiredObjectSweepJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\TrailRedactionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes::class)]
 final class ExpiredObjectSweepJobTest extends TestCase {
 
 	/**

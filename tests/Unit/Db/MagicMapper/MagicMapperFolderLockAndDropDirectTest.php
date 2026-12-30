@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -110,7 +111,7 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 	 * @return void
 	 */
 	private function inject(MagicMapper $mapper, string $name, mixed $value): void {
-		(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+		MagicMapperFields::set($name, $mapper, $value);
 	}//end inject()
 
 	/**
@@ -159,9 +160,7 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 
 		$mapper = $this->mapper([], $logger);
 		$this->inject($mapper, 'db', $db);
-		$this->inject(
-			$mapper,
-			'liveMagicTablesMemo',
+		(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->liveMagicTables = (
 			[
 				'openregister_table_1_7' => ['registerId' => 1, 'schemaId' => 7],
 				'openregister_table_3_9' => ['registerId' => 3, 'schemaId' => 9],

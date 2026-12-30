@@ -51,6 +51,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -103,6 +104,11 @@ class AnnotationNotificationListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		// A quiet write notifies nobody.
+		if ((new QuietWrites())->silences(event: $event) === true) {
+			return;
+		}
+
 		if ($event instanceof ObjectTransitionedEvent) {
 			$this->handleTransitioned(event: $event);
 			return;

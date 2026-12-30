@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use OCA\OpenRegister\Controller\Support\EntityChangesPage;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Controller\Support\CeilingGrants;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\HeldGrantAnswer;
 use OCA\OpenRegister\Controller\Support\RegisterAccessAudit;
@@ -38,6 +39,7 @@ use OCA\OpenRegister\Controller\Support\RegisterStatistics;
 use OCA\OpenRegister\Kernel\Contracts\RegisterUpdate;
 use OCA\OpenRegister\Controller\Support\RequestListPage;
 use OCA\OpenRegister\Controller\Support\RevalidatedJson;
+use OCA\OpenRegister\Controller\Support\RoleGain;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
@@ -51,7 +53,6 @@ use OCA\OpenRegister\Exception\AuthorizationBlockException;
 use OCA\OpenRegister\Exception\GrantExceedsGranterException;
 use OCA\OpenRegister\Service\Authorization\AddedGrants;
 use OCA\OpenRegister\Service\Authorization\GrantCeiling;
-use OCA\OpenRegister\Service\Authorization\GrantedRight;
 use OCA\OpenRegister\Exception\DatabaseConstraintException;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppImportJobOwnersInterface;
@@ -75,6 +76,7 @@ use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -163,35 +165,35 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @var RegisterBundlesInterface
 	 */
-	private readonly RegisterBundlesInterface $bundles;
+	private RegisterBundlesInterface $bundles;
 
 	/**
 	 * Audit trail mapper for fetching log statistics
 	 *
 	 * @var AuditTrailMapperInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private AuditTrailMapperInterface $auditTrailMapper;
 
 	/**
 	 * Schema mapper for handling schema operations
 	 *
 	 * @var SchemaMapperInterface
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private SchemaMapperInterface $schemaMapper;
 
 	/**
 	 * Register mapper for handling register operations
 	 *
 	 * @var RegisterMapperInterface
 	 */
-	private readonly RegisterMapperInterface $registerMapper;
+	private RegisterMapperInterface $registerMapper;
 
 	/**
 	 * The register service.
 	 *
 	 * @var RegisterServiceInterface
 	 */
-	private readonly RegisterServiceInterface $registerService;
+	private RegisterServiceInterface $registerService;
 
 	/**
 	 * The logger.
@@ -205,28 +207,28 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @var ControllerSession
 	 */
-	private readonly ControllerSession $session;
+	private ControllerSession $session;
 
 	/**
 	 * The user session.
 	 *
 	 * @var IUserSession
 	 */
-	private readonly IUserSession $userSession;
+	private IUserSession $userSession;
 
 	/**
 	 * The container.
 	 *
 	 * @var ContainerInterface
 	 */
-	private readonly ContainerInterface $container;
+	private ContainerInterface $container;
 
 	/**
 	 * The group manager.
 	 *
 	 * @var IGroupManager
 	 */
-	private readonly IGroupManager $groupManager;
+	private IGroupManager $groupManager;
 
 	/**
 	 * The controller's injected services.
@@ -354,6 +356,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-1
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(): JSONResponse {
 		// Get request parameters for filtering and searching.
@@ -720,6 +723,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-2
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show($id): JSONResponse {
 		try {
@@ -1023,9 +1027,11 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 */
 	private function lastAdministratorRefusal(Register $existing, array $document): ?JSONResponse {
 		$lastAdministrator = LastAdministratorGuard::refusal(
-			kind: 'register',
-			name: (string) ($existing->getTitle() ?? $existing->getSlug() ?? $existing->getId()),
-			stored: $existing->getAuthorization(),
+			definition: [
+				'kind'   => 'register',
+				'name'   => (string) ($existing->getTitle() ?? $existing->getSlug() ?? $existing->getId()),
+				'stored' => $existing->getAuthorization(),
+			],
 			document: $document
 		);
 		if ($lastAdministrator === null) {
@@ -1086,11 +1092,12 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 				definitions: $definitions
 			);
 			if ($actions !== []) {
-				$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
+				$grants = new CeilingGrants(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing));
+				$this->assertWithinCeiling(register: $existing, grants: $grants);
 			}
 		}
 
-		$this->assertRoleDefinitionsWithinCeiling(existing: $existing, document: $document, definitions: $definitions);
+		$this->assertRoleDefinitionsWithinCeiling(existing: $existing, document: $document);
 	}//end assertGrantsWithinCeiling()
 
 	/**
@@ -1100,9 +1107,11 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * through the register's own block on the schemas it decides, and through
 	 * a schema's own block on that schema. A role assigned nowhere grants nothing.
 	 *
-	 * @param Register             $existing    The register as stored.
-	 * @param array<string, mixed> $document    The incoming register.
-	 * @param array<int, mixed>    $definitions The role definitions as they will be stored.
+	 * Only an edit that sends a configuration replaces the role definitions, so
+	 * the definitions as they will be stored are the sent configuration's.
+	 *
+	 * @param Register             $existing The register as stored.
+	 * @param array<string, mixed> $document The incoming register.
 	 *
 	 * @return void
 	 *
@@ -1110,18 +1119,20 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
-	private function assertRoleDefinitionsWithinCeiling(Register $existing, array $document, array $definitions): void {
+	private function assertRoleDefinitionsWithinCeiling(Register $existing, array $document): void {
 		if (is_array($document['configuration'] ?? null) === false) {
 			return;
 		}
 
-		$block = ($document['authorization'] ?? $existing->getAuthorization());
-		foreach ($this->roleActionsGained(existing: $existing, definitions: $definitions) as $role => $actions) {
-			if (self::assignsRole(block: $block, role: $role) === true) {
-				$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
+		$block  = ($document['authorization'] ?? $existing->getAuthorization());
+		$gained = $this->roleActionsGained(existing: $existing, definitions: $this->roleDefinitions(configuration: $document['configuration']));
+		foreach ($gained as $role => $actions) {
+			$gain = new RoleGain(role: (string)$role, actions: $actions);
+			if (self::assignsRole(block: $block, role: $gain->role) === true) {
+				$this->assertWithinCeiling(register: $existing, grants: $gain->onSchemas(schemas: $this->schemasDecidedBy(register: $existing)));
 			}
 
-			$this->assertOnOwnSchemaBlocks(register: $existing, role: $role, actions: $actions);
+			$this->assertOnOwnSchemaBlocks(register: $existing, gain: $gain);
 		}
 	}//end assertRoleDefinitionsWithinCeiling()
 
@@ -1143,18 +1154,17 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	/**
 	 * Throw unless the editor holds a role's gained actions on every schema whose own block assigns that role.
 	 *
-	 * @param Register           $register The register.
-	 * @param string             $role     The role that gained actions.
-	 * @param array<int, string> $actions  The gained actions.
+	 * @param Register $register The register.
+	 * @param RoleGain $gain     The role and the actions it gained.
 	 *
 	 * @return void
 	 *
 	 * @throws GrantExceedsGranterException When a gained action is beyond the editor's rights.
 	 */
-	private function assertOnOwnSchemaBlocks(Register $register, string $role, array $actions): void {
+	private function assertOnOwnSchemaBlocks(Register $register, RoleGain $gain): void {
 		foreach ($this->schemasWithOwnBlock(register: $register) as $schema) {
-			if (self::assignsRole(block: $schema->getAuthorization(), role: $role) === true) {
-				$this->assertWithinCeiling(actions: $actions, schemas: [$schema], register: $register);
+			if (self::assignsRole(block: $schema->getAuthorization(), role: $gain->role) === true) {
+				$this->assertWithinCeiling(register: $register, grants: $gain->onSchemas(schemas: [$schema]));
 			}
 		}
 	}//end assertOnOwnSchemaBlocks()
@@ -1199,48 +1209,23 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	/**
 	 * Throw unless the editor holds every added action on every schema the register decides.
 	 *
-	 * @param array<int, string> $actions  The added actions.
-	 * @param array<int, Schema> $schemas  The schemas the register's block decides.
-	 * @param Register           $register The register, named in a refusal.
+	 * @param Register      $register The register, named in a refusal.
+	 * @param CeilingGrants $grants   The added actions and the schemas they reach.
 	 *
 	 * @return void
 	 *
 	 * @throws GrantExceedsGranterException When an action is beyond the editor's rights.
 	 */
-	private function assertWithinCeiling(array $actions, array $schemas, Register $register): void {
+	private function assertWithinCeiling(Register $register, CeilingGrants $grants): void {
 		$granter = $this->userSession->getUser();
 		$ceiling = $this->container->get(GrantCeiling::class);
-		if ($granter === null || $schemas === [] || $ceiling instanceof GrantCeiling === false) {
+		if ($granter === null || $grants->schemas === [] || $ceiling instanceof GrantCeiling === false) {
 			// Nobody to hold the rights, nothing to hold them on, or no check to ask: refused, never stored on a guess.
-			throw new GrantExceedsGranterException(
-				excess: array_map(
-					static fn (string $action): array => ['register' => $register->getSlug(), 'schema' => null, 'action' => $action],
-					$actions
-				)
-			);
+			throw new GrantExceedsGranterException(excess: $grants->excessOn(register: $register));
 		}
 
-		$ceiling->assertWithin(granter: $granter, grants: self::grantedRights(schemas: $schemas, actions: $actions));
+		$ceiling->assertWithin(granter: $granter, grants: $grants->rights());
 	}//end assertWithinCeiling()
-
-	/**
-	 * Every action on every schema, as granted rights.
-	 *
-	 * @param array<int, Schema> $schemas The schemas.
-	 * @param array<int, string> $actions The actions.
-	 *
-	 * @return array<int, GrantedRight> The rights, schema by schema.
-	 */
-	private static function grantedRights(array $schemas, array $actions): array {
-		$grants = [];
-		foreach ($schemas as $schema) {
-			foreach ($actions as $action) {
-				$grants[] = new GrantedRight(schema: $schema, action: $action);
-			}
-		}
-
-		return $grants;
-	}//end grantedRights()
 
 	/**
 	 * The schemas of a register that write no block of their own, so the register's block decides them.
@@ -2138,7 +2123,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @return array|JSONResponse The import summary, or an error response
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
 	 */
 	private function runImport(array $options): array|JSONResponse {
 		if ($options['historic'] !== true) {

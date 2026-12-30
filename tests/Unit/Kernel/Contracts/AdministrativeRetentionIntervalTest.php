@@ -26,16 +26,16 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod;
 use OCA\OpenRegister\Service\Audit\AdministrativeRetention;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins AdministrativeRetentionInterval::of and that both old entry points delegate.
- *
- * @covers \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval
- * @covers \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod
- * @covers \OCA\OpenRegister\Service\Audit\AdministrativeRetention
  */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\AdministrativeRetention::class)]
 final class AdministrativeRetentionIntervalTest extends TestCase {
 
 	/**

@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention.
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Driver\Exception as DriverExceptionContract;
@@ -253,8 +254,7 @@ class DbalObjectSourceProviderWriteGoldenTest extends TestCase {
 		$failure = $this->writeFailure(
 			fn () => $this->provider()->update(
 				source: new SourcedTable(new RegisterSchema($this->register(), $this->schema()), $this->config()),
-				id: '1',
-				data: ['id' => 1]
+				update: new SourcedObjectUpdate(id: '1', data: ['id' => 1])
 			)
 		);
 		$this->assertSame([400, 'The update contains no writable columns.'], $failure);

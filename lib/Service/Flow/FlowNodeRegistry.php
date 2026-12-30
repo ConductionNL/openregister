@@ -109,18 +109,11 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	private array $missed = [];
 
 	/**
-	 * Resolves a node's icon, falling back to the app's own.
+	 * Builds one palette entry from a node.
 	 *
-	 * @var FlowNodeIconResolver
+	 * @var FlowPaletteEntry
 	 */
-	private readonly FlowNodeIconResolver $icons;
-
-	/**
-	 * Adds a node's config vocabulary, form and required right to its palette entry.
-	 *
-	 * @var FlowNodeConfigSurface
-	 */
-	private readonly FlowNodeConfigSurface $surface;
+	private readonly FlowPaletteEntry $entries;
 
 	/**
 	 * Constructor.
@@ -156,8 +149,10 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 			$this->taxonomy = new FlowNodeTaxonomyResolver($this->logger);
 		}
 
-		$this->icons   = new FlowNodeIconResolver(logger: $this->logger, urls: $this->urls);
-		$this->surface = new FlowNodeConfigSurface();
+		$this->entries = new FlowPaletteEntry(
+			taxonomy: $this->taxonomy,
+			icons: new FlowNodeIcon(logger: $this->logger, urls: $this->urls)
+		);
 
 	}//end __construct()
 
@@ -273,7 +268,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 		$palette = [];
 		foreach ($this->all(scope: $scope) as $id => $node) {
 			try {
-				$palette[] = $this->paletteEntry(node: $node, id: $id);
+				$palette[] = $this->entries->of(node: $node, id: $id);
 			} catch (\Throwable $e) {
 				// One node whose metadata throws must not blank the whole
 				// palette — the author would lose every node, not just the bad
@@ -292,7 +287,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 * all, from anywhere, and the author is given no reason. So this is an
 	 * error naming the type, not a warning, and the commonest cause — an icon
 	 * the server does not ship — no longer reaches here at all
-	 * ({@see FlowNodeIconResolver::iconFor()}).
+	 * ({@see FlowNodeIcon::iconFor()}).
 	 *
 	 * @param int|string $id    The node's type id.
 	 * @param \Throwable $error What its metadata threw.
@@ -309,40 +304,6 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'type' => $id, 'exception' => $error]
 		);
 	}//end logDroppedNode()
-
-	/**
-	 * One palette entry: the node's metadata, role, taxonomy and config surface.
-	 *
-	 * The keys keep their order: id, displayName, description, icon, role,
-	 * kind, category, aliases, requiresRight, then the config surface. Role,
-	 * kind and category come from the taxonomy resolver and are always present.
-	 * `aliases` are the ids that used to mean this node: an editor resolving a
-	 * stored flow looks its types up here, so without them a flow saved before
-	 * a rename shows a raw type id where its name should be. `requiresRight` is
-	 * the right an author needs to place the step, or null; it is advice only,
-	 * as FlowNodeRightsGuard applies the administrator's map and checks every save.
-	 *
-	 * @param IFlowNode  $node The node.
-	 * @param int|string $id   Its type id, as the catalogue keys it.
-	 *
-	 * @return array<string, mixed> The entry.
-	 *
-	 * @throws \Throwable Whatever the node's metadata throws; palette() drops and logs that node.
-	 */
-	private function paletteEntry(IFlowNode $node, int|string $id): array {
-		$entry = array_merge(
-			[
-				'id' => $id,
-				'displayName' => $node->getDisplayName(),
-				'description' => $node->getDescription(),
-				'icon' => $this->icons->iconFor(node: $node, type: (string) $id),
-			],
-			$this->taxonomy->entryOf(node: $node),
-			['aliases' => $this->aliasesFor(type: $id), 'requiresRight' => $this->surface->requiredRightOf(node: $node)]
-		);
-
-		return $this->surface->withConfigSurface(node: $node, entry: $entry);
-	}//end paletteEntry()
 
 	/**
 	 * The links one run-log entry earns, from the node that wrote it.
@@ -558,29 +519,6 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 		}
 
 	}//end roleOf()
-
-	/**
-	 * The old ids that still resolve to a type.
-	 *
-	 * The reverse of {@see RENAMED}. Empty for almost every node, which is why
-	 * it is computed rather than stored: the map is small and read once per
-	 * palette build.
-	 *
-	 * @param string $type The current type id.
-	 *
-	 * @return array<int, string> The ids that used to mean this node.
-	 */
-	private function aliasesFor(string $type): array {
-		$aliases = [];
-		foreach (self::RENAMED as $old => $new) {
-			if ($new === $type) {
-				$aliases[] = $old;
-			}
-		}
-
-		return $aliases;
-	}//end aliasesFor()
-
 
 	/**
 	 * Collect contributions once per request.

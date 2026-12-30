@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Import\InstanceAppConfigReader;
 use OCA\OpenRegister\Service\Import\InstanceFileCollector;
 use OCA\OpenRegister\Service\Import\InstanceSecretFilter;
+use OCA\OpenRegister\Service\Import\InstanceSetObjectReaders;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -37,6 +38,7 @@ use RuntimeException;
 #[CoversClass(InstanceSetSerialiser::class)]
 #[UsesClass(InstanceAppConfigReader::class)]
 #[UsesClass(InstanceSecretFilter::class)]
+#[UsesClass(InstanceSetObjectReaders::class)]
 #[UsesClass(Register::class)]
 final class InstanceSetSerialiserTest extends TestCase {
 
@@ -186,7 +188,8 @@ final class InstanceSetSerialiserTest extends TestCase {
 		$appConfig->method('getAllValues')->willReturn([]);
 		$filter = new InstanceSecretFilter();
 
-		$set = (new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $collector))->serialise();
+		$readers = new InstanceSetObjectReaders(files: $collector);
+		$set     = (new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $readers))->serialise();
 
 		$this->assertSame(['zaken' => ['u' => [['name' => 'zaken.pdf']]], 'leeg' => ['u' => [['name' => 'leeg.pdf']]]], $set['files']);
 		$this->assertSame(

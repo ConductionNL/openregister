@@ -122,7 +122,7 @@ class FlowHopGuards {
 	 *
 	 * @return string The step's onError policy through {@see FlowErrorPolicy::for()}; `stop` when it declares none or an unknown one.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowErrorPolicy is a stateless helper over its arguments; there is nothing to inject.
 	 */
@@ -146,20 +146,35 @@ class FlowHopGuards {
 	}//end logStepFailure()
 
 	/**
-	 * Report that a run reached the transition ceiling.
+	 * The walk limit of the pass's run: the flow's own `limits.maxNodes`, or else the engine's transition ceiling.
+	 *
+	 * @param FlowWalkPass|FlowStreamPass $pass The pass.
+	 *
+	 * @return FlowWalkLimit The limit.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+	 */
+	public function walkLimit(FlowWalkPass|FlowStreamPass $pass): FlowWalkLimit {
+		return new FlowWalkLimit(flow: $pass->flow, engineCeiling: FlowEngine::MAX_TRANSITIONS);
+	}//end walkLimit()
+
+	/**
+	 * Report that a run reached its walk limit: the flow's own `limits.maxNodes`,
+	 * or else the engine's transition ceiling.
 	 *
 	 * @param FlowWalkPass|FlowStreamPass $pass The pass.
 	 *
 	 * @return string The run's error.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function ceilingReached(FlowWalkPass|FlowStreamPass $pass): string {
+		$limit = $this->walkLimit(pass: $pass);
 		$this->logger->warning(
 			message: '[FlowEngine] Flow exceeded the transition ceiling; aborting',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => ($pass->flow['id'] ?? null), 'ceiling' => FlowEngine::MAX_TRANSITIONS]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => ($pass->flow['id'] ?? null), 'ceiling' => $limit->ceiling]
 		);
 
-		return sprintf('Flow did not settle within %d transitions; it may contain an unbounded loop.', FlowEngine::MAX_TRANSITIONS);
+		return $limit->error();
 	}//end ceilingReached()
 }//end class

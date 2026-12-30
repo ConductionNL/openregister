@@ -23,12 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob\Support;
 
 use OCA\OpenRegister\BackgroundJob\Support\FlowRunWorkerLog;
 use OCA\OpenRegister\Db\FlowRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\Support\FlowRunWorkerLog
- */
+#[CoversClass(FlowRunWorkerLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 final class FlowRunWorkerLogTest extends TestCase {
 
 	public function testSettledRunsAreLoggedWithTheirCounts(): void {

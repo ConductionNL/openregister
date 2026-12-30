@@ -50,8 +50,13 @@ class ObjectsControllerSmallUnitsTest extends TestCase {
 
 	#[DataProvider('shortPages')]
 	public function testTotalFromShortPage(array $query, int $limit, int $rows, ?int $expected): void {
-		$this->assertSame($expected, $this->call('totalFromShortPage', $query, $limit, $rows));
+		$this->assertSame($expected, $this->call('totalFromShortPage', $query + ['_limit' => $limit], $rows));
 	}//end testTotalFromShortPage()
+
+	public function testTotalFromShortPageReadsAPageSizeOfTwentyWhenTheQueryNamesNone(): void {
+		$this->assertSame(15, $this->call('totalFromShortPage', [], 15));
+		$this->assertNull($this->call('totalFromShortPage', [], 20));
+	}//end testTotalFromShortPageReadsAPageSizeOfTwentyWhenTheQueryNamesNone()
 
 	/**
 	 * @return array<string, array{array<string, mixed>, array|null}>

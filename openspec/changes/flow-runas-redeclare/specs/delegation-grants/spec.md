@@ -8,7 +8,7 @@
 
 - **GIVEN** a flow whose schedule trigger has `runAs: admin` and `runAsDeclaredBy: temp`, and a caller who holds a live grant to act as admin
 - **WHEN** the caller posts `POST /api/flows/redeclare` with that flow
-- **THEN** `runAsDeclaredBy` becomes the caller, no new flow version is made, and an audit entry records who, which flow and the old and new declarer
+- **THEN** `runAsDeclaredBy` becomes the caller, no new flow version is made, and a log entry records who, which flow and the old and new declarer
 
 #### Scenario: The runAs user drops the declaration
 
@@ -27,3 +27,9 @@
 - **GIVEN** three flows, two the caller may take over and one it may not
 - **WHEN** the caller redeclares all three
 - **THEN** the result lists ok for two and refused with a reason for one
+
+#### Scenario: A non-string flow entry is answered, not a 500
+
+- **GIVEN** `POST /api/flows/redeclare` with `{"flows": [["x"]]}`
+- **WHEN** the endpoint handles it
+- **THEN** it answers 400 with a message that every entry of `flows` must be a non-empty string, nothing is redeclared, and no PHP warning is raised

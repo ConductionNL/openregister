@@ -30,12 +30,11 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\ClientCredentialsExchange
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\ClientCredentialsExchange::class)]
 class ClientCredentialsExchangeTest extends TestCase {
 	private const BLOCK = [
 		'grantType' => 'client_credentials',
@@ -99,6 +98,18 @@ class ClientCredentialsExchangeTest extends TestCase {
 
 		$this->assertSame(['token' => 'TOKEN-2', 'cached' => false], $result);
 		$this->assertCount(2, $this->posts);
+	}
+
+	public function testAnotherTokenEndpointStartsANewToken(): void {
+		$exchange = $this->exchange();
+		$exchange->accessToken(exchange: self::BLOCK, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
+		$this->answer['access_token'] = 'TOKEN-2';
+		$moved  = ['tokenEndpoint' => 'https://auth2.example.nl/oauth2/token'] + self::BLOCK;
+		$result = $exchange->accessToken(exchange: $moved, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
+
+		$this->assertSame(['token' => 'TOKEN-2', 'cached' => false], $result);
+		$this->assertSame('https://auth2.example.nl/oauth2/token', $this->posts[1]['url']);
+		$this->assertCount(2, $this->stored);
 	}
 
 	public function testFreshSkipsAndReplacesTheCachedToken(): void {

@@ -57,6 +57,28 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	public const XSD_NAMESPACE = 'http://www.w3.org/2001/XMLSchema#';
 
 	/**
+	 * The FOAF namespace: an object's document node is a `foaf:Document`
+	 * whose `foaf:primaryTopic` is the object itself.
+	 *
+	 * @var string
+	 */
+	public const FOAF_NAMESPACE = 'http://xmlns.com/foaf/0.1/';
+
+	/**
+	 * The prefixes and terms every schema and register context starts with.
+	 * `or:sameAs` holds the instance's own IRI for a foreign subject it
+	 * imported, so it is coerced to an IRI, never a string.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const BASE_TERMS = [
+		'or' => self::OR_NAMESPACE,
+		'xsd' => self::XSD_NAMESPACE,
+		'foaf' => self::FOAF_NAMESPACE,
+		'or:sameAs' => ['@type' => '@id'],
+	];
+
+	/**
 	 * Request-scoped cache of derived schema contexts, keyed by
 	 * `{schemaId}:{updatedTimestamp}` so a schema edit busts the entry.
 	 *
@@ -142,7 +164,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @return array<int, string> The list of implemented absolute-IRI types (may be empty).
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Schemas advertise the canonical types they implement)
 	 */
 	public function getImplementedTypes(Schema $schema): array {
@@ -290,6 +312,8 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 * @param JsonLdContextSource $source The schema, its JSON-LD configuration and context URL.
 	 *
 	 * @return array<string, mixed> The property terms, in property order.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
 	 */
 	private function propertyTerms(JsonLdContextSource $source): array {
 		$propMap = $this->mappedIris(jsonld: $source->jsonld);
@@ -303,27 +327,12 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 			$terms[$name] = JsonLdPropertyTerm::build(
 				mappedIri: ($propMap[$name] ?? null),
 				fallback: $source->contextUrl . '#' . $name,
-				definition: self::definitionArray(definition: $definition)
+				definition: JsonLdRelationProperties::definition(definition: $definition)
 			);
 		}
 
 		return $terms;
 	}//end propertyTerms()
-
-	/**
-	 * A property definition as an array; anything else counts as an empty definition.
-	 *
-	 * @param mixed $definition The property definition from the schema.
-	 *
-	 * @return array<string, mixed> The definition, or [] when it is not an array.
-	 */
-	private static function definitionArray(mixed $definition): array {
-		if (is_array($definition) === false) {
-			return [];
-		}
-
-		return $definition;
-	}//end definitionArray()
 
 	/**
 	 * The explicit property => vocabulary IRI map of a JSON-LD configuration.
@@ -352,11 +361,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 */
 	private function schemaContextHead(JsonLdContextSource $source): array {
 		$jsonld = $source->jsonld;
-		// Base prefixes always present.
-		$context = [
-			'or' => self::OR_NAMESPACE,
-			'xsd' => self::XSD_NAMESPACE,
-		];
+		$context = self::BASE_TERMS;
 
 		// Vocabulary base, when declared.
 		$vocab = ($jsonld['@vocab'] ?? null);
@@ -402,10 +407,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 */
 	#[\Override]
 	public function buildRegisterContext(Register $register, array $schemas): array {
-		$context = [
-			'or' => self::OR_NAMESPACE,
-			'xsd' => self::XSD_NAMESPACE,
-		];
+		$context = self::BASE_TERMS;
 
 		foreach (array_filter($schemas, static fn (mixed $schema): bool => $schema instanceof Schema) as $schema) {
 			$context = $this->mergeSchemaTerms(
@@ -418,7 +420,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	}//end buildRegisterContext()
 
 	/**
-	 * Merge a schema context into the register context; the shared `or`/`xsd`
+	 * Merge a schema context into the register context; the shared `or`/`xsd`/`foaf`
 	 * prefixes of the base are kept, every other term overwrites.
 	 *
 	 * @param array<string, mixed> $context       The register context so far.
@@ -429,7 +431,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	private function mergeSchemaTerms(array $context, array $schemaContext): array {
 		foreach ($schemaContext as $term => $value) {
 			// Keep the shared prefixes from the base; merge the rest.
-			if ($term === 'or' || $term === 'xsd') {
+			if (in_array($term, ['or', 'xsd', 'foaf'], true) === true) {
 				continue;
 			}
 
@@ -515,7 +517,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @return bool True when the value is a non-empty string with a scheme.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function isAbsoluteIriValue(mixed $value): bool {

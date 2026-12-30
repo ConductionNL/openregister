@@ -60,7 +60,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass Consumed by leaf apps via Bootstrap registration.
  *
- * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
+ * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
  */
 class GenericSettingsService extends AppHostSettingsService {
 	/**
@@ -92,7 +92,7 @@ class GenericSettingsService extends AppHostSettingsService {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `loadConfiguration(bool $force)` is
 	 * the ONE canonical import signature mandated by ADR-066 (no `loadConfigurationForced` drift).
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 *   — Requirement: Generic settings surface (Scenario: Foundation missing is explicit)
 	 */
 	#[\Override]

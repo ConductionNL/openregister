@@ -32,14 +32,15 @@ use OCA\OpenRegister\Service\Case\CasePlanTree;
 use OCA\OpenRegister\Service\Case\CaseSentryMoment;
 use OCA\OpenRegister\Service\Case\CaseSentryOnPart;
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * CaseSentryOnPart::occurred.
- *
- * @covers \OCA\OpenRegister\Service\Case\CaseSentryOnPart
- * @uses   \OCA\OpenRegister\Service\Case\CaseSentryMoment
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseSentryOnPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryMoment::class)]
 class CaseSentryOnPartOccurredTest extends TestCase {
 
 	private function onPart(): CaseSentryOnPart {

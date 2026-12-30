@@ -38,6 +38,7 @@ The project SHALL enforce a minimum 75% line and method coverage threshold via `
 - **GIVEN** the `phpunit-unit.xml` configuration
 - **WHEN** `composer test:coverage` is run inside the Nextcloud container with PCOV enabled
 - **THEN** coverage reports SHALL be generated as Clover XML (`coverage/clover.xml`), HTML (`coverage/html/`), and text output to stdout
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testCoverageIsReportedInThreeFormats
 
 #### Scenario: Excluded directories do not count against coverage
 - **GIVEN** the PHPUnit source configuration excludes `lib/Migration/` and `lib/AppInfo/Application.php`
@@ -59,6 +60,7 @@ All unit tests in `tests/Unit/` SHALL extend `PHPUnit\Framework\TestCase` and ru
 - **GIVEN** any test file in `tests/Unit/`
 - **WHEN** the test suite runs via `composer test:unit`
 - **THEN** no test SHALL require Nextcloud's `lib/base.php`, `IDBConnection`, or any live service -- all SHALL be mocked
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testNoUnitTestBootsTheNextcloudServer
 
 #### Scenario: PHPUnit API calls use positional parameters only
 - **GIVEN** a test file that calls PHPUnit assertion or mock methods
@@ -85,11 +87,13 @@ Every public method with branching logic (if/else, switch, try/catch, early retu
 - **GIVEN** a method that accepts optional parameters
 - **WHEN** tests are written
 - **THEN** there SHALL be tests with null values, empty strings, empty arrays, and zero values to verify default/fallback behavior
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\EdgeInputBoundaryTest::testEmptyInputFallsBackToEmptyList
 
 #### Scenario: Loop boundary conditions are tested
 - **GIVEN** a method that iterates over a collection
 - **WHEN** tests are written
 - **THEN** there SHALL be tests with an empty collection (0 items), a single item, and multiple items to cover all loop paths
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\EdgeInputBoundaryTest::testLoopHandlesZeroOneAndManyItems
 
 ### Requirement: Use Real Entity Instances, Never Mock Nextcloud Entities
 
@@ -133,11 +137,13 @@ When a method accepts variable input and the test logic is the same but values d
 - **GIVEN** `BsnFormat` validates 9-digit BSN numbers with checksum
 - **WHEN** tests are written
 - **THEN** a DataProvider SHALL supply named cases: `'valid_bsn'`, `'invalid_checksum'`, `'too_short'`, `'too_long'`, `'non_numeric'`, `'empty_string'`, `'null_input'`
+- @e2e exclude covered by tests/Unit/Formats/BsnFormatNamedCasesTest.php::testNamedCase (phpunit; data provider with the seven named cases, only valid_bsn passes)
 
 #### Scenario: Entity field types tested across all entities
 - **GIVEN** multiple entities have similar getter/setter patterns
 - **WHEN** field type tests are parameterized
 - **THEN** DataProviders SHALL supply field name, input value, expected output, and type for each field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\EntityFieldRoundTripTest::testHydratedFieldReadsBackTyped
 
 ### Requirement: Verify Side Effects with Mock Expectations
 
@@ -216,9 +222,10 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - @e2e exclude covered by tests/Unit/Files/Service/File/TaggingHandlerTest.php::testAnObjectWithoutTagsHasNone (phpunit; an object with a tag has it, one without has none)
 
 #### Scenario: GraphQL service tested for schema generation and query resolution
-- **GIVEN** `GraphQLService`, `GraphQLResolver`, `SchemaGenerator`, `TypeMapperHandler`, `CompositionHandler`, `QueryComplexityAnalyzer`, `GraphQLErrorFormatter`, `SubscriptionService`, and scalar types (`DateTimeType`, `EmailType`, `JsonType`, `UploadType`, `UriType`, `UuidType`)
+- **GIVEN** `GraphQLService`, `GraphQLResolver`, `SchemaGenerator`, `TypeMapperHandler`, `CompositionHandler`, `QueryComplexityAnalyzer`, `GraphQLErrorFormatter`, `SubscriptionService`, and scalar types (`DateTimeType`, `EmailType`, `JsonType`, `UriType`, `UuidType`)
 - **WHEN** GraphQL operations are performed
 - **THEN** tests SHALL cover schema generation from OpenRegister schemas, query resolution with mocked data, mutation handling, subscription lifecycle, scalar type parsing/serialization, complexity analysis thresholds, and error formatting
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testDateTimeSerializesDateTimeInterface (phpunit; a scalar type serializes its value)
 - @e2e exclude covered by tests/Unit/Search/Service/GraphQL/SchemaGeneratorTest.php::testGeneratesQueryAndMutationTypes (phpunit; a schema generates query and mutation types)
 - @e2e exclude covered by tests/Unit/Search/Service/GraphQL/SchemaGeneratorTest.php::testGeneratesConnectionType (phpunit; a schema generates its connection type)
 - @e2e exclude covered by tests/Unit/Service/GraphQL/GraphQLResolverListGoldenTest.php::testEdgesCarryFilteredRows (phpunit; a list query resolves its rows)
@@ -299,6 +306,7 @@ Entity tests SHALL cover constructor defaults, getter/setter round-trips for all
 - **GIVEN** `LockingHandler` with a locked object
 - **WHEN** an update operation is attempted
 - **THEN** the handler SHALL throw `LockedException` and the lock metadata SHALL be preserved
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectLockedRefusalTest.php::testAnotherUsersUpdateIsRefusedAndTheLockKept and ::testTheHolderAndAnUnlockedObjectPass (phpunit; there is no LockingHandler any more: SaveObject refuses the update before it writes, and the lock lives on ObjectEntity)
 
 ### Requirement: Test All Event Classes via DataProvider Grouping (~39 source files)
 
@@ -363,9 +371,10 @@ Names retired since this requirement was written, and what took their place: `Ca
 Custom exception classes (`ValidationException`, `LockedException`, `NotAuthorizedException`, `DatabaseConstraintException`, `RegisterNotFoundException`, `SchemaNotFoundException`, `CustomValidationException`, `ReferentialIntegrityException`, `AuthenticationException`, `HookStoppedException`) SHALL be tested for construction with message, code, and optional previous exception, correct inheritance hierarchy, and any custom methods (e.g., `getValidationErrors()` on `ValidationException`). Format validators (`BsnFormat`, `SemVerFormat`) SHALL be tested with DataProviders covering all valid and invalid input categories.
 
 #### Scenario: ValidationException carries structured validation errors
-- **GIVEN** a `ValidationException` constructed with a message and validation error array
-- **WHEN** `getValidationErrors()` is called
-- **THEN** it SHALL return the exact error array passed to the constructor
+- **GIVEN** a `ValidationException` constructed with a message and a structured validation error (`Opis\JsonSchema\Errors\ValidationError`)
+- **WHEN** `getErrors()` is called
+- **THEN** it SHALL return the exact error passed to the constructor, and null when none was passed
+- @e2e exclude covered by tests/Unit/Exception/ValidationExceptionTest.php::testCarriesTheStructuredErrors and ::testWithoutErrors (phpunit)
 
 #### Scenario: BSN format validates checksum algorithm correctly
 - **GIVEN** a DataProvider with BSN test cases
@@ -398,7 +407,8 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 #### Scenario: Last member leaves organisation
 - **GIVEN** an organisation with only one member
 - **WHEN** that member calls `leaveOrganisation()`
-- **THEN** the service SHALL handle this edge case according to policy (prevent or allow with warning)
+- **THEN** the service SHALL refuse with "Cannot remove the last member of an organisation" and keep the membership, unless the caller is an administrator, who MAY empty it (decided 27 Dec 2026: an organisation without members is invisible to everyone but administrators)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests: tests/Unit/Service/OrganisationServiceCharacterisationTest.php::testTheLastMemberOfAnOrganisationCannotLeaveIt, ::testANonAdminCannotRemoveTheOnlyMemberOfAnOrganisation and ::testAnAdminMayRemoveTheLastMember (phpunit)
 
 #### Scenario: Active organisation cache expires
 - **GIVEN** a user with a cached active organisation
@@ -448,16 +458,19 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a CSV file with headers matching a schema's properties
 - **WHEN** `ImportService::import()` is called
 - **THEN** objects SHALL be created for each valid row and the import summary SHALL report success count
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ImportServiceCsvOutcomeTest::testValidRowsAreAllCreated
 
 #### Scenario: Import with validation errors on some rows
 - **GIVEN** a CSV file where 3 of 10 rows fail schema validation
 - **WHEN** the import is processed
 - **THEN** valid rows SHALL be imported, invalid rows SHALL be collected as errors, and the summary SHALL report both counts
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ImportServiceCsvOutcomeTest::testRefusedRowsAreCollectedAndTheRestImported
 
 #### Scenario: Export to JSON produces valid output
 - **GIVEN** a register with 100 objects
 - **WHEN** `ExportService::export()` is called with format 'json'
 - **THEN** the output SHALL be valid JSON containing all objects serialized per their schema
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportJsonOutputTest::testAHundredObjectsExportAsValidJsonWithEveryObject
 
 ### Requirement: CI Integration with composer check:strict
 
@@ -467,21 +480,25 @@ All unit tests SHALL pass as part of `composer check:strict`, which runs `lint`,
 - **GIVEN** the full `composer check:strict` pipeline
 - **WHEN** it reaches the `test:all` step
 - **THEN** all unit tests SHALL pass with 0 errors and 0 failures
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testCheckStrictEndsWithTheStepThatRunsTheTests
 
 #### Scenario: Unit tests run in Docker container
 - **GIVEN** the Nextcloud Docker container with OpenRegister mounted
 - **WHEN** `docker exec -w /var/www/html/custom_apps/openregister nextcloud php vendor/bin/phpunit -c phpunit-unit.xml` is run
 - **THEN** all unit tests SHALL pass
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitSuiteContainerRunTest::testTheContainerMountBootsTheServerItIsMountedIn
 
 #### Scenario: Coverage measurement with PCOV
 - **GIVEN** `php-pcov` is installed in the container
 - **WHEN** `php -d pcov.enabled=1 -d pcov.directory=/var/www/html/custom_apps/openregister/lib vendor/bin/phpunit -c phpunit-unit.xml --coverage-clover=coverage/clover.xml` is run
 - **THEN** a valid Clover XML report SHALL be generated with line-level coverage data
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testPcovWritesLineLevelCloverCoverage
 
 #### Scenario: Specific tests can be filtered
 - **GIVEN** a developer working on `ObjectService`
 - **WHEN** `phpunit -c phpunit-unit.xml --filter ObjectServiceTest` is run
 - **THEN** only `ObjectServiceTest` tests SHALL execute, enabling fast feedback loops
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testFilterRunsOnlyTheNamedTestClass
 
 ### Requirement: Test Naming Convention and File Organization
 
@@ -491,11 +508,13 @@ Test methods SHALL follow `test[MethodOrBehavior][Scenario]` naming (e.g., `test
 - **GIVEN** a test for `OrganisationService::joinOrganisation()` error handling
 - **WHEN** the test method is named
 - **THEN** it SHALL be named `testJoinOrganisationWhenAlreadyMember` or similar pattern that describes the method, scenario, and expected behavior
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testTestMethodNamesDescribeTheCase
 
 #### Scenario: Test file mirrors source file path
 - **GIVEN** source file `lib/Service/Configuration/GitHubHandler.php`
 - **WHEN** the test file is created
 - **THEN** it SHALL be located at `tests/Unit/Service/Configuration/GitHubHandlerTest.php`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testTestFolderMirrorsTheSourceFolder
 
 #### Scenario: DataProvider methods are named descriptively
 - **GIVEN** a DataProvider for BSN validation test cases
@@ -533,16 +552,19 @@ The current `phpunit-unit.xml` excludes `lib/Db/` from coverage measurement, whi
 - **GIVEN** the `phpunit-unit.xml` source exclusion is updated
 - **WHEN** `MagicRbacHandlerTest` runs with coverage enabled
 - **THEN** `lib/Db/MagicMapper/MagicRbacHandler.php` lines SHALL appear in the coverage report
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testDatabaseHandlersAndEntitiesAreMeasured
 
 #### Scenario: Simple entity files are included in coverage
 - **GIVEN** entity files like `Register.php`, `Schema.php`, `ObjectEntity.php`
 - **WHEN** their corresponding tests run with coverage enabled
 - **THEN** entity getter/setter/jsonSerialize lines SHALL be counted in the coverage report
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testDatabaseHandlersAndEntitiesAreMeasured
 
 #### Scenario: Only Migration directory remains excluded
 - **GIVEN** the updated `phpunit-unit.xml`
 - **WHEN** the source exclusion list is reviewed
 - **THEN** only `lib/Migration/`, `lib/AppInfo/Application.php` and `lib/Contract/` SHALL be excluded, matching the original spec intent; `lib/Contract/` holds the published contracts of ADR-084, which have no executable body, so excluding them changes no measured line
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testOnlyMigrationsBootstrapAndContractsAreExcluded
 
 ## Estimated Scope
 

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\SharerViewSource;
-use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Share\IShare;
@@ -38,7 +38,7 @@ use Throwable;
  * the admin group or an organisation withdrawing the right to manage grants.
  * This sweep ends those views.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 class SharerAccessSweepJob extends TimedJob {
 
@@ -52,14 +52,14 @@ class SharerAccessSweepJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory       $time         Time factory for TimedJob.
-	 * @param SharerFolderAccess $sharerAccess Reads and ends the sharer views.
-	 * @param SharerViewSource   $source       The account that gives the views, and the object each one shows.
-	 * @param LoggerInterface    $logger       Diagnostics.
+	 * @param ITimeFactory               $time         Time factory for TimedJob.
+	 * @param SharerViewsEndingInterface $sharerAccess Reads and ends the sharer views.
+	 * @param SharerViewSource           $source       The account that gives the views, and the object each one shows.
+	 * @param LoggerInterface            $logger       Diagnostics.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly SharerFolderAccess $sharerAccess,
+		private readonly SharerViewsEndingInterface $sharerAccess,
 		private readonly SharerViewSource $source,
 		private readonly LoggerInterface $logger,
 	) {
@@ -92,7 +92,7 @@ class SharerAccessSweepJob extends TimedJob {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function sweep(): int {
 		$owner = $this->source->owner();
@@ -109,11 +109,11 @@ class SharerAccessSweepJob extends TimedJob {
 	}//end sweep()
 
 	/**
-	 * End one view when its sharer no longer has access.
+	 * End one view when its holder may no longer share its object, or its object is gone.
 	 *
 	 * @param IShare $view The view.
 	 *
-	 * @return int The number of views ended: 0 or 1.
+	 * @return int How many views were ended: 0 or 1.
 	 *
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */

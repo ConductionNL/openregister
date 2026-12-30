@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
+ * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-resolution-precedence-must-be-query-header-register-default-nl
  */
 
 declare(strict_types=1);

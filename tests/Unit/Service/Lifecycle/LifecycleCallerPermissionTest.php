@@ -1,0 +1,76 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
+
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleCallerPermission;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCP\IUser;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The lifecycle's permission check asks the handler for the caller, the owner and the action.
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md
+ */
+final class LifecycleCallerPermissionTest extends TestCase
+{
+	/**
+	 * The ask carries the action, the caller's uid and the object's owner; the answer is passed through.
+	 *
+	 * @return void
+	 */
+	public function testAsksTheHandlerForTheCallerAndAction(): void {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$asks    = [];
+		$handler = $this->createMock(originalClassName: ObjectAccessInterface::class);
+		$handler->method('hasPermission')->willReturnCallback(
+			static function (PermissionAsk $ask) use (&$asks): bool {
+				$asks[] = $ask;
+				return $ask->action === 'read';
+			}
+		);
+
+		$object = new ObjectEntity();
+		$object->setOwner('bob');
+		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $session);
+
+		$this->assertTrue($check->may(schema: new Schema(), object: $object, action: 'read'));
+		$this->assertFalse($check->may(schema: new Schema(), object: $object, action: 'reopen'));
+		$this->assertSame(['read', 'reopen'], array_map(static fn (PermissionAsk $a): string => $a->action, $asks));
+		$this->assertSame('alice', $asks[0]->userId);
+		$this->assertSame('bob', $asks[0]->objectOwner);
+		$this->assertSame($object, $asks[0]->object);
+	}//end testAsksTheHandlerForTheCallerAndAction()
+
+	/**
+	 * Without a signed-in user the ask carries no uid.
+	 *
+	 * @return void
+	 */
+	public function testAnonymousCallerAsksWithoutUid(): void {
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$handler = $this->createMock(originalClassName: ObjectAccessInterface::class);
+		$handler->expects($this->once())->method('hasPermission')
+			->with($this->callback(static fn (PermissionAsk $ask): bool => $ask->userId === null))
+			->willReturn(true);
+
+		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $session);
+		$this->assertTrue($check->may(schema: new Schema(), object: new ObjectEntity(), action: 'update'));
+	}//end testAnonymousCallerAsksWithoutUid()
+}//end class
