@@ -1780,3 +1780,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:09:31Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T01:24:02Z rn-3 end ConductionNL/shillinq#4943 PR shillinq#5051 open for review (held queued row now carries channel email)
+- 2026-12-30T01:24:02Z rn-3 end ConductionNL/thematiq#3757 slice CssInjectionBrands test, PR thematiq#4172 into feature/test-coverage
+- 2026-12-30T01:24:02Z rn-3 reviews: openregister#21276, pipelinq#6421, thematiq#4165, humaniq#2118, stackiq#3659, hermiq#2990 approved; portaliq#5859 fixed (conflict); stackiq#3561, openregister#21378, #21398 changes requested; pipelinq#5723 blocked on new openregister#21914
+- 2026-12-30T01:24:02Z rn-3 run-end 36m reason:other: ladder worked through reviews, conflicts and two builds; remaining queue items held by siblings stories:ConductionNL/shillinq#4943,ConductionNL/thematiq#3757
