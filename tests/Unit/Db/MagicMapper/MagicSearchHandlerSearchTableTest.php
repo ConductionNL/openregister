@@ -234,4 +234,41 @@ class MagicSearchHandlerSearchTableTest extends TestCase {
 		$this->assertSame([[10]], $this->callsOf('setMaxResults'));
 		$this->assertSame([[20]], $this->callsOf('setFirstResult'));
 	}//end testFuzzySearchPageWithReferenceOrderAndRecentViews()
+
+	/**
+	 * A fuzzy search selects `_relevance` as the rounded similarity percentage, and `_order={"_relevance":"DESC"}` orders by the similarity score.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @return void
+	 */
+	public function testFuzzySearchSelectsAndSortsByTheRelevanceScore(): void {
+		$handler = $this->handler($this->queryBuilder([['_uuid' => 'u-1']]));
+		$handler->method('hasPgTrgmExtension')->willReturn(true);
+
+		$handler->searchTable(
+			['_search' => 'foo', '_fuzzy' => 'true', '_order' => ['_relevance' => 'DESC']],
+			self::tableSearch()
+		);
+
+		$this->assertSame([['ROUND(similarity(t._name::text, :p_foo) * 100)::integer AS _relevance']], $this->callsOf('addSelect'));
+		$this->assertSame('similarity(t._name::text, :p_foo)', $this->callsOf('addOrderBy')[0][0]);
+		$this->assertSame('DESC', $this->callsOf('addOrderBy')[0][1]);
+	}//end testFuzzySearchSelectsAndSortsByTheRelevanceScore()
+
+	/**
+	 * Without `_fuzzy=true` no relevance column is selected.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @return void
+	 */
+	public function testASearchWithoutFuzzySelectsNoRelevanceColumn(): void {
+		$handler = $this->handler($this->queryBuilder([['_uuid' => 'u-1']]));
+		$handler->method('hasPgTrgmExtension')->willReturn(true);
+
+		$handler->searchTable(['_search' => 'foo'], self::tableSearch());
+
+		$this->assertSame([], $this->callsOf('addSelect'));
+	}//end testASearchWithoutFuzzySelectsNoRelevanceColumn()
 }//end class

@@ -320,6 +320,7 @@ The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=t
 - **WHEN** search results are returned
 - **THEN** each result MUST include a `_relevance` field computed as `ROUND(similarity(_name::text, searchTerm) * 100)::integer`
 - **AND** results MUST be sortable by `_relevance DESC` via `?_order={"_relevance":"DESC"}`
+- @e2e exclude a query-building rule with no screen of its own; covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchSelectsAndSortsByTheRelevanceScore (the fuzzy search selects the rounded similarity as `_relevance` and orders by the score) (phpunit)
 
 #### Scenario: Fuzzy search disabled by default
 - **GIVEN** a search request without `_fuzzy=true`
