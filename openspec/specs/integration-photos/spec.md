@@ -46,6 +46,7 @@ Admin setting SHALL allow stripping GPS data from EXIF at link time. Default OFF
 - **WHEN** a photo is linked to an object
 - **THEN** the stored `exif_metadata` MUST NOT contain GPS coordinates
 - **AND** the original file MUST NOT be modified
+- @e2e exclude covered by tests/Unit/Service/Photos/PhotoExifCacheTest.php::testTheGpsSettingKeepsGpsOutOfTheStoredExif (phpunit)
 
 ### Requirement: Widget Surfaces
 
