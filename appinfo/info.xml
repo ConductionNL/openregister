@@ -158,6 +158,7 @@ Vrij en open source onder de EUPL-licentie.
 		<job>OCA\OpenRegister\BackgroundJob\ConfigurationCheckJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\NameCacheWarmupJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\ObjectIndexBackfillJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\QualityEnvelopeBackfillJob</job>
 		<job>OCA\OpenRegister\Files\BackgroundJob\CronFileTextExtractionJob</job>
 		<job>OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\WebhookRetryJob</job>

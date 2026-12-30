@@ -51,6 +51,14 @@ final class ReportParameters {
 	public const MARKER = '$param';
 
 	/**
+	 * The key under which bind() hands the typed values to a `classify` section,
+	 * whose rule conditions read them as `$<name>` operands.
+	 *
+	 * @var string
+	 */
+	public const SECTION_VALUES = '@parameterValues';
+
+	/**
 	 * Bind the supplied values into the template's filters.
 	 *
 	 * @param array<string, mixed> $template The template.
@@ -66,11 +74,17 @@ final class ReportParameters {
 		$bound = $this->resolve(declared: $this->declared(template: $template), values: $values);
 
 		if (isset($template['dataSource']) === true) {
-			$template['dataSource'] = $this->withFilters(entry: $template['dataSource'], bound: $bound);
+			$template['dataSource'] = $this->withSourceRefs(entry: $this->withFilters(entry: $template['dataSource'], bound: $bound), bound: $bound);
 		}
 
 		if (is_array($template['sections'] ?? null) === true) {
-			$template['sections'] = array_map(fn (mixed $section): mixed => $this->withFilters(entry: $section, bound: $bound), $template['sections']);
+			$template['sections'] = array_map(
+				fn (mixed $section): mixed => self::withValues(
+					section: $this->withSourceRefs(entry: $this->withFilters(entry: $section, bound: $bound), bound: $bound),
+					bound: $bound
+				),
+				$template['sections']
+			);
 		}
 
 		return $template;
@@ -277,6 +291,26 @@ final class ReportParameters {
 	}//end isText()
 
 	/**
+	 * A `classify` section with the typed values its rule conditions read as `$<name>`.
+	 *
+	 * Bound values always replace whatever the template itself wrote under the key.
+	 *
+	 * @param mixed                $section The section.
+	 * @param array<string, mixed> $bound   The typed values.
+	 *
+	 * @return mixed The section, unchanged when it is not a classify section.
+	 *
+	 * @spec openspec/changes/quality-statistics-engine-template/specs/mdm-quality-api/spec.md#requirement-quality-statistics-must-be-rendered-by-the-report-engine
+	 */
+	private static function withValues(mixed $section, array $bound): mixed {
+		if (is_array($section) === true && ($section['type'] ?? null) === 'classify') {
+			$section[self::SECTION_VALUES] = $bound;
+		}
+
+		return $section;
+	}//end withValues()
+
+	/**
 	 * A data source or section with the markers in its filters, and in its roll-up's filters, replaced.
 	 *
 	 * @param mixed                $entry The data source or section.
@@ -295,6 +329,39 @@ final class ReportParameters {
 
 		return $entry;
 	}//end withFilters()
+
+	/**
+	 * A data source or section whose `register` or `schema` marker is replaced by its parameter's value.
+	 *
+	 * One template can then count in whichever register and schema a render names.
+	 *
+	 * @param mixed                $entry The data source or section.
+	 * @param array<string, mixed> $bound The typed values.
+	 *
+	 * @return mixed The entry, unchanged when neither is a marker.
+	 *
+	 * @throws InvalidArgumentException When a marker has no value, or the value is not a slug, uuid or id.
+	 *
+	 * @spec openspec/changes/quality-statistics-engine-template/specs/mdm-quality-api/spec.md#requirement-quality-statistics-must-be-rendered-by-the-report-engine
+	 */
+	private function withSourceRefs(mixed $entry, array $bound): mixed {
+		if (is_array($entry) === false) {
+			return $entry;
+		}
+
+		foreach (['register', 'schema'] as $key) {
+			if (is_array($entry[$key] ?? null) === false) {
+				continue;
+			}
+
+			$entry[$key] = $this->replaceValue(value: $entry[$key], bound: $bound);
+			if ($this->isText(value: $entry[$key]) === false) {
+				throw new InvalidArgumentException(sprintf('The %s of a data source or section must be a slug, uuid or id', $key));
+			}
+		}
+
+		return $entry;
+	}//end withSourceRefs()
 
 	/**
 	 * Replace every marker in a filter tree.

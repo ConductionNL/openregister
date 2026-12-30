@@ -116,6 +116,15 @@ final class ReportMetricExpression {
 	public const PERCENTILE = 'percentile';
 
 	/**
+	 * The metric name of an aggregate answered per object, because its field names a key
+	 * inside a metadata column (`AVG(@self.quality.score)`); the call keeps the aggregate
+	 * under `aggregate`.
+	 *
+	 * @var string
+	 */
+	public const OBJECT_AGGREGATE = 'objectaggregate';
+
+	/**
 	 * The metric name of a WITHIN call: the size of a named section's key set.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section

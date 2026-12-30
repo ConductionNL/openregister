@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
+use InvalidArgumentException;
 
 /**
  * One object of the data source, the render date and the report period, as a condition reads them.
@@ -70,6 +71,10 @@ final class ReportConditionSubject {
 
 		if (array_key_exists('value', $operand) === true) {
 			return $operand['value'];
+		}
+
+		if (array_key_exists('parameter', $operand) === true) {
+			throw new InvalidArgumentException('The condition reads `$'.$operand['parameter'].'`, which has no value');
 		}
 
 		return $this->named(operand: $operand);

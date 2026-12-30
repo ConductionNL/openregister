@@ -36,7 +36,9 @@ use OCA\OpenRegister\Service\Quality\QualityListingRequest;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Quality\QualityListingWindow;
+use OCA\OpenRegister\Service\Quality\QualityStatisticsReport;
 use OCA\OpenRegister\Kernel\Contracts\Core\QualityStatisticsServiceInterface;
+use DateTimeImmutable;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -48,18 +50,21 @@ class QualityController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                          $request    The current request.
-	 * @param QualityStatisticsServiceInterface $statistics Quality statistics/query service.
+	 * @param QualityStatisticsServiceInterface $statistics Quality listing service.
+	 * @param QualityStatisticsReport           $report     Renders the quality-statistics template on the report engine.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly QualityStatisticsServiceInterface $statistics,
+		private readonly QualityStatisticsReport $report,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
 	 * Schema-scoped quality statistics: average, per-status buckets,
-	 * a 10-bucket score histogram, and total.
+	 * a 10-bucket score histogram, and total, rendered by the report
+	 * engine from the `quality-statistics` template over all time.
 	 *
 	 * @param string $register Register reference.
 	 * @param string $schema Schema reference.
@@ -69,11 +74,15 @@ class QualityController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+	 * @spec openspec/changes/quality-statistics-engine-template/specs/mdm-quality-api/spec.md#requirement-quality-statistics-must-be-rendered-by-the-report-engine
 	 */
 	public function stats(string $register, string $schema): JSONResponse {
 		return $this->respond(
-			query: fn (): array => $this->statistics->statisticsFor(register: $register, schema: $schema)
+			query: fn (): array => $this->report->statisticsFor(
+				register: $register,
+				schema: $schema,
+				today: new DateTimeImmutable('today')
+			)
 		);
 	}//end stats()
 

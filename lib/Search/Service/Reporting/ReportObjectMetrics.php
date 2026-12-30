@@ -92,6 +92,7 @@ class ReportObjectMetrics {
 			ReportMetricExpression::SUMEXPR => $this->expressionSum(source: $source, call: $call),
 			ReportMetricExpression::SUMPRODUCT => $this->products->sum(source: $source, call: $call),
 			ReportMetricExpression::PERCENTILE => $this->dates->percentileFor(source: $source, read: $call),
+			ReportMetricExpression::OBJECT_AGGREGATE => $this->objectAggregate(source: $source, call: $call),
 			default => $this->dates->average(source: $source, call: $call),
 		};
 	}//end answer()
@@ -113,6 +114,23 @@ class ReportObjectMetrics {
 
 		return $this->expressions->sum(source: $source, call: $call);
 	}//end expressionSum()
+
+	/**
+	 * COUNT, SUM, AVG, MIN or MAX of a field over the section's objects, read per object.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{filter, value: {field}, aggregate}`.
+	 *
+	 * @return float|null Null for an average, minimum or maximum when no object has a value.
+	 *
+	 * @throws InvalidArgumentException When the aggregate is not one of these.
+	 *
+	 * @spec openspec/changes/quality-statistics-engine-template/specs/mdm-quality-api/spec.md#requirement-quality-statistics-must-be-rendered-by-the-report-engine
+	 */
+	private function objectAggregate(ReportSectionSource $source, array $call): ?float {
+		$values = $this->dates->values(span: new ReportValueSpan(source: $source, read: $call));
+		return (new ReportValueAggregate())->of(metric: (string)($call['aggregate'] ?? ''), values: $values);
+	}//end objectAggregate()
 
 	/**
 	 * The count of a histogram section's objects per bucket, with the caller's rights.

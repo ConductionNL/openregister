@@ -7341,3 +7341,12 @@ Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
 Service/Integration/Providers/OutboundMessage.php,,Service,,,,,Kernel
 Service/Integration/Providers/MessageDispatcherInterface.php,,Service,,,,,Kernel
+BackgroundJob/QualityEnvelopeBackfillJob.php,,BackgroundJob,,,,,Core
+Db/MagicMapper/MagicQualityEnvelopeWrite.php,,Db,,,,,Core
+Search/Service/Reporting/ReportConditionParameters.php,,Search,,,,,Search
+Search/Service/Reporting/ReportValueAggregate.php,,Search,,,,,Search
+Service/Quality/QualityEnvelopeBackfill.php,,Service,,,,,Core
+Service/Quality/QualityEnvelopeBackfillRun.php,,Service,,,,,Core
+Service/Quality/QualityEnvelopeBackfillSweep.php,,Service,,,,,Core
+Service/Quality/QualityStatisticsDocument.php,,Service,,,,,Core
+Service/Quality/QualityStatisticsReport.php,,Service,,,,,Core

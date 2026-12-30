@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Quality\QualityListingRequest;
 use OCA\OpenRegister\Service\Quality\QualityListingWindow;
 use OCA\OpenRegister\Controller\QualityController;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Quality\QualityStatisticsReport;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -39,6 +40,8 @@ class QualityControllerGoldenTest extends TestCase {
 
 	private QualityStatisticsService&MockObject $statistics;
 
+	private QualityStatisticsReport&MockObject $report;
+
 	private IRequest&MockObject $request;
 
 	private QualityController $controller;
@@ -46,7 +49,8 @@ class QualityControllerGoldenTest extends TestCase {
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
 		$this->statistics = $this->createMock(QualityStatisticsService::class);
-		$this->controller = new QualityController($this->request, $this->statistics);
+		$this->report = $this->createMock(QualityStatisticsReport::class);
+		$this->controller = new QualityController($this->request, $this->statistics, $this->report);
 	}
 
 	public function testIndexClampsNonPositiveLimitAndNegativeOffsetAndCastsStatus(): void {
@@ -111,7 +115,7 @@ class QualityControllerGoldenTest extends TestCase {
 
 	public function testStatsReturnsTheServiceResultAsIs(): void {
 		$stats = ['average' => 0.5, 'total' => 2, 'buckets' => [], 'histogram' => []];
-		$this->statistics->method('statisticsFor')->willReturn($stats);
+		$this->report->method('statisticsFor')->willReturn($stats);
 
 		$response = $this->controller->stats('reg', 'sch');
 
@@ -120,7 +124,7 @@ class QualityControllerGoldenTest extends TestCase {
 	}
 
 	public function testStatsRuntimeExceptionIsA404WithItsMessage(): void {
-		$this->statistics->method('statisticsFor')->willThrowException(new RuntimeException('missing'));
+		$this->report->method('statisticsFor')->willThrowException(new RuntimeException('missing'));
 
 		$response = $this->controller->stats('reg', 'sch');
 
@@ -129,7 +133,7 @@ class QualityControllerGoldenTest extends TestCase {
 	}
 
 	public function testStatsNotAuthorizedIsA403WithItsMessage(): void {
-		$this->statistics->method('statisticsFor')->willThrowException(new NotAuthorizedException(message: 'nope'));
+		$this->report->method('statisticsFor')->willThrowException(new NotAuthorizedException(message: 'nope'));
 
 		$response = $this->controller->stats('reg', 'sch');
 

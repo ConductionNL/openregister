@@ -187,4 +187,20 @@ final class ReportTemplatesRegisterTest extends TestCase {
 
 	}//end testTheSchemaVersionIsBumped()
 
+	/**
+	 * A histogram section, and a register or schema given as a parameter marker, are described.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quality-statistics-engine-template/specs/mdm-quality-api/spec.md#requirement-quality-statistics-must-be-rendered-by-the-report-engine
+	 */
+	public function testAHistogramSectionAndAParameterSourceAreDescribed(): void {
+		$section = $this->schema()['properties']['sections']['items']['properties'];
+		$this->assertContains('histogram', $section['type']['enum']);
+		$this->assertSame('number', $section['buckets']['items']['type']);
+		$this->assertSame('object', $section['dates']['type']);
+		$this->assertSame([['type' => 'string'], ['type' => 'object']], $section['register']['oneOf']);
+		$this->assertSame([['type' => 'string'], ['type' => 'object']], $this->schema()['properties']['dataSource']['properties']['schema']['oneOf']);
+	}//end testAHistogramSectionAndAParameterSourceAreDescribed()
+
 }//end class

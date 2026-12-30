@@ -53,7 +53,7 @@ final class ReportCondition {
 	 * @var string
 	 */
 	private const TOKEN_PATTERN = '/\s*(?:([+-]\s*\d+h)(?![A-Za-z0-9_.])|(-?\d+(?:\.\d+)?)|\'([^\']*)\'|"([^"]*)"'
-		.'|(@?[A-Za-z_][A-Za-z0-9_.]*)|(<=|>=|!=|<>|[<>=()]))/A';
+		.'|([@$]?[A-Za-z_][A-Za-z0-9_.]*)|(<=|>=|!=|<>|[<>=()]))/A';
 
 	/**
 	 * The comparison operators.
@@ -109,6 +109,13 @@ final class ReportCondition {
 	private ReportConditionValues $values;
 
 	/**
+	 * Reads and binds the condition's `$<name>` operands.
+	 *
+	 * @var ReportConditionParameters
+	 */
+	private ReportConditionParameters $parameterOperands;
+
+	/**
 	 * The fields the condition reads.
 	 *
 	 * @var array<string, true>
@@ -126,6 +133,7 @@ final class ReportCondition {
 	 */
 	public function __construct(string $condition) {
 		$this->values   = new ReportConditionValues();
+		$this->parameterOperands = new ReportConditionParameters();
 		$this->tokens   = self::tokenize(condition: $condition);
 		$this->position = 0;
 		$this->tree     = $this->parseOr();
@@ -443,6 +451,10 @@ final class ReportCondition {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportHourOffset is a stateless reader of the tokens.
 	 */
 	private function nameOperand(string $name): array {
+		if (str_starts_with($name, '$') === true) {
+			return $this->parameterOperands->operand(name: substr($name, 1));
+		}
+
 		$upper = strtoupper($name);
 		if ($upper === 'NOW') {
 			[$hours, $this->position] = ReportHourOffset::read(tokens: $this->tokens, position: $this->position);
@@ -460,4 +472,26 @@ final class ReportCondition {
 		$this->fields[$name] = true;
 		return ['field' => $name];
 	}//end nameOperand()
+
+	/**
+	 * A copy that reads each `$<name>` operand as the typed value of that parameter.
+	 *
+	 * The value is compared as a value, never put into the condition's text.
+	 *
+	 * @param array<string, mixed> $values The typed parameter values by name.
+	 *
+	 * @return self
+	 *
+	 * @throws InvalidArgumentException When the condition reads a parameter that has no value.
+	 *
+	 * @spec openspec/changes/quality-statistics-engine-template/specs/mdm-quality-api/spec.md#requirement-quality-statistics-must-be-rendered-by-the-report-engine
+	 */
+	public function withParameters(array $values): self {
+		$this->parameterOperands->assertGiven(names: $this->parameterOperands->names(tokens: $this->tokens), values: $values);
+
+		$copy = clone $this;
+		$copy->tree = $this->parameterOperands->bind(node: $this->tree, values: $values);
+
+		return $copy;
+	}//end withParameters()
 }//end class

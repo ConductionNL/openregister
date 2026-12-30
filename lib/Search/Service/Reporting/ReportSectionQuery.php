@@ -49,6 +49,7 @@ class ReportSectionQuery {
 		ReportMetricExpression::SUMPRODUCT,
 		ReportMetricExpression::SUMEXPR,
 		ReportMetricExpression::PERCENTILE,
+		ReportMetricExpression::OBJECT_AGGREGATE,
 	];
 
 	/**
@@ -393,6 +394,11 @@ class ReportSectionQuery {
 			aggregate: function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($source, $filter, $sets): int|float|null {
 				$value = ['field' => $field, 'dates' => $dates];
 				$call = ['metric' => $metric, 'filter' => $filter, 'args' => $dates, 'value' => $value, 'rank' => $rank, 'period' => $source->period];
+				if ((new ReportValueAggregate())->appliesTo(metric: $metric, field: $field) === true) {
+					$call = ['metric' => ReportMetricExpression::OBJECT_AGGREGATE, 'aggregate' => $metric] + $call;
+					$metric = ReportMetricExpression::OBJECT_AGGREGATE;
+				}
+
 				return match (true) {
 					in_array($metric, [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS], true) => ($sets[(string)$field][$metric] ?? null),
 					in_array($metric, self::OBJECT_METRICS, true) => $this->objectMetric(source: $source, call: $call),

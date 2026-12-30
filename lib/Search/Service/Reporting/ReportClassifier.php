@@ -70,8 +70,14 @@ final class ReportClassifier {
 			throw new InvalidArgumentException('A classify section needs `rules`');
 		}
 
+		$values = ($section[ReportParameters::SECTION_VALUES] ?? null);
 		foreach (array_values($rules) as $index => $rule) {
-			$this->rules[] = self::rule(rule: $rule, index: $index);
+			$checked = self::rule(rule: $rule, index: $index);
+			if (is_array($values) === true) {
+				$checked['condition'] = $checked['condition']->withParameters(values: $values);
+			}
+
+			$this->rules[] = $checked;
 		}
 
 		$this->otherwise = (string)($section['otherwise'] ?? 'Other');

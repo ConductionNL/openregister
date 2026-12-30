@@ -47,20 +47,34 @@ final class ReportRowFields {
 	/**
 	 * A field's value on a rendered object: `@self.<x>` or `_<x>` from its metadata, else the property.
 	 *
+	 * `@self.<column>.<key>` reads one key inside a metadata column that holds a
+	 * list of values, such as the score in `@self.quality.score`.
+	 *
 	 * @param array<string, mixed> $row   The object.
 	 * @param string               $field The field.
 	 *
 	 * @return mixed
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/changes/quality-statistics-engine-template/specs/mdm-quality-api/spec.md#requirement-quality-statistics-must-be-rendered-by-the-report-engine
 	 */
 	public static function valueOf(array $row, string $field): mixed {
 		$column = self::metadataColumn(name: $field);
-		if ($column !== null) {
+		if ($column === null) {
+			return ($row[$field] ?? null);
+		}
+
+		if (array_key_exists($column, ($row['@self'] ?? [])) === true || str_contains($column, '.') === false) {
 			return ($row['@self'][$column] ?? null);
 		}
 
-		return ($row[$field] ?? null);
+		[$name, $key] = explode('.', $column, 2);
+		$value        = ($row['@self'][$name] ?? null);
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		return ($value[$key] ?? null);
 	}//end valueOf()
 
 	/**
