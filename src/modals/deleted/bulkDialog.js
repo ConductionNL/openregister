@@ -1,10 +1,11 @@
-/**
+/*!
  * The options a bulk selection dialog shares, as one mixin.
  *
  * @spec exclude Client-side dialog plumbing shared by the bulk dialogs.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import BulkSelectionDialog from './BulkSelectionDialog.vue'
 import {
 	bulkDialogData,

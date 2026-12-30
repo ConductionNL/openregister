@@ -32,20 +32,21 @@ use OCA\OpenRegister\Service\Shacl\ShapesSource;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A shapes document of up to 1 MiB is attached in the request, a larger one
  * is queued with a "preparing" state (shacl-validation design 7).
  *
- * @covers \OCA\OpenRegister\Service\Shacl\ShapesAttachRequest
- * @covers \OCA\OpenRegister\Service\Shacl\ShapesAttachRoute
- * @covers \OCA\OpenRegister\Service\Shacl\ShaclAttachQueue
- * @covers \OCA\OpenRegister\Service\Shacl\ShaclAttachPending
- * @covers \OCA\OpenRegister\Service\Shacl\ShapesDocument
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesAttachRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesAttachRoute::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShaclAttachQueue::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShaclAttachPending::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesDocument::class)]
 class ShapesAttachRequestTest extends TestCase
 {
 
