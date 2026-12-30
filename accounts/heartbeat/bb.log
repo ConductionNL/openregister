@@ -2615,6 +2615,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T16:16:29Z bb-8 end ConductionNL/openregister#22271 coverage slices #22664 CodeRunFailedException, #22666 FlowTaskInboxWiring
 - 2026-12-30T16:16:29Z bb-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/.github#1400,ConductionNL/openregister#22451,ConductionNL/openregister#22271
 2026-12-30T15:44:22Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T16:23:13Z bb-1 end ConductionNL/openregister#22271 five unit-test slices into feature/test-coverage (#22662, #22663, #22665, #22667, #22669), each Refs
+- 2026-12-30T16:23:14Z bb-1 run-end 42m reason:other: priority promotion and review-queue items were held by others or already reviewed at their head; five coverage slices built stories:ConductionNL/openregister#22271
 2026-12-30T15:51:44Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:10:21Z bb-2 reviews approved: or#22379 #22376 #22375 #22374 hermiq#3143 integriq#5989 #5988
 2026-12-30T16:00:26Z bb-7 end ConductionNL/.github#1335 proto/integration re-merged: 3447, 3473-stages, 3444 (with 3427 link widgets), 3463 and 20 already-carried branches; migration fix 767e9920; whole PHP suite 3,715 green and build green at 52524d94
