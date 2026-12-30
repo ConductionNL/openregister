@@ -28,15 +28,15 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler::class)]
 class VectorEmbeddingHandlersTest extends TestCase
 {
     public function testBundleHandsOutEachCollaboratorUnderItsOwnRole(): void

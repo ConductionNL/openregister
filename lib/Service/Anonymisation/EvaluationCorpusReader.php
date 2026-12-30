@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use InvalidArgumentException;
  * @category Service
  * @package  OCA\OpenRegister\Service\Anonymisation
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  */
 final class EvaluationCorpusReader {
 
@@ -43,7 +43,7 @@ final class EvaluationCorpusReader {
 	 *
 	 * @throws InvalidArgumentException When the file is missing or not a corpus.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public function read(string $directory): EvaluationCorpus {
 		$path = rtrim($directory, '/') . '/' . EvaluationCorpus::FILE;
@@ -68,7 +68,7 @@ final class EvaluationCorpusReader {
 	 *
 	 * @throws InvalidArgumentException When a field is missing or an annotation is malformed.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public function fromArray(array $data): EvaluationCorpus {
 		$name    = (string) ($data['name'] ?? '');

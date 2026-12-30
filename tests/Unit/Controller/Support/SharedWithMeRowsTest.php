@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
  */
 
 declare(strict_types=1);

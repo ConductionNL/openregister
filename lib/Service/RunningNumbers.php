@@ -27,7 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
  * An instance-wide counter is the sequence scope with register 0 and schema 0,
  * exactly the scope generated identifiers have always used.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
  */
 final class RunningNumbers implements RunningNumbersInterface {
 
@@ -48,7 +48,7 @@ final class RunningNumbers implements RunningNumbersInterface {
 	 *
 	 * @return int The reserved number.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	#[\Override]
 	public function reserveNext(string $scopeKey): int {
@@ -63,7 +63,7 @@ final class RunningNumbers implements RunningNumbersInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	#[\Override]
 	public function advanceTo(string $scopeKey, int $reserved): void {

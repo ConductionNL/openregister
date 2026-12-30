@@ -22,16 +22,17 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\TranslationTargetConflictException;
 use OCA\OpenRegister\Exception\UnknownMetadataFieldException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Golden messages of two refusal exceptions.
- *
- * @covers \OCA\OpenRegister\Exception\UnknownMetadataFieldException
- * @covers \OCA\OpenRegister\Exception\TranslationTargetConflictException
- * @uses \OCA\OpenRegister\Exception\CustomValidationException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\UnknownMetadataFieldException::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TranslationTargetConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
 final class MetadataAndTranslationExceptionsGoldenTest extends TestCase {
 
 	/**

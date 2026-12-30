@@ -28,9 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use OCA\OpenRegister\Event\FlowEmailContent;
 use OCA\OpenRegister\Event\FlowEmailItem;
 use OCA\OpenRegister\Event\FlowEmailMessage;
 use OCA\OpenRegister\Event\FlowEmailOrigin;
+use OCA\OpenRegister\Event\FlowEmailRecipient;
+use OCA\OpenRegister\Event\FlowEmailRunRef;
+use OCA\OpenRegister\Event\FlowEmailSender;
 use OCA\OpenRegister\Event\FlowEmailSentEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
@@ -95,7 +99,10 @@ class FlowEmailAnnouncer {
 	private function event(FlowSend $send, FlowSendItem $item): FlowEmailSentEvent {
 		return new FlowEmailSentEvent(
 			item: $this->emailItem(item: $item),
-			message: new FlowEmailMessage(recipient: $item->recipient, channelKind: $item->kind, subject: $item->title, body: $item->body),
+			message: new FlowEmailMessage(
+				to: new FlowEmailRecipient(recipient: $item->recipient, channelKind: $item->kind),
+				content: new FlowEmailContent(subject: $item->title, body: $item->body)
+			),
 			origin: $this->origin(send: $send)
 		);
 	}//end event()
@@ -127,12 +134,11 @@ class FlowEmailAnnouncer {
 	private function origin(FlowSend $send): FlowEmailOrigin {
 		$context = $send->context;
 
-		return new FlowEmailOrigin(
+		$run = new FlowEmailRunRef(
 			flowId: FlowScalarText::orNull(value: ($context[FlowRunServiceInterface::FLOW_ID_CONTEXT_KEY] ?? null)),
-			runId: FlowScalarText::orNull(value: ($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? null))),
-			stepName: $this->stepName(fallback: $send->stepName),
-			actingUser: $send->actor
+			runId: FlowScalarText::orNull(value: ($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? null)))
 		);
+		return new FlowEmailOrigin(run: $run, sender: new FlowEmailSender(stepName: $this->stepName(fallback: $send->stepName), actingUser: $send->actor));
 	}//end origin()
 
 	/**
