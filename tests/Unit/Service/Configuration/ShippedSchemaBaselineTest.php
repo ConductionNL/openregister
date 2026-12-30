@@ -34,27 +34,28 @@ use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * ShippedSchemaBaseline.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
- * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate
- * @uses \OCA\OpenRegister\Service\Configuration\PendingSchemaBaseline
- * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportOptions
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\PendingSchemaBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
 class ShippedSchemaBaselineTest extends TestCase {
 
 	private ShippedConfigurationGuard&MockObject $guard;

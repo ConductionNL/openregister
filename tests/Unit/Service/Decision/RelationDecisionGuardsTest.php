@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Decision;
 use OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Service\Decision\RelationDecisionGuards;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Decision\RelationDecisionGuards
- */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\RelationDecisionGuards::class)]
 class RelationDecisionGuardsTest extends TestCase
 {
 

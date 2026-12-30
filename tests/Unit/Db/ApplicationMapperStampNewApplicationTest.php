@@ -14,12 +14,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\Application;
 use OCA\OpenRegister\Db\ApplicationMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\ApplicationMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\ApplicationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
 class ApplicationMapperStampNewApplicationTest extends TestCase {
 
 	/**

@@ -38,6 +38,8 @@ use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -50,15 +52,13 @@ if (class_exists('OCA\\Analytics\\Service\\ReportService') === false) {
 	eval('namespace OCA\\Analytics\\Service; class ReportService {}');
 }
 
-/**
- * @covers \OCA\OpenRegister\Service\AnalyticsLinkService
- * @uses \OCA\OpenRegister\Db\AnalyticsLink
- * @uses \OCA\OpenRegister\Db\ObjectLinkTypesTrait
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\AnalyticsReportDraft
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\LinkTarget
- */
+#[CoversClass(\OCA\OpenRegister\Service\AnalyticsLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AnalyticsLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectLinkTypesTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnalyticsReportDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class AnalyticsLinkServiceGoldenTest extends TestCase {
 
 	/**

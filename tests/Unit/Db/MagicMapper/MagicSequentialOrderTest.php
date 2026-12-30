@@ -13,14 +13,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\MagicMapper\OrderParameter
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
 class MagicSequentialOrderTest extends TestCase {
 	public function testAMetadataKeyTheEntityLacksSortsAsNull(): void {
 		$first = new ObjectEntity();

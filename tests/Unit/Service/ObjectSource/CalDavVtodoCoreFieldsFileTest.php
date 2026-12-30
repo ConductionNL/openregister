@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
 use OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -33,9 +34,8 @@ use ReflectionMethod;
 /**
  * Each core field reads its VTODO key, takes its default when the key is absent, and the
  * non-core fields come after the core ones.
- *
- * @covers \OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider::class)]
 class CalDavVtodoCoreFieldsFileTest extends TestCase {
 	private function taskData(array $task): array {
 		$provider = (new ReflectionClass(CalDavVtodoObjectSourceProvider::class))->newInstanceWithoutConstructor();

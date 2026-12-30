@@ -20,14 +20,13 @@ use OCA\OpenRegister\Service\Resilience\BreakerBackoff;
 use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
 use OCA\OpenRegister\Service\Resilience\BreakerTrip;
 use OCA\OpenRegister\Service\Resilience\BreakerWindow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Resilience\BreakerThresholds
- * @covers \OCA\OpenRegister\Service\Resilience\BreakerTrip
- * @covers \OCA\OpenRegister\Service\Resilience\BreakerBackoff
- * @covers \OCA\OpenRegister\Service\Resilience\BreakerWindow
- */
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\BreakerTrip::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
 final class BreakerThresholdsTest extends TestCase {
 
 	public function testTheDefaultsAreTheDesignValues(): void {

@@ -39,6 +39,8 @@ use OCA\OpenRegister\Service\Operations\JobScheduleService;
 use OCA\OpenRegister\Service\Operations\OperationsJobsService;
 use OCA\OpenRegister\Service\Operations\OperationsRunNowServices;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,15 +48,13 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Operations\OperationsJobsService
- * @uses   \OCA\OpenRegister\Service\Operations\OperationsRunNowServices
- * @uses   \OCA\OpenRegister\Service\Operations\JobRunRecorder
- * @uses   \OCA\OpenRegister\Service\Operations\JobScheduleChange
- * @uses   \OCA\OpenRegister\Db\JobRunFilter
- * @uses   \OCA\OpenRegister\Db\JobRun
- * @uses   \OCA\OpenRegister\Exception\JobRunRefusedException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Operations\OperationsJobsService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\OperationsRunNowServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\JobRunRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\JobScheduleChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JobRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JobRun::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\JobRunRefusedException::class)]
 final class OperationsJobsScheduleTest extends TestCase {
 
 	private const JOB = 'OCA\\OpenRegister\\BackgroundJob\\SomeTimedJob';

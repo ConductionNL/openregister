@@ -25,6 +25,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
@@ -35,26 +37,25 @@ use Psr\Log\AbstractLogger;
  * operator, unknown and non-string columns) and a query error.
  * Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  *
- * @covers \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Service\Dbal\DbalConnectionException
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregation
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregationQuery
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalColumnCriterion
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalFromClause
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
- *
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @uses \OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard
- * @uses \OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalColumnCriterion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalFromClause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalTarget::class)]
 class DbalObjectSourceProviderAggregateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/dbal-object-source-aggregate-golden.json';

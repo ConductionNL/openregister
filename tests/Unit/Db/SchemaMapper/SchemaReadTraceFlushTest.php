@@ -20,13 +20,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace::class)]
 class SchemaReadTraceFlushTest extends TestCase {
 
 	/**

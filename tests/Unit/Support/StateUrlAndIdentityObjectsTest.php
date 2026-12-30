@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\StateFieldVersion::class)]
 #[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 final class StateUrlAndIdentityObjectsTest extends TestCase {
 
 	public function testACreateHasNoOldData(): void {
