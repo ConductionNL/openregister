@@ -52,7 +52,7 @@ final class TypeMappingGoldenTest extends TestCase {
 			$scalars,
 			static fn () => null,
 			$names,
-			$this->createMock(PropertyRbacHandler::class)
+			\OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class))
 		);
 	}//end handler()
 

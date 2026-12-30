@@ -40,6 +40,11 @@ use OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
+use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Service\TmloService;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -63,6 +68,8 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers::class)]
 final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 
 	/**
@@ -135,13 +142,20 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 			$hydration->method('hydrateObjectMetadata')->willThrowException(new Exception('no name field'));
 		}
 
-		$reflection->getProperty('properties')->setValue(
+		$reflection->getProperty('handlers')->setValue(
 			$handler,
-			new SaveObjectPropertyHandlers(
+			new SaveObjectHandlers(
+				properties: new SaveObjectPropertyHandlers(
 				metaHydrationHandler: $hydration,
 				filePropertyHandler: $this->createMock(originalClassName: FilePropertyHandler::class),
 				linkedEntityHandler: $this->createMock(originalClassName: LinkedEntityPropertyHandler::class),
 				computedFieldHandler: $this->createMock(originalClassName: ComputedFieldHandler::class)
+				),
+				values: new SaveObjectValueHandlers(
+					translationHandler: $this->createMock(originalClassName: TranslationHandler::class),
+					sourceLanguages: $this->createMock(originalClassName: SourceLanguagesInterface::class),
+					translationStatus: $this->createMock(originalClassName: DerivedTranslationsInterface::class)
+				)
 			)
 		);
 		$cache = $this->createMock(CacheHandler::class);

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use OCA\OpenRegister\Service\Rules\ConditionEvaluation;
 use OCA\OpenRegister\Service\Rules\ConditionRefusedException;
 use OCA\OpenRegister\Service\Rules\RelativeTimeCondition;
 use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
@@ -22,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionEvaluation::class)]
 final class RelativeTimeEvaluationRefusalTest extends TestCase {
 
 	/**
@@ -43,7 +45,7 @@ final class RelativeTimeEvaluationRefusalTest extends TestCase {
 		$evaluation = new RelativeTimeEvaluation($condition, $calendars, $clock);
 
 		try {
-			$evaluation->holds('not-a-node', ['ontvangen' => '2026-01-01']);
+			$evaluation->holds('not-a-node', new ConditionEvaluation(document: ['ontvangen' => '2026-01-01'], library: [], depth: 0));
 			$this->fail('The refusal was not thrown.');
 		} catch (ConditionRefusedException $e) {
 			$this->assertSame('it needs a property', $e->getWhy());

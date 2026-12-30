@@ -138,6 +138,31 @@ final class SharePrincipalRepairTest extends TestCase {
 		$this->assertSame(['c2'], array_keys($written));
 	}
 
+	/**
+	 * Every failed write is named in the order it was met, and a current object between them counts only as checked.
+	 *
+	 * @return void
+	 */
+	public function testEveryFailedWriteIsNamedInOrder(): void {
+		$written = [];
+		$pages   = [];
+		$current = (new SharePrincipalDeriver())->apply(object: ['sharedWith' => []]);
+		$report  = self::repairAll(
+			[
+				self::stored('f1', ['sharedUsers' => ['x']]),
+				self::stored('ok', $current),
+				self::stored('f2', ['sharedGroups' => ['y']]),
+				self::stored('r1', ['sharedUsers' => ['z']]),
+			],
+			$written,
+			$pages,
+			['f1', 'f2']
+		);
+
+		$this->assertSame(['checked' => 4, 'repaired' => 1, 'failed' => ['f1', 'f2']], $report);
+		$this->assertSame(['r1'], array_keys($written));
+	}
+
 	public function testStalenessComparesBothLists(): void {
 		$repair = new SharePrincipalRepair(new SharePrincipalDeriver());
 

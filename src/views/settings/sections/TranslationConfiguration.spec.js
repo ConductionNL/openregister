@@ -2,7 +2,7 @@
  * The Translation section shows the stored choice and the providers Nextcloud
  * reports, and never sends the confirmation unless Task Processing is chosen.
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+ * @spec openspec/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 
 declare(strict_types=1);
@@ -59,6 +59,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 final class MandateEvidenceProvenanceTest extends TestCase {
 
 	/**
@@ -180,6 +181,7 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 				$this->assertFalse($_rbac, 'the subject is read without the caller\'s rights');
 				$this->assertFalse($_multitenancy);
 				$this->assertSame(4, $options?->register);
+				$this->assertSame(99, $options?->schema);
 				return self::subject();
 			}
 		);

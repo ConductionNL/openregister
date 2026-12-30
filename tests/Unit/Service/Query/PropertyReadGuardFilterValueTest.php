@@ -103,8 +103,8 @@ class PropertyReadGuardFilterValueTest extends TestCase {
 	public function testTheCallersOwnValueIsAdmitted(): void {
 		$guard = $this->guard(asked: 2);
 
-		$this->assertTrue($guard->mayFilterOnValue(schema: $this->schema(), property: 'ownerUid', value: 'anna'));
-		$this->assertFalse($guard->mayFilterOnValue(schema: $this->schema(), property: 'ownerUid', value: 'bob'));
+		$this->assertTrue($guard->mayFilterOnValue(property: new SchemaProperty(schema: $this->schema(), name: 'ownerUid'), value: 'anna'));
+		$this->assertFalse($guard->mayFilterOnValue(property: new SchemaProperty(schema: $this->schema(), name: 'ownerUid'), value: 'bob'));
 	}//end testTheCallersOwnValueIsAdmitted()
 
 	/**
@@ -116,14 +116,14 @@ class PropertyReadGuardFilterValueTest extends TestCase {
 		$guard = $this->guard(asked: 0);
 
 		$this->assertFalse(
-			$guard->mayFilterOnValue(schema: $this->schema(match: ['ownerUid' => '$userId', 'approved' => 'approved']), property: 'ownerUid', value: 'anna')
+			$guard->mayFilterOnValue(property: new SchemaProperty(schema: $this->schema(match: ['ownerUid' => '$userId', 'approved' => 'approved']), name: 'ownerUid'), value: 'anna')
 		);
-		$this->assertFalse($guard->mayFilterOnValue(schema: $this->schema(), property: 'ownerUid', value: ['anna', 'bob']));
-		$this->assertFalse($guard->mayFilterOnValue(schema: $this->schema(), property: 'ownerUid', value: ['like' => '%a%']));
+		$this->assertFalse($guard->mayFilterOnValue(property: new SchemaProperty(schema: $this->schema(), name: 'ownerUid'), value: ['anna', 'bob']));
+		$this->assertFalse($guard->mayFilterOnValue(property: new SchemaProperty(schema: $this->schema(), name: 'ownerUid'), value: ['like' => '%a%']));
 
 		$plain = new Schema();
 		$plain->setProperties(['ownerUid' => ['type' => 'string', 'authorization' => ['read' => ['gamemasters']]]]);
-		$this->assertFalse($guard->mayFilterOnValue(schema: $plain, property: 'ownerUid', value: 'anna'));
+		$this->assertFalse($guard->mayFilterOnValue(property: new SchemaProperty(schema: $plain, name: 'ownerUid'), value: 'anna'));
 	}//end testWhatTheValueCannotDecideIsRefusedUnasked()
 
 	/**
@@ -135,7 +135,7 @@ class PropertyReadGuardFilterValueTest extends TestCase {
 		$single = new Schema();
 		$single->setProperties(['ownerUid' => ['type' => 'string', 'authorization' => ['read' => 'gamemasters']]]);
 
-		$this->assertFalse($this->guard(asked: 0)->mayFilterOnValue(schema: $single, property: 'ownerUid', value: 'anna'));
+		$this->assertFalse($this->guard(asked: 0)->mayFilterOnValue(property: new SchemaProperty(schema: $single, name: 'ownerUid'), value: 'anna'));
 	}//end testAReadRuleThatIsNotAListIsRefusedUnasked()
 
 	/**
@@ -145,14 +145,14 @@ class PropertyReadGuardFilterValueTest extends TestCase {
 	 */
 	public function testItFailsClosed(): void {
 		$this->assertFalse(
-			(new PropertyReadGuard(container: null, logger: new NullLogger()))->mayFilterOnValue(schema: $this->schema(), property: 'ownerUid', value: 'anna')
+			(new PropertyReadGuard(container: null, logger: new NullLogger()))->mayFilterOnValue(property: new SchemaProperty(schema: $this->schema(), name: 'ownerUid'), value: 'anna')
 		);
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('no handler'));
 
 		$this->assertFalse(
-			(new PropertyReadGuard(container: $container, logger: new NullLogger()))->mayFilterOnValue(schema: $this->schema(), property: 'ownerUid', value: 'anna')
+			(new PropertyReadGuard(container: $container, logger: new NullLogger()))->mayFilterOnValue(property: new SchemaProperty(schema: $this->schema(), name: 'ownerUid'), value: 'anna')
 		);
 	}//end testItFailsClosed()
 

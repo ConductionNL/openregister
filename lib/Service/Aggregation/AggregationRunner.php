@@ -819,31 +819,62 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		AggregationQuery $query,
 		bool $bypassRbac=false,
 	): array {
-		$this->gateAdhoc(schema: $schema, bypassRbac: $bypassRbac);
-		$this->assertAdhocRevealsNothing(schema: $schema, query: $query);
-		if ($bypassRbac === false) {
-			$this->assertFieldsAreReadable(schema: $schema, fields: $this->adhocFields(query: $query));
-		}
+		$this->assertAdhocAllowed(schema: $schema, query: $query, bypassRbac: $bypassRbac);
 
-		$run = new AdhocAggregationRun(
-			register: $register,
-			schema: $schema,
-			query: $query,
-			resolvedQuery: $this->resolveAdhocQuery(query: $query, schema: $schema),
-			bypassRbac: $bypassRbac
-		);
+		$table = new RegisterSchema(register: $register, schema: $schema);
+		$run   = $this->newAdhocRun(table: $table, query: $query, bypassRbac: $bypassRbac);
 
 		// The cache stores RAW group keys (the cache key is language-
 		// agnostic), so translatable keys must be projected on every
 		// read, including cache hits.
 		return $this->projectTranslatableGroupKeys(
 			envelope: $this->adhocEnvelope(run: $run),
-			grouping: new ResultGrouping(
-				table: new RegisterSchema(register: $register, schema: $schema),
-				groupBy: $query->groupBy
-			)
+			grouping: new ResultGrouping(table: $table, groupBy: $query->groupBy)
 		);
 	}//end runAdhoc()
+
+	/**
+	 * Refuse an ad-hoc aggregation the caller may not run: the schema read gate, a
+	 * query that would reveal what the schema hides, and, outside internal mode,
+	 * a field the caller may not read.
+	 *
+	 * @param Schema           $schema     The schema aggregated over.
+	 * @param AggregationQuery $query      The ad-hoc query.
+	 * @param bool             $bypassRbac Internal-system mode, as run() has it: skip the read gates.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller may not read the schema or a field.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Internal-mode toggle, as on runAdhoc().
+	 */
+	private function assertAdhocAllowed(Schema $schema, AggregationQuery $query, bool $bypassRbac): void {
+		$this->gateAdhoc(schema: $schema, bypassRbac: $bypassRbac);
+		$this->assertAdhocRevealsNothing(schema: $schema, query: $query);
+		if ($bypassRbac === false) {
+			$this->assertFieldsAreReadable(schema: $schema, fields: $this->adhocFields(query: $query));
+		}
+	}//end assertAdhocAllowed()
+
+	/**
+	 * The run of one ad-hoc aggregation, with its query resolved against the table's schema.
+	 *
+	 * @param RegisterSchema   $table      The register and schema aggregated over.
+	 * @param AggregationQuery $query      The ad-hoc query.
+	 * @param bool             $bypassRbac Internal-system mode, as run() has it.
+	 *
+	 * @return AdhocAggregationRun The run.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Internal-mode toggle, as on runAdhoc().
+	 */
+	private function newAdhocRun(RegisterSchema $table, AggregationQuery $query, bool $bypassRbac): AdhocAggregationRun {
+		return new AdhocAggregationRun(
+			table: $table,
+			query: $query,
+			resolvedQuery: $this->resolveAdhocQuery(query: $query, schema: $table->schema),
+			bypassRbac: $bypassRbac
+		);
+	}//end newAdhocRun()
 
 	/**
 	 * The raw envelope of an ad-hoc run: cached for a caller, computed afresh for the system.
@@ -1478,7 +1509,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 */
 	private function adhocPhpRows(AdhocAggregationRun $run): array {
 		$objects = $this->magicMapper->findAllInRegisterSchemaTable(
-			table: new RegisterSchema(register: $run->register, schema: $run->schema),
+			table: $run->table,
 			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
 
@@ -1762,8 +1793,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			'count' => count($rows),
 			'sum' => array_reduce($this->numericValues(rows: $rows, field: $field), fn (float $a, float $b) => $a + $b, 0.0),
 			'avg' => $this->avg(rows: $rows, field: $field),
-			'min' => $this->extremum(rows: $rows, field: $field, wantMax: false),
-			'max' => $this->extremum(rows: $rows, field: $field, wantMax: true),
+			'min' => self::extremum(column: array_column($rows, $field), wantMax: false),
+			'max' => self::extremum(column: array_column($rows, $field), wantMax: true),
 			'count_distinct' => $this->countDistinct(rows: $rows, field: $field),
 			default => null,
 		};
@@ -2439,15 +2470,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<int, float>
 	 */
 	private function numericValues(array $rows, string $field): array {
-		$values = [];
-		foreach ($rows as $row) {
-			$value = $row[$field] ?? null;
-			if (is_numeric($value) === true) {
-				$values[] = (float) $value;
-			}
-		}
-
-		return $values;
+		return self::numbersIn(values: array_column($rows, $field));
 	}//end numericValues()
 
 	/**
@@ -2459,16 +2482,15 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * time and answers the winning value as stored, so `max` of a date column
 	 * is its latest date instead of null. Values that are neither are skipped.
 	 *
-	 * @param array<int, array<string, mixed>> $rows    Rows to read.
-	 * @param string                           $field   Column to read.
-	 * @param bool                             $wantMax True for max, false for min.
+	 * @param array<int, mixed> $column  The column's values, one per row that has the column.
+	 * @param bool              $wantMax True for max, false for min.
 	 *
 	 * @return float|string|null
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
-	private function extremum(array $rows, string $field, bool $wantMax): float|string|null {
-		$numbers = $this->numericValues(rows: $rows, field: $field);
+	private static function extremum(array $column, bool $wantMax): float|string|null {
+		$numbers = self::numbersIn(values: $column);
 		if (count($numbers) > 0) {
 			if ($wantMax === true) {
 				return self::reduceFromFirst(values: $numbers, reducer: fn (float $a, float $b) => max($a, $b));
@@ -2477,25 +2499,41 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return self::reduceFromFirst(values: $numbers, reducer: fn (float $a, float $b) => min($a, $b));
 		}
 
-		return $this->dateExtremum(rows: $rows, field: $field, wantMax: $wantMax);
+		return self::dateExtremum(column: $column, wantMax: $wantMax);
 	}//end extremum()
+
+	/**
+	 * The numeric values in a list, as floats, in list order; non-numeric values are skipped.
+	 *
+	 * @param array<int, mixed> $values The values to read.
+	 *
+	 * @return array<int, float>
+	 */
+	private static function numbersIn(array $values): array {
+		$numbers = [];
+		foreach ($values as $value) {
+			if (is_numeric($value) === true) {
+				$numbers[] = (float) $value;
+			}
+		}
+
+		return $numbers;
+	}//end numbersIn()
 
 	/**
 	 * The latest (max) or earliest (min) date in a column, as an ISO-8601 string when it is a DateTimeInterface.
 	 *
-	 * @param array<int, array<string, mixed>> $rows    Rows to read.
-	 * @param string                           $field   Column to read.
-	 * @param bool                             $wantMax True for the latest, false for the earliest.
+	 * @param array<int, mixed> $column  The column's values, one per row that has the column.
+	 * @param bool              $wantMax True for the latest, false for the earliest.
 	 *
 	 * @return string|null The winning value as stored, or null when no value is a date.
 	 */
-	private function dateExtremum(array $rows, string $field, bool $wantMax): ?string {
+	private static function dateExtremum(array $column, bool $wantMax): ?string {
 		$direction = self::direction(wantMax: $wantMax);
 		$best      = null;
 		// Start beyond every date (-INF for the latest, INF for the earliest), so the first date wins.
 		$bestStamp = ((float) -$direction * INF);
-		// A row without the column holds no date, so only the rows that have it are read.
-		foreach (array_column($rows, $field) as $value) {
+		foreach ($column as $value) {
 			$stamp = self::dateStamp(value: $value);
 			if ($stamp !== null && ($stamp <=> $bestStamp) === $direction) {
 				$best      = $value;
@@ -3123,7 +3161,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		$spec = $request->spec;
 		return self::nativeShapeSupported(platform: $platform) === true
 			&& self::nativeMetricSupported(metric: $spec['metric'], field: $spec['field']) === true
-			&& self::nativeMetricFitsField(metric: $spec['metric'], field: $spec['field'], schema: $request->schema) === true
+			&& self::nativeMetricFitsField(spec: $spec, schema: $request->schema) === true
 			&& self::nativeFilterSupported(filter: $spec['filter'], schema: $request->schema) === true;
 	}//end nativeRequestSupported()
 
@@ -3242,16 +3280,16 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * property (a date, a date-time) that cast fails or yields the year, so
 	 * those go to the PHP path, which compares dates as dates.
 	 *
-	 * @param string      $metric The metric
-	 * @param string|null $field  The field the metric aggregates
-	 * @param Schema      $schema The schema
+	 * @param array<string, mixed> $spec   The aggregation spec: its `metric` and the `field` it aggregates.
+	 * @param Schema               $schema The schema
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
-	private static function nativeMetricFitsField(string $metric, ?string $field, Schema $schema): bool {
-		if (in_array($metric, ['min', 'max'], true) === false || $field === null) {
+	private static function nativeMetricFitsField(array $spec, Schema $schema): bool {
+		$field = $spec['field'];
+		if (in_array($spec['metric'], ['min', 'max'], true) === false || $field === null) {
 			return true;
 		}
 
@@ -4107,9 +4145,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>
 	 */
 	private function singleMetricSpec(array $spec, array $entry): array {
-		return $this->entrySpec(
-			metric: $entry['metric'],
-			field: ($entry['field'] ?? null),
+		return self::entrySpec(
+			entry: $entry,
 			rest: [
 				'filter'     => $spec['filter'],
 				'groupBy'    => $spec['groupBy'],
@@ -4125,17 +4162,28 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * The typed parameters reject a non-string metric or field (TypeError)
 	 * instead of letting it reach the native SQL path.
 	 *
-	 * @param string               $metric The entry's metric.
-	 * @param string|null          $field  The entry's field, null for count.
-	 * @param array<string, mixed> $rest   The other spec keys.
+	 * @param array<string, mixed> $entry The entry: its `metric`, and its `field` (absent or null for count).
+	 * @param array<string, mixed> $rest  The other spec keys.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
-	private function entrySpec(string $metric, ?string $field, array $rest): array {
-		return ['metric' => $metric, 'field' => $field] + $rest;
+	private static function entrySpec(array $entry, array $rest): array {
+		return self::metricAndField(metric: $entry['metric'], field: ($entry['field'] ?? null)) + $rest;
 	}//end entrySpec()
+
+	/**
+	 * The `metric` and `field` keys of a native spec, typed so a non-string metric or field is refused.
+	 *
+	 * @param string      $metric The metric.
+	 * @param string|null $field  The field, null for count.
+	 *
+	 * @return array{metric: string, field: string|null}
+	 */
+	private static function metricAndField(string $metric, ?string $field): array {
+		return ['metric' => $metric, 'field' => $field];
+	}//end metricAndField()
 
 	/**
 	 * Merge the per-metric groups into one `values` map per group, in first-seen group order.
@@ -5353,9 +5401,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>|null
 	 */
 	private function joinedEntryNative(JoinedAggregation $joined, array $entry): ?array {
-		$spec = $this->entrySpec(
-			metric: $entry['metric'],
-			field: $entry['field'],
+		$spec = self::entrySpec(
+			entry: $entry,
 			rest: ['filter' => $joined->filter, 'groupBy' => ['fields' => $joined->getJoinedFields()], 'rowRbac' => $joined->rowRbac]
 		);
 

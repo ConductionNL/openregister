@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Db\AuditTrail\RegisterAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailStatistics;
 use DateTime;
 use DateTimeInterface;
@@ -50,8 +50,8 @@ use OCA\OpenRegister\Service\Audit\AdministrativeRetention;
 use OCA\OpenRegister\Service\Audit\AuditAggregationServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal;
-use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
-use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SlugBackfill;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Service\Audit\AuditSinkShipperInterface;
@@ -298,7 +298,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The collaborator asks the elevation port the action run binds.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function applyElevation(AuditTrail $auditTrail): void {
 		$elevation = AuditTrailCollaborators::elevationAttribution(container: $this->container, row: $auditTrail);
@@ -3876,6 +3876,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 *
+	 * @deprecated Since this release; removed in the next major. Call AuditTrailMapper::recordObjectEvent() with an ObjectAuditEvent instead.
 	 */
 	#[\Override]
 	public function createAuditTrailEntry(

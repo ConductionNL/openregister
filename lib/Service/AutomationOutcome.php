@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleActionRecorder;
  * `recipients`. It never carries a message body, a recipient address or the
  * per-channel breakdown.
  *
- * @spec openspec/changes/a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class AutomationOutcome {
 
@@ -64,7 +64,7 @@ final class AutomationOutcome {
 	 *
 	 * @return array<string, mixed> kind, key, at, subject (register, schema, id), outcome, reason; recipients for a notification.
 	 *
-	 * @spec openspec/changes/a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did/specs/notificatie-engine/spec.md#requirement-a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did
 	 */
 	public static function fromRecord(AutomationRecord $record): array {
 		$isNotification = ($record->getKind() === AutomationRecord::KIND_NOTIFICATION);
@@ -122,7 +122,7 @@ final class AutomationOutcome {
 	 *
 	 * @return string The outcome.
 	 *
-	 * @spec openspec/changes/a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private static function outcome(AutomationRecord $record): string {
 		$stored = (string)$record->getOutcome();
@@ -142,7 +142,7 @@ final class AutomationOutcome {
 	 *
 	 * @return string|null The reason.
 	 *
-	 * @spec openspec/changes/a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private static function reason(AutomationRecord $record): ?string {
 		$reason = trim((string)$record->getReason());
@@ -166,7 +166,7 @@ final class AutomationOutcome {
 	 *
 	 * @return int The number of recipients.
 	 *
-	 * @spec openspec/changes/a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private static function recipients(array $channels): int {
 		$recipients = 0;

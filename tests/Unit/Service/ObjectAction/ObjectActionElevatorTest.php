@@ -61,7 +61,7 @@ class ObjectActionElevatorTest extends TestCase {
 			operation: static function () use (&$seen): string {
 				$seen['update'] = ObjectActionElevationScope::permits(new ElevatedWrite(schemaId: 2, registerId: 1, verb: 'update'));
 				$seen['delete'] = ObjectActionElevationScope::permits(new ElevatedWrite(schemaId: 2, registerId: 1, verb: 'delete'));
-				$seen['by']     = ObjectActionElevationScope::attributionFor(registerId: 1, schemaId: 2, verb: 'update');
+				$seen['by']     = ObjectActionElevationScope::attributionFor(write: new ElevatedWrite(schemaId: 2, registerId: 1, verb: 'update'));
 				return 'done';
 			}
 		);

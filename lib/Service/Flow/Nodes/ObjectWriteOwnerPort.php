@@ -60,10 +60,10 @@ final class ObjectWriteOwnerPort {
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
 	public function handoff(ObjectWriteItem $item): OwnerHandoff {
-		if ($item->ownerFromRunIdentity === true) {
-			return OwnerHandoff::quietlyTo(newOwner: (string)$item->owner);
+		if ($item->ownership->fromRunIdentity === true) {
+			return OwnerHandoff::quietlyTo(newOwner: (string)$item->ownership->uid);
 		}
 
-		return OwnerHandoff::toOwner(newOwner: (string)$item->owner);
+		return OwnerHandoff::toOwner(newOwner: (string)$item->ownership->uid);
 	}//end handoff()
 }//end class

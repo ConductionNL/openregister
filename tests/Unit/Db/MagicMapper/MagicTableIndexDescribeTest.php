@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
@@ -40,6 +41,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes::class)]
 final class MagicTableIndexDescribeTest extends TestCase {
 
 	/**
@@ -52,7 +54,7 @@ final class MagicTableIndexDescribeTest extends TestCase {
 		$db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 		$db->expects($this->never())->method('executeStatement');
 
-		return new MagicTableIndexer($db, new NullLogger(), new MagicPgTrgmProbe($db, new NullLogger()));
+		return new MagicTableIndexer(new MagicPostgresIndexes($db, new NullLogger(), new MagicPgTrgmProbe($db, new NullLogger())));
 	}//end indexer()
 
 	/**

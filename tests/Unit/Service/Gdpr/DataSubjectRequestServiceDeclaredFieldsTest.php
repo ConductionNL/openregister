@@ -63,7 +63,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for discovery through schema-declared subject id fields.
  *
- * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex::class)]
@@ -312,6 +312,22 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 
 		$this->assertSame([[true, true]], $this->searchScopes);
 	}//end testEnrolmentsKeyedOnTheLearnerAreInTheAccessExport()
+
+	/**
+	 * A caller's scoping reaches the declared-field search as given, each flag in its own place.
+	 *
+	 * @return void
+	 */
+	public function testTheCallersScopingReachesTheDeclaredFieldSearch(): void {
+		$this->entityRows([]);
+		$enrolments = [$this->enrolment('e1')];
+		$this->objects(found: $enrolments, readable: $enrolments);
+
+		$this->service->findSubjectData(new SubjectQuery(subjectId: self::LEARNER, type: 'learnerId'), rbac: false, multitenancy: true);
+		$this->service->findSubjectData(new SubjectQuery(subjectId: self::LEARNER, type: 'learnerId'), rbac: true, multitenancy: false);
+
+		$this->assertSame([[false, true], [true, false]], $this->searchScopes);
+	}//end testTheCallersScopingReachesTheDeclaredFieldSearch()
 
 	/**
 	 * An object found by both sources is listed once, with both reasons.

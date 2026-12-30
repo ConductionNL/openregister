@@ -243,7 +243,7 @@ class DraftStatusPolicyTest extends TestCase {
 	/**
 	 * An allowance for an object that is no longer a draft is refused, so a parallel request that lost the race writes nothing.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public function testAnAllowanceForAnObjectThatAlreadyLeftDraftIsRefused(): void {
 		DraftStatusPolicy::allowPromotion(uuid: 'uuid-1');

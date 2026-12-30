@@ -74,7 +74,7 @@ class ObjectActionElevationScopePermitsGoldenTest extends TestCase {
 
 		[$permitted, $attribution] = ObjectActionElevationScope::run(
 			$elevation,
-			static fn (): array => [ObjectActionElevationScope::permits($write), ObjectActionElevationScope::attributionFor($write->registerId, $write->schemaId, $write->verb)]
+			static fn (): array => [ObjectActionElevationScope::permits($write), ObjectActionElevationScope::attributionFor($write)]
 		);
 
 		$this->assertSame($expected, $permitted);
@@ -107,8 +107,8 @@ class ObjectActionElevationScopePermitsGoldenTest extends TestCase {
 			static function (): array {
 				ObjectActionElevationScope::permits(new ElevatedWrite(schemaId: 7, registerId: 3, verb: 'update'));
 				return [
-					ObjectActionElevationScope::attributionFor(3, 7, 'update'),
-					ObjectActionElevationScope::attributionFor(4, 7, 'update'),
+					ObjectActionElevationScope::attributionFor(new ElevatedWrite(schemaId: 7, registerId: 3, verb: 'update')),
+					ObjectActionElevationScope::attributionFor(new ElevatedWrite(schemaId: 7, registerId: 4, verb: 'update')),
 				];
 			}
 		);

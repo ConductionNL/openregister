@@ -168,7 +168,7 @@ class RecipientKindAnswerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('[RecipientKindAnswer] schema enumeration failed: database gone');
 
-		$service = new RecipientKindAnswer(schemaMapper: $mapper, preferences: $this->preferences, policy: new ForcedChannelPolicy(), logger: $logger);
+		$service = new RecipientKindAnswer(schemaMapper: $mapper, preferences: $this->preferences, logger: $logger);
 
 		$this->assertNull($service->answer(question: ['user' => 'u', 'schema' => 'zaak', 'notification' => 'assigned']));
 	}//end testASchemaReadThatFailsIsLoggedAndHasNoAnswer()
@@ -220,7 +220,6 @@ class RecipientKindAnswerTest extends TestCase {
 		return new RecipientKindAnswer(
 			schemaMapper: $mapper,
 			preferences: $this->preferences,
-			policy: new ForcedChannelPolicy(),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
