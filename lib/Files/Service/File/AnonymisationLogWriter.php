@@ -109,7 +109,7 @@ final class AnonymisationLogWriter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private function setRunRecords(AnonymisationLog $entity, ?array $profile, ?array $verification): void {
 		if ($profile !== null) {

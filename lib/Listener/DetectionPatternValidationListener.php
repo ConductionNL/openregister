@@ -58,14 +58,14 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	/**
 	 * The redactionProfile schema: a profile may not bind a document type another profile binds.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public const PROFILE_SCHEMA = 'redactionProfile';
 
 	/**
 	 * The error code of a profile refused for a document type another profile binds.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public const PROFILE_ERROR_CODE = 'redaction-profile-binding-taken';
 
@@ -180,7 +180,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private function validateProfile(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		if ($this->profiles === null) {
