@@ -196,6 +196,9 @@ class CredentialOauth2ControllerTest extends TestCase {
 		$this->assertSame(1, $this->attempts);
 	}
 
+	/**
+	 * @spec openspec/specs/credential-oauth2-connect/spec.md#scenario-a-successful-callback-produces-one-active-credential
+	 */
 	public function testASuccessfulCallbackRedirectsToTheReturnUrlDeclaredAtStart(): void {
 		$controller = $this->makeController(
 			params: ['state' => 'STATE_VALUE_HERE', 'code' => 'AUTH_CODE_HERE'],
