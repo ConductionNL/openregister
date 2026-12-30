@@ -1738,6 +1738,21 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T22:56:20Z rn-7 end reviews: CHANGES versioniq#1443 #1453, learniq#4040 #4041 #4042, openregister#21309 #21314 (superseded by the stream); FIXED openregister#19556 #19560 #21299 #21301 #20620 #20622, dossiq#10782 (conflicts resolved); hydra#982 red only from Actions billing refusal, re-runs refused again
 - 2026-12-29T22:56:20Z rn-7 run-end 39m reason:other: 45-minute window used, review queue worked stories:hydra#982
 - 2026-12-29T23:02:06Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:43:27Z rn-5 end review/conflict round: approved openregister#19555; resolved and handed back openregister#19576, #19577, versioniq#1483 #1500 #1503 #1504 #1508 #1510, larpinq#1652, planninq#1972 #1973 (stream already held the tests)
+- 2026-12-29T23:43:27Z rn-5 run-end 41m reason:other: ladder steps 1-2 only, no story built; review queue claimed by siblings, conflicts worked stories:none
 - 2026-12-29T23:09:12Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:16:49Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:56:56Z rn-7 end ConductionNL/openregister#16962 two complexity slices (PR #21875 ObjectFileMovedCopy 9 to 5 with its first test, PR #21881 ValueRangeConstraint 8 to 5 with two mutant-catching rows); promotion openregister#21767 fixed (262 missing UsesClass after the main merge, f4b103ce); reviews: launchpad#5220 approved, versioniq#1495 approved, FIXED versioniq#1480, portaliq#5812, opencatalogi#4111, buildiq#2821; CHANGES stackiq#3499 and learniq#4144 (duplicates of work already on the base); pipelinq#6421 conflict resolved (35ed8731), review in progress and still claimed
+- 2026-12-29T23:56:56Z rn-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16962,ConductionNL/openregister#21767,ConductionNL/pipelinq#6421
+2026-12-29T23:22:43Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:01:45Z rn-8 end reviews: approved thematiq#4159 pipelinq#6479; fixed conflicts larpinq#1658 launchpad#5133 portaliq#5856 portaliq#5859 opencatalogi#4097; changes stackiq#3497 launchpad#5136 portaliq#5857 pipelinq#6490 opencatalogi#4120 buildiq#2873; planninq#1973 now empty (comment)
+- 2026-12-30T00:01:45Z rn-8 run-end 39m reason:other: review and conflict queue worked; remaining items held by siblings or already approved stories:none
+2026-12-29T23:35:45Z rn-4 end ConductionNL/pipelinq#6396,openregister#20794,openregister#19593,pipelinq#6053 reviews: 4 conflicts resolved and handed back (FIXED), 4 approved (learniq#4059, openregister#20801, #20706, #20732, #20726), 1 CHANGES (filinq#3450), 1 unclaimed (openregister#19571, conflict needs author)
+- 2026-12-29T23:35:45Z rn-4 run-end 46m reason:other: ran out of time at the review of a PR, queue not empty stories:none
+2026-12-29T23:41:11Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:03:09Z rn-2 run-end 55m reason:other: one review post refused by the safety check (pipelinq#6419 merge pushed, claim released); portaliq/learniq stories held by siblings; one coverage slice opened thematiq#4168 stories:thematiq#3757
+2026-12-29T23:47:56Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:02:28Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
