@@ -1,4 +1,4 @@
-/**
+/*!
  * The register's `configuration.filesShare` setting as the edit form reads and writes it.
  *
  * @spec openspec/specs/file-actions/spec.md#requirement-a-registers-files-can-be-shared-into-files-without-widening-access

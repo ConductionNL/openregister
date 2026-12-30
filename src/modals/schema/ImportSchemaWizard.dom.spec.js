@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema import wizard as it renders: provider cards with the own-file
  * card, no next without a pick, the preview table with include toggles and
  * the reference plan, every select with an input label, the parse error
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import ImportSchemaWizard from './ImportSchemaWizard.vue'

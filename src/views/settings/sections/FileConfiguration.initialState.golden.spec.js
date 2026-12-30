@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the state the file configuration section starts from: the
  * file types with their default flags, the extractors, scopes and modes.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import FileConfiguration from './FileConfiguration.vue'
 
 jest.mock('@nextcloud/vue', () => require('../../__mocks__/goldenDom.js').library())

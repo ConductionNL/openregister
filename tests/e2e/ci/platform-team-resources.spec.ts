@@ -1,4 +1,4 @@
-/**
+/*!
  * Platform team resource provider: a team page lists the objects that name the
  * team, and a schema that did not opt in stays off it.
  *
