@@ -36,23 +36,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Controller\Support\CredentialBrokerCalls;
 use OCA\OpenRegister\Controller\Support\CredentialControllerServices;
-use OCA\OpenRegister\Controller\Support\CredentialDataWrites;
-use OCA\OpenRegister\Controller\Support\CredentialDeletion;
-use OCA\OpenRegister\Controller\Support\CredentialListing;
-use OCA\OpenRegister\Controller\Support\CredentialMints;
-use OCA\OpenRegister\Controller\Support\CredentialShareRequest;
-use OCA\OpenRegister\Controller\Support\CredentialProviderListings;
-use OCA\OpenRegister\Controller\Support\CredentialsSharedWithCaller;
-use OCA\OpenRegister\Controller\Support\CredentialUpdates;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Controller\Support\CredentialRequestParts;
+use OCA\OpenRegister\Controller\Support\CredentialServiceParts;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -79,21 +68,14 @@ class CredentialController extends Controller {
 	 *
 	 * @var string
 	 */
-	private const SCOPE_PERSONAL = 'personal';
+	public const SCOPE_PERSONAL = 'personal';
 
 	/**
 	 * The organisation (membership-scoped) credential scope.
 	 *
 	 * @var string
 	 */
-	private const SCOPE_ORGANISATION = 'organisation';
-
-	/**
-	 * OR object CRUD for credential metadata.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
+	public const SCOPE_ORGANISATION = 'organisation';
 
 	/**
 	 * The controller's injected services.
@@ -116,7 +98,6 @@ class CredentialController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
-		$this->objectService = $services->vault->objectService;
 	}//end __construct()
 
 	/**
@@ -137,16 +118,16 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->mints()->requestedScope() === self::SCOPE_ORGANISATION) {
-			return $this->listing()->indexOrganisation(uid: $uid);
+		if ($this->parts()->mints()->requestedScope() === self::SCOPE_ORGANISATION) {
+			return $this->parts()->listing()->indexOrganisation(uid: $uid);
 		}
 
-		$objects = $this->listing()->listCredentialObjects();
+		$objects = $this->parts()->listing()->listCredentialObjects();
 		if ($objects instanceof JSONResponse) {
 			return $objects;
 		}
 
-		return new JSONResponse(['results' => $this->listing()->ownPersonal(objects: $objects, uid: $uid)]);
+		return new JSONResponse(['results' => $this->parts()->listing()->ownPersonal(objects: $objects, uid: $uid)]);
 	}//end index()
 
 	/**
@@ -167,7 +148,7 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return new JSONResponse(['results' => (new CredentialProviderListings(services: $this->services))->all()]);
+		return new JSONResponse(['results' => $this->serviceParts()->providerListings()->all()]);
 	}//end providers()
 
 	/**
@@ -199,7 +180,7 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $this->mints()->mintFor(uid: $uid);
+		return $this->parts()->mints()->mintFor(uid: $uid);
 	}//end create()
 
 	/**
@@ -214,12 +195,12 @@ class CredentialController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
-		$existing = $this->ensureManageable(id: $id, uid: $this->currentUid());
+		$existing = $this->serviceParts()->guard()->ensureManageable(id: $id, uid: $this->currentUid());
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
 
-		return $this->updates()->update(existing: $existing, id: $id);
+		return $this->parts()->updates()->update(existing: $existing, id: $id);
 	}//end update()
 
 	/**
@@ -233,17 +214,17 @@ class CredentialController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function shares(string $id): JSONResponse {
-		$existing = $this->ensureManageable(id: $id, uid: $this->currentUid());
+		$existing = $this->serviceParts()->guard()->ensureManageable(id: $id, uid: $this->currentUid());
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
 
 		$data = $existing->getObject();
 		$valid = $this->services->tokens->shareDeriver->validEntries(
-			sharedWith: ($data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? null)
+			sharedWith: ($data[SharePrincipalsInterface::PROP_SHARED_WITH] ?? null)
 		);
 
-		return new JSONResponse($this->shareRequest()->sharePayload(sharedWith: $valid, data: $data));
+		return new JSONResponse($this->parts()->shareRequest()->sharePayload(sharedWith: $valid, data: $data));
 	}//end shares()
 
 	/**
@@ -271,17 +252,17 @@ class CredentialController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function updateShares(string $id): JSONResponse {
-		$existing = $this->ensureManageable(id: $id, uid: $this->currentUid());
+		$existing = $this->serviceParts()->guard()->ensureManageable(id: $id, uid: $this->currentUid());
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
 
-		$valid = $this->shareRequest()->requestedShareEntries();
+		$valid = $this->parts()->shareRequest()->requestedShareEntries();
 		if ($valid instanceof JSONResponse) {
 			return $valid;
 		}
 
-		return $this->dataWrites()->saveShares(existing: $existing, sharedWith: $valid);
+		return $this->parts()->dataWrites()->saveShares(existing: $existing, sharedWith: $valid);
 	}//end updateShares()
 
 	/**
@@ -304,7 +285,7 @@ class CredentialController extends Controller {
 		}
 
 		try {
-			$shared = (new CredentialsSharedWithCaller(services: $this->services))->listFor(uid: $uid);
+			$shared = $this->serviceParts()->sharedWithCaller()->listFor(uid: $uid);
 		} catch (Throwable $e) {
 			return new JSONResponse(['message' => 'Unable to list shared credentials'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
@@ -326,20 +307,20 @@ class CredentialController extends Controller {
 	#[NoAdminRequired]
 	public function destroy(string $id): JSONResponse {
 		$uid = $this->currentUid();
-		$existing = $this->ensureManageable(id: $id, uid: $uid);
+		$existing = $this->serviceParts()->guard()->ensureManageable(id: $id, uid: $uid);
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
 
 		$uuid  = (string) $existing->getUuid();
-		$scope = $this->scopeOf(data: $existing->getObject());
+		$scope = $this->serviceParts()->guard()->scopeOf(data: $existing->getObject());
 
-		$inUse = $this->deletion()->stillReferenced(uuid: $uuid);
+		$inUse = $this->parts()->deletion()->stillReferenced(uuid: $uuid);
 		if ($inUse !== null) {
 			return $inUse;
 		}
 
-		return $this->deletion()->deleteCredential(uuid: $uuid, scope: $scope);
+		return $this->parts()->deletion()->deleteCredential(uuid: $uuid, scope: $scope);
 	}//end destroy()
 
 	/**
@@ -406,7 +387,7 @@ class CredentialController extends Controller {
 		$method = (string)$this->request->getParam('method', 'GET');
 		$path = (string)$this->request->getParam('path', '');
 
-		$calls = $this->brokerCalls();
+		$calls = $this->parts()->brokerCalls();
 
 		return $calls->brokered(
 			call: fn (): array => $calls->tokenBrokeredRequest(
@@ -452,7 +433,7 @@ class CredentialController extends Controller {
 		}
 
 		$appId = trim((string)$this->request->getParam('appId', ''));
-		$calls = $this->brokerCalls();
+		$calls = $this->parts()->brokerCalls();
 		if ($appId === '' || $calls->appNonceAdmits(appId: $appId) === false) {
 			return new JSONResponse(['message' => 'Request not permitted'], Http::STATUS_FORBIDDEN);
 		}
@@ -472,201 +453,25 @@ class CredentialController extends Controller {
 	}//end currentUid()
 
 	/**
-	 * Load a credential and enforce the scope-aware management guard (D4).
+	 * The helpers for this request.
 	 *
-	 * Personal (scope absent / `personal`): the per-object owner IDOR guard,
-	 * UNCHANGED — the caller must be the credential `owner`. Organisation
-	 * (`scope = organisation`): the caller must be an administrator of the
-	 * credential's `organisation` (or a Nextcloud admin).
-	 *
-	 * @param string $id The credential UUID.
-	 * @param string|null $uid The current user's UID (null when unauthenticated).
-	 *
-	 * @return ObjectEntity|JSONResponse The manageable entity, or a static error response.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function ensureManageable(string $id, ?string $uid): ObjectEntity|JSONResponse {
-		if ($uid === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		$object = $this->loadCredential(id: $id);
-
-		$refusal = $this->refuseManagement(object: $object, uid: $uid);
-		if ($refusal !== null || $object === null) {
-			return ($refusal ?? new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN));
-		}
-
-		return $object;
-	}//end ensureManageable()
-
-	/**
-	 * Load a credential without RBAC (the management guard decides), or null when it does not load.
-	 *
-	 * @param string $id The credential UUID.
-	 *
-	 * @return ObjectEntity|null The credential, or null.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function loadCredential(string $id): ?ObjectEntity {
-		try {
-			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
-				_rbac: false
-			));
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end loadCredential()
-
-	/**
-	 * Refuse a credential the caller may not manage, with one uniform 403.
-	 *
-	 * Never distinguishes "missing" from "not yours". A row without a uuid is
-	 * refused too, since its writes would have nothing to name it by.
-	 *
-	 * @param ObjectEntity|null $object The credential, or null when it did not load.
-	 * @param string            $uid    The caller.
-	 *
-	 * @return JSONResponse|null The 403, or null when the caller may manage it.
+	 * @return CredentialRequestParts The helper factory.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	private function refuseManagement(ObjectEntity|null $object, string $uid): JSONResponse|null {
-		if ($object === null || (string) $object->getUuid() === '') {
-			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		if ($this->scopeOf(data: $object->getObject()) === self::SCOPE_ORGANISATION) {
-			return $this->refuseOrganisationManagement(object: $object, uid: $uid);
-		}
-
-		// Personal — the per-object owner IDOR guard, unchanged.
-		if ($object->getOwner() !== $uid) {
-			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return null;
-	}//end refuseManagement()
+	private function parts(): CredentialRequestParts {
+		return new CredentialRequestParts(services: $this->services, request: $this->request);
+	}//end parts()
 
 	/**
-	 * Refuse an organisation credential to anybody but an administrator of its organisation.
+	 * The helpers that read only the controller's services.
 	 *
-	 * @param ObjectEntity $object The organisation-scoped credential.
-	 * @param string       $uid    The caller.
-	 *
-	 * @return JSONResponse|null The 403, or null when the caller administers the organisation.
+	 * @return CredentialServiceParts The helper factory.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	private function refuseOrganisationManagement(ObjectEntity $object, string $uid): ?JSONResponse {
-		$organisation = (string)($object->getObject()['organisation'] ?? '');
-		if ($organisation === '' || $this->services->tokens->organisationService->isOrganisationAdmin($organisation, $uid) === false) {
-			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return null;
-	}//end refuseOrganisationManagement()
-
-	/**
-	 * Resolve a stored credential's scope from its property bag (absent ⇒ personal).
-	 *
-	 * @param array<string, mixed> $data The credential's property bag.
-	 *
-	 * @return string The scope (`personal`|`organisation`).
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function scopeOf(array $data): string {
-		if ((string)($data['scope'] ?? self::SCOPE_PERSONAL) === self::SCOPE_ORGANISATION) {
-			return self::SCOPE_ORGANISATION;
-		}
-
-		return self::SCOPE_PERSONAL;
-	}//end scopeOf()
-
-	/**
-	 * The create-request helpers bound to this request.
-	 *
-	 * @return CredentialMints The helpers.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function mints(): CredentialMints {
-		return new CredentialMints(services: $this->services, request: $this->request);
-	}//end mints()
-
-	/**
-	 * The credential row and share-list write helpers bound to this request.
-	 *
-	 * @return CredentialDataWrites The helpers.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function dataWrites(): CredentialDataWrites {
-		return new CredentialDataWrites(services: $this->services, request: $this->request);
-	}//end dataWrites()
-
-	/**
-	 * The update helpers bound to this request.
-	 *
-	 * @return CredentialUpdates The helpers.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function updates(): CredentialUpdates {
-		return new CredentialUpdates(services: $this->services, request: $this->request);
-	}//end updates()
-
-	/**
-	 * The broker-call helpers bound to this request.
-	 *
-	 * @return CredentialBrokerCalls The helpers.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function brokerCalls(): CredentialBrokerCalls {
-		return new CredentialBrokerCalls(services: $this->services, request: $this->request);
-	}//end brokerCalls()
-
-	/**
-	 * The delete helpers bound to this request.
-	 *
-	 * @return CredentialDeletion The helpers.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function deletion(): CredentialDeletion {
-		return new CredentialDeletion(services: $this->services, request: $this->request);
-	}//end deletion()
-
-	/**
-	 * The share-request helpers bound to this request.
-	 *
-	 * @return CredentialShareRequest The helpers.
-	 *
-	 * @spec openspec/specs/credential-sharing/spec.md
-	 */
-	private function shareRequest(): CredentialShareRequest {
-		return new CredentialShareRequest(services: $this->services, request: $this->request);
-	}//end shareRequest()
-
-	/**
-	 * The listing helpers bound to this request.
-	 *
-	 * @return CredentialListing The helpers.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function listing(): CredentialListing {
-		return new CredentialListing(services: $this->services, request: $this->request);
-	}//end listing()
+	private function serviceParts(): CredentialServiceParts {
+		return new CredentialServiceParts(services: $this->services);
+	}//end serviceParts()
 
 }//end class

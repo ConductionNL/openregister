@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\DbRegistrar;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\FilesMapperRegistrar;
 use OCA\OpenRegister\Db\ServiceAliases;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandler;
@@ -43,13 +43,13 @@ use ReflectionProperty;
 final class RetainedAuditRowPortTest extends TestCase {
 
 	public function testThePortResolvesToTheSharedAuditTrailMapper(): void {
-		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::BINDINGS[RetainedAuditRowInterface::class]);
+		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::bindings()[RetainedAuditRowInterface::class]);
 		$this->assertTrue(is_subclass_of(AuditTrailMapperInterface::class, RetainedAuditRowInterface::class));
 		$this->assertTrue(is_subclass_of(AuditTrailMapper::class, RetainedAuditRowInterface::class));
 	}
 
 	public function testTheFileAuditAndTheRelationDecisionAuditTypeAgainstThePort(): void {
-		foreach ([FileAuditHandler::class, EntityRelationMapper::class] as $class) {
+		foreach ([FileAuditHandler::class, EntityRelationDecisionNotices::class] as $class) {
 			$type = (new ReflectionProperty($class, 'auditTrailMapper'))->getType();
 			$this->assertInstanceOf(ReflectionNamedType::class, $type);
 			$this->assertSame(RetainedAuditRowInterface::class, $type->getName(), $class . '::$auditTrailMapper');
@@ -61,7 +61,7 @@ final class RetainedAuditRowPortTest extends TestCase {
 
 		$this->assertStringNotContainsString('DbRegistrar::', $source);
 		$this->assertStringNotContainsString('AuditTrailMapperInterface', $source);
-		$this->assertStringContainsString('ServiceAliases::bind(', $source);
+		$this->assertStringContainsString('(new DirectServiceAliases())->aliasAll(', $source);
 	}
 
 	public function testServiceAliasesAliasesEveryEntryOfTheMap(): void {

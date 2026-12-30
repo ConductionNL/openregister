@@ -23,15 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The catalogue is read once from the app path; a missing or malformed file yields no providers.
- *
- * @covers \OCA\OpenRegister\Service\Credential\ProviderCatalogue
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
 final class ProviderCatalogueFileTest extends TestCase {
 
 	private string $appPath;

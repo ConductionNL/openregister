@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Collects entity readers contributed by other apps.
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 class RegisterFlowEntityReadersEvent extends Event {
 
@@ -60,7 +60,7 @@ class RegisterFlowEntityReadersEvent extends Event {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	public function registerReader(string $entityType, callable $reader): void {
 		$this->readers[$entityType] ??= $reader;
@@ -71,7 +71,7 @@ class RegisterFlowEntityReadersEvent extends Event {
 	 *
 	 * @return array<string, callable> Entity type => reader.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	public function getReaders(): array {
 		return $this->readers;

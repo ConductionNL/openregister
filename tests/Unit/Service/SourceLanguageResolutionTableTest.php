@@ -18,6 +18,8 @@ use OCA\OpenRegister\Service\Object\LanguageMetaSubject;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\SourceLanguageLookup;
 use OCA\OpenRegister\Service\TranslationProjectionService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -28,28 +30,29 @@ use ReflectionMethod;
  * (TranslationProjectionService::resolveSourceLanguage) and the render side
  * (RenderObject's language meta) resolve it, on one table of bodies, schema
  * definitions and register defaults.
- *
- * @covers \OCA\OpenRegister\Service\TranslationProjectionService
- * @covers \OCA\OpenRegister\Service\Object\RenderObject
- * @uses \OCA\OpenRegister\Service\Object\RecordAnnotations
- * @uses \OCA\OpenRegister\Service\Object\RecurrenceOccurrences
- * @uses \OCA\OpenRegister\Service\Object\VirtualCalculations
- * @uses \OCA\OpenRegister\Service\Object\InverseBatch
- * @uses \OCA\OpenRegister\Service\Object\InverseLookup
- * @uses \OCA\OpenRegister\Service\Object\ExtendTargetReads
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationCache
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationPreload
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationRender
- * @uses \OCA\OpenRegister\Service\Object\InverseRenderSupport
- * @uses \OCA\OpenRegister\Service\Object\InverseSchemaLookups
- * @uses \OCA\OpenRegister\Service\Object\InverseObjectHooks
- * @uses \OCA\OpenRegister\Service\Object\InverseTarget
- * @uses   \OCA\OpenRegister\Service\Object\PropertySourceLanguage
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Object\LanguageMetaSubject
- * @uses \OCA\OpenRegister\Service\SourceLanguageLookup
  */
+#[CoversClass(\OCA\OpenRegister\Service\TranslationProjectionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TranslationRows::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TranslationTargets::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecordAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecurrenceOccurrences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\VirtualCalculations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExtendTargetReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationCache::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationPreload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationRender::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRenderSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseSchemaLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseObjectHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PropertySourceLanguage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LanguageMetaSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SourceLanguageLookup::class)]
 class SourceLanguageResolutionTableTest extends TestCase {
 
 	/**

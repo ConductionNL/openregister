@@ -21,13 +21,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\WritePhaseProbe;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\WritePhaseProbe
- */
+#[CoversClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
 final class WritePhaseProbeArmTest extends TestCase {
 
 	/** @var mixed The armed flag before the test */

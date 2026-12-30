@@ -29,7 +29,7 @@ use OCP\Files\IRootFolder;
 /**
  * Reads a collected `.eml` file and answers what the message viewer renders.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 final class InboundMessageView {
 
@@ -57,7 +57,7 @@ final class InboundMessageView {
 	 *
 	 * @return array<string, mixed>|null The message (subject, from, to, date, html, plainText, remoteHeld, remoteAllowed), or null for no message.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public function show(int $fileId, string $uid): ?array {
 		$structure = $this->structure(fileId: $fileId);
@@ -77,7 +77,7 @@ final class InboundMessageView {
 	 *
 	 * @return array<string, mixed>|null The message (subject, from, to, date, html, plainText, remoteHeld, remoteAllowed), or null for no message.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public function allowRemote(int $fileId, string $uid): ?array {
 		$structure = $this->structure(fileId: $fileId);
@@ -86,7 +86,7 @@ final class InboundMessageView {
 		}
 
 		$held = $this->render(structure: $structure, allowed: false)['remoteHeld'];
-		$this->consent->allow(uid: $uid, fileId: $fileId, held: $held);
+		$this->consent->allow(uid: $uid, message: ['fileId' => $fileId, 'held' => $held]);
 
 		return $this->render(structure: $structure, allowed: true);
 	}//end allowRemote()
@@ -116,25 +116,37 @@ final class InboundMessageView {
 	 * @return array<string, mixed> The message: subject, from, to, date, html, plainText, remoteHeld, remoteAllowed.
 	 */
 	private function render(EmlStructure $structure, bool $allowed): array {
-		$html = null;
-		$held = 0;
-		if ($structure->body->html !== null) {
-			$clean = $this->hold->apply(html: $structure->body->html, allowRemote: $allowed);
-			$html  = $clean['html'];
-			$held  = $clean['held'];
-		}
+		$clean = $this->cleanHtml(structure: $structure, allowed: $allowed);
 
 		return [
 			'subject' => $this->header(structure: $structure, name: 'subject'),
 			'from' => $this->header(structure: $structure, name: 'from'),
 			'to' => $this->header(structure: $structure, name: 'to'),
 			'date' => $this->header(structure: $structure, name: 'date'),
-			'html' => $html,
+			'html' => $clean['html'],
 			'plainText' => $structure->body->plainText,
-			'remoteHeld' => $held,
+			'remoteHeld' => $clean['held'],
 			'remoteAllowed' => $allowed,
 		];
 	}//end render()
+
+	/**
+	 * The message's HTML with remote references held back, and how many were held.
+	 *
+	 * @param EmlStructure $structure The parsed message.
+	 * @param bool         $allowed   Whether remote references stay.
+	 *
+	 * @return array{html: string|null, held: int} The HTML, null for a message without one, and the count held.
+	 */
+	private function cleanHtml(EmlStructure $structure, bool $allowed): array {
+		if ($structure->body->html === null) {
+			return ['html' => null, 'held' => 0];
+		}
+
+		$clean = $this->hold->apply(html: $structure->body->html, allowRemote: $allowed);
+
+		return ['html' => $clean['html'], 'held' => $clean['held']];
+	}//end cleanHtml()
 
 	/**
 	 * One header as a line of text.

@@ -20,14 +20,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowCredentialIdentity;
-use OCA\OpenRegister\Service\Flow\FlowRunService;
+use OCA\OpenRegister\Db\FlowStateMapperInterface;
+use OCA\OpenRegister\Service\Flow\FlowNodeContext;
+use OCA\OpenRegister\Service\Flow\FlowStateBinding;
+use OCA\OpenRegister\Service\Flow\FlowStepHistory;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
+use Psr\Log\LoggerInterface;
 
 /**
- * FlowRunService::baseContextFor() and the credential identity (7.5, 7.6).
+ * FlowNodeContext::baseFor() and the credential identity (7.5, 7.6).
  *
  * @spec openspec/specs/flow-sharing/spec.md
  */
@@ -41,11 +46,12 @@ final class FlowRunCredentialContextTest extends TestCase {
 	 * @return array
 	 */
 	private function contextOf(FlowRun $run): array {
-		$class   = new ReflectionClass(FlowRunService::class);
-		$service = $class->newInstanceWithoutConstructor();
-		$method  = $class->getMethod('baseContextFor');
+		$context = new FlowNodeContext(
+			history: new FlowStepHistory(),
+			state: new FlowStateBinding(stateMapper: $this->createMock(FlowStateMapperInterface::class), logger: $this->createMock(LoggerInterface::class))
+		);
 
-		return $method->invoke($service, $run, false);
+		return $context->baseFor(run: $run, resuming: false);
 	}//end contextOf()
 
 	/**

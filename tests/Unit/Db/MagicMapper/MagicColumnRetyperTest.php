@@ -27,19 +27,19 @@ use OCA\OpenRegister\Db\MagicMapper\MagicColumnRetyper;
 use OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicColumnRetyper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlFailure
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnRetyper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDdlFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableStructureSync::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicColumnRetyperTest extends TestCase {
 
 	/**

@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Object\PropertySourceLanguage;
 
 /**
  * What {@see TranslationProjectionService::resolveSourceLanguage()} reads.
@@ -50,4 +51,16 @@ final class SourceLanguageLookup {
 		public readonly string $registerDefault,
 	) {
 	}//end __construct()
+
+	/**
+	 * The property's source language: the object's override, the schema's declaration or the register default.
+	 *
+	 * @return string The resolved BCP-47 source language for the property.
+	 *
+	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-2
+	 */
+	public function sourceLanguage(): string {
+		$rule = new PropertySourceLanguage(schema: $this->schema, registerDefault: $this->registerDefault);
+		return $rule->forProperty(body: (array)($this->object->getObject()), property: $this->property);
+	}//end sourceLanguage()
 }//end class

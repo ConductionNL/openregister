@@ -26,6 +26,8 @@ use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -34,15 +36,14 @@ use PHPUnit\Framework\TestCase;
  * operators: amounts, the cap, null operands, and the exact refusal message
  * (and which refusal wins) for every malformed operand and schedule.
  *
- * @covers \OCA\OpenRegister\Service\Calculation\RateSchedule
- * @uses \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses \OCA\OpenRegister\Service\Calculation\BandPosition
- * @uses \OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @uses \OCA\OpenRegister\Service\Calculation\RateOperands
- *
  * @spec openspec/specs/computed-fields/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\RateSchedule::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\BandPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\RateOperands::class)]
 class RateScheduleGoldenTest extends TestCase {
 
 	private const BANDS = [

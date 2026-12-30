@@ -80,13 +80,26 @@ class MdtoMappingResolver {
 			return null;
 		}
 
+		return self::declaredMapping(configuration: $configuration);
+	}//end mappingFor()
+
+	/**
+	 * The mapping a schema configuration declares, or null when it declares none.
+	 *
+	 * @param array<string, mixed> $configuration The schema's configuration.
+	 *
+	 * @return array<string, mixed>|null The mapping, or null.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
+	 */
+	private static function declaredMapping(array $configuration): ?array {
 		$mapping = ($configuration[ElementMappingValidator::ANNOTATION_KEY] ?? null);
 		if (is_array($mapping) === false || $mapping === []) {
 			return null;
 		}
 
 		return $mapping;
-	}//end mappingFor()
+	}//end declaredMapping()
 
 	/**
 	 * The configuration of a record's schema; null (logged) when the schema cannot be read.
@@ -227,10 +240,23 @@ class MdtoMappingResolver {
 			$cursor = $cursor[$segment];
 		}
 
-		if ($cursor === null || $cursor === '' || $cursor === []) {
+		return self::saysSomething(value: $cursor);
+	}//end valueAt()
+
+	/**
+	 * The value, or null when it is null, an empty string or an empty list.
+	 *
+	 * @param mixed $value The value found at the path.
+	 *
+	 * @return mixed The value, or null when it says nothing.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
+	 */
+	private static function saysSomething(mixed $value): mixed {
+		if ($value === null || $value === '' || $value === []) {
 			return null;
 		}
 
-		return $cursor;
-	}//end valueAt()
+		return $value;
+	}//end saysSomething()
 }//end class

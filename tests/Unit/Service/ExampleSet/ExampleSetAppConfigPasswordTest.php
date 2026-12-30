@@ -29,20 +29,21 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRequest;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetSecretFollow;
 use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRequest
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetSecretFollow
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSecretFollow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetAppConfigPasswordTest extends TestCase {
 
 	/**

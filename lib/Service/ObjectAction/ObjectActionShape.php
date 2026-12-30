@@ -41,6 +41,46 @@ use OCA\OpenRegister\Service\Flow\FlowNextHint;
 final class ObjectActionShape {
 
 	/**
+	 * The schema rules a set of declared actions is checked against.
+	 *
+	 * @param array<string, mixed>      $lifecycle     The schema lifecycle; [] skips the transition check.
+	 * @param array<string, mixed>|null $authorization The schema's authorization block; null skips the elevate grant check.
+	 *
+	 * @return SchemaRules The rules.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 */
+	public static function rulesFor(array $lifecycle, ?array $authorization): SchemaRules {
+		return new SchemaRules(lifecycle: $lifecycle, authorization: $authorization);
+	}//end rulesFor()
+
+	/**
+	 * The refusals of every declared action, keyed by action, in declaration order.
+	 *
+	 * @param array<string, array<string, mixed>> $declarations Action key => declared entry.
+	 * @param SchemaRules                         $rules        The schema lifecycle and authorization block.
+	 *
+	 * @return array<string, list<string>> Action key => its refusals; an empty list when the entry is sound.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 */
+	public static function refusalsIn(array $declarations, SchemaRules $rules): array {
+		$keys = array_keys($declarations);
+
+		return array_combine(
+			$keys,
+			array_map(
+				static fn (string $key, array $definition): array => self::refusals(
+					action: new ObjectActionEntry(key: $key, definition: $definition),
+					rules: $rules
+				),
+				$keys,
+				$declarations
+			)
+		);
+	}//end refusalsIn()
+
+	/**
 	 * The refusals one declared action earns.
 	 *
 	 * @param ObjectActionEntry $action The action key and its declared entry.
@@ -64,6 +104,25 @@ final class ObjectActionShape {
 			ObjectActionElevation::refusals(action: $action, authorization: $rules->authorization)
 		));
 	}//end refusals()
+
+	/**
+	 * The refusals one declared entry earns, from the raw declaration and the schema's rules.
+	 *
+	 * @param string                    $key           The action key.
+	 * @param array<string, mixed>      $definition    The declared entry.
+	 * @param array<string, mixed>      $lifecycle     The lifecycle a `transition` must name, or [] to skip that check.
+	 * @param array<string, mixed>|null $authorization The schema's authorization block for `elevate`, or null when unknown.
+	 *
+	 * @return list<string> The refusals.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 */
+	public static function declarationRefusals(string $key, array $definition, array $lifecycle, ?array $authorization): array {
+		return self::refusals(
+			action: new ObjectActionEntry(key: $key, definition: $definition),
+			rules: new SchemaRules(lifecycle: $lifecycle, authorization: $authorization)
+		);
+	}//end declarationRefusals()
 
 	/**
 	 * Refusals about the body itself.

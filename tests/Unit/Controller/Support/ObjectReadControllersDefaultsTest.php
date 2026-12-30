@@ -41,26 +41,28 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionProperty;
 
 /**
  * The default construction and call of ObjectReadControllers.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ObjectReadControllers
- * @uses   \OCA\OpenRegister\Controller\ObjectsController
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectReadRequest
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\GeoServices
- * @uses \OCA\OpenRegister\Controller\Support\LinkedDataServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectStore
- * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectsExtensions
- * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectReadControllers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectReadRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGovernanceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectReadControllersDefaultsTest extends TestCase {
 
 	/**

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -33,9 +33,11 @@ namespace OCA\OpenRegister\Tests\Db;
 
 use OCA\OpenRegister\BackgroundJob\SharerAccessSweepJob;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -56,12 +58,11 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class ObjectSharerAccessIntegrationTest extends TestCase {
 
 	private const PASSWORD = 'Sharer-Test-Pass-123';
@@ -490,7 +491,7 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['key' => $key]);
 		$entity->setOwner($this->uid('owner'));
-		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$stored = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		if ($private === true) {
 			$qb = $this->db->getQueryBuilder();

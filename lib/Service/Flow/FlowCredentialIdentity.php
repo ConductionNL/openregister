@@ -55,7 +55,7 @@ final class FlowCredentialIdentity {
 	 *
 	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
-	public static function resolve(?Flow $flow, ?string $runAs): ?string {
+	public static function resolve(Flow|null $flow, string|null $runAs): string|null {
 		if ($flow !== null && $flow->effectiveCredentialIdentity() === Flow::CREDENTIAL_IDENTITY_OWNER) {
 			$owner = trim((string)$flow->getOwner());
 			if ($owner !== '') {

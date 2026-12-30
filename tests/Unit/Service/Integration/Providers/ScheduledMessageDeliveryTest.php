@@ -23,13 +23,13 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessageDeliveryInte
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
 use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
 use OCA\OpenRegister\Service\Integration\Providers\ScheduledMessageDelivery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\Providers\ScheduledMessageDelivery
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\OutboundMessage
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\ScheduledMessageDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\OutboundMessage::class)]
 class ScheduledMessageDeliveryTest extends TestCase {
 
 	public function testItAnswersTheNotificationsPort(): void {

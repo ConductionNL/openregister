@@ -87,14 +87,14 @@ final class SchemaDeclarationOrder {
 	/**
 	 * The administered validations' shape (Processes).
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public const ADMINISTERED_VALIDATIONS = 102;
 
 	/**
 	 * The calendars of relative-time conditions (Processes).
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public const RELATIVE_TIME_CALENDARS = 104;
 
@@ -132,6 +132,11 @@ final class SchemaDeclarationOrder {
 	 * The merge annotation, advisory.
 	 */
 	public const MERGE = 170;
+
+	/**
+	 * The processing annotation: the legal basis of a catalogue entry and the `logReads` switch.
+	 */
+	public const PROCESSING = 175;
 
 	/**
 	 * The party annotation, advisory.

@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Observability\Source;
 
 use OCA\OpenRegister\AppHost\Observability\Source\GroupedLabels;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Observability\Source\GroupedLabels
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\Source\GroupedLabels::class)]
 class GroupedLabelsTest extends TestCase {
 
 	public function testWithoutMapOrDefaultsTheSamplesAreReturnedAsTheyAre(): void {

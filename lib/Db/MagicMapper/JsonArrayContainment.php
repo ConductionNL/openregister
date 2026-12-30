@@ -66,12 +66,8 @@ final class JsonArrayContainment {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function json(mixed $value): ?string {
-		$operand = null;
-		if (is_array($value) === true) {
-			$operand = ($value[self::KEY] ?? null);
-		}
-
-		if (is_array($operand) === false || $operand === [] || array_is_list($operand) === true) {
+		$operand = self::operandOf(value: $value);
+		if (self::isNamedOperand(operand: $operand) === false) {
 			return null;
 		}
 
@@ -80,13 +76,56 @@ final class JsonArrayContainment {
 			return null;
 		}
 
+		return self::encoded(entry: $entry);
+	}//end json()
+
+	/**
+	 * The `contains` operand of a filter value, or null when the value holds none.
+	 *
+	 * @param mixed $value The filter value.
+	 *
+	 * @return mixed The operand as written.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function operandOf(mixed $value): mixed {
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		return ($value[self::KEY] ?? null);
+	}//end operandOf()
+
+	/**
+	 * Whether the operand is a non-empty object of named parts.
+	 *
+	 * @param mixed $operand The `contains` operand.
+	 *
+	 * @return bool True for a non-empty associative array.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function isNamedOperand(mixed $operand): bool {
+		return is_array($operand) === true && $operand !== [] && array_is_list($operand) === false;
+	}//end isNamedOperand()
+
+	/**
+	 * The entry as a one-entry JSON list, or null when it cannot be encoded.
+	 *
+	 * @param array<string, mixed> $entry The entry.
+	 *
+	 * @return string|null The JSON.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function encoded(array $entry): ?string {
 		$json = json_encode([$entry], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 		if ($json === false) {
 			return null;
 		}
 
 		return $json;
-	}//end json()
+	}//end encoded()
 
 	/**
 	 * The operand as one entry of named scalars, or null when a key is not a name or a value is not a scalar or null.
@@ -98,7 +137,7 @@ final class JsonArrayContainment {
 	private static function entryOf(array $operand): ?array {
 		$entry = [];
 		foreach ($operand as $key => $part) {
-			if (is_string($key) === false || $key === '' || ($part !== null && is_scalar($part) === false)) {
+			if (self::isNamedScalar(key: $key, part: $part) === false) {
 				return null;
 			}
 
@@ -107,6 +146,18 @@ final class JsonArrayContainment {
 
 		return $entry;
 	}//end entryOf()
+
+	/**
+	 * Whether one part of the operand has a name for a key and a scalar or null for a value.
+	 *
+	 * @param int|string $key  The part's key.
+	 * @param mixed      $part The part's value.
+	 *
+	 * @return bool True when the part can be matched.
+	 */
+	private static function isNamedScalar(int|string $key, mixed $part): bool {
+		return is_string($key) === true && $key !== '' && ($part === null || is_scalar($part) === true);
+	}//end isNamedScalar()
 
 	/**
 	 * The containment condition on a column, with the JSON already in SQL form.

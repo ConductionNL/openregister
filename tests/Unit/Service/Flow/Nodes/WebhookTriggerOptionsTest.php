@@ -16,13 +16,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge::class)]
 class WebhookTriggerOptionsTest extends TestCase {
 
 	public function testTheDeliveryIdComesFromTheDeclaredPlace(): void {

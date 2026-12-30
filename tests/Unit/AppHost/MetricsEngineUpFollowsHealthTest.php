@@ -27,30 +27,29 @@ use OCA\OpenRegister\AppHost\Observability\MetricsEngine;
 use OCA\OpenRegister\AppHost\Observability\MetricSources;
 use OCA\OpenRegister\AppHost\Observability\MetricsRuntime;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityManifest;
-use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
 use OCA\OpenRegister\AppHost\Observability\Source\AppConfigMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ObjectMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\TableMetricSource;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Observability\MetricsEngine
- * @uses   \OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy
- * @uses   \OCA\OpenRegister\AppHost\Observability\HealthResult
- * @uses   \OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor
- * @uses   \OCA\OpenRegister\AppHost\Observability\HealthCheckTarget
- * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
- * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSources
- * @uses   \OCA\OpenRegister\AppHost\Observability\MetricsRuntime
- * @uses   \OCA\OpenRegister\AppHost\Observability\ObservabilityManifest
- * @uses   \OCA\OpenRegister\AppHost\Observability\ObservabilityProbes
- * @uses   \OCA\OpenRegister\AppHost\Observability\PrometheusRenderer
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\MetricsEngine::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthResult::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSources::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricsRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityProbes::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\PrometheusRenderer::class)]
 final class MetricsEngineUpFollowsHealthTest extends TestCase {
 
 	/**
@@ -170,7 +169,6 @@ final class MetricsEngineUpFollowsHealthTest extends TestCase {
 				appConfig: $this->createMock(AppConfigMetricSource::class),
 				provider: $this->createMock(ProviderMetricSource::class)
 			),
-			renderer: new PrometheusRenderer(),
 			runtime: new MetricsRuntime(manifestLoader: $loader, cacheFactory: $cache, config: $config),
 			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 			health: $health

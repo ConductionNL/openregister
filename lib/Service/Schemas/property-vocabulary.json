@@ -1,0 +1,706 @@
+{
+    "types": {
+        "string": {
+            "category": "text",
+            "conversion": "supported",
+            "conversionNote": "Every stored value can be read back as text, so populated objects survive the change.",
+            "description": "Text. Add a format to say which kind of text it is."
+        },
+        "number": {
+            "category": "numeric",
+            "conversion": "conditional",
+            "conversionNote": "A stored value that is not numeric is refused, so run a migration first.",
+            "description": "A number with decimals."
+        },
+        "integer": {
+            "category": "numeric",
+            "conversion": "conditional",
+            "conversionNote": "A stored value that is not a whole number is refused, so run a migration first.",
+            "description": "A whole number."
+        },
+        "boolean": {
+            "category": "numeric",
+            "conversion": "conditional",
+            "conversionNote": "Only true, false and the strings that spell them convert.",
+            "description": "Yes or no."
+        },
+        "array": {
+            "category": "composite",
+            "conversion": "conditional",
+            "conversionNote": "A single stored value becomes a list of one. The other direction loses everything after the first entry.",
+            "description": "A list. Use items to say what one entry looks like."
+        },
+        "object": {
+            "category": "composite",
+            "conversion": "conditional",
+            "conversionNote": "A stored value that is not an object is refused, so run a migration first.",
+            "description": "A nested set of properties, stored inside this object."
+        },
+        "null": {
+            "category": "composite",
+            "conversion": "supported",
+            "conversionNote": "Nothing is stored, so there is nothing to convert.",
+            "description": "No value at all. Use it inside oneOf to allow an empty answer."
+        },
+        "file": {
+            "category": "file",
+            "conversion": "unsupported",
+            "conversionNote": "A file has to be uploaded. No stored value converts into one.",
+            "description": "An uploaded file, stored in the object folder."
+        },
+        "geo": {
+            "category": "spatial",
+            "conversion": "unsupported",
+            "conversionNote": "Coordinates cannot be derived from another value. Import them instead.",
+            "description": "A point or a shape on the map."
+        },
+        "color": {
+            "category": "presentation",
+            "conversion": "conditional",
+            "conversionNote": "A stored value that is not a colour is refused, so run a migration first.",
+            "description": "A colour, written as hex, rgb or hsl."
+        },
+        "recurrence": {
+            "category": "temporal",
+            "conversion": "unsupported",
+            "conversionNote": "A repeat rule cannot be derived from a date or a sentence.",
+            "description": "A repeat rule, such as every second Tuesday."
+        },
+        "calendar-range": {
+            "category": "temporal",
+            "conversion": "unsupported",
+            "conversionNote": "A start and an end cannot be derived from one stored value. Migrate the records first.",
+            "description": "A period: a start and an end kept together, the end not before the start."
+        },
+        "image-url": {
+            "category": "presentation",
+            "conversion": "conditional",
+            "conversionNote": "A stored value that is not a URL is refused, so run a migration first.",
+            "description": "An image address, with its width, height, alt text and file format."
+        },
+        "NcFile": {
+            "category": "nextcloud",
+            "conversion": "unsupported",
+            "conversionNote": "The reference points at a file that has to exist first.",
+            "description": "A link to a file already in Nextcloud."
+        },
+        "NcMail": {
+            "category": "nextcloud",
+            "conversion": "unsupported",
+            "conversionNote": "The reference points at a message that has to exist first.",
+            "description": "A link to a message in Nextcloud Mail."
+        },
+        "NcContact": {
+            "category": "nextcloud",
+            "conversion": "unsupported",
+            "conversionNote": "The reference points at a contact that has to exist first.",
+            "description": "A link to a contact in Nextcloud Contacts."
+        },
+        "NcNote": {
+            "category": "nextcloud",
+            "conversion": "unsupported",
+            "conversionNote": "The reference points at a note that has to exist first.",
+            "description": "A link to a note in Nextcloud Notes."
+        },
+        "NcTodo": {
+            "category": "nextcloud",
+            "conversion": "unsupported",
+            "conversionNote": "The reference points at a task that has to exist first.",
+            "description": "A link to a task in Nextcloud Tasks."
+        },
+        "NcCalendarEvent": {
+            "category": "nextcloud",
+            "conversion": "unsupported",
+            "conversionNote": "The reference points at an event that has to exist first.",
+            "description": "A link to an event in Nextcloud Calendar."
+        },
+        "NcTalk": {
+            "category": "nextcloud",
+            "conversion": "unsupported",
+            "conversionNote": "The reference points at a conversation that has to exist first.",
+            "description": "A link to a conversation in Nextcloud Talk."
+        },
+        "NcDeck": {
+            "category": "nextcloud",
+            "conversion": "unsupported",
+            "conversionNote": "The reference points at a card that has to exist first.",
+            "description": "A link to a card in Nextcloud Deck."
+        }
+    },
+    "stringFormats": [
+        "",
+        "text",
+        "markdown",
+        "html",
+        "date-time",
+        "date",
+        "time",
+        "duration",
+        "email",
+        "idn-email",
+        "hostname",
+        "idn-hostname",
+        "ipv4",
+        "ipv6",
+        "uri",
+        "uri-reference",
+        "iri",
+        "iri-reference",
+        "uuid",
+        "uri-template",
+        "json-pointer",
+        "relative-json-pointer",
+        "regex",
+        "url",
+        "color",
+        "color-hex",
+        "color-hex-alpha",
+        "color-rgb",
+        "color-rgba",
+        "color-hsl",
+        "color-hsla",
+        "semver",
+        "bsn",
+        "license-plate-nl",
+        "time-zone",
+        "iban",
+        "user",
+        "website",
+        "nl-phone"
+    ],
+    "constraints": {
+        "format": {
+            "appliesTo": [
+                "string"
+            ],
+            "value": "string",
+            "breaking": true,
+            "description": "Which kind of text this is. Adding one to a populated property is breaking."
+        },
+        "pattern": {
+            "appliesTo": [
+                "string"
+            ],
+            "value": "string",
+            "breaking": true,
+            "description": "A regular expression the value must match."
+        },
+        "minLength": {
+            "appliesTo": [
+                "string"
+            ],
+            "value": "integer",
+            "breaking": true,
+            "description": "The shortest text you accept."
+        },
+        "maxLength": {
+            "appliesTo": [
+                "string"
+            ],
+            "value": "integer",
+            "breaking": true,
+            "description": "The longest text you accept."
+        },
+        "minimum": {
+            "appliesTo": [
+                "number",
+                "integer"
+            ],
+            "value": "number",
+            "breaking": true,
+            "description": "The lowest number you accept."
+        },
+        "maximum": {
+            "appliesTo": [
+                "number",
+                "integer"
+            ],
+            "value": "number",
+            "breaking": true,
+            "description": "The highest number you accept."
+        },
+        "exclusiveMinimum": {
+            "appliesTo": [
+                "number",
+                "integer"
+            ],
+            "value": "number",
+            "breaking": true,
+            "description": "The value must be above this number, not equal to it."
+        },
+        "exclusiveMaximum": {
+            "appliesTo": [
+                "number",
+                "integer"
+            ],
+            "value": "number",
+            "breaking": true,
+            "description": "The value must be below this number, not equal to it."
+        },
+        "exclusiveMin": {
+            "appliesTo": [
+                "number",
+                "integer"
+            ],
+            "value": "boolean",
+            "breaking": true,
+            "description": "Read minimum as \"above\" instead of \"at least\". The property form writes this one."
+        },
+        "exclusiveMax": {
+            "appliesTo": [
+                "number",
+                "integer"
+            ],
+            "value": "boolean",
+            "breaking": true,
+            "description": "Read maximum as \"below\" instead of \"at most\". The property form writes this one."
+        },
+        "multipleOf": {
+            "appliesTo": [
+                "number",
+                "integer"
+            ],
+            "value": "number",
+            "breaking": true,
+            "description": "The value must be a multiple of this number."
+        },
+        "items": {
+            "appliesTo": [
+                "array"
+            ],
+            "value": "object",
+            "breaking": true,
+            "description": "What one entry in the list looks like."
+        },
+        "minItems": {
+            "appliesTo": [
+                "array"
+            ],
+            "value": "integer",
+            "breaking": true,
+            "description": "The fewest entries you accept."
+        },
+        "maxItems": {
+            "appliesTo": [
+                "array"
+            ],
+            "value": "integer",
+            "breaking": true,
+            "description": "The most entries you accept."
+        },
+        "uniqueItems": {
+            "appliesTo": [
+                "array"
+            ],
+            "value": "boolean",
+            "breaking": true,
+            "description": "Refuse a list that repeats an entry."
+        },
+        "properties": {
+            "appliesTo": [
+                "object"
+            ],
+            "value": "object",
+            "breaking": true,
+            "description": "The properties nested inside this one."
+        },
+        "required": {
+            "appliesTo": [
+                "*"
+            ],
+            "value": "boolean or array",
+            "breaking": true,
+            "description": "On a property, whether an answer is required. On an object, which nested properties are."
+        },
+        "additionalProperties": {
+            "appliesTo": [
+                "object"
+            ],
+            "value": "boolean or object",
+            "breaking": true,
+            "description": "Whether properties you did not declare may be stored."
+        },
+        "minProperties": {
+            "appliesTo": [
+                "object"
+            ],
+            "value": "integer",
+            "breaking": true,
+            "description": "The fewest nested properties you accept."
+        },
+        "maxProperties": {
+            "appliesTo": [
+                "object"
+            ],
+            "value": "integer",
+            "breaking": true,
+            "description": "The most nested properties you accept."
+        },
+        "enum": {
+            "appliesTo": [
+                "*"
+            ],
+            "value": "array",
+            "breaking": true,
+            "description": "The list of answers you accept. Removing an entry refuses objects that already hold it."
+        },
+        "const": {
+            "appliesTo": [
+                "*"
+            ],
+            "value": "any",
+            "breaking": true,
+            "description": "The one value you accept."
+        },
+        "default": {
+            "appliesTo": [
+                "*"
+            ],
+            "value": "any",
+            "breaking": false,
+            "description": "What a new object starts with."
+        },
+        "oneOf": {
+            "appliesTo": [
+                "*"
+            ],
+            "value": "array",
+            "breaking": true,
+            "description": "A list of alternative shapes. Exactly one has to match."
+        },
+        "$ref": {
+            "appliesTo": [
+                "*"
+            ],
+            "value": "string",
+            "breaking": true,
+            "description": "A reference to another schema. This is how one object points at another."
+        },
+        "allowedTypes": {
+            "appliesTo": [
+                "file"
+            ],
+            "value": "array",
+            "breaking": false,
+            "description": "The MIME types you accept on upload."
+        },
+        "allowedTags": {
+            "appliesTo": [
+                "file"
+            ],
+            "value": "array",
+            "breaking": false,
+            "description": "The tags a person may put on the upload."
+        },
+        "autoTags": {
+            "appliesTo": [
+                "file"
+            ],
+            "value": "array",
+            "breaking": false,
+            "description": "The tags every upload gets automatically."
+        },
+        "maxSize": {
+            "appliesTo": [
+                "file"
+            ],
+            "value": "integer",
+            "breaking": false,
+            "description": "The largest upload you accept, in bytes, up to 100 MB."
+        },
+        "fileConfiguration": {
+            "appliesTo": [
+                "file",
+                "NcFile"
+            ],
+            "value": "object",
+            "breaking": false,
+            "description": "Where the upload lands and how many files fit."
+        },
+        "allowedMimeTypes": {
+            "appliesTo": [
+                "file",
+                "NcFile"
+            ],
+            "value": "array",
+            "breaking": false,
+            "description": "The MIME types the upload field offers."
+        },
+        "uploadMaxFiles": {
+            "appliesTo": [
+                "file",
+                "NcFile"
+            ],
+            "value": "integer",
+            "breaking": false,
+            "description": "How many files one answer may hold."
+        },
+        "uploadMaxSizeMb": {
+            "appliesTo": [
+                "file",
+                "NcFile"
+            ],
+            "value": "integer",
+            "breaking": false,
+            "description": "The largest upload you accept, in megabytes."
+        }
+    },
+    "modifiers": {
+        "title": {
+            "value": "string",
+            "description": "The label a person reads above the field."
+        },
+        "titles": {
+            "value": "object",
+            "description": "The label in other languages, by language tag: {\"nl\": \"Einddatum contract\", \"en\": \"Contract end date\"}. A schema read with _lang or Accept-Language answers title in that language when it is here."
+        },
+        "description": {
+            "value": "string",
+            "description": "The sentence under the field."
+        },
+        "example": {
+            "value": "any",
+            "description": "A sample answer, shown in the API documentation."
+        },
+        "order": {
+            "value": "number",
+            "description": "Where the field sits in the form."
+        },
+        "behavior": {
+            "value": "string",
+            "description": "How the field behaves in the form."
+        },
+        "visible": {
+            "value": "boolean",
+            "description": "Set this to false and the property disappears from every read."
+        },
+        "hideOnCollection": {
+            "value": "boolean",
+            "description": "Keep the field out of the list view."
+        },
+        "hideOnForm": {
+            "value": "boolean",
+            "description": "Keep the field out of the form."
+        },
+        "readOnly": {
+            "value": "boolean",
+            "description": "Show the value, refuse a write."
+        },
+        "writeOnly": {
+            "value": "boolean",
+            "description": "Accept a write, never read it back."
+        },
+        "immutable": {
+            "value": "boolean",
+            "description": "Accept the first answer, refuse every change after it."
+        },
+        "repeatingGroup": {
+            "value": "boolean",
+            "description": "Rows a person adds and removes. Set items to the shape of one row."
+        },
+        "groupOrdered": {
+            "value": "boolean",
+            "description": "Keep the order the rows were authored in. Needs repeatingGroup."
+        },
+        "groupLabel": {
+            "value": "string",
+            "description": "The member whose value labels a collapsed row. Needs repeatingGroup."
+        },
+        "deprecated": {
+            "value": "boolean",
+            "description": "Mark the field as on its way out."
+        },
+        "facetable": {
+            "value": "boolean",
+            "description": "Offer the field as a filter in search."
+        },
+        "portal": {
+            "value": "string",
+            "description": "What a portal may do with the field on behalf of a resident: none (the default), read or edit. Callers without a portal subject are not affected."
+        },
+        "indexed": {
+            "value": "boolean",
+            "description": "Keep a database index on the field, so filtering and sorting on it stays fast without making it a facet."
+        },
+        "searchable": {
+            "value": "boolean",
+            "description": "Keep a text-search index on the field, so searching inside its value stays fast. PostgreSQL with pg_trgm only."
+        },
+        "facetConfig": {
+            "value": "object",
+            "description": "How the filter buckets its values."
+        },
+        "matchType": {
+            "value": "string",
+            "description": "How search compares a term against this field: exact, prefix, range, fuzzy or fulltext."
+        },
+        "inputControl": {
+            "value": "string",
+            "description": "The control a list surface should render to filter on this field."
+        },
+        "aggregated": {
+            "value": "boolean",
+            "description": "Count the field in aggregations."
+        },
+        "translatable": {
+            "value": "boolean",
+            "description": "Store one value per language."
+        },
+        "sourceLanguage": {
+            "value": "string",
+            "description": "Which language the authored value is in. Needs translatable."
+        },
+        "calculation": {
+            "value": "object",
+            "description": "Derive the value from other properties instead of asking for it."
+        },
+        "computed": {
+            "value": "string",
+            "description": "A Twig expression that derives the value."
+        },
+        "onDelete": {
+            "value": "string",
+            "description": "What happens to this object when the one it points at is deleted."
+        },
+        "referenceSchema": {
+            "value": "string",
+            "description": "The schema whose rows this value cites by a key, not a uuid."
+        },
+        "referenceKey": {
+            "value": "string",
+            "description": "The cited schema's property this value matches, e.g. code."
+        },
+        "cascade": {
+            "value": "boolean",
+            "description": "Save the referenced object along with this one."
+        },
+        "cascadeDelete": {
+            "value": "boolean",
+            "description": "Delete the referenced object along with this one."
+        },
+        "inversedBy": {
+            "value": "string",
+            "description": "The property on the other side of the relation."
+        },
+        "register": {
+            "value": "string",
+            "description": "The register the referenced object lives in."
+        },
+        "schema": {
+            "value": "string",
+            "description": "The schema the referenced object follows."
+        },
+        "writeBack": {
+            "value": "boolean",
+            "description": "Write changes back to the referenced object."
+        },
+        "removeAfterWriteBack": {
+            "value": "boolean",
+            "description": "Drop the nested copy once it is written back."
+        },
+        "objectConfiguration": {
+            "value": "object",
+            "description": "Whether a reference is stored nested, by id or by URL."
+        },
+        "validateReference": {
+            "value": "boolean",
+            "description": "Check that the referenced object exists before saving."
+        },
+        "validationStrictness": {
+            "value": "string",
+            "description": "How hard a failed check refuses the write."
+        },
+        "referenceType": {
+            "value": "string",
+            "description": "What kind of thing the reference points at."
+        },
+        "referenceSemanticType": {
+            "value": "string",
+            "description": "The semantic type the reference resolves to."
+        },
+        "referenceSemanticApp": {
+            "value": "string",
+            "description": "The app that owns the semantic type."
+        },
+        "iri": {
+            "value": "string",
+            "description": "The vocabulary term this property means."
+        },
+        "domains": {
+            "value": "array",
+            "description": "The classes this property may be used on."
+        },
+        "ranges": {
+            "value": "array",
+            "description": "The classes this property may point at."
+        },
+        "authorization": {
+            "value": "object",
+            "description": "Which roles or groups may read and write this one property."
+        },
+        "scope": {
+            "value": "string",
+            "description": "The team or unit this field belongs to. Only they may read or change it."
+        },
+        "x-openregister-property-source": {
+            "value": "object",
+            "description": "Where this one field's values come from: a provider id, what to ask it, and whether the answer is looked up live or offered as a starting value. It binds ONE FIELD, not the whole schema."
+        },
+        "x-openregister-required-when": {
+            "value": "object",
+            "description": "Make the field required only when a condition on another field holds: {field, op, value} or a list of them that must all hold. op is eq, neq, gt, gte, lt, lte, empty or notEmpty. Every save is refused while the condition holds and the field is empty."
+        },
+        "table": {
+            "value": "object",
+            "description": "How the field behaves in a table: whether it is one of the default columns."
+        },
+        "widget": {
+            "value": "string",
+            "description": "Which control a form renders the field with."
+        },
+        "columns": {
+            "value": "array",
+            "description": "The fields of the related rows a form shows as table columns, for an inverse relation edited inline."
+        },
+        "totals": {
+            "value": "array",
+            "description": "The sums a form shows under the table of related rows, each over one column."
+        },
+        "addFrom": {
+            "value": "object",
+            "description": "The picker that adds a related row prefilled from another schema's object, with its field map."
+        },
+        "defaultBehavior": {
+            "value": "string",
+            "description": "When the declared default is applied: always, or only to a falsy answer."
+        },
+        "conceptScheme": {
+            "value": "string",
+            "description": "The SKOS concept scheme this field takes its choices from, by slug. The concepts are the answers, so the list is maintained once in the vocabulary register and every schema binding to it follows. A field carrying both this and an inline enum has two sources, and the scheme is the one that wins."
+        }
+    },
+    "passthrough": {
+        "$id": "The identifier of this sub-schema.",
+        "$schema": "Which JSON Schema draft the author wrote against.",
+        "$comment": "A note for whoever reads the schema next.",
+        "comment": "A note for whoever reads the schema next.",
+        "examples": "Sample answers, shown in the API documentation.",
+        "nullable": "The OpenAPI 3.0 spelling of \"an empty answer is allowed\".",
+        "allOf": "Every listed shape has to match. Stored, not enforced here.",
+        "anyOf": "At least one listed shape has to match. Stored, not enforced here.",
+        "not": "The listed shape must not match. Stored, not enforced here.",
+        "if": "The condition of a conditional sub-schema.",
+        "then": "The shape that applies when the condition matches.",
+        "else": "The shape that applies when the condition does not match.",
+        "contains": "At least one list entry has to match this shape.",
+        "prefixItems": "The shape of the first entries of a list, in order.",
+        "patternProperties": "Nested properties matched by name against a regular expression.",
+        "propertyNames": "A shape every nested property name has to match.",
+        "dependentRequired": "Which properties become required once this one is answered.",
+        "contentMediaType": "The media type of the encoded content.",
+        "contentEncoding": "How the content is encoded.",
+        "extends": "A reference to the property template this definition builds on. Stored, not resolved here.",
+        "enumNames": "Display labels for the enum values, in the same order. An export renders a value through them.",
+        "enumLabels": "Display labels for the enum values, in the same order; the older spelling of enumNames."
+    }
+}

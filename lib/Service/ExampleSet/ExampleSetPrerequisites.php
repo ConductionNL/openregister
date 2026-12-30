@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ExampleOrganisationsInterface;
 use DateTimeImmutable;
 
 /**
@@ -42,7 +43,7 @@ class ExampleSetPrerequisites {
 	 * Constructor.
 	 *
 	 * @param ExampleSetRegisters        $registers   Imports required registers.
-	 * @param ExampleSetInstance         $instance    The instance's address and organisations.
+	 * @param ExampleOrganisationsInterface $instance    The instance's address and organisations.
 	 * @param ExampleSetRecord           $record      What an install made.
 	 * @param ExampleSetPeople           $people      Names the service accounts.
 	 * @param ExampleSetAppVersions|null $appVersions The enabled apps' versions, for `{{app:<id>.version}}`.
@@ -51,7 +52,7 @@ class ExampleSetPrerequisites {
 	 */
 	public function __construct(
 		private readonly ExampleSetRegisters $registers,
-		private readonly ExampleSetInstance $instance,
+		private readonly ExampleOrganisationsInterface $instance,
 		private readonly ExampleSetRecord $record,
 		private readonly ExampleSetPeople $people,
 		private readonly ?ExampleSetAppVersions $appVersions=null,

@@ -27,25 +27,26 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 use OCA\OpenRegister\Service\Oas\NlGovConformance;
 use OCA\OpenRegister\Service\Oas\NlGovConformanceReport;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A generated document runs through the document rules and the report, the path the conformance route takes.
- *
- * @covers \OCA\OpenRegister\Service\Oas\NlGovConformanceReport
- * @covers \OCA\OpenRegister\Service\Oas\NlGovConformance
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovDateTimeRules
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovErrorRules
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovDocumentRules
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovFindings
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovMarker
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
- * @uses   \OCA\OpenRegister\Service\Oas\OasIssue
- * @uses   \OCA\OpenRegister\Service\Oas\OasValidationReport
- * @uses   \OCA\OpenRegister\Formats\FormatFactory
- * @uses   \OCA\OpenRegister\Formats\SemVerFormat
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovConformanceReport::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovConformance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDateTimeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovErrorRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\SemVerFormat::class)]
 class NlGovConformanceScenariosTest extends TestCase {
 
 	/**

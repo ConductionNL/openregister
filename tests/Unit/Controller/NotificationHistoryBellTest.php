@@ -36,8 +36,6 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
  * Three verbs and the subject axis, through the controller a client reaches.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Controller\NotificationHistoryController
  */
 class NotificationHistoryBellTest extends TestCase {
 

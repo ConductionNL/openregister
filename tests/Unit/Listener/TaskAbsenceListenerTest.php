@@ -31,6 +31,7 @@ use OCP\IUser;
 use OCP\User\Events\OutOfOfficeEndedEvent;
 use OCP\User\Events\OutOfOfficeStartedEvent;
 use OCP\User\IOutOfOfficeData;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * Design D-5: the event only queues.
- *
- * @covers \OCA\OpenRegister\Listener\TaskAbsenceListener
  */
+#[CoversClass(\OCA\OpenRegister\Listener\TaskAbsenceListener::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaskAbsenceListenerTest extends TestCase {
 

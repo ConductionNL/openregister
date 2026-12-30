@@ -24,6 +24,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,12 +34,11 @@ use PHPUnit\Framework\TestCase;
  * property definitions. Compared with
  * fixtures/property-search-profile-golden.json; set UPDATE_GOLDEN=1 to
  * rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Search\PropertySearchProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 class PropertySearchProfileGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/property-search-profile-golden.json';

@@ -15,12 +15,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Object\ObjectVersionHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ObjectVersionHandler
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectVersionHandler::class)]
 final class ObjectVersionInitialVersionForTest extends TestCase {
 
 	/**

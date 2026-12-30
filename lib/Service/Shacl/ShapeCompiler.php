@@ -1,0 +1,127 @@
+<?php
+
+/**
+ * OpenRegister ShapeCompiler
+ *
+ * Compiles a shapes graph into the plain array tree CompiledShapes keeps.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Shacl
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+namespace OCA\OpenRegister\Service\Shacl;
+
+use EasyRdf\Graph;
+use EasyRdf\Resource;
+
+/**
+ * A shapes graph as a plain array, so it can be cached and evaluated without
+ * parsing again (design section 4.2).
+ *
+ * The result is `['shapes' => [id => shape]]`, keyed by the shape's IRI or
+ * blank node id. Each shape has `id`, `targets` (TargetResolver), `path` (a
+ * compiled PropertyPath, or null for a node shape), `constraints` (pairs of
+ * component IRI and parameter values, ConstraintRegistry) and `properties`
+ * (the ids of its `sh:property` shapes). A shape is a node declared a
+ * `sh:NodeShape` or `sh:PropertyShape`, a node with a target or a path, or
+ * the object of `sh:property`.
+ *
+ * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+ */
+final class ShapeCompiler {
+
+	private const SH = 'http://www.w3.org/ns/shacl#';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ConstraintRegistry $registry The constraint components.
+	 * @param TargetResolver     $targets  The target compiler.
+	 * @param PropertyPath       $paths    The path compiler.
+	 */
+	public function __construct(
+		private readonly ConstraintRegistry $registry=new ConstraintRegistry(),
+		private readonly TargetResolver $targets=new TargetResolver(),
+		private readonly PropertyPath $paths=new PropertyPath(),
+	) {
+	}//end __construct()
+
+	/**
+	 * Compile every shape of a shapes graph.
+	 *
+	 * @param Graph $shapes The shapes graph.
+	 *
+	 * @return array{shapes: array<string, array<string, mixed>>}
+	 */
+	public function compile(Graph $shapes): array {
+		$compiled = [];
+		$pending  = $this->declaredShapes(shapes: $shapes);
+		while ($pending !== []) {
+			$shape = array_shift($pending);
+			if (isset($compiled[$shape->getUri()]) === true) {
+				continue;
+			}
+
+			$properties = $shapes->all($shape->getUri(), '<'.self::SH.'property>');
+			$compiled[$shape->getUri()] = $this->shape(shapes: $shapes, shape: $shape, properties: $properties);
+			$pending = array_merge($pending, array_filter($properties, static fn ($node): bool => $node instanceof Resource));
+		}
+
+		return ['shapes' => $compiled];
+	}//end compile()
+
+	/**
+	 * One shape as an array.
+	 *
+	 * @param Graph                $shapes     The shapes graph.
+	 * @param Resource             $shape      The shape.
+	 * @param array<int, mixed>    $properties Its sh:property objects.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function shape(Graph $shapes, Resource $shape, array $properties): array {
+		$path     = $shapes->get($shape->getUri(), '<'.self::SH.'path>');
+		$compiled = null;
+		if ($path instanceof Resource) {
+			$compiled = $this->paths->compile(shapes: $shapes, node: $path);
+		}
+
+		$nested = array_filter($properties, static fn ($node): bool => $node instanceof Resource);
+
+		return [
+			'id'          => $shape->getUri(),
+			'targets'     => $this->targets->targets(shapes: $shapes, shape: $shape),
+			'path'        => $compiled,
+			'constraints' => $this->registry->declaredBy(shapes: $shapes, shape: $shape),
+			'properties'  => array_values(array_map(static fn (Resource $node): string => $node->getUri(), $nested)),
+		];
+	}//end shape()
+
+	/**
+	 * The shapes the graph declares by type, target or path.
+	 *
+	 * @param Graph $shapes The shapes graph.
+	 *
+	 * @return array<int, Resource>
+	 */
+	private function declaredShapes(Graph $shapes): array {
+		$found = array_merge($shapes->allOfType(self::SH.'NodeShape'), $shapes->allOfType(self::SH.'PropertyShape'));
+		foreach (['targetClass', 'targetNode', 'targetSubjectsOf', 'targetObjectsOf', 'path'] as $predicate) {
+			$found = array_merge($found, $shapes->resourcesMatching(self::SH.$predicate));
+		}
+
+		return $found;
+	}//end declaredShapes()
+}//end class

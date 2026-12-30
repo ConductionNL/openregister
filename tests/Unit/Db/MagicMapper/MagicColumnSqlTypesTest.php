@@ -27,12 +27,11 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnSql;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
 class MagicColumnSqlTypesTest extends TestCase {
 
 	public function testSizedTypesUseTheColumnSizeOrTheDefault(): void {

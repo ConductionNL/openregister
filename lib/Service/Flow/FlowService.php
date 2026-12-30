@@ -74,21 +74,27 @@ class FlowService implements FlowServiceInterface {
 	private array $issuedWebhookSecrets = [];
 
 	/**
+	 * The shape check of the pinned step output a draft keeps. Stateless, so built here.
+	 *
+	 * @var FlowDraftPins
+	 */
+	private readonly FlowDraftPins $pins;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowDefinitionStore $definitions The flow table and the trigger index derived from its nodes.
 	 * @param FlowRunDispatch $dispatch The run queue and executor, the inline advancer and the run authorization.
 	 * @param FlowDeletionSweep $sweep The runs, step rows and carried state a deleted flow takes with it.
 	 * @param FlowServicePlatform $platform The acting user, the log and the lazy service lookup.
-	 * @param FlowDraftPins $pins The shape check of the pinned step output a draft keeps.
 	 */
 	public function __construct(
 		private readonly FlowDefinitionStore $definitions,
 		private readonly FlowRunDispatch $dispatch,
 		private readonly FlowDeletionSweep $sweep,
 		private readonly FlowServicePlatform $platform,
-		private readonly FlowDraftPins $pins=new FlowDraftPins(),
 	) {
+		$this->pins = new FlowDraftPins();
 	}//end __construct()
 
 	/**
@@ -532,7 +538,7 @@ class FlowService implements FlowServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	#[\Override]
-	public function assertCallerMayAuthor(array $document, ?array $stored=null): void {
+	public function assertCallerMayAuthor(array $document, array|null $stored=null): void {
 		try {
 			$guard = $this->platform->container->get(FlowNodeRightsGuardInterface::class);
 		} catch (Throwable $e) {

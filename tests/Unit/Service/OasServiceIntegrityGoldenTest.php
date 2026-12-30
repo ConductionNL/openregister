@@ -20,6 +20,8 @@ use OCA\OpenRegister\Service\OasService;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use OCA\OpenRegister\Service\OasSources;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -27,27 +29,26 @@ use ReflectionProperty;
  * Pins the repaired document and the report of validateOasIntegrity() on
  * documents with broken references, duplicate operation ids, orphan and unused
  * tags, non-standard methods and status codes, and relative server URLs.
- *
- * @covers \OCA\OpenRegister\Service\OasService
- * @uses \OCA\OpenRegister\Service\Oas\NlGovConformance
- * @uses \OCA\OpenRegister\Service\Oas\NlGovDocumentRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovFindings
- * @uses \OCA\OpenRegister\Service\Oas\NlGovDateTimeRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovErrorRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovMarker
- * @uses \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
- * @uses \OCA\OpenRegister\Formats\SemVerFormat
- * @uses \OCA\OpenRegister\Formats\FormatFactory
- * @uses \OCA\OpenRegister\Service\Oas\OasNames
- * @uses \OCA\OpenRegister\Service\Oas\OasPropertySanitizer
- * @uses \OCA\OpenRegister\Service\Oas\OasReferenceRepair
- * @uses   \OCA\OpenRegister\Service\Oas\OasValidationReport
- * @uses   \OCA\OpenRegister\Service\Oas\OasRbacAnnotator
- * @uses   \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
- * @uses \OCA\OpenRegister\Service\OasSources
- * @uses \OCA\OpenRegister\Service\Oas\OasIssue
  */
+#[CoversClass(\OCA\OpenRegister\Service\OasService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovConformance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDateTimeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovErrorRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\SemVerFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasPropertySanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasRbacAnnotator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\EffectiveAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OasSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
 class OasServiceIntegrityGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/oas-service-integrity-golden.json';

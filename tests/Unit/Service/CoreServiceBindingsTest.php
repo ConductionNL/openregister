@@ -32,14 +32,14 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\SemanticProviderCatalogue;
 use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every Core entry is one alias, registered once, to the same class as before.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class CoreServiceBindingsTest extends TestCase {
 
 	/**
@@ -127,6 +127,20 @@ final class CoreServiceBindingsTest extends TestCase {
 		$this->assertSame(SemanticProviderCatalogue::class, CoreServiceBindings::BINDINGS[SemanticProvidersInterface::class]);
 		$this->assertTrue(is_subclass_of(SemanticProviderCatalogue::class, SemanticProvidersInterface::class));
 	}//end testTheSemanticProvidersPortIsTheCatalogue()
+
+	/**
+	 * The delegation verdict port the flows read is the Core delegation service itself,
+	 * so a flow and the delegation API answer from one resolver.
+	 *
+	 * @return void
+	 */
+	public function testTheDelegationVerdictsPortIsTheDelegationService(): void {
+		$port    = \OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class;
+		$service = \OCA\OpenRegister\Service\Delegation\DelegationService::class;
+
+		$this->assertSame(expected: $service, actual: CoreServiceBindings::BINDINGS[$port]);
+		$this->assertTrue(condition: is_subclass_of(object_or_class: $service, class: $port));
+	}//end testTheDelegationVerdictsPortIsTheDelegationService()
 
 	/**
 	 * The map binds only classes that count to Core in scripts/component-map.csv.

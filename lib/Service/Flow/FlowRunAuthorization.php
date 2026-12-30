@@ -157,7 +157,7 @@ class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 			return self::NO_OWNER;
 		}
 
-		return $this->verdictForOwnedFlow(owner: $owner, user: $user, flow: $flow);
+		return $this->verdictForOwnedFlow(user: $user, flow: $flow);
 	}//end verdictForSignedIn()
 
 	/**
@@ -191,22 +191,21 @@ class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 	 * refusal with a reason, because a check that could not run has not
 	 * decided anything.
 	 *
-	 * @param string $owner The flow's owner uid, already trimmed and non-empty.
-	 * @param IUser  $user  The signed-in caller.
-	 * @param Flow   $flow  The flow, for its share list.
+	 * @param IUser $user The signed-in caller.
+	 * @param Flow  $flow The flow, already known to have a non-empty owner; for its owner and its share list.
 	 *
 	 * @return string The verdict.
 	 *
 	 * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
-	private function verdictForOwnedFlow(string $owner, IUser $user, Flow $flow): string {
+	private function verdictForOwnedFlow(IUser $user, Flow $flow): string {
 		$adminVerdict = $this->adminVerdict();
 		if ($adminVerdict !== null) {
 			return $adminVerdict;
 		}
 
-		if ($owner === $user->getUID()) {
+		if (trim((string)$flow->getOwner()) === $user->getUID()) {
 			return self::ALLOWED;
 		}
 

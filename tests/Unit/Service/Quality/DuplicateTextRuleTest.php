@@ -54,52 +54,54 @@ use OCA\OpenRegister\Service\Quality\TextSignature;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Two objects compared by the text of their attached files, through DuplicateController::index() (REQ-NDT-003).
- *
- * @covers \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
- * @covers \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService
- * @covers \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
- * @covers \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
- * @covers \OCA\OpenRegister\Service\Quality\DedupAnnotationValidator
- * @uses   \OCA\OpenRegister\Files\Service\File\FileScopeReader
- * @uses   \OCA\OpenRegister\Search\Controller\DuplicateController
- * @uses   \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupRun
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources
- * @uses   \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
- * @uses   \OCA\OpenRegister\Search\Service\Quality\ComparedValues
- * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroupFinder
- * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroups
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\TextSignature
- * @uses   \OCA\OpenRegister\Service\Quality\TextSignature
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupConfig
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRunSources
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupTextSources
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\PayloadComparator::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Quality\DedupAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileScopeReader::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\DuplicateController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupScoringSources::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\ComparedValues::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\TextGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRunSources::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupTextSources::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 final class DuplicateTextRuleTest extends TestCase {
 
 	/**
@@ -228,7 +230,7 @@ final class DuplicateTextRuleTest extends TestCase {
 		$controller = new DuplicateController(
 			$request,
 			new DuplicateControllerServices(
-				$service,
+				new \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection($service),
 				$dismissals,
 				$objectService,
 				new ControllerSession($this->createMock(IUserSession::class), $this->createMock(IGroupManager::class), new NullLogger())

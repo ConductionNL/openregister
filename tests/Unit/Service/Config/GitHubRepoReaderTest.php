@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
 use OCA\OpenRegister\Service\Config\GitHubApiBase;
 use OCA\OpenRegister\Service\Config\GitHubArchiveExtractor;
 use OCA\OpenRegister\Service\Config\GitHubRepoRead;
+use OCA\OpenRegister\Service\Config\GitHubRepoPaths;
 use OCA\OpenRegister\Service\Config\GitHubRepoReader;
 use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -45,6 +46,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(GitHubRepoReader::class)]
+#[UsesClass(GitHubRepoPaths::class)]
 #[CoversClass(GitHubRepoRead::class)]
 #[CoversClass(GitHubArchiveExtractor::class)]
 #[CoversClass(FederatedConfigService::class)]
@@ -160,7 +162,7 @@ final class GitHubRepoReaderTest extends TestCase {
 		}
 
 		$read = GitHubRepoRead::of(repo: ' acme/pack ', ref: '', credentialId: ' ');
-		self::assertSame(['/repos/acme/pack', 'HEAD', null, 'openregister'], [$read->apiPath(), $read->treeRef(), $read->credentialId, $read->identity->appId]);
+		self::assertSame(['/repos/acme/pack', 'HEAD', null, 'openregister'], [$read->apiPath(), $read->treeRef(), $read->access->credentialId, $read->access->identity->appId]);
 	}
 
 	public function testAnArchiveOverTheBoundIsDiscardedWhole(): void {

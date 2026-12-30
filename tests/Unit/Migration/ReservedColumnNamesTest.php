@@ -48,11 +48,10 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCA\OpenRegister\Tests\Support\ReservedWordSource;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class ReservedColumnNamesTest extends TestCase {
 
 	/**
