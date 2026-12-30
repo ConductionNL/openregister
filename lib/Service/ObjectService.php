@@ -2581,9 +2581,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 '_unowned'       => $options->actor->unowned,
                 '_dedupOverride' => $options->policy->dedupOverride,
                 '_owner'         => $options->actor->owner,
-                '_organisation'  => $options->actor->organisation,
-                'row'            => $this->rowOfOptions(options: $options),
-            ]
+            ] + $this->organisationAndRow(options: $options)
         );
     }//end saveObject()
 
@@ -3523,22 +3521,23 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     }//end assertMayUpdateStored()
 
     /**
-     * The row the caller passed on its save options, if it passed one.
+     * The organisation and the already-read row a saveObject() call carries.
      *
      * @param PublishedObjectSaveOptions $options The options of the saveObject() call.
      *
-     * @return ObjectEntityInterface|null The row, or null.
+     * @return array<string, mixed> The `_organisation` and `row` entries of the save's options.
      *
      * @spec exclude Private step of saveObject(); see knownRowFor().
      */
-    private function rowOfOptions(PublishedObjectSaveOptions $options): ?ObjectEntityInterface
+    private function organisationAndRow(PublishedObjectSaveOptions $options): array
     {
+        $row = null;
         if ($options instanceof \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions) {
-            return $options->row;
+            $row = $options->row;
         }
 
-        return null;
-    }//end rowOfOptions()
+        return ['_organisation' => $options->actor->organisation, 'row' => $row];
+    }//end organisationAndRow()
 
     /**
      * The row the caller already read, when it is the stored row this save names.
@@ -3553,21 +3552,33 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function knownRowFor(SaveAccessRequest $request, ?ObjectEntityInterface $known): ?ObjectEntity
     {
         // Only a scoped save: its own lookup is scoped, as the caller's read was.
-        $sameRow = ($known instanceof ObjectEntity
-            && $request->rbac === true
-            && $request->multitenancy === true
-            && $known->getUuid() === $request->uuid
-            && $this->currentRegister !== null
-            && $this->currentSchema !== null
-            && (string) $known->getRegister() === (string) $this->currentRegister->getId()
-            && (string) $known->getSchema() === (string) $this->currentSchema->getId());
+        if ($known instanceof ObjectEntity === false || $request->rbac === false || $request->multitenancy === false) {
+            return null;
+        }
 
-        if ($sameRow === true) {
+        if ($this->holdsRow(row: $known, uuid: $request->uuid) === true) {
             return $known;
         }
 
         return null;
     }//end knownRowFor()
+
+    /**
+     * Whether a row is the stored row of this uuid in the register and schema the save runs in.
+     *
+     * @param ObjectEntity $row  The row the caller passed.
+     * @param string|null  $uuid The uuid the save names.
+     *
+     * @return bool True when it is that row.
+     *
+     * @spec exclude Private step of saveObject(); see knownRowFor().
+     */
+    private function holdsRow(ObjectEntity $row, ?string $uuid): bool
+    {
+        $context = [(string) $this->currentRegister?->getId(), (string) $this->currentSchema?->getId()];
+
+        return $context[0] !== '' && $row->getUuid() === $uuid && [(string) $row->getRegister(), (string) $row->getSchema()] === $context;
+    }//end holdsRow()
 
     /**
      * Refuse an update of a row of another organisation that no marked update rule allows.
