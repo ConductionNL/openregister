@@ -28,6 +28,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FlowTimerValidationException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaAddition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaCalculator::class)]
