@@ -2012,6 +2012,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Deletion/ApprovedObjectDeleter[.]php$'
         - type: directory
+          value: 'lib/Service/Deletion/CascadeDependantTiming[.]php$'
+        - type: directory
           value: 'lib/Service/Deletion/CascadeEvidenceReader[.]php$'
         - type: directory
           value: 'lib/Service/Deletion/CascadeItemFactory[.]php$'
@@ -6564,6 +6566,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/ExampleSet/ExampleSetPeoplePlan[.]php$'
         - type: directory
+          value: 'lib/Service/ExampleSet/ExampleSetPeopleRefusals[.]php$'
+        - type: directory
           value: 'lib/Service/ExampleSet/ExampleSetPeopleRemoval[.]php$'
         - type: directory
           value: 'lib/Service/ExampleSet/ExampleSetPeopleRun[.]php$'
@@ -8965,6 +8969,8 @@ deptrac:
           value: 'lib/Service/File/PdfScanPage[.]php$'
         - type: directory
           value: 'lib/Service/File/PdfTextLayerWords[.]php$'
+        - type: directory
+          value: 'lib/Service/File/PdfTextLineWidths[.]php$'
         - type: directory
           value: 'lib/Service/File/PostedFileContent[.]php$'
         - type: directory
