@@ -21,6 +21,12 @@
     ],
     "api.fixture.example.org": [
       "93.184.215.14"
+    ],
+    "raw.githubusercontent.com": [
+      "185.199.108.133"
+    ],
+    "vocab.fixture.example.org": [
+      "93.184.215.14"
     ]
   },
   "responses": {
@@ -193,6 +199,21 @@
         "ETag": "\"openapi-v1.2.0\""
       },
       "file": "openapi/cases.yaml"
+    },
+    "https://raw.githubusercontent.com/Gemeente-Delft/Gemeentelijk-Gegevensmodel/v3.0.0/v3.0.0/linked%20data/Gemeentelijk%20Gegevensmodel%20Linked%20Data-shapes.ttl": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8",
+        "ETag": "\"ggm-shapes-v3\""
+      },
+      "file": "ggm/shapes.ttl"
+    },
+    "https://vocab.fixture.example.org/shapes": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "text/turtle"
+      },
+      "file": "turtle/shapes.ttl"
     }
   }
 }

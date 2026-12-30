@@ -31,5 +31,10 @@ listed private address is refused with `unsafe_url` exactly as on the network.
 - `openapi/`: an OpenAPI 3 document in YAML on `api.fixture.example.org`, with two object
   components and one string enum, which the browse leaves out.
 
-Still to add: a GGM release subset and a Turtle vocabulary with SHACL shapes. The `schemaorg` preset needs no fixture: it reads the snapshot bundled with the app, not
-the network.
+- `ggm/`: the SHACL shapes file of the GGM v3.0.0 release, at the raw GitHub URL the `ggm`
+  preset builds for it (served as `text/plain`, as GitHub does), with two node shapes.
+
+- `turtle/`: a Turtle shapes document on `vocab.fixture.example.org`, served as `text/turtle`.
+
+The GGM objecttypes and the `schemaorg` preset need no fixture: both read the snapshot bundled
+with the app, not the network.
