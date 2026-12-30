@@ -77,7 +77,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @param LeafMarkerScanning $leaf The DB connection, app manager, localisation and marker-scan logger.
 	 *
-	 * @spec openspec/specs/activity-provider/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
 	public function __construct(LeafMarkerScanning $leaf) {
 		$this->db = $leaf->db;
@@ -91,7 +91,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string Provider ID.
 	 *
-	 * @spec openspec/specs/activity-provider/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -103,7 +103,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string Localised label.
 	 *
-	 * @spec openspec/specs/activity-provider/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
 	#[\Override]
 	public function getLabel(): string {
@@ -115,7 +115,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string Icon name.
 	 *
-	 * @spec openspec/specs/activity-provider/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
 	#[\Override]
 	public function getIcon(): string {
@@ -127,7 +127,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string|null Group identifier or null if ungrouped.
 	 *
-	 * @spec openspec/specs/activity-provider/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
 	#[\Override]
 	public function getGroup(): ?string {
@@ -139,7 +139,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string|null Required app ID or null if none.
 	 *
-	 * @spec openspec/specs/activity-provider/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
 	#[\Override]
 	public function getRequiredApp(): ?string {
@@ -151,7 +151,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string Storage strategy identifier.
 	 *
-	 * @spec openspec/specs/activity-provider/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
 	#[\Override]
 	public function getStorageStrategy(): string {
@@ -163,7 +163,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return bool True when the required NC app is installed.
 	 *
-	 * @spec openspec/specs/activity-provider/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
 	#[\Override]
 	public function isEnabled(): bool {
@@ -304,7 +304,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return array<string,mixed> Health status payload.
 	 *
-	 * @spec openspec/specs/activity-provider/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-4
 	 */
 	#[\Override]
 	public function health(): array {
