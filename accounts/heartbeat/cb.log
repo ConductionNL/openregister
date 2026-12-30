@@ -1223,3 +1223,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T23:20:01Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:26:16Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T23:38:21Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:57:35Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:41:40Z cb-4 end reviews: approved or89..(openregister#21685,#21882,#19679,#19681; thematiq#4166,#4167; keepiq#3027; dossiq#10715); fixed+handed back (buildiq#2882, integriq#5770,#5771,#5758, openregister#19681 conflict, launchpad#5224); changes (learniq#4172, filinq#3395)
+- 2026-12-30T00:41:40Z cb-4 run-end 44m reason:other: review queue worked through, time budget used; remaining queue items were held by sibling workers stories:none
