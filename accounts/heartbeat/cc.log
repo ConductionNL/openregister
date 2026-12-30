@@ -1716,3 +1716,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T05:43:26Z cc-5 run-end 38m reason:other: ladder worked to step 6; review post for openregister#22061 was refused by auto mode (claim released, not retried); stopped short of 45m after the last slice stories:ConductionNL/learniq#3614
 2026-12-30T05:45:32Z cc-7 end ConductionNL/.github#1332 replaced the #3447 relation stand-in (tables#121 7a00bee6), merged proto/base into 3446 and 3464
 - 2026-12-30T05:45:32Z cc-7 run-end 45m reason:other: run time used; corrects the early run-end line above stories:ConductionNL/.github#1332
+2026-12-30T05:48:23Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
