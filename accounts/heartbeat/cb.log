@@ -1320,6 +1320,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T03:59:29Z cb-7 end ConductionNL/pipelinq#5659 OpenSpec change pushed on feature/5659/customer-360-template, engine mapping noted on the story
 - 2026-12-30T03:59:29Z cb-7 run-end 40m reason:other: 45 minutes used (corrects the 35m line above, which was written early); PRs filinq#3462 #3463 #3461 thematiq#4196, openregister#21761 brought up to main, pipelinq#5659 started stories:ConductionNL/openregister#21663,ConductionNL/filinq#3431,ConductionNL/filinq#3460,ConductionNL/thematiq#4061,ConductionNL/pipelinq#5659
 2026-12-30T03:59:11Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:35:23Z cb-4 end ConductionNL/thematiq#4042 progress comment only (no dead duplicate rules; needs Deck install); reviews: openregister#22038 approve, #16217 changes, learniq#4278 approve, openregister#22056 approve, #22054 approve
+- 2026-12-30T04:35:23Z cb-4 run-end 38m reason:other: review claims lost to sibling workers on 8 PRs; story needs a Deck install stories:ConductionNL/thematiq#4042
 2026-12-30T04:00:23Z cb-7 note filinq#3463 handed-back accepted and main merged (0ecf1fcd); filinq#3461 and #3462 merged
 2026-12-30T04:05:57Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1331,3 +1333,16 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T04:24:10Z cb-6 run-end 38m reason:other: review post refused by safety check (unclaimed learniq#4276), one refactoring slice opened hermiq#3039 stories:ConductionNL/hermiq#2871
 2026-12-30T04:20:22Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T04:27:28Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:05:48Z cb-8 end ConductionNL/thematiq#4042 question posted (no dead or duplicate rules to cut, checked against a real Deck), needs-ruben; integriq#5783 peppol inbound measured, cost is OpenRegister (openregister#21438); PRs learniq#4283, integriq#5935, integriq#5936; reviewed keepiq#3049, openregister#19871, learniq#4282, openregister#22084, #22085, #22082
+- 2026-12-30T05:05:48Z cb-8 run-end 39m reason:other: time budget nearly used, no item fits in the minutes left stories:ConductionNL/thematiq#4042,ConductionNL/integriq#5783,ConductionNL/learniq#3614,ConductionNL/integriq#5159
+- 2026-12-30T04:45:40Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:51:31Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:59:41Z cb-3 review-refused openregister#16642 (auto mode blocked post; unclaimed)
+2026-12-30T05:03:53Z cb-3 reviewed openregister#19370 APPROVE
+2026-12-30T04:52:11Z cb-7 end ConductionNL/pipelinq#5659 customer-360 template: overview, funnels and five trends answer from the engine (branch head 29c5e1bb, no PR yet)
+- 2026-12-30T04:52:11Z cb-7 run-end 33m reason:other: wrapped up with the story progress posted; review queue was all claimed by siblings stories:ConductionNL/pipelinq#5659,ConductionNL/openregister#22064
+2026-12-30T04:59:07Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:05:38Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
