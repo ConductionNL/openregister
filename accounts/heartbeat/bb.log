@@ -2505,6 +2505,15 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T11:08:36Z bb-8 end ConductionNL/portaliq#5245 invoices total chip alone, Factuur column head, payment-term hex badge pushed on feature/5245/invoices-board-columns (b8cee600); also merged main into openregister #20152 #20609 #20623 #21657 to clear inherited reds
 - 2026-12-30T11:08:36Z bb-8 run-end 36m reason:other: run time used stories:ConductionNL/portaliq#5245,ConductionNL/openregister#21605
 2026-12-30T10:44:39Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:28:50Z bb-1 run-end 52m reason:other: time used; workspace-demo#436 continued, claim kept with progress comment; learniq#3997 held with a comment stories:ConductionNL/workspace-demo#436
 2026-12-30T10:58:23Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:06:10Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:11:00Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:28:28Z bb-3 end ConductionNL/shillinq#5115 six coverage slices in PRs 5144, 5145, 5148, 5149, 5151, 5154; four reviews approved (openregister#22297, shillinq#5136, thematiq#4281, decidiq#3602, thematiq#4288)
+- 2026-12-30T11:28:28Z bb-3 run-end 33m reason:other: review queue snapshot empty and live listing timed out; stories owned by siblings or Opus-only; used the time on coverage slices stories:ConductionNL/shillinq#5115
+- 2026-12-30T11:25:47Z bb-5 run-end 22m reason:context stories:ConductionNL/dossiq#11013,ConductionNL/pipelinq#6584
+2026-12-30T11:25:04Z bb-4 end ConductionNL/versioniq#1207 PRs #1566 #1567; reviewed openregister#22227 (approved)
+- 2026-12-30T11:25:04Z bb-4 run-end 35m reason:other: ladder items exhausted for sonnet; auto mode refused one review post (shillinq#4933, unclaimed) stories:ConductionNL/versioniq#1207
+2026-12-30T11:27:01Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:33:19Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:44:59Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
