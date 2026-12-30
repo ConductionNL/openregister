@@ -369,6 +369,11 @@ class ExportHandlerTest extends TestCase {
 		$this->assertEmpty($result['components']['mappings']);
 	}
 
+	/**
+	 * A lookup result that is not a mapping is logged and left out of the export.
+	 *
+	 * @return void
+	 */
 	#[Test]
 	public function testExportConfigSkipsALookupResultThatIsNoMapping(): void {
 		$config = new Configuration();
@@ -381,9 +386,21 @@ class ExportHandlerTest extends TestCase {
 		$mapping = new Mapping();
 		$mapping->setSlug('kept-mapping');
 
-		$lookup = $this->createMock(MappingLookupInterface::class);
+		$lookup = $this->createMock(originalClassName: MappingLookupInterface::class);
 		$lookup->method('find')
-			->willReturnCallback(fn (int|string $id): object => $id === 42 ? $mapping : new \stdClass());
+			->willReturnCallback(
+				function (int|string $id) use ($mapping): object {
+					if ($id === 42) {
+						return $mapping;
+					}
+
+					return new \stdClass();
+				}
+			);
+
+		// The lookup returns an object that is no mapping: it is logged and skipped.
+		$this->logger->expects($this->once())
+			->method('warning');
 
 		$handler = new ExportHandler(
 			mappers: new ExportHandlerMappers(
@@ -392,14 +409,16 @@ class ExportHandlerTest extends TestCase {
 				objects: $this->objectEntityMapper,
 				configurations: $this->configurationMapper
 			),
-			mappingMapper: $lookup,
-			flowTransfer: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $this->flowMapper, logger: $this->logger),
+			linked: new ExportHandlerLinked(
+				mappings: $lookup,
+				flows: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $this->flowMapper, logger: $this->logger)
+			),
 			logger: $this->logger
 		);
 
 		$result = $handler->exportConfig($config);
 
-		$this->assertSame(['kept-mapping'], array_keys($result['components']['mappings']));
+		$this->assertSame(expected: ['kept-mapping'], actual: array_keys($result['components']['mappings']));
 	}
 
 	// =========================================================================
