@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Deletion\DestructionScope;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeReader;
@@ -60,6 +62,18 @@ class DestructionScopeReaderTest extends TestCase
         $this->assertSame(['scope' => [], 'unknown' => []], (new DestructionScopeReader())->declaredOn(schema: null));
 
     }//end testNoSchemaDeclaresNothing()
+
+
+    /**
+     * A schema without an archive block declares nothing.
+     *
+     * @return void
+     */
+    public function testSchemaWithoutAnArchiveDeclaresNothing(): void
+    {
+        $this->assertSame(['scope' => [], 'unknown' => []], (new DestructionScopeReader())->declaredOn(schema: new Schema()));
+
+    }//end testSchemaWithoutAnArchiveDeclaresNothing()
 
 
     /**
