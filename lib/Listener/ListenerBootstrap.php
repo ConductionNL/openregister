@@ -23,38 +23,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Registers the event listeners of OpenRegister, in their fixed order.
  *
  * Application::register() calls register() once. The ordered list itself is
- * ListenerRegistrar, which stays inside the Listener component and binds the
- * interfaces of its own listeners. This class is the application's entry into
- * that list and binds only the Platform listener classes outside callers type
- * against (the presence push and the notify_push batch entry the import path
- * drives). The aliases are registered before the listeners and do not change
- * their order.
+ * ListenerRegistrar, which binds the interfaces of its own listeners. This class
+ * is the Processes area's small entry into that list, so the application names
+ * this class and not the list. The Platform listener classes outside callers
+ * type against (the presence push and the notify_push batch entry) are bound by
+ * PlatformListenerBindings, inside the Platform area.
  *
- * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
+ * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
  */
 final class ListenerBootstrap {
-
-	/**
-	 * The Platform listener interfaces callers outside the component type against, bound to their class.
-	 *
-	 * NotifyPushBatchInterface is the Core port the import path drives; NotifyPushBatch is the
-	 * notify_push listener's own batch entry, so Platform binds it here.
-	 *
-	 * DecisionTableValidationListenerInterface is bound by ListenerRegistrar::BINDINGS, next to the
-	 * other Processes listener interfaces.
-	 *
-	 * @var array<class-string, class-string>
-	 */
-	public const BINDINGS = [
-		PresencePushInterface::class    => NotifyPushListener::class,
-		NotifyPushBatchInterface::class => NotifyPushBatch::class,
-	];
 
 	/**
 	 * Register all event listeners for the application, in order.
@@ -63,11 +45,9 @@ final class ListenerBootstrap {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	public static function register(IRegistrationContext $context): void {
-		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
-
 		ListenerRegistrar::register(context: $context);
 	}//end register()
 }//end class

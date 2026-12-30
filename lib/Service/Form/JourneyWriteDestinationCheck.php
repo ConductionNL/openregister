@@ -77,7 +77,7 @@ final class JourneyWriteDestinationCheck {
 			];
 		}
 
-		return $this->mappingFindings(write: $write, schema: $schema, stepId: $stepId);
+		return $this->withStep(stepId: $stepId, findings: $this->mappingFindings(write: $write, schema: $schema));
 	}//end findings()
 
 	/**
@@ -85,21 +85,32 @@ final class JourneyWriteDestinationCheck {
 	 *
 	 * @param array<string, mixed> $write  The write `{ register, schema, mapping?, as? }`.
 	 * @param Schema               $schema The schema it writes into.
-	 * @param string               $stepId The step declaring it.
 	 *
-	 * @return list<array<string, mixed>> The findings, each carrying the step.
+	 * @return list<array<string, mixed>> The findings, without the step.
 	 */
-	private function mappingFindings(array $write, Schema $schema, string $stepId): array {
+	private function mappingFindings(array $write, Schema $schema): array {
 		$mapping = [];
 		if (is_array($write['mapping'] ?? null) === true) {
 			$mapping = $write['mapping'];
 		}
 
-		$findings = [];
-		foreach ($this->destinations->validate(mapping: $mapping, destination: new FormDestination(schema: $schema)) as $finding) {
-			$findings[] = array_merge(['step' => $stepId], $finding);
+		return $this->destinations->validate(mapping: $mapping, destination: new FormDestination(schema: $schema));
+	}//end mappingFindings()
+
+	/**
+	 * The findings, each carrying the step that declares the write.
+	 *
+	 * @param string                     $stepId   The step declaring the write.
+	 * @param list<array<string, mixed>> $findings The findings.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function withStep(string $stepId, array $findings): array {
+		$tagged = [];
+		foreach ($findings as $finding) {
+			$tagged[] = array_merge(['step' => $stepId], $finding);
 		}
 
-		return $findings;
-	}//end mappingFindings()
+		return $tagged;
+	}//end withStep()
 }//end class

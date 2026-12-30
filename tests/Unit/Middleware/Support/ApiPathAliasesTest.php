@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\ApiPathAliases
- * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
 class ApiPathAliasesTest extends TestCase {
 
 	/**

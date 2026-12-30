@@ -17,13 +17,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\LeanRouter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\LeanRouter
- * @covers \OCA\OpenRegister\Middleware\Support\LeanRoute
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanRouter::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanRoute::class)]
 class LeanRouterTest extends TestCase {
 
 	/**

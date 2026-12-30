@@ -23,7 +23,9 @@ use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -31,17 +33,17 @@ use RuntimeException;
 /**
  * Pins status, body and header of value() and grouped() for every outcome,
  * the query each one hands the runner, and that a refused input never runs.
- *
- * @covers \OCA\OpenRegister\Search\Controller\AggregationController
- * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices
- * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationRun
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
- * @uses \OCA\OpenRegister\Support\AggregationFilterRequest
- * @uses \OCA\OpenRegister\Support\FilterParams
  */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\AggregationController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\AggregationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[UsesClass(\OCA\OpenRegister\Support\AggregationFilterRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 final class AggregationControllerAdhocOutcomesGoldenTest extends TestCase {
 
 	/**

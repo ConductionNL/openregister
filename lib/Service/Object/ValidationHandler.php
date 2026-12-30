@@ -385,12 +385,15 @@ class ValidationHandler {
 	 * Log a failed load with what was being loaded and why it failed.
 	 *
 	 * @param string               $message The log message.
-	 * @param array<string, mixed> $details What was being loaded, then the failure's message under `error`.
+	 * @param array<string, mixed> $details What was being loaded, and under `error` why it failed.
 	 *
 	 * @return void
 	 */
 	private function logLoadFailure(string $message, array $details): void {
-		$this->logger->error(message: $message, context: ['file' => __FILE__, 'line' => __LINE__] + $details);
+		$this->logger->error(
+			message: $message,
+			context: ['file' => __FILE__, 'line' => __LINE__] + $details
+		);
 	}//end logLoadFailure()
 
 	/**
@@ -572,8 +575,7 @@ class ValidationHandler {
 			$this->logger->info(message: '[ValidationHandler] Chunk validation completed', context: $context + $done);
 			return $counts;
 		} catch (\Exception $e) {
-			$failure = ['chunkOffset' => $chunk->offset, 'error' => $e->getMessage()];
-			return $this->chunkFailed(chunk: $chunk, context: $context + $failure);
+			return $this->chunkFailed(chunk: $chunk, context: $context + ['chunkOffset' => $chunk->offset, 'error' => $e->getMessage()]);
 		}
 	}//end processValidationChunk()
 
@@ -581,12 +583,15 @@ class ValidationHandler {
 	 * Log a failed chunk and count all its objects as failed.
 	 *
 	 * @param ValidationChunk      $chunk   The chunk.
-	 * @param array<string, mixed> $context The chunk's log context, with its offset and the failure's message.
+	 * @param array<string, mixed> $context The chunk's log context, with its offset and why it failed.
 	 *
 	 * @return array{processed: int, updated: int, failed: int}
 	 */
 	private function chunkFailed(ValidationChunk $chunk, array $context): array {
-		$this->logger->error(message: '[ValidationHandler] Chunk validation failed', context: $context);
+		$this->logger->error(
+			message: '[ValidationHandler] Chunk validation failed',
+			context: $context
+		);
 
 		return ['processed' => 0, 'updated' => 0, 'failed' => count($chunk->objects)];
 	}//end chunkFailed()

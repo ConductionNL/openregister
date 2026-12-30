@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Chat": "Chat",
+        "Direct message": "Direct bericht",
+        "Group": "Groep",
+        "System": "Systeem",
+        "Note to self": "Notitie aan jezelf",
         "Flow to run": "Flow om uit te voeren",
         "It receives this step's items and runs as a run of its own, with its own log.": "Hij krijgt de items van deze stap en draait als een eigen run, met een eigen log.",
         "Wait for it to finish": "Wacht tot hij klaar is",
