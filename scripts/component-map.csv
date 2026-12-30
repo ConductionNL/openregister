@@ -7342,3 +7342,4 @@ Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
 Service/Integration/Providers/OutboundMessage.php,,Service,,,,,Kernel
 Service/Integration/Providers/MessageDispatcherInterface.php,,Service,,,,,Kernel
 Service/Flow/FlowFromObject.php,,Service,,,,,Processes
+Service/Flow/FlowObjectLookup.php,,Service,,,,,Processes
