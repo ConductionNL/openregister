@@ -48,12 +48,12 @@ class GeoFenceMoveListener implements IEventListener {
 	/**
 	 * Build the listener.
 	 *
-	 * @param GeoFenceLocator $locator Finds the geo-fences of the object's schema that contain a location.
-	 * @param IEventDispatcher $dispatcher Dispatches the geo-fence events.
+	 * @param IEventDispatcher $dispatcher Dispatches the enter and exit events.
+	 * @param GeoFenceLocator $locator Finds the geo-fences of the object's schema that hold a location.
 	 */
 	public function __construct(
-		private readonly GeoFenceLocator $locator,
 		private readonly IEventDispatcher $dispatcher,
+		private readonly GeoFenceLocator $locator,
 	) {
 	}//end __construct()
 
@@ -74,49 +74,57 @@ class GeoFenceMoveListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectUpdatedEvent) === false || (new QuietWrites())->silences(event: $event) === true) {
+		if (($event instanceof ObjectUpdatedEvent) === false || $event->getOldObject() === null) {
 			return;
 		}
 
-		$old = $event->getOldObject();
-		if ($old === null) {
-			return;
-		}
-
-		$new = $event->getNewObject();
-		foreach ($this->crossed(from: $new, to: $old, eventType: 'enter') as $fence) {
-			$this->dispatcher->dispatchTyped(
-				new ObjectEnteredGeoFenceEvent(object: $new, geoFence: ['name' => $fence->name, 'boundaryId' => $fence->boundaryId])
-			);
-		}
-
-		foreach ($this->crossed(from: $old, to: $new, eventType: 'exit') as $fence) {
-			$this->dispatcher->dispatchTyped(
-				new ObjectExitedGeoFenceEvent(object: $new, geoFence: ['name' => $fence->name, 'boundaryId' => $fence->boundaryId])
-			);
+		if ((new QuietWrites())->silences(event: $event) === false) {
+			$this->fire(move: ['from' => $event->getOldObject(), 'to' => $event->getNewObject()]);
 		}
 	}//end handle()
 
 	/**
-	 * The geo-fences that list the event type and contain one location but not the other.
+	 * Fire an enter event per geo-fence the move went into and an exit event per one it left.
 	 *
-	 * @param ObjectEntity $from The object whose location must be inside.
-	 * @param ObjectEntity $to The object whose location must be outside.
+	 * @param array{from: ObjectEntity, to: ObjectEntity} $move The object before and after the update.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-leaving-a-geo-fence
+	 */
+	private function fire(array $move): void {
+		foreach ($this->crossed(sides: ['inside' => $move['to'], 'outside' => $move['from']], eventType: 'enter') as $fence) {
+			$this->dispatcher->dispatchTyped(
+				new ObjectEnteredGeoFenceEvent(object: $move['to'], geoFence: ['name' => $fence->name, 'boundaryId' => $fence->boundaryId])
+			);
+		}
+
+		foreach ($this->crossed(sides: ['inside' => $move['from'], 'outside' => $move['to']], eventType: 'exit') as $fence) {
+			$this->dispatcher->dispatchTyped(
+				new ObjectExitedGeoFenceEvent(object: $move['to'], geoFence: ['name' => $fence->name, 'boundaryId' => $fence->boundaryId])
+			);
+		}
+	}//end fire()
+
+	/**
+	 * The geo-fences that list the event type and hold one location but not the other.
+	 *
+	 * @param array{inside: ObjectEntity, outside: ObjectEntity} $sides The object whose location must be inside, and the one whose must be outside.
 	 * @param string $eventType The event type, enter or exit.
 	 *
 	 * @return list<GeoFence> In declaration order.
 	 */
-	private function crossed(ObjectEntity $from, ObjectEntity $to, string $eventType): array {
-		$inside = $this->locator->fencesContaining(object: $from, eventType: $eventType);
-		if ($inside === []) {
+	private function crossed(array $sides, string $eventType): array {
+		$held = $this->locator->fencesContaining(object: $sides['inside'], eventType: $eventType);
+		if ($held === []) {
 			return [];
 		}
 
 		$already = array_map(
 			static fn (GeoFence $fence): string => $fence->name,
-			$this->locator->fencesContaining(object: $to, eventType: $eventType)
+			$this->locator->fencesContaining(object: $sides['outside'], eventType: $eventType)
 		);
 
-		return array_values(array_filter($inside, static fn (GeoFence $fence): bool => in_array($fence->name, $already, true) === false));
+		return array_values(array_filter($held, static fn (GeoFence $fence): bool => in_array($fence->name, $already, true) === false));
 	}//end crossed()
 }//end class

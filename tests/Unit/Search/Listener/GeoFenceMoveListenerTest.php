@@ -66,7 +66,7 @@ class GeoFenceMoveListenerTest extends TestCase {
 
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 
-		return new GeoFenceMoveListener(locator: new GeoFenceLocator(schemaMapper: $mapper, logger: $logger), dispatcher: $dispatcher);
+		return new GeoFenceMoveListener(dispatcher: $dispatcher, locator: new GeoFenceLocator(schemaMapper: $mapper, logger: $logger));
 	}
 
 	/**
