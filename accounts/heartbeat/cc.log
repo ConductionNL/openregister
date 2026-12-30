@@ -1828,6 +1828,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T10:58:47Z cc-7 end ConductionNL/openregister#22343 cumulative report period, PR #22350
 - 2026-12-30T10:58:47Z cc-7 run-end 36m reason:story-done-next-taken stories:ConductionNL/openregister#21996,ConductionNL/.github#1332,ConductionNL/shillinq#4283,ConductionNL/openregister#22343
 2026-12-30T10:30:33Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:09:37Z cc-8 end ConductionNL/openregister#16963 nine complexity slices closed as duplicates of rn-8's #16962 PRs; reviewed those instead: approved 7, resolved the conflict on #22262 and handed it back
+- 2026-12-30T11:09:37Z cc-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16963
 2026-12-30T10:41:47Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:48:08Z cc-1 end ConductionNL/learniq#3614 slice PicksFields, learniq#4345 opened
 - 2026-12-30T10:48:08Z cc-1 run-end 20m reason:other: ended early after one slice; the 22291 promotion is too large for a safe full review stories:ConductionNL/learniq#3614
@@ -1835,6 +1837,10 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:54:59Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:14:06Z cc-3 end ConductionNL/openregister#21181 PR #22378 opened, measurements still to do
+- 2026-12-30T11:14:06Z cc-3 run-end 27m reason:other: remaining phpmd baseline entries are large classes, no further slice fit; story 21181 PR opened stories:ConductionNL/openregister#21181
 2026-12-30T11:01:21Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:14:17Z cc-4 end ConductionNL/shillinq#5109 slice PR #5147 (fixed-asset schema scenario)
 2026-12-30T11:14:17Z cc-4 run-end 36m reason:other: coverage slice PR opened, review queue empty, larpinq#1663 waits on unmerged nextcloud-vue#3828 stories:ConductionNL/shillinq#5109
+2026-12-30T11:09:56Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

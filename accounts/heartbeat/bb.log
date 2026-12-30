@@ -2502,5 +2502,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T10:37:33Z bb-7 end ConductionNL/.github#1335 proto/base merge into proto/integration mostly resolved on work branch proto/integration-merge-base (3641d11b); ApiColumns, RowOCS, openapi and lock files left
 - 2026-12-30T10:37:33Z bb-7 run-end 45m reason:other: time used; story claim kept with progress comment stories:ConductionNL/.github#1335
 2026-12-30T10:32:25Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:08:36Z bb-8 end ConductionNL/portaliq#5245 invoices total chip alone, Factuur column head, payment-term hex badge pushed on feature/5245/invoices-board-columns (b8cee600); also merged main into openregister #20152 #20609 #20623 #21657 to clear inherited reds
+- 2026-12-30T11:08:36Z bb-8 run-end 36m reason:other: run time used stories:ConductionNL/portaliq#5245,ConductionNL/openregister#21605
 2026-12-30T10:44:39Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:58:23Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:06:10Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:11:00Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
