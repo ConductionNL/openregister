@@ -152,6 +152,11 @@ final class MagicSchemaColumns {
 	public function forProperty(string $propertyName, array $propertyConfig): array {
 		$columnName = $this->sanitizeColumnName(name: $propertyName);
 
+		// An untyped property keeps whatever JSON type each object gives it, so it is stored as JSON.
+		if (self::isUntyped(propertyConfig: $propertyConfig) === true) {
+			return ['name' => $columnName, 'type' => 'json', 'nullable' => true];
+		}
+
 		return match ($this->declaredType(propertyConfig: $propertyConfig)) {
 			'string' => $this->stringColumn(columnName: $columnName, propertyConfig: $propertyConfig),
 			'integer' => $this->integerColumn(columnName: $columnName, propertyConfig: $propertyConfig),
@@ -164,6 +169,19 @@ final class MagicSchemaColumns {
 			default => $this->unknownTypeColumn(propertyName: $propertyName, propertyConfig: $propertyConfig),
 		};
 	}//end forProperty()
+
+	/**
+	 * Whether a property declares no type and no format, so any JSON value is valid for it.
+	 *
+	 * @param array $propertyConfig The property configuration.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public static function isUntyped(array $propertyConfig): bool {
+		return isset($propertyConfig['type']) === false && isset($propertyConfig['format']) === false;
+	}//end isUntyped()
 
 	/**
 	 * Whether a schema entry is a real property.

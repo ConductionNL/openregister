@@ -108,9 +108,30 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 			// stored before the save path normalised it reads as `{ url }`.
 			'calendar-range' => $this->convertArrayOrObject(value: $value),
 			'image-url' => $this->convertImageUrl(value: $value),
+			self::UNTYPED => $this->untypedValue(value: $value),
 			default => $this->convertString(value: $value),
 		};
 	}//end convertValue()
+
+	/**
+	 * An untyped property's value: the JSON its column holds, decoded to its own type.
+	 *
+	 * @param mixed $value The value to convert.
+	 *
+	 * @return mixed The decoded value, or the value as stored when it is not JSON text.
+	 */
+	private function untypedValue(mixed $value): mixed {
+		if (is_string($value) === false) {
+			return $value;
+		}
+
+		$decoded = json_decode($value, true);
+		if ($decoded === null && json_last_error() !== JSON_ERROR_NONE) {
+			return $value;
+		}
+
+		return $decoded;
+	}//end untypedValue()
 
 	/**
 	 * Convert a value to the `string` schema type (and the unknown-type fallback).

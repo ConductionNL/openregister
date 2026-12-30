@@ -129,7 +129,7 @@ final class MagicPropertyColumns {
 	 * A property value as its column stores it.
 	 *
 	 * Booleans become 0/1, because some drivers turn PHP's false into an empty string.
-	 * Arrays and objects become JSON. An empty string becomes NULL at the final
+	 * Arrays and objects become JSON, and so does every value of an untyped property. An empty string becomes NULL at the final
 	 * insert/update stage, not here.
 	 *
 	 * @param array{name: int|string, config: mixed} $property The property's name and schema definition.
@@ -140,6 +140,11 @@ final class MagicPropertyColumns {
 	private function storedValue(array $property, mixed $value): mixed {
 		$value = (new MagicUnprocessedUploads(logger: $this->logger))->without(property: $property, value: $value);
 		$value = (new MagicPropertyDate(container: $this->container))->stored(value: $value, format: ($property['config']['format'] ?? null));
+
+		// An untyped property's JSON column keeps each value's own JSON type: false stays false, "1" stays a string.
+		if ($value !== null && is_array($property['config']) === true && MagicSchemaColumns::isUntyped(propertyConfig: $property['config']) === true) {
+			return json_encode($value, JSON_UNESCAPED_UNICODE);
+		}
 
 		if (is_bool($value) === true) {
 			return (int)$value;

@@ -41,6 +41,15 @@ interface SchemaTypeConverterInterface {
 	public const DECODED_STRING = 'string-json-container';
 
 	/**
+	 * The read type of a property that declares no type: its column holds JSON,
+	 * decoded to whatever JSON type was written. A value that is not JSON (a row
+	 * written before the property's column became JSON) reads as stored.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public const UNTYPED = 'untyped-json';
+
+	/**
 	 * Convert a raw column value to the PHP type its schema property declares.
 	 *
 	 * @param mixed  $value      The raw column value as returned by the DB driver.
