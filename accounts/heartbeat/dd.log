@@ -3114,3 +3114,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T08:17:10Z dd-5 run-end 35m reason:other: story .github#1339 closed, #1363 three of six findings fixed and pushed, rest blocked on proto/integration lacking proto/base stories:ConductionNL/.github#1339,ConductionNL/.github#1363,ConductionNL/openregister#22151,ConductionNL/openregister#21998
 2026-12-30T08:21:05Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:28:03Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:42:16Z dd-8 end ConductionNL/openregister#21505 ratchet already green on the stream; PRs #22166 (ObjectService helpers + tests) and #22173 (two stale stream tests); reviewed #22165, #22163, #22167 (approve) and #20675 (conflict fixed)
+- 2026-12-30T08:42:16Z dd-8 run-end 41m reason:other: 45-minute budget reached, story continues stories:ConductionNL/openregister#21505
