@@ -2109,3 +2109,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T22:48:06Z cc-1 run-end 20m reason:other: ladder worked, one story slice built and pushed stories:ConductionNL/openregister#22781
 2026-12-30T22:47:41Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T22:51:54Z cc-1 run-end 18m reason:other: two PRs opened (#22792, #22796), coverage slice found scenarios unbuilt and was commented stories:ConductionNL/openregister#22781,ConductionNL/openregister#22782,ConductionNL/openregister#22272
