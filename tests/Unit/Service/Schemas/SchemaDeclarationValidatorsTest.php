@@ -32,15 +32,16 @@ use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration;
 use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SchemaDeclarationValidators.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
- * @uses \OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration::class)]
 class SchemaDeclarationValidatorsTest extends TestCase {
 
 	public function testEachFactoryAnswersItsOwnValidator(): void {

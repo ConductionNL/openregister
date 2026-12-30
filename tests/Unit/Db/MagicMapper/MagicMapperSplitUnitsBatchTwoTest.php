@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Exception;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCP\BackgroundJob\IJobList;
 use OCP\ICacheFactory;
@@ -49,7 +50,7 @@ class MagicMapperSplitUnitsBatchTwoTest extends TestCase {
 				continue;
 			}
 
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

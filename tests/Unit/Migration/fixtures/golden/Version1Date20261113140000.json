@@ -1,0 +1,97 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_text_disclosures": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "file_id",
+                        "bigint",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "source_type",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 32
+                        }
+                    ],
+                    [
+                        "source_id",
+                        "bigint",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "service",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "host",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255
+                        }
+                    ],
+                    [
+                        "disclosed_at",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "bytes",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "default": 0
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "idx_or_txtdisc_file": [
+                        [
+                            "file_id"
+                        ],
+                        false
+                    ],
+                    "idx_or_txtdisc_source": [
+                        [
+                            "source_type",
+                            "source_id"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": [
+            "info: Created openregister_text_disclosures table"
+        ]
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

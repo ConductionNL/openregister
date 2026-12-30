@@ -39,27 +39,28 @@ use OCA\OpenRegister\Files\Service\PendingExtractionWalk;
 use OCA\OpenRegister\Listener\LifecycleDeclaration;
 use OCA\OpenRegister\Listener\LifecycleEdit;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference
- * @covers \OCA\OpenRegister\Exception\DatabaseConstraintMessages
- * @covers \OCA\OpenRegister\AppHost\LeafAdoption
- * @covers \OCA\OpenRegister\Listener\LifecycleEdit
- * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @covers \OCA\OpenRegister\Dto\BulkRowCount
- * @covers \OCA\OpenRegister\Files\Service\PendingExtractionWalk
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportRowReader
- * @uses \OCA\OpenRegister\Event\WriteVetoState
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportRowFields
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportMoment
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\DatabaseConstraintMessages::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\LeafAdoption::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleEdit::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Dto\BulkRowCount::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\PendingExtractionWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowReader::class)]
+#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowFields::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
 final class EditMessageAndAdoptionObjectsTest extends TestCase {
 
 	public function testADateDifferenceInSeconds(): void {

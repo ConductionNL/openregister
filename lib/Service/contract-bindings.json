@@ -121,5 +121,6 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\RedactionProfileApplierInterface": "OCA\\OpenRegister\\Service\\RedactionPolicy\\ProfileApplier",
     "OCA\\OpenRegister\\Kernel\\Contracts\\SystemOperationContextInterface": "OCA\\OpenRegister\\Service\\SystemOperationContext",
     "OCA\\OpenRegister\\Kernel\\Contracts\\AnonymousEvaluationContextInterface": "OCA\\OpenRegister\\Service\\AnonymousEvaluationContext",
+    "OCA\\OpenRegister\\Service\\Quality\\QualityAuditServiceInterface": "OCA\\OpenRegister\\Service\\Quality\\QualityAuditService",
     "OCA\\OpenRegister\\Service\\Export\\ExportRightServiceInterface": "OCA\\OpenRegister\\Service\\Export\\ExportRightService"
 }

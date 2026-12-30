@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * One linked type's ids, stored through the entity's setter for that type.
  */
 #[CoversClass(LinkedIdColumn::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class LinkedIdColumnTest extends TestCase {
 
 	public function testTheIdsLandInTheColumnOfTheirType(): void {

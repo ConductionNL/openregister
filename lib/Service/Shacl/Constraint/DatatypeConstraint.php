@@ -63,6 +63,11 @@ final class DatatypeConstraint implements ConstraintComponent {
 
 	/**
 	 * The XSD integer subtypes with their bounds; null is unbounded.
+	 *
+	 * `long` and the upper end of `unsignedLong` carry no bound here: their
+	 * limits (2^63 and 2^64) lie beyond what the float comparison in inRange()
+	 * can tell apart, so a value just past them is accepted rather than
+	 * compared wrongly. Only the sign of an `unsignedLong` is checked.
 	 */
 	private const INTEGER_RANGES = [
 		'byte'               => [-128, 127],

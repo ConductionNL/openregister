@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Platform;
 
 use OCA\OpenRegister\AppInfo\ClassAliasMap;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -33,9 +34,8 @@ use ReflectionMethod;
  * `#[PublicPage]` cannot land without someone saying what protects it.
  *
  * Reads files and reflects classes; executes no app code.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class RoutePostureTest extends TestCase {
 
 	/**
