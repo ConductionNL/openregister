@@ -1746,4 +1746,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T06:49:31Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:08:25Z cc-2 end reviews: thematiq#4207 APPROVE, decidiq#3581 APPROVE
 - 2026-12-30T07:08:25Z cc-2 run-end 33m reason:other: review claims lost to siblings, coverage candidates already tested, #3756 waits on unmerged PRs stories:ConductionNL/nextcloud-vue#3756
+2026-12-30T07:16:53Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:31:44Z cc-6 end reviews: humaniq#2138 APPROVE, shillinq#5071 APPROVE; portaliq#5380 progress comment, claim released
+- 2026-12-30T07:31:44Z cc-6 run-end 25m reason:other: review claims lost to siblings, #5380 needs reference stack (absent), PHP coverage candidates in buildiq/opencatalogi all already tested stories:ConductionNL/portaliq#5380
 2026-12-30T07:23:16Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:30:36Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
