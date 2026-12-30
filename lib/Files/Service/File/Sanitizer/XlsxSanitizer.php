@@ -111,7 +111,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	public function __construct(
 		private readonly string $sentinel = 'DocuDesk Anonymisation',
 	) {
-		$this->common = new OoxmlCommonParts(surgery: new OfficePartSurgery(sentinel: $sentinel));
+		$this->common = new OoxmlCommonParts(sentinel: $sentinel);
 		$this->reader        = new OoxmlPackageReader();
 		$this->hiddenSheets  = new XlsxHiddenSheets();
 		$this->hiddenCells   = new XlsxHiddenCells();
