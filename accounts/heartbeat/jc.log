@@ -1766,9 +1766,21 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T16:48:00Z jc-8 run-end 45m reason:other: run time used stories:ConductionNL/portaliq#5986
 2026-12-30T16:39:58Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:05:51Z jc-3 end launchpad#5310,dossiq#11027,dossiq#11029,openregister#22673,humaniq#2147,shillinq#5137 approved; keepiq#3090 and versioniq#1566 unclaimed after auto mode refused the review post
+- 2026-12-30T17:05:51Z jc-3 run-end 27m reason:other: auto mode refused two review posts (keepiq#3090, versioniq#1566), unclaimed both; 6 reviews posted stories:none
 2026-12-30T16:46:47Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:58:02Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:33:47Z jc-5 end reviews: approved humaniq#2146 launchpad#5282 launchpad#5281 learniq#4315 versioniq#1556 decidiq#3616 shillinq#5172 shillinq#5171 shillinq#5170 dossiq#11069 openregister#20609
+- 2026-12-30T17:33:47Z jc-5 run-end 40m reason:other: review queue empty and ladder items taken by siblings or not yet takeable stories:none
 2026-12-30T17:02:04Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:44:01Z jc-6 end reviews: hermiq#3069 learniq#4329 launchpad#5294 thematiq#4303 keepiq#3069 shillinq#5093,5092,5091,5174 portaliq#5956,5957,5958 openregister#22556,22554,22561 approved; FIXED shillinq#5095 integriq#5982
+- 2026-12-30T17:44:01Z jc-6 run-end 43m reason:other: review queue worked down to the claims held by siblings; one auto-mode refusal on the openregister#22340 promotion approval (unclaimed) stories:none
+- 2026-12-30T17:07:30Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T17:44:50Z jc-7 end reviews: approved openregister#22002 #22401 #22395, pipelinq#6614, shillinq#5098 #5153 #5154, launchpad#5280, humaniq#2191, promotions keepiq#3111 decidiq#3619 humaniq#2197; fixed openregister#22396 (spec tags to apphost-settings-plane); accepted pipelinq#6636. Pushed an anchor fix to shillinq#5156 (1ab95f6) but the review post was refused, unclaimed; humaniq#2190 review post refused, unclaimed.
+- 2026-12-30T17:44:50Z jc-7 run-end 37m reason:other: two review posts refused by auto mode near the end, conflicts left in the queue too large for the time left stories:none
+- 2026-12-30T17:17:00Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:32:55Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
