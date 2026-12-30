@@ -78,7 +78,7 @@ class ExampleSetEventIcsTest extends TestCase
         self::assertContains('DTEND:20260302T103000Z', $lines);
         self::assertContains('LOCATION:Room 4\\, floor 2', $lines);
         self::assertContains('DESCRIPTION:Bring:\\nID', $lines);
-        self::assertContains('ORGANIZER;CN="Alice\\, Smith":mailto:alice@example.nl', $lines);
+        self::assertContains('ORGANIZER;CN="Alice, Smith":mailto:alice@example.nl', $lines);
         self::assertContains('ATTENDEE;CN="Bob";ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED:mailto:bob@example.nl', $lines);
         self::assertContains(
             'ATTENDEE;CN="carol@example.nl";ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION:mailto:carol@example.nl',
