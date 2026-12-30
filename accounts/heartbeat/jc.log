@@ -1401,3 +1401,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T02:10:52Z jc-6 run-end 18m reason:other: review queue held only conflicts/claimed PRs, remaining stories claimed by siblings or too large to start; stories:ConductionNL/learniq#3964
 2026-12-30T02:07:20Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:13:49Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:29:32Z jc-5 end ConductionNL/opencatalogi#4075 conflict resolved and FIXED (PublicationFiles taken from main)
+- 2026-12-30T02:29:32Z jc-5 run-end 40m reason:other: review queue drained (rest claimed by siblings); five keepiq refactoring slices opened stories:ConductionNL/keepiq#2459,ConductionNL/openregister#21395,ConductionNL/openregister#21942,ConductionNL/openregister#21761,ConductionNL/openregister#21951,ConductionNL/openregister#21967,ConductionNL/hermiq#3037,ConductionNL/opencatalogi#4075
