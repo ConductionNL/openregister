@@ -37,4 +37,5 @@ A grep sweep of the ConductionNL organisation SHALL be run before the removal co
 - **GIVEN** the W25 sweep is preparing to remove `TYPE_COLUMN_MAP`
 - **WHEN** `git grep -lE 'TYPE_COLUMN_MAP|VALID_LINKED_TYPES'` is run across the Conduction org repositories
 - **THEN** every match outside OR core MUST be migrated to the registry-driven equivalent before the removal commit lands
+- @e2e exclude a one-time sweep of other repositories before the removal commit, with no screen and nothing left to run in this repository; what stays checkable here, that neither constant remains in OR core, is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Architecture\LinkedEntityTypeConstantsRemovedTest::testGrepConfirmsAbsence
 
