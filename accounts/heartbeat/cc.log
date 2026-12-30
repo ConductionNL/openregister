@@ -2023,3 +2023,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T18:34:18Z cc-7 end ConductionNL/openregister#22340 pushed 423f0179e and 19f82447a to the promotion branch (export, federation, example-set, webhook, draft, ICS, archival tests follow main; stale RecordPdf tests removed); closed #22676 as moved there; one local failure left: ArchivalAnswerRecorderTest::testDestroyIsSavedAuditedAndAnswered
 - 2026-12-30T18:34:18Z cc-7 run-end 45m reason:other: priority promotion 22340 worked for the whole run stories:ConductionNL/openregister#22340,ConductionNL/openregister#22676
 2026-12-30T18:30:49Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:40:36Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
