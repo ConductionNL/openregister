@@ -1556,6 +1556,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T13:33:20Z cb-7 end ConductionNL/integriq#5582 PR integriq#5973 opened: OpenBesluitvorming votes import as a flow
 - 2026-12-30T13:27:21Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:37:52Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:47:02Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:00:01Z cb-2 run-end 30m reason:other: no priority PR I could act on (openregister#22340 has red PHPUnit/gates, awaits fix slices); integriq#5385 needs a PostgreSQL stack; launchpad phpmd slices held by siblings or too large stories:none
 2026-12-30T13:50:36Z cb-3 start
 2026-12-30T13:50:36Z cb-3 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:59:30Z cb-3 end ConductionNL/pipelinq#6589 PR #6645 two public-read scenarios marked covered
