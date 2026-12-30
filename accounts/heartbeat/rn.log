@@ -2191,7 +2191,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T18:52:14Z rn-3 start
 - 2026-12-30T18:52:14Z rn-3 budget-stop n/a/99
 - 2026-12-30T18:52:14Z rn-3 run-end 0m reason:other: budget-stop, week at 99% (guard 98%) stories:none
+- 2026-12-30T18:55:49Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:27:35Z rn-4 end reviews: planninq#2043, keepiq#3135 #3120 #3119 #3118 approved; dossiq#11045 and shillinq#5183 conflicts resolved (redundant, FIXED); openregister#20908 #20909 CHANGES (overtaken design)
+- 2026-12-30T19:27:35Z rn-4 run-end 36m reason:other: review queue emptied except openregister #18714 and the heavy promotions held by other workers; week at 99% stories:none
 - 2026-12-30T19:03:45Z rn-5 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL (usage row 18:07Z older than 45m, ignored)
 - 2026-12-30T19:16:44Z rn-7 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 - 2026-12-30T19:16:44Z rn-7 budget-stop n/a/99
 - 2026-12-30T19:16:44Z rn-7 run-end 1m reason:other: budget-stop, week at 99% (guard 98%) stories:none
+2026-12-30T19:23:14Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:23:14Z rn-8 budget-stop n/a/99
+- 2026-12-30T19:23:14Z rn-8 run-end 1m reason:other: budget-stop, week at 99% (USAGE 19:07Z) stories:
