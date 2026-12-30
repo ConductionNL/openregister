@@ -284,3 +284,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T16:28:16Z cc-3 run-end 43m reason:other: ladder steps 1-2 only, queue emptied of claimable PRs; stories not reached stories:none
 - 2026-12-30T01:34:54Z cc-3 end openregister#19644,openregister#19673,integriq#5630 merge conflicts resolved and handed back FIXED; openregister#19774 CHANGES (design conflict)
 - 2026-12-30T01:34:54Z cc-3 run-end 40m reason:other: ladder steps 1-2 only (conflict reviews); several PRs held by sibling workers stories:openregister#19644,openregister#19673,integriq#5630,openregister#19774
+2026-12-30T06:55:16Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

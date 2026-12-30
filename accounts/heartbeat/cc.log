@@ -1724,6 +1724,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T06:06:43Z cc-2 run-end 19m reason:other: next stories needed nc-vue gap/decision or were held by sibling/bb; stories:ConductionNL/planninq#2019,ConductionNL/pipelinq#6508
 - 2026-12-30T05:53:51Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:35:48Z cc-3 end learniq#3938 accepted; approved portaliq#5937 integriq#5940 openregister#22121 #22123 #20131 #22136 #22141 decidiq#3576 thematiq#4203 humaniq#2125 filinq#3464 planninq#2022
+- 2026-12-30T06:35:48Z cc-3 run-end 42m reason:other: review queue worked (12 approvals, most other claims lost to siblings); no story built stories:none
 2026-12-30T05:59:06Z cc-8 end ConductionNL/openregister#17036 ticked the PERF-HANDOFF line (lever #16873 merged, resolve 4.32 -> 1.79 ms), remainder split into openregister#22117
 2026-12-30T06:01:08Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1732,4 +1734,10 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T06:08:44Z cc-8 end reviews: openregister#22102 #22101 #22103 #22114 #22113, launchpad#5246 #5245 approved; shillinq#4932 conflict fixed (beta.30 lock), launchpad#5256 fixed (stale spec anchor); hermiq#3051 approved
 - 2026-12-30T06:08:44Z cc-8 run-end 40m reason:other: 45 minutes used, review queue empty for this worker stories:ConductionNL/openregister#17036,ConductionNL/openregister#22117
 - 2026-12-30T06:10:50Z cc-2 run-end 24m reason:other: after planninq#2020 and the filinq promotion fix, planninq coverage candidates were all interfaces, empty classes or already tested; pipelinq#6508 needs an nc-vue widget decision (notes posted) stories:ConductionNL/planninq#2019,ConductionNL/pipelinq#6508
+2026-12-30T06:15:26Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:53:28Z cc-6 end ConductionNL/openregister#21567 PR #22137 open (daily refresh asks isInstalled); slice learniq#3614 PR #4300; reviews: humaniq#2125, nextcloud-vue#3811, openregister#22138 #22139 #20442, launchpad#5265 #5266
+- 2026-12-30T06:53:28Z cc-6 run-end 38m reason:other: auto mode refused pushing the merge-conflict fix to another worker's PR branch (openregister#18714) four times stories:ConductionNL/openregister#21567,ConductionNL/learniq#3614
 - 2026-12-30T06:22:27Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:57:56Z cc-7 end ConductionNL/openregister#16963 reviewed openregister#22110, #22138, #22139 and humaniq#2130 (all approved); measured U11 complexity on feature/refactoring: no method above 10 by token count, progress comment asks for a phpmd confirmation run
+- 2026-12-30T06:57:56Z cc-7 run-end 37m reason:other: review queue empty for cc-7, assigned stories wait on merges or need a seeded stack render stories:ConductionNL/openregister#16963
+- 2026-12-30T06:35:06Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
