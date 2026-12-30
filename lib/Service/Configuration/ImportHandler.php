@@ -21,11 +21,7 @@
  * @link https://www.OpenRegister.app
  *
  * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/workflow-in-import/spec.md#requirement-an-import-does-not-deploy-workflows
- * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
  */
 
