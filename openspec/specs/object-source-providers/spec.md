@@ -150,6 +150,7 @@ degrading to an explained empty result when the source is unavailable.
 - **GIVEN** the seeded `bag-adres` schema bound to a configured BAG source
 - **WHEN** `GET /api/objects/{register}/bag-adres/0363200000006110` is called
 - **THEN** the mapped address is returned as a non-persisted object
+- @e2e exclude covered by `tests/Unit/Service/ObjectSource/OpenConnectorHttpProviderTest.php::testFindAsksTheSourceByKeyAndServesTheRecord` and `::testADeclaredMappingShapesTheRecord` (phpunit); the openconnector-http provider asks the BAG source for `/adressen/0363200000006110` and serves the record, reshaped by the declared mapping, as an object that is never saved; the route `GET /api/objects/{register}/bag-adres/{id}` reaching the provider is not covered by them
 
 #### Scenario: a missing source degrades
 
