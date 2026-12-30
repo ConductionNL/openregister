@@ -1700,3 +1700,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T14:03:55Z jc-5 run-end 14m reason:other: auto mode refused the review post on openregister#22340 (promo-check clean, 4 non-PR commits read); claim released stories:none
 2026-12-30T14:08:04Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:15:51Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T14:20:30Z jc-6 end ConductionNL/shillinq#5107 PRs #5178 and #5179 opened (minimal appointment and minimal service schema tests); dossiq#11074 approved; findings posted on dossiq#11015 and pipelinq#6590
+- 2026-12-30T14:20:30Z jc-6 run-end 33m reason:other: review queue empty after one review; ready work already mined by siblings or not built; two coverage slices done stories:ConductionNL/shillinq#5107,ConductionNL/dossiq#11015,ConductionNL/pipelinq#6590
+2026-12-30T14:25:53Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

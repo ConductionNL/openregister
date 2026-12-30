@@ -1962,3 +1962,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T10:15:36Z bb-4 run-end 17m reason:other: tool refusals and clock; three coverage slices opened stories:ConductionNL/larpinq#1453,ConductionNL/humaniq#1748
 - 2026-12-30T10:17:55Z bb-4 end ConductionNL/humaniq#1748 slice ReserveLines: humaniq#2150
 - 2026-12-30T10:17:55Z bb-4 run-end 19m reason:other: three humaniq/larpinq coverage slices opened (larpinq#1687, humaniq#2148, #2149, #2150); stopped here, tool refusals interrupted the run stories:ConductionNL/larpinq#1453,ConductionNL/humaniq#1748
+2026-12-30T14:06:37Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T14:22:33Z bb-4 end ConductionNL/pipelinq#6584 slices pipelinq#6646, #6647
+- 2026-12-30T14:23:58Z bb-4 run-end 18m reason:other: sandbox clock; three pipelinq coverage slices opened (pipelinq#6646, #6647, #6648), review queue empty, promotion PRs checked (openregister#22340 is red on PHPUnit and ratchet, left to the coordinator) stories:ConductionNL/pipelinq#6584
