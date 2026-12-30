@@ -90,6 +90,8 @@ final class ShapeGraphBuilder {
 	 *
 	 * @return Graph The graph with one node shape, `{shapeUrl}#Shape`.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ContextTermIri is a stateless reader of a context.
+	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
 	public function build(Schema $schema, array $context, string $classIri, string $shapeUrl, array $relationClasses=[]): Graph {
@@ -102,7 +104,7 @@ final class ShapeGraphBuilder {
 
 		$required = ($schema->getRequired() ?? []);
 		foreach (($schema->getProperties() ?? []) as $name => $property) {
-			$path = self::pathOf(name: $name, context: $context);
+			$path = ContextTermIri::of(name: $name, context: $context);
 			if ($path === null || is_array($property) === false) {
 				continue;
 			}
@@ -235,34 +237,4 @@ final class ShapeGraphBuilder {
 			$node->addLiteral(property: $property, values: $text);
 		}
 	}//end addText()
-
-	/**
-	 * A property's term IRI in the derived context, compact IRIs expanded through the context's prefixes.
-	 *
-	 * @param mixed                $name    The property name.
-	 * @param array<string, mixed> $context The derived context.
-	 *
-	 * @return string|null The absolute IRI, or null when the context has none for it.
-	 */
-	private static function pathOf(mixed $name, array $context): ?string {
-		if (is_string($name) === false || isset($context[$name]) === false) {
-			return null;
-		}
-
-		$term = $context[$name];
-		if (is_array($term) === true) {
-			$term = ($term['@id'] ?? null);
-		}
-
-		if (is_string($term) === false || $term === '') {
-			return null;
-		}
-
-		$prefix = strstr($term, ':', true);
-		if ($prefix !== false && is_string($context[$prefix] ?? null) === true && str_starts_with($term, $prefix.'://') === false) {
-			return $context[$prefix].substr($term, (strlen($prefix) + 1));
-		}
-
-		return $term;
-	}//end pathOf()
 }//end class

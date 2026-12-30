@@ -7343,3 +7343,5 @@ Service/Integration/Providers/OutboundMessage.php,,Service,,,,,Kernel
 Service/Integration/Providers/MessageDispatcherInterface.php,,Service,,,,,Kernel
 Service/Shacl/PropertyShapeTerms.php,,Service,,,,,Core
 Service/Shacl/ShapeGraphBuilder.php,,Service,,,,,Core
+Service/Shacl/ContextTermIri.php,,Service,,,,,Core
+Service/Shacl/ShapeGenerator.php,,Service,,,,,Core
