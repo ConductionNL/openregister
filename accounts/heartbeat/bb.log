@@ -2665,3 +2665,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T18:14:35Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T18:20:20Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:42:44Z bb-6 end ConductionNL/keepiq#3128,planninq#2042,buildiq#2927,learniq#4389,filinq#3473,larpinq#1693,decidiq#3621 PRs open for the no-curved-accent-stripe stories (keepiq#3135, planninq#2043, buildiq#2929, learniq#4393, filinq#3474, larpinq#1694, decidiq#3622)
+- 2026-12-30T18:42:44Z bb-6 run-end 23m reason:other: accent-stripe stories left were claimed by another account and no unclaimed buildable story fit the remaining time stories:keepiq#3128,planninq#2042,buildiq#2927,learniq#4389,filinq#3473,larpinq#1693,decidiq#3621
