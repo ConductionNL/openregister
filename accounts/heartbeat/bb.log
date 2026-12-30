@@ -2464,6 +2464,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T05:47:43Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:08:06Z bb-14 end integriq#5915 restored phpmd StaticAccess baseline entry (fb8695de); learniq#3997 held (needs nextcloud-vue#3710); planninq#2018 approved
 2026-12-30T05:50:48Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:10:24Z bb-12 end ConductionNL/launchpad#4672 three migration test slices (PRs 5257, 5259, 5261); six reviews approved
+- 2026-12-30T06:10:24Z bb-12 run-end 38m reason:other: about 45 minutes used with the remaining time too short for another slice stories:ConductionNL/launchpad#4672
 2026-12-30T05:55:47Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:05:32Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:10:13Z bb-14 end opencatalogi#4166 phpmd WooService complexity fixed (5be8304); phpunit 104 failing left (OR drift)
