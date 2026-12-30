@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -76,7 +76,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * Server-authoritative, reversible merge engine driven by
  * `x-openregister-merge` and reusing `SurvivorshipResolver`.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     1,336 lines against a
  *   threshold of 1,000. The growth is the per-property choice, the readability
@@ -212,8 +212,8 @@ class MergeService implements ObjectMergerInterface {
 	 * @param MergeReportingServices $reporting Event dispatcher, audit writer and logger.
 	 * @param ReferenceRelinker|null    $relinker     Moves every other reference to the loser onto the survivor; null keeps only the configured relink.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.1
+	 * @spec openspec/specs/mdm-merge/spec.md
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
@@ -245,7 +245,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @throws RuntimeException When the uuids are equal or either object is unreadable.
 	 * @throws MergeNotFullyReadableException When either object carries a property the caller may not read.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-preview-offers-the-choice-per-property-and-execution-applies-the-choice-req-dmd-001
 	 */
 	#[\Override]
@@ -328,7 +328,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @throws MergeDecisionException When the decision map does not describe the preview it approves.
 	 * @throws MergeNotFullyReadableException When either object carries a property the caller may not read.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	#[\Override]
 	public function merge(MergeInstruction $instruction, ?array $decisions = null): array {
@@ -475,7 +475,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @throws RuntimeException When self-merge, already-merged, or the survivor is not active.
 	 * @throws MergeNotFullyReadableException When either object carries a property the caller may not read.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function startMerge(MergeInstruction $instruction): MergeRun {
 		if ($instruction->from === $instruction->into) {
@@ -515,7 +515,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @throws MergeDecisionException When the decision map does not describe the preview it approves.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function decidedOverrides(MergeRun $run, ?array $decisions): ?array {
 		if ($decisions === null) {
@@ -542,7 +542,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function relink(MergeRun $run): void {
 		$survivorshipConfig = $this->getSurvivorshipConfig(schema: $run->pair->schema);
@@ -565,7 +565,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function markMerged(MergeRun $run): void {
 		$fromObject  = $run->pair->fromObject;
@@ -587,7 +587,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function saveSurvivor(MergeRun $run): void {
 		$intoObject = $run->pair->intoObject;
@@ -633,7 +633,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return array<string, mixed> The survivor's payload.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function survivorPayload(MergeRun $run): array {
 		$survivorshipConfig = $this->getSurvivorshipConfig(schema: $run->pair->schema);
@@ -683,7 +683,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return ObjectEntity The saved operation.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function persistOperation(MergeRun $run, ?array $decisions): ObjectEntity {
 		return $this->objectService->saveObject(
@@ -726,7 +726,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function announceMerge(MergeRun $run, ObjectEntity $operation): void {
 		$this->logger->info(
@@ -754,7 +754,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @throws RuntimeException When the losing object already carries the merged status.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function refuseAlreadyMerged(array $config, array $fromData): void {
 		$statusField  = (string)($config['statusField'] ?? self::DEFAULT_STATUS_FIELD);
@@ -774,7 +774,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @throws RuntimeException When the survivor carries a status other than the survivor status.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function refuseInactiveSurvivor(array $config, array $intoData): void {
 		$statusField    = (string)($config['statusField'] ?? self::DEFAULT_STATUS_FIELD);
@@ -799,7 +799,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object store has no operation with this id.
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read or write an object the reversal restores.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 *
 	 */
 	#[\Override]
@@ -1060,7 +1060,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return bool True when reversible and within the window.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function isReversible(array $operation, ?string $asOf = null): bool {
 		if (($operation['reversible'] ?? false) !== true) {
@@ -1135,7 +1135,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return array<string, mixed> The snapshot.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function buildSnapshot(ObjectEntity $from, ObjectEntity $into): array {
 		$fromUuid = (string)$from->getUuid();
@@ -1203,7 +1203,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return string Reversal deadline (ISO date), or empty on parse error.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function reversalDeadline(string $mergedAt, array $config = []): string {
 		$windowDays = self::reversalWindowDaysOf(config: $config);
@@ -1228,7 +1228,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return array{intoData: array<string, mixed>, count: int}
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function relinkSourceRecords(MergePair $pair): array {
 		$intoData        = $pair->intoObject->getObject();
@@ -1284,7 +1284,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return array<int, array{sourceUuid: string, referenceField: string, prior: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function relinkReverseFk(MergeRun $run): array {
 		$survivorshipConfig = $this->getSurvivorshipConfig(schema: $run->pair->schema);
@@ -1483,7 +1483,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return array<string, mixed> Payload with space-format dates converted to ISO.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normaliseRoundTripDates(array $data): array {
@@ -1500,7 +1500,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return array{goldenRecord: array<string, mixed>, attributeProvenance: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function recomputeSurvivor(MergePair $pair): array {
 		return $this->resolver->resolve(
@@ -1526,7 +1526,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return array<int, mixed> The source records.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function survivorSources(MergePair $pair, array $intoData): array {
 		$survivorshipConfig = $this->getSurvivorshipConfig(schema: $pair->schema);
@@ -1562,7 +1562,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return SurvivorshipTrustLookup
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function survivorTrust(MergePair $pair): SurvivorshipTrustLookup {
 		$survivorshipConfig = $this->getSurvivorshipConfig(schema: $pair->schema);
@@ -1587,7 +1587,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 *
 	 */
 	private function restoreObjectState(string $uuid, array $state): void {
@@ -1632,7 +1632,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 *
 	 */
 	private function restoreSourceLink(string $sourceUuid, $link): void {
@@ -1662,7 +1662,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.3
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 *
 	 */
 	private function restoreReverseFkMove(array $move): void {
@@ -2176,7 +2176,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @throws RuntimeException When the object cannot be found/read.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 *
 	 */
 	private function loadReadable(string $uuid): ObjectEntity {
@@ -2200,7 +2200,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return Schema|null Resolved schema, or null on lookup failure.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function loadSchema(ObjectEntity $object): ?Schema {
 		$ref = $object->getSchema();
@@ -2222,7 +2222,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return array<string, mixed> Merge config (empty array when absent — callers fall back to defaults).
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function getMergeConfig(?Schema $schema): array {
 		if ($schema === null) {
@@ -2245,7 +2245,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return array<string, mixed> Survivorship config (empty array when absent).
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function getSurvivorshipConfig(?Schema $schema): array {
 		if ($schema === null) {
@@ -2269,7 +2269,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Trust-configuration rows.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function loadTrustRows(string $entityType): array {
 		if ($entityType === '') {

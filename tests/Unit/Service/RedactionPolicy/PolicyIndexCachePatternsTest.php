@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md
+ * @spec openspec/specs/redaction-policy/spec.md
  */
 
 declare(strict_types=1);

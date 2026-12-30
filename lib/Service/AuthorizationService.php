@@ -56,7 +56,7 @@ use OCP\IUserSession;
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.NPathComplexity)
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class AuthorizationService implements ConsumerCredentialCheckInterface {
 
@@ -147,7 +147,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @return ResolvedConsumer|null The consumer, with its store's own row in `record`.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function getResolvedConsumer(): ?ResolvedConsumer {
 		return $this->resolvedConsumer;
@@ -301,7 +301,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If the token is missing iat, expired, not yet valid, issued in the future or replayed.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function validatePayload(array $payload): void {
 		(new JwtValidator(cacheFactory: $this->cacheFactory))->validateClaims(payload: $payload);
@@ -338,7 +338,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If the token is invalid.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[\Override]
 	public function authorizeJwt(string $authorization, ConsumerSource|null $consumers=null): void {
@@ -402,7 +402,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If credentials are invalid or the user is outside the allow-list.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */
@@ -464,7 +464,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If the token is invalid, the request carried no Bearer header, or the user is outside the allow-list.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */
@@ -532,7 +532,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException Without a signed-in user, without a passing CSRF check, or outside the allow-list.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */
@@ -590,7 +590,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If the API key is invalid.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */

@@ -1,4 +1,4 @@
-/**
+/*!
  * The object count of the active schema, for the dialogs that act on all its
  * objects: loaded when the dialog mounts, and again when the schema changes
  * before any objects were counted.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { schemaStore } from '../../store/store.js'
 
 /**

@@ -47,7 +47,6 @@ use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Mcp\Tool\StreamingToolInstanceWrapper;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 
 /**
@@ -82,6 +81,13 @@ class ResponseGenerationHandler {
 	public array $lastUsage = [];
 
 	/**
+	 * Reads what an LLPhant chat instance keeps to itself: its usage and its registered tools.
+	 *
+	 * @var LlmChatProbe
+	 */
+	private readonly LlmChatProbe $probe;
+
+	/**
 	 * Constructor
 	 *
 	 * @param AppSettingsInterface $settingsService Settings service for LLM config.
@@ -99,6 +105,7 @@ class ResponseGenerationHandler {
 		private readonly LoggerInterface $logger,
 		private readonly ?DependencyBreakerInterface $breakers = null,
 	) {
+		$this->probe = new LlmChatProbe();
 	}//end __construct()
 
 	/**
@@ -331,7 +338,7 @@ class ResponseGenerationHandler {
 			timings: ['total' => microtime(true) - $timings['start'], 'tools' => $timings['tools'], 'llm' => $llmTime]
 		);
 
-		$this->recordUsage(chat: $result['chat'], llmTime: $llmTime);
+		$this->lastUsage = $this->probe->usageOf(chat: $result['chat'], llmTime: $llmTime);
 		return $result['response'];
 	}//end generateWithProvider()
 
@@ -349,26 +356,6 @@ class ResponseGenerationHandler {
 
 		return $this->toolHandler->convertToolsToFunctions($tools);
 	}//end functionsFor()
-
-	/**
-	 * Keep the usage of the last call: the token counts an Ollama chat reports, and the LLM time.
-	 *
-	 * @param mixed $chat    The chat that answered.
-	 * @param float $llmTime The seconds the LLM took.
-	 *
-	 * @return void
-	 */
-	private function recordUsage(mixed $chat, float $llmTime): void {
-		$this->lastUsage = [];
-		if ($chat instanceof OllamaChat
-			&& property_exists($chat, 'lastUsage') === true
-			&& is_array($chat->lastUsage) === true
-		) {
-			$this->lastUsage = $chat->lastUsage;
-		}
-
-		$this->lastUsage['llmSeconds'] = round($llmTime, 2);
-	}//end recordUsage()
 
 	/**
 	 * The agent's enabled tools, filtered by the selected tools.
@@ -601,7 +588,7 @@ class ResponseGenerationHandler {
 		// tool-call branch and calls our wrapped FunctionInfo instances.
 		// OpenAI's createStreamedResponse handles tool_calls during the
 		// stream, so it stays on the streaming path.
-		$ollamaWithTools = ($chat instanceof OllamaChat) && $this->chatHasTools(chat: $chat);
+		$ollamaWithTools = ($chat instanceof OllamaChat) && $this->probe->hasTools(chat: $chat);
 
 		if ($channel !== null
 			&& $ollamaWithTools === false
@@ -637,33 +624,6 @@ class ResponseGenerationHandler {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'provider' => $provider, 'error' => $error->getMessage()]
 		);
 	}//end logStreamingUnavailable()
-
-	/**
-	 * Reflect into LLPhant's chat instance to check whether any tools are
-	 * registered. The `tools` property is protected on both OpenAIChat
-	 * and OllamaChat; we read it via reflection to avoid forking LLPhant
-	 * just to add a public getter.
-	 *
-	 * @param OpenAIChat|OllamaChat $chat Configured chat instance
-	 *
-	 * @return bool True when the instance has at least one FunctionInfo registered
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function chatHasTools(OpenAIChat|OllamaChat $chat): bool {
-		try {
-			$refl = new ReflectionClass($chat);
-			if ($refl->hasProperty(name: 'tools') === false) {
-				return false;
-			}
-
-			$prop = $refl->getProperty(name: 'tools');
-			$tools = $prop->getValue($chat);
-			return is_array($tools) && $tools !== [];
-		} catch (\Throwable) {
-			return false;
-		}
-	}//end chatHasTools()
 
 	/**
 	 * Drive the LLPhant streaming surface, forwarding each chunk to the

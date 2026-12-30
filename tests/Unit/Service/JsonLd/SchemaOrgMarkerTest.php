@@ -23,14 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\JsonLd;
 
 use OCA\OpenRegister\Service\JsonLd\SchemaOrgMarker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * CURIEs expand, absolute IRIs pass through, everything else is dropped.
- *
- * @covers \OCA\OpenRegister\Service\JsonLd\SchemaOrgMarker
- * @uses   \OCA\OpenRegister\Service\JsonLd\AbsoluteIri
  */
+#[CoversClass(\OCA\OpenRegister\Service\JsonLd\SchemaOrgMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\AbsoluteIri::class)]
 final class SchemaOrgMarkerTest extends TestCase {
 
 	/**

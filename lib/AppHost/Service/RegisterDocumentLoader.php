@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * — and this answers a question about FILES ON DISK. Nothing here reads or
  * writes app config.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 
@@ -81,7 +81,7 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	 *                                                                  `$complete` is false when a
 	 *                                                                  fragment was skipped.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	#[\Override]
 	public function load(string $appId): array {
@@ -115,7 +115,7 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the AppImport field it fills.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public static function importOf(string $appId, array $document, bool $force): AppImport {
 		[$data, $version] = $document;
@@ -211,7 +211,7 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	 *                                                           signature, and whether every
 	 *                                                           fragment was merged.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	private function withFragments(array $base, string $fragmentDir): array {
 		if (is_dir($fragmentDir) === false) {
@@ -270,7 +270,7 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	 *
 	 * @return array<string, mixed> The merged configuration.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public static function deepMergeConfig(array $base, array $overlay): array {
 		foreach ($overlay as $key => $value) {

@@ -171,4 +171,64 @@ final class ExampleSetPeoplePlan {
 
 		return $accounts;
 	}//end serviceAccounts()
+
+	/**
+	 * The cast and fragment groups with their declared sub-admin cast keys.
+	 *
+	 * @param array<string, mixed> $plan The plan.
+	 *
+	 * @return array<int, array{0: string, 1: array<int, string>}>
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-group-may-name-its-sub-admins-from-the-cast
+	 */
+	public function groupsWithSubAdmins(array $plan): array {
+		$groups = [...self::castGroupSubAdmins(plan: $plan), ...self::fragmentGroupSubAdmins(plan: $plan)];
+
+		return array_values(array_filter($groups, static fn (array $group): bool => $group[0] !== '' && $group[1] !== []));
+	}//end groupsWithSubAdmins()
+
+	/**
+	 * The group id and sub-admin uids of every cast group.
+	 *
+	 * @param array<string,mixed> $plan The install plan.
+	 *
+	 * @return list<array{0: string, 1: list<string>}>
+	 */
+	private static function castGroupSubAdmins(array $plan): array {
+		$groups = [];
+		foreach ($plan['cast']['groups'] as $key => $group) {
+			$groups[] = [(string) ($group['gid'] ?? $key), self::subAdminsOf(group: $group)];
+		}
+
+		return $groups;
+	}//end castGroupSubAdmins()
+
+	/**
+	 * The group id and sub-admin uids of every group a fragment declares.
+	 *
+	 * @param array<string,mixed> $plan The install plan.
+	 *
+	 * @return list<array{0: string, 1: list<string>}>
+	 */
+	private static function fragmentGroupSubAdmins(array $plan): array {
+		$groups = [];
+		foreach ($plan['fragments'] as $fragment) {
+			foreach ($fragment['groups'] as $group) {
+				$groups[] = [(string) ($group['group'] ?? ''), self::subAdminsOf(group: $group)];
+			}
+		}
+
+		return $groups;
+	}//end fragmentGroupSubAdmins()
+
+	/**
+	 * The sub-admin uids a group declares, as strings.
+	 *
+	 * @param array<string,mixed> $group The declared group.
+	 *
+	 * @return list<string>
+	 */
+	private static function subAdminsOf(array $group): array {
+		return array_map('strval', (array) ($group['subAdmins'] ?? []));
+	}//end subAdminsOf()
 }//end class

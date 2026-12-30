@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\EventDispatcher\IEventListener;
  * A value the stored object does not carry yet may be filled in: an object
  * from before the identity was declared must be able to get its key.
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  *
  * @template-implements IEventListener<ObjectUpdatingEvent>
  */
@@ -73,7 +73,7 @@ class IdentityGuardListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -139,7 +139,7 @@ class IdentityGuardListener implements IEventListener {
 	 * @psalm-assert-if-true   ObjectUpdatingEvent $event
 	 * @phpstan-assert-if-true ObjectUpdatingEvent $event
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private static function isGuarded(Event $event): bool {
 		return $event instanceof ObjectUpdatingEvent && (new IdentityRewriteScope())->isActive() === false;
@@ -177,7 +177,7 @@ class IdentityGuardListener implements IEventListener {
 	 *
 	 * @return array{name:string,properties:array<int,string>,action:string}|null The identity.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function identityOf(ObjectEntity $object): ?array {
 		$reference = (string)$object->getSchema();

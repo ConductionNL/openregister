@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * instead of the Configuration FileSettingsHandler that stores them. Bound to
  * Service\Settings\FileSettingsHandler.
  *
- * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
+ * @spec openspec/specs/file-actions/spec.md
  */
 interface UploadSettingsReaderInterface {
 	/**
@@ -64,7 +64,7 @@ interface UploadSettingsReaderInterface {
 	 *
 	 * @return array{partSizeBytes: int, sessionTtl: string}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function uploadSettings(): array;
 }//end interface

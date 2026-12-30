@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.1
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-suggestion-is-confirmed-by-a-person-and-the-applied-capacity-is-recorded-req-dkp-002
  */
 
 declare(strict_types=1);

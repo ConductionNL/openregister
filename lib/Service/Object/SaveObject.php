@@ -860,7 +860,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return OrganisationFromProperty The resolver.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	private function organisationFromProperty(): OrganisationFromProperty {
 		return new OrganisationFromProperty(
@@ -3377,16 +3377,25 @@ class SaveObject implements SaveObjectInterface {
 			throw $call->storedMiss;
 		}
 
-		$known = self::knownStoredObject(call: $call);
-		if ($known !== null) {
-			$call->storedRow = $known;
-			return $known;
-		}
+		$call->storedRow = (self::knownStoredObject(call: $call) ?? $this->lookUpStoredObject(call: $call));
+		return $call->storedRow;
+	}//end findStoredObject()
 
-		// Always disable RBAC and multitenancy for internal object lookup
-		// to avoid permission errors when validating existing objects.
+	/**
+	 * Look the save call's object up in the mapper, past RBAC and multitenancy; a miss is kept on the call.
+	 *
+	 * RBAC and multitenancy are always off for this internal lookup, to avoid
+	 * permission errors when validating an existing object.
+	 *
+	 * @param ObjectSaveCall $call The save call: the object UUID, register and schema.
+	 *
+	 * @return ObjectEntity The stored object.
+	 *
+	 * @throws DoesNotExistException When no object matches.
+	 */
+	private function lookUpStoredObject(ObjectSaveCall $call): ObjectEntity {
 		try {
-			$call->storedRow = $this->objectEntityMapper->find(
+			return $this->objectEntityMapper->find(
 				identifier: (string)$call->uuid,
 				register: $call->register,
 				schema: $call->schema,
@@ -3398,9 +3407,7 @@ class SaveObject implements SaveObjectInterface {
 			$call->storedMiss = $e;
 			throw $e;
 		}
-
-		return $call->storedRow;
-	}//end findStoredObject()
+	}//end lookUpStoredObject()
 
 	/**
 	 * A copy of the row the caller already found, when it is the row this save's lookup would find.
@@ -3838,7 +3845,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return string `unchanged` or `updated`.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private static function previewUpdateOutcome(?array $prepared, ?array $stored): string {
 		if ($prepared === $stored) {
@@ -5320,7 +5327,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return ObjectEntity The saved object, or in a dry run the prepared one.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private function saveStreamedObject(StreamRun $run, array $data, ObjectFindTarget $target): ObjectEntity {
 		$this->verdict()->previewing = $run->dryRun;
