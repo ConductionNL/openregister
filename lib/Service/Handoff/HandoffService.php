@@ -299,20 +299,15 @@ class HandoffService implements HandoffServiceInterface {
 		}
 
 		if (AppPrincipalContext::current() !== $appId || (new OrganisationContext())->current() === null) {
-			throw new NotAuthorizedException(
-				message: sprintf('An unattended handoff must run inside ObjectService::runForOrganisationAsApp() as app "%s".', $appId)
-			);
+			$message = 'An unattended handoff must run inside ObjectService::runForOrganisationAsApp() as app "%s".';
+			throw new NotAuthorizedException(message: sprintf($message, $appId));
 		}
 
 		if ($request->deferred === true) {
 			throw new NotAuthorizedException(message: 'An unattended handoff does not drain a parked queue entry.');
 		}
 
-		return AppPrincipalContext::run(
-			$appId,
-			fn (): array => $this->run(request: $request),
-			['read', 'create', 'update']
-		);
+		return AppPrincipalContext::run($appId, fn (): array => $this->run(request: $request), ['read', 'create', 'update']);
 	}//end handoff()
 
 	/**
