@@ -1024,5 +1024,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T18:11:50Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T18:37:09Z ag-7 end ConductionNL/pipelinq#5660 loyalty getKpis and liability read the engine (head 00895584, parity test, no PR yet; next: tier report); PR openregister#22685 (tables-virtual-register slice of #22278); .github#1181 set blocked on #1341
 - 2026-12-30T18:37:09Z ag-7 run-end 31m reason:other: 45-minute window used; next step on pipelinq#5660 (tier report tests) left in its progress comment stories:ConductionNL/pipelinq#5660,ConductionNL/openregister#22278,ConductionNL/.github#1181
+- 2026-12-30T18:40:32Z ag-7 end ConductionNL/pipelinq#5660 correction to the line above: kpis, liability and tiers now read the loyalty template (head 32da9bc6, no PR yet; next: screen and exports, then 4.2 and 5.1)
+- 2026-12-30T18:40:32Z ag-7 run-end 34m reason:other: correction of the earlier run-end line, which was written at 31m; worked on until the window closed stories:ConductionNL/pipelinq#5660,ConductionNL/openregister#22278,ConductionNL/.github#1181
 2026-12-30T18:38:44Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
