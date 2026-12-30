@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\ExportRun;
 use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRunWriter;
 use OCA\OpenRegister\Service\Export\ExportRunContent;
 use OCA\OpenRegister\Service\Export\ExportRunFile;
@@ -56,7 +57,7 @@ final class ExampleSetExportRunWriterTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap([
 			[ExportRunRecorder::class, $this->recorder],
-			[ExportRunMapper::class, $this->mapper],
+			[ExportRunMapperInterface::class, $this->mapper],
 		]);
 		$this->file = $this->createMock(File::class);
 		$this->file->method('getId')->willReturn(55);
