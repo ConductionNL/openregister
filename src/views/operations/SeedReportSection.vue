@@ -181,9 +181,10 @@ export default {
 		t,
 
 		/**
-		 * Read the last report.
+		 * Read the last report, and whether a seed directory is configured.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
 		 */
 		async load() {
 			this.error = false
