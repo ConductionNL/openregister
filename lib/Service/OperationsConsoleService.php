@@ -93,6 +93,17 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	public const STATUS_DISPATCHED = 'dispatched';
 
 	/**
+	 * The dispatch statuses that record a choice, not a failure.
+	 *
+	 * A recipient who opted out, a notice folded into an earlier one and a notice held for
+	 * the digest all did what was asked of them, so none of them wants a look. Any other
+	 * status is still counted, so a reason invented later is not hidden.
+	 *
+	 * @var list<string>
+	 */
+	public const STATUSES_BY_CHOICE = ['preference-off', 'coalesced', 'queued-digest'];
+
+	/**
 	 * The job-list page the console reads.
 	 *
 	 * An instance carries tens of registered jobs, not thousands, and a
@@ -246,15 +257,15 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 		$statuses = $this->notifications->statistics->countByStatus(since: $since);
 		$delivered = (int)($statuses[self::STATUS_DISPATCHED] ?? 0);
 		$total = array_sum($statuses);
+		$byChoice = array_sum(array_intersect_key($statuses, array_flip(self::STATUSES_BY_CHOICE)));
 		$gaps = $this->notifications->templates->gaps();
 
 		return [
 			'id' => 'notifications',
 			'total' => $total,
-			// Anything the dispatcher did not send, plus every platform event
-			// that would have no words if it fired. Both are things a reader
-			// has to decide about; neither is an error in the log.
-			'attention' => (($total - $delivered) + count($gaps)),
+			// Anything the dispatcher did not send for a reason other than a choice, plus
+			// every platform event that would have no words if it fired.
+			'attention' => (($total - $delivered - $byChoice) + count($gaps)),
 			'counts' => $statuses,
 			'delivered' => $delivered,
 			'queued' => $this->queueDepth(),
