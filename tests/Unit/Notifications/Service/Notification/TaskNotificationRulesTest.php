@@ -76,6 +76,9 @@ class TaskNotificationRulesTest extends TestCase {
 		}
 	}
 
+	/**
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-assignment-reaches-the-assignee-and-nobody-else
+	 */
 	public function testTheAssignedRuleOffersExactlyApproveAndReject(): void {
 		$rule = $this->rules->getRules()['taskAssignedToYou'];
 
