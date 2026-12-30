@@ -57,6 +57,7 @@ the canvas, not as an unlaid-out graph.
 - **GIVEN** a flow whose end node carries `config.error: true`
 - **WHEN** it is exported
 - **THEN** that node MUST serialise as an error end event (an `endEvent` with an `errorEventDefinition`), not a plain one
+- @e2e exclude covered by FlowBpmnErrorEndEventTest::testAFailingEndIsAnErrorEndEvent (phpunit); the interchange is a file format with no screen of its own
 
 #### Scenario: A plain end stays plain
 
@@ -69,6 +70,7 @@ the canvas, not as an unlaid-out graph.
 - **GIVEN** an exported file with an error end event
 - **WHEN** it is imported
 - **THEN** the end node MUST come back with `config.error: true`
+- @e2e exclude covered by FlowBpmnErrorEndEventTest::testAnErrorEndEventImportsAsAFailingEnd (phpunit); the interchange is a file format with no screen of its own
 
 #### Scenario: Export requires only read access
 
