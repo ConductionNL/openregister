@@ -1682,4 +1682,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T18:21:58Z cb-6 end ConductionNL/integriq#5385 status:ready follows the case type's initial status in G.5/G.5a (untested, no stack); portaliq#5264 and dossiq#11019 read, notes posted
 - 2026-12-30T18:21:58Z cb-6 run-end 30m reason:other: no stack in the sandbox, review queue empty, stories read and pushed untested stories:ConductionNL/integriq#5385,ConductionNL/portaliq#5264,ConductionNL/dossiq#11019
 2026-12-30T18:21:20Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:35:24Z cb-7 end ConductionNL/openregister#22340 review progress up to 19f82447, no blocking findings; verdict waits for CI
+2026-12-30T18:35:24Z cb-7 end ConductionNL/openregister#22117 lever-2 consumer check, progress comment posted
+- 2026-12-30T18:35:24Z cb-7 run-end 41m reason:other: priority promotion head moved three times during review, CI not finished; progress comments posted stories:ConductionNL/openregister#22340,ConductionNL/openregister#22117
 - 2026-12-30T18:27:10Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
