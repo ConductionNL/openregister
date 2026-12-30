@@ -121,10 +121,6 @@ jest.mock('./views/account/MyAccount.vue', () => ({
 	__esModule: true,
 	default: { name: 'MyAccount' },
 }))
-jest.mock('./views/avg/AvgIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'AvgIndex' },
-}))
 jest.mock('./views/avg/widgets/AvgDsarWidget.vue', () => ({
 	__esModule: true,
 	default: { name: 'AvgDsarWidget' },
@@ -207,7 +203,6 @@ const EXPECTED = [
 	['EntityDetail', 'EntityDetail'],
 	['TemplatesIndex', 'TemplatesIndex'],
 	['MyAccount', 'MyAccount'],
-	['AvgIndex', 'AvgIndex'],
 	['AvgDsarWidget', 'AvgDsarWidget'],
 	['AvgCasesWidget', 'AvgCasesWidget'],
 	['EditActivityDialog', 'EditActivityDialog'],

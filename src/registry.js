@@ -123,7 +123,6 @@ export default {
 	EntityDetail: page(() => import('./views/entities/EntityDetail.vue')),
 	TemplatesIndex: page(() => import('./views/templates/TemplatesIndex.vue')),
 	MyAccount: page(() => import('./views/account/MyAccount.vue')),
-	AvgIndex: page(() => import('./views/avg/AvgIndex.vue')),
 	// The DSAR tab of the declared AVG page (src/manifest.d/avg-page.json).
 	AvgDsarWidget: widget(() => import('./views/avg/widgets/AvgDsarWidget.vue')),
 	// The Cases tab of the declared AVG page (src/manifest.d/avg-page.json).

@@ -851,12 +851,44 @@ exports[`default shapes golden registers every page as an async component 1`] = 
     ],
   ],
   [
-    "AvgIndex",
+    "AvgDsarWidget",
     [
       "kind",
       "component",
     ],
-    "page",
+    "widget",
+    "object",
+    [
+      "__asyncHydrate",
+      "__asyncLoader",
+      "__asyncResolved",
+      "name",
+      "setup",
+    ],
+  ],
+  [
+    "AvgCasesWidget",
+    [
+      "kind",
+      "component",
+    ],
+    "widget",
+    "object",
+    [
+      "__asyncHydrate",
+      "__asyncLoader",
+      "__asyncResolved",
+      "name",
+      "setup",
+    ],
+  ],
+  [
+    "EditActivityDialog",
+    [
+      "kind",
+      "component",
+    ],
+    "modal",
     "object",
     [
       "__asyncHydrate",
