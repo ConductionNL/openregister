@@ -344,3 +344,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T06:17:34Z cb-3 end ConductionNL/shillinq#4933 reviewed 6 PRs (approved portaliq#5937, shillinq#5068, integriq#5940, openregister#22118, #22119, shillinq#4933); two review posts refused by the safety check (openregister#21767 promotion, thematiq#4202 FIXED), both unclaimed
 - 2026-12-30T06:17:34Z cb-3 run-end 30m reason:other: two review posts refused by auto mode, review queue worked down stories:none
 2026-12-30T07:52:53Z cb-3 start
+2026-12-30T08:20:43Z cb-3 end ConductionNL/.github#1233 sync run 52708600755 re-rendered the 15 open sync PRs with the triage job; portaliq#5947 adds one coverage test (slice of #5083); portaliq#5788 released with a note (needs the demo measurement)
+- 2026-12-30T08:20:43Z cb-3 run-end 28m reason:other: review queue empty or claimed by siblings, spec scenarios in the slices I read already carry tests, remaining stories need the workspace-demo docker measurement or a seeded pipelinq stack stories:ConductionNL/.github#1233,ConductionNL/portaliq#5083,ConductionNL/portaliq#5788
