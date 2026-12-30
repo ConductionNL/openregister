@@ -584,9 +584,9 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	/**
 	 * The details of the outgoing edge a `$ref` property at a path draws.
 	 *
-	 * @param Schema|null $schema   The object's schema, or null when it cannot be loaded.
-	 * @param string $path     The property path of the link.
-	 * @param string $language The language labels are read in.
+	 * @param \OCA\OpenRegister\Db\Schema|null $schema   The object's schema, or null when it cannot be loaded.
+	 * @param string                           $path     The property path of the link.
+	 * @param string                           $language The language labels are read in.
 	 *
 	 * @return array<string, mixed> The edge's relation details.
 	 */

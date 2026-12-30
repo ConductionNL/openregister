@@ -47,10 +47,7 @@ final class LlmChatProbe
 	 */
 	public function usageOf(mixed $chat, float $llmTime): array {
 		$usage = [];
-		if ($chat instanceof OllamaChat
-			&& property_exists($chat, 'lastUsage') === true
-			&& is_array($chat->lastUsage) === true
-		) {
+		if ($chat instanceof OllamaChat) {
 			$usage = $chat->lastUsage;
 		}
 
