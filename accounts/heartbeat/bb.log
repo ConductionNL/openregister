@@ -2671,3 +2671,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T18:32:52Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:45:00Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:01:09Z bb-1 end ConductionNL/openregister#17011 rebuilt #20813 as #22697 (Kernel contract move)
+2026-12-30T19:25:06Z bb-1 end ConductionNL/openregister#22697 rebuilt Kernel-contract slice; approved shillinq#5184 #5182 #5183 #5179, keepiq#3113, launchpad#5313, opencatalogi#4197, openregister#22679
+- 2026-12-30T19:25:06Z bb-1 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#17011
