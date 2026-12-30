@@ -69,6 +69,8 @@ final class ShapeCompiler {
 	 * @return array{shapes: array<string, array<string, mixed>>}
 	 *
 	 * @throws UnsupportedPatternException When an sh:pattern has no PCRE form.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function compile(Graph $shapes): array {
 		$compiled = [];
