@@ -39,6 +39,8 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Db\LikeOperators::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalListClauses::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalSourceConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalWritePayload::class)]
 class DbalObjectSourceProviderPredicateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/dbal-object-source-predicate-golden.json';

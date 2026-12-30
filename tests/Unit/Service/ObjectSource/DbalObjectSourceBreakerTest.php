@@ -77,6 +77,8 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalReadGuards::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class DbalObjectSourceBreakerTest extends TestCase {
 
 	private const KEY = 'source:9';
