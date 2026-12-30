@@ -1368,3 +1368,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T05:37:28Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:59:21Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:10:43Z cb-4 end ConductionNL/pipelinq#5659 top-customers trend answers from the engine (7b47dcd2)
+- 2026-12-30T06:10:43Z cb-4 run-end 35m reason:other: review queue held by siblings, continued pipelinq#5659 stories:ConductionNL/pipelinq#5659
