@@ -1676,3 +1676,9 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T04:24:34Z cc-3 run-end 42m reason:other: review queue drained, claims lost to siblings stories:ConductionNL/learniq#3614
 2026-12-30T04:22:20Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:31:18Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:11:58Z cc-8 end ConductionNL/openregister#20888 PR #22068 (SHACL fixes, slicer commit moved onto main's ShapeTriples)
+2026-12-30T05:11:58Z cc-8 end ConductionNL/openregister#19135 check merged in #20090; last task waits on approved PR #19136, released
+2026-12-30T05:11:58Z cc-8 end ConductionNL/openregister#22074 new blocker story built, PR #22082 (album photo list route)
+2026-12-30T05:11:58Z cc-8 end ConductionNL/nextcloud-vue#3756 panel PR #3835; tab wiring on feature/3756/photos-tab-opens-photo, claim kept
+2026-12-30T05:11:58Z cc-8 end ConductionNL/learniq#3614 slices PR #4285 (course deep link test) and #4286 (REQ-SSP-006 links)
+- 2026-12-30T05:11:58Z cc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#20888,ConductionNL/openregister#19135,ConductionNL/openregister#22074,ConductionNL/nextcloud-vue#3756,ConductionNL/learniq#3614,ConductionNL/integriq#5936
