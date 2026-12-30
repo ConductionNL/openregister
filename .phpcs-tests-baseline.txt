@@ -1941,7 +1941,6 @@ tests/Unit/Db/SchemaMapper/SchemaDeclarationOrderTest.php
 tests/Unit/Db/SchemaMapper/SchemaListAnswerCacheTest.php
 tests/Unit/Db/SchemaMapper/SchemaLookupTest.php
 tests/Unit/Db/SchemaMapper/SchemaRegisterReadsTest.php
-tests/Unit/Db/SchemaMapper/SchemaSearchConditionsTest.php
 tests/Unit/Db/SchemaMapperAutoTransitionValidationTest.php
 tests/Unit/Db/SchemaMapperConfigurationPathTest.php
 tests/Unit/Db/SchemaMapperDeleteGuardTest.php
@@ -2688,7 +2687,6 @@ tests/Unit/Middleware/ScheduleRefusalMiddlewareBehaviourTest.php
 tests/Unit/Middleware/ScheduleRefusalMiddlewareTest.php
 tests/Unit/Middleware/Support/ApiPathAliasesTest.php
 tests/Unit/Middleware/Support/ErrorMessageTemplatesTest.php
-tests/Unit/Middleware/Support/LeanBootTest.php
 tests/Unit/Middleware/Support/LeanEntryTest.php
 tests/Unit/Middleware/Support/LeanGateTest.php
 tests/Unit/Middleware/Support/LeanInitStateTest.php

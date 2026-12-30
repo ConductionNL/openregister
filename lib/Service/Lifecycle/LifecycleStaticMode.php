@@ -143,7 +143,10 @@ final class LifecycleStaticMode {
 		// Read before the save, so `from` is the object's state as the caller saw it.
 		$move = new TransitionMove(action: $run->request->action, from: $run->currentState(), to: (string)($spec['to'] ?? ''));
 
-		$saved = $this->save->save(request: $run->request, objectData: $this->withStringTypesRestored(run: $run, objectData: $this->moveData(run: $run, spec: $spec)));
+		$saved = $this->save->save(
+			request: $run->request,
+			objectData: $this->withStringTypesRestored(run: $run, objectData: $this->moveData(run: $run, spec: $spec))
+		);
 		($this->announce)($saved, $move);
 
 		return $saved;

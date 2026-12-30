@@ -2543,7 +2543,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function pairParts(array $pair): ?array {
 		['register' => $register, 'schema' => $schema] = ($pair + ['register' => null, 'schema' => null]);
 
-		return ($register !== null && $schema !== null) ? [$register, $schema] : null;
+		if ($register !== null && $schema !== null) {
+			return [$register, $schema];
+		}
+
+		return null;
 	}//end pairParts()
 
 	/**
@@ -4579,7 +4583,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function createTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
-		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(
+		$indexer = new MagicTableIndexer(postgres: new MagicPostgresIndexes(
 			db: $this->db,
 			logger: $this->logger,
 			trgm: $this->trgmProbe(),
@@ -4605,7 +4609,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function createNewTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
 		$run->indexesAtOnce = ($this->db->getDatabasePlatform() instanceof MariaDBPlatform);
-		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(
+		$indexer = new MagicTableIndexer(postgres: new MagicPostgresIndexes(
 			db: $this->db,
 			logger: $this->logger,
 			trgm: $this->trgmProbe(),
@@ -4699,7 +4703,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function rowUuid(MagicRowWrite $write): mixed {
 		$existingUuid = ($write->row[self::METADATA_PREFIX . 'uuid'] ?? $this->uuidInObject(objectData: $write->objectData));
 
-		return (empty($existingUuid) === false) ? $existingUuid : Uuid::v4()->toRfc4122();
+		if (empty($existingUuid) === false) {
+			return $existingUuid;
+		}
+
+		return Uuid::v4()->toRfc4122();
 	}//end rowUuid()
 
 	/**
@@ -5930,7 +5938,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		$existing   = (new MagicTableIndexCatalogue(db: $this->db))->names(fullTableName: $run->fullTableName, isPostgres: $isPostgres);
 
-		$indexer    = new MagicTableIndexer(new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
+		$indexer    = new MagicTableIndexer(postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
 
 		return $indexer->describe(run: $run, schema: $schema, existing: $existing);
 	}//end tableIndexes()
@@ -5981,7 +5989,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function dropUnaskedIndexes(string $tableName, Schema $schema): void {
 		$run     = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
-		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
+		$indexer = new MagicTableIndexer(postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		try {
 			$existing = (new MagicTableIndexCatalogue(db: $this->db))->names(fullTableName: $run->fullTableName, isPostgres: $isPostgres);
@@ -7466,7 +7474,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function modelsOf(array $found): ?array {
 		['register' => $register, 'schema' => $schema] = ($found + ['register' => null, 'schema' => null]);
 
-		return (($register instanceof Register) && ($schema instanceof Schema)) ? [$register, $schema] : null;
+		if (($register instanceof Register) && ($schema instanceof Schema)) {
+			return [$register, $schema];
+		}
+
+		return null;
 	}//end modelsOf()
 
 	/**
@@ -16095,7 +16107,11 @@ class MagicMapper extends AbstractObjectMapper implements
 			$schemaIds = [$schemaId];
 		}
 
-		return is_array($schemaIds) ? $schemaIds : [];
+		if (is_array($schemaIds) === true) {
+			return $schemaIds;
+		}
+
+		return [];
 	}//end facetSchemaIds()
 
 	/**
@@ -17322,9 +17338,9 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @param array  $request The search request.
 	 * @param string $uuid    The related uuid.
 	 *
-	 * @return array|null The search answer.
+	 * @return array The search answer.
 	 */
-	private function searchRelatedTables(array $request, string $uuid): ?array {
+	private function searchRelatedTables(array $request, string $uuid): array {
 		$relResults = $this->findByRelationAcrossAllMagicTables(uuid: $uuid, includeDeleted: false);
 		$readable   = $this->purposeBoundTables()->readable(pairs: $this->tablesOfRows(rows: $relResults));
 

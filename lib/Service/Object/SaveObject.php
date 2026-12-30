@@ -885,7 +885,10 @@ class SaveObject implements SaveObjectInterface {
 	 * @return PropertyDefaults
 	 */
 	private function propertyDefaults(): PropertyDefaults {
-		return $this->memo()->propertyDefaults ??= new PropertyDefaults(hydration: $this->handlers->properties->metaHydrationHandler, urls: $this->urlGenerator);
+		return $this->memo()->propertyDefaults ??= new PropertyDefaults(
+			hydration: $this->handlers->properties->metaHydrationHandler,
+			urls: $this->urlGenerator
+		);
 	}//end propertyDefaults()
 
 	/**
