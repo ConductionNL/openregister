@@ -2454,6 +2454,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T05:32:49Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:42:27Z bb-16 end ConductionNL/hermiq#2604 5 coverage slices (PRs 3042-3046); review post on openregister#22002 refused by auto mode, unclaimed
 - 2026-12-30T05:42:27Z bb-16 run-end 42m reason:other: review post refused by auto mode, then coverage slices stories:ConductionNL/hermiq#2604
+- 2026-12-30T05:57:57Z bb-1 end ConductionNL/shillinq#4699 PR #4933 approved by rc-5 and rn-8, accepted the handback (head f3759d1b), auto-merge on; gate 16/102 fixes kept local to not dismiss approvals, gate 122 refactor left for the next run
+- 2026-12-30T05:57:57Z bb-1 run-end 50m reason:other: shell blocked by auto mode twice, keepiq#2458 slice not created stories:ConductionNL/shillinq#4699,ConductionNL/versioniq#1207
 - 2026-12-30T05:47:43Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:50:48Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:55:47Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

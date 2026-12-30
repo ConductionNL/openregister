@@ -1890,6 +1890,10 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T05:49:33Z rn-7 end ConductionNL/pipelinq#6562 regression narrowed to pipelinq main after the 20 Dec pin (pinned build passes); Image run 52689552841 started with pipelinq main; reviews APPROVE openregister#22098 learniq#4287 hermiq#3043 openregister#21507 openregister#21994 launchpad#5245 learniq#4295 learniq#4294 openregister#22105 launchpad#5250; post refused on opencatalogi#4173 (unclaimed); promotion openregister#19871 unclaimed (checks cancelled, head moved)
 - 2026-12-30T05:49:33Z rn-7 run-end 41m reason:other: review queue fully claimed by siblings, story #6562 waits on its Image run stories:ConductionNL/pipelinq#6562
 2026-12-30T05:22:51Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:59:44Z rn-8 end reviews: approved stackiq#3689, openregister#21507, integriq#5937, learniq#4290, openregister#22101, openregister#22100, launchpad#5248, launchpad#5253, openregister#22112, portaliq#5937; merged main into shillinq#4933 (conflict) and posted FIXED
+- 2026-12-30T05:59:44Z rn-8 run-end 41m reason:other: review queue empty apart from PRs claimed by other workers, 4 minutes left stories:ConductionNL/shillinq#4933
 2026-12-30T05:34:25Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:47:37Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:58:16Z rn-7 end also APPROVE openregister#22115; launchpad#5252 unclaimed unread (time)
+- 2026-12-30T05:58:16Z rn-7 run-end 44m reason:other: 45-minute run used on reviews and pipelinq#6562 diagnosis (corrects the 41m line above, written early) stories:ConductionNL/pipelinq#6562
