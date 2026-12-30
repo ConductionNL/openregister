@@ -53,6 +53,12 @@ jest.mock('./customComponents.js', () => ({
 	__esModule: true,
 	default: { AddIntegration: 'x' },
 }))
+// The deleted page's column formatters read the register and schema stores;
+// main.js only passes the map on, so the stores need not load here.
+jest.mock('./deletedCellFormatters.js', () => ({
+	__esModule: true,
+	default: { deletedTitle: 'title' },
+}))
 jest.mock('./deletedRowActions.js', () => ({
 	__esModule: true,
 	default: { restoreDeletedObject: 'r' },
