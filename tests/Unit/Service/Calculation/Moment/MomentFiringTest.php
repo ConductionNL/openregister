@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Calculation\Moment\MomentFiring;
 use OCA\OpenRegister\Service\Calculation\Moment\MomentResave;
+use OCA\OpenRegister\Service\Calculation\Moment\RuleMomentDispatch;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -55,6 +56,8 @@ final class MomentFiringTest extends TestCase {
 	 */
 	private array $causes = [];
 
+	private ?RuleMomentDispatch $rules = null;
+
 	protected function setUp(): void {
 		$this->moments = $this->createMock(CalculationMomentMapper::class);
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
@@ -73,7 +76,9 @@ final class MomentFiringTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($this->objects);
 
-		return new MomentFiring($this->moments, new MomentResave($schemas, $types, $container), $this->createMock(LoggerInterface::class));
+		$resave = new MomentResave($schemas, $types, $container);
+
+		return new MomentFiring($this->moments, $resave, $this->rules ?? $this->createMock(RuleMomentDispatch::class), $this->createMock(LoggerInterface::class));
 	}//end firing()
 
 	private function moment(string $subject = 'calc:isOverdue'): CalculationMoment {
@@ -162,6 +167,24 @@ final class MomentFiringTest extends TestCase {
 		$this->assertSame(1, $result['failed']);
 		$this->assertSame('2027-01-05T18:03:00+00:00', $retried);
 	}//end testAFailedFiringIsTriedAgainAnHourLater()
+
+	public function testARuleMomentGoesToTheRuleDispatch(): void {
+		$this->moments->method('findDue')->willReturn([$this->moment('rule:dueSoon'), $this->moment('rule:removed')]);
+		$this->moments->method('claim')->willReturn(true);
+		$this->objects->method('find')->willReturn($this->stored());
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$rules = $this->createMock(RuleMomentDispatch::class);
+		$rules->expects($this->exactly(2))->method('fire')->willReturnCallback(
+			static fn (CalculationMoment $moment): bool => $moment->getSubject() === 'rule:dueSoon'
+		);
+		$this->rules = $rules;
+
+		$result = $this->firing()->fire(new DateTimeImmutable('2027-01-05T17:03:00+00:00'), 200);
+
+		$this->assertSame(1, $result['fired']);
+		$this->assertSame(1, $result['skipped']);
+	}//end testARuleMomentGoesToTheRuleDispatch()
 
 	public function testAFullBatchSaysItWasTruncated(): void {
 		$this->moments->method('findDue')->willReturn([$this->moment(), $this->moment('calc:other')]);

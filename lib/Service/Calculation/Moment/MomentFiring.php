@@ -29,9 +29,10 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Firing of design D-4: each due moment is claimed once (its row is deleted) and its object re-saved as the
- * system under the `scheduled` write cause. That save re-materialises the calculation, fires the
- * `calculatedChange` rules through the normal update events, and arms the next moment.
+ * Firing of design D-4: each due moment is claimed once (its row is deleted). A calculation moment re-saves
+ * its object as the system under the `scheduled` write cause; that save re-materialises the calculation, fires
+ * the `calculatedChange` rules through the normal update events and arms the next moment. A rule moment goes
+ * to RuleMomentDispatch.
  *
  * A firing that fails is armed again an hour later; an object that no longer exists loses its moments.
  *
@@ -49,6 +50,7 @@ class MomentFiring {
 	 *
 	 * @param CalculationMomentMapper $moments The moments table.
 	 * @param MomentResave            $resave  Loads and re-saves the moment's object.
+	 * @param RuleMomentDispatch      $rules   Fires the moment of a `calculatedChange` rule.
 	 * @param LoggerInterface         $logger  Structured logging.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
@@ -56,6 +58,7 @@ class MomentFiring {
 	public function __construct(
 		private readonly CalculationMomentMapper $moments,
 		private readonly MomentResave $resave,
+		private readonly RuleMomentDispatch $rules,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -90,8 +93,8 @@ class MomentFiring {
 	 * @return 'fired'|'gone'|'failed'|'skipped' What happened.
 	 */
 	private function fireOne(CalculationMoment $moment, DateTimeImmutable $now): string {
-		if ($this->moments->claim(moment: $moment) === false || $moment->isCalculation() === false) {
-			// Claimed by another runner, or a subject this pass does not re-save.
+		if ($this->moments->claim(moment: $moment) === false) {
+			// Claimed by another runner.
 			return 'skipped';
 		}
 
@@ -102,7 +105,16 @@ class MomentFiring {
 				return 'gone';
 			}
 
-			$this->resave->resave(moment: $moment, object: $object);
+			if ($moment->isCalculation() === true) {
+				$this->resave->resave(moment: $moment, object: $object);
+				return 'fired';
+			}
+
+			if ($this->rules->fire(moment: $moment, object: $object) === false) {
+				// The schema no longer declares the rule on a calculation.
+				return 'skipped';
+			}
+
 			return 'fired';
 		} catch (Throwable $e) {
 			$this->logger->warning(
