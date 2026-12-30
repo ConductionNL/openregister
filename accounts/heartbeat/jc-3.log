@@ -380,3 +380,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T15:39:54Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T16:08:11Z jc-3 end ConductionNL/dossiq#11015 4 coverage slices up (#11094, #11096, #11098, #11102); ConductionNL/shillinq#5108 (#5206, #5208); ConductionNL/openregister#22270 (#22661); pipelinq duplicate closed
 - 2026-12-30T16:08:11Z jc-3 run-end 35m reason:other: every cleanup slice I tried was partly held or built by sibling workers, and the review queue held only a promotion another worker claimed stories:ConductionNL/dossiq#11015,ConductionNL/shillinq#5108,ConductionNL/openregister#22270,ConductionNL/pipelinq#6590
+2026-12-30T17:40:35Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

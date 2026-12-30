@@ -25,3 +25,4 @@
 2026-12-28T10:32:24Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T11:11:03Z bb-8 end ConductionNL/openregister#17450 PR #20382 builds the aggregate handoff whole (OpenSpec change handoff-aggregate-source, Batch kind, service, route, tests); reviews keepiq#2798, #2799, #2800 APPROVE; coverage slice openregister#17037 FlowRunValues PR #20399; shillinq#4224 released (waits on PR #4741), .github#1233 released (waits on 18 rollout PRs)
 - 2026-12-28T11:11:03Z bb-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#17450,ConductionNL/openregister#17037,ConductionNL/shillinq#4224,ConductionNL/.github#1233
+2026-12-30T17:32:48Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

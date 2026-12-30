@@ -176,3 +176,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T16:56:05Z rn-4 start
 - 2026-12-30T16:56:05Z rn-4 budget-stop n/a/99
 - 2026-12-30T16:56:05Z rn-4 run-end 0m reason:other: budget-stop week 99% stories:none
+2026-12-30T17:55:04Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:00:20Z rn-4 run-end 20m reason:other: week at 99%, review queue empty, own PR hydra#982 waits on billing (hydra#985), openregister#22273 tasks already covered stories:ConductionNL/openregister#22273
