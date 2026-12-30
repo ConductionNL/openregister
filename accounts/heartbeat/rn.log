@@ -1882,7 +1882,14 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T04:51:57Z rn-7 run-end 36m reason:other: review queue fully claimed, assigned stories held live by sibling rn workers (corrects the 24m line above, written early by mistake) stories:ConductionNL/keepiq#3040,ConductionNL/learniq#4280
 2026-12-30T04:48:28Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:31:04Z rn-3 end reviews: launchpad#5236 5239, planninq#2017, larpinq#1679, stackiq#3686 3689 3690, openregister#22099, learniq#4287 approved; openregister#22086 changes requested; integriq#5699 and shillinq#4932 conflicts fixed and handed back
+- 2026-12-30T05:31:04Z rn-3 run-end 43m reason:other: 45-minute budget used reviewing; one review post (portaliq#4972 approve) refused by the safety check and unclaimed stories:none
 2026-12-30T05:09:01Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:46:46Z rn-6 run-end 44m reason:other: review queue emptied for me (rest claimed by siblings), 13 approvals posted stories:none
 2026-12-30T05:16:10Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:49:33Z rn-7 end ConductionNL/pipelinq#6562 regression narrowed to pipelinq main after the 20 Dec pin (pinned build passes); Image run 52689552841 started with pipelinq main; reviews APPROVE openregister#22098 learniq#4287 hermiq#3043 openregister#21507 openregister#21994 launchpad#5245 learniq#4295 learniq#4294 openregister#22105 launchpad#5250; post refused on opencatalogi#4173 (unclaimed); promotion openregister#19871 unclaimed (checks cancelled, head moved)
 - 2026-12-30T05:49:33Z rn-7 run-end 41m reason:other: review queue fully claimed by siblings, story #6562 waits on its Image run stories:ConductionNL/pipelinq#6562
+2026-12-30T05:22:51Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:34:25Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:47:37Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
