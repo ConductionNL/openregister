@@ -811,6 +811,7 @@ fallback for dynamic attribution.
 - **GIVEN** a schema whose annotation sets `attribution.default` to a resolvable activity
 - **WHEN** an object in that schema is updated
 - **THEN** the audit-trail entry's `processingActivityId` MUST reference that activity
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Db\AuditTrailMapperSchemaAttributionTest::testASchemaAnnotationStampsTheUpdateRow and ::testTheSchemaActivityWinsOverTheRegisterActivity
 
 #### Scenario: Per-operation attribution override
 - **GIVEN** a schema with `attribution.default: "act-a"` and `attribution.export: "act-b"`
