@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Files\Controller\Support\FileActionRefusal;
 use OCA\OpenRegister\Service\File\UploadDeclarationReader;
 use PHPUnit\Framework\TestCase;

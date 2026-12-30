@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\JsonLd;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Service\JsonLd\JsonLdPropertyTerm;
 use PHPUnit\Framework\TestCase;
 
