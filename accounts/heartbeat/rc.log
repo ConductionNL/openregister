@@ -2135,3 +2135,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:35:24Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:42:36Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:18:14Z rc-3 end: reviews posted pipelinq#6561 (FIXED), openregister#20846 (FIXED), openregister#20824 (CHANGES, superseded), buildiq#2827 (FIXED), versioniq#1479 (FIXED), integriq#5768 (FIXED), openregister#20991 (FIXED), shillinq#5050 (APPROVE), thematiq#4169 (APPROVE); accepted pipelinq#6469; integriq#5713 moved to in-review
+- 2026-12-30T00:18:14Z rc-3 run-end 41m reason:other: review queue and conflicts worked until every remaining PR was held by a sibling reviewer stories:ConductionNL/integriq#5713
