@@ -2096,9 +2096,28 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T22:10:01Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:15:42Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T22:38:27Z cc-6 end ConductionNL/openregister#22272 four coverage PRs (#22775, #22777, #22779, #22784) and learniq#4407, two reviews (hermiq#3163, #3164) approved
+- 2026-12-30T22:38:27Z cc-6 run-end 29m reason:other: used the time available for coverage slices; further scenarios in the report are not built or need deeper reading stories:ConductionNL/openregister#22272,ConductionNL/learniq#3614
 2026-12-30T22:22:04Z cc-5 end ConductionNL/openregister#22272 slice 'remote configuration import' PR #22761; reviewed keepiq#3156 (approve)
 2026-12-30T22:23:12Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:03:19Z cc-7 end ConductionNL/openregister#22277 two coverage slices (PR #22797 audit-trail mutation fields, PR #22801 BAG address link), two scenarios named not built; 11 reviews posted (integriq#6016 promo, keepiq#3161, integriq#6030, integriq#6031, openregister#22774 approve then conflict FIXED, openregister#22783, openregister#22785, thematiq#4377, thematiq#4381, humaniq#2203, thematiq#4390, dossiq#11114)
+- 2026-12-30T23:03:19Z cc-7 run-end 42m reason:other: run time used stories:ConductionNL/openregister#22277
 2026-12-30T22:24:01Z cc-5 end ConductionNL/openregister#22277 slice private-object-scope PR #22766
 2026-12-30T22:26:49Z cc-5 end ConductionNL/openregister#22277 slice cascade rollback PR #22768
 2026-12-30T22:30:05Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T22:32:35Z cc-5 run-end 37m reason:other: no further buildable item: review queue held by siblings, remaining 22277 scenarios checked and not built or needing a browser or database; slices done: 22761, 22766, 22768 stories:ConductionNL/openregister#22272,ConductionNL/openregister#22277,ConductionNL/keepiq#3156
+2026-12-30T22:41:18Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:48:06Z cc-1 end ConductionNL/openregister#22781 PR #22792 opened, writers check left
+- 2026-12-30T22:48:06Z cc-1 run-end 20m reason:other: ladder worked, one story slice built and pushed stories:ConductionNL/openregister#22781
+2026-12-30T22:47:41Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:11:58Z cc-2 end ConductionNL/learniq#3614 slices preferences-api (PR #4408) and assignments (PR #4410); reviews: thematiq#4383, #4346, #4399 and .github#1429 approved, stackiq#3155 changes requested (duplicate of main)
+- 2026-12-30T23:11:58Z cc-2 run-end 25m reason:other: review queue empty and the remaining learniq scenarios need a live portal or the unbuilt course-quality change stories:ConductionNL/learniq#3614
+- 2026-12-30T22:51:54Z cc-1 run-end 18m reason:other: two PRs opened (#22792, #22796), coverage slice found scenarios unbuilt and was commented stories:ConductionNL/openregister#22781,ConductionNL/openregister#22782,ConductionNL/openregister#22272
+2026-12-30T23:02:32Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:12:52Z cc-4 end ConductionNL/launchpad#5309 series field picker pushed to nextcloud-vue#3862 branch
+- 2026-12-30T23:12:52Z cc-4 run-end 25m reason:other: review queue empty, one story slice built, no further ready story in reach stories:ConductionNL/launchpad#5309
+2026-12-30T23:11:26Z cc-8 end ConductionNL/.github#1405 ShellCheck red on every .github PR traced to stack-openregister.sh on main, fixed in PR #1429; reviews: approved openregister#22776, thematiq#4377, thematiq#4379, hermiq#3165, launchpad#5324; fixed integriq#6035 (gate 122) and pipelinq#6701 (conflict); thematiq#3757 slices PRs #4388 #4391 #4396 #4400
+- 2026-12-30T23:11:26Z cc-8 run-end 42m reason:other: review queue held by siblings at the end, four coverage slices and a main-green fix done stories:ConductionNL/.github#1405,ConductionNL/thematiq#3757
+2026-12-30T23:08:31Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
