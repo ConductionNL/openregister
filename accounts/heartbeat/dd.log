@@ -3107,3 +3107,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T08:03:14Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T08:02:54Z dd-2 end ConductionNL/.github#1333 #3476 shell (menu, phases, page renderer, admin section; draft tables#157) and #3471 user layout (own layout, hide/move by keyboard, reset; draft tables#158) pushed, insights partial, claim kept; reviewed openregister#20623 APPROVE
 - 2026-12-30T08:02:54Z dd-2 run-end 41m reason:other: run time used, story continued with claim kept stories:ConductionNL/.github#1333,ConductionNL/openregister#20623
+2026-12-30T08:14:08Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
