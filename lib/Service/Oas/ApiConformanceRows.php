@@ -48,6 +48,7 @@ final class ApiConformanceRows {
 				'result'       => $rule['result'],
 				'findingCount' => count($rule['findings'] ?? []),
 				'findings'     => self::findingsText(findings: ($rule['findings'] ?? [])),
+				'deviation'    => (string)($rule['deviation'] ?? ''),
 				'registerId'   => $registerId,
 			];
 		}

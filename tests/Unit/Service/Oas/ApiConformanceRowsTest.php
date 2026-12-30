@@ -54,8 +54,9 @@ class ApiConformanceRowsTest extends TestCase {
 		$rows = ApiConformanceRows::fromReport(report: self::report(), registerId: '7');
 
 		$this->assertCount(3, $rows);
-		$this->assertSame(['id' => 'r2', 'title' => 'Two', 'level' => 'should', 'result' => 'fail', 'findingCount' => 2, 'findings' => "/a: m\n/b: n", 'registerId' => '7'], $rows[1]);
+		$this->assertSame(['id' => 'r2', 'title' => 'Two', 'level' => 'should', 'result' => 'fail', 'findingCount' => 2, 'findings' => "/a: m\n/b: n", 'deviation' => '', 'registerId' => '7'], $rows[1]);
 		$this->assertSame(0, $rows[0]['findingCount']);
+		$this->assertSame('Recorded reason', ApiConformanceRows::fromReport(report: ['rules' => [['id' => 'r4', 'title' => 'Four', 'kind' => 'must', 'result' => 'deviation', 'findings' => [], 'deviation' => 'Recorded reason']]])[0]['deviation']);
 	}
 
 	public function testRowsMatchTheOldReportRuleByRule(): void {
