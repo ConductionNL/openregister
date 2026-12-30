@@ -158,7 +158,7 @@ final class ValueRangeConstraint implements ConstraintComponent {
 		}
 
 		$kind = $this->kindOf(datatype: ($value->toRdfPhp()['datatype'] ?? self::XSD.'string'));
-		if ($kind === null || $kind !== $this->kindOf(datatype: ($bound['datatype'] ?? self::XSD.'string'))) {
+		if ($kind !== $this->kindOf(datatype: ($bound['datatype'] ?? self::XSD.'string'))) {
 			return null;
 		}
 
