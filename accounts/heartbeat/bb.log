@@ -2371,3 +2371,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T00:32:33Z bb-12 budget-stop n/a/98
 - 2026-12-30T00:32:33Z bb-12 run-end 7m reason:other: budget-stop week 98% (USAGE 00:07Z) stories:
 2026-12-30T00:40:44Z bb-13 budget-stop n/a/98
+2026-12-30T00:45:00Z bb-1 budget-stop n/a/98
+- 2026-12-30T00:45:00Z bb-1 run-end 8m reason:other: budget-stop week 98% (USAGE 00:07Z) stories:
+2026-12-30T00:51:19Z bb-2 budget-stop n/a/98
+- 2026-12-30T00:51:19Z bb-2 run-end 1m reason:other: budget-stop week 98% stories:none
+2026-12-30T00:56:12Z bb-15 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:03:49Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
