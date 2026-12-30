@@ -1816,6 +1816,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T19:25:59Z jc-4 run-end 38m reason:other: budget of the run used, 2 reviews and thematiq#4337 posted stories:ConductionNL/thematiq#4332
 - 2026-12-30T18:58:13Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:01:25Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:26:57Z jc-6 run-end 30m reason:other: reviews posted (openregister#22075 approved, #22085 conflict fixed and handed back); session ending stories:ConductionNL/openregister#22075,ConductionNL/openregister#22085
 - 2026-12-30T19:17:21Z jc-5 end ConductionNL/thematiq#4332 first slice pushed (feature/4332/navigation-collapse), 3 reviews approved earlier, 2 posts/pushes refused by safety check
 - 2026-12-30T19:17:28Z jc-5 run-end 25m reason:other: two reviews and one conflict fix were refused by the safety check; stopped after the first slice of thematiq#4332 because the golden fixture wiring needs a PHP stack stories:ConductionNL/thematiq#4332
 2026-12-30T19:03:28Z jc-1 review learniq#4392 FIXED, keepiq#3134 FIXED, integriq#5031 FIXED, dossiq#11044 APPROVE, dossiq#11045 APPROVE, openregister#22461 APPROVE; PRs learniq#4395 keepiq#3140
