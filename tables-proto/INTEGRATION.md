@@ -60,8 +60,8 @@ Conflict lists taken at fork head 339108e3 (3433 merged since, at c93edadf) with
 
 Prototype branches that got commits after their merge, checked with the compare API against `proto/integration`:
 
-- Merged again: `proto/3442-contact-column`, `proto/3431-stat-widgets` (its test change was already in), `proto/3455-sidebar-editor` (kept integration's `form` key in PageTest), `proto/3448-detail-audit-lock` (kept integration's fuller activity value text and the Sidebar button).
-- Not yet, because they conflict with the rename and later work on this branch: `proto/3433-page-filter` (its Playwright spec), `proto/3438-public-form` (RowOCSController, storing column defaults on create), `proto/3441-calendar-item-column` (CalendarItemService), `proto/3453-visibility-editor` (about 40 files), `proto/3466-application-routes` and `proto/3457-app-templates` (openapi, routes). Other done prototypes are 2 to 21 commits ahead as well; the next run takes them one by one.
+- Merged again: `proto/3433-page-filter` (kept integration's two filter tests beside its new size test), `proto/3442-contact-column`, `proto/3431-stat-widgets` (its test change was already in), `proto/3455-sidebar-editor` (kept integration's `form` key in PageTest), `proto/3448-detail-audit-lock` (kept integration's fuller activity value text and the Sidebar button).
+- Not yet, because they conflict with the rename and later work on this branch: `proto/3438-public-form` (RowOCSController, storing column defaults on create), `proto/3441-calendar-item-column` (CalendarItemService), `proto/3453-visibility-editor` (about 40 files), `proto/3466-application-routes` and `proto/3457-app-templates` (openapi, routes). Other done prototypes are 2 to 21 commits ahead as well; the next run takes them one by one.
 
 The whole PHP unit suite passed on Nextcloud 35 with SQLite at f64758f7 (3,689 tests), and `npm run build` passes at 6fd551e7.
 
