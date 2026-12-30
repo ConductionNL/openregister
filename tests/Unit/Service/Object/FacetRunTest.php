@@ -23,7 +23,7 @@ final class FacetRunTest extends TestCase {
 
 		$run = new FacetRun(query: $query, startTime: microtime(true));
 
-		$this->assertSame($query, $run->query);
+		$this->assertSame(expected: $query, actual: $run->query);
 	}
 
 	public function testItCountsMillisecondsFromTheStartTimeRoundedToTwoDecimals(): void {
@@ -31,15 +31,15 @@ final class FacetRunTest extends TestCase {
 
 		$elapsed = $run->elapsedMs();
 
-		$this->assertGreaterThanOrEqual(2500.0, $elapsed);
-		$this->assertLessThan(2600.0, $elapsed);
-		$this->assertSame(round($elapsed, 2), $elapsed);
+		$this->assertGreaterThanOrEqual(expected: 2500.0, actual: $elapsed);
+		$this->assertLessThan(expected: 2600.0, actual: $elapsed);
+		$this->assertSame(expected: round($elapsed, 2), actual: $elapsed);
 	}
 
 	public function testARunThatStartedNowHasElapsedAlmostNothing(): void {
 		$run = new FacetRun(query: [], startTime: microtime(true));
 
-		$this->assertGreaterThanOrEqual(0.0, $run->elapsedMs());
-		$this->assertLessThan(500.0, $run->elapsedMs());
+		$this->assertGreaterThanOrEqual(expected: 0.0, actual: $run->elapsedMs());
+		$this->assertLessThan(expected: 500.0, actual: $run->elapsedMs());
 	}
 }
