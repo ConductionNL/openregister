@@ -2107,3 +2107,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T22:41:18Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:47:41Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:11:58Z cc-2 end ConductionNL/learniq#3614 slices preferences-api (PR #4408) and assignments (PR #4410); reviews: thematiq#4383, #4346, #4399 and .github#1429 approved, stackiq#3155 changes requested (duplicate of main)
+- 2026-12-30T23:11:58Z cc-2 run-end 25m reason:other: review queue empty and the remaining learniq scenarios need a live portal or the unbuilt course-quality change stories:ConductionNL/learniq#3614
