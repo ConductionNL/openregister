@@ -73,6 +73,8 @@ final class CompiledShapeLinks {
 	 * @return array<string, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The update callback receives the component IRI, which this pass does not need.
 	 */
 	private function qualifiedSiblings(array $compiled): array {
 		$own = array_map(fn (array $shape): array => $this->qualifiedShapes(constraints: $shape['constraints']), $compiled);
