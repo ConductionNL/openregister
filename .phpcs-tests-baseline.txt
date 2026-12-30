@@ -3415,7 +3415,6 @@ tests/Unit/Service/ConfigurationServiceAppImportsTest.php
 tests/Unit/Service/ConfigurationServiceCheckRemoteVersionGoldenTest.php
 tests/Unit/Service/ConfigurationServiceDelegationTest.php
 tests/Unit/Service/ConfigurationServiceTest.php
-tests/Unit/Service/Connection/ConnectionHealthReportBuilderTest.php
 tests/Unit/Service/Connection/ConnectionReportKindContractTest.php
 tests/Unit/Service/Connection/ConnectionReportPartsTest.php
 tests/Unit/Service/Connection/ConnectionReporterLlmProvidersTest.php

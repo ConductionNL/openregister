@@ -45,7 +45,7 @@ final class ConnectionHealthTemplateMailTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 		$this->mail = new ConnectionHealthTemplateMail(l10n: $l10n);
 	}//end setUp()
@@ -89,10 +89,10 @@ final class ConnectionHealthTemplateMailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAttentionCountsEveryAttentionRowButNotTheLimitNote(): void {
-		$mail = $this->mail->mail(json: self::busyRender(), now: new DateTimeImmutable('2026-11-13T07:00:00+00:00'));
+		$mail = $this->mail->mail(json: self::busyRender(), now: new DateTimeImmutable(datetime: '2026-11-13T07:00:00+00:00'));
 
-		$this->assertSame(4, $mail['attention']);
-		$this->assertSame('Connection report 2026-11-13: 4 need attention', $mail['subject']);
+		$this->assertSame(expected: 4, actual: $mail['attention']);
+		$this->assertSame(expected: 'Connection report 2026-11-13: 4 need attention', actual: $mail['subject']);
 	}//end testAttentionCountsEveryAttentionRowButNotTheLimitNote()
 
 	/**
@@ -101,10 +101,10 @@ final class ConnectionHealthTemplateMailTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLinesKeepTheOldOrder(): void {
-		$lines = $this->mail->mail(json: self::busyRender(), now: new DateTimeImmutable('2026-11-13T07:00:00+00:00'))['lines'];
+		$lines = $this->mail->mail(json: self::busyRender(), now: new DateTimeImmutable(datetime: '2026-11-13T07:00:00+00:00'))['lines'];
 
 		$this->assertSame(
-			[
+			expected: [
 				'Needs attention',
 				'Connections that need attention: opencatalogi: Mail (error) SMTP refused 2026-11-13T06:00:00+00:00',
 				'Synchronizations with a failed run: sync-1',
@@ -118,7 +118,7 @@ final class ConnectionHealthTemplateMailTest extends TestCase {
 				'pipelinq: KvK (ok)',
 				'Showing the first 1 of 2 runs (limit 1).',
 			],
-			$lines
+			actual: $lines
 		);
 	}//end testTheLinesKeepTheOldOrder()
 
@@ -128,13 +128,13 @@ final class ConnectionHealthTemplateMailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyRenderIsAllClear(): void {
-		$mail = $this->mail->mail(json: '{"sections":[]}', now: new DateTimeImmutable('2026-11-13T07:00:00+00:00'));
+		$mail = $this->mail->mail(json: '{"sections":[]}', now: new DateTimeImmutable(datetime: '2026-11-13T07:00:00+00:00'));
 
-		$this->assertSame(0, $mail['attention']);
-		$this->assertSame('Connection report 2026-11-13: all clear', $mail['subject']);
+		$this->assertSame(expected: 0, actual: $mail['attention']);
+		$this->assertSame(expected: 'Connection report 2026-11-13: all clear', actual: $mail['subject']);
 		$this->assertSame(
-			['Needs attention', 'Nothing needs attention.', 'Runs per source system', 'No scheduled pulls ran in this period.', 'All connections'],
-			$mail['lines']
+			expected: ['Needs attention', 'Nothing needs attention.', 'Runs per source system', 'No scheduled pulls ran in this period.', 'All connections'],
+			actual: $mail['lines']
 		);
 	}//end testAnEmptyRenderIsAllClear()
 
@@ -144,7 +144,7 @@ final class ConnectionHealthTemplateMailTest extends TestCase {
 	 * @return void
 	 */
 	public function testARenderThatIsNotAReportDocumentIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->mail->mail(json: 'not json', now: new DateTimeImmutable('2026-11-13T07:00:00+00:00'));
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->mail->mail(json: 'not json', now: new DateTimeImmutable(datetime: '2026-11-13T07:00:00+00:00'));
 	}//end testARenderThatIsNotAReportDocumentIsRefused()
 }//end class

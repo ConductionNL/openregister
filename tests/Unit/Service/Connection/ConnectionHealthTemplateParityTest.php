@@ -105,7 +105,7 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheConnectionsThatNeedAttentionAreTheSame(): void {
-		$condition = new ReportCondition($this->sections['attention-connections']['condition']);
+		$condition = new ReportCondition(condition: $this->sections['attention-connections']['condition']);
 		$picked = array_values(
 			array_filter(
 				$this->rows['app_connection'],
@@ -115,17 +115,17 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 
 		$old = array_values(
 			array_filter(
-				$this->oldRows('attention'),
+				$this->oldRows(section: 'attention'),
 				static fn (array $row): bool => in_array($row['status'], ['error', 'unavailable', 'limited', 'simulated'], true)
 			)
 		);
 
 		$this->assertSame(
-			array_column($old, 'status'),
-			array_column($picked, 'status')
+			expected: array_column($old, 'status'),
+			actual: array_column($picked, 'status')
 		);
-		$this->assertSame(array_column($old, 'name'), array_column($picked, $this->nameField('attention-connections')));
-		$this->assertCount(4, $picked);
+		$this->assertSame(expected: array_column($old, 'name'), actual: array_column($picked, $this->nameField(section: 'attention-connections')));
+		$this->assertCount(expectedCount: 4, haystack: $picked);
 	}//end testTheConnectionsThatNeedAttentionAreTheSame()
 
 	/**
@@ -134,12 +134,12 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSynchronizationsWithAFailedRunAreTheSame(): void {
-		$groups = $this->grouped($this->periodRuns(0), $this->sections['attention-failed']['condition']);
+		$groups = $this->grouped(runs: $this->periodRuns(periodsBack: 0), condition: $this->sections['attention-failed']['condition']);
 
-		$old = array_filter($this->oldRows('attention'), static fn (array $row): bool => str_contains($row['status'], 'runs failed'));
+		$old = array_filter($this->oldRows(section: 'attention'), static fn (array $row): bool => str_contains($row['status'], 'runs failed'));
 
-		$this->assertEqualsCanonicalizing($this->namesOf(array_keys($groups)), array_column($old, 'name'));
-		$this->assertSame(['sync-a' => 2], $groups);
+		$this->assertEqualsCanonicalizing(expected: $this->namesOf(ids: array_keys($groups)), actual: array_column($old, 'name'));
+		$this->assertSame(expected: ['sync-a' => 2], actual: $groups);
 	}//end testTheSynchronizationsWithAFailedRunAreTheSame()
 
 	/**
@@ -148,14 +148,14 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSynchronizationsThatStoppedRunningAreTheSame(): void {
-		$current = $this->asGroups($this->grouped($this->periodRuns(0), null));
-		$previous = $this->asGroups($this->grouped($this->periodRuns(1), null));
+		$current = $this->asGroups(groups: $this->grouped(runs: $this->periodRuns(periodsBack: 0), condition: null));
+		$previous = $this->asGroups(groups: $this->grouped(runs: $this->periodRuns(periodsBack: 1), condition: null));
 		$missing = (new ReportSectionPeriods())->missingFromPeriod($current, $previous);
 
-		$old = array_filter($this->oldRows('attention'), static fn (array $row): bool => $row['status'] === 'stopped running');
+		$old = array_filter($this->oldRows(section: 'attention'), static fn (array $row): bool => $row['status'] === 'stopped running');
 
-		$this->assertEqualsCanonicalizing($this->namesOf(array_column($missing, 'key')), array_column($old, 'name'));
-		$this->assertCount(1, $missing);
+		$this->assertEqualsCanonicalizing(expected: $this->namesOf(ids: array_column($missing, 'key')), actual: array_column($old, 'name'));
+		$this->assertCount(expectedCount: 1, haystack: $missing);
 	}//end testTheSynchronizationsThatStoppedRunningAreTheSame()
 
 	/**
@@ -164,18 +164,18 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStuckRunsAreTheSame(): void {
-		$condition = new ReportCondition($this->sections['attention-stuck']['condition']);
+		$condition = new ReportCondition(condition: $this->sections['attention-stuck']['condition']);
 		$picked = array_values(
 			array_filter(
-				$this->periodRuns(0),
+				$this->periodRuns(periodsBack: 0),
 				fn (array $row): bool => $condition->matches($row, $this->now())
 			)
 		);
 
-		$old = array_values(array_filter($this->oldRows('attention'), static fn (array $row): bool => $row['status'] === 'stuck'));
+		$old = array_values(array_filter($this->oldRows(section: 'attention'), static fn (array $row): bool => $row['status'] === 'stuck'));
 
-		$this->assertSame(array_column($old, 'last'), array_column($picked, 'startedAt'));
-		$this->assertCount(1, $picked);
+		$this->assertSame(expected: array_column($old, 'last'), actual: array_column($picked, 'startedAt'));
+		$this->assertCount(expectedCount: 1, haystack: $picked);
 	}//end testTheStuckRunsAreTheSame()
 
 	/**
@@ -186,11 +186,11 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 	 */
 	public function testTheRunsPerSynchronizationAreTheSame(): void {
 		$metrics = ReportGroupedTable::metrics(section: $this->sections['runs-per-source']);
-		$this->assertSame(['runs', 'found', 'created', 'updated', 'invalid'], array_column($metrics, 'as'));
+		$this->assertSame(expected: ['runs', 'found', 'created', 'updated', 'invalid'], actual: array_column($metrics, 'as'));
 
 		$template = [];
-		foreach ($this->periodRuns(0) as $run) {
-			$name = $this->namesOf([(string)$run['synchronizationId']])[0];
+		foreach ($this->periodRuns(periodsBack: 0) as $run) {
+			$name = $this->namesOf(ids: [(string)$run['synchronizationId']])[0];
 			foreach ($metrics as $metric) {
 				$value = 1;
 				if ($metric['metric'] === 'sum') {
@@ -202,18 +202,18 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 		}
 
 		$old = [];
-		foreach ($this->oldRows('runs') as $row) {
+		foreach ($this->oldRows(section: 'runs') as $row) {
 			foreach ($metrics as $metric) {
 				$old[$row['name']][$metric['as']] = (int)$row[$metric['as']];
 			}
 		}
 
-		$this->assertCount(3, $old);
+		$this->assertCount(expectedCount: 3, haystack: $old);
 		ksort($old);
 		ksort($template);
-		$this->assertSame($old, $template);
-		$this->assertSame(['runs' => 2, 'found' => 4, 'created' => 0, 'updated' => 0, 'invalid' => 0], $old['Pull B']);
-		$this->assertSame(['runs' => 4, 'found' => 0, 'created' => 10, 'updated' => 0, 'invalid' => 1], $old['Pull A']);
+		$this->assertSame(expected: $old, actual: $template);
+		$this->assertSame(expected: ['runs' => 2, 'found' => 4, 'created' => 0, 'updated' => 0, 'invalid' => 0], actual: $old['Pull B']);
+		$this->assertSame(expected: ['runs' => 4, 'found' => 0, 'created' => 10, 'updated' => 0, 'invalid' => 1], actual: $old['Pull A']);
 	}//end testTheRunsPerSynchronizationAreTheSame()
 
 	/**
@@ -223,12 +223,12 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSucceededAndFailedRunsPerSynchronizationAreTheSame(): void {
-		$succeeded = $this->grouped($this->periodRuns(0), $this->sections['runs-succeeded']['condition']);
-		$failed = $this->grouped($this->periodRuns(0), $this->sections['attention-failed']['condition']);
+		$succeeded = $this->grouped(runs: $this->periodRuns(periodsBack: 0), condition: $this->sections['runs-succeeded']['condition']);
+		$failed = $this->grouped(runs: $this->periodRuns(periodsBack: 0), condition: $this->sections['attention-failed']['condition']);
 
 		$old = [];
 		$template = [];
-		foreach ($this->oldRows('runs') as $row) {
+		foreach ($this->oldRows(section: 'runs') as $row) {
 			$old[$row['name']] = [(int)$row['succeeded'], (int)$row['failed']];
 		}
 
@@ -240,8 +240,8 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 
 		ksort($old);
 		ksort($template);
-		$this->assertSame($old, $template);
-		$this->assertSame(['Pull A' => [2, 2], 'Pull B' => [2, 0], 'Pull D' => [0, 0]], $old);
+		$this->assertSame(expected: $old, actual: $template);
+		$this->assertSame(expected: ['Pull A' => [2, 2], 'Pull B' => [2, 0], 'Pull D' => [0, 0]], actual: $old);
 	}//end testTheSucceededAndFailedRunsPerSynchronizationAreTheSame()
 
 	/**
@@ -254,12 +254,12 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 		$rows = $this->rows['app_connection'];
 		usort($rows, static fn (array $a, array $b): int => strcmp((string)$a[$sort], (string)$b[$sort]));
 
-		$old = $this->oldRows('connections');
-		$this->assertCount(6, $old);
+		$old = $this->oldRows(section: 'connections');
+		$this->assertCount(expectedCount: 6, haystack: $old);
 
-		$this->assertSame(array_column($old, 'app'), array_column($rows, 'app'));
-		$this->assertSame(array_column($old, 'status'), array_column($rows, 'status'));
-		$this->assertSame(array_column($old, 'name'), array_column($rows, $this->nameField('connections')));
+		$this->assertSame(expected: array_column($old, 'app'), actual: array_column($rows, 'app'));
+		$this->assertSame(expected: array_column($old, 'status'), actual: array_column($rows, 'status'));
+		$this->assertSame(expected: array_column($old, 'name'), actual: array_column($rows, $this->nameField(section: 'connections')));
 	}//end testEveryConnectionIsListedInTheSameOrder()
 
 	/**
@@ -282,7 +282,7 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 			}
 		}
 
-		$this->fail('Section ' . $section . ' lists no name column.');
+		$this->fail(message: 'Section ' . $section . ' lists no name column.');
 	}//end nameField()
 
 	/**
@@ -291,7 +291,7 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 	 * @return DateTimeImmutable
 	 */
 	private function now(): DateTimeImmutable {
-		return new DateTimeImmutable(self::NOW);
+		return new DateTimeImmutable(datetime: self::NOW);
 	}//end now()
 
 	/**
@@ -326,7 +326,7 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 	private function grouped(array $runs, ?string $condition): array {
 		$matcher = null;
 		if ($condition !== null) {
-			$matcher = new ReportCondition($condition);
+			$matcher = new ReportCondition(condition: $condition);
 		}
 
 		$groups = [];
