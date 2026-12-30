@@ -124,7 +124,23 @@ final class ObjectNotePosting {
 		$writer = $author();
 		$saved  = $this->created(draft: $this->draftOf(note: $note, author: $writer), author: $writer);
 		$noteId = (int)($saved['id'] ?? 0);
-		$owned  = $this->byId->owned(note: $note, noteId: $noteId);
+		$this->claimed(note: $note, noteId: $noteId);
+
+		return ['outcome' => 'created', 'noteId' => $noteId];
+	}//end post()
+
+	/**
+	 * Record a created note under its id, and in `noteId` mode mark it with its own id first.
+	 *
+	 * @param array $note   The note as the step gave it.
+	 * @param int   $noteId The created note.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-note-by-note-id/specs/flow-object-notes-and-follows/spec.md
+	 */
+	private function claimed(array $note, int $noteId): void {
+		$owned = $this->byId->owned(note: $note, noteId: $noteId);
 		if ($owned['externalId'] !== $note['externalId']) {
 			$this->linked(noteId: $noteId, source: $owned['source']);
 		}
@@ -132,9 +148,7 @@ final class ObjectNotePosting {
 		if ($owned['externalId'] !== null && isset($this->present[$note['uuid']]) === true) {
 			$this->present[$note['uuid']]['ids'][$owned['externalId']] = $noteId;
 		}
-
-		return ['outcome' => 'created', 'noteId' => $noteId];
-	}//end post()
+	}//end claimed()
 
 	/**
 	 * The outcome for a note the step does not write: a comment the source deleted
