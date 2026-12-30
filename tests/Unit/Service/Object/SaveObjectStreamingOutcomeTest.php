@@ -79,6 +79,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict::class)]
 class SaveObjectStreamingOutcomeTest extends TestCase {
 
 	/**

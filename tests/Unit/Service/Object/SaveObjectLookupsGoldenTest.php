@@ -49,6 +49,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 class SaveObjectLookupsGoldenTest extends TestCase {
 
 	private SaveObject $handler;

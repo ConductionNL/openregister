@@ -38,6 +38,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectReadScope::class)]
 final class SubjectObjectLoaderScopeTest extends TestCase {
 
 	private ObjectReaderInterface&MockObject $mapper;

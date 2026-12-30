@@ -52,6 +52,7 @@ require_once __DIR__ . '/FakeMemcache.php';
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackends::class)]
 class BreakerTransitionsTest extends TestCase {
 
 	private FakeMemcache $cache;

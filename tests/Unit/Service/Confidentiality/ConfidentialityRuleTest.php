@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReader::class)]
 final class ConfidentialityRuleTest extends TestCase {
 
 	private const PROPERTIES = [
