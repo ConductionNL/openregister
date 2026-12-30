@@ -1920,6 +1920,11 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Interaction\\ReadStateServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ReadStateServiceInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

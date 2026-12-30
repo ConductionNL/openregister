@@ -20,11 +20,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Interaction;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectReadState;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Interaction\AddressedObject;
 
 /**
  * The per-user read state of objects: mark, read back, count, invalidate and clean up.

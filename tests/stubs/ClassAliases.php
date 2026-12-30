@@ -46,6 +46,11 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Interaction {
+	interface ReadStateServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ReadStateServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Notification {
 	interface OutboundTransportInterface extends \OCA\OpenRegister\Notifications\Service\Notification\OutboundTransportInterface {
 	}
