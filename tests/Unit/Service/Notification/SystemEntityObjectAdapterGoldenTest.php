@@ -44,7 +44,7 @@ final class SystemEntityObjectAdapterGoldenTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function state(Entity $entity): array {
-		$adapter = new SystemEntityObjectAdapter($entity, 'system-slug');
+		$adapter = (new SystemEntityObjectAdapter())->wrap($entity, 'system-slug');
 		return [
 			'schema' => $adapter->getSchema(),
 			'register' => $adapter->getRegister(),

@@ -306,14 +306,12 @@ class ApiVersionMiddleware extends Middleware {
 	 * @param Response    $response  The response to decorate.
 	 * @param string|null $successor The successor version's identifier, or null when there is none.
 	 *
-	 * @return Response The decorated response.
+	 * @return void
 	 */
-	private function addSuccessorLink(Response $response, ?string $successor): Response {
+	private function addSuccessorLink(Response $response, ?string $successor): void {
 		if ($successor !== null) {
 			$response->addHeader('Link', '<' . self::CONTRACT_PATH . $successor . '/oas>; rel="successor-version"');
 		}
-
-		return $response;
 
 	}//end addSuccessorLink()
 

@@ -7,7 +7,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+  @spec openspec/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
 -->
 <template>
 	<SettingsSection
@@ -77,7 +77,7 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
 /**
  * The translation provider choice and the confirmation that record text is sent.
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+ * @spec openspec/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
  */
 export default {
 	name: 'TranslationConfiguration',
@@ -113,7 +113,7 @@ export default {
 		/**
 		 * Read the stored choice and the providers Nextcloud reports.
 		 *
-		 * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+		 * @spec openspec/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -148,7 +148,7 @@ export default {
 		/**
 		 * Show what the server answered.
 		 *
-		 * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+		 * @spec openspec/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
 		 * @param {object} data The stored settings and the providers.
 		 * @return {void}
 		 */
@@ -161,7 +161,7 @@ export default {
 		/**
 		 * The line naming a provider and where it runs.
 		 *
-		 * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+		 * @spec openspec/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
 		 * @param {{name: string, local: boolean}} provider The provider.
 		 * @return {string} The line.
 		 */
@@ -203,7 +203,7 @@ export default {
 		/**
 		 * Save the choice; the confirmation is sent only with Task Processing.
 		 *
-		 * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+		 * @spec openspec/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
 		 * @return {Promise<void>}
 		 */
 		async save() {

@@ -13,7 +13,7 @@
   are remembered per view, so going back from a record shows the tree as it
   was.
 
-  @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+  @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 -->
 <template>
 	<div class="records-tree" data-testid="records-tree">
@@ -159,7 +159,7 @@ export default {
 		 * The parent property the schema's hierarchy declares.
 		 *
 		 * @return {string|null}
-		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 		 */
 		parentField() {
 			return hierarchyParentField(this.schema)
@@ -208,7 +208,7 @@ export default {
 		 * Load the roots, then reopen what was open on this view before.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 		 */
 		async start() {
 			if (!this.parentField) {
@@ -228,7 +228,7 @@ export default {
 		 *
 		 * @param {number} page The page, from 1.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 		 */
 		async loadRoots(page) {
 			const first = page === 1
@@ -252,7 +252,7 @@ export default {
 		 * @param {Array<object>} objects The root records of this page.
 		 * @param {number} page The page, from 1.
 		 * @return {void}
-		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 		 */
 		applyRoots(objects, page) {
 			const nodes = treeNodes(objects, this.config)
@@ -266,7 +266,7 @@ export default {
 		 *
 		 * @param {string} id The node.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 		 */
 		async openBranch(id) {
 			const node = findNode(this.nodes, id)

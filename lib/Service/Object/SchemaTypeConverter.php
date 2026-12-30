@@ -19,7 +19,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+ * @spec openspec/specs/schema-driven-read-coercion/spec.md
  *
  * @since 2.x.x  Extracted from MagicSearchHandler::convertValueByType so both
  *               magic-mapper read paths (statistics + search) share one
@@ -81,7 +81,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 	 *
 	 * @return mixed The schema-typed PHP value.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	#[\Override]
 	public function convertValue(mixed $value, string $schemaType): mixed {
@@ -129,7 +129,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 	 *
 	 * @return mixed Converted value.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function convertString(mixed $value): mixed {
 		if (is_string($value) === true) {
@@ -166,7 +166,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 	 *
 	 * @return mixed The decoded container or the string.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function decodedJsonContainer(string $value): mixed {
 		$trimmed = trim($value);
@@ -328,7 +328,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 	 *
 	 * @return bool Coerced boolean.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function convertBoolean(mixed $value): bool {
 		if (is_bool($value) === true) {
@@ -352,7 +352,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 	 *
 	 * @return mixed Integer value or original on non-numeric input.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function convertInteger(mixed $value): mixed {
 		if (is_numeric($value) === true) {
@@ -372,7 +372,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 	 *
 	 * @return mixed Float value or original on non-numeric input.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function convertNumber(mixed $value): mixed {
 		if (is_numeric($value) === true) {
@@ -413,7 +413,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 	 *
 	 * @return mixed Decoded array, original array, or original string.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function convertArrayOrObject(mixed $value): mixed {
 		if (is_string($value) === true) {

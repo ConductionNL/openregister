@@ -130,22 +130,35 @@ class SubjectDeclaredFieldIndex {
 
 		$grouped = [];
 		foreach ($this->targets(type: $query->type) as [$table, $type, $field]) {
-			foreach ($this->search(table: $table, field: $field, subjectId: $subjectId, scope: [$rbac, $multitenancy]) as $object) {
-				$key = self::groupKey(object: $object);
-				if ($key === null) {
-					continue;
-				}
-
-				$grouped[$key] = self::withReason(
-					entry: ($grouped[$key] ?? self::entryOf(object: $object)),
-					reason: ['type' => (string)$type, 'field' => $field]
-				);
-			}
+			$found   = $this->search(table: $table, needle: compact('field', 'subjectId', 'rbac', 'multitenancy'));
+			$grouped = self::groupFound(grouped: $grouped, found: $found, reason: ['type' => (string)$type, 'field' => $field]);
 		}
 
 		return $grouped;
 
 	}//end discover()
+
+	/**
+	 * The grouped entries with the objects one field search found added.
+	 *
+	 * @param array<string, array<string, mixed>> $grouped The entries so far.
+	 * @param iterable<ObjectEntity>              $found   The objects the search returned.
+	 * @param array{type: string, field: string}  $reason  The id type and field searched.
+	 *
+	 * @return array<string, array{object_id: int, object_uuid: string, subjectFields: list<array{type: string, field: string}>}>
+	 */
+	private static function groupFound(array $grouped, iterable $found, array $reason): array {
+		foreach ($found as $object) {
+			$key = self::groupKey(object: $object);
+			if ($key === null) {
+				continue;
+			}
+
+			$grouped[$key] = self::withReason(entry: ($grouped[$key] ?? self::entryOf(object: $object)), reason: $reason);
+		}
+
+		return $grouped;
+	}//end groupFound()
 
 	/**
 	 * Every table and declared field to search, schema by schema, register by register.
@@ -264,28 +277,27 @@ class SubjectDeclaredFieldIndex {
 	 * The search narrows; the exact check decides, so nothing a looser
 	 * database comparison lets through reaches the result.
 	 *
-	 * @param array{register: int, schema: int} $table     The register and schema.
-	 * @param string                            $field     The declared field.
-	 * @param string                            $subjectId The subject id.
-	 * @param array{0: bool, 1: bool}           $scope     RBAC and tenant scoping.
+	 * @param array{register: int, schema: int}                                      $table  The register and schema.
+	 * @param array{field: string, subjectId: string, rbac: bool, multitenancy: bool} $needle The declared field, the subject id,
+	 *                                                                                        and whether RBAC and tenant scoping apply.
 	 *
 	 * @return list<ObjectEntity>
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-declared-field-results-are-scoped-and-held-like-entity-index-results
 	 */
-	private function search(array $table, string $field, string $subjectId, array $scope): array {
+	private function search(array $table, array $needle): array {
 		try {
 			$found = $this->objects->searchObjects(
-				query: ['@self' => $table, $field => $subjectId, '_limit' => self::SEARCH_LIMIT, '_drafts' => self::DRAFTS_TOO],
-				_rbac: $scope[0],
-				_multitenancy: $scope[1]
+				query: ['@self' => $table, $needle['field'] => $needle['subjectId'], '_limit' => self::SEARCH_LIMIT, '_drafts' => self::DRAFTS_TOO],
+				_rbac: $needle['rbac'],
+				_multitenancy: $needle['multitenancy']
 			);
 		} catch (\Throwable $e) {
-			$this->searchFailed(context: ['schema' => $table['schema'], 'register' => $table['register'], 'field' => $field, 'error' => $e::class]);
+			$this->searchFailed(context: ['schema' => $table['schema'], 'register' => $table['register'], 'field' => $needle['field'], 'error' => $e::class]);
 			return [];
 		}
 
-		return self::exactMatches(found: $found, needle: ['field' => $field, 'subjectId' => $subjectId]);
+		return self::exactMatches(found: $found, needle: $needle);
 
 	}//end search()
 

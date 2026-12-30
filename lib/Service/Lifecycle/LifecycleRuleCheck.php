@@ -59,7 +59,7 @@ final class LifecycleRuleCheck {
 	 *                                              the same dialect when not given.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
 		private readonly ConditionDialect $dialect,

@@ -15,11 +15,10 @@ use Error;
 use OCA\OpenRegister\Repair\Support\RepairStore;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Repair\Support\RepairStore
- */
+#[CoversClass(\OCA\OpenRegister\Repair\Support\RepairStore::class)]
 final class RepairStoreTest extends TestCase {
 
 	/**

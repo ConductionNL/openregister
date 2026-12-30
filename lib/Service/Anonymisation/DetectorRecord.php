@@ -27,7 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\DetectorRecordInterface;
  * Errors reading the state propagate; the run that asks decides (it logs and
  * stores no record).
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
  */
 final class DetectorRecord implements DetectorRecordInterface {
 
@@ -46,7 +46,7 @@ final class DetectorRecord implements DetectorRecordInterface {
 	 *
 	 * @return string|null The JSON record, or null.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	#[\Override]
 	public function detectorRecord(): ?string {

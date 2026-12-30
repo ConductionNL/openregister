@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationInterface;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,7 +47,7 @@ final class GeneratedIdentifierDeclarationReaderTest extends TestCase {
 		$this->assertEquals($direct, $read);
 		$this->assertSame('case', $read->sequence());
 		$this->assertSame($direct->periodAt(moment: $moment), $read->periodAt(moment: $moment));
-		$this->assertSame($direct->render(sequenceValue: 7, moment: $moment), $read->render(sequenceValue: 7, moment: $moment));
+		$this->assertSame($direct->render(draw: new SequenceDraw(value: 7), moment: $moment), $read->render(draw: new SequenceDraw(value: 7), moment: $moment));
 		$this->assertSame($direct->parse(value: 'Z-2026-0120'), $read->parse(value: 'Z-2026-0120'));
 	}//end testADeclaredPropertyYieldsTheSameDeclaration()
 

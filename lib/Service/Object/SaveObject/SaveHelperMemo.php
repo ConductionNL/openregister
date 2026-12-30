@@ -87,4 +87,11 @@ final class SaveHelperMemo {
 	 * @var OrphanDeletionGuard|null
 	 */
 	public ?OrphanDeletionGuard $orphanGuard = null;
+
+	/**
+	 * What the cascades of the running save collect (created sub-objects, permission modes, pending orphans).
+	 *
+	 * @var SaveCascadeState|null
+	 */
+	public ?SaveCascadeState $cascade = null;
 }//end class

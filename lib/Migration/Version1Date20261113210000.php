@@ -80,6 +80,19 @@ class Version1Date20261113210000 extends TargetedMigrationStep {
 			return;
 		}
 
+		$this->createIndex(output: $output);
+	}//end afterTargetedSchemaChange()
+
+	/**
+	 * Create the partial index, reporting a refused statement as a warning.
+	 *
+	 * @param IOutput $output Output for the migration process.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
+	 */
+	private function createIndex(IOutput $output): void {
 		$table = $this->connection->getQueryBuilder()->getTableName('openregister_audit_trails');
 		try {
 			$this->connection->executeStatement(
@@ -91,5 +104,5 @@ class Version1Date20261113210000 extends TargetedMigrationStep {
 		}
 
 		$output->info('Created ' . self::INDEX . ' (or it was already present).');
-	}//end afterTargetedSchemaChange()
+	}//end createIndex()
 }//end class

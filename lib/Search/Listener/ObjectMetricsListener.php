@@ -97,29 +97,44 @@ class ObjectMetricsListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		$announcements = new SoftDeleteAnnouncements(consumer: 'metrics');
-		$softDeleted   = $announcements->deletedObject(event: $event);
-		if ($softDeleted !== null) {
-			// One soft delete is one delete metric, whether it arrives as the update that stamps it, the soft delete event, or both.
-			if ($announcements->isFirst(object: $softDeleted) === true) {
-				$this->record(metricType: MetricsService::METRIC_OBJECT_DELETED, object: $softDeleted);
-			}
-
+		if ($this->handledAsSoftDelete(event: $event) === true) {
 			return;
 		}
 
 		$metricType = $this->metricTypeFor(event: $event);
-		if ($metricType === null) {
-			return;
-		}
-
-		$object = $this->objectFor(event: $event);
-		if ($object === null) {
+		$object     = $this->objectFor(event: $event);
+		if ($metricType === null || $object === null) {
 			return;
 		}
 
 		$this->record(metricType: $metricType, object: $object);
 	}//end handle()
+
+	/**
+	 * Record the delete metric for a soft delete, once per object.
+	 *
+	 * One soft delete is one delete metric, whether it arrives as the update that stamps it,
+	 * the soft delete event, or both.
+	 *
+	 * @param Event $event Inbound dispatcher event.
+	 *
+	 * @return bool True when the event announces a soft delete (recorded or already counted).
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#crud-operation-counters
+	 */
+	private function handledAsSoftDelete(Event $event): bool {
+		$announcements = new SoftDeleteAnnouncements(consumer: 'metrics');
+		$softDeleted   = $announcements->deletedObject(event: $event);
+		if ($softDeleted === null) {
+			return false;
+		}
+
+		if ($announcements->isFirst(object: $softDeleted) === true) {
+			$this->record(metricType: MetricsService::METRIC_OBJECT_DELETED, object: $softDeleted);
+		}
+
+		return true;
+	}//end handledAsSoftDelete()
 
 	/**
 	 * Record one CRUD metric; a failure is logged, never thrown.

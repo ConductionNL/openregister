@@ -216,19 +216,6 @@ parameters:
             identifier: void.pure
             path: lib/Db/ConfigurationMapper.php
 
-        # SystemEntityObjectAdapter is a VIRTUAL ObjectEntity: it is only ever
-        # built by `new SystemEntityObjectAdapter(entity:, systemSlug:)` in
-        # SystemEntityNotificationListener, never hydrated from a database row.
-        # PHPStan flags its required constructor parameters because the parent
-        # (OCP Entity, via ObjectEntity) exposes fromRow()/fromParams() static
-        # factories that do `new static()` — a path this subclass never takes.
-        # Giving the parameters defaults would let a caller build a meaningless
-        # adapter with no entity and no slug, which is worse than the warning.
-        -
-            message: '#Parameter \#[12] \$(entity|systemSlug) of method .+SystemEntityObjectAdapter::__construct\(\) is not optional#'
-            identifier: parameter.notOptional
-            path: lib/Notifications/Service/Notification/SystemEntityObjectAdapter.php
-
         # OCP types IDBConnection::executeQuery()'s $params as `string[]`, but
         # bound parameters are legitimately int/float/null too — the narrow stub
         # does not describe the real contract. Belongs in the shared base the

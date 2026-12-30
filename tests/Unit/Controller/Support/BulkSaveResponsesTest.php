@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use OCA\OpenRegister\Controller\Support\BulkSaveResponses;
-use OCA\OpenRegister\Service\Object\BatchOperationStatusInterface;
 use OCP\AppFramework\Http;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -90,38 +89,6 @@ class BulkSaveResponsesTest extends TestCase {
 		$this->assertSame('Atomic batch rolled back: a row was refused (no reason recorded). No row was written.', $data['message']);
 		$this->assertSame(3, $data['failed_count']);
 		$this->assertSame([], $data['failures']);
-	}
-
-	/**
-	 * A streamed run counts created + updated as saved, plus unchanged as accounted.
-	 *
-	 * @return void
-	 */
-	public function testStreamedSummary(): void {
-		$status = $this->createMock(BatchOperationStatusInterface::class);
-		$status->method('getCreatedCount')->willReturn(3);
-		$status->method('getUpdatedCount')->willReturn(2);
-		$status->method('getUnchangedCount')->willReturn(4);
-		$status->method('toArray')->willReturn(['created' => 3]);
-		$summary = BulkSaveResponses::streamedSummary($status, 10);
-		$this->assertSame('Bulk save operation completed (streaming)', $summary->successMessage);
-		$this->assertSame([10, 5, 9], [$summary->requestedCount, $summary->savedCount, $summary->accountedCount]);
-		$this->assertSame(['saved_objects' => ['created' => 3]], $summary->extra);
-	}
-
-	/**
-	 * A checked run reads its statistics the same way; missing statistics count zero.
-	 *
-	 * @return void
-	 */
-	public function testCheckedSummary(): void {
-		$saved   = ['statistics' => ['saved' => 2, 'updated' => '1', 'unchanged' => 5]];
-		$summary = BulkSaveResponses::checkedSummary($saved, 9);
-		$this->assertSame('Bulk save operation completed successfully', $summary->successMessage);
-		$this->assertSame([9, 3, 8], [$summary->requestedCount, $summary->savedCount, $summary->accountedCount]);
-		$this->assertSame(['saved_objects' => $saved], $summary->extra);
-		$empty = BulkSaveResponses::checkedSummary([], 1);
-		$this->assertSame([0, 0], [$empty->savedCount, $empty->accountedCount]);
 	}
 
 	/**

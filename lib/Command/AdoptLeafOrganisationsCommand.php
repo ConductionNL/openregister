@@ -205,7 +205,11 @@ class AdoptLeafOrganisationsCommand extends Command {
 		$uuids = self::rowUuids(rows: $rows);
 		$tally = ['removed' => 0, 'kept' => 0, 'failed' => 0];
 		if ($uuids !== []) {
-			$tally = $this->rollbackFor(run: $run)->run(uuids: $uuids, output: $run->output);
+			$rollback = new AdoptionRollback(organisationMapper: $this->stores->organisationMapper);
+			$tally    = match ($run->dryRun) {
+				true => $rollback->preview(uuids: $uuids, output: $run->output),
+				false => $rollback->run(uuids: $uuids, output: $run->output),
+			};
 		}
 
 		$run->output->writeln(
@@ -218,19 +222,6 @@ class AdoptLeafOrganisationsCommand extends Command {
 
 		return self::exitCode(tally: $tally);
 	}//end rollBack()
-
-	/**
-	 * The rollback of an adoption, writing only when the run is not dry.
-	 *
-	 * @param AdoptionRun $run Whether the run only reports.
-	 *
-	 * @return AdoptionRollback The rollback.
-	 *
-	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
-	 */
-	private function rollbackFor(AdoptionRun $run): AdoptionRollback {
-		return new AdoptionRollback(organisationMapper: $this->stores->organisationMapper, dryRun: $run->dryRun);
-	}//end rollbackFor()
 
 	/**
 	 * The non-empty uuids of the given leaf rows, in order.
