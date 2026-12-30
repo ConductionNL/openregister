@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\ContextsControllerServices;
 use OCA\OpenRegister\Controller\Support\SchemaDocumentAccess;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShapesGraphAdvertisingControllerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -46,7 +47,7 @@ use OCP\IRequest;
  *
  * @spec openspec/specs/json-ld-output/spec.md
  */
-class ContextsController extends Controller {
+class ContextsController extends Controller implements ShapesGraphAdvertisingControllerInterface {
 	/**
 	 * Who may read which schema document, and how it is cached.
 	 *
@@ -163,4 +164,16 @@ class ContextsController extends Controller {
 		$response->addHeader('Cache-Control', $cacheControl);
 		return $response;
 	}//end contextResponse()
+
+	/**
+	 * The actions whose successful answers link to the schema's SHACL shapes.
+	 *
+	 * @return list<string> The action names.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
+	 */
+	#[\Override]
+	public function shapesGraphActions(): array {
+		return ['schema'];
+	}//end shapesGraphActions()
 }//end class

@@ -1376,7 +1376,6 @@ Files/Db/ChunkMapper.php,292,Files,Files,Files/Db/ChunkMapper.php,14,59,Files
 Files/Db/ChunkKeywordSearch.php,,Files,,,,,Files
 Files/Db/ObjectChunks.php,,Files,,,,,Files
 Files/Db/ObjectChunkUuidPlan.php,,Files,,,,,Files
-Middleware/ShapesGraphLinkMiddleware.php,,Middleware,,,,,Core
 Migration/Version1Date20261227100000.php,,Migration,,,,,Files
 Migration/Version1Date20261228220000.php,,Migration,,,,,Integrations
 Files/Db/ChunkRelationCarryOver.php,,Files,,,,,Files

@@ -22,8 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Middleware;
 
-use OCA\OpenRegister\Controller\ContextsController;
-use OCA\OpenRegister\Controller\ObjectsController;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShapesGraphAdvertisingControllerInterface;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
 use OCP\IRequest;
@@ -42,16 +41,6 @@ class ShapesGraphLinkMiddleware extends Middleware {
 	 * The relation type of the link.
 	 */
 	public const REL = 'http://www.w3.org/ns/shacl#shapesGraph';
-
-	/**
-	 * The actions that advertise the shapes, per controller class.
-	 *
-	 * @var array<class-string, array<int, string>>
-	 */
-	private const ACTIONS = [
-		ObjectsController::class  => ['index', 'show'],
-		ContextsController::class => ['schema'],
-	];
 
 	/**
 	 * Constructor.
@@ -113,16 +102,14 @@ class ShapesGraphLinkMiddleware extends Middleware {
 	 * @param mixed  $controller The controller.
 	 * @param string $methodName The action.
 	 *
-	 * @return bool True for objects#index, objects#show and contexts#schema.
+	 * @return bool True for an action its controller names (objects#index, objects#show, contexts#schema).
 	 */
 	private static function advertises(mixed $controller, string $methodName): bool {
-		foreach (self::ACTIONS as $class => $methods) {
-			if ($controller instanceof $class && in_array($methodName, $methods, true) === true) {
-				return true;
-			}
+		if (($controller instanceof ShapesGraphAdvertisingControllerInterface) === false) {
+			return false;
 		}
 
-		return false;
+		return in_array($methodName, $controller->shapesGraphActions(), true);
 	}//end advertises()
 
 	/**

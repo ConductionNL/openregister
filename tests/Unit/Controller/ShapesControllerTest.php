@@ -144,7 +144,7 @@ final class ShapesControllerTest extends TestCase {
 			static fn (string $route, array $parameters): string => '/index.php/apps/openregister/api/shapes/'.$parameters['register'].'/'.$parameters['schema']
 		);
 		$objectRead = (new ShapesGraphLinkMiddleware(request: $this->request, urls: $urls))
-			->afterController($this->createMock(ObjectsController::class), 'show', new DataResponse(['id' => 'abc']));
+			->afterController($this->createPartialMock(ObjectsController::class, []), 'show', new DataResponse(['id' => 'abc']));
 
 		$link = self::headersOf($objectRead)['Link'];
 		$this->assertMatchesRegularExpression('~^<([^>]+)>; rel="http://www\\.w3\\.org/ns/shacl\\#shapesGraph"$~', $link);

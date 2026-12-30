@@ -199,6 +199,7 @@ use RuntimeException;
  */
 class ObjectsController extends Controller implements
 	SchemaChangeReportingControllerInterface,
+	\OCA\OpenRegister\Kernel\Contracts\Core\ShapesGraphAdvertisingControllerInterface,
 	PortalPropertyScopedControllerInterface,
 	ObjectListingInterface
 {
@@ -9019,4 +9020,16 @@ class ObjectsController extends Controller implements
 
 		return $body;
 	}//end withUniqueHintWarnings()
+
+	/**
+	 * The actions whose successful answers link to the schema's SHACL shapes.
+	 *
+	 * @return list<string> The action names.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
+	 */
+	#[\Override]
+	public function shapesGraphActions(): array {
+		return ['index', 'show'];
+	}//end shapesGraphActions()
 }//end class

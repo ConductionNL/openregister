@@ -23,6 +23,8 @@ use ReflectionProperty;
  * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
  */
 #[CoversClass(ShapesGraphLinkMiddleware::class)]
+#[CoversClass(ObjectsController::class)]
+#[CoversClass(ContextsController::class)]
 final class ShapesGraphLinkMiddlewareTest extends TestCase {
 	private const SHAPES = '/index.php/apps/openregister/api/shapes/personen/persoon';
 
@@ -52,9 +54,9 @@ final class ShapesGraphLinkMiddlewareTest extends TestCase {
 	public function testObjectReadListAndContextCarryTheShapesLink(): void {
 		$expected = '<'.self::SHAPES.'>; rel="http://www.w3.org/ns/shacl#shapesGraph"';
 		$cases    = [
-			[$this->createMock(ObjectsController::class), 'show'],
-			[$this->createMock(ObjectsController::class), 'index'],
-			[$this->createMock(ContextsController::class), 'schema'],
+			[$this->createPartialMock(ObjectsController::class, []), 'show'],
+			[$this->createPartialMock(ObjectsController::class, []), 'index'],
+			[$this->createPartialMock(ContextsController::class, []), 'schema'],
 		];
 		foreach ($cases as [$controller, $method]) {
 			$response = $this->middleware()->afterController($controller, $method, new DataResponse([]));
@@ -64,10 +66,10 @@ final class ShapesGraphLinkMiddlewareTest extends TestCase {
 	}//end testObjectReadListAndContextCarryTheShapesLink()
 
 	public function testOtherActionsFailuresAndMissingParametersCarryNoLink(): void {
-		$objects = $this->createMock(ObjectsController::class);
+		$objects = $this->createPartialMock(ObjectsController::class, []);
 		$cases   = [
 			[$objects, 'update', new DataResponse([])],
-			[$this->createMock(ContextsController::class), 'register', new DataResponse([])],
+			[$this->createPartialMock(ContextsController::class, []), 'register', new DataResponse([])],
 			[$this->createMock(SchemasController::class), 'show', new DataResponse([])],
 			[$objects, 'show', new DataResponse([], Http::STATUS_NOT_FOUND)],
 		];
@@ -87,7 +89,7 @@ final class ShapesGraphLinkMiddlewareTest extends TestCase {
 			}
 		};
 
-		$this->middleware()->afterController($this->createMock(ObjectsController::class), 'index', $response);
+		$this->middleware()->afterController($this->createPartialMock(ObjectsController::class, []), 'index', $response);
 
 		$this->assertSame(
 			'</next>; rel="next", <'.self::SHAPES.'>; rel="http://www.w3.org/ns/shacl#shapesGraph"',
