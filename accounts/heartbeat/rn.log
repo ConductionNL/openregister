@@ -2057,3 +2057,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T12:04:15Z rn-4 run-end 20m reason:other: Actions billing failure org-wide, review queue empty, one coverage slice opened stories:ConductionNL/decidiq#3238
 2026-12-30T12:03:30Z rn-8 end ConductionNL/openregister#22154 PR 22454 object write path units within the gate-122 bounds; openregister#22330 clock task pushed, claim kept
 - 2026-12-30T12:03:30Z rn-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#22154,ConductionNL/openregister#22330
+- 2026-12-30T12:11:28Z rn-2 run-end 33m reason:other: ran out of buildable slices in the time left; claim kept on openregister#22419 (PR 22455, seed card and flow runs pane remain) stories:ConductionNL/openregister#22419,ConductionNL/openregister#22273
