@@ -68,6 +68,7 @@ class MalformedJsonBodyTest extends TestCase {
 		$this->assertNotNull($refusal);
 		$this->assertSame(400, $refusal->getStatus());
 		$this->assertSame(MalformedJsonBody::MESSAGE, $refusal->getData()['error']);
+		$this->assertSame('Syntax error', $refusal->getData()['detail']);
 	}//end testTrailingCommaIsRefused()
 
 	/**
