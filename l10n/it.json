@@ -3419,6 +3419,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug o uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "Il processo {id} è in attesa che tu lo confermi, nella pagina dei processi in blocco.",
         "Last run": "Ultima esecuzione",
+        "Runs this week": "Esecuzioni di questa settimana",
         "Leave empty to search every register": "Lascia vuoto per cercare in tutti i registri",
         "Never": "Mai",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "Nessun motore gestisce l'operatore «{op}». Il salvataggio dello schema lo rifiuterebbe.",

@@ -49,12 +49,12 @@ final class TransitionSaveTest extends TestCase {
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('callers')]
 	public function testTheDataIsSavedAsTheActingUserForTheObjectsOwnTable(bool $asSystem, bool $filtered): void {
-		$user = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$saved = new ObjectEntity();
 
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('saveObject')
 			->with(
 				['status' => 'closed'],

@@ -62,7 +62,7 @@ class LockReleaseRecorderTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->events = [];
-		$this->audit  = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$this->audit  = $this->createMock(type: AuditTrailMapperInterface::class);
 		$this->audit->method('writeObjectEvent')->willReturnCallback(
 			function (ObjectAuditEntry $entry): void {
 				$this->events[] = 'event:' . $entry->action;
@@ -75,13 +75,13 @@ class LockReleaseRecorderTest extends TestCase {
 				return new AuditTrail();
 			}
 		);
-		$this->runLocks = $this->createMock(originalClassName: RunLockRegistry::class);
+		$this->runLocks = $this->createMock(type: RunLockRegistry::class);
 		$this->runLocks->method('forget')->willReturnCallback(
 			function (string $runUuid, string $objectUuid): void {
 				$this->events[] = 'forget:' . $runUuid . ':' . $objectUuid;
 			}
 		);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->logger->method('info')->willReturnCallback(
 			function (string $message): void {
 				$this->events[] = 'info:' . $message;
@@ -103,9 +103,9 @@ class LockReleaseRecorderTest extends TestCase {
 		}
 
 		$stores = new LockStores(
-			magicMapper: $this->createMock(originalClassName: MagicMapperInterface::class),
+			magicMapper: $this->createMock(type: MagicMapperInterface::class),
 			auditTrailMapper: $this->audit,
-			advisory: $this->createMock(originalClassName: AdvisoryLockStore::class),
+			advisory: $this->createMock(type: AdvisoryLockStore::class),
 			runLocks: $runLocks
 		);
 

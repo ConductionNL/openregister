@@ -337,14 +337,14 @@ class ObjectServiceDeleteObjectsGoldenTest extends TestCase {
 		$inject('registerMapper', $registerMapper);
 		$inject('removal', new ObjectRemovalServices(
 			deleteHandler: $deleteHandler,
-			cascadingHandler: $this->createMock(originalClassName: CascadingHandler::class),
-			mergeHandler: $this->createMock(originalClassName: MergeHandler::class),
-			migrationHandler: $this->createMock(originalClassName: MigrationHandler::class)
+			cascadingHandler: $this->createMock(type: CascadingHandler::class),
+			mergeHandler: $this->createMock(type: MergeHandler::class),
+			migrationHandler: $this->createMock(type: MigrationHandler::class)
 		));
 		$inject('storage', new ObjectStorageServices(
-			fileService: $this->createMock(originalClassName: ObjectFolderAccessInterface::class),
+			fileService: $this->createMock(type: ObjectFolderAccessInterface::class),
 			cacheHandler: $cache,
-			objectSourceRegistry: $this->createMock(originalClassName: ObjectSourceRegistry::class)
+			objectSourceRegistry: $this->createMock(type: ObjectSourceRegistry::class)
 		));
 		$inject('logger', $logger);
 		$inject('caller', new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $groups));
