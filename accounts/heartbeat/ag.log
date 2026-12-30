@@ -1031,3 +1031,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T18:40:32Z ag-7 run-end 34m reason:other: correction of the earlier run-end line, which was written at 31m; worked on until the window closed stories:ConductionNL/pipelinq#5660,ConductionNL/openregister#22278,ConductionNL/.github#1181
 2026-12-30T18:38:44Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:44:28Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
