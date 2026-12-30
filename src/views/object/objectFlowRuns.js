@@ -1,4 +1,4 @@
-/**
+/*!
  * The flow runs that changed an object, read from the object's own audit
  * trail rows (flow-object-attribution): every row a run wrote names the run,
  * the node and the step. A run that has since been pruned still has these

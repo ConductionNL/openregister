@@ -1,4 +1,4 @@
-/**
+/*!
  * The closed catalogue vocabularies of a schema, with their labels, for the
  * schema dialog's Catalogue tab and the schemas list (change
  * modelling-type-catalogue-metadata, design D-2). The values are the ones
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { translate as t } from '@nextcloud/l10n'
 
 /**
