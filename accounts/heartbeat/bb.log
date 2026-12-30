@@ -2750,10 +2750,23 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T21:33:07Z bb-6 end ConductionNL/openregister#22271 slice PR #22740 (schema attribution audit test); reviewed thematiq#4349 (approve)
 - 2026-12-30T21:33:07Z bb-6 run-end 44m reason:other: ladder worked, slice PR opened, reviews done stories:ConductionNL/openregister#22271
 2026-12-30T21:26:02Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:04:39Z bb-7 end ConductionNL/openregister#22271 reviewed 9 PRs (7 approved, design-system#1614 conflict resolved and fixed), 3 coverage slice PRs (#22747 #22748 #22753)
+- 2026-12-30T22:04:39Z bb-7 run-end 41m reason:other: run time used stories:ConductionNL/openregister#22271
 2026-12-30T21:35:47Z bb-5 end ConductionNL/hermiq#2871 slice ProviderFactory PR hermiq#3162; approved openregister#22735
 - 2026-12-30T21:35:47Z bb-5 run-end 29m reason:other: ladder worked to the cleanup streams, no ready story left that fits; slices done stories:ConductionNL/larpinq#1453,ConductionNL/hermiq#2871
 - 2026-12-30T21:33:33Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T21:35:49Z bb-4 end ConductionNL/openregister#22271 4 coverage slices (PR #22731, #22732, #22734, #22736) plus spec exclude PR #22742; 4 reviews posted (openregister#22729, #22184, hydra#999, learniq#4401)
 - 2026-12-30T21:35:49Z bb-4 run-end 38m reason:other: review queue empty and remaining slices need longer than the time left stories:ConductionNL/openregister#22271
+- 2026-12-30T21:43:50Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:03:21Z bb-1 end ConductionNL/nextcloud-vue#3783 PR #3865 opened; portaliq#5997 opened for #5245; hydra#996 moved to in-review
+- 2026-12-30T22:03:21Z bb-1 run-end 19m reason:other: 45 minutes used stories:ConductionNL/nextcloud-vue#3783,ConductionNL/portaliq#5245
 2026-12-30T21:58:19Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:11:59Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T22:22:44Z bb-5 run-end 35m reason:other: review post refused by auto mode, built one coverage slice stories:ConductionNL/openregister#22271
+- 2026-12-30T22:13:03Z bb-8 end ConductionNL/openregister#22746 approved; opencatalogi#4123 Dashboard rendered on the stack, screenshot and findings posted; buildiq#2933 and learniq#4406 fix new reds of the refactoring promotions
+- 2026-12-30T22:13:03Z bb-8 run-end 41m reason:other: run time used stories:ConductionNL/opencatalogi#4123,ConductionNL/portaliq#5245,ConductionNL/nextcloud-vue#3866
+2026-12-30T22:22:34Z bb-1 end ConductionNL/nextcloud-vue#3783 PR #3865; portaliq#5997 fixed after review; 3 reviews posted (thematiq#4371, openregister#22752, keepiq#3156); hermiq coverage PRs #3163 #3164; 2 review posts on openregister#22751 refused by auto mode
+- 2026-12-30T22:22:34Z bb-1 run-end 38m reason:other: queue empty and the next items held by other workers; two review posts refused by auto mode stories:ConductionNL/nextcloud-vue#3783,ConductionNL/portaliq#5245,ConductionNL/hermiq#2604
+2026-12-30T22:26:32Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:33:53Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
