@@ -2699,3 +2699,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T19:33:18Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:45:51Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:25:03Z bb-1 end reviews: approved shillinq#4846,#4956,#5079,#5182 hermiq#3096 openregister#22568,#22601,#22332,#22115 thematiq#4256,#4257,#4219 learniq#4319 portaliq#5982,#5987,#5952,#5993 integriq#5990,#5981 workspace-demo#447,#448 humaniq#2153 keepiq#3137
+- 2026-12-30T20:25:03Z bb-1 run-end 40m reason:other: review queue worked, the rest of the queue held by siblings or too large for the time left; thematiq#4130 conflicts with main (generated token-sets.compiled.php and css-injection golden need regeneration), released stories:none
