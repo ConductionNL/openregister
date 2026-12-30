@@ -3288,3 +3288,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T15:35:25Z dd-4 run-end 2m reason:other: budget-stop, week at 99% per USAGE.md 15:07Z stories:
 2026-12-30T15:42:21Z dd-5 budget-stop n/a/99
 - 2026-12-30T15:42:21Z dd-5 run-end 1m reason:other: budget-stop week 99% (USAGE 15:07Z) stories:
+2026-12-30T15:45:45Z dd-8 note: correction to the end line above, 22 reviews were posted (20 APPROVE, 1 FIXED, 1 CHANGES); the PR list there is right
