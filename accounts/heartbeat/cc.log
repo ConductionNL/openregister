@@ -1804,3 +1804,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T09:53:40Z cc-8 end ConductionNL/.github#1382 three fixes on the tables fork: broken links stay savable (#125), no hidden page slugs for members (#111), stages take only a selection column and travel by technical name (#154); openregister#21480 main merged in and FIXED; buildiq slice PR #2909
 - 2026-12-30T09:53:40Z cc-8 run-end 24m reason:other: remaining stories need a fresh run (manifest fixes need proto/integration on proto/base first) stories:ConductionNL/.github#1382,ConductionNL/.github#1332,ConductionNL/shillinq#4283,ConductionNL/openregister#21480,ConductionNL/buildiq#2746
 2026-12-30T09:55:22Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T10:02:50Z cc-3 end ConductionNL/buildiq#2746 slice PR #2910 (stale phpmd entry)
+- 2026-12-30T10:02:50Z cc-3 run-end 25m reason:other: one small slice done, review queue empty, session ending stories:ConductionNL/buildiq#2746
