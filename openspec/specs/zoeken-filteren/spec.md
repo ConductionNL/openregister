@@ -324,6 +324,7 @@ The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=t
 - @e2e exclude a query-building rule with no screen of its own; covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchPageWithReferenceOrderAndRecentViews (phpunit; the page selects `ROUND(similarity(t._name::text, :p_foo) * 100)::integer AS _relevance`) and tests/Unit/Db/MagicSearchHandlerResultOrderGoldenTest.php::testResultOrderMatchesGolden (phpunit; a `_relevance` order is rendered per platform) and tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchSelectsAndSortsByTheRelevanceScore (phpunit; the score is selected and ordered by)
 
 #### Scenario: Fuzzy search disabled by default
+- @e2e exclude a search-handler decision with no screen of its own (without `_fuzzy=true` the handler answers false even with pg_trgm installed, and only `true` turns it on); asserted by phpunit:Db\MagicMapper\MagicSearchHandlerTest::testFuzzySearchIsOffUnlessTheClientAsksForItEvenWithPgTrgm
 - **GIVEN** a search request without `_fuzzy=true`
 - **WHEN** `MagicSearchHandler.isFuzzySearchEnabled()` is called
 - **THEN** it MUST return `false` regardless of pg_trgm availability
