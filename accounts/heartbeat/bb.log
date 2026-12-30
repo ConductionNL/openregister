@@ -2527,3 +2527,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T12:05:04Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T12:11:31Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:16:06Z bb-5 end ConductionNL/learniq#3997 blocked on nextcloud-vue#3713, commented; review queue empty; portaliq#5245 still stacked on unreviewed #5948
+- 2026-12-30T12:16:06Z bb-5 run-end 12m reason:other: context/effort limit of this session; own PR learniq#3997 blocked on nextcloud-vue#3713 stories:ConductionNL/learniq#3986
