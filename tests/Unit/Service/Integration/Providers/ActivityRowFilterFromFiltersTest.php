@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * A caller's `type`, `actor` and `after` become the activity filter; absent
  * or null values mean "any", and `after` is read as a whole number.
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 #[CoversClass(ActivityRowFilter::class)]
 final class ActivityRowFilterFromFiltersTest extends TestCase {
