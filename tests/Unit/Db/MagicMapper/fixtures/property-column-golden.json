@@ -6879,14 +6879,14 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
+                "type": "json",
                 "nullable": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
+                "type": "json",
                 "nullable": true
             }
         }
@@ -6895,14 +6895,14 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
+                "type": "json",
                 "nullable": false
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
+                "type": "json",
                 "nullable": false
             }
         }
@@ -6911,14 +6911,14 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
+                "type": "json",
                 "nullable": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
+                "type": "json",
                 "nullable": true
             }
         }
@@ -6927,14 +6927,14 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": false
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
+                "type": "json",
                 "nullable": true
             }
         }
@@ -6943,14 +6943,14 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
-                "nullable": false
+                "type": "json",
+                "nullable": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
+                "type": "json",
                 "nullable": true
             }
         }
@@ -6959,14 +6959,14 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
+                "type": "json",
                 "nullable": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
+                "type": "json",
                 "nullable": true
             }
         }
@@ -6975,14 +6975,14 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
+                "type": "json",
                 "nullable": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
+                "type": "json",
                 "nullable": true
             }
         }
@@ -6991,14 +6991,14 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
+                "type": "json",
                 "nullable": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
+                "type": "json",
                 "nullable": true
             }
         }
@@ -7007,14 +7007,14 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
+                "type": "json",
                 "nullable": false
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
+                "type": "json",
                 "nullable": false
             }
         }

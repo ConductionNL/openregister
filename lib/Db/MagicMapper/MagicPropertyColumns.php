@@ -138,6 +138,10 @@ final class MagicPropertyColumns {
 	 * @return mixed
 	 */
 	private function storedValue(array $property, mixed $value): mixed {
+		if (UntypedProperty::is(config: $property['config']) === true) {
+			return UntypedProperty::stored(value: $value);
+		}
+
 		$value = (new MagicUnprocessedUploads(logger: $this->logger))->without(property: $property, value: $value);
 		$value = (new MagicPropertyDate(container: $this->container))->stored(value: $value, format: ($property['config']['format'] ?? null));
 

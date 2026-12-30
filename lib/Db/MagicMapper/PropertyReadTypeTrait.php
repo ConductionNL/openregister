@@ -41,6 +41,10 @@ trait PropertyReadTypeTrait {
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function propertyReadType(mixed $definition): mixed {
+		if (UntypedProperty::is(config: $definition) === true) {
+			return SchemaTypeConverterInterface::UNTYPED;
+		}
+
 		if (is_array($definition) === false || isset($definition['type']) === false) {
 			return SchemaTypeConverterInterface::DECODED_STRING;
 		}

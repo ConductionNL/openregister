@@ -70,8 +70,14 @@ class MagicBulkPropertyColumns {
 				continue;
 			}
 
+			$columnName = $this->sanitizeColumnName(name: $propertyName);
+			if (UntypedProperty::is(config: ($properties[$propertyName] ?? null)) === true) {
+				$columns[$columnName] = UntypedProperty::stored(value: match ($value) { '' => null, default => $value });
+				continue;
+			}
+
 			$format = ($properties[$propertyName]['format'] ?? null);
-			$columns[$this->sanitizeColumnName(name: $propertyName)] = $this->columnValue(value: $value, propertyFormat: $format);
+			$columns[$columnName] = $this->columnValue(value: $value, propertyFormat: $format);
 		}
 
 		return $columns;

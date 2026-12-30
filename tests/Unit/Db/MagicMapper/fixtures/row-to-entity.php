@@ -1413,7 +1413,7 @@ return array (
             'k' => 'v',
           ),
           'otherFormat' => 'x@y.nl',
-          'untyped' => '5',
+          'untyped' => 5,
         ),
         'files' => 
         array (

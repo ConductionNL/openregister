@@ -161,6 +161,12 @@ final class MagicSchemaColumns {
 			'array', 'object' => $this->structuredColumn(propertyName: $propertyName, propertyConfig: $propertyConfig),
 			// Stored as their object form: `{ start, end }` and `{ url, ... }`.
 			'calendar-range', 'image-url' => ['name' => $columnName, 'type' => 'json', 'nullable' => true],
+			// Any JSON value: stored as its JSON text (UntypedProperty::stored()).
+			'untyped' => [
+				'name' => $columnName,
+				'type' => 'json',
+				'nullable' => $this->isRequiredIn(name: $propertyName, propertyConfig: $propertyConfig) === false,
+			],
 			default => $this->unknownTypeColumn(propertyName: $propertyName, propertyConfig: $propertyConfig),
 		};
 	}//end forProperty()
@@ -239,13 +245,18 @@ final class MagicSchemaColumns {
 	}//end linkedTypeColumns()
 
 	/**
-	 * The declared type of a property; untyped is a string, and so is `true`.
+	 * The declared type of a property: `untyped` when it declares none (see
+	 * UntypedProperty), a string when only its format says so, and a string for `true`.
 	 *
 	 * @param array $propertyConfig The property configuration.
 	 *
 	 * @return mixed The type.
 	 */
 	private function declaredType(array $propertyConfig): mixed {
+		if (UntypedProperty::is(config: $propertyConfig) === true) {
+			return 'untyped';
+		}
+
 		$type = $propertyConfig['type'] ?? 'string';
 		if ($type === true) {
 			return 'string';
