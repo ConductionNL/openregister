@@ -46,6 +46,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\RegisterSlugAliasesInterface;
+
 /**
  * The declared slug history of every renamed fleet register.
  *
