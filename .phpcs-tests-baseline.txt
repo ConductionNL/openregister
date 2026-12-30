@@ -502,7 +502,6 @@ tests/Unit/BackgroundJob/ConsistencyCheckJobTest.php
 tests/Unit/BackgroundJob/ContextChatSubmissionJobTest.php
 tests/Unit/BackgroundJob/CronFileTextExtractionOutcomeGoldenTest.php
 tests/Unit/BackgroundJob/DbalIntrospectionJobTest.php
-tests/Unit/BackgroundJob/DeferredObjectEventJobQuietTest.php
 tests/Unit/BackgroundJob/DeferredObjectEventJobSessionTest.php
 tests/Unit/BackgroundJob/DestructionCheckJobIntervalTest.php
 tests/Unit/BackgroundJob/DestructionCheckJobListCreationTest.php
