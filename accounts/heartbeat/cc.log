@@ -1973,6 +1973,10 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T16:45:33Z cc-4 end ConductionNL/pipelinq#6665 +13 more: 14 reviews posted (all APPROVE), no builds
 - 2026-12-30T16:45:33Z cc-4 run-end 43m reason:other: 45 minutes used (14 PR reviews; queue not empty) stories:none
 2026-12-30T16:41:50Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:54:51Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:33:33Z cc-3 end reviews: buildiq#2924 (FIXED), thematiq#4279/4270 (APPROVE), thematiq#4275/4250/4252 (conflicts resolved, FIXED), shillinq#5145/5144/5126/5125, versioniq#1566/1563, hermiq#3072/3071, learniq#4375, openregister#22575/22573, portaliq#5956 (APPROVE)
+- 2026-12-30T17:33:33Z cc-3 run-end 40m reason:other: shell refused three tries on humaniq#2156 conflict (released unclaimed) stories:none
 2026-12-30T17:22:59Z cc-1 end review-only: 15 approvals (keepiq#3110, shillinq#5121 #5123 #5135 #5073, dossiq#11065, openregister#22145 #22603, thematiq#4276, keepiq#3106, launchpad#5270, versioniq#1554 #1553 #1571)
 - 2026-12-30T17:22:59Z cc-1 run-end 43m reason:other: review queue worked (14 approvals, promotion PRs first); no story built stories:none
 - 2026-12-30T16:56:51Z cc-6 run-end 44m reason:other: review queue worked (17 reviews posted, 1 conflict resolved); no story built stories:none
@@ -1986,3 +1990,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T17:24:14Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:30:01Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:42:11Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:49:35Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
