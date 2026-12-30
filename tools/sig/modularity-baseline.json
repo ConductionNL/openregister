@@ -1086,7 +1086,6 @@
   "lib/Service/Integration/IntegrationRegistrar.php",
   "lib/Service/Integration/LeafRegistryInterface.php",
   "lib/Service/Interaction/AddressedObject.php",
-  "lib/Service/Interaction/ReadStateServiceInterface.php",
   "lib/Service/LanguageServiceInterface.php",
   "lib/Service/Lifecycle/StateFieldRulesInterface.php",
   "lib/Service/Lifecycle/TransitionActor.php",

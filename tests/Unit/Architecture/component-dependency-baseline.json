@@ -229,7 +229,6 @@
   "lib/Listener/NotifyPushListener.php -> lib/Listener/PresencePushInterface.php",
   "lib/Listener/PartyMergeListener.php -> lib/Db/ContactLinkMapperInterface.php",
   "lib/Listener/PlatformListenerBindings.php -> lib/Listener/PresencePushInterface.php",
-  "lib/Listener/ReadStatePruneListener.php -> lib/Service/Interaction/ReadStateServiceInterface.php",
   "lib/Listener/Registrar/AccessListenerRegistrar.php -> lib/Listener/CoreListenerRegistrar.php",
   "lib/Listener/Registrar/FlowsListenerRegistrar.php -> lib/Listener/Registrar/IntegrationsListenerRegistrar.php",
   "lib/Listener/StateFieldRuleListener.php -> lib/Service/Lifecycle/StateFieldRulesInterface.php",
