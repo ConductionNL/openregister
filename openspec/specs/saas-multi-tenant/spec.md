@@ -108,6 +108,7 @@ key material outside the server boundary.
   `LoggerInterface` constructor arguments
 - **AND** the resolved instance SHALL be the same singleton across
   the request (standard Nextcloud DI behaviour)
+- @e2e exclude container wiring with no screen of its own; asserted by phpunit:Service\TenantKeyServiceWiringTest::testTheConstructorAsksOnlyForPlatformServices and Service\ComplianceServiceRegistrarTest::testRegisterBuildsTheTenantKeyService (registerService is shared by default)
 
 #### Scenario: No REST endpoint surfaces the plaintext key
 
@@ -140,6 +141,7 @@ shared row SHALL NOT be copied into the consumer.
 - **GIVEN** the sharing above
 - **WHEN** a user of B updates one of those rows
 - **THEN** the write is refused and the message names organisation A
+- @e2e exclude refusal with no screen of its own; asserted by phpunit:Db\Tenancy\SharedMasterDataWriteGuardGoldenTest::testAConsumerIsRefusedNamingTheHolder and Exception\SharedMasterDataWriteExceptionMessageGoldenTest::testRefusalSentence
 
 #### Scenario: an organisation that consumes nothing is unchanged
 
