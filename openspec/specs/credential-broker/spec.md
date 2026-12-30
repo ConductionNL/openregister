@@ -244,12 +244,14 @@ string array). The addition MUST be back-compatible — existing manifests witho
 
 - **WHEN** an app manifest declares `credentials: [{ provider: "github", reason: "publish skills", scopes: ["repo"] }]`
 - **THEN** `npm run check:manifest` validates the manifest successfully
+- @e2e exclude covered by tests/validate-manifest.spec.js 'passes a manifest that declares a credential' (jest; it runs the check:manifest gate on the shipped manifest plus the credential and expects exit 0)
 
 #### Scenario: Manifest without credentials still validates
 @e2e exclude a schema check with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Settings\ManifestCredentialsOptionalTest::testAManifestWithoutCredentialsValidates (a manifest with no `credentials` field validates against the vendored v2 schema; a non-list `credentials` is refused)
 
 - **WHEN** an existing app manifest has no `credentials` field
 - **THEN** the manifest continues to validate against the updated schema
+- @e2e exclude covered by tests/validate-manifest.spec.js 'passes a manifest without a credentials field' (jest; it deletes `credentials` from the shipped manifest, runs the check:manifest gate and expects exit 0)
 
 ### Requirement: Credential store backend resolution
 
