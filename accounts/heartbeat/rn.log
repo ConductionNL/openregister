@@ -1757,3 +1757,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T00:02:28Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:07:30Z rn-5 end openregister#21767 modularity baseline regenerated (378e8a3e)
+2026-12-30T00:09:20Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:28:06Z rn-6 run-end 20m reason:context-full stories:ConductionNL/nextcloud-vue#3782 (also accepted openregister#21720,#21726; approved pipelinq#6558)
