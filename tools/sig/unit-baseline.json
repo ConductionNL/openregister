@@ -10682,7 +10682,7 @@
   "lib/Service/RegisterSchemaLinkageRepairServiceInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "56a83bbf2b9f"},
   "lib/Service/RegisterSchemaMappers.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "0812cb867937"},
   "lib/Service/RegisterSchemaObjectCounter.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 163, "s": [0, 0, 0], "sha": "e745f5b9a104"},
-  "lib/Service/RegisterScopedSchemaResolver.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 85, "s": [16, 0, 0], "sha": "0c147b4520dc"},
+  "lib/Service/RegisterScopedSchemaResolver.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 76, "s": [0, 0, 0], "sha": "8968509f64ea"},
   "lib/Service/RegisterScopedSchemaResolverInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "3dd92b524335"},
   "lib/Service/RegisterScopedSchemaResolvers.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "9276c1cfaeaa"},
   "lib/Service/RegisterSearch.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "4c212209f465"},
