@@ -1554,3 +1554,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:42:38Z jc-7 end ConductionNL/thematiq#4061 error banner PR #4236; openregister#17230 main merged in for red gate 67 (8a415b9145); larpinq#1663 Staff conversion pushed on feature/1663/declarative-pages-own-gap (waits for nextcloud-vue#3828 release, claim released); thematiq#3757 coverage slices PR #4237 (menu-labels) and #4240 (dark-mode)
 - 2026-12-30T08:42:38Z jc-7 run-end 37m reason:other: time used; review queue held by siblings, one red PR fixed, one story slice, one story prepared, two coverage slices stories:ConductionNL/thematiq#4061,ConductionNL/larpinq#1663,ConductionNL/thematiq#3757,ConductionNL/openregister#17230
+2026-12-30T08:47:14Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
