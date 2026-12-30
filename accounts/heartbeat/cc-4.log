@@ -357,3 +357,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T21:34:23Z cc-4 run-end 42m reason:other: review queue emptied, no free buildable slice found in the time left stories:ConductionNL/keepiq#3144,ConductionNL/launchpad#5319,ConductionNL/openregister#22729,ConductionNL/openregister#22731,ConductionNL/openregister#22730,ConductionNL/openregister#22734,ConductionNL/thematiq#4347,ConductionNL/pipelinq#6700
 2026-12-30T21:39:56Z cc-4 end more reviews: openregister#22743 hermiq#3162 (APPROVE); queue empty
 - 2026-12-30T21:39:56Z cc-4 run-end 45m reason:other: review queue empty, remaining stories claimed or already built stories:ConductionNL/openregister#22743,ConductionNL/hermiq#3162
+2026-12-30T22:04:39Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:20:40Z cc-4 end ConductionNL/openregister#22120,#22756 reviewed (APPROVE); openregister#22272 progress comment (unbuilt scenarios named); learniq#3614 checked, all remaining scenarios browser-only or already taken
+- 2026-12-30T22:20:40Z cc-4 run-end 20m reason:other: review queue empty, remaining ready stories need a browser/stack or repo outside the session's scope (KeyCloak), coverage scenarios already taken or not built stories:ConductionNL/openregister#22120,ConductionNL/openregister#22756,ConductionNL/openregister#22272,ConductionNL/learniq#3614
