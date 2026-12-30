@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 /**
  * The organisation's capacity policy: per capacity a suggested decision and a ground.
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
  */
 final class CapacityPolicy {
 
@@ -97,7 +97,7 @@ final class CapacityPolicy {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
 	 */
 	public static function fromStored(mixed $stored): self {
 		$rules = self::DEFAULT;
@@ -184,7 +184,7 @@ final class CapacityPolicy {
 	 *
 	 * @return array{decision: string, ground: string|null}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
 	 */
 	public function ruleFor(string $capacity): array {
 		return ($this->rules[$capacity] ?? $this->rules[self::UNKNOWN]);
