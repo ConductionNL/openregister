@@ -1651,11 +1651,26 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T17:41:04Z cb-5 run-end 33m reason:other: push to buildiq branch refused by safety check, queue otherwise taken by siblings stories:none
 2026-12-30T17:18:14Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:00:11Z cb-6 end review-only run: approved humaniq#2150, openregister#22387 #22383 #22380 #22371 #22356 #22321, planninq#2036 #2035 #2032 #2031 #2030, hermiq#3092 #3087 #3085, learniq#4355 #4354
+- 2026-12-30T18:00:11Z cb-6 run-end 41m reason:other: review queue emptied (17 PRs approved); under 5 minutes left for a story stories:none
 2026-12-30T17:19:42Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:01:43Z cb-7 end reviews: 11 APPROVE (learniq#4327,#4333 thematiq#4261 hermiq#3088 decidiq#3596 humaniq#2144 dossiq#11043 openregister#22371,#22373,#22372,#22390,#22393), 3 FIXED (openregister#20777 conflict, #22358 duplicate spec tag, #22391 stale task title)
+- 2026-12-30T18:01:43Z cb-7 run-end 43m reason:other: 45-minute run used, review queue worked down stories:none
 2026-12-30T17:28:07Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:07:33Z cb-8 end ConductionNL/integriq#5385 traced no_edge_to_status to dossiq StatusEdgeMover, progress comment posted, claim kept; reviews: APPROVE shillinq#5117 thematiq#4240 learniq#4328 shillinq#5114 shillinq#5106 learniq#4326 shillinq#5217 opencatalogi#4196, FIXED (conflict) openregister#22219 openregister#22260, review progress on openregister#22639
+- 2026-12-30T18:07:33Z cb-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/integriq#5385,ConductionNL/openregister#22639
 2026-12-30T17:38:13Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:07:37Z cb-1 end ConductionNL/portaliq#5988 fixed in portaliq#5990 (unchanged Sign in save); also openregister#22540 accepted and merged main, 4 promotion PRs approved, dossiq#10987 closed (already on main), launchpad#4672 slice PR #5314
+- 2026-12-30T18:07:37Z cb-1 run-end 31m reason:other: review queue empty or held by other workers, ready stories need a stack or were already worked; coverage specs checked were already proven stories:ConductionNL/portaliq#5988,ConductionNL/launchpad#4672,ConductionNL/dossiq#10987
 2026-12-30T17:45:11Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:03:39Z cb-2 end ConductionNL/openregister#18115 merged 66dc2401, archive PR opened
 2026-12-30T17:58:35Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:15:45Z cb-4 end ConductionNL/integriq#5159 six scenario-link slices up as PRs 6000-6008; openregister#22639 approved, buildiq#2925 fixed and handed back
 2026-12-30T18:15:45Z cb-4 run-end 18m reason:other: context window nearly full after six PRs and two promotion reviews stories:ConductionNL/integriq#5159
+2026-12-30T18:05:54Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:12:06Z cb-5 end ConductionNL/integriq#5159 slice authorization-jwt, PR #6001 (7 scenarios linked)
+- 2026-12-30T18:12:06Z cb-5 run-end 45m reason:other: review queue empty, own PRs approved, one coverage slice PR opened stories:ConductionNL/integriq#5159
+- 2026-12-30T18:14:41Z cb-5 run-end 10m reason:other: ended early by the model, not a budget stop; three coverage slice PRs opened (integriq#6001, #6004, #6006); the earlier run-end line at 18:12Z was written too soon stories:ConductionNL/integriq#5159
+2026-12-30T18:13:05Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
