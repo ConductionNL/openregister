@@ -32,6 +32,7 @@ use OCA\OpenRegister\Files\Db\ChunkRelationCarryOver;
 use OCA\OpenRegister\Files\Db\DetectionMethod;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\Group;
 

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\UrnService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use PHPUnit\Framework\Attributes\Group;

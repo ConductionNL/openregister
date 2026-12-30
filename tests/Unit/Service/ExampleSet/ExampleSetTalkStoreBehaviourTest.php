@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\ExampleSet\HeldTalkCall;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;

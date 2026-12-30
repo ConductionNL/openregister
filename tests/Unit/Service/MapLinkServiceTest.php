@@ -40,20 +40,20 @@ use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * MapLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- *
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
 #[Group('requires-app-maps')]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class MapLinkServiceTest extends TestCase {
 
 	private MapLinkMapper&MockObject $mapper;

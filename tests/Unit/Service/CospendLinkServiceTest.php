@@ -43,22 +43,22 @@ use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * CospendLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- *
- * @uses \OCA\OpenRegister\Service\LinkTarget
- * @uses   \OCA\OpenRegister\Service\CospendTables
- * @uses \OCA\OpenRegister\Db\CospendEntryKey
  */
 #[Group('requires-app-cospend')]
+#[UsesClass(\OCA\OpenRegister\Service\CospendTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CospendEntryKey::class)]
 class CospendLinkServiceTest extends TestCase {
 
 	private CospendLinkMapper&MockObject $mapper;

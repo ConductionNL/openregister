@@ -15,6 +15,8 @@ use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCA\OpenRegister\Db\SearchTrailOutcome;
 use OCP\AppFramework\Db\Entity;
+use OCA\OpenRegister\Service\AuditSessionDigest;
+use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -33,7 +35,7 @@ final class SearchTrailCreateOutcomeTest extends TestCase {
 	 * @return SearchTrailMapper The mapper.
 	 */
 	private function mapper(): SearchTrailMapper {
-		return new class($this->createMock(IDBConnection::class), $this->createMock(IRequest::class), $this->createMock(IUserSession::class), new NullLogger()) extends SearchTrailMapper {
+		return new class($this->createMock(IDBConnection::class), $this->createMock(IRequest::class), $this->createMock(IUserSession::class), new NullLogger(), new AuditSessionDigest($this->createMock(IConfig::class))) extends SearchTrailMapper {
 			public function insert(Entity $entity): Entity {
 				return $entity;
 			}

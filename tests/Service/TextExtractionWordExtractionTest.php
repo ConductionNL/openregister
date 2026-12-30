@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Service;
 
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use PHPUnit\Framework\Attributes\Group;

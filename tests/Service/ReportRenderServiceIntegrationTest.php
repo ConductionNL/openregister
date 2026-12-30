@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Tests\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\Group;
 

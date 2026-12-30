@@ -16,20 +16,21 @@ use OCA\OpenRegister\Service\Audit\OperatorActionAudit;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An administrator's platform action becomes one audit entry naming them.
  *
- * @covers \OCA\OpenRegister\Service\Audit\OperatorActionAudit
- *
  * @spec openspec/specs/load-shedding/spec.md
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\OperatorActionAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class OperatorActionAuditTest extends TestCase {
 
 	public function testTheEntryNamesTheCurrentUserAndCarriesTheChange(): void {

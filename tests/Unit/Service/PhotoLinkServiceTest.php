@@ -39,20 +39,20 @@ use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * PhotoLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- *
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
 #[Group('requires-app-photos')]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class PhotoLinkServiceTest extends TestCase {
 
 	private PhotoLinkMapper&MockObject $mapper;

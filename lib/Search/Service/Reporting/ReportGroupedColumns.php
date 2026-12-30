@@ -170,7 +170,7 @@ final class ReportGroupedColumns {
 		$value = ($group['values'][$column] ?? 0);
 
 		if (is_numeric($value) === true) {
-			return ($value + 0);
+			return (float)$value;
 		}
 
 		return 0;

@@ -41,9 +41,9 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
-use PHPUnit\Framework\Attributes\Group;
 
 #[Group('DB')]
 class BooleanFilterIntegrationTest extends TestCase {

@@ -44,6 +44,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IRequest;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\ObjectTranslationRequest;

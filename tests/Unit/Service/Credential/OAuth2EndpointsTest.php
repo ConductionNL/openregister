@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\OAuth2Endpoints;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The flow's own URLs come from the router; a return URL is only ever a local path.
- *
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2Endpoints
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2Endpoints::class)]
 final class OAuth2EndpointsTest extends TestCase {
 
 	private const FALLBACK = 'https://cloud.example/apps/openregister/';
