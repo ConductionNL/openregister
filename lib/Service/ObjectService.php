@@ -5590,21 +5590,29 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         // The row the permission check found is this row: the identifier is unique
         // within the register and schema, deleted or not (openregister#21028).
-        $known = $this->storedRowFor(uuid: $uuid, stored: $stored);
-        if ($known !== null) {
-            if ($this->isTransferred(object: $known) === true) {
-                throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
-            }
-
-            return;
+        $known = ($this->storedRowFor(uuid: $uuid, stored: $stored) ?? $this->scopedRowFor(uuid: $uuid, access: $access));
+        if ($known !== null && $this->isTransferred(object: $known) === true) {
+            throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
         }
+    }//end rejectIfTransferred()
 
+    /**
+     * The row being written, looked up in the register and schema in context; null when it does not exist yet.
+     *
+     * Scoped to the register and schema currently in context: the only object
+     * whose transfer status can block this write is the one being written.
+     * Unscoped, this UNION-ed every magic table on the instance, the second
+     * such lookup in the same phase, on the same UUID.
+     *
+     * @param string      $uuid   The object UUID.
+     * @param AccessFlags $access Whether RBAC and the tenant scope apply to the lookup.
+     *
+     * @return ObjectEntity|null The stored row, or null for a new object.
+     */
+    private function scopedRowFor(string $uuid, AccessFlags $access): ?ObjectEntity
+    {
         try {
-            // Scoped to the register and schema currently in context: the only
-            // object whose transfer status can block this write is the one being
-            // written. Unscoped, this UNION-ed every magic table on the instance
-            // — the second such lookup in the same phase, on the same UUID.
-            $object = $this->objectMapper->find(
+            return $this->objectMapper->find(
                 identifier: $uuid,
                 register: $this->currentRegister,
                 schema: $this->currentSchema,
@@ -5612,19 +5620,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 _rbac: $access->rbac,
                 _multitenancy: $access->multitenancy
             );
-
-            if ($this->isTransferred(object: $object) === true) {
-                throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
-            }
-        } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-            // Re-throw if it's our transfer exception.
-            if (str_starts_with($e->getMessage(), 'OBJECT_TRANSFERRED:') === true) {
-                throw $e;
-            }
-
-            // Object doesn't exist yet (new object), no check needed.
-        }//end try
-    }//end rejectIfTransferred()
+        } catch (OcpDoesNotExistException $e) {
+            return null;
+        }
+    }//end scopedRowFor()
 
     /**
      * Whether an object has been transferred to the e-Depot.
