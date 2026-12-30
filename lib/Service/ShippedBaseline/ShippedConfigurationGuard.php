@@ -457,7 +457,7 @@ class ShippedConfigurationGuard implements ShippedConfigurationGuardInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	private function recordReplaced(SchemaUpgrade $upgrade, array $roots): void {
 		$via = (string)$this->merge->decidedVia();

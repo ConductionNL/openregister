@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\DescriptorVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Repair\DescriptorVersion
- */
+#[CoversClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
 class DescriptorVersionTest extends TestCase {
 
 	/**
