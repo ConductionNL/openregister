@@ -377,13 +377,12 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function resolveInjectableFor(InjectableSecretRequest $request): ?string {
-		$request = $this->byUuid(request: $request);
+		$gate       = $this->injectableAdmission();
+		$request    = $gate->byUuid(request: $request);
 		// Guard 1 — access (per-object IDOR): scope-dispatched owner/membership check.
-		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
-		$data = $credential->jsonSerialize();
-
 		// Guard 2 — allowed app.
-		$this->providers()->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+		$credential = $gate->admitted(request: $request);
+		$data       = $credential->jsonSerialize();
 
 		return $this->injectables()->secret(
 			data: $data,
@@ -413,10 +412,10 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function rewriteInjectable(InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void {
-		$request = $this->byUuid(request: $request);
-		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
-		$data = $credential->jsonSerialize();
-		$this->providers()->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+		$gate       = $this->injectableAdmission();
+		$request    = $gate->byUuid(request: $request);
+		$credential = $gate->admitted(request: $request);
+		$data       = $credential->jsonSerialize();
 
 		$this->writes()->rewrite(
 			slot: InjectableSecretWrites::slotOf(uuid: (string)$credential->getUuid(), data: $data),
@@ -483,10 +482,10 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @throws CredentialAccessDeniedException When a guard refuses, or the write does.
 	 */
 	private function applyFieldChanges(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
-		$request = $this->byUuid(request: $request);
-		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
-		$data = $credential->jsonSerialize();
-		$this->providers()->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+		$gate       = $this->injectableAdmission();
+		$request    = $gate->byUuid(request: $request);
+		$credential = $gate->admitted(request: $request);
+		$data       = $credential->jsonSerialize();
 
 		$uuid = (string)$credential->getUuid();
 
@@ -534,11 +533,10 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
 	 */
 	public function resolveInjectableFields(InjectableSecretRequest $request): ?array {
-		$request = $this->byUuid(request: $request);
-		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
-		$data = $credential->jsonSerialize();
-
-		$this->providers()->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+		$gate       = $this->injectableAdmission();
+		$request    = $gate->byUuid(request: $request);
+		$credential = $gate->admitted(request: $request);
+		$data       = $credential->jsonSerialize();
 
 		return $this->injectables()->fields(
 			data: $data,
@@ -730,42 +728,15 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	}//end records()
 
 	/**
-	 * The request with its credential reference resolved to a uuid.
+	 * Guards 1 and 2 of the inject-only paths, for the session user the guards see now.
 	 *
-	 * @param InjectableSecretRequest $request The request.
+	 * @return InjectableAdmission
 	 *
-	 * @return InjectableSecretRequest
-	 *
-	 * @throws CredentialAccessDeniedException When the name stands for more than one admitted credential.
+	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	private function byUuid(InjectableSecretRequest $request): InjectableSecretRequest {
-		$uuid = $this->admission()->credentialUuid(ask: self::admissionOf(request: $request));
-		if ($uuid === $request->credentialId) {
-			return $request;
-		}
-
-		return new InjectableSecretRequest(
-			credentialId: $uuid,
-			appId: $request->appId,
-			actingUserId: $request->actingUserId,
-			actingOrganisationId: $request->actingOrganisationId
-		);
-	}//end byUuid()
-
-	/**
-	 * The admission an in-process app's injectable-secret request asks for.
-	 *
-	 * @param InjectableSecretRequest $request The credential, calling app and asserted identities.
-	 *
-	 * @return CredentialAdmissionRequest The credential and the asserted identities.
-	 */
-	private static function admissionOf(InjectableSecretRequest $request): CredentialAdmissionRequest {
-		return new CredentialAdmissionRequest(
-			credentialId: $request->credentialId,
-			actingUserId: $request->actingUserId,
-			actingOrganisationId: $request->actingOrganisationId
-		);
-	}//end admissionOf()
+	private function injectableAdmission(): InjectableAdmission {
+		return new InjectableAdmission(admission: $this->admission(), providers: $this->providers());
+	}//end injectableAdmission()
 
 	/**
 	 * Guards 2 and 3: the allowed app and the credential's provider.
