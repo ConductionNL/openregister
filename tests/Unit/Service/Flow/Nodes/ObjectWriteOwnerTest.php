@@ -14,9 +14,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\CallerNotice;
 use OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff;
 use OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordOwnerAssignmentInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteChecks;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwner;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan;
@@ -94,7 +96,7 @@ final class ObjectWriteOwnerTest extends TestCase {
 			new ObjectWritePlatform(
 				userManager: $this->users,
 				appConfig: $this->createMock(IAppConfig::class),
-				ownership: $withOwnership ? $this->ownership : null
+				checks: new ObjectWriteChecks(ownership: $withOwnership ? $this->ownership : null)
 			),
 			$l10n
 		);
@@ -298,7 +300,7 @@ final class ObjectWriteOwnerTest extends TestCase {
 		$target = $this->owner()->target($this->plan([]), $object);
 		$this->ownership->expects($this->once())->method('assignOwner')->with(
 			$target,
-			$this->callback(static fn (OwnerHandoff $handoff): bool => $handoff->newOwner === 'alice' && $handoff->quietForCaller === true)
+			$this->callback(static fn (OwnerHandoff $handoff): bool => $handoff->newOwner === 'alice' && $handoff->callerNotice === CallerNotice::Skip)
 		)->willReturn(true);
 
 		$this->assertSame($object, $this->owner()->apply($target, $item));

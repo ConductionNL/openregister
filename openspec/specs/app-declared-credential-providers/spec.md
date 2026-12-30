@@ -245,6 +245,7 @@ declared provider and `request()` remains the only path for a declared credentia
 
 - **WHEN** an app uses the reviewed `generic-bearer` provider
 - **THEN** its behaviour is exactly as before this change
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerDeclaredProviderTest::testTheReviewedGenericBearerEntryStillInjectsItsSecret and ::testTheReviewedGenericBearerEntryStillRefusesAnotherApp (with the declaration layer wired, a generic-bearer credential still hands its secret to its allowed app and refuses another, and the declarations are never asked)}
 
 ### Requirement: Declared providers fail closed on disable, uninstall, and revocation
 
@@ -305,7 +306,7 @@ declaration, so no seed row can ever admit a provider.
 - **WHEN** the credential-broker Repair step runs on a fresh install
 - **THEN** the `credentialProviderApproval` schema exists in the credential-broker
   register with its seed rows
-- @e2e exclude {a Repair step with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Repair\ImportCredentialBrokerRegisterTest::testAFreshInstallMaterialisesTheApprovalSchemaWithItsSeedRows (the step hands the importer the credential-broker register listing the approval schema, the schema itself and its seed rows, each revoked with the nil digest)}
+- @e2e exclude an install step with no screen; asserted by phpunit:Repair\ImportCredentialBrokerRegisterTest::testAFreshInstallMaterialisesTheApprovalSchemaWithItsSeedRows (the importer receives the approval schema in the credential-broker register with its seed rows, each an `example-` row that is revoked with an all-zero digest)
 
 #### Scenario: Seed rows cannot admit anything
 

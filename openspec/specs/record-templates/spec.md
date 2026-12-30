@@ -47,3 +47,4 @@ through the normal save path.
 - **GIVEN** a template whose `prioriteit` value `urgent` is no longer in the property's enum
 - **WHEN** a caseworker starts a record from it
 - **THEN** the form leaves `prioriteit` empty and says the template value was dropped
+- @e2e exclude a form fill with no screen of its own; asserted by jest:src/services/recordTemplates.spec.js::leaves out a value that is no longer one of its property's allowed values (a template value `urgent` that is not in the enum is left out of the applied values and named with reason `enum`) and src/components/object/RecordTemplatePicker.spec.js::emits the values that still fit and names the dropped field (the picker lists the dropped fields for the form's note)

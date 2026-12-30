@@ -207,6 +207,52 @@ class ImportCredentialBrokerRegisterTest extends TestCase {
 	}//end testTheDescriptorAndSchemaVersionsWereBumped()
 
 	/**
+	 * On a fresh install the step hands the importer the provider-approval
+	 * schema inside the credential-broker register, with its seed rows, and
+	 * every seed row is an `example-` row that is revoked and carries a digest
+	 * that matches no real declaration.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAFreshInstallMaterialisesTheApprovalSchemaWithItsSeedRows(): void {
+		$seen = null;
+		$this->configurationService->expects($this->once())
+			->method('importApp')
+			->with(AppImportArgs::matching(
+				$this->equalTo('openregister'),
+				$this->callback(
+					static function (array $data) use (&$seen): bool {
+						$seen = $data;
+						return true;
+					}
+				),
+				$this->anything()
+			));
+
+		$this->step(appPath: $this->appRoot())->run($this->output);
+
+		$this->assertIsArray($seen);
+		$this->assertContains('credentialproviderapproval', $seen['components']['registers']['credential-broker']['schemas']);
+		$this->assertArrayHasKey('credentialproviderapproval', $seen['components']['schemas']);
+
+		$seedRows = array_values(
+			array_filter(
+				$seen['components']['objects'],
+				static fn (array $object): bool => ($object['@self']['schema'] ?? null) === 'credentialproviderapproval'
+			)
+		);
+		$this->assertNotEmpty($seedRows, 'the approval schema ships with seed rows');
+		foreach ($seedRows as $row) {
+			$this->assertStringStartsWith('example-', $row['@self']['slug']);
+			$this->assertSame('revoked', $row['status']);
+			$this->assertSame('sha256:' . str_repeat('0', 64), $row['declarationDigest']);
+		}
+
+	}//end testAFreshInstallMaterialisesTheApprovalSchemaWithItsSeedRows()
+
+	/**
 	 * A missing descriptor is a warning, not an import.
 	 *
 	 * @return void
