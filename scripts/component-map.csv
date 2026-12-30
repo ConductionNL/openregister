@@ -1244,10 +1244,10 @@ Event/ToolRegistrationEvent.php,15,Event,Event,Event/ToolRegistrationEvent.php,1
 Event/ViewAlertCrossedEvent.php,25,Event,Event,Event/ViewAlertCrossedEvent.php,0,,Kernel
 Event/ViewCreatedEvent.php,14,Event,Event,Event/ViewCreatedEvent.php,0,,Kernel
 Event/ViewDeletedEvent.php,14,Event,Event,Event/ViewDeletedEvent.php,0,,Kernel
+Event/ViewUpdatedEvent.php,22,Event,Event,Event/ViewUpdatedEvent.php,0,,Search
 Event/WebhookCatalogueEntry.php,,Event,,,,,Integrations
 Event/WebhookEventDeclaration.php,,Event,,,,,Integrations
 Event/WebhookEventLabel.php,,Event,,,,,Integrations
-Event/ViewUpdatedEvent.php,22,Event,Event,Event/ViewUpdatedEvent.php,0,,Search
 Event/WriteVetoState.php,25,Event,Event,Event/WriteVetoState.php,0,,Kernel
 Exception/AnalyzeRequestRejectedException.php,26,Exception,Exception,Exception/AnalyzeRequestRejectedException.php,0,,Kernel
 Exception/AppendOnlyException.php,35,Exception,Exception,Exception/AppendOnlyException.php,0,,Core
