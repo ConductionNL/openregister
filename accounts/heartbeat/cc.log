@@ -1734,3 +1734,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T06:10:50Z cc-2 run-end 24m reason:other: after planninq#2020 and the filinq promotion fix, planninq coverage candidates were all interfaces, empty classes or already tested; pipelinq#6508 needs an nc-vue widget decision (notes posted) stories:ConductionNL/planninq#2019,ConductionNL/pipelinq#6508
 - 2026-12-30T06:22:27Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:35:06Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:12:40Z cc-8 end reviews: CHANGES openregister#21767 (ratchet red from main merge, twice), APPROVE integriq#5941 openregister#20359 openregister#20609 thematiq#4209 hermiq#3053 decidiq#3580 humaniq#2137
+- 2026-12-30T07:12:40Z cc-8 run-end 39m reason:other: time used on reviews, queue items left were claimed by siblings or too large for the minutes left stories:none
