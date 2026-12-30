@@ -254,7 +254,7 @@ export default {
 		/**
 		 * Resolve the active register (with stats) from the dashboard store.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-9
 		 * @return {object|undefined} The active register record
 		 */
 		register() {
@@ -308,7 +308,7 @@ export default {
 		/**
 		 * Trigger a server-side size recalculation for the register and refresh stats.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {Promise<void>}
 		 */
 		async calculateSizes() {
@@ -326,7 +326,7 @@ export default {
 		/**
 		 * Fetch the register's generated OpenAPI spec and download it as a JSON file.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-10
 		 * @return {Promise<void>}
 		 */
 		async downloadOas() {
@@ -343,7 +343,7 @@ export default {
 		/**
 		 * Open the register's generated OpenAPI spec in an interactive ReDoc viewer.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-10
 		 * @return {void}
 		 */
 		viewOasDoc() {
@@ -355,7 +355,7 @@ export default {
 		/**
 		 * Stage a schema for editing and open the schema-edit modal.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-9
 		 * @param {object} schema - The schema to edit
 		 * @return {void}
 		 */

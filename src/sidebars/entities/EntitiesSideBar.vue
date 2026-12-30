@@ -221,7 +221,7 @@ export default {
 		 *
 		 * @param {string} value - The current search input value.
 		 * @return {void}
-		 * @spec openspec/specs/files-sidebar-tabs/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-24-files-sidebar-tabs/tasks.md#task-1
 		 */
 		handleSearchInput(value) {
 			this.localSearch = value

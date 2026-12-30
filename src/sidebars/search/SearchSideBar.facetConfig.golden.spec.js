@@ -6,7 +6,7 @@ import SearchSideBar from './SearchSideBar.vue'
  * each typed by its first facet type (terms by default) and a date histogram
  * bucketed by month.
  *
- * @spec openspec/specs/zoeken-filteren/spec.md
+ * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-7
  */
 
 jest.mock('@nextcloud/dialogs', () => ({

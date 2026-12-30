@@ -653,7 +653,7 @@ export default {
 		/**
 		 * Clear all filters
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {void}
 		 */
 		clearAllFilters() {
@@ -676,7 +676,7 @@ export default {
 		/**
 		 * Empty every filter field of the sidebar.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {void}
 		 */
 		resetFilterFields() {
@@ -694,7 +694,7 @@ export default {
 		/**
 		 * Handle search term filter change with debouncing
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @param {string} value - The filter value
 		 * @return {void}
 		 */
@@ -706,7 +706,7 @@ export default {
 		/**
 		 * Handle execution time filter change with debouncing
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {void}
 		 */
 		handleExecutionTimeChange() {
@@ -716,7 +716,7 @@ export default {
 		/**
 		 * Handle result count filter change with debouncing
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {void}
 		 */
 		handleResultCountChange() {
@@ -726,7 +726,7 @@ export default {
 		/**
 		 * Apply filters and emit to parent components
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {void}
 		 */
 		applyFilters() {
@@ -946,7 +946,7 @@ export default {
 		/**
 		 * Build URL query from current component/store state.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {object} Query object derived from sidebar filter state
 		 */
 		buildQueryFromState() {
@@ -961,7 +961,7 @@ export default {
 		/**
 		 * Read the URL query and apply it to component/store state.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {void}
 		 */
 		applyQueryParamsFromRoute() {
@@ -1009,7 +1009,7 @@ export default {
 		 * Pick the success status a route names, when it names one.
 		 *
 		 * @param {string|undefined} success The status from the route
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 */
 		applySuccessFromRoute(success) {
 			if (typeof success === 'undefined') return
@@ -1022,7 +1022,7 @@ export default {
 		 * Take the search term and the range filters from the route.
 		 *
 		 * @param {object} q The route query
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 */
 		applyRangeFilters(q) {
 			for (const key of RANGE_FILTERS) {

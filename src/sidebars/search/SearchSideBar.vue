@@ -1361,7 +1361,7 @@ export default {
 		/**
 		 * Search string for CnIndexSidebar; synced to store and used for fetch.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @return {string} Current search string
 		 */
 		searchValueForSidebar() {
@@ -1371,7 +1371,7 @@ export default {
 		/**
 		 * Build the register dropdown options (multi-select) for the search sidebar.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {object} NcSelect options bag for registers
 		 */
 		registerOptions() {
@@ -1389,7 +1389,7 @@ export default {
 		/**
 		 * Build the schema dropdown options (multi-select) for the selected registers.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {object} NcSelect options bag for schemas
 		 */
 		schemaOptions() {
@@ -1481,7 +1481,7 @@ export default {
 		/**
 		 * Whether a search can run (requires at least one register and one schema).
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @return {boolean}
 		 */
 		canSearch() {
@@ -1494,7 +1494,7 @@ export default {
 		/**
 		 * Whether the current search configuration can be saved as a view.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {boolean}
 		 */
 		canSaveView() {
@@ -1505,7 +1505,7 @@ export default {
 		/**
 		 * Placeholder text for the search input, varying by current term state.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @return {string}
 		 */
 		searchPlaceholder() {
@@ -1523,7 +1523,7 @@ export default {
 		 *
 		 * Returns an array of objects containing schema info and properties
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @return {Array} Array of schema data with properties
 		 */
 		selectedSchemasWithProperties() {
@@ -1654,7 +1654,7 @@ export default {
 		/**
 		 * CnIndexSidebar @search: update store, keep searchTerms in sync for URL, and refetch.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @param {string} value
 		 */
 		onSearchInput(value) {
@@ -1669,7 +1669,7 @@ export default {
 		/**
 		 * CnIndexSidebar @filter-change: update store filters, keep facetFilters in sync, and refetch.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @param {object} root0
 		 * @param {string} root0.key
 		 * @param {Array|undefined} root0.values
@@ -1687,7 +1687,7 @@ export default {
 		/**
 		 * CnIndexSidebar @columns-change: persist visible columns.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
 		 * @param {Array<string>} columns
 		 */
@@ -1699,7 +1699,7 @@ export default {
 		/**
 		 * Build URL query params from current sidebar state.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {object} Query object
 		 */
 		buildQueryFromState() {
@@ -1719,7 +1719,7 @@ export default {
 		/**
 		 * Shallow-compare two query objects (keys/values as strings).
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @param {object} a - First query object
 		 * @param {object} b - Second query object
 		 * @return {boolean} Whether the queries are equal
@@ -1738,7 +1738,7 @@ export default {
 		/**
 		 * Write current sidebar state to the URL query (only on /tables).
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {void}
 		 */
 		updateRouteQueryFromState() {
@@ -1754,7 +1754,7 @@ export default {
 		/**
 		 * Apply URL query params into component/store state and run the initial search.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {void}
 		 */
 		applyQueryParamsFromRoute() {
@@ -1765,7 +1765,7 @@ export default {
 		/**
 		 * Apply the route's scope when a list arrives and the scope is not applied yet.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {void}
 		 */
 		applyRouteOnceListsArrive() {
@@ -1779,7 +1779,7 @@ export default {
 		/**
 		 * Apply a multi-select register change, prune now-invalid schemas, and sync the route.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-5
 		 * @param {Array|number} options - Selected register ids
 		 * @return {void}
 		 */
@@ -1803,7 +1803,7 @@ export default {
 		/**
 		 * Apply a multi-select schema change and sync the route.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-5
 		 * @param {Array|number} options - Selected schema ids
 		 * @return {Promise<void>}
 		 */
@@ -1829,7 +1829,7 @@ export default {
 		 * Push sidebar state into objectStore.searchParams and refetch type 'search'. Sets
 		 * register/schema context for dialogs and discoverFacets.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @return {void}
 		 */
 		syncSearchParamsAndRefetch() {
@@ -1847,7 +1847,7 @@ export default {
 		/**
 		 * Parse the search input into de-duplicated search terms.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @return {void}
 		 */
 		handleSearchInput() {
@@ -1871,7 +1871,7 @@ export default {
 		/**
 		 * Commit input terms to the search-term set, clear the input, and sync the route.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @return {void}
 		 */
 		addSearchTerms() {
@@ -1886,7 +1886,7 @@ export default {
 		/**
 		 * Remove a search term, re-run the search if possible, and sync the route.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @param {number} index - Index of the term to remove
 		 * @return {Promise<void>}
 		 */
@@ -1907,7 +1907,7 @@ export default {
 		/**
 		 * Run the object search for the current configuration and record timing stats.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @return {Promise<void>}
 		 */
 		async performSearch() {
@@ -1936,7 +1936,7 @@ export default {
 		 * Merge inherited properties from allOf parent schemas into the given schema's own properties.
 		 * Own properties take precedence over inherited ones.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @param {object} schema - Schema object with optional allOf and properties
 		 * @return {object} Merged properties object
 		 */
@@ -1947,7 +1947,7 @@ export default {
 		/**
 		 * Load facet options for type 'search' via _facets=extend; facet data then comes from objectStore.searchFacets.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-7
 		 * @return {Promise<void>}
 		 */
 		async discoverFacets() {
@@ -1968,7 +1968,7 @@ export default {
 		/**
 		 * Toggle an individual facet on/off, clearing its filter when disabled.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-7
 		 * @param {string} fieldName - Facet field name
 		 * @param {object} _fieldInfo - Unused field metadata
 		 * @return {void}
@@ -1986,7 +1986,7 @@ export default {
 		/**
 		 * Build the `_facets` request configuration from the enabled facets.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-7
 		 * @return {object} Facet request configuration
 		 */
 		buildFacetConfiguration() {
@@ -2018,7 +2018,7 @@ export default {
 		/**
 		 * Reset all facet/filter state (local and store) so CnIndexSidebar and Advanced Filters UI are cleared.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-7
 		 * @return {void}
 		 */
 		resetFacets() {
@@ -2035,7 +2035,7 @@ export default {
 		/**
 		 * Run a faceted search by syncing params and refetching, then mirror store facets locally.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-7
 		 * @return {Promise<void>}
 		 */
 		async performSearchWithFacets() {
@@ -2055,7 +2055,7 @@ export default {
 		/**
 		 * Resolve a human-readable label for a facet field.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-7
 		 * @param {string} field - Facet field name
 		 * @param {object} facet - Facet data
 		 * @param {boolean} isMetadata - Whether the facet is a @self metadata facet
@@ -2079,7 +2079,7 @@ export default {
 		/**
 		 * Normalise a facet (terms/range/date_histogram, new or legacy shape) into select options.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-7
 		 * @param {object} facet - Facet data
 		 * @return {Array} Select options for the facet
 		 */
@@ -2113,7 +2113,7 @@ export default {
 		/**
 		 * Toggle schema group expanded/collapsed state
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
 		 * @param {number} schemaId - The schema ID
 		 * @return {void}
 		 */
@@ -2478,7 +2478,7 @@ export default {
 		/**
 		 * Update a single facet filter's selected values and re-run the faceted search.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-7
 		 * @param {string} field - Facet field name
 		 * @param {Array} selectedValues - Selected facet values
 		 * @return {void}
@@ -2497,7 +2497,7 @@ export default {
 		/**
 		 * Sync facet filters into search params (used before refetch when custom facet UI changes).
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-7
 		 * @return {void}
 		 */
 		applyFiltersToObjectStore() {
@@ -2520,7 +2520,7 @@ export default {
 		/**
 		 * Apply facet filters and refresh the faceted search, managing the loading state.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-7
 		 * @return {Promise<void>}
 		 */
 		async applyFacetFilters() {

@@ -159,7 +159,7 @@ export default {
 		/**
 		 * Derive the "deleted by" user filter options from the deleted-items list.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {Array} User filter options
 		 */
 		userOptions() {
@@ -241,7 +241,7 @@ export default {
 		 * sidebar state into the `/deleted` route query (with path + equality guards).
 		 *
 		 * @return {void}
-		 * @spec openspec/specs/files-sidebar-tabs/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-24-files-sidebar-tabs/tasks.md#task-3
 		 */
 		applyFilters() {
 			this.updateRouteQueryFromState()
@@ -250,7 +250,7 @@ export default {
 		/**
 		 * Load deletion statistics
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {Promise<void>}
 		 */
 		async loadStatistics() {
@@ -264,7 +264,7 @@ export default {
 		/**
 		 * Load top deleters statistics
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {Promise<void>}
 		 */
 		async loadTopDeleters() {
@@ -278,7 +278,7 @@ export default {
 		/**
 		 * Build URL query object from current sidebar state
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {object}
 		 */
 		buildQueryFromState() {
@@ -294,7 +294,7 @@ export default {
 		/**
 		 * Apply URL query params to component/store state and emit filters
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {void}
 		 */
 		applyQueryParamsFromRoute() {
@@ -314,7 +314,7 @@ export default {
 		/**
 		 * Build filters from state and emit to parent (legacy compatibility)
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
 		 * @return {void}
 		 */
 		applyFiltersToStore() {

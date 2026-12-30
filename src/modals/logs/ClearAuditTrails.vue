@@ -142,7 +142,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/specs/audit-trail-immutable/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-3
 		 */
 		closeDialog() {
 			navigationStore.setDialog(false)
@@ -158,7 +158,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/specs/audit-trail-immutable/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-3
 		 */
 		async clearAuditTrails() {
 			this.loading = true
@@ -220,7 +220,7 @@ export default {
 		 * @return {Promise<object>} The server's answer when it reports success
 		 * @throws {Error} When the server reports a failure
 		 *
-		 * @spec openspec/specs/audit-trail-immutable/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-3
 		 */
 		async requestClear() {
 			const params = new URLSearchParams(Object.entries(this.displayFilters))

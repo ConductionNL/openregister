@@ -23,7 +23,7 @@ export const dashboardScope = {
 		/**
 		 * Registers excluding the synthetic System Totals / Orphaned Items rows.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {Array}
 		 */
 		filteredRegisters() {
@@ -37,7 +37,7 @@ export const dashboardScope = {
 		/**
 		 * Total schema count across the filtered registers.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {number}
 		 */
 		totalSchemas() {
@@ -51,7 +51,7 @@ export const dashboardScope = {
 		/**
 		 * Apply a register selection and reset dependent schema state (cascade).
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-5
 		 * @param {object|null} option - Selected register (or null to clear)
 		 * @return {void}
 		 */
@@ -63,7 +63,7 @@ export const dashboardScope = {
 		/**
 		 * Apply a schema selection, initialise properties, and refresh the object list.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-5
 		 * @param {object|null} option - Selected schema (or null to clear)
 		 * @return {void}
 		 */

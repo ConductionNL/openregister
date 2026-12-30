@@ -52,7 +52,7 @@ export const scopeListLoader = {
 		/**
 		 * Flatten the object metadata map into column descriptors for display.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {Array} Metadata column descriptors
 		 */
 		metadataColumns() {

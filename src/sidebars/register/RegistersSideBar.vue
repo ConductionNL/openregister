@@ -270,7 +270,7 @@ export default {
 		/**
 		 * System totals stats from the dashboard store.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {object|null}
 		 */
 		systemTotals() {
@@ -280,7 +280,7 @@ export default {
 		/**
 		 * Orphaned-items stats from the dashboard store.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {object|null}
 		 */
 		orphanedItems() {
@@ -305,7 +305,7 @@ export default {
 		/**
 		 * Push the selected date range into the dashboard store for stats scoping.
 		 *
-		 * @spec openspec/specs/zoeken-filteren/spec.md
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
 		 * @return {void}
 		 */
 		onDateRangeChange() {
