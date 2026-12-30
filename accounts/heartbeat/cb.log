@@ -1337,3 +1337,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:51:31Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:59:41Z cb-3 review-refused openregister#16642 (auto mode blocked post; unclaimed)
+2026-12-30T05:03:53Z cb-3 reviewed openregister#19370 APPROVE
