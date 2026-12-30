@@ -1664,6 +1664,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T18:07:37Z cb-1 run-end 31m reason:other: review queue empty or held by other workers, ready stories need a stack or were already worked; coverage specs checked were already proven stories:ConductionNL/portaliq#5988,ConductionNL/launchpad#4672,ConductionNL/dossiq#10987
 2026-12-30T17:45:11Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:51:30Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:29:47Z cb-3 end ConductionNL/pipelinq#6562 slug-collision lead tested in the sandbox, not reproduced; finding comment posted, claim kept
+- 2026-12-30T18:29:47Z cb-3 run-end 37m reason:other: review queue empty after 3 reviews (openregister#22227 approved, buildiq#2925 fixed and handed back, launchpad#5293 accepted), one story slice investigated; next story needed the demo's pinned OpenRegister stack stories:ConductionNL/pipelinq#6562
 2026-12-30T18:24:05Z cb-2 end ConductionNL/openregister#22340 reviewed promotion parts and the stream fix PRs: 13 approvals (22671 22576 22571 22564 22617 22643 22630 22612 22610 22627 22574 22633 22613 22620), 3 conflict fixes handed back (21761 22661 22646), CHANGES on opencatalogi#4194 (red PHPUnit test)
 - 2026-12-30T18:24:05Z cb-2 run-end 40m reason:other: review queue empty after the priority and stream fix PRs, no free story taken stories:ConductionNL/openregister#22340,ConductionNL/opencatalogi#4194
 2026-12-30T18:03:39Z cb-2 end ConductionNL/openregister#18115 merged 66dc2401, archive PR opened
