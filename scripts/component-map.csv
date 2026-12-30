@@ -1416,6 +1416,7 @@ Files/Db/RegisterFolderRecorder.php,37,Files,Files,Files/Db/RegisterFolderRecord
 Files/FilesBootstrap.php,,Files,,,,,Files
 Files/FilesRegistrar.php,37,Files,Files,Files/FilesRegistrar.php,0,,Files
 Files/Repair/MoveObjectFilesToOpenRegisterAccount.php,43,Files,Files,Files/Repair/MoveObjectFilesToOpenRegisterAccount.php,0,,Files
+Files/Service/File/AnonymisationLogWriter.php,213,Files,Files,Files/Service/File/AnonymisationLogWriter.php,0,,Files
 Files/Service/File/AttachNodeHandler.php,46,Files,Files,Files/Service/File/AttachNodeHandler.php,0,,Files
 Files/Service/File/ChunkTextMatcher.php,137,Files,Files,Files/Service/File/ChunkTextMatcher.php,0,,Files
 Files/Service/File/DocumentProcessingHandler.php,556,Files,Files,Files/Service/File/DocumentProcessingHandler.php,4,34,Files
