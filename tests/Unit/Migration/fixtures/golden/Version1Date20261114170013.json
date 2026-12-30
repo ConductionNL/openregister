@@ -1,0 +1,114 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_flow_moments": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "flow_uuid",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "node_id",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "object_uuid",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "date_value",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "due_at",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "fired_at",
+                        "datetime",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "run_uuid",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "skipped",
+                        "boolean",
+                        {
+                            "notnull": false,
+                            "default": false
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "or_flowmoment_trigger_obj_uq": [
+                        [
+                            "flow_uuid",
+                            "node_id",
+                            "object_uuid"
+                        ],
+                        true
+                    ],
+                    "or_flowmoment_due_idx": [
+                        [
+                            "fired_at",
+                            "due_at"
+                        ],
+                        false
+                    ],
+                    "or_flowmoment_object_idx": [
+                        [
+                            "object_uuid"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": [
+            "info: Created openregister_flow_moments for calendar flow triggers."
+        ]
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

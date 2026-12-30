@@ -24,13 +24,13 @@ use OCA\OpenRegister\Notifications\Db\QueuedNotification;
 use OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper
- * @uses   \OCA\OpenRegister\Notifications\Db\QueuedNotification
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\QueuedNotification::class)]
 final class QueuedNotificationMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

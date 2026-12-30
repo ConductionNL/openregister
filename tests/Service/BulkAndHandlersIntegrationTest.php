@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Object\SaveObject\TemplateSource;
@@ -35,9 +36,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\TemplateSource;
  * Tests MagicMapper's bulk save into a register+schema table (real DB),
  * MetadataHydrationHandler (metadata extraction, twig templates, slugs),
  * and FilePropertyHandler (file detection, validation, parsing paths).
- *
- * @group DB
  */
+#[Group('DB')]
 class BulkAndHandlersIntegrationTest extends TestCase {
 	private MetadataHydrationHandler $metadataHandler;
 	private FilePropertyHandler $fileHandler;

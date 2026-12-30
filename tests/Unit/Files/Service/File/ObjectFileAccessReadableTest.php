@@ -21,13 +21,14 @@ use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\ObjectFileAccess
- * @uses   \OCA\OpenRegister\Exception\ObjectFileAccessDeniedException
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectFileAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 final class ObjectFileAccessReadableTest extends TestCase {
 
 	/**
