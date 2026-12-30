@@ -16,8 +16,11 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite;
 use OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -26,23 +29,23 @@ use Psr\Log\LoggerInterface;
  * the files deleted, the files stored (with the file config they were stored with), the log
  * lines and any exception. Storing one file is stubbed; it is processSingleFileProperty()'s
  * own concern. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyTarget
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileInputReader
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyConfigs
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileInputReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyConfigs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite::class)]
 class FilePropertyHandlerHandleGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/file-property-handler-handle-golden.json';
@@ -124,7 +127,7 @@ class FilePropertyHandlerHandleGoldenTest extends TestCase {
 		);
 
 		$handler = $this->getMockBuilder(FilePropertyHandler::class)
-			->setConstructorArgs([$logger, $fileService])
+			->setConstructorArgs([new FilePropertyParts($logger, $fileService)])
 			->onlyMethods(['processSingleFileProperty'])
 			->getMock();
 		$nextId = 100;

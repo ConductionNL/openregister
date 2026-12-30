@@ -45,6 +45,8 @@ use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\Mail\IMailer;
 use OCP\Notification\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -52,23 +54,21 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ScheduledReportService
- * @uses   \OCA\OpenRegister\Notifications\Db\ScheduledReport
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
- * @uses   \OCA\OpenRegister\Service\ScheduledReportDelivery
- * @uses   \OCA\OpenRegister\Service\ScheduledReportExportQuery
- * @uses   \OCA\OpenRegister\Service\ScheduledReportExporters
- * @uses   \OCA\OpenRegister\Service\ScheduledReportNotice
- * @uses   \OCA\OpenRegister\Service\ScheduledReportOwnerServices
- * @uses   \OCA\OpenRegister\Service\ScheduledReportRun
- * @uses   \OCA\OpenRegister\Service\ScheduledReportStores
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ScheduledReportService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ScheduledReport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportExportQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportExporters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportOwnerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportStores::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ScheduledReportServiceHelpersTest extends TestCase {
 
 	/** @var ScheduledReportMapperInterface&MockObject */
@@ -393,6 +393,22 @@ class ScheduledReportServiceHelpersTest extends TestCase {
 
 		$this->assertSame('Source: register 3 / schema 9.', $lines[1]);
 	}//end testEmailBodyFallsBackToIdsWhenLookupsFail()
+
+	/**
+	 * Without a translator the delivered line takes the English singular for one row and the plural otherwise.
+	 *
+	 * @return void
+	 */
+	public function testTheDeliveredLineCountsRowsInEnglishWithoutATranslator(): void {
+		$this->assertSame(
+			'Your scheduled report "100% cases" ran and delivered 1 row.',
+			$this->call('deliveredLine', ['l10n' => null, 'rowCount' => 1, 'reportName' => '100% cases'])
+		);
+		$this->assertSame(
+			'Your scheduled report "100% cases" ran and delivered 0 rows.',
+			$this->call('deliveredLine', ['l10n' => null, 'rowCount' => 0, 'reportName' => '100% cases'])
+		);
+	}//end testTheDeliveredLineCountsRowsInEnglishWithoutATranslator()
 
 	/**
 	 * A failing language lookup leaves the mail untranslated.

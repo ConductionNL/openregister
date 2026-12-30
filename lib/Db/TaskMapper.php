@@ -37,6 +37,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\Entity;
@@ -75,7 +76,7 @@ use OCP\IDBConnection;
  *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
  */
-class TaskMapper extends QBMapper {
+class TaskMapper extends QBMapper implements TaskMapperInterface {
 	use StoredMomentTrait;
 
 	/**
@@ -343,6 +344,37 @@ class TaskMapper extends QBMapper {
 
 		return $won;
 	}//end updateIfOpen()
+
+	/**
+	 * Write a task's changed fields only while its stored row ended `expired`.
+	 *
+	 * The reopening of a late answer: the conditional update lets exactly one
+	 * caller reopen it, and refuses a row that is open or ended otherwise.
+	 *
+	 * @param Task $task The task, with its reopened state already applied.
+	 *
+	 * @return boolean True when the expired row was reopened.
+	 *
+	 * @spec openspec/changes/late-answer-reopens-expired-task/specs/task-expiry-and-outcomes/spec.md
+	 */
+	#[\Override]
+	public function reopenIfExpired(Task $task): bool {
+		$id = $task->getId();
+		if ($id === null) {
+			throw new InvalidArgumentException('A task must be persisted before it can be updated.');
+		}
+
+		$task->setUpdated(new DateTime());
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName());
+		$this->setChangedFields(qb: $qb, task: $task);
+		$qb->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('is_terminal', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)))
+			->andWhere($qb->expr()->eq('outcome', $qb->createNamedParameter('expired')));
+
+		return $qb->executeStatement() === 1;
+	}//end reopenIfExpired()
 
 	/**
 	 * The UPDATE of a task's changed fields that only touches the row while it is open.
@@ -982,7 +1014,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return string The predicate.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	private function assigneeMatchesCaller(IQueryBuilder $qb, TaskInboxCriteria $criteria): string {
 		return $qb->expr()->in(
@@ -1107,24 +1139,22 @@ class TaskMapper extends QBMapper {
 	 *
 	 * Reads two timestamps per finished task of the window, no content.
 	 *
-	 * @param string   $flowId       The flow.
-	 * @param string   $organisation Count only this organisation's tasks.
-	 * @param DateTime $from         Tasks completed from this moment.
-	 * @param DateTime $to           Tasks completed up to this moment.
+	 * @param string        $flowId The flow.
+	 * @param FlowRunWindow $window Count only this organisation's tasks completed in this window.
 	 *
 	 * @return array<string, array{done: int, averageSeconds: float|null}> Keyed by node id.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
-	public function finishedByNodeInWindow(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
+	public function finishedByNodeInWindow(string $flowId, FlowRunWindow $window): array {
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('node_id', 'created', 'completed_at')
 			->from($this->getTableName())
 			->where($qb->expr()->eq('is_terminal', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)))
-			->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($organisation)))
-			->andWhere($qb->expr()->gte('completed_at', $qb->createNamedParameter($from, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->andWhere($qb->expr()->lte('completed_at', $qb->createNamedParameter($to, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
+			->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($window->organisation)))
+			->andWhere($qb->expr()->gte('completed_at', $qb->createNamedParameter($window->from, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
+			->andWhere($qb->expr()->lte('completed_at', $qb->createNamedParameter($window->to, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
 		$this->applyFlowFilter(qb: $qb, flowId: $flowId);
 
 		return $this->averagedFinished(totals: $this->finishedTotals(qb: $qb));

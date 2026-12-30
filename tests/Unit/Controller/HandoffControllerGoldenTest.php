@@ -38,9 +38,6 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\HandoffController
- */
 class HandoffControllerGoldenTest extends TestCase {
 
 	private HandoffService&MockObject $service;

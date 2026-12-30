@@ -1,4 +1,4 @@
-/**
+/*!
  * The audit page's switch between the record history and the administrative
  * changes (REQ-HSA-011).
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import AuditTrailIndex from './AuditTrailIndex.vue'
 import { auditTrailStore } from '../../store/store.js'
 

@@ -195,18 +195,30 @@ class LifecycleConditionEvaluator implements LifecycleConditionEvaluatorInterfac
 		} catch (ConditionRefusedException $refused) {
 			// Never a pass: an `autoWhen` that names a condition nobody can
 			// resolve makes no move, and a `condition` refuses it.
-			$this->reporting->logger->warning(
-				'[LifecycleConditionEvaluator] A named condition could not be resolved; refusing.',
-				[
-					'schema' => $attempt->write->schemaSlug,
-					'action' => $attempt->move->action,
-					'condition' => $refused->getConditionName(),
-					'reason' => $refused->getWhy(),
-				]
-			);
+			$this->warnRefused(refused: $refused, attempt: $attempt);
 			return false;
 		}
 	}//end holds()
+
+	/**
+	 * Logs that a named condition could not be resolved, so the move is refused.
+	 *
+	 * @param ConditionRefusedException $refused The refusal.
+	 * @param TransitionAttempt         $attempt The move being judged.
+	 *
+	 * @return void
+	 */
+	private function warnRefused(ConditionRefusedException $refused, TransitionAttempt $attempt): void {
+		$this->reporting->logger->warning(
+			'[LifecycleConditionEvaluator] A named condition could not be resolved; refusing.',
+			[
+				'schema' => $attempt->write->schemaSlug,
+				'action' => $attempt->move->action,
+				'condition' => $refused->getConditionName(),
+				'reason' => $refused->getWhy(),
+			]
+		);
+	}//end warnRefused()
 
 	/**
 	 * Whether a lifecycle rule holds, letting an unresolvable named condition through as an exception.

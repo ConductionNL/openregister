@@ -37,6 +37,8 @@ use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Search\SnippetBuilder;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -44,14 +46,12 @@ use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Service\Search\SnippetBuilder
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SnippetBuilder::class)]
 final class ObjectServiceSoftPathsDirectTest extends TestCase {
 
 	/**

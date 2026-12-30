@@ -24,19 +24,20 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The first refusal is the one the caller shows, so its order is pinned here.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\TokenGrantValidator
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrant
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantIssue
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantReach
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\TokenGrantValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
 class TokenGrantValidatorVerbOrderTest extends TestCase {
 
 	/**

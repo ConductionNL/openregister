@@ -26,17 +26,17 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\FieldEnvelopeOpenerInterface;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Import\InstanceAppConfigReader;
-use OCA\OpenRegister\Service\Import\InstanceSecretFilter;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The private stages are driven directly with a real secret filter.
- *
- * @covers \OCA\OpenRegister\Service\Import\InstanceSetSerialiser
- * @uses   \OCA\OpenRegister\Service\Import\InstanceSecretFilter
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\InstanceSetSerialiser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\InstanceSecretFilter::class)]
 class InstanceSetSerialiserShapeTest extends TestCase {
 
 	/**
@@ -52,7 +52,6 @@ class InstanceSetSerialiserShapeTest extends TestCase {
 			$this->createMock(RegisterMapperInterface::class),
 			$this->createMock(ExportHandler::class),
 			$this->createMock(InstanceAppConfigReader::class),
-			new InstanceSecretFilter(),
 			null,
 			$fields
 		);

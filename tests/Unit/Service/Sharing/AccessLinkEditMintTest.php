@@ -23,6 +23,8 @@ use OCA\OpenRegister\Db\AccessLinkMapper;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
+use OCA\OpenRegister\Service\Sharing\AccessLinkIssuing;
+use OCA\OpenRegister\Service\Sharing\AccessLinkLedger;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUseLog;
@@ -30,22 +32,24 @@ use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\IURLGenerator;
 use OCP\Security\IHasher;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\AccessLink
- * @covers \OCA\OpenRegister\Service\Sharing\AccessLinkService
- * @covers \OCA\OpenRegister\Service\Sharing\AccessLinkTerms
- * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkSecrets
- * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkUseLog
- * @uses   \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder
- * @uses   \OCA\OpenRegister\Service\Sharing\LinkMintRequest
- * @uses   \OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes
- * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkTermsValidator
- */
+#[CoversClass(\OCA\OpenRegister\Db\AccessLink::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\AccessLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkSecrets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkUseLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkMintRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTermsValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkIssuing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkLedger::class)]
 class AccessLinkEditMintTest extends TestCase {
 
 	private const JOURNEY = '9b2e4c1a-0000-4000-8000-00000000j001';
@@ -64,10 +68,8 @@ class AccessLinkEditMintTest extends TestCase {
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
 
 		$this->service = new AccessLinkService(
-			mapper: $this->mapper,
-			useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapper::class)), logger: new NullLogger()),
-			secrets: new AccessLinkSecrets(secureRandom: $random, hasher: $this->createMock(IHasher::class)),
-			urlGenerator: $urls
+			ledger: new AccessLinkLedger(mapper: $this->mapper, useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapper::class)), logger: new NullLogger())),
+			issuing: new AccessLinkIssuing(secrets: new AccessLinkSecrets(secureRandom: $random, hasher: $this->createMock(IHasher::class)), urlGenerator: $urls)
 		);
 	}
 

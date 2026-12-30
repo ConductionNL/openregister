@@ -30,64 +30,68 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An imported register keeps its schemas' exportable flag.
- *
- * @covers \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\ExactKeyHydration
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Configuration\AppConfigurationRecord
- * @uses \OCA\OpenRegister\Service\Configuration\ArrayStructure
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords
- * @uses \OCA\OpenRegister\Service\Configuration\ExportHandler
- * @uses \OCA\OpenRegister\Service\Configuration\ImportComponent
- * @uses \OCA\OpenRegister\Service\Configuration\ImportDuplicates
- * @uses \OCA\OpenRegister\Service\Configuration\ImportHandler
- * @uses \OCA\OpenRegister\Service\Configuration\ImportReferenceMap
- * @uses \OCA\OpenRegister\Service\Configuration\ImportRun
- * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup
- * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaShape
- * @uses \OCA\OpenRegister\Service\Configuration\RejectedSchemaReport
- * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportOptions
- * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
- * @uses \OCA\OpenRegister\Service\Configuration\SeedImport
- * @uses \OCA\OpenRegister\Service\Configuration\SeedRelatedItems
- * @uses \OCA\OpenRegister\Service\Configuration\SeedVersionLedger
- * @uses \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
- * @uses \OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator
- * @uses \OCA\OpenRegister\Db\Schema\DeclaredActions
- * @uses \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationExportRun
- * @uses \OCA\OpenRegister\Service\Configuration\ExportSlugMaps
- * @uses \OCA\OpenRegister\Service\Configuration\FirstPassWrites
- * @uses \OCA\OpenRegister\Service\Configuration\MockImportTarget
- * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
- * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
- * @uses \OCA\OpenRegister\Service\Configuration\UnenforcedRbacDeclarations
- * @uses \OCA\OpenRegister\Service\Configuration\ExportHandlerMappers
- * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\ExactKeyHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\AppConfigurationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ArrayStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportComponent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportDuplicates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportReferenceMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RejectedSchemaReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedRelatedItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedVersionLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportSlugMaps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\FirstPassWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\MockImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\TraceArguments::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\UnenforcedRbacDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerLinked::class)]
 class SchemaExportableImportTest extends TestCase {
 
 	private SchemaMapper&MockObject $schemaMapper;
@@ -189,8 +193,7 @@ class SchemaExportableImportTest extends TestCase {
 				objects: $objectEntityMapper,
 				configurations: $configurationMapper
 			),
-			mappingMapper: $mappingMapper,
-			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
+			linked: new ExportHandlerLinked(mappings: $mappingMapper, flows: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)),
 			logger: $logger
 		);
 	}//end setUp()

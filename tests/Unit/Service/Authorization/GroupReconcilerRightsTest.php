@@ -41,29 +41,28 @@ use OCA\OpenRegister\Service\Authorization\GroupProvisioner;
 use OCA\OpenRegister\Service\Authorization\GroupReconciler;
 use OCA\OpenRegister\Service\Authorization\GroupRightsReconciler;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
-use OCA\OpenRegister\Service\Authorization\RuntimeGroupRights;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Authorization\GroupRightsReconciler
- * @covers \OCA\OpenRegister\Service\Authorization\DeclaredGroupRights
- * @covers \OCA\OpenRegister\Service\Authorization\GroupReconciler
- * @covers \OCA\OpenRegister\Service\Authorization\RuntimeGroupRights
- * @uses   \OCA\OpenRegister\Service\Authorization\GroupDeclarationSources
- * @uses   \OCA\OpenRegister\Service\Authorization\GroupProvisioner
- * @uses   \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\GroupRightsReconciler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\DeclaredGroupRights::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\GroupReconciler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\RuntimeGroupRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GroupDeclarationSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GroupProvisioner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GroupReconcilerRightsTest extends TestCase {
 
 	/**
@@ -181,10 +180,9 @@ class GroupReconcilerRightsTest extends TestCase {
 
 		return new GroupReconciler(
 			$sources,
-			new RbacGroupCollector(),
 			new GroupProvisioner($this->groups, new NullLogger()),
 			new NullLogger(),
-			new GroupRightsReconciler($sources, $rights, $dispatcher, new NullLogger(), new RuntimeGroupRights($config, $rights))
+			new GroupRightsReconciler($sources, $rights, $dispatcher, new NullLogger())
 		);
 	}
 
@@ -311,8 +309,7 @@ class GroupReconcilerRightsTest extends TestCase {
 			$this->sources($config),
 			$rights,
 			$this->createMock(IEventDispatcher::class),
-			new NullLogger(),
-			new RuntimeGroupRights($config, $rights)
+			new NullLogger()
 		);
 	}
 
@@ -374,8 +371,7 @@ class GroupReconcilerRightsTest extends TestCase {
 		$this->schemas->expects($this->never())->method('update');
 		$sources = $this->sources($config);
 		$rights = new DeclaredGroupRights(new RbacGroupCollector());
-		$runtime = new RuntimeGroupRights($config, $rights);
-		$reconciler = new GroupRightsReconciler($sources, $rights, $this->createMock(IEventDispatcher::class), new NullLogger(), $runtime);
+		$reconciler = new GroupRightsReconciler($sources, $rights, $this->createMock(IEventDispatcher::class), new NullLogger());
 
 		$this->assertSame([], $reconciler->reconcile());
 	}

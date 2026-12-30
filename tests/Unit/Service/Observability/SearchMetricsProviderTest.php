@@ -22,16 +22,16 @@ use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
 use OCA\OpenRegister\Search\Service\SearchMetricsReader;
 use OCA\OpenRegister\Service\Observability\SearchMetricsProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\SearchMetricsProvider
- * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
- * @uses   \OCA\OpenRegister\Service\Observability\HistogramPoints
- * @uses   \OCA\OpenRegister\AppHost\Observability\PrometheusRenderer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\SearchMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\HistogramPoints::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\PrometheusRenderer::class)]
 final class SearchMetricsProviderTest extends TestCase {
 
 	/**

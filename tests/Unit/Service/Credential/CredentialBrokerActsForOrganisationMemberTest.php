@@ -36,6 +36,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Controller\CredentialController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialControllerFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Credential\BrokerCaller;
+use OCA\OpenRegister\Service\Credential\BrokerOutboundCall;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialAppTokenService;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -56,29 +58,32 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService
- * @covers \OCA\OpenRegister\Controller\CredentialController
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Credential\ProviderCatalogue
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\CredentialControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\CredentialPlatform
- * @uses \OCA\OpenRegister\Controller\Support\CredentialTokens
- * @uses \OCA\OpenRegister\Controller\Support\CredentialVault
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
- * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
- * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\Credential\BrokerTokenBinding
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\CredentialController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialTokens::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialVault::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\BrokerTokenBinding::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerOutboundCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver::class)]
 class CredentialBrokerActsForOrganisationMemberTest extends TestCase {
 	private const UUID = '11111111-2222-3333-4444-555555555555';
 
@@ -342,11 +347,8 @@ class CredentialBrokerActsForOrganisationMemberTest extends TestCase {
 
 		$this->expectException(CredentialAccessDeniedException::class);
 		$broker->requestForBackgroundUser(
-			credentialId: self::UUID,
-			appId: 'hermiq',
-			method: 'POST',
-			path: '/v1/messages',
-			actingUserId: 'admin'
+			new BrokerCaller(credentialId: self::UUID, appId: 'hermiq', actingUserId: 'admin'),
+			new BrokerOutboundCall(method: 'POST', path: '/v1/messages')
 		);
 	}
 
@@ -377,11 +379,8 @@ class CredentialBrokerActsForOrganisationMemberTest extends TestCase {
 		);
 
 		$result = $broker->requestForBackgroundUser(
-			credentialId: self::UUID,
-			appId: 'hermiq',
-			method: 'POST',
-			path: '/v1/messages',
-			actingUserId: 'bob'
+			new BrokerCaller(credentialId: self::UUID, appId: 'hermiq', actingUserId: 'bob'),
+			new BrokerOutboundCall(method: 'POST', path: '/v1/messages')
 		);
 
 		$this->assertSame(401, $result['status']);
@@ -405,11 +404,8 @@ class CredentialBrokerActsForOrganisationMemberTest extends TestCase {
 		foreach (['', 'bob'] as $acting) {
 			try {
 				$broker->requestForBackgroundUser(
-					credentialId: self::UUID,
-					appId: 'hermiq',
-					method: 'POST',
-					path: '/v1/messages',
-					actingUserId: $acting
+					new BrokerCaller(credentialId: self::UUID, appId: 'hermiq', actingUserId: $acting),
+					new BrokerOutboundCall(method: 'POST', path: '/v1/messages')
 				);
 				$this->fail('A background call for "' . $acting . '" must be refused.');
 			} catch (CredentialAccessDeniedException $e) {

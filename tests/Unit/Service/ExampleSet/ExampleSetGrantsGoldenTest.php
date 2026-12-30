@@ -29,19 +29,16 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants;
 use OCA\OpenRegister\Service\ExampleSet\FilledRow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
- * @uses \OCA\OpenRegister\Service\ExampleSet\FilledRow
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FilledRow::class)]
 class ExampleSetGrantsGoldenTest extends TestCase {
 	/**
 	 * A grant row, the set's accounts and the run's context, and the exact refusal without and with the context

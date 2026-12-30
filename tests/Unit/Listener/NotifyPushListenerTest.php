@@ -44,7 +44,6 @@ use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
 /**
  * Tests for NotifyPushListener.
  *
- * @coversDefaultClass \OCA\OpenRegister\Listener\NotifyPushListener
  *
  * @SuppressWarnings(PHPMD.TooManyMethods)         Nine test scenarios required by spec
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Test coverage requires many mocks
@@ -272,6 +271,25 @@ class NotifyPushListenerTest extends TestCase {
 		$event = new ObjectCreatedEvent($object);
 		$this->listener->handle($event);
 	}//end testEmitsCollectionEventOnCreate()
+
+	/**
+	 * With no resolved readers no reader push is made: the collection hint is asked whether
+	 * reads are open, once, and without an audience it sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoReadersAsksOnlyWhetherReadsAreOpen(): void {
+		$this->expectQueueResolvable();
+		$this->expectSlugLookups();
+		$this->permissionHandler->method('getReadableByUsers')->willReturn([]);
+		$this->permissionHandler->expects($this->once())->method('readsAreOpen')->willReturn(true);
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->appConfig->method('setValueString');
+
+		$this->queue->expects($this->never())->method('push');
+
+		$this->listener->handle(new ObjectCreatedEvent($this->buildObject()));
+	}//end testNoReadersAsksOnlyWhetherReadsAreOpen()
 
 	/**
 	 * Test that on ObjectDeletedEvent, both or-object-* and or-collection-* are pushed per user.

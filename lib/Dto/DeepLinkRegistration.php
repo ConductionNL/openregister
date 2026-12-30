@@ -141,15 +141,9 @@ class DeepLinkRegistration {
 			return null;
 		}
 
-		return strtr(
-			$this->fileUrlTemplate,
-			[
-				'{fileId}' => (string) $fileId,
-				'{objectUuid}' => rawurlencode((string)($fileData['objectUuid'] ?? '')),
-				'{register}' => rawurlencode((string)($fileData['register'] ?? '')),
-				'{schema}' => rawurlencode((string)($fileData['schema'] ?? '')),
-			]
-		);
+		$encoded = self::encoded(data: $fileData, keys: ['{objectUuid}' => 'objectUuid', '{register}' => 'register', '{schema}' => 'schema']);
+
+		return strtr($this->fileUrlTemplate, ['{fileId}' => (string) $fileId, ...$encoded]);
 	}//end resolveFileUrl()
 
 	/**
@@ -170,19 +164,30 @@ class DeepLinkRegistration {
 			return null;
 		}
 
-		$taskUuid = rawurlencode((string)($taskData['uuid'] ?? ''));
-
-		return strtr(
-			$this->taskUrlTemplate,
-			[
-				'{uuid}' => $taskUuid,
-				'{taskUuid}' => $taskUuid,
-				'{objectUuid}' => rawurlencode((string)($taskData['objectUuid'] ?? '')),
-				'{register}' => rawurlencode((string)($taskData['registerId'] ?? '')),
-				'{schema}' => rawurlencode((string)($taskData['schemaId'] ?? '')),
-			]
+		$encoded = self::encoded(
+			data: $taskData,
+			keys: ['{uuid}' => 'uuid', '{taskUuid}' => 'uuid', '{objectUuid}' => 'objectUuid', '{register}' => 'registerId', '{schema}' => 'schemaId']
 		);
+
+		return strtr($this->taskUrlTemplate, $encoded);
 	}//end resolveTaskUrl()
+
+	/**
+	 * Each placeholder's value from the data, URL-encoded; a missing value is empty.
+	 *
+	 * @param array<string, mixed>  $data The hit or task row.
+	 * @param array<string, string> $keys The data key per placeholder.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function encoded(array $data, array $keys): array {
+		$values = [];
+		foreach ($keys as $placeholder => $key) {
+			$values[$placeholder] = rawurlencode((string)($data[$key] ?? ''));
+		}
+
+		return $values;
+	}//end encoded()
 
 	/**
 	 * Resolve the URL template by replacing placeholders with object data.

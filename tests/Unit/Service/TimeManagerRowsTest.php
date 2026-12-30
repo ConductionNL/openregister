@@ -32,12 +32,12 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\TimeManagerRows
- */
+#[CoversClass(\OCA\OpenRegister\Service\TimeManagerRows::class)]
 class TimeManagerRowsTest extends TestCase {
 
 	private IDBConnection&MockObject $db;
@@ -192,5 +192,25 @@ class TimeManagerRowsTest extends TestCase {
 		$moment = new DateTimeImmutable('2026-11-29 10:15:00', new DateTimeZone('Europe/Amsterdam'));
 
 		$this->assertSame('2026-11-29 09:15:00', TimeManagerRows::stamp($moment));
+	}
+
+	public function testWorkThatReturnsIsCommittedAndItsResultReturned(): void {
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('commit');
+		$this->db->expects($this->never())->method('rollBack');
+
+		$this->assertSame('link-1', (new TimeManagerRows($this->db))->transactional(fn (): string => 'link-1'));
+	}
+
+	public function testWorkThatThrowsIsRolledBackAndTheErrorPassedOn(): void {
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->never())->method('commit');
+		$this->db->expects($this->once())->method('rollBack');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('disk full');
+		(new TimeManagerRows($this->db))->transactional(function (): never {
+			throw new RuntimeException('disk full');
+		});
 	}
 }

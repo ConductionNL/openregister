@@ -63,41 +63,12 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 	}//end __construct()
 
 	/**
-	 * The tool definitions.
+	 * The tool descriptors, in a JSON file beside this provider; the action and paging
+	 * properties there match CrudToolSchema.
 	 *
-	 * @var array<int, array<string, mixed>>
+	 * @var string
 	 */
-	protected const TOOLS = [
-		[
-			'id' => self::TOOL_ID,
-			'name' => 'objects',
-			'description' => 'Manage objects (data records stored in a register under a schema)',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					...CrudToolSchema::ACTION,
-					'register' => [
-						'type' => 'integer',
-						'description' => 'Register ID (required for all object actions)',
-					],
-					'schema' => [
-						'type' => 'integer',
-						'description' => 'Schema ID (required for all object actions)',
-					],
-					'id' => [
-						'type' => 'string',
-						'description' => 'Object UUID (required for get, update, delete)',
-					],
-					'data' => [
-						'type' => 'object',
-						'description' => 'Object data fields (for create and update)',
-					],
-					...CrudToolSchema::PAGING,
-				],
-				'required' => ['action', 'register', 'schema'],
-			],
-		],
-	];
+	protected const TOOLS_FILE = __DIR__ . '/objects-mcp-tools.json';
 
 	/**
 	 * Invoke the objects tool.
@@ -109,22 +80,14 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 	 *
 	 * @throws InvalidArgumentException If action is unknown or required params missing
 	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The tool-provider contract passes the tool id;
 	 *     this provider serves one tool.
 	 */
 	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
-		$registerId = $arguments['register'] ?? null;
-		$schemaId = $arguments['schema'] ?? null;
-
-		if ($registerId === null || $schemaId === null) {
-			throw new InvalidArgumentException(
-				'Both register and schema IDs are required for object operations'
-			);
-		}
-
-		$this->objectService->setRegister($registerId);
-		$this->objectService->setSchema($schemaId);
+		$this->scopeTo(arguments: $arguments);
 
 		$action = $arguments['action'] ?? null;
 
@@ -137,6 +100,28 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 			default => throw new InvalidArgumentException('Unknown action: ' . $action),
 		};
 	}//end invokeTool()
+
+	/**
+	 * Point the object service at the register and schema the arguments name.
+	 *
+	 * @param array<string, mixed> $arguments The tool arguments, with register and schema.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either is missing.
+	 */
+	private function scopeTo(array $arguments): void {
+		$registerId = $arguments['register'] ?? null;
+		$schemaId   = $arguments['schema'] ?? null;
+		if ($registerId === null || $schemaId === null) {
+			throw new InvalidArgumentException(
+				'Both register and schema IDs are required for object operations'
+			);
+		}
+
+		$this->objectService->setRegister($registerId);
+		$this->objectService->setSchema($schemaId);
+	}//end scopeTo()
 
 	/**
 	 * List objects.

@@ -23,12 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 use DateTime;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Sync\SyncScheduleService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\SyncScheduleService
- * @uses \OCA\OpenRegister\Db\Source
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SyncScheduleService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 class SyncScheduleServiceTest extends TestCase {
 
 	private SyncScheduleService $service;

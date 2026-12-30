@@ -27,14 +27,14 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\GdprRegisterReplies;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The error replies of the GDPR register endpoints, and the write guard.
- *
- * @covers \OCA\OpenRegister\Controller\Support\GdprRegisterReplies
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\GdprRegisterReplies::class)]
 class GdprRegisterRepliesTest extends TestCase {
 	/**
 	 * The replies under test.

@@ -21,6 +21,8 @@ use OCA\OpenRegister\AppHost\Bootstrap;
 use OCA\OpenRegister\AppHost\LeafAdoption;
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -138,10 +140,6 @@ class BootstrapTest extends TestCase {
 	}//end testExplicitNamespaceOptionDrivesAllSubNamespaces()
 
 	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 */
-	/**
 	 * This assertion is only meaningful in a FRESH process.
 	 *
 	 * `class_exists($name, false)` asks "is this class already loaded?", so the
@@ -150,8 +148,9 @@ class BootstrapTest extends TestCase {
 	 * classes. Sharing a process, this test reports that registration autoloads
 	 * the generic when in fact a sibling test loaded it, which is a false
 	 * accusation against the lazy-alias behaviour it exists to protect.
-	 *
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testRegistrationIsLazyAndDoesNotAutoloadGenerics(): void {
 		$context = new RecordingRegistrationContext();
 
@@ -211,10 +210,8 @@ class BootstrapTest extends TestCase {
 		$this->assertLessThan($plane, $settingsShim, 'new settings-plane registrations must be appended, never reordered before existing ones');
 	}//end testRegistersSettingsPlaneConsumables()
 
-	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testSettingsPlaneRegistrationIsLazy(): void {
 		$context = new RecordingRegistrationContext();
 		Bootstrap::register(context: $context, adoption: new LeafAdoption(appId: 'petstore'));

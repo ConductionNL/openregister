@@ -29,15 +29,15 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Service\Flow\FlowStreamVisits;
 use OCA\OpenRegister\Service\ShareDraft;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Register\RegisterLanguages
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @covers \OCA\OpenRegister\Service\Flow\FlowStreamVisits
- * @covers \OCA\OpenRegister\Service\ShareDraft
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Db\Register\RegisterLanguages::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStreamVisits::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ShareDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class SmallValueObjectsTest extends TestCase {
 
 	public function testARegisterWithoutLanguagesSpeaksDutch(): void {

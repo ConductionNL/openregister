@@ -111,7 +111,9 @@ if (!isDev) {
 	const isIntegrationCard = (chunk) =>
 		[...chunk.groupsIterable].some((group) =>
 			group.origins.some((origin) =>
-				/[\\/]integrations[\\/]builtin[\\/]/.test(origin.module?.resource ?? ''),
+				/[\\/]integrations[\\/]builtin[\\/]/.test(
+					origin.module?.resource ?? '',
+				),
 			),
 		)
 

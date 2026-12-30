@@ -21,11 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\InstanceSetRunner;
+use OCA\OpenRegister\Service\Import\InstanceSetActor;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +36,9 @@ use RuntimeException;
 
 /**
  * The runner's four outcomes: no job id, a job that is gone, a starter who is gone, and the run itself.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\InstanceSetRunner
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\InstanceSetRunner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\InstanceSetActor::class)]
 class InstanceSetRunnerTest extends TestCase {
 
 	/**
@@ -89,8 +91,7 @@ class InstanceSetRunnerTest extends TestCase {
 		$this->runner  = new InstanceSetRunner(
 			time: $this->createMock(ITimeFactory::class),
 			jobs: $this->jobs,
-			userManager: $this->users,
-			userSession: $this->session,
+			actor: new InstanceSetActor(userManager: $this->users, userSession: $this->session),
 			logger: $this->logger
 		);
 	}//end setUp()

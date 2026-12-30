@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetGrantIdentity;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrantIdentity
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetGrantIdentity::class)]
 class ExampleSetGrantIdentityTest extends TestCase {
 	/**
 	 * The entry the record keeps reads back as the identity of the share it names; another share does not match.

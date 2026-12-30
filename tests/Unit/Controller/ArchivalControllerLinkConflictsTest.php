@@ -27,6 +27,9 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Controller\ArchivalController;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalDecisions;
+use OCA\OpenRegister\Controller\Support\ArchivalDestruction;
+use OCA\OpenRegister\Controller\Support\ArchivalReview;
+use OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes;
 use OCA\OpenRegister\Controller\Support\ArchivalMappers;
 use OCA\OpenRegister\Controller\Support\ArchivalNomination;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
@@ -53,26 +56,29 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ArchivalController
- * @covers \OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh
- * @uses   \OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts
- * @uses   \OCA\OpenRegister\Service\Archival\DestructionReviewService
- * @uses   \OCA\OpenRegister\Service\Archival\PendingReviewQuery
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalDecisions
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalMappers
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalNomination
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ArchivalController::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionReviewService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\PendingReviewQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDecisions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalNomination::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes::class)]
 class ArchivalControllerLinkConflictsTest extends TestCase {
 
 	private const CASE_UUID = 'zaak-2019-0042';
@@ -150,11 +156,17 @@ class ArchivalControllerLinkConflictsTest extends TestCase {
 					schemaMapper: $this->getMockBuilder(SchemaMapper::class)->disableOriginalConstructor()->onlyMethods(['find'])->getMock()
 				),
 				decisions: new ArchivalDecisions(
-					destructionService: $this->createMock(DestructionService::class),
-					legalHoldService: $this->createMock(LegalHoldService::class),
-					reviews: new DestructionReviewService(),
-					outcomes: $this->createMock(ReviewOutcomeService::class),
-					conflictRefresh: $refresh
+					destruction: new ArchivalDestruction(
+						destructionService: $this->createMock(DestructionService::class),
+						legalHoldService: $this->createMock(LegalHoldService::class)
+					),
+					review: new ArchivalReview(
+						outcomes: new ArchivalReviewOutcomes(
+							reviews: new DestructionReviewService(),
+							outcomes: $this->createMock(ReviewOutcomeService::class)
+						),
+						conflictRefresh: $refresh
+					)
 				),
 				nomination: new ArchivalNomination(nominations: $this->createMock(ArchivalNominationService::class), creator: $this->createMock(DestructionListCreator::class))
 			)

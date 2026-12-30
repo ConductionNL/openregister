@@ -19,6 +19,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\TableQuery;
 use OCA\OpenRegister\Db\MagicMapper\TableSearch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -30,27 +31,30 @@ use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableSearch
- * @uses   \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
- * @uses   \OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander::class)]
+#[UsesClass(\OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableQuery::class)]
 final class ChildCountTest extends TestCase {
 
 	/**
@@ -150,13 +154,17 @@ final class ChildCountTest extends TestCase {
 		$handler = $this->getMockBuilder(MagicSearchHandler::class)
 			->setConstructorArgs(
 				[
-					$db,
-					$this->logger(),
-					$this->createMock(MagicRbacHandler::class),
-					$this->createMock(MagicOrganizationHandler::class),
-					$this->createMock(SchemaTypeConverter::class),
-					$this->createMock(DateTimeNormalizer::class),
-					$this->createMock(RelatedRowQueryApplier::class),
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+						db: $db,
+						logger: $this->logger(),
+						schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+						dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+					),
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+						rbacHandler: $this->createMock(MagicRbacHandler::class),
+						organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+						relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+					)
 				]
 			)
 			->onlyMethods(['buildFilteredQuery'])
@@ -195,7 +203,7 @@ final class ChildCountTest extends TestCase {
 		$register = new Register();
 		$register->setId(2);
 		$step = new ReflectionMethod(MagicSearchHandler::class, 'applyChildCounts');
-		$step->invoke($handler, $objects, $query, new TableSearch(table: new RegisterSchema(register: $register, schema: $schema), tableName: 't'));
+		$step->invoke($handler, $objects, new TableQuery(query: $query, tableSearch: new TableSearch(table: new RegisterSchema(register: $register, schema: $schema), tableName: 't')));
 
 		$counts = [];
 		foreach ($objects as $object) {

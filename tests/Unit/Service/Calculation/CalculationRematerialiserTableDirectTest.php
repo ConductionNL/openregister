@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Command\Support\RematerialiseEvaluation;
+use OCA\OpenRegister\Command\Support\RematerialisePreResolvers;
 use OCA\OpenRegister\Command\Support\RematerialiseStorage;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\Register;
@@ -36,6 +37,8 @@ use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationRematerialiser;
 use OCA\OpenRegister\Service\Calculation\ReferenceResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,27 +46,26 @@ use PHPUnit\Framework\TestCase;
  *
  * A queued recompute runs as a background job, where no organisation is active, so a read scoped to
  * the active organisation would find nothing (computed-fields).
- *
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationRematerialiser
- * @uses   \OCA\OpenRegister\Command\Support\RematerialiseEvaluation
- * @uses   \OCA\OpenRegister\Command\Support\RematerialiseStorage
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationRematerialiser::class)]
+#[UsesClass(\OCA\OpenRegister\Command\Support\RematerialiseEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Command\Support\RematerialiseStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 final class CalculationRematerialiserTableDirectTest extends TestCase {
 
 	/**
@@ -123,8 +125,10 @@ final class CalculationRematerialiserTableDirectTest extends TestCase {
 		);
 		$evaluation = new RematerialiseEvaluation(
 			$this->getMockBuilder(CalculationEvaluator::class)->disableOriginalConstructor()->getMock(),
-			$this->getMockBuilder(ReferenceResolver::class)->disableOriginalConstructor()->getMock(),
-			$this->getMockBuilder(AggregateReferenceResolver::class)->disableOriginalConstructor()->getMock()
+			new RematerialisePreResolvers(
+				$this->getMockBuilder(ReferenceResolver::class)->disableOriginalConstructor()->getMock(),
+				$this->getMockBuilder(AggregateReferenceResolver::class)->disableOriginalConstructor()->getMock()
+			)
 		);
 
 		return new CalculationRematerialiser(

@@ -17,19 +17,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Consent;
 
 use OCA\OpenRegister\Service\Consent\ConsentEvidenceSource;
-use OCA\OpenRegister\Service\Consent\ConsentPropertyWrite;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite;
 use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator;
 use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluatorInterface;
 use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluators;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluators
- * @uses \OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator
- * @uses \OCA\OpenRegister\Service\Consent\ConsentEvidenceSource
- * @uses \OCA\OpenRegister\Service\Consent\ConsentEvidenceStamp
- * @uses \OCA\OpenRegister\Service\Consent\ConsentPropertyWrite
- */
+#[CoversClass(\OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consent\ConsentEvidenceSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consent\ConsentEvidenceStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite::class)]
 final class ConsentEnvelopeEvaluatorsTest extends TestCase {
 
 	/**

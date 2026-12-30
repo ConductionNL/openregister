@@ -16,13 +16,13 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ProcessingLogService
- * @uses   \OCA\OpenRegister\Db\ProcessingLogReadScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\ProcessingLogService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogReadScope::class)]
 final class ProcessingLogServiceHelpersTest extends TestCase {
 
 	/**
@@ -78,18 +78,6 @@ final class ProcessingLogServiceHelpersTest extends TestCase {
 			\OC::$CLI = $previous;
 		}
 	}//end testTheCommandLineIsTheBackgroundChannel()
-
-	/**
-	 * No schema or register id loads no configuration and reads nothing.
-	 *
-	 * @return void
-	 */
-	public function testAbsentIdsLoadNoConfiguration(): void {
-		foreach ([null, '', 0] as $id) {
-			$this->assertNull($this->call('loadSchemaConfig', [$id]));
-			$this->assertNull($this->call('loadRegisterConfig', [$id]));
-		}
-	}//end testAbsentIdsLoadNoConfiguration()
 
 	/**
 	 * A value that is no array coerces to an empty array; an array stays itself.

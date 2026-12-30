@@ -32,24 +32,24 @@ use OCA\OpenRegister\Db\TaskProjectionState;
 use OCA\OpenRegister\Db\TaskProjectionStateMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\AnalyticsSeriesMapper
- * @covers \OCA\OpenRegister\Db\ConfigurationDeploymentMapper
- * @covers \OCA\OpenRegister\Db\ExportProfileMapper
- * @covers \OCA\OpenRegister\Db\MigrationPackMapper
- * @covers \OCA\OpenRegister\Db\TaskProjectionStateMapper
- * @uses \OCA\OpenRegister\Db\AnalyticsSeries
- * @uses \OCA\OpenRegister\Db\ConfigurationDeployment
- * @uses \OCA\OpenRegister\Db\ExportProfile
- * @uses \OCA\OpenRegister\Db\MigrationPack
- * @uses \OCA\OpenRegister\Db\TaskProjectionState
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\AnalyticsSeriesMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationDeploymentMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ExportProfileMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MigrationPackMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskProjectionStateMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AnalyticsSeries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationDeployment::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ExportProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MigrationPack::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskProjectionState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class SmallMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;

@@ -29,21 +29,21 @@ use OCA\OpenRegister\Service\RedactionPolicy\PolicyIndexCache;
 use OCA\OpenRegister\Service\RedactionPolicy\TermDetection;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher;
 use OCA\OpenRegister\Service\RedactionPolicy\TextFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\ObjectTermRuleSource
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\PolicyIndexCache
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\RedactionPolicy\PolicyIndex
- * @uses   \OCA\OpenRegister\Service\RedactionPolicy\PolicyMatch
- * @uses   \OCA\OpenRegister\Service\RedactionPolicy\TermDetection
- * @uses   \OCA\OpenRegister\Service\RedactionPolicy\TermRule
- * @uses   \OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher
- * @uses   \OCA\OpenRegister\Service\RedactionPolicy\TextFolder
- */
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\ObjectTermRuleSource::class)]
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\PolicyIndexCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\PolicyIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\PolicyMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\TermDetection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\TermRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\TextFolder::class)]
 final class ObjectTermRuleSourceTest extends TestCase {
 
 	private static function entity(string $uuid, array $data, ?string $slug=null): ObjectEntity {

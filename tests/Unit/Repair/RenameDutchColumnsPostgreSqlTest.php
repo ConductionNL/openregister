@@ -61,8 +61,8 @@ class RenameDutchColumnsPostgreSqlTest extends TestCase {
 			function (string $sql) use (&$prepared): IPreparedStatement {
 				$prepared[] = $sql;
 				$rows = str_contains($sql, 'information_schema.tables') === true
-					? [['table_name' => 'oc_openregister_table_5_7'], false]
-					: [['column_name' => 'title'], false];
+					? [['name' => 'oc_openregister_table_5_7'], false]
+					: [['name' => 'title'], false];
 				$statement = $this->createMock(IPreparedStatement::class);
 				$statement->method('fetch')->willReturnOnConsecutiveCalls(...$rows);
 				return $statement;

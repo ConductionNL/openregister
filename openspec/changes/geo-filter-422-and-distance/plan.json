@@ -1,0 +1,14 @@
+{
+  "change": "geo-filter-422-and-distance",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17856,
+  "feature_branch": "feature/17856/geo-filter-422-and-distance",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "1. Answer a geo filter parse error from the object listing as a 422 response", "status": "done"},
+    {"id": 2, "title": "2. Compute _geo_distance for a near filter and sort by it when no _order is given", "status": "todo"},
+    {"id": 3, "title": "3. Unit tests for both, linked to the two REQ-GEO-004 scenarios", "status": "todo"}
+  ]
+}

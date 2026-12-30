@@ -1,4 +1,4 @@
-/**
+/*!
  * Follow and read state of the record the detail page shows
  * (record-star-follow-and-unread-on-screen): the props of its
  * CnFollowToggle and the read-state requests the page sends.
@@ -66,6 +66,18 @@ function isReference(value) {
 }
 
 /**
+ * Whether the user may manage the record's followers: only an explicit
+ * `manage === true` in the record's `@self.can`, else in the page context's.
+ *
+ * @param {object} self The record's `@self` block.
+ * @param {{can?: object|null}} context What the page learned beside the record.
+ * @return {boolean} True when managing is allowed.
+ */
+function managesFollowers(self, context) {
+	return (self.can ?? context.can ?? null)?.manage === true
+}
+
+/**
  * The CnFollowToggle props for a record, from its `@self` (D-1), or null
  * when the record has no address.
  *
@@ -94,7 +106,7 @@ export function followProps(item, context = {}) {
 		schema: address.schema,
 		objectId: address.id,
 		...watchState(self),
-		canManage: (self.can ?? context.can ?? null)?.manage === true,
+		canManage: managesFollowers(self, context),
 		notifies: context.notifies !== false,
 	}
 }
@@ -125,19 +137,36 @@ function watchState(self) {
  * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md
  */
 export function schemaNotifiesWatchers(schema) {
-	if (!schema || typeof schema !== 'object') {
+	if (!isObject(schema)) {
 		return null
 	}
 
 	const rules = schema.configuration?.['x-openregister-notifications']
-	if (!rules || typeof rules !== 'object') {
-		return false
-	}
+	return isObject(rules) && Object.values(rules).some(ruleNotifiesWatchers)
+}
 
-	return Object.values(rules).some(
-		(rule) =>
-			Array.isArray(rule?.recipients)
-			&& rule.recipients.some((recipient) => recipient?.watchers === true),
+/**
+ * Whether a value is a non-null object.
+ *
+ * @param {unknown} value The value to test
+ * @return {boolean} Whether it is an object
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * Whether one notification rule lists the `{"watchers": true}` recipient.
+ *
+ * @param {object|null} rule One rule of `x-openregister-notifications`
+ * @return {boolean} Whether the rule notifies the record's followers
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md
+ */
+function ruleNotifiesWatchers(rule) {
+	return (
+		Array.isArray(rule?.recipients)
+		&& rule.recipients.some((recipient) => recipient?.watchers === true)
 	)
 }
 

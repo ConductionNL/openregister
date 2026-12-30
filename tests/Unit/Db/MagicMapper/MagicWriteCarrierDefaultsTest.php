@@ -26,17 +26,18 @@ use OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup;
 use OCA\OpenRegister\Db\MagicMapper\MagicRowWrite;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Both classes only carry data between the save steps of MagicMapper; what
  * they decide is their defaults, which the save paths rely on.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRowWrite
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class MagicWriteCarrierDefaultsTest extends TestCase {
 
 	public function testABulkGroupReadsThePreUpdateStateUnlessToldNotTo(): void {

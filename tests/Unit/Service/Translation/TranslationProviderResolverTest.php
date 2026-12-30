@@ -30,16 +30,16 @@ use OCA\OpenRegister\Service\Translation\IdentityTranslationProvider;
 use OCA\OpenRegister\Service\Translation\TaskProcessingTranslationProvider;
 use OCA\OpenRegister\Service\Translation\TranslationProviderResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Translation\TranslationProviderResolver
- * @uses \OCA\OpenRegister\Service\Translation\IdentityTranslationProvider
- */
+#[CoversClass(\OCA\OpenRegister\Service\Translation\TranslationProviderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\IdentityTranslationProvider::class)]
 class TranslationProviderResolverTest extends TestCase {
 
 	private ContainerInterface&MockObject $container;

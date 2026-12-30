@@ -30,11 +30,10 @@ use OCA\OpenRegister\Service\Party\PartyLinkSeeds;
 use OCA\OpenRegister\Service\Party\PartyService;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\Task\TaskSeeds;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class ProcessSeedPortsBindingTest extends TestCase {
 
 	/**

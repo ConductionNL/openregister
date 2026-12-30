@@ -44,6 +44,7 @@ use OCA\OpenRegister\AppHost\Store\GenericStoreInstaller;
 use OCA\OpenRegister\AppHost\Store\Source\GitHubStoreSource;
 use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
 use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
+use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
 use OCA\OpenRegister\AppHost\Store\StoreInstallLedger;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
@@ -52,14 +53,14 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\AppHost\Controller\GenericStoreController
- *
  * The controller reads the calling app's declared block, so every test here
  * executes StoreManifest as a collaborator. `beStrictAboutCoverageMetadata`
  * marks that RISKY unless the relationship is declared, and the suite's
@@ -67,26 +68,27 @@ use RuntimeException;
  * CI run for exactly this reason. `@uses` rather than a second `@covers`,
  * because StoreManifest is not what these tests assert about — it has its own
  * cases in GenericStoreInstallerTest.
- *
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifest
- * @uses \OCA\OpenRegister\AppHost\Service\StoreDescriptor
- * @uses \OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices
- * @uses \OCA\OpenRegister\AppHost\Controller\Support\GenericStoreInstall
- * @uses \OCA\OpenRegister\AppHost\Controller\Support\GenericStorePlatform
- * @uses \OCA\OpenRegister\AppHost\Controller\Support\GenericStoreSources
- * @uses \OCA\OpenRegister\AppHost\Service\StoreSearch
- * @uses \OCA\OpenRegister\AppHost\Store\StoreActionCheck
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestContent
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestPermissions
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestTarget
- * @uses \OCA\OpenRegister\AppHost\Service\StoreListing
- * @uses \OCA\OpenRegister\AppHost\Service\StoreSharing
- * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Controller\GenericStoreController::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Controller\Support\GenericStoreInstall::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Controller\Support\GenericStorePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Controller\Support\GenericStoreSources::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSearch::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreActionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestContent::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestPermissions::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreListing::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSharing::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallChoice::class)]
 class GenericStoreControllerTest extends TestCase {
 	/** @var ManifestLoader&MockObject */
 	private $manifestLoader;
@@ -1210,7 +1212,7 @@ class GenericStoreControllerTest extends TestCase {
 			value: ['typeId' => 'openregister.configset', 'repo' => 'a/b', 'source' => 's', 'bundle' => []]
 		);
 		$this->catalog->method('install')->willReturn(['success' => true, 'components' => []]);
-		$this->ledger->expects($this->once())->method('record')->with('larpinq', 'a-set', 'world-1');
+		$this->ledger->expects($this->once())->method('record')->with('larpinq', new StoreInstallChoice(slug: 'a-set', target: 'world-1'));
 
 		$this->assertTrue($this->controller(appId: 'larpinq')->install(slug: 'a-set')->getData()['success']);
 	}//end testAWholeInstallIsRecordedWithItsTarget()

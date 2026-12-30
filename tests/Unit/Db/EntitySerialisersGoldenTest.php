@@ -24,17 +24,18 @@ use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Files\Db\File;
 use OCA\OpenRegister\Files\Db\NoteVersion;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden field types and serialisation.
- *
- * @covers \OCA\OpenRegister\Files\Db\File
- * @covers \OCA\OpenRegister\Db\RecordTemplate
- * @covers \OCA\OpenRegister\Files\Db\NoteVersion
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\File::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RecordTemplate::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Db\NoteVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class EntitySerialisersGoldenTest extends TestCase {
 
 	/**

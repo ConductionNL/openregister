@@ -102,6 +102,15 @@ The GGM export upload path is removed; a GGM export file is not a published shap
 - AND a property both declare is reported as "also defined on parent AdresseerbaarObject"
 - @e2e exclude {PHPUnit over a recorded excerpt of the model-wide Turtle}
 
+#### Scenario: A remote allOf parent is offered as a reference
+- GIVEN a JSON Schema whose `allOf` member is a remote `$ref` on an allowed host
+- WHEN it is previewed
+- THEN the parent is fetched like any other reference and its properties show in the preview
+- AND the reference list holds the parent with `kind: allOf`, suggested `imported`
+- AND importing with `imported` creates the parent as its own schema, the child sets `allOf` to its slug and no longer repeats the inherited properties
+- AND importing with `inline` keeps the merged properties and sets no `allOf`
+- @e2e exclude {PHPUnit over the fake reference source}
+
 #### Scenario: The hierarchy index is built once per release
 - GIVEN the model-wide Turtle was indexed for commit `abc123`
 - WHEN a second class of the same release is previewed
@@ -266,6 +275,25 @@ All HTTP requests made while browsing, probing, importing or updating from a pro
 - THEN the fetch sends `If-None-Match` and a `304` answer is accepted as live
 - @e2e exclude {PHPUnit}
 
+#### Scenario: A name lookup that fails once is retried
+- GIVEN a host whose first name lookup returns no address and whose second returns a public address
+- WHEN the guard resolves it
+- THEN it asks again, at most twice and with a short wait, and allows the public address
+- @e2e exclude {a flaky resolver cannot be produced from the browser; asserted by tests/Unit/Service/Security/OutboundAddressGuardTest.php::testALookupThatFailsOnceIsRetriedAndAllowed and testALookupThatKeepsFailingStopsAfterTwoRetries}
+
+#### Scenario: A host that cannot be looked up is not called unsafe
+- GIVEN a host that still has no address after the retries
+- WHEN a fetch is attempted
+- THEN it fails with HTTP 502 `host_unresolved` and a message that the address could not be looked up and to try again
+- AND a host that resolves to a private, loopback or reserved address still fails with HTTP 400 `unsafe_url`
+- @e2e exclude {needs a resolver that fails on demand; asserted by tests/Unit/Service/SchemaImport/Fetch/FetchUrlGuardTest.php and tests/Unit/Service/Security/OutboundAddressGuardTest.php::testAPrivateAnswerIsNotRetried}
+
+#### Scenario: A new pick clears the old fetch error
+- GIVEN the import wizard shows a fetch error for a picked item
+- WHEN another item is picked, or "Next" is pressed again
+- THEN the old error banner is gone before anything new is fetched
+- @e2e exclude {asserted by src/modals/schema/ImportSchemaWizard.dom.spec.js "clears a preview error when another item is picked"}
+
 ### Requirement: `$ref` is resolved at import through a confirmed reference plan (REQ-SIE-003)
 
 The importer SHALL resolve `$ref` values before mapping: relative references against the document's `$id` (or its fetch URL), with the provider's `idRewrite` applied; `#/$defs/*`, `#/definitions/*` and `#/components/schemas/*` within the document; other references by fetching. A referenced non-object definition SHALL be inlined. Each referenced object SHALL appear in the preview's reference list with a suggestion: `bound` when a local schema already has that upstream URL as `importSource.upstream.url` or `source`, otherwise `imported`. The import SHALL refuse with HTTP 409 `reference_plan_required` while any reference is undecided. The plan options are `imported` (the referenced schema is imported in the same batch, recursively, depth at most five, a URL imported at most once per batch, a cycle closed by binding to the schema already in the batch), `bound` (an existing local schema by slug) and `inline`. Imported and bound references become OpenRegister relation properties. A reference whose URL fails the fetch guard or lies outside the allowed hosts SHALL be reported as `ref_unresolvable` and kept as a string property with `x-source-ref`.
@@ -389,6 +417,13 @@ The schemas index SHALL offer "Import from provider" beside "Add schema", and a 
 - AND the apply button reads "Apply breaking update" and is enabled only after the acknowledgement checkbox
 - AND after applying, the schema version is bumped and the changelog names both properties
 - @e2e tests/e2e/schema-import/update-from-source.spec.ts
+
+#### Scenario: A folder reference is refused with a clear message
+- GIVEN a tree provider and a reference that is a folder in its listing (no `.json` file)
+- WHEN preview or import is called
+- THEN the answer is 400 `not_a_schema` with the message "This is a folder. Pick a schema inside it."
+- AND no outbound fetch is made
+- @e2e exclude: covered by the unit test JsonSchemaImporterTest::testAFolderReferenceIsRefusedBeforeAnythingIsFetched
 
 #### Scenario: An administrator adds and tests a provider
 - GIVEN an administrator on Settings, Integrations, Schema providers

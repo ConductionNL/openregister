@@ -29,17 +29,16 @@ use OCP\Accounts\IAccountManager;
 use OCP\Accounts\IAccountProperty;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetProfiles
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProfiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetProfilesBehaviourTest extends TestCase {
 
 	/**

@@ -23,15 +23,15 @@ use OCA\OpenRegister\Service\CommentsCollectionCatalog;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\CommentsCollectionCatalog
- * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
- */
+#[CoversClass(\OCA\OpenRegister\Service\CommentsCollectionCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
 class CommentsCollectionCatalogTest extends TestCase {
 
 	private AppDeepLinksInterface&MockObject $deepLinks;

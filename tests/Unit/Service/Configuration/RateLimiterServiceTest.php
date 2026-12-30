@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\Configuration\DistinctKeyBudget;
 use OCA\OpenRegister\Service\Configuration\RateLimiterService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,11 +35,10 @@ use PHPUnit\Framework\TestCase;
  *
  * @package OCA\OpenRegister\Tests\Unit\Service\Configuration
  *
- * @covers \OCA\OpenRegister\Service\Configuration\RateLimiterService
- * @uses \OCA\OpenRegister\Service\Configuration\DistinctKeyBudget
- *
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\RateLimiterService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\DistinctKeyBudget::class)]
 class RateLimiterServiceTest extends TestCase {
 	/**
 	 * @return void

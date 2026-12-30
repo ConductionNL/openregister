@@ -44,50 +44,52 @@ use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
-use OCA\OpenRegister\Service\File\PdfTextLayerWords;
 use OCA\OpenRegister\Service\File\TiffCodec;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\ImageRedactionService
- * @covers \OCA\OpenRegister\Service\File\ImageBurner
- * @covers \OCA\OpenRegister\Service\File\OfficeMediaBurner
- * @covers \OCA\OpenRegister\Service\File\PdfImageBurner
- * @covers \OCA\OpenRegister\Service\File\TiffCodec
- * @covers \OCA\OpenRegister\Service\File\TiffEncoder
- * @covers \OCA\OpenRegister\Service\File\TiffColourModel
- * @covers \OCA\OpenRegister\Service\File\TiffLayoutCheck
- * @covers \OCA\OpenRegister\Service\File\TiffBytes
- * @covers \OCA\OpenRegister\Service\File\TiffPageRows
- * @covers \OCA\OpenRegister\Service\File\TiffPageShape
- * @uses   \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @uses   \OCA\OpenRegister\Service\File\ImageDetection
- * @uses   \OCA\OpenRegister\Service\File\ImageRegion
- * @uses   \OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry
- * @uses   \OCA\OpenRegister\Service\File\ImageRegionNotBurnableException
- * @uses   \OCA\OpenRegister\Service\File\OcrWordLocator
- * @uses   \OCA\OpenRegister\Service\File\OcrWords
- * @uses   \OCA\OpenRegister\Db\EntityRelation
- * @uses   \OCA\OpenRegister\Db\EntityRelation\EntityRelationFieldTypes
- * @uses   \OCA\OpenRegister\Files\Db\Chunk
- * @uses   \OCA\OpenRegister\Db\GdprEntity
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
- * @uses \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
- * @uses \OCA\OpenRegister\Service\File\PdfPageBlanker
- * @uses \OCA\OpenRegister\Service\File\PdfScanPage
- * @uses \OCA\OpenRegister\Service\File\PdfTextLayerWords
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
- * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
- * @uses \OCA\OpenRegister\Service\File\TiffLzwDecoder
- * @uses \OCA\OpenRegister\Service\File\PdfImageDecoder
- * @uses \OCA\OpenRegister\Service\File\PdfImageUnreadableException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageRedactionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageBurner::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\OfficeMediaBurner::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\PdfImageBurner::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\TiffCodec::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\TiffEncoder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\TiffColourModel::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\TiffLayoutCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\TiffBytes::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\TiffPageRows::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\TiffPageShape::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageDetection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegionNotBurnableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWordLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWords::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation\EntityRelationFieldTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfPageBlanker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfScanPage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfTextLayerWords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory::class)]
+#[UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\TiffLzwDecoder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfImageDecoder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfImageUnreadableException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionTools::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 final class ImageRedactionServiceTest extends TestCase {
 
 	private ChunkSourceReaderInterface&MockObject $chunks;
@@ -136,7 +138,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner()
 			)
 		);
@@ -345,9 +346,7 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
-				burner: new ImageBurner(),
-				textLayer: new PdfTextLayerWords()
+				burner: new ImageBurner()
 			)
 		);
 		$scan = PdfImageFixture::onePage(PdfImageFixture::jpegImage(), 'BSN 123456782');
@@ -566,7 +565,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner(),
 				pdfImages: new PdfImageBurner(new ImageBurner())
 			)
@@ -1021,7 +1019,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner()
 			)
 		);
@@ -1048,7 +1045,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner(),
 				pdfImages: $pages
 			)

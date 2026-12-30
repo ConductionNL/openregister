@@ -34,6 +34,8 @@ use OCA\OpenRegister\Tests\Unit\Service\MigrationPack\PassThroughL10nTrait;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,22 +43,20 @@ use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\ImportService
- * @uses   \OCA\OpenRegister\Service\Import\ImportValueCaster
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\MigrationPack\MappingEngine
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Service\Import\ImportServiceCodecs
- * @uses \OCA\OpenRegister\Service\Import\ImportServiceRuntime
- * @uses \OCA\OpenRegister\Service\Import\ImportServiceStores
- * @uses \OCA\OpenRegister\Service\Import\ImportTarget
- * @uses \OCA\OpenRegister\Service\Import\RowImportTarget
- * @uses \OCA\OpenRegister\Service\MigrationPack\MappingTransformer
- * @uses \OCA\OpenRegister\Listener\CollectionHint
- * @uses \OCA\OpenRegister\Listener\NotifyPushBatch
- */
+#[CoversClass(\OCA\OpenRegister\Service\ImportService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportValueCaster::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\MappingEngine::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceCodecs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RowImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\MappingTransformer::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\CollectionHint::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\NotifyPushBatch::class)]
 class ImportServiceCsvRowGoldenTest extends TestCase {
 	use PassThroughL10nTrait;
 

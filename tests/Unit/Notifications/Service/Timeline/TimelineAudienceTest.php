@@ -36,20 +36,22 @@ use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService
- * @covers \OCA\OpenRegister\Notifications\Db\TimelineEntry
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\LanguageDetector
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\LanguageDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards::class)]
 class TimelineAudienceTest extends TestCase {
 
 	/**
@@ -97,10 +99,8 @@ class TimelineAudienceTest extends TestCase {
 		return new TimelineEntryService(
 			new TimelineEntryRecords(entryMapper: $this->mapper, kinds: $kinds, languages: new LanguageDetector()),
 			$visibility,
-			$this->createMock(IUserSession::class),
-			$this->createMock(LoggerInterface::class),
-			null,
-			$this->audience()
+			new TimelineEntryGuards(audience: $this->audience()),
+			$this->createMock(LoggerInterface::class)
 		);
 	}
 
@@ -162,7 +162,7 @@ class TimelineAudienceTest extends TestCase {
 	public function testTheListAsksTheMapperForTheReadersGroups(): void {
 		$this->readerGroups = ['behandelaars', 'admin'];
 		$this->mapper->expects($this->once())->method('findForObject')
-			->with('case-1', null, 50, 0, false, ['behandelaars', 'admin'])
+			->with('case-1', $this->callback(static fn (ListQuery $page): bool => $page->limit === 50 && $page->filters === []), ['behandelaars', 'admin'])
 			->willReturn([]);
 
 		$this->service()->listForObject($this->object(), new ListQuery(limit: 50));
@@ -193,7 +193,7 @@ class TimelineAudienceTest extends TestCase {
 		$this->assertSame([], $this->audience()->readerGroups());
 	}
 
-	public function testAnInstanceWithoutTheAudienceServiceRefusesGroupsAndHidesRestrictedEntries(): void {
+	public function testAnAudienceWithoutTheGroupManagerRefusesGroupsAndHidesRestrictedEntries(): void {
 		$kinds = $this->createMock(TimelineKindService::class);
 		$kinds->method('validateFields')->willReturn([]);
 		$visibility = $this->createMock(TimelineVisibilityService::class);
@@ -202,12 +202,25 @@ class TimelineAudienceTest extends TestCase {
 		$service = new TimelineEntryService(
 			new TimelineEntryRecords(entryMapper: $this->mapper, kinds: $kinds, languages: new LanguageDetector()),
 			$visibility,
-			$this->createMock(IUserSession::class),
+			new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $this->createMock(IUserSession::class), groups: null)
+			),
 			$this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertNull($service->get($this->object(), 'entry-1'));
 		$this->expectException(TimelineValidationException::class);
 		$service->record($this->object(), ['message' => 'x', 'audienceGroups' => ['vertrouwenspersonen']]);
+	}
+
+	public function testTheReaderUidIsTheSignedInUsersAndNullWithoutASession(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('archivist');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
+		$audience = new TimelineAudience(userSession: $session, groups: null);
+
+		$this->assertSame('archivist', $audience->readerUid());
+		$this->assertNull($audience->readerUid());
 	}
 }

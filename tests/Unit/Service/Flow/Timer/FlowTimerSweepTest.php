@@ -37,23 +37,22 @@ use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCA\OpenRegister\Service\Task\TimerOutcome;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweep
- * @covers \OCA\OpenRegister\Db\FlowTimer
- * @covers \OCA\OpenRegister\Db\FlowTimerMapper
- *
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTally
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTasks
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTimers
- * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
- * @uses \OCA\OpenRegister\Service\Task\TimerOutcome
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweep::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTally::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTimers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TimerOutcome::class)]
 class FlowTimerSweepTest extends TestCase {
 
 	private InMemoryTimerStore $store;

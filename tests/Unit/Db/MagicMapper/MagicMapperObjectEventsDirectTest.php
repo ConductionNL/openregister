@@ -49,6 +49,8 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -57,26 +59,24 @@ use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses \OCA\OpenRegister\Db\AfterCommitQueue
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicObjectChange
- * @uses \OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredChange
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class MagicMapperObjectEventsDirectTest extends TestCase {
 
 	/**
@@ -503,14 +503,14 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$mapper = $this->mapper();
 		$old = $this->object();
 		$new = $this->object();
-		(new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->setValue($mapper, $old);
+		(new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'replacedByLastInsert'))->setValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper), $old);
 
 		$this->call($mapper, 'announceInsert', inserted: $new, target: $this->table());
 
 		$this->assertSame([ObjectUpdatedEvent::class], $this->dispatchedClasses());
 		$this->assertSame($new, $this->dispatched[0]->getNewObject());
 		$this->assertSame($old, $this->dispatched[0]->getOldObject());
-		$this->assertNull((new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->getValue($mapper));
+		$this->assertNull((new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'replacedByLastInsert'))->getValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper)));
 		$this->assertSame([], $this->queued);
 	}//end testAnnounceInsertOfAReplacedRowIsAnUpdate()
 
@@ -521,13 +521,13 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 	 */
 	public function testAnnounceInsertIsWithheldDuringASystemOperation(): void {
 		$mapper = $this->mapper();
-		(new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->setValue($mapper, $this->object());
+		(new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'replacedByLastInsert'))->setValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper), $this->object());
 
 		(new SystemOperationContext())->run(fn () => $this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table()));
 
 		$this->assertSame([], $this->dispatched);
 		$this->assertSame([], $this->queued);
-		$this->assertNull((new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->getValue($mapper));
+		$this->assertNull((new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'replacedByLastInsert'))->getValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper)));
 	}//end testAnnounceInsertIsWithheldDuringASystemOperation()
 
 	/**

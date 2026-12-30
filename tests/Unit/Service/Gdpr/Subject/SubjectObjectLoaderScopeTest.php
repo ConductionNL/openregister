@@ -24,6 +24,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,11 +33,10 @@ use RuntimeException;
 
 /**
  * A lookup by identifier is always RBAC- and tenant-scoped; a missing object is null without noise.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class SubjectObjectLoaderScopeTest extends TestCase {
 
 	private ObjectReaderInterface&MockObject $mapper;
