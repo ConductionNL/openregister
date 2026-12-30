@@ -4065,6 +4065,7 @@ OC.L10N.register(
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Leeft als den ugemellten Administrateur, an der aktiver Organisatioun. Nëmme liesen. Héchstens 1.000 Zeilen an 30 Sekonnen. All Ausféierung gëtt opgezeechent.",
     "Runs it started" : "Leef, déi en gestart huet",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Féiert déi uewe Reegelen ouni Späicheren aus, sou datt Dir d'Datumen liese kënnt ier Dir Iech festleet.",
+    "Runs this week" : "Leef dës Woch",
     "Safety surface" : "Sécherheetsbelag",
     "Sample object (JSON)" : "Beispillobjet (JSON)",
     "Sample object, as JSON" : "Beispillobjet, als JSON",

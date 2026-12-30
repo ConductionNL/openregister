@@ -4065,6 +4065,7 @@ OC.L10N.register(
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Rulează ca administratorul autentificat, în organizația activă. Doar citire. Cel mult 1.000 de rânduri și 30 de secunde. Fiecare rulare este înregistrată.",
     "Runs it started" : "Rulări pornite de aceasta",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Rulează regulile de mai sus fără a salva, astfel încât să puteți citi datele înainte de a le confirma.",
+    "Runs this week" : "Rulări săptămâna aceasta",
     "Safety surface" : "Suprafață de siguranță",
     "Sample object (JSON)" : "Obiect exemplu (JSON)",
     "Sample object, as JSON" : "Obiect de exemplu, ca JSON",
