@@ -213,3 +213,4 @@ same as before.
 #### Scenario: a register names a schema the reader's schema list does not hold
 - **WHEN** a register lists a schema id that is not in the schema list
 - **THEN** the page SHALL read the registers with `_extend[]=schemas` and `_extend[]=@self.stats`
+- @e2e exclude a client-side store read with no screen of its own; asserted by jest:src/store/modules/registerSchemaJoin.spec.js 'reads the expanded list when a schema is not in the schema list'

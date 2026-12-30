@@ -192,6 +192,7 @@ describe('refreshRegisterList', () => {
 		).toEqual([[20, 10], []])
 	})
 
+	// @spec openspec/specs/register-service-extensions/spec.md#scenario-a-register-names-a-schema-the-readers-schema-list-does-not-hold
 	it('reads the expanded list when a schema is not in the schema list', async () => {
 		answers[SCHEMAS] = () => answer({ results: [schemaList[0]] })
 		const { data } = await useRegisterStore().refreshRegisterList()
