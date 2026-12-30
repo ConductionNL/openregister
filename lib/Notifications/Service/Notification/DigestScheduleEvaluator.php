@@ -7,7 +7,7 @@
  * (`{schedule: "daily"|"weekly", at: "HH:MM", timezone?, weekday?}`) LIVE
  * against the current wall clock, rather than trusting a precomputed
  * instant — mirroring `NotificationDeliveryWindowService::isInsideWindow()`
- * (see openspec/changes/notification-delivery-windows/design.md "Live
+ * (see openspec/specs/notificatie-engine/spec.md "Live
  * re-evaluation at flush time" and "Timezone handling").
  *
  * A queued row is "due" once the schedule's most recent occurrence at-or-
@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notification-delivery-windows/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);

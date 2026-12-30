@@ -16,7 +16,7 @@
  * `ScheduledNotificationJob` re-evaluates `trigger.filter` live on every
  * tick rather than trusting a stored decision. This is what makes the gate
  * DST-safe (see
- * openspec/changes/notification-delivery-windows/design.md).
+ * openspec/specs/notificatie-engine/spec.md).
  *
  * Rows sharing a `(schema_id, rule_key, recipient)` triple are grouped and
  * flushed together as one summary notification via

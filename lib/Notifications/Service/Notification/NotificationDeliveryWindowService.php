@@ -16,7 +16,7 @@
  * days?: [0-6]}`. `timezone` is an IANA name (e.g. "Europe/Amsterdam"),
  * never a UTC offset, so DST transitions are handled by PHP's tz database
  * rather than by this code (see
- * openspec/changes/notification-delivery-windows/design.md "Timezone
+ * openspec/specs/notificatie-engine/spec.md "Timezone
  * handling"). `days`, when present, restricts the window to the listed
  * weekdays using PHP's `DateTime::format('w')` convention (0=Sunday .. 6=
  * Saturday).
@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notification-delivery-windows/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);

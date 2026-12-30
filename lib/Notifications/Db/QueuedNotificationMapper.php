@@ -6,7 +6,7 @@
  * Backs the durable "hold this notification, then flush it later" queue
  * used by both the quiet-hours delivery-window gate and the fixed-time
  * digest schedule (see
- * openspec/changes/notification-delivery-windows/design.md, "One durable
+ * openspec/specs/notificatie-engine/spec.md, "One durable
  * queue, two reasons to be in it"). `findAll()` returns every row because
  * `NotificationQueueFlushJob` re-evaluates each row's condition LIVE on
  * every tick rather than trusting a precomputed `due_at_hint` (avoids DST
@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notification-delivery-windows/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);

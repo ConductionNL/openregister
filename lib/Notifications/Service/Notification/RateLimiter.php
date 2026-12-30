@@ -137,7 +137,7 @@ class RateLimiter implements RateLimiterInterface {
 	 *
 	 * @return bool True when the dispatch may proceed.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-8
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function tryConsume(string $ruleId, string $recipient, ?array $perRuleOverride = null): bool {
@@ -152,7 +152,7 @@ class RateLimiter implements RateLimiterInterface {
 	 *
 	 * @return bool True when the dispatch may proceed.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-8
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function consume(RateLimitSubject $subject, ?array $perRuleOverride = null): bool {
 		$ruleId    = $subject->ruleId;

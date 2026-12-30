@@ -15,7 +15,7 @@
  * Replaces the in-memory `NotificationDigest` primitive, which never
  * survived the process boundary between the web/cron request that would
  * enqueue an event and the next flush-job tick (see
- * openspec/changes/notification-delivery-windows/design.md, "Rejected
+ * openspec/specs/notificatie-engine/spec.md, "Rejected
  * alternatives").
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notification-delivery-windows/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);

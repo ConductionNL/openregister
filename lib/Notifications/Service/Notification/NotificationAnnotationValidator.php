@@ -129,7 +129,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 *
 	 * @return array<int, array{code: string, message: string}>
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	#[\Override]

@@ -13,7 +13,7 @@
  * This is the reserved `ScheduledReportJob` class named in
  * `openspec/specs/rapportage-bi-export/spec.md`'s
  * "scheduled report generation" requirement — see this app's
- * `openspec/changes/scheduled-report-jobs/design.md` for the full
+ * `openspec/specs/scheduled-report-jobs/spec.md` for the full
  * reconciliation with that proposal and with `ReportRenderJob` (the
  * separate, already-shipped BI-dashboard-template renderer).
  *
