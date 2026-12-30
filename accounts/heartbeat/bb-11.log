@@ -1,1 +1,3 @@
 2026-12-30T05:26:23Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:02:52Z bb-11 end ConductionNL/hermiq#2604 five coverage slices as PRs #3047-#3051; closed openregister#21868 and its story #21853 as already done on main by #21916; reviewed learniq#4289, learniq#4288, thematiq#4200, launchpad#5247 (all approved)
+- 2026-12-30T06:02:52Z bb-11 run-end 36m reason:other: temporary bb pool switches off at 06:15 stories:ConductionNL/hermiq#2604,ConductionNL/openregister#21853
