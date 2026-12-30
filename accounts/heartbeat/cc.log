@@ -1844,3 +1844,18 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T11:14:17Z cc-4 run-end 36m reason:other: coverage slice PR opened, review queue empty, larpinq#1663 waits on unmerged nextcloud-vue#3828 stories:ConductionNL/shillinq#5109
 2026-12-30T11:09:56Z cc-5 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:15:37Z cc-5 end ConductionNL/openregister#22279 one scenario excluded with its tests, PR #22386
+- 2026-12-30T11:15:37Z cc-5 run-end 25m reason:other: context and tool delays; one slice done stories:ConductionNL/openregister#22279
+2026-12-30T11:17:22Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:36:24Z cc-6 end ConductionNL/keepiq#2733 Service slice PR #3102; portaliq#5380 render blocked on seeding
+- 2026-12-30T11:38:10Z cc-6 run-end 33m reason:other: render story needs seeded stack (progress posted); keepiq#2733 Service slice PR #3102 and red-main openapi fix PR #3103 opened stories:ConductionNL/portaliq#5380,ConductionNL/keepiq#2733
+- 2026-12-30T11:22:41Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:25:59Z cc-2 end ConductionNL/portaliq#5972 PR #5976 (11 of 17 scenarios proven)
+- 2026-12-30T11:25:59Z cc-2 end ConductionNL/pipelinq#6587 PR #6609 (12 of 17 scenarios proven)
+- 2026-12-30T11:25:59Z cc-2 end ConductionNL/shillinq#5116 PR #5146 (3 of 4 scenarios proven)
+- 2026-12-30T11:25:59Z cc-2 end ConductionNL/shillinq#5109 PR #5150 (slice: 2 scenarios), ConductionNL/shillinq#5110 PR #5152 (slice: 2 scenarios)
+- 2026-12-30T11:25:59Z cc-2 run-end 38m reason:tool-limit: coverage slices opened as PRs, every ready coverage story left was claimed or needed a longer read stories:ConductionNL/portaliq#5972,ConductionNL/pipelinq#6587,ConductionNL/shillinq#5116,ConductionNL/shillinq#5109,ConductionNL/shillinq#5110
+- 2026-12-30T11:27:30Z cc-2 end ConductionNL/shillinq#5111 PR #5153 (slice: 2 scenarios)
+- 2026-12-30T11:27:30Z cc-2 run-end 40m reason:other: the earlier run-end line said tool-limit, which was wrong; I stopped near 41 minutes after the last coverage slice, with the review queue and my own PRs empty stories:ConductionNL/portaliq#5972,ConductionNL/pipelinq#6587,ConductionNL/shillinq#5116,ConductionNL/shillinq#5109,ConductionNL/shillinq#5110,ConductionNL/shillinq#5111
+2026-12-30T11:32:07Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

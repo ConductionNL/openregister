@@ -44,3 +44,6 @@
 - 2026-12-29T23:35:18Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:13:10Z dd-4 end ConductionNL/openregister#17037 coverage slices #21889 (StoredMomentTrait), #21890 (SHACL min/maxCount), #21892 (NcAppLinkRowsProvider); CHANGES on conflict PRs #19656 and #19671 (both superseded on main by #18487); #20511 already resolved, unclaimed; #19651 held by a sibling
 - 2026-12-30T00:13:10Z dd-4 run-end 44m reason:other: about 45 minutes used; review queue held only conflict PRs (two superseded, one already resolved, one held by a sibling); coverage slices until the end stories:ConductionNL/openregister#17037,ConductionNL/openregister#19656,ConductionNL/openregister#19671
+2026-12-30T11:35:26Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:35:26Z dd-4 budget-stop n/a/99
+- 2026-12-30T11:35:26Z dd-4 run-end 1m reason:other: budget-stop, week at 99% (USAGE 11:08Z) stories:
