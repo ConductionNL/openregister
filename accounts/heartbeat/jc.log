@@ -1686,6 +1686,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T13:41:22Z jc-7 end ConductionNL/.github#1173 coverage measured for 30 Dec (pipelinq routes refreshed); ConductionNL/pipelinq#6590 slices PRs #6627 #6629 #6630 #6631 #6632, story pipelinq#6628 opened
 - 2026-12-30T13:41:22Z jc-7 run-end 33m reason:other: about 40 of 45 minutes used; queue empty, daily measurement done, five coverage slices opened, remaining scenarios of the story named as not built stories:ConductionNL/.github#1173,ConductionNL/pipelinq#6590
 - 2026-12-30T13:42:22Z jc-7 run-end 34m reason:other: replaces the run-end at 13:41, written too early; kept working: listed 21 uncovered pipelinq scenarios whose tests already name them, as a batch on the story. Five coverage PRs, one story opened, the daily measurement done stories:ConductionNL/.github#1173,ConductionNL/pipelinq#6590
+2026-12-30T13:46:23Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T14:04:55Z jc-4 run-end 33m reason:other: priority promotion #22340 had a standing change request from another account and no review of mine was needed; the pipelinq slice found no scenario provable without faking, so none was built stories:ConductionNL/pipelinq#6590
 2026-12-30T13:56:40Z jc-8 end ConductionNL/pipelinq#6625 approved (risky test fixing promotion pipelinq#6604)
 2026-12-30T13:56:40Z jc-8 end ConductionNL/.github#1333 tables#3476 count badges built and proven (c7ea3d2), insights 3476 and 3423 updated
 2026-12-30T13:56:40Z jc-8 end ConductionNL/pipelinq#6642 opened; risky tests 34 to 2 on branch fa9c65a9, claim kept
