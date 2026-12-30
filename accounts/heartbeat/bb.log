@@ -2480,3 +2480,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T09:48:31Z bb-6 run-end 33m reason:other: PHP coverage slices exhausted by name check across keepiq buildiq opencatalogi dossiq larpinq planninq humaniq hermiq; review queue empty; own PRs red only on main or peer-dependency holds stories:ConductionNL/keepiq#2458,ConductionNL/opencatalogi#3895,ConductionNL/hermiq#2604
 2026-12-30T09:50:47Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T10:10:10Z bb-2 end ConductionNL/larpinq#1453, ConductionNL/versioniq#1207 3 slice PRs (larpinq#1686, versioniq#1562, #1563); larpinq and versioniq reports show no uncovered scenarios and 96%+ class coverage left
+- 2026-12-30T10:10:10Z bb-2 run-end 30m reason:other: review queue empty, own PRs held (learniq#3997 waits on nextcloud-vue peer range), remaining coverage needs a running stack stories:ConductionNL/larpinq#1453,ConductionNL/versioniq#1207
