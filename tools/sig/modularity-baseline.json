@@ -683,7 +683,6 @@
   "lib/Kernel/Contracts/Integrations/HmacCheck.php",
   "lib/Kernel/Contracts/Integrations/HmacScheme.php",
   "lib/Kernel/Contracts/Integrations/HmacSignature.php",
-  "lib/Kernel/Contracts/Integrations/IntegrationCatalogueInterface.php",
   "lib/Kernel/Contracts/Integrations/IntegrationsCapabilityClass.php",
   "lib/Kernel/Contracts/Integrations/LeafClientBundlesInterface.php",
   "lib/Kernel/Contracts/Integrations/LifecycleHandoffsInterface.php",
