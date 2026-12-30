@@ -260,7 +260,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @return float The threshold.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
 	private function confidenceThreshold(array $options): float {
 		if (isset($options['confidence_threshold']) === true) {
@@ -567,7 +567,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-002
 	 */
 	private static function requestRef(array $options): ?string {
 		$context = ($options['policyContext'] ?? ($options['policy_context'] ?? []));
@@ -695,7 +695,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @return array<int, array> Detected entities with type, value, category, position and confidence.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	#[\Override]
 	public function detectInText(string $text, string $method): array {

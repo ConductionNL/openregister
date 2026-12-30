@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
+use OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubTokensInterface;
 use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileWrite;
@@ -51,14 +52,14 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @param GitHubRepositoryReader $reader       Searches and reads configurations, branches, files and repositories.
 	 * @param GitHubPublisher        $publisher    Publishes a configuration and reads a file's SHA.
-	 * @param GitHubTokens           $tokens       The app's and a user's GitHub token.
+	 * @param GitHubTokensInterface  $tokens       Stores, reads and checks a user's GitHub token.
 	 * @param GitHubIssueReader      $issueReader  Lists a repository's issues.
 	 * @param GitHubIssueCreator     $issueCreator Creates an issue.
 	 */
 	public function __construct(
 		private readonly GitHubRepositoryReader $reader,
 		private readonly GitHubPublisher $publisher,
-		private readonly GitHubTokens $tokens,
+		private readonly GitHubTokensInterface $tokens,
 		private readonly GitHubIssueReader $issueReader,
 		private readonly GitHubIssueCreator $issueCreator,
 	) {

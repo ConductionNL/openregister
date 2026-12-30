@@ -42,7 +42,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Handoff;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\HandoffExecutedEvent;
 use OCA\OpenRegister\Event\HandoffExecutedSource;
@@ -58,6 +57,8 @@ use OCA\OpenRegister\Service\WriteCause;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef;
 
 /**
  * Execute declared semantic-object handoffs on top of SemanticTypeResolver.
@@ -253,6 +254,8 @@ class HandoffService implements HandoffServiceInterface {
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Successful request-to-case handoff)
 	 *
+	 * @deprecated Use handoff() with a HandoffRequest; execute() leaves in the next major release.
+	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
 	#[\Override]
@@ -266,8 +269,51 @@ class HandoffService implements HandoffServiceInterface {
 	): array {
 		$source = new HandoffSourceRef(register: $register, schema: $schema, id: $id);
 		$correlationId = ($correlationId ?? Uuid::v4()->toRfc4122());
-		return $this->run(request: new HandoffRequest(source: $source, handoffId: $handoffId, deferred: $deferred, correlationId: $correlationId));
+		return $this->handoff(request: new HandoffRequest(source: $source, handoffId: $handoffId, deferred: $deferred, correlationId: $correlationId));
 	}//end execute()
+
+	/**
+	 * Execute one declared handoff: the typed form of {@see execute()} and {@see executeAsApp()}.
+	 *
+	 * A request without an app runs for the current user, exactly as {@see execute()}.
+	 * A request that names an app is an unattended run: the caller must act as that app
+	 * for an organisation, as {@see executeAsApp()} requires, and it never drains a parked
+	 * queue entry.
+	 *
+	 * @param HandoffRequest $request The source, the handoff entry, the queue flag, the correlation id and the app.
+	 *
+	 * @return array<string, mixed> `{status: executed, target: {...}, correlationId}` or `{status: parked, queueEntry: {...}}`.
+	 *
+	 * @throws NotAuthorizedException When an unattended run's caller does not act as its app, or it is deferred.
+	 * @throws HandoffException       For not-declared / provider-unavailable.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is a request-wide static scope by design.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
+	 */
+	#[\Override]
+	public function handoff(HandoffRequest $request): array {
+		$appId = $request->appId;
+		if ($appId === null) {
+			return $this->run(request: $request);
+		}
+
+		if (AppPrincipalContext::current() !== $appId || (new OrganisationContext())->current() === null) {
+			throw new NotAuthorizedException(
+				message: sprintf('An unattended handoff must run inside ObjectService::runForOrganisationAsApp() as app "%s".', $appId)
+			);
+		}
+
+		if ($request->deferred === true) {
+			throw new NotAuthorizedException(message: 'An unattended handoff does not drain a parked queue entry.');
+		}
+
+		return AppPrincipalContext::run(
+			$appId,
+			fn (): array => $this->run(request: $request),
+			['read', 'create', 'update']
+		);
+	}//end handoff()
 
 	/**
 	 * Execute a declared handoff unattended, as the app that declared it.
@@ -303,24 +349,14 @@ class HandoffService implements HandoffServiceInterface {
 	 */
 	#[\Override]
 	public function executeAsApp(string $appId, HandoffSourceRef $source, string $handoffId): array {
-		if (AppPrincipalContext::current() !== $appId || (new OrganisationContext())->current() === null) {
-			throw new NotAuthorizedException(
-				message: sprintf('An unattended handoff must run inside ObjectService::runForOrganisationAsApp() as app "%s".', $appId)
-			);
-		}
-
-		$request = new HandoffRequest(
-			source: $source,
-			handoffId: $handoffId,
-			deferred: false,
-			correlationId: Uuid::v4()->toRfc4122(),
-			appId: $appId
-		);
-
-		return AppPrincipalContext::run(
-			$appId,
-			fn (): array => $this->run(request: $request),
-			['read', 'create', 'update']
+		return $this->handoff(
+			request: new HandoffRequest(
+				source: $source,
+				handoffId: $handoffId,
+				deferred: false,
+				correlationId: Uuid::v4()->toRfc4122(),
+				appId: $appId
+			)
 		);
 	}//end executeAsApp()
 
@@ -372,30 +408,37 @@ class HandoffService implements HandoffServiceInterface {
 			return $this->parking->park(plan: $plan);
 		}
 
-		$targetRegister = $this->providers->semanticTypeResolver->findRegisterForSchema(schema: $provider);
-		if ($targetRegister === null) {
+		$handoff = $this->createTarget(plan: $plan, provider: $provider);
+		if ($handoff === null) {
 			// An orphaned provider schema cannot receive objects — same degradation path.
 			return $this->parking->park(plan: $plan);
 		}
-
-		// 4. RBAC pre-check: create on the resolved target schema, as the caller — typed 403 before any write.
-		$this->objects->permissionHandler->checkPermission(schema: $provider, action: 'create');
-
-		$handoff = $this->createTarget(plan: $plan, provider: $provider, targetRegister: $targetRegister);
 
 		return $this->completeRun(run: $handoff);
 	}//end run()
 
 	/**
-	 * Create the target object from the evaluated mapping (steps 5 and 6a of {@see self::run()}).
+	 * Create the target object in the provider schema's register (steps 4 to 6a of {@see self::run()}).
 	 *
-	 * @param HandoffPlan $plan           The plan.
-	 * @param Schema      $provider       The resolved provider schema.
-	 * @param Register    $targetRegister The register of the provider schema.
+	 * The caller's create permission on the provider schema is checked once its
+	 * register is known and before any write, so a refusal is a typed 403.
 	 *
-	 * @return HandoffRun The plan and the created target object.
+	 * @param HandoffPlan $plan     The plan.
+	 * @param Schema      $provider The resolved provider schema.
+	 *
+	 * @return HandoffRun|null The plan and the created target object; null when the provider schema has no register.
+	 *
+	 * @throws NotAuthorizedException When the caller may not create on the provider schema.
 	 */
-	private function createTarget(HandoffPlan $plan, Schema $provider, Register $targetRegister): HandoffRun {
+	private function createTarget(HandoffPlan $plan, Schema $provider): ?HandoffRun {
+		$targetRegister = $this->providers->semanticTypeResolver->findRegisterForSchema(schema: $provider);
+		if ($targetRegister === null) {
+			return null;
+		}
+
+		// 4. RBAC pre-check: create on the resolved target schema, as the caller — typed 403 before any write.
+		$this->objects->permissionHandler->checkPermission(schema: $provider, action: 'create');
+
 		// 5. Evaluate the mapping and translate contract fields → provider properties via the binding.
 		$targetData = $this->targetData(plan: $plan, provider: $provider);
 

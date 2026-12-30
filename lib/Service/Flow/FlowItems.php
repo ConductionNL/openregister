@@ -33,7 +33,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -95,7 +95,7 @@ final class FlowItems {
 	 *
 	 * @return array<int, array<string, mixed>> A well-formed item list.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function normalise(mixed $value, ?int $fromItemIndex = null): array {
 		return FlowItemShape::normalise(value: $value, fromItemIndex: $fromItemIndex);
@@ -116,7 +116,7 @@ final class FlowItems {
 	 *
 	 * @return array<string, mixed> The item.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function item(
 		array $json,
@@ -155,7 +155,7 @@ final class FlowItems {
 	 *
 	 * @return string|null The branch, or null when none is recorded.
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	public static function branchOf(array $member): ?string {
 		return FlowItemShape::branchOf(member: $member);
@@ -170,7 +170,7 @@ final class FlowItems {
 	 *
 	 * @return array The item.
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	public static function onBranch(array $item, ?string $branch): array {
 		return FlowItemShape::onBranch(item: $item, branch: $branch);
@@ -186,7 +186,7 @@ final class FlowItems {
 	 *
 	 * @return array<int, array<string, mixed>> A one-item list.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function fromSubject(object $subject): array {
 		return FlowSubjectItems::fromSubject(subject: $subject);

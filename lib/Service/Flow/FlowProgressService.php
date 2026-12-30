@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
  * `scope=all` would, narrowed to the flow, the node and the organisation, so
  * a step's overdue count is the number of rows its `tasksHref` lists.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 class FlowProgressService {
 
@@ -85,7 +85,7 @@ class FlowProgressService {
 	 *
 	 * @return array<string, mixed> The runs, the run duration and one row per step.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function forFlow(Flow $flow, FlowProgressPeriod $period): array {
 		$flowId = (string)$flow->getUuid();
@@ -136,7 +136,7 @@ class FlowProgressService {
 	 *
 	 * @return array<int, array<string, mixed>> One entry per flow, in the given order.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-all-flows-can-be-compared-on-one-list
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-all-flows-can-be-compared-on-one-list
 	 */
 	public function forFlows(array $flows, FlowProgressPeriod $period): array {
 		if ($flows === []) {

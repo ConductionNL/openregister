@@ -28,7 +28,7 @@ use OCP\IUserSession;
 /**
  * The granter of an object share and the ceiling their grant is held to.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class ObjectSharingGranter {
 	/**
@@ -37,7 +37,7 @@ final class ObjectSharingGranter {
 	 * @param GrantCeiling|null $ceiling     Refuses a grant beyond the granter's own rights (REQ-RAH-002).
 	 * @param IUserSession|null $userSession The granter.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function __construct(
 		public readonly ?GrantCeiling $ceiling = null,

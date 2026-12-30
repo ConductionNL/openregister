@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * the object's own schema. Anything that cannot be read is a refusal: the
  * guard fails closed.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 class LinkJourneyGuard {
 
@@ -227,12 +227,23 @@ class LinkJourneyGuard {
 			return null;
 		}
 
+		return self::liveObject(object: $object);
+	}//end read()
+
+	/**
+	 * The object when it is an entity and not soft-deleted, else null.
+	 *
+	 * @param mixed $object What the lookup returned.
+	 *
+	 * @return ObjectEntity|null The live object.
+	 */
+	private static function liveObject(mixed $object): ?ObjectEntity {
 		if ($object instanceof ObjectEntity === false || $object->isSoftDeleted() === true) {
 			return null;
 		}
 
 		return $object;
-	}//end read()
+	}//end liveObject()
 
 	/**
 	 * Whether the caller holds the update right on the object; false when it cannot be asked.

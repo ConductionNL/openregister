@@ -1154,7 +1154,7 @@ class ObjectsProviderTest extends TestCase {
 	 * it, newest first; a hit without one comes after, and relevance still
 	 * leads. Without declarations the merge is the pipeline's own order.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	public function testADeclaredOrderingDateBreaksRelevanceTies(): void {
 		$declaring = new Schema();
@@ -1211,7 +1211,7 @@ class ObjectsProviderTest extends TestCase {
 	 * `@self` is not an array or names no numeric schema has no date and
 	 * sorts after the dated ones, its uuid read from the row itself.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	public function testEntityRowsAndRowsWithoutAUsableSelfOrderAcrossChunks(): void {
 		$declaring = new Schema();
@@ -1401,7 +1401,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testSearchingWithinOneIdentityReturnsOnlyThatAppsPairs(): void {
 		$asked = [];
@@ -1418,7 +1418,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testAnUnclaimedPairKeepsTheOpenRegisterIdentity(): void {
 		$asked = [];
@@ -1436,7 +1436,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testAnUnknownIdentitySearchesNothing(): void {
 		$asked = [];
@@ -1453,7 +1453,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testAnExplicitSchemaMustBelongToTheIdentity(): void {
 		$asked = [];
@@ -1470,7 +1470,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testScopesAndAnIdentityNarrowTogether(): void {
 		$asked = [];

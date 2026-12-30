@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+ * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
  */
 
 declare(strict_types=1);
@@ -81,7 +81,7 @@ class TranslationHandlerTargetLanguageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function testScalarBodyAndHeaderMergesIntoTheStoredLanguages(): void {
 		$languageService = new LanguageService();
@@ -102,7 +102,7 @@ class TranslationHandlerTargetLanguageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function testTheStoredMapUnchangedIsKeptWithAHeader(): void {
 		$languageService = new LanguageService();
@@ -123,7 +123,7 @@ class TranslationHandlerTargetLanguageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function testAChangedMapWithAHeaderStillConflicts(): void {
 		$languageService = new LanguageService();
@@ -147,7 +147,7 @@ class TranslationHandlerTargetLanguageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function testWithoutAHeaderAChangedScalarKeepsTheOtherLanguages(): void {
 		$handler = new TranslationHandler(new LanguageService(), new NullLogger());
@@ -169,7 +169,7 @@ class TranslationHandlerTargetLanguageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function testARenderedValueWrittenBackKeepsEveryLanguage(): void {
 		$handler = new TranslationHandler(new LanguageService(), new NullLogger());
@@ -189,7 +189,7 @@ class TranslationHandlerTargetLanguageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function testAnEnglishReadersValueWrittenBackDoesNotOverwriteTheDefault(): void {
 		$languageService = new LanguageService();
@@ -212,7 +212,7 @@ class TranslationHandlerTargetLanguageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function testANewObjectStillWrapsUnderTheDefault(): void {
 		$handler = new TranslationHandler(new LanguageService(), new NullLogger());
