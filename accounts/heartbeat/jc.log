@@ -1429,3 +1429,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T03:04:52Z jc-1 run-end 40m reason:other: review queue and ladder worked; the rest was claimed by siblings or not yet green (earlier run-end line of this run said ~48m, the real time was 40m) stories:ConductionNL/learniq#3964,ConductionNL/openregister#21767,ConductionNL/integriq#5588
 - 2026-12-30T03:06:42Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:13:34Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:45:58Z jc-8 end ConductionNL/stackiq#3676 promotion reviewed CHANGES (new psalm, phpmd, phpunit reds); fixes in stackiq#3678 #3679 #3680 #3681 into feature/refactoring
