@@ -90,7 +90,6 @@ final class ShapesDocument
 	 * @param array<string, mixed> $about The keys to set, as in the constructor.
 	 *
 	 * @return self The document.
-
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
@@ -104,7 +103,6 @@ final class ShapesDocument
 	 * The URL the document came from, if any.
 	 *
 	 * @return string|null The URL.
-
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
