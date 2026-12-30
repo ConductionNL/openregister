@@ -1274,3 +1274,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T01:58:57Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:00:02Z cb-7 end ConductionNL/.github#1332 #151/#153 verified (suite+psalm green), merge refused by auto mode; 3450/3451/3431 stand-ins replaced, 3464 merged; reviewed openregister#21933 (approve)
 - 2026-12-30T02:00:02Z cb-7 run-end 41m reason:other: story continues (merge of #151 refused, 3432 port next); queue items held by siblings stories:ConductionNL/.github#1332,ConductionNL/openregister#21933
+2026-12-30T02:05:48Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
