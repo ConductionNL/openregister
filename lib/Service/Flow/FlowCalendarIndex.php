@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * Writes, moves and removes the moments of calendar triggers.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class FlowCalendarIndex {
 
@@ -76,7 +76,7 @@ class FlowCalendarIndex {
 	 *
 	 * @return list<array{flow: Flow, node: array<string, mixed>}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function triggers(): array {
 		if ($this->triggers !== null) {
@@ -186,7 +186,7 @@ class FlowCalendarIndex {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function place(FlowCalendarPlacement $placement): void {
 		$existing = $this->moments->findMoment(trigger: $placement->momentKey(), objectUuid: $placement->objectUuid);
