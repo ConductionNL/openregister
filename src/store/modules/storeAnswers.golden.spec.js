@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the register, configuration, schema and source store
  * actions that send an object and read one back: the requests, what each
  * returns or throws, the item it leaves and what it logs, for an object
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { useConfigurationStore } from './configuration.js'
 import { useRegisterStore } from './register.js'

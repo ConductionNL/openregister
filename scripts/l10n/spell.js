@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * Spell-sweep one bundle against a hunspell dictionary.
  *
  *   node scripts/l10n/spell.js <loc> [--suggest] [--all]

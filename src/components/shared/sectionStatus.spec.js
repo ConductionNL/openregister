@@ -1,4 +1,4 @@
-/**
+/*!
  * SectionStatus and the sectionStatus mixin replace the status paragraph and
  * message/isError bookkeeping the account sections each carried inline.
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of a presentational status line and its state.
  */
+
 import { mount } from '@vue/test-utils'
 import SectionStatus from './SectionStatus.vue'
 import { sectionStatus } from '../../composables/sectionStatus.js'
