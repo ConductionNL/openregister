@@ -9,7 +9,109 @@
     "type": "core",
     "app": "openregister",
     "openregister": "^v0.2.10",
-    "description": "Report templates shipped by OpenRegister for the reporting chain (rapportage-bi-export). Apps add their own templates as seed objects of the report-templates schema."
+    "description": "Report templates shipped by OpenRegister for the reporting chain (rapportage-bi-export). Apps add their own templates as seed objects of the report-templates schema.",
+    "seedData": {
+      "description": "The report templates OpenRegister ships itself.",
+      "objects": {
+        "report-templates": [
+          {
+            "name": "Connection health report",
+            "slug": "connection-health-report",
+            "app": "openregister",
+            "description": "What needs attention in the connections and synchronizations over the lookback, the runs per source system and every connection with its status. Read from register integriq with the reader's rights.",
+            "dataSource": {
+              "register": "integriq",
+              "schema": "synchronization_run"
+            },
+            "dateField": "startedAt",
+            "sections": [
+              {
+                "key": "attention-connections",
+                "title": "Connections that need attention",
+                "type": "rows",
+                "register": "integriq",
+                "schema": "app_connection",
+                "condition": "status = 'error' OR status = 'unavailable' OR status = 'limited' OR (status = 'simulated' AND reportedOnly IS NULL) OR (status = 'simulated' AND reportedOnly = 0)",
+                "columns": [
+                  "app",
+                  { "field": "title", "title": "name" },
+                  "status",
+                  "statusMessage",
+                  "checkedAt",
+                  "settingsUrl"
+                ],
+                "limit": 1000
+              },
+              {
+                "key": "attention-failed",
+                "title": "Synchronizations with a failed run",
+                "type": "grouped",
+                "groupBy": "synchronizationId",
+                "condition": "status = 'failed'",
+                "limit": 1000
+              },
+              {
+                "key": "attention-stopped",
+                "title": "Synchronizations that stopped running",
+                "type": "grouped",
+                "groupBy": "synchronizationId",
+                "compareWithPreviousPeriod": true,
+                "missingFromPeriod": true,
+                "limit": 1000
+              },
+              {
+                "key": "attention-stuck",
+                "title": "Runs still running after 6 hours",
+                "type": "rows",
+                "condition": "status = 'running' AND startedAt < NOW - 6h",
+                "columns": [
+                  "synchronizationId",
+                  "startedAt"
+                ],
+                "limit": 5000
+              },
+              {
+                "key": "runs-per-source",
+                "title": "Runs per source system",
+                "type": "grouped",
+                "groupBy": "synchronizationId",
+                "metrics": [
+                    { "metric": "count", "as": "runs", "label": "Runs" },
+                    { "metric": "sum", "field": "found", "as": "found", "label": "Found" },
+                    { "metric": "sum", "field": "created", "as": "created", "label": "Created" },
+                    { "metric": "sum", "field": "updated", "as": "updated", "label": "Updated" },
+                    { "metric": "sum", "field": "invalid", "as": "invalid", "label": "Invalid" }
+                ],
+                "limit": 1000
+              },
+              {
+                "key": "runs-succeeded",
+                "title": "Successful runs per source system",
+                "type": "grouped",
+                "groupBy": "synchronizationId",
+                "condition": "status = 'success'",
+                "limit": 1000
+              },
+              {
+                "key": "connections",
+                "title": "Connections",
+                "type": "rows",
+                "register": "integriq",
+                "schema": "app_connection",
+                "columns": [
+                  "app",
+                  { "field": "title", "title": "name" },
+                  "status",
+                  "checkedAt"
+                ],
+                "sort": "app",
+                "limit": 1000
+              }
+            ]
+          }
+        ]
+      }
+    }
   },
   "paths": {},
   "components": {
