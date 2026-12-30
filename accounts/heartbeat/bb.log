@@ -2784,3 +2784,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T22:52:42Z bb-6 end ConductionNL/stackiq#3155 CHANGES: superseded by main; reviewed openregister#22769 22787 22786 22790 keepiq#3166 (approved)
 2026-12-30T22:57:56Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:18:18Z bb-3 end ConductionNL/larpinq#1453 slice PR #1703 (pdf-export scenario links)
+- 2026-12-30T23:18:18Z bb-3 run-end 33m reason:other: 3 reviews posted (learniq#4410, #4409; humaniq#2205 post refused by safety check and unclaimed), openregister#22808 and pipelinq#6704 claimed by others; one coverage slice opened stories:ConductionNL/larpinq#1453
