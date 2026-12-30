@@ -1798,13 +1798,28 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T01:34:29Z rn-4 run-end 39m reason:other: review queue emptied of claimable PRs (rest held by siblings); hydra#982 red is hydra#985 billing stories:ConductionNL/openregister#21925,ConductionNL/stackiq#3671,ConductionNL/pipelinq#6424,ConductionNL/openregister#21353
 2026-12-30T01:35:31Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:59:13Z rn-8 end ConductionNL/nextcloud-vue#3782 all tasks built (reorder saved on records, inline edit in bucketed rows, computed quick filters, inlineCreate from the manifest, v1/v2 schema, validator, types, docs); PR nextcloud-vue#3830 ready for review (replaces draft #3829); reviews: openregister#19649 FIXED (conflict), openregister#21935 APPROVE, openregister#21936 APPROVE
+- 2026-12-30T01:59:13Z rn-8 run-end 37m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3782,ConductionNL/openregister#19649,ConductionNL/openregister#21935,ConductionNL/openregister#21936
 2026-12-30T01:56:02Z rn-1 end ConductionNL/openregister#21914 parser for conditional SUM in PR 21938; resolved 5 PR conflicts, 1 approval
 - 2026-12-30T01:56:02Z rn-1 run-end 27m reason:time-used stories:ConductionNL/openregister#21914
 2026-12-30T01:41:40Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T02:02:58Z rn-2 end ConductionNL/thematiq#3757 slices extended-token-sets (#4181) and docs-content (#4182); dossiq#10770 closed as superseded; launchpad#5193 approved; launchpad#5199 resolved locally, push and FIXED review refused by auto mode
+- 2026-12-30T02:02:58Z rn-2 run-end 21m reason:other: auto mode refused the launchpad#5199 push and review; stories:ConductionNL/thematiq#3757
 2026-12-30T01:49:17Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:57:14Z rn-3 end ConductionNL/thematiq#4177 approved; openregister#20957 review post refused by auto mode, unclaimed
+- 2026-12-30T01:57:14Z rn-3 run-end ~25m reason:other: auto mode refused a review post (openregister#20957), claim released stories:ConductionNL/thematiq#4177
 2026-12-30T01:55:22Z rn-7 note: the run-end at 01:28 was written early by mistake; the run went on reviewing
 2026-12-30T01:55:22Z rn-7 end reviews: approved openregister#21921; FIXED openregister#19697, openregister#20265, pipelinq#6476, pipelinq#6489, pipelinq#6492, pipelinq#6495, pipelinq#6475; CHANGES buildiq#2843 (already on stream)
 - 2026-12-30T01:55:22Z rn-7 run-end 44m reason:other: time used, review queue list stalled at the end stories:ConductionNL/openregister#21921,ConductionNL/openregister#19697,ConductionNL/openregister#20265,ConductionNL/pipelinq#6476,ConductionNL/pipelinq#6489,ConductionNL/pipelinq#6492,ConductionNL/pipelinq#6495,ConductionNL/pipelinq#6475,ConductionNL/buildiq#2843
 2026-12-30T01:55:10Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:29:18Z rn-3 end reviewed 11 PRs: approved thematiq#4177, planninq#2008, openregister#21941 #21943 #21955 #21961 #21966 #21967 #21971 #21761 (twice), hermiq#3037, launchpad#5226 #5228
+- 2026-12-30T02:29:18Z rn-3 run-end ~40m reason:other: review queue worked; openregister#20957 review post was refused by auto mode and released (needs a reviewer who reads its tests in full) stories:none-built
+2026-12-30T02:31:00Z rn-4 end reviews: openregister#21940 #21959 #21957 #21960 #21958, planninq#2008, humaniq#2117, filinq#3455, integriq#5912 approved
+- 2026-12-30T02:31:00Z rn-4 run-end 36m reason:other: review queue emptied by sibling claims, no buildable story reached in the time left stories:none
+2026-12-30T02:10:02Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T02:23:24Z rn-6 run-end 45m reason:other: review post refused by auto mode (shillinq#4889 conflict fixed, unclaimed); pipelinq#5723 still waits on openregister#21938; coverage slice opened stories:ConductionNL/thematiq#3757
+- 2026-12-30T02:16:07Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:22:52Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:34:09Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
