@@ -947,3 +947,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:51:38Z ag-4 end ConductionNL/openregister#20360 slices Rbac #22563, Anonymisation #22565, Object #22566
 - 2026-12-30T14:51:38Z ag-4 run-end 12m reason:other: budget of the run not reached, session asked to wrap up stories:ConductionNL/openregister#20360
+2026-12-30T14:49:57Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

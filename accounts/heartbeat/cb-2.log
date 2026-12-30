@@ -299,3 +299,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T09:45:37Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:21:11Z cb-2 end ConductionNL/openregister#22027 PR #22289 converts 61 of 64 post-rule test files to named arguments; own #20131 fixed by merging main
 - 2026-12-30T10:21:11Z cb-2 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#22027,ConductionNL/openregister#18115
+2026-12-30T14:45:45Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
