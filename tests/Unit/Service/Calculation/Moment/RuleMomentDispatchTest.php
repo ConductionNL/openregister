@@ -19,8 +19,8 @@ use DateTime;
 use OCA\OpenRegister\Db\CalculationMoment;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilderInterface;
@@ -38,14 +38,14 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(RuleMomentDispatch::class)]
 final class RuleMomentDispatchTest extends TestCase {
 
-	private NotificationRuleDispatcherInterface&MockObject $dispatcher;
+	private NotificationRulesInterface&MockObject $dispatcher;
 
 	private MomentArming&MockObject $arming;
 
 	private MomentResave&MockObject $resave;
 
 	protected function setUp(): void {
-		$this->dispatcher = $this->createMock(NotificationRuleDispatcherInterface::class);
+		$this->dispatcher = $this->createMock(NotificationRulesInterface::class);
 		$this->arming     = $this->createMock(MomentArming::class);
 		$this->resave     = $this->createMock(MomentResave::class);
 	}//end setUp()
@@ -66,7 +66,7 @@ final class RuleMomentDispatchTest extends TestCase {
 				],
 			]
 		);
-		$schemas = $this->createMock(SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
 		$payloads = $this->createMock(CalculationPayloadBuilderInterface::class);

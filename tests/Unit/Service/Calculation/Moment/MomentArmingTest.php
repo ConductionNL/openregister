@@ -21,6 +21,7 @@ use OCA\OpenRegister\Db\CalculationMoment;
 use OCA\OpenRegister\Db\CalculationMomentMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Notifications\Service\Notification\CalculatedChangeSides;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\EvaluationClock;
@@ -85,7 +86,7 @@ final class MomentArmingTest extends TestCase {
 			evaluator: $evaluator,
 			temporal: new TemporalCalculations(),
 			terminals: new LifecycleTerminals(),
-			rules: new RuleCrossings(search: new NextChangeSearch(), evaluator: $evaluator, temporal: new TemporalCalculations())
+			rules: new RuleCrossings(search: new NextChangeSearch(), evaluator: $evaluator, temporal: new TemporalCalculations(), sides: new CalculatedChangeSides())
 		);
 	}//end arming()
 

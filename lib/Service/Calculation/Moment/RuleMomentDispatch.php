@@ -26,8 +26,8 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\CalculationMoment;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilderInterface;
 use OCA\OpenRegister\Service\Calculation\EvaluationClock;
@@ -45,20 +45,20 @@ class RuleMomentDispatch {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapper                        $schemas    Loads the object's schema.
+	 * @param SchemaMapperInterface               $schemas    Loads the object's schema.
 	 * @param CalculationEvaluator                $evaluator  Evaluates the field around the moment.
 	 * @param CalculationPayloadBuilderInterface  $payloads   Builds the calculation payload of the object.
-	 * @param NotificationRuleDispatcherInterface $dispatcher Dispatches the rule.
+	 * @param NotificationRulesInterface          $dispatcher Dispatches the rule.
 	 * @param MomentArming                        $arming     Arms the object's next moments.
 	 * @param MomentResave                        $resave     Re-saves the object for a rule on a stored field.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/notificatie-engine/spec.md
 	 */
 	public function __construct(
-		private readonly SchemaMapper $schemas,
+		private readonly SchemaMapperInterface $schemas,
 		private readonly CalculationEvaluator $evaluator,
 		private readonly CalculationPayloadBuilderInterface $payloads,
-		private readonly NotificationRuleDispatcherInterface $dispatcher,
+		private readonly NotificationRulesInterface $dispatcher,
 		private readonly MomentArming $arming,
 		private readonly MomentResave $resave,
 	) {

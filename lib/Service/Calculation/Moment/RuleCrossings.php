@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Calculation\Moment;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\CalculatedChangeSidesInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\EvaluationClock;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
 
 /**
  * The rule side of design D-4: which `calculatedChange` rules watch a temporal calculation, and the next
- * instant each one's crossing holds, decided the way NotificationTriggerMatcher decides it at dispatch.
+ * instant each one's crossing holds, decided with the operator test the dispatch applies.
  *
  * @spec openspec/changes/temporal-values-without-sweep/specs/notificatie-engine/spec.md
  */
@@ -44,6 +44,7 @@ class RuleCrossings {
 	 * @param NextChangeSearch     $search    The next-change search.
 	 * @param CalculationEvaluator $evaluator The evaluator, moved to other instants.
 	 * @param TemporalCalculations $temporal  Which calculations read the clock.
+	 * @param CalculatedChangeSidesInterface $sides The operator test the dispatch applies to each side.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/notificatie-engine/spec.md
 	 */
@@ -51,6 +52,7 @@ class RuleCrossings {
 		private readonly NextChangeSearch $search,
 		private readonly CalculationEvaluator $evaluator,
 		private readonly TemporalCalculations $temporal,
+		private readonly CalculatedChangeSidesInterface $sides,
 	) {
 	}//end __construct()
 
@@ -99,7 +101,7 @@ class RuleCrossings {
 	 *
 	 * A crossing holds for one second only (the value then meets `condition`, the value a second before meets
 	 * `previously`), so the search follows the truth of each side, which holds for spans, and checks the crossing
-	 * at each instant one of them flips, the way NotificationTriggerMatcher decides it at dispatch.
+	 * at each instant one of them flips, with the operator test the dispatch applies.
 	 *
 	 * @param array{trigger: array<string, mixed>, expression: mixed} $crossing The rule's trigger and field expression.
 	 * @param array<string, mixed>                                     $payload  The calculation payload.
@@ -114,8 +116,8 @@ class RuleCrossings {
 		$sides   = function (DateTimeImmutable $instant) use ($crossing, $payload, $trigger): array {
 			$value = $this->valueAt(expression: $crossing['expression'], payload: $payload, instant: $instant);
 			return [
-				$this->sideHolds(trigger: $trigger, operators: ($trigger['condition'] ?? null), value: $value),
-				$this->sideHolds(trigger: $trigger, operators: ($trigger['previously'] ?? null), value: $value),
+				$this->sides->holds(operators: ($trigger['condition'] ?? null), value: $value),
+				$this->sides->holds(operators: ($trigger['previously'] ?? null), value: $value),
 			];
 		};
 
@@ -131,24 +133,6 @@ class RuleCrossings {
 
 		return new NextChange(at: $horizon, horizon: true);
 	}//end nextCrossing()
-
-	/**
-	 * Whether a value meets one side of a crossing, as NotificationTriggerMatcher reads it; an undeclared side holds.
-	 *
-	 * @param array<string, mixed> $trigger   The rule's trigger.
-	 * @param mixed                $operators The side's operators.
-	 * @param mixed                $value     The field value.
-	 *
-	 * @return bool True when the side holds.
-	 */
-	private function sideHolds(array $trigger, mixed $operators, mixed $value): bool {
-		$field = (string) $trigger['field'];
-		$side  = ['type' => 'calculatedChange', 'field' => $field, 'condition' => $operators];
-		$data  = [$field => $value];
-
-		return (new NotificationTriggerMatcher(trigger: 'calculatedChange', context: ['_newData' => $data, '_oldData' => $data]))
-			->matches(triggerSpec: $side);
-	}//end sideHolds()
 
 	/**
 	 * A calculation's value at an instant, or null when it cannot be evaluated there.

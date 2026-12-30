@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Calculation\Moment;
 
 use OCA\OpenRegister\Db\CalculationMoment;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -53,14 +53,14 @@ class MomentResave {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapper                       $schemas   Loads the object's schema.
+	 * @param SchemaMapperInterface                   $schemas   Loads the object's schema.
 	 * @param StringTypedValuesRestorerInterface $types     Hands `type: string` values back in their stored form.
 	 * @param ContainerInterface                 $container Gives the object service.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function __construct(
-		private readonly SchemaMapper $schemas,
+		private readonly SchemaMapperInterface $schemas,
 		private readonly StringTypedValuesRestorerInterface $types,
 		private readonly ContainerInterface $container,
 	) {

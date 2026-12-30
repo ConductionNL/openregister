@@ -21,7 +21,7 @@ use OCA\OpenRegister\Db\CalculationMoment;
 use OCA\OpenRegister\Db\CalculationMomentMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -67,7 +67,7 @@ final class MomentFiringTest extends TestCase {
 	private function firing(): MomentFiring {
 		$schema = new Schema();
 		$schema->setProperties(['isOverdue' => ['type' => 'boolean']]);
-		$schemas = $this->createMock(SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
 		$types = $this->createMock(StringTypedValuesRestorerInterface::class);
