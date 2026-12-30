@@ -252,13 +252,30 @@ class GitHubRepoReader {
 	private function filesOneByOne(GitHubRepoRead $read, array $plan): array {
 		$paths = $plan['paths'];
 		sort($paths, SORT_STRING);
-		$files     = [];
-		$bytes     = 0;
-		$truncated = false;
+		[$files, $truncated] = $this->readWithinBounds(read: $read, paths: $paths, plan: $plan);
+
+		$this->warnWhenTruncated(read: $read, truncated: $truncated);
+
+		return ['files' => $files, 'truncated' => $truncated, 'source' => self::SOURCE_TREE];
+	}//end filesOneByOne()
+
+	/**
+	 * Read the paths in order, one contents call each, until the file count or the byte total would pass its bound.
+	 *
+	 * A path whose contents cannot be read is skipped and counts toward neither bound.
+	 *
+	 * @param GitHubRepoRead                                           $read  The repository, ref and identity.
+	 * @param array<int, string>                                       $paths The wanted paths, in reading order.
+	 * @param array{paths: array<int, string>, bytes: int, files: int} $plan  The bounds.
+	 *
+	 * @return array{0: array<string, string>, 1: bool} The files read, and whether a bound stopped the read.
+	 */
+	private function readWithinBounds(GitHubRepoRead $read, array $paths, array $plan): array {
+		$files = [];
+		$bytes = 0;
 		foreach ($paths as $path) {
 			if (count($files) >= $plan['files']) {
-				$truncated = true;
-				break;
+				return [$files, true];
 			}
 
 			$contents = $this->file(read: $read, path: $path);
@@ -266,19 +283,16 @@ class GitHubRepoReader {
 				continue;
 			}
 
-			if ($bytes + strlen($contents) > $plan['bytes']) {
-				$truncated = true;
-				break;
+			$bytes += strlen($contents);
+			if ($bytes > $plan['bytes']) {
+				return [$files, true];
 			}
 
-			$bytes += strlen($contents);
 			$files[$path] = $contents;
-		}//end foreach
+		}
 
-		$this->warnWhenTruncated(read: $read, truncated: $truncated);
-
-		return ['files' => $files, 'truncated' => $truncated, 'source' => self::SOURCE_TREE];
-	}//end filesOneByOne()
+		return [$files, false];
+	}//end readWithinBounds()
 
 	/**
 	 * Warn that a file-by-file read stopped at its bound, when it did.
