@@ -287,8 +287,9 @@ class WebhookServiceTest extends TestCase {
 	 * Invoke a method on the service, or on the collaborator that took it over.
 	 *
 	 * The payload methods moved to WebhookPayloadBuilder (build) and WebhookMappingRunner (apply,
-	 * getShortEventName), the interception helpers to WebhookInterception, the filters to WebhookPayloadFilter,
-	 * the URL checks to the service's OutboundUrlGuard and sendRequest to WebhookRequestSender; the old names still reach them.
+	 * getShortEventName), the interception helpers to WebhookInterception, the interception selection to
+	 * WebhookInterceptionMatcher, the filters to WebhookPayloadFilter, the URL checks to the service's
+	 * OutboundUrlGuard and sendRequest to WebhookRequestSender; the old names still reach them.
 	 *
 	 * @param object $object     The service
 	 * @param string $methodName The method name as the service used to have it
@@ -301,11 +302,15 @@ class WebhookServiceTest extends TestCase {
 			'buildPayload' => ['builder', 'build'],
 			'applyMappingTransformation' => ['runner', 'apply'],
 			'getShortEventName' => ['runner', 'getShortEventName'],
-			'eventTypeToEventClass' => ['interception', 'eventTypeToEventClass'],
 			'shouldProcessResponse' => ['interception', 'shouldProcessResponse'],
-			'findWebhooksForInterception' => ['interception', 'findWebhooksForInterception'],
 			'passesFilters' => ['filter', 'passes'],
 			'getNestedValue' => ['filter', 'nestedValue'],
+		];
+		$matched = [
+			'findWebhooksForInterception' => 'find',
+			'hasInterceptionWebhooks' => 'any',
+			'matchesInterception' => 'matches',
+			'eventTypeToEventClass' => 'eventClass',
 		];
 		$target = $object;
 		$guarded = ['assertSafeWebhookUri' => 'checkedAddresses', 'blockedIpv6Reason' => 'blockedIpv6Reason'];
@@ -321,6 +326,12 @@ class WebhookServiceTest extends TestCase {
 		if (isset($moved[$methodName]) === true && $moved[$methodName][0] === 'filter') {
 			$filter = new WebhookPayloadFilter();
 			return (new \ReflectionMethod(objectOrMethod: $filter, method: $moved[$methodName][1]))->invokeArgs($filter, $args);
+		}
+
+		if (isset($matched[$methodName]) === true) {
+			$interception = (new \ReflectionMethod(objectOrMethod: $object, method: 'interception'))->invoke($object);
+			$matcher = (new \ReflectionProperty(class: $interception, property: 'matcher'))->getValue($interception);
+			return (new \ReflectionMethod(objectOrMethod: $matcher, method: $matched[$methodName]))->invokeArgs($matcher, $args);
 		}
 
 		if (isset($moved[$methodName]) === true && $moved[$methodName][0] === 'interception') {

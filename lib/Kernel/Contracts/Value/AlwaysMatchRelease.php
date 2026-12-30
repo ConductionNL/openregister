@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-always-and-never-redact-term-lists-apply-on-every-detection-path-req-rpd-001-carried-from-filinq-entity-publication-policies
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Value;
 /**
  * The rule that pre-set the relation, the decision fields of the body and the decider's note.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-always-and-never-redact-term-lists-apply-on-every-detection-path-req-rpd-001-carried-from-filinq-entity-publication-policies
  */
 final readonly class AlwaysMatchRelease {
 

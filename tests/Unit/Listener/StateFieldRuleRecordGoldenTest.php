@@ -31,6 +31,7 @@ use OCA\OpenRegister\Listener\StateFieldRuleListener;
 use OCA\OpenRegister\Listener\Support\StateFieldRulePlatform;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluatorInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldLists;
+use OCA\OpenRegister\Service\Lifecycle\ObjectInState;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolverInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCA\OpenRegister\Service\Rules\RuleDescriptor;
@@ -73,8 +74,8 @@ class StateFieldRuleRecordGoldenTest extends TestCase {
 		$resolver = $this->createStub(StateFieldRuleResolverInterface::class);
 		$resolver->method('annotationOf')->willReturn(['field' => 'status', 'states' => []]);
 		$resolver->method('stateOf')->willReturnCallback(static fn (array $annotation, array $data): ?string => ($data['status'] ?? null));
-		$resolver->method('resolveFromAnnotation')->willReturnCallback(
-			static fn (array $annotation, array $data, ?string $state=null): StateFieldRules => ($state === 'open' ? $open : new StateFieldRules())
+		$resolver->method('resolveInState')->willReturnCallback(
+			static fn (array $annotation, ObjectInState $object): StateFieldRules => ($object->state === 'open' ? $open : new StateFieldRules())
 		);
 		$conditions = $this->createStub(StateConditionEvaluatorInterface::class);
 		$conditions->method('refusal')->willReturn($setup['condition'] ?? null);

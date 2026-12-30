@@ -44,23 +44,25 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * FillCalendarTimeZones::instanceZone, AddUniqueUuidIndex::duplicateReport, ArchiveListing and ShareCreatorCheck::asCreator.
- *
- * @covers \OCA\OpenRegister\Repair\FillCalendarTimeZones
- * @covers \OCA\OpenRegister\Repair\AddUniqueUuidIndex
- * @covers \OCA\OpenRegister\Command\MagicTableTarget
- * @covers \OCA\OpenRegister\Service\File\ArchiveListing
- * @covers \OCA\OpenRegister\Service\Federation\ShareCreatorCheck
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Repair\Support\WorkingCalendarStore
  */
+#[CoversClass(\OCA\OpenRegister\Repair\FillCalendarTimeZones::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\AddUniqueUuidIndex::class)]
+#[CoversClass(\OCA\OpenRegister\Command\MagicTableTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ArchiveListing::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\WorkingCalendarStore::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources::class)]
 class RepairReportsAndListingTest extends TestCase {
 
 	private function zones(string $configured, ?IOutput $output=null, ?LoggerInterface $logger=null): string {

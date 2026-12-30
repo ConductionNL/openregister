@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * The column name, qualified by the caller, and which platform reads it.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class AuthorizationColumn {
 

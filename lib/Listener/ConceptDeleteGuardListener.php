@@ -183,8 +183,9 @@ class ConceptDeleteGuardListener implements IEventListener {
 				'code' => self::ERROR_CODE_UNCHECKED,
 				'message' => 'We could not check whether this value is still in use, so it was not deleted. '
 					. 'Try again in a moment; if it keeps failing, ask an administrator to look at the log.',
-			],
-			detail: ['concept' => $unchecked['concept'], 'checked' => false]
+				'concept' => $unchecked['concept'],
+				'checked' => false,
+			]
 		);
 	}//end refuseUnchecked()
 
@@ -205,8 +206,12 @@ class ConceptDeleteGuardListener implements IEventListener {
 		if ($this->guard->isSystemDefined(concept: $concept) === true) {
 			$this->vetoAsConflict(
 				event: $event,
-				refusal: ['code' => self::ERROR_CODE_SYSTEM, 'message' => $this->guard->systemDefinedMessage(concept: $concept)],
-				detail: ['concept' => (string)($concept['uri'] ?? ''), 'systemDefined' => true]
+				refusal: [
+					'code' => self::ERROR_CODE_SYSTEM,
+					'message' => $this->guard->systemDefinedMessage(concept: $concept),
+					'concept' => (string)($concept['uri'] ?? ''),
+					'systemDefined' => true,
+				]
 			);
 			return;
 		}
@@ -253,8 +258,13 @@ class ConceptDeleteGuardListener implements IEventListener {
 
 		$this->vetoAsConflict(
 			event: $event,
-			refusal: ['code' => self::ERROR_CODE_IN_USE, 'message' => $this->guard->inUseMessage(concept: $concept, usage: $usage)],
-			detail: ['concept' => (string)($concept['uri'] ?? ''), 'inUse' => $usage['count'], 'holders' => $usage['holders']]
+			refusal: [
+				'code' => self::ERROR_CODE_IN_USE,
+				'message' => $this->guard->inUseMessage(concept: $concept, usage: $usage),
+				'concept' => (string)($concept['uri'] ?? ''),
+				'inUse' => $usage['count'],
+				'holders' => $usage['holders'],
+			]
 		);
 	}//end refuseWhenHeld()
 

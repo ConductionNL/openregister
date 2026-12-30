@@ -35,7 +35,7 @@ interface TransferRecordStoreInterface {
 	 *
 	 * @return array<string, mixed> The persisted transfer-list data (with its object uuid).
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 */
 	public function saveTransferList(array $transferList): array;
 
@@ -46,7 +46,7 @@ interface TransferRecordStoreInterface {
 	 *
 	 * @return array<string, mixed>|null The transfer-list data, or null.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 */
 	public function loadTransferList(string $uuid): ?array;
 }//end interface

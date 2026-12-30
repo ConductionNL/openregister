@@ -47,6 +47,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * REQ-PUM-001 and REQ-PUM-002.
  *
  * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
+ * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateExport
  * @covers \OCA\OpenRegister\Service\UserMigration\ImportReport
  * @covers \OCA\OpenRegister\Service\UserMigration\ImportTarget
  * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateStores

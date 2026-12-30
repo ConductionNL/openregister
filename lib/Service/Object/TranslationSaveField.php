@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+ * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Object;
  * The languages and property a save writes, the property's stored language map, and the
  * language chain the reader was shown the stored value in.
  *
- * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+ * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
  */
 final class TranslationSaveField {
 	/**
@@ -36,7 +36,7 @@ final class TranslationSaveField {
 	 * @param array|null            $storedMap The stored language map, when the save updates an object that has one.
 	 * @param list<string>          $readChain The reader's language chain, for a save without a target language.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function __construct(
 		public readonly TranslationSaveTarget $target,

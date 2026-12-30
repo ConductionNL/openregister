@@ -217,6 +217,27 @@ class TaskMapperQueriesTest extends TestCase {
 	}//end testFindOpenByRunUuidSelectsByRunAndOpenness()
 
 	/**
+	 * The kind read selects by kind AND openness, oldest first, and is bounded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	public function testFindOpenByKindSelectsByKindAndOpennessBoundedAndOrdered(): void {
+		$mapper = new TaskMapper(db: $this->connectionWith(rows: [$this->row()]));
+		$open   = $mapper->findOpenByKind(kind: 'mandate-decision', limit: 50);
+		$this->assertCount(1, $open);
+		$this->assertTrue($this->saw('expr.eq', 'kind'));
+		$this->assertTrue($this->saw('expr.eq', 'is_terminal'));
+		$this->assertTrue($this->saw('orderBy', 'id'));
+		$this->assertTrue($this->saw('setMaxResults', 50));
+
+		// The limit is floored at one, never zero or negative.
+		(new TaskMapper(db: $this->connectionWith(rows: [])))->findOpenByKind(kind: 'mandate-decision', limit: 0);
+		$this->assertTrue($this->saw('setMaxResults', 1));
+	}//end testFindOpenByKindSelectsByKindAndOpennessBoundedAndOrdered()
+
+	/**
 	 * The two routing reads: open counts and latest assignment per uid, and
 	 * both short-circuit on an empty pool without touching the database.
 	 *

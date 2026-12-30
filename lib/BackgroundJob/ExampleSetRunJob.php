@@ -108,8 +108,8 @@ class ExampleSetRunJob extends QueuedJob {
 		}
 
 		$deferrals = (int) ($argument['deferrals'] ?? 0);
-		$limit     = self::limitBytes(limit: (string) ini_get('memory_limit'));
-		if (self::shouldDefer(used: $this->memoryInUse(), limit: $limit, deferrals: $deferrals) === true) {
+		$limit     = self::limitBytes(limit: $this->memoryLimit());
+		if (self::shouldDefer(memory: ['used' => $this->memoryInUse(), 'limit' => $limit], deferrals: $deferrals) === true) {
 			$this->defer(set: $argument['set'], deferral: ($deferrals + 1));
 			return;
 		}
@@ -154,22 +154,32 @@ class ExampleSetRunJob extends QueuedJob {
 	}//end memoryInUse()
 
 	/**
+	 * This process's php.ini memory_limit, as written ('512M', '-1').
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
+	 */
+	protected function memoryLimit(): string {
+		return (string) ini_get('memory_limit');
+	}//end memoryLimit()
+
+	/**
 	 * Whether the run should wait for a fresher cron process.
 	 *
-	 * @param integer $used      Bytes the process holds.
-	 * @param integer $limit     memory_limit in bytes, -1 for none.
-	 * @param integer $deferrals How often the run already waited.
+	 * @param array{used: int, limit: int} $memory    Bytes the process holds, and memory_limit in bytes (-1 for none).
+	 * @param integer                      $deferrals How often the run already waited.
 	 *
 	 * @return boolean
 	 *
 	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
 	 */
-	public static function shouldDefer(int $used, int $limit, int $deferrals): bool {
-		if ($limit <= 0 || $deferrals >= self::MAX_DEFERRALS) {
+	public static function shouldDefer(array $memory, int $deferrals): bool {
+		if ($memory['limit'] <= 0 || $deferrals >= self::MAX_DEFERRALS) {
 			return false;
 		}
 
-		return $used > (int) ((float) $limit * self::DEFER_ABOVE_SHARE);
+		return $memory['used'] > (int) ((float) $memory['limit'] * self::DEFER_ABOVE_SHARE);
 	}//end shouldDefer()
 
 	/**

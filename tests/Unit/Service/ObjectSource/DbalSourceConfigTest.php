@@ -27,12 +27,12 @@ final class DbalSourceConfigTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testIdColumns(): void {
+	public function testSingleIdColumnWinsOverCompositeList(): void {
 		$config = new DbalSourceConfig();
 		$this->assertSame(['id'], $config->idColumns(config: ['idColumn' => 'id', 'idColumns' => ['a', 'b']]));
 		$this->assertSame(['a', '2'], $config->idColumns(config: ['idColumns' => ['x' => 'a', 'y' => 2]]));
 		$this->assertSame([], $config->idColumns(config: ['idColumn' => '']));
-	}//end testIdColumns()
+	}//end testSingleIdColumnWinsOverCompositeList()
 
 	/**
 	 * A composite id splits over its columns; a missing part is empty.

@@ -147,13 +147,13 @@ class ObjectLockingTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testIsRunLock(): void {
+	public function testOnlyARunKindPayloadIsARunLock(): void {
 		$locking = new ObjectLocking();
 
 		$this->assertTrue($locking->isRunLock(lock: ['kind' => 'run']));
 		$this->assertFalse($locking->isRunLock(lock: ['kind' => 'user']));
 		$this->assertFalse($locking->isRunLock(lock: []));
-	}//end testIsRunLock()
+	}//end testOnlyARunKindPayloadIsARunLock()
 	/**
 	 * The refusal for a held lock is a 423 LockedException that names the holder.
 	 *

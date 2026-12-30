@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The choice carries the slug and the target, and no target by default.
  *
- * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+ * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
  */
 class StoreInstallChoiceTest extends TestCase {
 

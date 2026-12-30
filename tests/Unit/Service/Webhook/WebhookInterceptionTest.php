@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
 use OCA\OpenRegister\Service\Webhook\WebhookInterception;
+use OCA\OpenRegister\Service\Webhook\WebhookInterceptionMatcher;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCP\IRequest;
@@ -42,6 +43,7 @@ use RuntimeException;
 #[CoversClass(WebhookInterception::class)]
 #[UsesClass(WebhookDelivery::class)]
 #[UsesClass(WebhookEvent::class)]
+#[UsesClass(WebhookInterceptionMatcher::class)]
 final class WebhookInterceptionTest extends TestCase {
 
 	/**
@@ -87,7 +89,7 @@ final class WebhookInterceptionTest extends TestCase {
 	 */
 	private function interception(bool $succeeds = true, ?WebhookInterceptionCacheInterface $cache = null): WebhookInterception {
 		return new WebhookInterception(
-			webhooks: $this->webhooks,
+			matcher: new WebhookInterceptionMatcher(webhookMapper: $this->webhooks, interceptionCache: $cache),
 			deliver: function (WebhookDelivery $delivery) use ($succeeds): bool {
 				$this->delivered[] = $delivery;
 				if ($succeeds === false) {
@@ -96,8 +98,7 @@ final class WebhookInterceptionTest extends TestCase {
 
 				return true;
 			},
-			logger: $this->logger,
-			cache: $cache
+			logger: $this->logger
 		);
 	}
 

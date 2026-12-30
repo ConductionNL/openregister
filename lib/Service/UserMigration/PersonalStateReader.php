@@ -62,6 +62,16 @@ class PersonalStateReader {
 	public const TIMELINE_TABLE = 'openregister_timeline_entries';
 
 	/**
+	 * The column that names the owning user, per table read by user.
+	 *
+	 * @var array<string, string>
+	 */
+	private const OWNER_COLUMNS = [
+		self::FEED_TOKENS_TABLE => 'user_id',
+		self::TIMELINE_TABLE => 'author',
+	];
+
+	/**
 	 * Nextcloud's comments table, where OpenRegister notes live.
 	 *
 	 * @var string
@@ -217,7 +227,7 @@ class PersonalStateReader {
 	 */
 	public function feedTokens(string $userId): array {
 		$tokens = [];
-		foreach ($this->rowsOf(table: self::FEED_TOKENS_TABLE, column: 'user_id', userId: $userId) as $row) {
+		foreach ($this->rowsOf(table: self::FEED_TOKENS_TABLE, userId: $userId) as $row) {
 			$tokens[] = [
 				'label' => self::stringOrNull(value: ($row['label'] ?? null)),
 				'scopeType' => self::stringOrNull(value: ($row['scope_type'] ?? null)),
@@ -244,7 +254,7 @@ class PersonalStateReader {
 	 */
 	public function timelineEntries(string $userId): array {
 		$entries = [];
-		foreach ($this->rowsOf(table: self::TIMELINE_TABLE, column: 'author', userId: $userId) as $row) {
+		foreach ($this->rowsOf(table: self::TIMELINE_TABLE, userId: $userId) as $row) {
 			$entries[] = [
 				'objectUuid' => self::stringOrNull(value: ($row['object_uuid'] ?? null)),
 				'register' => self::stringOrNull(value: ($row['register'] ?? null)),
@@ -353,15 +363,14 @@ class PersonalStateReader {
 	}//end momentOrNull()
 
 	/**
-	 * The rows of a table that belong to the user, by id.
+	 * The rows of a table that belong to the user, by id, read through the table's owner column.
 	 *
-	 * @param string $table  The table.
-	 * @param string $column The owner column.
+	 * @param string $table  The table, one of OWNER_COLUMNS.
 	 * @param string $userId The user.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function rowsOf(string $table, string $column, string $userId): array {
+	private function rowsOf(string $table, string $userId): array {
 		if ($userId === '') {
 			return [];
 		}
@@ -369,7 +378,7 @@ class PersonalStateReader {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($table)
-			->where($qb->expr()->eq($column, $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+			->where($qb->expr()->eq(self::OWNER_COLUMNS[$table], $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
 			->orderBy('id', 'ASC');
 
 		return self::fetchAll(qb: $qb);

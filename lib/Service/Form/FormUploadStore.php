@@ -92,22 +92,20 @@ class FormUploadStore implements FormUploadStoreInterface {
 	public const DEFAULT_MAX_BYTES = 20971520;
 
 	/**
-	 * Constructor.
+	 * Constructor. The file property's size and type rules hold no state, so the store builds them itself.
 	 *
-	 * @param FormFileStorage   $storage The app's data store and the clock.
-	 * @param ITempManager      $temp    Temporary files the save path reads a claimed upload from.
-	 * @param FilePropertyRules $rules   The file property's size and type rules.
-	 * @param IL10N             $l10n    Translations, for refusals a resident reads.
+	 * @param FormFileStorage $storage The app's data store and the clock.
+	 * @param ITempManager    $temp    Temporary files the save path reads a claimed upload from.
+	 * @param IL10N           $l10n    Translations, for refusals a resident reads.
 	 */
 	public function __construct(
 		FormFileStorage $storage,
 		private readonly ITempManager $temp,
-		FilePropertyRules $rules,
 		IL10N $l10n,
 	) {
 		$this->appData = $storage->appData;
 		$this->storage = $storage;
-		$this->intake  = new FormUploadIntake(rules: $rules, l10n: $l10n);
+		$this->intake  = new FormUploadIntake(rules: new FilePropertyRules(), l10n: $l10n);
 
 	}//end __construct()
 

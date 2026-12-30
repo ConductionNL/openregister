@@ -185,7 +185,7 @@ class DescriptorListCommand extends Command {
 	 *
 	 * @return int 0 when imported, 1 when it failed.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	private function runImport(InputInterface $input, OutputInterface $output): int {
 		$appId = $input->getOption('app');
@@ -210,7 +210,7 @@ class DescriptorListCommand extends Command {
 	 *
 	 * @return int 0 when imported, 1 when it failed.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	private function runRealImport(OutputInterface $output, DescriptorImportTarget $target): int {
 		$result = $this->descriptors->reimportShipped(register: new ShippedRegister(appId: $target->appId, slug: $target->slug));

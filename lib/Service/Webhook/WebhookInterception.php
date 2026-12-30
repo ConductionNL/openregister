@@ -26,9 +26,7 @@ namespace OCA\OpenRegister\Service\Webhook;
 
 use Closure;
 use OCA\OpenRegister\Db\Webhook;
-use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatterInterface;
-use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCP\IRequest;
@@ -61,18 +59,16 @@ final class WebhookInterception {
 	/**
 	 * Constructor.
 	 *
-	 * @param WebhookMapperInterface                  $webhooks    The webhook store.
+	 * @param WebhookInterceptionMatcher              $matcher     Selects the webhooks that intercept an event type.
 	 * @param Closure(WebhookDelivery): bool          $deliver     Delivers one webhook synchronously; true when it succeeded.
 	 * @param LoggerInterface                         $logger      Logger.
 	 * @param CloudEventFormatterInterface|null       $cloudEvents Formats the request as a CloudEvent, when available.
-	 * @param WebhookInterceptionCacheInterface|null  $cache       Caches whether an event type has interception webhooks.
 	 */
 	public function __construct(
-		private readonly WebhookMapperInterface $webhooks,
+		private readonly WebhookInterceptionMatcher $matcher,
 		private readonly Closure $deliver,
 		private readonly LoggerInterface $logger,
 		private readonly ?CloudEventFormatterInterface $cloudEvents = null,
-		private readonly ?WebhookInterceptionCacheInterface $cache = null,
 	) {
 	}//end __construct()
 
@@ -100,12 +96,12 @@ final class WebhookInterception {
 		// us whether ANY interception webhook exists for this event type. On
 		// installs without interception webhooks — the common case — this
 		// avoids the webhook table scan on every object write.
-		if ($this->hasInterceptionWebhooks(eventType: $eventType) === false) {
+		if ($this->matcher->any(eventType: $eventType) === false) {
 			return $request->getParams();
 		}
 
 		// Find webhooks configured for this event type (organisation-filtered).
-		$webhooks = $this->findWebhooksForInterception(eventType: $eventType);
+		$webhooks = $this->matcher->find(eventType: $eventType);
 
 		if (empty($webhooks) === true) {
 			// No webhooks configured for this organisation, return original request data.
@@ -221,113 +217,6 @@ final class WebhookInterception {
 	}//end interceptionLogContext()
 
 	/**
-	 * Find webhooks configured for request interception
-	 *
-	 * Finds webhooks that are configured for request interception and match
-	 * the specified event type.
-	 *
-	 * @param string $eventType Event type (e.g., 'object.creating')
-	 *
-	 * @return array List of matching webhooks
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\Webhook>
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Multiple webhook filtering conditions
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Multiple filter matching paths
-	 *
-	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-request-interception-must-support-pre-event-webhooks
-	 */
-	private function findWebhooksForInterception(string $eventType): array {
-		// Get all enabled webhooks (organisation-filtered).
-		$allWebhooks = $this->webhooks->findEnabled();
-
-		// Filter webhooks that match this event type and are configured for interception.
-		$matchingWebhooks = [];
-
-		foreach ($allWebhooks as $webhook) {
-			if ($this->matchesInterception(webhook: $webhook, eventType: $eventType) === true) {
-				$matchingWebhooks[] = $webhook;
-			}
-		}
-
-		return $matchingWebhooks;
-	}//end findWebhooksForInterception()
-
-	/**
-	 * Check whether a webhook intercepts requests for an event type
-	 *
-	 * A webhook intercepts when its configuration opts into interception AND
-	 * it either listens to all events or matches the given event type.
-	 *
-	 * @param Webhook $webhook Webhook to check
-	 * @param string $eventType Event type (e.g., 'object.creating')
-	 *
-	 * @return bool True when the webhook intercepts requests for the event type
-	 *
-	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
-	 */
-	private function matchesInterception(Webhook $webhook, string $eventType): bool {
-		$config = $webhook->getConfigurationArray();
-
-		// Check if webhook is configured for request interception. An owned
-		// webhook never intercepts: blocking writes stays an administrator's.
-		if (($config['interceptRequests'] ?? false) !== true || trim((string)$webhook->getOwner()) !== '') {
-			return false;
-		}
-
-		// Check if webhook listens to this event type (empty events = all events).
-		$events = $webhook->getEventsArray();
-		if (empty($events) === false) {
-			$eventClass = $this->eventTypeToEventClass(eventType: $eventType);
-			if ($webhook->matchesEvent($eventClass) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end matchesInterception()
-
-	/**
-	 * Determine whether ANY interception webhook exists for an event type
-	 *
-	 * Answers the question globally (tenant-agnostic) and caches the boolean
-	 * in the distributed cache so the common zero-webhook case skips the
-	 * table scan on every object write. A global "true" is a superset check:
-	 * the caller still runs the organisation-filtered lookup to select the
-	 * webhooks that actually apply. A per-organisation flag is deliberately
-	 * NOT cached — one tenant's "false" must never disable another tenant's
-	 * interception hooks. Cache entries are invalidated on webhook CRUD (see
-	 * WebhookMapper) and expire via TTL as a safety net.
-	 *
-	 * @param string $eventType Event type (e.g., 'object.creating')
-	 *
-	 * @return bool True when at least one enabled interception webhook exists for the event type
-	 *
-	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
-	 */
-	private function hasInterceptionWebhooks(string $eventType): bool {
-		$cached = $this->cache?->get(eventType: $eventType);
-		if ($cached !== null) {
-			return $cached;
-		}
-
-		// Cache miss (or no cache backend): compute the flag from a
-		// tenant-agnostic scan so the cached answer is valid for every
-		// organisation.
-		$hasWebhooks = false;
-		foreach ($this->webhooks->findEnabledForInterceptionScan() as $webhook) {
-			if ($this->matchesInterception(webhook: $webhook, eventType: $eventType) === true) {
-				$hasWebhooks = true;
-				break;
-			}
-		}
-
-		$this->cache?->set(eventType: $eventType, hasWebhooks: $hasWebhooks);
-
-		return $hasWebhooks;
-	}//end hasInterceptionWebhooks()
-
-	/**
 	 * Check if webhook response should be processed
 	 *
 	 * Determines if the webhook is configured to have its response processed
@@ -344,25 +233,4 @@ final class WebhookInterception {
 		return ($config['processResponse'] ?? false) === true
 			&& ($config['async'] ?? false) === false;
 	}//end shouldProcessResponse()
-
-	/**
-	 * Convert event type to event class name
-	 *
-	 * Converts a dot-notation event type to the corresponding event class name.
-	 *
-	 * @param string $eventType Event type (e.g., 'object.creating')
-	 *
-	 * @return string Event class name (e.g., 'OCA\OpenRegister\Event\ObjectCreatingEvent')
-	 *
-	 * @spec openspec/specs/webhook-payload-mapping/spec.md
-	 */
-	private function eventTypeToEventClass(string $eventType): string {
-		// Convert event type to event class name.
-		// Example: 'object.creating' -> 'OCA\OpenRegister\Event\ObjectCreatingEvent'.
-		$parts = explode('.', $eventType);
-		$entity = ucfirst($parts[0]);
-		$action = ucfirst($parts[1] ?? 'created');
-
-		return 'OCA\\OpenRegister\\Event\\' . $entity . $action . 'Event';
-	}//end eventTypeToEventClass()
 }//end class

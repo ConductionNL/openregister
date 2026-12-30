@@ -19,20 +19,23 @@ use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * `statistics` report widgets render server-side for administrators and auditors (openregister#1372).
- *
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportStatisticsResolver
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportRenderService
- * @uses \OCA\OpenRegister\Search\Service\DashboardScope
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportContent
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportWriters
- * @uses \OCA\OpenRegister\Search\Service\DashboardPeriod
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportStatisticsResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRenderService::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\DashboardScope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\DashboardPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
 class ReportStatisticsResolverTest extends TestCase {
 	private DashboardAuditReads&MockObject $reads;
 

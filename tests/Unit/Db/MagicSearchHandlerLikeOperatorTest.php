@@ -109,6 +109,7 @@ class MagicSearchHandlerLikeOperatorTest extends TestCase {
 		}
 
 		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('getColumnName')->willReturnArgument(0);
 		$qb->method('expr')->willReturn($expr);
 		$qb->method('createNamedParameter')->willReturnCallback(
 			function ($value): string {

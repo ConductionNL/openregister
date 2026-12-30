@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  *   after 2 s, then 4 s (a 429's `Retry-After` in seconds wins, capped at 60).
  * - A body over 50 MB is refused.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class HarvestHttpClient {
 
@@ -110,7 +110,7 @@ class HarvestHttpClient {
 	 *
 	 * @throws RuntimeException When the URL is refused, the body is too large, or every attempt failed.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function get(string $url, array $headers = []): ResponseInterface {
 		return $this->request(method: 'GET', url: $url, headers: $headers);
@@ -127,7 +127,7 @@ class HarvestHttpClient {
 	 *
 	 * @throws RuntimeException When the URL is refused, the body is too large, or every attempt failed.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function request(string $method, string $url, array $headers = []): ResponseInterface {
 		$this->guard->assertSafe(uri: $url);

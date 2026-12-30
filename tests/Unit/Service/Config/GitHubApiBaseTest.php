@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+ * @spec openspec/specs/federated-config-sharing/spec.md
  */
 
 declare(strict_types=1);

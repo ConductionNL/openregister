@@ -156,7 +156,7 @@ final class FlowStreamHop extends FlowHop {
 		// which a parallel worker picks up immediately.
 		$enabled = $pass->streams->workRemains(
 			transitions: $pass->workflow->getEnabledTransitions(subject: $pass->subject),
-			settling: $this->streamId
+			commit: new FlowPendingCommit(settling: $this->streamId)
 		);
 		$halt = new FlowStreamHalt(streamId: $this->streamId, claimed: $this->claimed, enabled: $enabled);
 		$pass->streams->park(halt: $halt->because(reason: $suspension->getMessage()), resumeAt: $suspension->getResumeAt());
@@ -177,7 +177,7 @@ final class FlowStreamHop extends FlowHop {
 	 *
 	 * @return array The terminal run result.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function ended(array $entry): array {
 		$pass = $this->pass;

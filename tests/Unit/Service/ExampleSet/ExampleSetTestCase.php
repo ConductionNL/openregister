@@ -1168,7 +1168,8 @@ abstract class ExampleSetTestCase extends TestCase {
 			$found = $find('stacks', 'board', $board, $title);
 			return $found !== null ? ['id' => $found, 'created' => false] : ['id' => $add('stacks', ['board' => $board, 'title' => $title]), 'created' => true];
 		});
-		$store->method('label')->willReturnCallback(function (int $board, string $title, string $color) use ($find, $add): array {
+		$store->method('label')->willReturnCallback(function (int $board, array $label) use ($find, $add): array {
+			[$title, $color] = [$label['title'], $label['color']];
 			$found = $find('labels', 'board', $board, $title);
 			return $found !== null ? ['id' => $found, 'created' => false] : ['id' => $add('labels', ['board' => $board, 'title' => $title, 'color' => $color]), 'created' => true];
 		});
@@ -1694,8 +1695,16 @@ abstract class ExampleSetTestCase extends TestCase {
 				return true;
 			}
 		);
+		$config->method('getValueBool')->willReturnCallback(fn (string $app, string $key, bool $default = false): bool => (($this->appValues[$app][$key] ?? ($default ? '1' : '0')) === '1'));
+		$config->method('setValueBool')->willReturnCallback(
+			function (string $app, string $key, bool $value): bool {
+				$this->appValues[$app][$key] = ($value ? '1' : '0');
+				$this->appTypes[$app][$key]  = 'bool';
+				return true;
+			}
+		);
 		$config->method('deleteKey')->willReturnCallback(function (string $app, string $key): void {
-			unset($this->appValues[$app][$key], $this->sensitive[$app][$key]);
+			unset($this->appValues[$app][$key], $this->sensitive[$app][$key], $this->appTypes[$app][$key]);
 		});
 
 		return $config;

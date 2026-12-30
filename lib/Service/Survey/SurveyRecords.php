@@ -168,7 +168,8 @@ class SurveyRecords {
 	 */
 	public function questions(ObjectEntity $within, string $surveyUuid): array {
 		$questions = [];
-		foreach ($this->rowsOf(sibling: new SurveySibling(within: $within, slug: self::QUESTION), query: SurveyRowsQuery::forSurvey(surveyUuid: $surveyUuid, limit: self::QUESTION_CAP)) as $row) {
+		$query = SurveyRowsQuery::forSurvey(surveyUuid: $surveyUuid, limit: self::QUESTION_CAP);
+		foreach ($this->rowsOf(sibling: new SurveySibling(within: $within, slug: self::QUESTION), query: $query) as $row) {
 			$uuid = (string)$row->getUuid();
 			$slug = (string)$row->getSlug();
 			if ($slug === '') {
@@ -192,7 +193,8 @@ class SurveyRecords {
 	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function hasAnswers(ObjectEntity $within, string $surveyUuid): bool {
-		return $this->rowsOf(sibling: new SurveySibling(within: $within, slug: self::ANSWER_SET), query: SurveyRowsQuery::forSurvey(surveyUuid: $surveyUuid, limit: 1)) !== [];
+		$query = SurveyRowsQuery::forSurvey(surveyUuid: $surveyUuid, limit: 1);
+		return $this->rowsOf(sibling: new SurveySibling(within: $within, slug: self::ANSWER_SET), query: $query) !== [];
 	}//end hasAnswers()
 
 	/**
@@ -207,7 +209,8 @@ class SurveyRecords {
 	 */
 	public function answerSets(ObjectEntity $within, string $surveyUuid): array {
 		$answerSets = [];
-		foreach ($this->rowsOf(sibling: new SurveySibling(within: $within, slug: self::ANSWER_SET), query: SurveyRowsQuery::forSurvey(surveyUuid: $surveyUuid, limit: self::ANSWER_SET_CAP)) as $row) {
+		$query = SurveyRowsQuery::forSurvey(surveyUuid: $surveyUuid, limit: self::ANSWER_SET_CAP);
+		foreach ($this->rowsOf(sibling: new SurveySibling(within: $within, slug: self::ANSWER_SET), query: $query) as $row) {
 			$answerSets[] = array_merge((array)$row->getObject(), ['id' => (string)$row->getUuid()]);
 		}
 

@@ -23,7 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 /**
- * The row filters and raw-SQL conditions of the RBAC questions the magic search asks. Each method is documented on MagicRbacHandler, its only implementation.
+ * The row filters and raw-SQL conditions of the RBAC questions the magic search asks.
+ * Each method is documented on MagicRbacHandler, its only implementation.
  */
 interface MagicRbacFilterInterface
 {

@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-11
+ * @spec openspec/specs/linked-entity-types/spec.md#requirement-schema-linkedtypes-configuration
  * @spec openspec/specs/linked-entity-types/spec.md
  */
 

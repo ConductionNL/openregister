@@ -99,11 +99,18 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	private readonly RegisterScopedSchemaResolver $scopedSchemaResolver;
 
 	/**
+	 * Reused for status() bucketing — never reimplemented. It holds no state, so the service
+	 * builds it itself rather than taking it as a constructor parameter.
+	 *
+	 * @var QualityScorer
+	 */
+	private readonly QualityScorer $scorer;
+
+	/**
 	 * Wire collaborators.
 	 *
 	 * @param ObjectOperationsInterface $objectService Object query path (RBAC + tenant scoped).
 	 * @param QualityScopeMappers $mappers Schema and register lookups — the register is the boundary the schema resolves inside.
-	 * @param QualityScorer $scorer Reused for status() bucketing — never reimplemented.
 	 * @param LoggerInterface $logger PSR logger.
 	 *
 	 * @return void
@@ -113,9 +120,9 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
 		QualityScopeMappers $mappers,
-		private readonly QualityScorer $scorer,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->scorer = new QualityScorer();
 		$this->scopedSchemaResolver = new RegisterScopedSchemaResolver(
 			registerMapper: $mappers->registerMapper,
 			schemaMapper: $mappers->schemaMapper

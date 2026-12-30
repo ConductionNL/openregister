@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetHeldChange;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -39,7 +37,7 @@ final class ExampleSetChangeFollowerTest extends TestCase {
 	protected function setUp(): void {
 		$this->fields   = $this->createMock(ExampleSetChangeFields::class);
 		$this->fields->method('textFields')->willReturn([]);
-		$this->follower = new ExampleSetChangeFollower(new ExampleSetPaths(), $this->fields, new ExampleSetWrittenValue());
+		$this->follower = new ExampleSetChangeFollower($this->fields);
 	}
 
 	private function entry(): array {

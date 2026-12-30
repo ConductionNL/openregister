@@ -107,7 +107,7 @@ class ObjectResourceProvider implements IProvider {
 	 * @return array<string, string> The rich object, or [] when it cannot be shown.
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
-	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/specs/openapi-generation/spec.md#requirement-paths-the-server-hands-out-are-versioned-and-object-paths-are-recognised-on-both-req-oas-path-003
 	 */
 	#[\Override]
 	public function getResourceRichObject(IResource $resource): array {

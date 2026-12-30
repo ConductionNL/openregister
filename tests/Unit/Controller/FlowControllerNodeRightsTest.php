@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Service\Flow\FlowDocumentEdit;
 use OCA\OpenRegister\Controller\FlowController;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowStateMapper;
@@ -49,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Controller\Support\FlowDefinitions
  * @uses   \OCA\OpenRegister\Controller\Support\FlowNodeTypes
  * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowDocumentEdit
  * @uses   \OCA\OpenRegister\Db\Flow
  * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  * @uses   \OCA\OpenRegister\Db\Flow\FlowJson
@@ -125,8 +127,8 @@ final class FlowControllerNodeRightsTest extends TestCase {
 	 */
 	private function refuseTheEmailStep(): void {
 		$this->nodeRights->method('assertMayAuthor')->willReturnCallback(
-			static function (IUser $user, array $document, ?array $stored = null): void {
-				foreach (array_merge(($document['nodes'] ?? []), (($stored ?? [])['nodes'] ?? [])) as $node) {
+			static function (IUser $user, FlowDocumentEdit $edit): void {
+				foreach (array_merge(($edit->document['nodes'] ?? []), (($edit->stored ?? [])['nodes'] ?? [])) as $node) {
 					if (($node['type'] ?? '') === self::EMAIL_STEP) {
 						throw new FlowNodeRightRefused(
 							nodeType: self::EMAIL_STEP,

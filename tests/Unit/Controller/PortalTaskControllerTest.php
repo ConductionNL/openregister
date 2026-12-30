@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Portal\PortalSubject;
 use OCA\OpenRegister\Service\Portal\PortalSubjectAssertion;
 use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
 use OCA\OpenRegister\Service\Portal\PortalTaskService;
+use OCA\OpenRegister\Service\Portal\TaskCompletionCommand;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
@@ -239,14 +240,16 @@ class PortalTaskControllerTest extends TestCase {
 		$this->portal->expects($this->once())
 			->method('complete')
 			->with(
-				$subject,
-				't-1',
 				$this->equalTo(
-					new PortalCompletion(
-						answers: ['remarks' => 'ok'],
-						comment: 'here',
-						files: [['name' => 'a.pdf', 'type' => 'application/pdf', 'size' => 12, 'tmp_name' => '/tmp/a', 'error' => UPLOAD_ERR_OK]],
-						outcome: 'submitted'
+					new TaskCompletionCommand(
+						subject: $subject,
+						uuid: 't-1',
+						completion: new PortalCompletion(
+							answers: ['remarks' => 'ok'],
+							comment: 'here',
+							files: [['name' => 'a.pdf', 'type' => 'application/pdf', 'size' => 12, 'tmp_name' => '/tmp/a', 'error' => UPLOAD_ERR_OK]],
+							outcome: 'submitted'
+						)
 					)
 				)
 			)

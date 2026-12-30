@@ -59,8 +59,8 @@ final class RegisterServiceRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(6, $declared);
+		$this->assertCount(7, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(6, (new ReflectionClass(RegisterServiceInterface::class))->getMethods());
+		$this->assertCount(7, (new ReflectionClass(RegisterServiceInterface::class))->getMethods());
 	}
 }

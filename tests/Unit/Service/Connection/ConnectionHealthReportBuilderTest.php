@@ -193,6 +193,29 @@ final class ConnectionHealthReportBuilderTest extends TestCase {
 	}//end testASynchronizationThatStoppedRunning()
 
 	/**
+	 * The lookback includes a run that started at its first second and leaves out one that started at its end.
+	 *
+	 * @return void
+	 */
+	public function testTheLookbackIncludesItsStartAndExcludesItsEnd(): void {
+		$atStart = $this->build(
+			array_merge(
+				$this->names(),
+				['synchronization_run' => [$this->runRow(sync: 'sync-1', status: 'success', started: '2026-11-12T07:00:00+00:00')]]
+			)
+		);
+		$this->assertNotContains('No scheduled pulls ran in this period.', $atStart->lines);
+
+		$atEnd = $this->build(
+			array_merge(
+				$this->names(),
+				['synchronization_run' => [$this->runRow(sync: 'sync-1', status: 'success', started: self::NOW)]]
+			)
+		);
+		$this->assertContains('No scheduled pulls ran in this period.', $atEnd->lines);
+	}//end testTheLookbackIncludesItsStartAndExcludesItsEnd()
+
+	/**
 	 * A run still running after six hours is stuck; one running for five is not.
 	 *
 	 * @return void

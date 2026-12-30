@@ -26,13 +26,12 @@ use OCA\OpenRegister\Service\Rbac\ViewerReachCheckInterface;
 use OCA\OpenRegister\Service\Task\TaskSequenceServiceInterface;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\Support\ApprovalChainSequences
- * @covers \OCA\OpenRegister\Listener\ViewAlertAudience
- * @covers \OCA\OpenRegister\Listener\ViewAlertMail
- */
+#[CoversClass(\OCA\OpenRegister\Listener\Support\ApprovalChainSequences::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ViewAlertAudience::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ViewAlertMail::class)]
 final class ListenerServiceBundlesTest extends TestCase {
 
 	/**

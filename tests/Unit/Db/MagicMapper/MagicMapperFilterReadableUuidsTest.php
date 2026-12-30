@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
@@ -59,6 +60,18 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReadRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterApplication::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceJoins::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubqueries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowApplyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\PropertyReadGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
@@ -180,9 +193,7 @@ class MagicMapperFilterReadableUuidsTest extends TestCase {
 		$this->tableHandler->method('existsTableForRegisterSchema')->willReturn($tableExists);
 
 		foreach (['tableHandler' => $this->tableHandler, 'searchHandler' => $this->searchHandler] as $property => $value) {
-			$reflection = new \ReflectionProperty(MagicMapper::class, $property);
-			$reflection->setAccessible(true);
-			$reflection->setValue($mapper, $value);
+			MagicMapperFields::set($property, $mapper, $value);
 		}
 
 		return $mapper;
