@@ -30,6 +30,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationHierarchy;
+use OCA\OpenRegister\Db\OrganisationHierarchyDatabase;
+use OCA\OpenRegister\Db\OrganisationHierarchyLookups;
+use OCA\OpenRegister\Db\OrganisationHierarchyReading;
+use OCA\OpenRegister\Db\OrganisationHierarchyStorage;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\OrganisationReadCache;
 use OCP\DB\IPreparedStatement;
@@ -96,12 +100,14 @@ final class OrganisationHierarchyTest extends TestCase {
 	 */
 	private function hierarchy(?OrganisationReadCache $reads=null): OrganisationHierarchy {
 		return new OrganisationHierarchy(
-			db: $this->db,
-			logger: $this->logger,
-			config: $this->config,
-			reads: $reads,
-			table: 'openregister_organisations',
-			mapper: $this->mapper
+			storage: new OrganisationHierarchyStorage(
+				database: new OrganisationHierarchyDatabase(db: $this->db, config: $this->config),
+				table: 'openregister_organisations'
+			),
+			reading: new OrganisationHierarchyReading(
+				logger: $this->logger,
+				lookups: new OrganisationHierarchyLookups(mapper: $this->mapper, reads: $reads)
+			)
 		);
 	}//end hierarchy()
 

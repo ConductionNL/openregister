@@ -147,6 +147,8 @@ class ImportServiceDuplicateScenariosTest extends TestCase {
 	 * A run where every row passes ends with an empty errors array and no error report link.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-import-with-zero-errors
 	 */
 	public function testARunWithoutFailuresHasNoErrorsAndNoErrorReportUrl(): void {
 		$sheet = $this->importTwoRows(
@@ -222,4 +224,29 @@ class ImportServiceDuplicateScenariosTest extends TestCase {
 		$this->assertTrue($saveOptions->validation);
 		$this->assertCount(1, $sheet['created']);
 	}//end testRequestedValidationReachesTheBulkSave()
+
+	/**
+	 * With validation on, a row the schema refuses is listed in `errors` with its row number and
+	 * message, while the valid row is still created (partial success).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public function testRefusedRowIsReportedWithItsRowAndTheValidRowStillCreated(): void {
+		$sheet = $this->importTwoRows(
+			outcome: [
+				'saved'     => [['@self' => ['id' => 'uuid-1']]],
+				'updated'   => [],
+				'unchanged' => [],
+				'invalid'   => [['object' => ['name' => 'Jane'], 'error' => 'Required property titel is missing']],
+			],
+			options: new ImportOptions(validation: true)
+		);
+
+		$this->assertCount(1, $sheet['created']);
+		$this->assertCount(1, $sheet['errors']);
+		$this->assertSame(3, $sheet['errors'][0]['row']);
+		$this->assertStringContainsString('Required property titel is missing', json_encode($sheet['errors'][0]));
+	}//end testRefusedRowIsReportedWithItsRowAndTheValidRowStillCreated()
 }//end class

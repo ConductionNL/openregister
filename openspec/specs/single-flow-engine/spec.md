@@ -18,11 +18,13 @@ operation is how our engine reaches the Files UI, and it MUST remain.
 
 - **WHEN** the application boots
 - **THEN** no external workflow engine adapter, registry or route exists.
+- @e2e exclude no screen of its own, asserted by phpunit:Architecture\ExternalWorkflowEngineIsGoneTest::testNoEngineAdapterOrRegistryExists and ::testNoEngineRouteIsRegistered
 
 #### Scenario: The native integration survives
 
 - **WHEN** a Nextcloud workflow operation list is built
 - **THEN** the OpenRegister flow operation is still offered.
+- @e2e exclude no screen of its own, asserted by phpunit:Listener\FlowEngineRegistrationListenerTest::testTheOperationIsResolvedByItsClassName (the operation is handed to Nextcloud's workflow manager) and WorkflowEngine\RunFlowOperationTest::testLabelsAndScope
 
 ### Requirement: The external engine tables are removed (REQ-SFE-102)
 
