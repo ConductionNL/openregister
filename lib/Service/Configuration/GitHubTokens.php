@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubTokensInterface;
 use OCP\Http\Client\IClient;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -30,12 +31,12 @@ use Psr\Log\LoggerInterface;
 /**
  * The app's and a user's GitHub token: read, store, remove and check a token, and the headers of an API request.
  *
- * Split from GitHubHandler, which delegates its token methods here. The reader and the
- * publisher take their request headers from it.
+ * Split from GitHubHandler, which delegates its token methods here through
+ * GitHubTokensInterface. The reader and the publisher take their request headers from it.
  *
  * @spec openspec/specs/configuration-import/spec.md
  */
-final class GitHubTokens
+final class GitHubTokens implements GitHubTokensInterface
 {
 	/**
 	 * GitHub API base URL
@@ -72,6 +73,7 @@ final class GitHubTokens
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function getUserToken(string $userId): ?string {
 		$token = $this->config->getUserValue($userId, 'openregister', 'github_token', '');
 		if ($token !== '') {
@@ -91,6 +93,7 @@ final class GitHubTokens
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function setUserToken(?string $token, string $userId): void {
 		if ($token === null) {
 			$this->config->deleteUserValue($userId, 'openregister', 'github_token');
@@ -109,6 +112,7 @@ final class GitHubTokens
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function validateToken(?string $userId = null): bool {
 		try {
 			$token = $this->validationToken(userId: $userId);

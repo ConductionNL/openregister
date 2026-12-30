@@ -32,19 +32,19 @@ use OCA\OpenRegister\AppHost\Observability\ObservabilityManifest;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\TaskMetricsProvider;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskMetricsProvider
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricDescriptor
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
- * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityManifest
- * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthCheckTarget
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy
- * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityProbes
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityManifest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityProbes::class)]
 class TaskMetricsProviderTest extends TestCase {
 
 	/**
@@ -103,7 +103,7 @@ class TaskMetricsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 *
 	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
@@ -141,7 +141,7 @@ class TaskMetricsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
 	public function testFewFlowsHaveNoOtherSeries(): void {
 		$mapper = $this->createMock(TaskMapper::class);

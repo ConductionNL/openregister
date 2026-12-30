@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
  * one that isolates item failures ({@see FlowItemsFailed}) fails only for
  * the items it names, and its succeeded items keep going untagged.
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowErrorBranch {
 	/**
@@ -59,7 +59,7 @@ final class FlowErrorBranch {
 	 *
 	 * @return array{items: list<mixed>, failed: int} The items, and how many of them took the error output.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function itemsAfter(array $itemsIn, Throwable $error): array {
 		if ($error instanceof FlowItemsFailed) {

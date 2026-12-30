@@ -173,4 +173,20 @@ interface NoteWriterInterface {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-brings-a-synced-notes-text-in-line-with-its-source-req-syn-007
 	 */
 	public function syncNote(int $noteId, NoteDraft $draft): array;
+
+	/**
+	 * Remove a note's source link: its source id, the link and the text it was synced to.
+	 *
+	 * The text, author and visibility stay. A note without a source link is returned unchanged
+	 * and nothing is saved. Flows and migrations only, never a user through the UI.
+	 *
+	 * @param int $noteId The note.
+	 *
+	 * @throws Exception If the note does not exist.
+	 *
+	 * @return array<string, mixed> The note.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function unlinkNote(int $noteId): array;
 }//end interface
