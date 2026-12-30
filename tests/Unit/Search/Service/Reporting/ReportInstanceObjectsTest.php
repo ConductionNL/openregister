@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
@@ -30,6 +31,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -69,7 +71,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 			}
 		);
 
-		return new ReportInstanceObjects($registers, $runner);
+		return new ReportInstanceObjects($registers, $runner, $this->createMock(LoggerInterface::class));
 	}//end instance()
 
 	/**
@@ -177,10 +179,58 @@ final class ReportInstanceObjectsTest extends TestCase {
 			}
 		);
 
-		$result = (new ReportInstanceObjects($registers, $runner))->run(AggregationQuery::grouped(metric: 'count', field: null, filter: [], groupBy: null));
+		$instance = new ReportInstanceObjects($registers, $runner, $this->createMock(LoggerInterface::class));
+		$result = $instance->run(AggregationQuery::grouped(metric: 'count', field: null, filter: [], groupBy: null));
 
 		$this->assertSame(['count' => 6], $result);
 	}//end testASchemaThatNoLongerResolvesAddsNothing()
+
+	public function testAFailureOtherThanNotFoundIsLoggedAndRethrownNotCountedAsZero(): void {
+		$registers = self::pairsOf([[1, 10], [2, 12]]);
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->method('runAdhocByRef')->willReturnCallback(
+			static function (string $registerRef, string $schemaRef): array {
+				if ($schemaRef === '12') {
+					throw new RuntimeException('SQLSTATE[HY000]: connection lost');
+				}
+
+				return ['count' => 6];
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			$this->anything(),
+			$this->callback(static fn (array $context): bool => $context['register'] === '2' && $context['schema'] === '12')
+		);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('connection lost');
+
+		(new ReportInstanceObjects($registers, $runner, $logger))->run(
+			AggregationQuery::grouped(metric: 'count', field: null, filter: [], groupBy: null)
+		);
+	}//end testAFailureOtherThanNotFoundIsLoggedAndRethrownNotCountedAsZero()
+
+	public function testASchemaNotFoundThroughTheResolverAddsNothingAndLogsNothing(): void {
+		$registers = self::pairsOf([[1, 10], [1, 99]]);
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->method('runAdhocByRef')->willReturnCallback(
+			static function (string $registerRef, string $schemaRef): array {
+				if ($schemaRef === '99') {
+					throw new RuntimeException('Register 1 holds no such schema', 0, new SchemaNotInRegisterException(schemaSlug: '99', registerId: 1));
+				}
+
+				return ['count' => 4];
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+
+		$instance = new ReportInstanceObjects($registers, $runner, $logger);
+		$result = $instance->run(AggregationQuery::grouped(metric: 'count', field: null, filter: [], groupBy: null));
+
+		$this->assertSame(['count' => 4], $result);
+	}//end testASchemaNotFoundThroughTheResolverAddsNothingAndLogsNothing()
 
 	public function testOnlyACountAddsUp(): void {
 		$this->expectException(InvalidArgumentException::class);
