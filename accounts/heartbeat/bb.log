@@ -2586,3 +2586,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T14:45:01Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:55:05Z bb-1 end ConductionNL/openregister#22419 PR 22572 built, story part-done, claim kept
 - 2026-12-30T14:55:05Z bb-1 run-end 22m reason:other: context pressure, story part-built with PR stories:ConductionNL/openregister#22419
+- 2026-12-30T14:56:19Z bb-1 run-end 18m reason:context-full stories:ConductionNL/openregister#22419,ConductionNL/openregister#22271 (corrects the earlier run-end line)
