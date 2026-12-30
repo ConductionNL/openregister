@@ -2445,3 +2445,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T05:25:51Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:33:16Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:32:49Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:40:01Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:07:01Z bb-13 end ConductionNL/stackiq#3432 tests pushed (21ca4bea), blocked on nextcloud-vue#3744; versioniq#1547 slice
+- 2026-12-30T06:07:01Z bb-13 run-end 35m reason:other: queue empty, promotion reviews held by siblings; story 3432 waits on nextcloud-vue#3744 stories:ConductionNL/stackiq#3432,ConductionNL/versioniq#1207
