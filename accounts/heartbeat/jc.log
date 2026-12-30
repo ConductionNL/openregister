@@ -1879,6 +1879,13 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T22:53:56Z jc-8 end ConductionNL/thematiq#3742 opened thematiq#4378 (dead login footer colours removed) and thematiq#4382 (board title colour behind a shared flag); caption-block slice pushed without PR, needs a real-nav measurement; reviewed hermiq#3163 (approve)
 - 2026-12-30T22:53:56Z jc-8 run-end 39m reason:other: 45-minute window nearly used, next slice left as pushed branch with progress comment stories:ConductionNL/thematiq#3742,ConductionNL/hermiq#3163
 2026-12-30T22:25:41Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:33:07Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:13:12Z jc-2 end ConductionNL/thematiq#3757 slices custom-css-overrides, per-app-theming, email-theming, theming-sync (PRs 4385, 4386, 4390, 4395); reviews: openregister 22778 22674-20674 22785 22807 (approved), 22784 17981 (fixed), humaniq 2204 (approved)
+2026-12-30T23:13:12Z jc-2 run-end 40m reason:other: auto mode refused the review post on humaniq#2205 (unclaimed); remaining time spent after it stories:ConductionNL/thematiq#3757
+2026-12-30T22:39:33Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:10:35Z jc-3 end ConductionNL/thematiq#3757 8 coverage slices opened as PRs #4383 #4384 #4387 #4389 #4393 #4397 #4399 #4402; follow-up story thematiq#4398
+- 2026-12-30T23:10:35Z jc-3 run-end 38m reason:other: worked down the ladder to cleanup coverage slices, eight PRs opened, then stopped near the time budget stories:ConductionNL/thematiq#3757
 - 2026-12-30T22:44:29Z jc-1 run-end 40m reason:other: reviews integriq#6029 and #6031 approved; openregister#22205 follow-up branch pushed; thematiq#3757 slice PR #4381 opened stories:ConductionNL/openregister#22205,ConductionNL/thematiq#3757
 2026-12-30T22:46:51Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:55:45Z jc-4 end openregister#16959 two size slices (PRs 22799 and the ArchiveMemberReader one) into feature/refactoring
@@ -1887,6 +1894,16 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T22:47:29Z jc-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16959,ConductionNL/openregister#19377,ConductionNL/openregister#22205,ConductionNL/openregister#22702
 2026-12-30T22:56:05Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:00:08Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:31:28Z jc-6 end ConductionNL/thematiq#4317 PR #4403 opened; thematiq#3757 slices #4405 #4406; reviews: learniq#4408 #4410, openregister#22810 #22814, shillinq#5227 #5229 #5230, integriq#6038
+- 2026-12-30T23:31:28Z jc-6 run-end 36m reason:other: review queue empty, remaining slices need rendered pages stories:ConductionNL/thematiq#4317,ConductionNL/thematiq#3757
+2026-12-30T23:27:07Z jc-5 end ConductionNL/thematiq#3757 slice UploadRefusal, PR thematiq#4404; reviews: pipelinq#6696 promo, thematiq#4388, humaniq#2204, openregister#22807, shillinq#5231 approved
+- 2026-12-30T23:27:07Z jc-5 run-end 31m reason:other: review queue empty, remaining open stories need a pgsql stack, rendered CSS or a sibling PR to merge first; scenario-level coverage slices found no uncovered class stories:ConductionNL/thematiq#3757
 2026-12-30T23:07:44Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:48:49Z jc-7 end ConductionNL/openregister#22205 found the slow miss (two cross-table searches, find's schema retry plus the trash lookup) and opened #22815; reviewed dossiq#11118, shillinq#5236, integriq#6043, dossiq#11119; static notes on thematiq#3742 slice 3; opened shillinq#5237
 - 2026-12-30T23:48:49Z jc-7 run-end 42m reason:other: review queue drained and the thematiq slice needs a browser measurement that does not fit the minutes left stories:ConductionNL/openregister#22205,ConductionNL/thematiq#3742,ConductionNL/shillinq#5237
+2026-12-30T23:15:40Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:25:57Z jc-8 end ConductionNL/openregister#22120 fixed the PR's 16 erroring shape tests (2602feac), review progress posted; review larpinq#1703 approved
+- 2026-12-30T23:25:57Z jc-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#22120,ConductionNL/larpinq#1703
+2026-12-30T23:39:03Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
