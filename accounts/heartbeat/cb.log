@@ -1778,3 +1778,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:44:56Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:25:43Z cb-2 end reviews: openregister#22791, thematiq#4382, openregister#22793, openregister#22797, thematiq#4384, thematiq#4404, larpinq#1703 approved; filinq#3338 fixed (PHPUnit 13 names from main) and handed back; shillinq#4815 CHANGES (superseded by main's report action); promotions hermiq#3166, thematiq#4401, humaniq#2206, portaliq#5998, learniq#4411, integriq#6037 approved; thematiq#4403 released after the safety check refused its review post
+- 2026-12-30T23:25:43Z cb-2 run-end 42m reason:other: review queue emptied, no time left for a story build stories:ConductionNL/openregister#22791,ConductionNL/thematiq#4403
