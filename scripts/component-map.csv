@@ -5119,7 +5119,7 @@ Service/DeclaredPair.php,,Service,,,,,Core
 Service/DeclaredRow.php,,Service,,,,,Core
 Service/DeepLinkRegistryServiceInterface.php,,Service,,,,,Kernel
 Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
-Kernel/Contracts/Core/DeepLinkResolverInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/DeepLinkResolverInterface.php,,Kernel,,,,,Kernel
 Service/DemoDataServiceInterface.php,,Service,,,,,Kernel
 Service/DescriptorImportTarget.php,,Service,,,,,Configuration
 Service/DescriptorImports.php,,Service,,,,,Configuration
