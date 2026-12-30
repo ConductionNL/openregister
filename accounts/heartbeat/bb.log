@@ -2371,3 +2371,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T00:32:33Z bb-12 budget-stop n/a/98
 - 2026-12-30T00:32:33Z bb-12 run-end 7m reason:other: budget-stop week 98% (USAGE 00:07Z) stories:
 2026-12-30T00:40:44Z bb-13 budget-stop n/a/98
+2026-12-30T00:45:00Z bb-1 budget-stop n/a/98
+- 2026-12-30T00:45:00Z bb-1 run-end 8m reason:other: budget-stop week 98% (USAGE 00:07Z) stories:
