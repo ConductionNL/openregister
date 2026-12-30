@@ -3708,7 +3708,6 @@ tests/Unit/Service/Connection/ConnectionReportKindContractTest.php
 tests/Unit/Service/Connection/ConnectionReportPartsTest.php
 tests/Unit/Service/Connection/ConnectionReporterLlmProvidersTest.php
 tests/Unit/Service/Connection/ConnectionReporterTest.php
-tests/Unit/Service/Connection/ConnectionRowValuesTest.php
 tests/Unit/Service/Consent/ConsentAnnotationValidatorGoldenTest.php
 tests/Unit/Service/Consent/ConsentAnnotationValidatorTest.php
 tests/Unit/Service/Consent/ConsentEnvelopeEvaluatorTest.php
