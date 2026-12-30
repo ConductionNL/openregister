@@ -3016,7 +3016,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $stored = null;
         if ($write['isCreate'] === false) {
-            $stored = ($this->writeRuleBaseline(object: $object, target: new WriteTarget(uuid: $write['uuid'], stored: ($write['stored'] ?? null))) ?? []);
+            $target = new WriteTarget(uuid: $write['uuid'], stored: ($write['stored'] ?? null));
+            $stored = ($this->writeRuleBaseline(object: $object, target: $target) ?? []);
         }
 
         $violations = $owned->violations(schema: $this->currentSchema, payload: array_diff_key($object, ['@self' => true]), stored: $stored);
