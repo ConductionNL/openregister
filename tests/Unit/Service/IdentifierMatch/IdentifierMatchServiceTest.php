@@ -191,6 +191,23 @@ class IdentifierMatchServiceTest extends TestCase {
 	}//end testAMatchingRowAnswersOnlyWhereItLives()
 
 	/**
+	 * A row of an organisation the account is not a member of is not answered: the read keeps organisation scoping on, so the row never reaches the matcher.
+	 *
+	 * @return void
+	 */
+	public function testAnotherTenantsRowIsNotAnswered(): void {
+		$this->providers->method('list')->willReturn([self::provider()]);
+		$this->schemas->method('find')->willReturn(self::schema());
+		$this->objects->expects($this->once())->method('findAll')
+			->with($this->anything(), false, true)
+			->willReturn([]);
+
+		$matches = $this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]);
+
+		$this->assertSame(expected: [], actual: $matches);
+	}//end testAnotherTenantsRowIsNotAnswered()
+
+	/**
 	 * A match carries the owning app's page when that app claimed the register and schema, resolved from the uuid only.
 	 *
 	 * @return void
