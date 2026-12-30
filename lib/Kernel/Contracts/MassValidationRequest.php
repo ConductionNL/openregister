@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 /**
  * One mass validation of the stored objects: how many, in which batches, serial or parallel, and whether errors are collected.
  *
- * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
+ * @spec openspec/specs/settings-management/spec.md
  */
 final class MassValidationRequest {
 	/**
@@ -36,7 +36,7 @@ final class MassValidationRequest {
 	 * @param string $mode          Processing mode: 'serial' or 'parallel'.
 	 * @param bool   $collectErrors Whether to collect all errors or stop on first.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function __construct(
 		public readonly int $maxObjects,
