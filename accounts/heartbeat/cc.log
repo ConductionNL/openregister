@@ -1914,11 +1914,22 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T13:52:06Z cc-1 run-end 20m reason:error: auto mode refused review-queue.py post; claim released, no other action taken stories:ConductionNL/openregister#22340
 2026-12-30T13:49:22Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:25:21Z cc-2 end openregister#22338 promo-check ok (6 merged PRs); re-ran cancelled phpmd, still running, review unclaimed
+- 2026-12-30T14:25:21Z cc-2 run-end 44m reason:other: only ladder item was promotion #22338; its cancelled phpmd check was re-run and still pending, claim returned stories:openregister#22338
 2026-12-30T13:56:02Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:20:57Z cc-3 end ConductionNL/openregister#22555 five stale coverage tests fixed on feature/test-coverage; approved promotion #22291 (22 commits without a PR read)
-- 2026-12-30T14:20:57Z cc-3 run-end 40m reason:context-full-or-time stories:ConductionNL/openregister#22340,ConductionNL/openregister#22291
+- 2026-12-30T14:20:57Z cc-3 run-end 32m reason:other: review queue empty, five stale coverage tests fixed in #22555 stories:ConductionNL/openregister#22340,ConductionNL/openregister#22291
 2026-12-30T14:10:54Z cc-8 end ConductionNL/buildiq#2746 four slice PRs into feature/refactoring (#2916 GitHubAppSyncService, #2917 ApplicationCreationService, #2918 ManifestResolverService, #2919 stale CreateAppHandler entry), ApplicationVersionsController in progress on its branch
 - 2026-12-30T14:10:54Z cc-8 run-end 40m reason:other: run time used, ApplicationVersionsController slice continues next run stories:ConductionNL/buildiq#2746
 2026-12-30T14:10:11Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:18:30Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:35:14Z cc-6 end ConductionNL/buildiq#2746 slice DocumentGenerationService split, PR buildiq#2920 into feature/refactoring
+- 2026-12-30T14:35:14Z cc-6 run-end 20m reason:other: priority PRs already merged or red for others, review queue empty, one refactoring slice done, the next slice could not clear a baseline entry in the time left stories:ConductionNL/buildiq#2746
 2026-12-30T14:23:29Z cc-5 end ConductionNL/shillinq#5109 slice PR #5180 (3 scenarios proven)
 - 2026-12-30T14:23:29Z cc-5 run-end 32m reason:other: one slice PR opened, remaining ladder items blocked or sibling-held stories:ConductionNL/shillinq#5109
+2026-12-30T14:25:24Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:30:17Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:44:08Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T14:53:50Z cc-1 run-end 14m reason:tool-limit: auto mode refused review post on openregister#22291, review unclaimed stories:none
+2026-12-30T14:47:46Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
