@@ -29,14 +29,15 @@ use OCA\OpenRegister\Files\Db\File;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * FileMapper metadata-row and filecache aggregate queries.
- *
- * @covers \OCA\OpenRegister\Files\Db\FileMapper
- * @uses \OCA\OpenRegister\Files\Db\File
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\FileMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\File::class)]
 final class FileMapperMetadataRowTest extends TestCase {
 	use RecordsQueries;
 

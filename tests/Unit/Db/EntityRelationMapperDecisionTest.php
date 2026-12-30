@@ -31,13 +31,15 @@ use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\IDBConnection;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\EntityRelationMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionRules::class)]
 class EntityRelationMapperDecisionTest extends TestCase {
 
 	/**

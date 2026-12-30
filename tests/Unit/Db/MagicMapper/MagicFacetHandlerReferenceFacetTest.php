@@ -33,6 +33,8 @@ use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -41,16 +43,15 @@ use Psr\Log\NullLogger;
  * The facet handler asks the search handler for the joined, filtered query of
  * each referenced field, counts its groups into buckets under
  * `_ref.<property>.<field>`, and leaves the other facets as they were.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig
- * @uses   \OCA\OpenRegister\Db\MagicMapper\FacetResults
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableTarget
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TermsFacetTable
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FacetResults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TermsFacetTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class MagicFacetHandlerReferenceFacetTest extends TestCase {
 
 	/**

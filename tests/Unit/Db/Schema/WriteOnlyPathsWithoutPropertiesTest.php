@@ -20,11 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration::class)]
 class WriteOnlyPathsWithoutPropertiesTest extends TestCase {
 
 	/**
