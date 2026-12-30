@@ -439,16 +439,20 @@ class ObjectServiceAppendOnlyHiddenRowTest extends TestCase {
 	/**
 	 * How many scoped finds (rbac and multitenancy on, as the caller's own read) one save makes of the row.
 	 */
-	private function lookupsWhenSavedWith(?ObjectEntity $row, bool $rbac = true, bool $multitenancy = true): int {
+	private function lookupsWhenSavedWith(?ObjectEntity $row, bool $rbac = true, bool $multitenancy = true, ?array $source = null): int {
 		$this->visibleTo = 'caller';
 		$this->lookups = [];
 		$register = new Register();
 		$register->setId(10);
+		$schema = $this->schema(self::FULL);
+		if ($source !== null) {
+			$schema->setConfiguration(['x-openregister-object-source' => $source]);
+		}
 		try {
 			$this->objectService->saveObject(
 				object: ['title' => 'overwritten'],
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $this->schema(self::FULL)),
+					target: new ObjectFindTarget(register: $register, schema: $schema),
 					uuid: 'uuid-b',
 					row: $row
 				),
@@ -490,6 +494,15 @@ class ObjectServiceAppendOnlyHiddenRowTest extends TestCase {
 		$this->assertSame(
 			$this->lookupsWhenSavedWith(null, rbac: false, multitenancy: false),
 			$this->lookupsWhenSavedWith($this->rowOf('uuid-b', '10', '681'), rbac: false, multitenancy: false)
+		);
+	}
+
+	public function testASchemaBoundToAnExternalSourceFindsTheRowItself(): void {
+		$source = ['provider' => 'view'];
+
+		$this->assertSame(
+			$this->lookupsWhenSavedWith(null, source: $source),
+			$this->lookupsWhenSavedWith($this->rowOf('uuid-b', '10', '681'), source: $source)
 		);
 	}
 }

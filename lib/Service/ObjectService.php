@@ -3577,7 +3577,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $context = [(string) $this->currentRegister?->getId(), (string) $this->currentSchema?->getId()];
 
-        return $context[0] !== '' && $row->getUuid() === $uuid && [(string) $row->getRegister(), (string) $row->getSchema()] === $context;
+        // A schema bound to an external source reads its rows from that source, not from the table.
+        return $context[0] !== ''
+            && $this->currentSchema?->getObjectSource() === null
+            && $row->getUuid() === $uuid
+            && [(string) $row->getRegister(), (string) $row->getSchema()] === $context;
     }//end holdsRow()
 
     /**
