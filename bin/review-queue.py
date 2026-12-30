@@ -392,8 +392,16 @@ def searched(repos, seed=""):
         b, h = pr["base"]["ref"], pr["head"]["ref"]
         live = "development" if r == "nextcloud-vue" else "main"
         if (r, n) in conflict_numbers:
+            if pr.get("mergeable_state") == "unknown":
+                # GitHub computes mergeability on the first read; read once more (30 Dec 2026: nearly every approved PR
+                # read "unknown" the first time, so the queue held 1 conflict row while about 400 conflicted).
+                time.sleep(1)
+                try:
+                    pr = gh(f"repos/{ORG}/{r}/pulls/{n}")
+                except RuntimeError:
+                    continue
             if pr.get("mergeable_state") != "dirty":
-                continue  # approved and mergeable: the merge worker's; "unknown" is computed by this read for the next one
+                continue  # approved and mergeable: the merge worker's
             pr["_kind"] = "conflict"
         if pr["state"] == "open" and not pr["draft"] and ((b == live and INTO_MAIN.match(h)) or STREAMS.match(b)):
             yield r, pr
@@ -503,7 +511,9 @@ def cmd_list(a):
                 yield r, pr
     if fast is not None:
         # Alternate the two sources, so a run of claimed or reviewed file rows cannot use up the scan.
-        allc = itertools.chain(prioritised(), (x for pair in itertools.zip_longest(fast, searched(a.repos, seed)) for x in pair if x is not None))
+        rest = (x for pair in itertools.zip_longest(fast, searched(a.repos, seed)) for x in pair if x is not None)
+        # --conflicts skips the priority list: its rows are reviews, and they used up the 40-row scan (30 Dec 2026).
+        allc = rest if getattr(a, "conflicts", False) else itertools.chain(prioritised(), rest)
     else:
         allc = sorted(candidates(a.repos or REPOS), key=lambda x: x[1]["created_at"])
     scanned = 0
@@ -537,6 +547,8 @@ def cmd_list(a):
         if a.login and pr["user"]["login"] == a.login and a.login != SHARED:
             continue
         kind = pr.get("_kind", "review")
+        if getattr(a, "conflicts", False) and kind != "conflict":
+            continue  # --conflicts: conflict rows only (local conflict agents, 30 Dec 2026)
         if kind != "conflict":
             state, why, valid = verdict(ORG, r, pr, author)
             if state != "needs-review" or valid:
@@ -780,6 +792,7 @@ def main():
     ap.add_argument("--worker", default=os.environ.get("WORKER", ""))
     ap.add_argument("--login", default="", help="your GitHub login, to skip PRs you opened as your own user")
     ap.add_argument("--limit", type=int, default=3)
+    ap.add_argument("--conflicts", action="store_true", help="list only PRs that conflict with their base")
     ap.add_argument("--repos", nargs="*")
     ap.add_argument("--live", action="store_true", help="ignore accounts/review-queue.tsv and check every PR live")
     ap.add_argument("--head", default="")
