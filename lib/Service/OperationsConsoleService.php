@@ -49,10 +49,6 @@ namespace OCA\OpenRegister\Service;
 
 use DateInterval;
 use DateTime;
-use OCA\OpenRegister\BackgroundJob\FlowCalendarWorker;
-use OCA\OpenRegister\BackgroundJob\FlowRunWorker;
-use OCA\OpenRegister\BackgroundJob\FlowScheduleWorker;
-use OCA\OpenRegister\BackgroundJob\FlowTimerWorker;
 use OCA\OpenRegister\BackgroundJob\RecordsItsRuns;
 use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCP\BackgroundJob\IJob;
@@ -111,13 +107,13 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	/**
 	 * The jobs whose runs are kept in the flow run history rather than in the run log.
 	 *
-	 * @var array<int, class-string>
+	 * @var array<int, string>
 	 */
 	public const FLOW_RUN_JOBS = [
-		FlowRunWorker::class,
-		FlowScheduleWorker::class,
-		FlowTimerWorker::class,
-		FlowCalendarWorker::class,
+		'OCA\\OpenRegister\\BackgroundJob\\FlowRunWorker',
+		'OCA\\OpenRegister\\BackgroundJob\\FlowScheduleWorker',
+		'OCA\\OpenRegister\\BackgroundJob\\FlowTimerWorker',
+		'OCA\\OpenRegister\\BackgroundJob\\FlowCalendarWorker',
 	];
 
 	/**
