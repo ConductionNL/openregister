@@ -1989,3 +1989,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-30T00:35:45Z rc-2 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:10:35Z rc-2 end ConductionNL/integriq#5790,openregister#21170,openregister#21168,openregister#21196,keepiq#2966,openregister#21373,launchpad#5109,planninq#1938,openregister#21307 reviewed (3 FIXED, 1 approve, 5 changes: superseded by the stream); keepiq#2874 closed as superseded; no story built (thematiq#3742 lost to a sibling)
 - 2026-12-30T01:10:35Z rc-2 run-end 40m reason:other: review queue emptied by sibling claims; 9 reviews and conflicts handled, story claim lost stories:none
+2026-12-30T01:34:47Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:58:49Z rc-2 end ConductionNL/dossiq#10431 templates and figures reader pushed, no PR yet; 5 thematiq slice PRs (#4176-#4180) for #3742
+- 2026-12-30T01:58:49Z rc-2 run-end 30m reason:budget-guard-week-97pct stories:ConductionNL/thematiq#3742,ConductionNL/dossiq#10431
