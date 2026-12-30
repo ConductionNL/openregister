@@ -74,8 +74,10 @@ final class SchemaSearchResultRefusalTest extends TestCase {
 			$this->checks()->checkSearchResult(schema: self::schemaWith(['titleProperty' => 'identificatie', 'sublineProperty' => 'omschrijving']));
 			$this->fail('The save went through.');
 		} catch (Exception $refusal) {
-			$this->assertStringContainsString('x-openregister-search-result.sublineProperty', $refusal->getMessage());
-			$this->assertStringContainsString('omschrijving', $refusal->getMessage());
+			$this->assertSame(
+				'x-openregister-search-result: x-openregister-search-result.sublineProperty "omschrijving" is not a property of this schema.',
+				$refusal->getMessage()
+			);
 		}
 	}//end testADeclarationNamingAnAbsentPropertyFailsTheSave()
 
