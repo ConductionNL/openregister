@@ -2018,9 +2018,23 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:20:18Z rn-6 end ConductionNL/shillinq#4222 four coverage slices as PRs 5132, 5134, 5135, 5136 into feature/test-coverage
 2026-12-30T10:16:11Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:01:55Z rn-7 end ConductionNL/.github#1371 data widget row-refresh fixed (tables 800c664c); full suite 174/205 on SQLite, 10 failures left listed on the story
+- 2026-12-30T11:01:55Z rn-7 run-end 58m reason:other: 45 minutes used, story continues next run stories:ConductionNL/.github#1371
 2026-12-30T10:21:57Z rn-6 end ConductionNL/shillinq#4222 five coverage slices as PRs 5132, 5134, 5135, 5136, 5137 into feature/test-coverage
 - 2026-12-30T10:21:57Z rn-6 run-end 13m reason:other: stopped early by choice after five coverage slices; the ladder had no review or own-PR work for this account stories:ConductionNL/shillinq#4222
 - 2026-12-30T10:24:31Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:34:35Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:00:03Z rn-1 end ConductionNL/decidiq#3238 twelve coverage slices as PRs 3592-3611 into feature/test-coverage; started demo build run 52732462842 for pipelinq#6562
+- 2026-12-30T11:00:03Z rn-1 run-end 33m reason:other: stopped at context size after twelve coverage slices; the review queue and own-PR list had nothing for this account stories:ConductionNL/decidiq#3238,ConductionNL/pipelinq#6562
+- 2026-12-30T10:42:21Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T10:55:27Z rn-2 end ConductionNL/decidiq#3238 PRs 3602, 3605 (coverage slices); third slice (shift history, public read rule) written and tested locally, push and PR refused by auto mode
+- 2026-12-30T10:55:27Z rn-2 run-end 33m reason:other: auto mode refused the push of the third slice stories:ConductionNL/decidiq#3238
 - 2026-12-30T10:53:28Z rn-8 end ConductionNL/opencatalogi#4124 nextcloud-vue#3844 (search endpoint sources) and #3845 (file-pair widget) open for review; opencatalogi branch feature/4124/declarative-pages-own-gap converts /search, redaction page next; reviewed filinq#3471 and hermiq#3080 (CHANGES: red checks)
 - 2026-12-30T10:53:28Z rn-8 run-end 29m reason:other: story claim kept, next step needs the redaction page conversion in a fresh run stories:ConductionNL/opencatalogi#4124
 2026-12-30T10:49:43Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:55:39Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:00:08Z rn-3 end ConductionNL/shillinq#5116 PR #5141 three scenarios proven
+- 2026-12-30T11:00:08Z rn-3 run-end 16m reason:other: PR up, no review or own-PR work for this account; hermiq promotion waits on another account's review stories:ConductionNL/shillinq#5116
+2026-12-30T11:09:33Z rn-6 start
