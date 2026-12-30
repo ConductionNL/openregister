@@ -1945,3 +1945,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T07:16:27Z rn-7 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:23:16Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:51:14Z rn-8 end ConductionNL/openregister#21762 library half up as nextcloud-vue#3842, OpenRegister half pushed on its branch (waits on the release); humaniq#2030 zero-remainder rows fixed in humaniq#2141; reviews: stackiq#3586 and thematiq#4117 approved, integriq#5853, pipelinq#6540 and keepiq#2955 changes requested (story keepiq#3055 opened); openregister#19871 review post refused by auto mode, unclaimed
+- 2026-12-30T07:51:14Z rn-8 run-end 36m reason:other: run time used up stories:ConductionNL/openregister#21762,ConductionNL/humaniq#2030
+2026-12-30T07:52:05Z rn-7 end ConductionNL/pipelinq#6502 cause named (basic-auth password hash per request, ~370 ms of 530 ms; pipelinq boot ~3 ms), PR pipelinq#6570 into feature/performance (seed mints app passwords); next: its Newman run (workflow_dispatch scope full if the PR run has none). Reviews: learniq#4304, thematiq#4215, openregister#22148, openregister#22149, integriq#5853 APPROVE; pipelinq#6540 CHANGES (stylelint 18 outside @nextcloud/stylelint-config peers); keepiq#2955 FIXED (jwt-library 5 instance API)
+- 2026-12-30T07:52:05Z rn-7 run-end 35m reason:other: review queue empty for me apart from sibling claims; story claim kept with PR up stories:ConductionNL/pipelinq#6502
+2026-12-30T07:55:12Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
