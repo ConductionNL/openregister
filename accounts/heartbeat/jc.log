@@ -1484,3 +1484,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T05:00:11Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:07:15Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:14:17Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:55:37Z jc-8 end ConductionNL/integriq#5687 PR #5937 merged into feature/test-coverage (five unit-suite fixes), story closed; launchpad#5246 opened for the risky test on promotion #5238; 9 reviews posted
+- 2026-12-30T05:55:37Z jc-8 run-end 42m reason:other: time used; reviews and one story done stories:ConductionNL/integriq#5687
