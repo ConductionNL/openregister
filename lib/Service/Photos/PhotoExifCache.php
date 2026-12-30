@@ -91,7 +91,7 @@ class PhotoExifCache {
 		$stamp  = new PhotoExifStamp(fileId: (int) $file->getId(), etag: (string) $file->getEtag());
 		$cached = $this->sources->store->find(fileId: $stamp->fileId);
 		if ($cached !== null && $cached['etag'] === $stamp->etag) {
-			return $cached['exif'];
+			return $this->strippedInStorage(stamp: $stamp, exif: $cached['exif'], stripGps: $stripGps);
 		}
 
 		$exif = $this->sources->reader->read(file: $file);
@@ -103,6 +103,34 @@ class PhotoExifCache {
 
 		return $exif;
 	}//end cachedOrRead()
+
+	/**
+	 * A cached row, with GPS tags removed from the stored copy too while stripping is on.
+	 *
+	 * A row cached before the admin switched stripping on still holds coordinates. Serving
+	 * it stripped is not enough: backups and database reads would keep them, so the
+	 * stripped array is written back once.
+	 *
+	 * @param PhotoExifStamp       $stamp    The file id and etag of the cached row
+	 * @param array<string, mixed> $exif     The cached EXIF
+	 * @param bool                 $stripGps Whether GPS stripping is on
+	 *
+	 * @return array<string, mixed> The EXIF to serve
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md
+	 */
+	private function strippedInStorage(PhotoExifStamp $stamp, array $exif, bool $stripGps): array {
+		if ($stripGps === false) {
+			return $exif;
+		}
+
+		$stripped = ExifGpsStripper::strip(exif: $exif);
+		if ($stripped !== $exif) {
+			$this->sources->store->save(stamp: $stamp, exif: $stripped);
+		}
+
+		return $stripped;
+	}//end strippedInStorage()
 
 	/**
 	 * Whether the admin switched GPS stripping on.
