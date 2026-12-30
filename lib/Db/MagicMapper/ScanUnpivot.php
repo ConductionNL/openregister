@@ -177,23 +177,29 @@ final class ScanUnpivot {
 	 */
 	private function datatype(ScanSubject $subject, string $property): ?string {
 		$definition = $subject->schema->getProperties()[$property] ?? [];
-		$format     = $definition['format'] ?? '';
-		$type       = $definition['type'] ?? '';
-		$name       = null;
-		if (is_string($format) === true) {
-			$name = self::DATATYPES[$format] ?? null;
-		}
-
-		if ($name === null && is_string($type) === true) {
-			$name = self::DATATYPES[$type] ?? null;
-		}
-
+		$name       = self::datatypeName(key: $definition['format'] ?? null) ?? self::datatypeName(key: $definition['type'] ?? null);
 		if ($name === null) {
 			return null;
 		}
 
 		return self::XSD.$name;
 	}//end datatype()
+
+	/**
+	 * The datatype name a JSON Schema format or type maps to, or null for anything else,
+	 * a list of types included.
+	 *
+	 * @param mixed $key The format or type as the schema declares it.
+	 *
+	 * @return string|null
+	 */
+	private static function datatypeName(mixed $key): ?string {
+		if (is_string($key) === false) {
+			return null;
+		}
+
+		return self::DATATYPES[$key] ?? null;
+	}//end datatypeName()
 
 	/**
 	 * An expression cast to the dialect's text type.
