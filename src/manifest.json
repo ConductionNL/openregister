@@ -204,6 +204,18 @@
               { "value": "completed", "label": "Completed" },
               { "value": "failed", "label": "Failed" }
             ]
+          },
+          {
+            "key": "riskLevel",
+            "label": "Risk level",
+            "type": "select",
+            "options": [
+              { "value": "none", "label": "None" },
+              { "value": "low", "label": "Low" },
+              { "value": "medium", "label": "Medium" },
+              { "value": "high", "label": "High" },
+              { "value": "very_high", "label": "Very high" }
+            ]
           }
         ],
         "columns": [
