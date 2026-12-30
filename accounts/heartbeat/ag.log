@@ -692,3 +692,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T03:21:58Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:36:59Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:42:11Z ag-8 end ConductionNL/integriq#5915 FIXED (restored ExecutionTracesController coupling baseline entry, d60765bc); approved openregister#22016, openregister#22018, learniq#4267, stackiq#3678, pipelinq#6564; planninq#1922 PR #2010 opened; openregister#20247 conflict merged (2062d461), review in progress, all lib read
+- 2026-12-30T03:42:11Z ag-8 run-end 40m reason:other: review of openregister#20247 continues next run (tests and docs left) stories:ConductionNL/planninq#1922,ConductionNL/openregister#20247
