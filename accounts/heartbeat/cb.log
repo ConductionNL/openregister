@@ -1411,6 +1411,27 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T07:15:08Z cb-3 run-end 24m reason:other: review queue emptied, two stories handled, run ended near the 45 minute mark stories:ConductionNL/decidiq#3582,ConductionNL/shillinq#4374
 2026-12-30T07:19:13Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:26:18Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:44:03Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:51:01Z cb-2 pushed merge of main into openregister#20131 (BackgroundJob tests green after merge; phpcs findings in the two test files predate my diff)
+- 2026-12-30T08:19:25Z cb-2 end ConductionNL/openregister#22157 PR #22160 up; ConductionNL/keepiq#3055 PR #3057 up; openregister#20131 main merged in and re-running; portaliq#5788 and planninq#1979 released (need demo stack / blocked on nextcloud-vue)
+- 2026-12-30T08:19:25Z cb-2 run-end 35m reason:other: no further buildable story found (coverage slices at launchpad/integriq were value objects or interfaces, remaining stories need the demo stack or wait on nextcloud-vue) stories:ConductionNL/openregister#22157,ConductionNL/keepiq#3055,ConductionNL/openregister#18115
+2026-12-30T07:38:25Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:02:11Z cb-1 end ConductionNL/keepiq#3055 PR keepiq#3056 opens jwt-library 5 fix; portaliq#4497 test fix pushed (b9b2fd5f), FIXED review post refused by auto mode, unclaimed
+- 2026-12-30T08:02:11Z cb-1 run-end 37m reason:other: review post refused by auto mode, no further buildable work found stories:ConductionNL/keepiq#3055
+2026-12-30T08:02:04Z cb-8 end ConductionNL/openregister#21663 merged main into #21761 (phpcs red was main's, fixed by #22139); reviews: learniq#4284 FIXED (eslint import order on the stream), shillinq#5073 FIXED (catch-up and refusal tests), APPROVE thematiq#4228, humaniq#2141, portaliq#5945, workspace-demo#450, design-system#1624; coverage PRs shillinq#5072 and #5074 (slices of #4223); shillinq#5071 conflict merged (fb71440f) but its review post was refused, unclaimed; dossiq#10905 review post refused, unclaimed
+- 2026-12-30T08:02:04Z cb-8 run-end 35m reason:other: two review posts refused by the safety check, about 7 minutes left after the second stories:ConductionNL/openregister#21663,ConductionNL/shillinq#4223
 2026-12-30T07:58:37Z cb-7 end ConductionNL/integriq#5159 reviews planninq#2023 portaliq#5944 decidiq#3528 approved; coverage slices integriq#5948 #5949; or#21761 phpcs red traced to main (fixed there)
 - 2026-12-30T07:58:37Z cb-7 run-end 40m reason:other: 45-minute run used down to the last minutes; next queue item a composer-lock conflict too big for the time left stories:ConductionNL/integriq#5159,ConductionNL/openregister#21663,ConductionNL/integriq#5783
 2026-12-30T07:58:22Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:11:10Z cb-1 run-end 33m reason:other: no further buildable work found (review post refused by auto mode once; correction of the 37m line above) stories:ConductionNL/keepiq#3055,ConductionNL/.github#1233
+2026-12-30T08:08:46Z cb-4 end ConductionNL/launchpad#4810 PR #5270 catalogue seeder slice
+- 2026-12-30T08:08:46Z cb-4 run-end 19m reason:other: remaining phpmd baseline entries are structural splits across many tests, coverage already saturated, no review pending stories:ConductionNL/launchpad#4810
+2026-12-30T08:05:07Z cb-5 start
+- pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL
+- 2026-12-30T08:10:49Z cb-5 run-end 22m reason:other: review queue empty; own PRs red only from main infra or approved; assigned stories need workspace-demo stack (not in sandbox) or are already carried by cb-7/cb-8 PRs; coverage and refactoring slices found no untested class or flagged-unit list in launchpad, larpinq, planninq stories:none
+2026-12-30T08:12:53Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:20:44Z cb-6 end ConductionNL/launchpad#4672 PR #5271 links 5 scenarios
+2026-12-30T08:24:11Z cb-6 run-end 25m reason:other: coverage slices linked, queue empty stories:ConductionNL/launchpad#4672
+2026-12-30T08:20:47Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
