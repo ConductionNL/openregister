@@ -3019,3 +3019,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T05:15:30Z dd-4 end ConductionNL/openregister#17037 eight coverage slices: PRs #22078 #22080 #22088 #22090 #22091 #22093 #22094 #22096; openregister#22066 APPROVE
 - 2026-12-30T05:15:30Z dd-4 run-end 41m reason:other: one review, eight coverage slices, review queue otherwise held by siblings stories:ConductionNL/openregister#17037,ConductionNL/openregister#22066
 2026-12-30T05:16:16Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:20:14Z dd-6 end ConductionNL/openregister#17024 archive PR ready as #22099 (main merged in, draft #18627 replaced); also FIXED promotion #21767 (modularity baseline after the SchemaListing move, 4ac029b8) and approved #22071 after its change request
+- 2026-12-30T05:20:14Z dd-6 run-end 32m reason:other: run time used stories:ConductionNL/openregister#17024,ConductionNL/openregister#21767,ConductionNL/openregister#22071
