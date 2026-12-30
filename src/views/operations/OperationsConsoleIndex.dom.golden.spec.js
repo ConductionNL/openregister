@@ -171,6 +171,18 @@ describe('OperationsConsoleIndex tables', () => {
 		expect(rows[1][1]).toBe('not a date')
 	})
 
+	it('shows when a rule last erred in the reader locale, and an unreadable moment as given', async () => {
+		const wrapper = await mounted({
+			rulesHoldingAnError: [
+				{ ruleId: 'r1', schemaSlug: 'zaak', lastError: 'x', lastErrorAt: '2026-11-01T09:30:00Z' },
+				{ ruleId: 'r2', schemaSlug: 'zaak', lastError: 'y', lastErrorAt: 'yesterday' },
+			],
+		})
+		const rows = tableText(wrapper)[0].rows
+		expect(rows[0][3]).toBe('locale(2026-11-01T09:30)')
+		expect(rows[1][3]).toBe('yesterday')
+	})
+
 	it('shows the jobs, notification outcomes, erroring rules and runs', async () => {
 		const wrapper = await mounted(FILLED)
 		expect(tableText(wrapper)).toMatchSnapshot()

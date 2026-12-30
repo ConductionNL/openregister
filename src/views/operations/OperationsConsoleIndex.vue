@@ -178,7 +178,7 @@
 							{{ value }}
 						</template>
 						<template #column-lastErrorAt="{ value }">
-							{{ value }}
+							{{ momentOf(value) }}
 						</template>
 					</CnDataTable>
 				</section>
