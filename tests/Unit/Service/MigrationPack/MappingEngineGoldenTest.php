@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\MigrationPack;
 
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,12 +34,11 @@ use PHPUnit\Framework\TestCase;
  * parameters) with fixtures/mapping-engine-golden.json. Set UPDATE_GOLDEN=1
  * to rewrite the fixture. Dates are date-only on both sides, so the grid
  * depends neither on today's date nor on the default timezone.
- *
- * @covers \OCA\OpenRegister\Service\MigrationPack\MappingEngine
- * @uses \OCA\OpenRegister\Service\MigrationPack\MappingTransformer
- * @uses \OCA\OpenRegister\Service\MigrationPack\RowMappingRun
- * @uses \OCA\OpenRegister\Service\MigrationPack\TransformRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\MigrationPack\MappingEngine::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\MappingTransformer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\RowMappingRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\TransformRequest::class)]
 class MappingEngineGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/mapping-engine-golden.json';
 

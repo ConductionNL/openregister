@@ -24,15 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\UserMigration;
 
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
 use OCA\OpenRegister\Service\UserMigration\PreferenceKey;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins PreferenceKey::matches and that PersonalStateReader answers the same.
- *
- * @covers \OCA\OpenRegister\Service\UserMigration\PreferenceKey
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
  */
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\PreferenceKey::class)]
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateReader::class)]
 final class PreferenceKeyTest extends TestCase {
 
 	/**

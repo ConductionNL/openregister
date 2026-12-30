@@ -44,33 +44,34 @@ use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\GraphQL\GraphQLResolver
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun
- * @uses \OCA\OpenRegister\Service\GraphQL\GraphQLResolverObjects
- * @uses \OCA\OpenRegister\Service\GraphQL\GraphQLResolverRights
- * @uses \OCA\OpenRegister\Service\GraphQL\GraphQLResolverShaping
- * @uses \OCA\OpenRegister\Service\GraphQL\ListRequest
- * @uses \OCA\OpenRegister\Service\GraphQL\ListConnection
- * @uses \OCA\OpenRegister\Service\GraphQL\ListAggregations
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- *
  * @spec openspec/specs/admin-query-console/spec.md
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Service\Object\ReadScope
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  */
+#[CoversClass(\OCA\OpenRegister\Service\GraphQL\GraphQLResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\BoundedRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\GraphQLResolverObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\GraphQLResolverRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\GraphQLResolverShaping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\ListRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\ListConnection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\ListAggregations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
 class GraphQLResolverBoundedTest extends TestCase {
 
 	/** @var array<int, mixed> */
