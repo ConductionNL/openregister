@@ -1268,3 +1268,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T01:20:26Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:26:51Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:38:40Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:15:43Z cb-1 end ConductionNL/launchpad#4672 slices StatusReportHealth (#5226) and StatusReportSubject (#5227); reviews: openregister#19631 APPROVE, #20499 FIXED, #21935 APPROVE, #21943 APPROVE, integriq#5654 APPROVE, thematiq#4181 APPROVE
+- 2026-12-30T02:15:43Z cb-1 run-end 47m reason:other: review queue mostly claimed by siblings; two coverage slices opened stories:ConductionNL/launchpad#4672
