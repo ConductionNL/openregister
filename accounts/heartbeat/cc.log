@@ -1910,3 +1910,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:49:22Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:25:21Z cc-2 end openregister#22338 promo-check ok (6 merged PRs); re-ran cancelled phpmd, still running, review unclaimed
+- 2026-12-30T14:25:21Z cc-2 run-end 44m reason:other: only ladder item was promotion #22338; its cancelled phpmd check was re-run and still pending, claim returned stories:openregister#22338
