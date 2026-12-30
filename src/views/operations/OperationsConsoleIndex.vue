@@ -244,7 +244,7 @@
 						:rows="runs"
 						:cellClass="cellClass">
 						<template #column-started="{ value }">
-							{{ value }}
+							{{ localTime(value) }}
 						</template>
 						<template #column-duration="{ row: run }">
 							{{ durationOf(run) }}
@@ -885,6 +885,18 @@ export default {
 					this.maintenance = answer.data
 				},
 			)
+		},
+
+		/**
+		 * A moment in the reader's locale, or the text as it came when it does not parse.
+		 *
+		 * @param {string|number} moment The moment as the server wrote it.
+		 * @return {string} The moment to show.
+		 * @spec exclude UI plumbing, formats a timestamp for display
+		 */
+		localTime(moment) {
+			const parsed = new Date(moment)
+			return Number.isNaN(parsed.getTime()) ? String(moment ?? '') : parsed.toLocaleString()
 		},
 
 		/**

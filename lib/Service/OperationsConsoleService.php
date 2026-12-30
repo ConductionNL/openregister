@@ -49,6 +49,10 @@ namespace OCA\OpenRegister\Service;
 
 use DateInterval;
 use DateTime;
+use OCA\OpenRegister\BackgroundJob\FlowCalendarWorker;
+use OCA\OpenRegister\BackgroundJob\FlowRunWorker;
+use OCA\OpenRegister\BackgroundJob\FlowScheduleWorker;
+use OCA\OpenRegister\BackgroundJob\FlowTimerWorker;
 use OCA\OpenRegister\BackgroundJob\RecordsItsRuns;
 use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCP\BackgroundJob\IJob;
@@ -91,6 +95,30 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @var string
 	 */
 	public const STATUS_DISPATCHED = 'dispatched';
+
+	/**
+	 * The dispatch statuses that are the system doing what it was told to.
+	 *
+	 * A recipient who switched a notice off, a notice folded into another and
+	 * a notice held for the digest were all handled as configured, so none of
+	 * them is something a reader has to look at. Every other undelivered
+	 * status still counts, so a reason invented later is shown rather than hidden.
+	 *
+	 * @var array<int, string>
+	 */
+	public const STATUSES_BY_DESIGN = ['preference-off', 'coalesced', 'queued-digest'];
+
+	/**
+	 * The jobs whose runs are kept in the flow run history rather than in the run log.
+	 *
+	 * @var array<int, class-string>
+	 */
+	public const FLOW_RUN_JOBS = [
+		FlowRunWorker::class,
+		FlowScheduleWorker::class,
+		FlowTimerWorker::class,
+		FlowCalendarWorker::class,
+	];
 
 	/**
 	 * The job-list page the console reads.
@@ -246,15 +274,16 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 		$statuses = $this->notifications->statistics->countByStatus(since: $since);
 		$delivered = (int)($statuses[self::STATUS_DISPATCHED] ?? 0);
 		$total = array_sum($statuses);
+		$byDesign = array_sum(array_map(static fn (string $status): int => (int)($statuses[$status] ?? 0), self::STATUSES_BY_DESIGN));
 		$gaps = $this->notifications->templates->gaps();
 
 		return [
 			'id' => 'notifications',
 			'total' => $total,
-			// Anything the dispatcher did not send, plus every platform event
-			// that would have no words if it fired. Both are things a reader
-			// has to decide about; neither is an error in the log.
-			'attention' => (($total - $delivered) + count($gaps)),
+			// Anything the dispatcher did not send for a reason nobody chose, plus
+			// every platform event that would have no words if it fired. Both are
+			// things a reader has to decide about; neither is an error in the log.
+			'attention' => (($total - $delivered - $byDesign) + count($gaps)),
 			'counts' => $statuses,
 			'delivered' => $delivered,
 			'queued' => $this->queueDepth(),
@@ -456,12 +485,18 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 			return $row;
 		}
 
+		$recordedIn = null;
+		if (in_array($class, self::FLOW_RUN_JOBS, true) === true) {
+			$recordedIn = 'flow-runs';
+		}
+
 		return [
 			'class' => $class,
 			'name' => substr($class, (strrpos($class, '\\') + 1)),
 			'queued' => 1,
 			'lastRun' => $job->getLastRun(),
 			'observed' => $this->isObserved(class: $class),
+			'recordedIn' => $recordedIn,
 		];
 	}//end inventoryRow()
 
@@ -485,7 +520,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 		// more than it does, so it is observed without implementing RecordsItsRuns. Every other
 		// observed job is recognised by that interface rather than by being named here: a
 		// hand-kept list of what a monitor watches is exactly how a job goes missing from it.
-		if (in_array($class, $this->runs->observedJobs(), true) === true) {
+		if (in_array($class, $this->runs->observedJobs(), true) === true || in_array($class, self::FLOW_RUN_JOBS, true) === true) {
 			return true;
 		}
 
