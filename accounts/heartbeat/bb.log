@@ -2550,3 +2550,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T13:06:40Z bb-7 end ConductionNL/.github#1335 integration screenshots of both example apps, public intake form, department view, card photo fix (fork proto/integration 0b7b36f)
 - 2026-12-30T13:06:40Z bb-7 end ConductionNL/.github#1394 default-status count and detail fix, draft fork PR tables#164
 - 2026-12-30T13:06:40Z bb-7 run-end 41m reason:other: 45-minute run used stories:ConductionNL/.github#1335,ConductionNL/.github#1394
+2026-12-30T13:11:39Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T13:34:01Z bb-5 end ConductionNL/learniq#3641 merged main into the existing template branch and opened PR learniq#4367 (slice 1, Refs); screen still waits on nextcloud-vue#3767
+- 2026-12-30T13:34:01Z bb-5 end ConductionNL/hermiq#2604 slice TalkInvocation, PR hermiq#3128
+- 2026-12-30T13:34:01Z bb-5 end ConductionNL/humaniq#1748 slice PayrollRunApprovedListener, PR humaniq#2175
+- 2026-12-30T13:34:01Z bb-5 end ConductionNL/integriq#5562 OpenBesluitvorming exports follow the cursor header, PR integriq#5972 (Closes)
+- 2026-12-30T13:34:01Z bb-5 run-end 24m reason:other: review queue empty; the remaining ready stories need a populated PostgreSQL stack or a scenario-level coverage audit, and the other coverage classes are already referenced by tests stories:ConductionNL/learniq#3641,ConductionNL/hermiq#2604,ConductionNL/humaniq#1748,ConductionNL/integriq#5562
