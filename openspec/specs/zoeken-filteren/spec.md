@@ -1793,6 +1793,7 @@ The consistency check SHALL include five index probes: `index-file-missing` (a f
 `POST /api/operations/reindex` SHALL be administrator only and SHALL accept exactly one selection: a register and schema, a register and schema with object list filters, or a list of object ids. It SHALL resolve the selection, refuse more than 50,000 objects with 400, and queue one recorded run that re-extracts each object's text chunks and each attached file's text and embeddings. The run SHALL appear in `GET /api/operations/runs` with `processed`, `total`, `failed` and the failed ids with reasons, updated at least every 100 objects while it runs, and the operations console SHALL show it live.
 
 #### Scenario: an administrator reindexes one request's documents
+- @e2e exclude the run's total, progress reports every 100 objects and named failures are asserted at the service; the operations console only renders that run row (processed / total) and its live view is not proven here; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Operations\ReindexSelectionTest::testTheRunReportsProgressAndFailures
 - **GIVEN** 240 publications of one Woo request selected by the filter `wooVerzoek=2026-118`
 - **WHEN** an administrator starts a reindex of that selection from the operations console
 - **THEN** a run appears with total 240, its processed count rises while it runs, and it ends with processed 240 and the failures named
