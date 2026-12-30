@@ -39,10 +39,24 @@ use OCP\App\IAppManager;
 use OCP\Http\Client\IClientService;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(InjectableSecretPath::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialProviderGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSecretReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialShareAdmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
 final class InjectableSecretPathTest extends TestCase {
 
 	private const UUID = '00000000-0000-0000-0000-000000000000';

@@ -181,6 +181,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict::class)]
 final class SaveObjectTailW12Test extends TestCase {
 
 	private const UUID = 'dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4';

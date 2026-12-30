@@ -198,6 +198,9 @@ final class C07InterfaceBindingsTest extends TestCase {
 				$this->assertContains($file, $naming, $file . ' no longer names ' . $class . '; drop it from OWN_AREA_JOB_FILES.');
 			}
 		}
+
+		// The list is empty while no background job names its own area's class on purpose.
+		$this->assertIsArray(self::OWN_AREA_JOB_FILES);
 	}//end testEveryOwnAreaJobFileStillNamesItsClass()
 
 	/**

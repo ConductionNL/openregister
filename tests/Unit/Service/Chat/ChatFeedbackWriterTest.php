@@ -93,7 +93,7 @@ class ChatFeedbackWriterTest extends TestCase {
 	public function testMessageInConversation(): void {
 		$message = new Message();
 		$message->setConversationId(7);
-		$conversationOfMessage = static function (int $id) use ($message): int {
+		$messageConversation = static function (int $id) use ($message): int {
 			if ($id === 1) {
 				return $message->getConversationId();
 			}
@@ -101,7 +101,7 @@ class ChatFeedbackWriterTest extends TestCase {
 			throw new DoesNotExistException('none');
 		};
 
-		$writer = new ChatFeedbackWriter($this->createMock(FeedbackMapperInterface::class), $conversationOfMessage, $this->createMock(LoggerInterface::class));
+		$writer = new ChatFeedbackWriter($this->createMock(FeedbackMapperInterface::class), $messageConversation, $this->createMock(LoggerInterface::class));
 
 		$this->assertTrue($writer->messageInConversation(conversation: $this->conversation(), messageId: 1));
 		$this->assertFalse($writer->messageInConversation(conversation: $this->conversation(), messageId: 2));

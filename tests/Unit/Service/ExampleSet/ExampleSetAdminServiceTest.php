@@ -100,7 +100,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 
 	public function testSetsListsEveryShippedSetWithItsLoadedState(): void {
 		$this->record->method('read')->willReturnCallback(static fn (string $set): array => ($set === 'conduction' ? ['users' => ['a']] : []));
-		$this->record->method('isEmpty')->willReturnCallback(static fn (array $record): bool => $record === []);
+		$this->record->method('isInstalled')->willReturnCallback(static fn (array $record): bool => $record !== []);
 
 		$sets = $this->service->sets();
 

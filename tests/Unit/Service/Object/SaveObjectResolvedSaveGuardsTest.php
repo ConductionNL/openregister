@@ -69,6 +69,8 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers::class)]
 final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 
 	/**

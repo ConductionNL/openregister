@@ -359,7 +359,10 @@ class ResponseGenerationHandler {
 	 */
 	private function recordUsage(mixed $chat, float $llmTime): void {
 		$this->lastUsage = [];
-		if ($chat instanceof OllamaChat) {
+		if ($chat instanceof OllamaChat
+			&& property_exists($chat, 'lastUsage') === true
+			&& is_array($chat->lastUsage) === true
+		) {
 			$this->lastUsage = $chat->lastUsage;
 		}
 

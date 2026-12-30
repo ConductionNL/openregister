@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
  * The report sections that read objects row by row: a metric or grouped section
@@ -199,8 +198,7 @@ class ReportRowSections {
 			$groups[] = ['key' => (string)$key, 'value' => $count];
 		}
 
-		// The groups are counts whatever metric the section names, so the rest row sums them.
-		return ['groups' => (new ReportSectionRows())->shaped(groups: $groups, section: ['metric' => AggregationQuery::METRIC_COUNT] + $section)];
+		return ['groups' => (new ReportSectionRows())->countsShaped(groups: $groups, section: $section)];
 	}//end conditionData()
 
 	/**
@@ -212,14 +210,7 @@ class ReportRowSections {
 	 * @return array<string, mixed>
 	 */
 	private static function metricData(array $section, int $value): array {
-		$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-		$metric = [
-			'value' => $value,
-			'decimals' => 0,
-			'unit' => (string)($section['unit'] ?? ''),
-			'level' => ReportMetricLevel::levelOf(value: $value, thresholds: $thresholds),
-			'thresholds' => $thresholds,
-		];
+		$metric = (new ReportSectionRows())->metricBlock(section: $section, value: $value, decimals: 0);
 
 		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
 	}//end metricData()

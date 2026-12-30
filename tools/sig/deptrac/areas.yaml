@@ -341,10 +341,6 @@ deptrac:
             - type: directory
               value: 'lib/Service/Form/JourneyFieldNames[.]php$'
             - type: directory
-              value: 'lib/Service/Integration/Providers/MessageDispatcherInterface[.]php$'
-            - type: directory
-              value: 'lib/Service/Integration/Providers/OutboundMessage[.]php$'
-            - type: directory
               value: 'lib/Service/Interaction/AddressedObject[.]php$'
             - type: directory
               value: 'lib/Service/Lifecycle/TransitionActor[.]php$'
@@ -2717,6 +2713,8 @@ deptrac:
           value: 'lib/Service/Object/ObjectListRequest[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectMove[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/ObjectNameSource[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectNameWriterInterface[.]php$'
         - type: directory
@@ -7362,6 +7360,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SelectielijstControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/TransferArchivist[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/TransferControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TransferDispatch[.]php$'
@@ -8400,123 +8400,7 @@ deptrac:
         - type: directory
           value: 'lib/Service/Integration/BuiltinProviders/[^/]*$'
         - type: directory
-          value: 'lib/Service/Integration/Providers/ActivityProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/ActivityRowFilter[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/AnalyticsProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/AppProviderDescription[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/BookmarksProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/BrpFamilyReferenceKey[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/BrpMockRegister[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/BrpPersonFacts[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/BrpPersonProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/BrpPersonProviderInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/BrpResidentScope[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/CalendarProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/CalendarProviderServices[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/CollectivesProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/CompanyLookupCalls[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/CompanyLookupRun[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/CompanySearch[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/CompanySearchFactory[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/CompanySearchFactoryInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/ConnectorEntityCallsTrait[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/ConnectorRoutedProviderTrait[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/ConnectorRouting[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/ContactsProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/CospendProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/DeckProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/EmailListPaging[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/EmailProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/ExternalRegisterProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/FirstRowQuery[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/FlowProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/FormsProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/KvkLookupInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/KvkMockRegister[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/KvkProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/LeafMarkerScanning[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/LeafProviderPlatform[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/LinkTableAppDescriptor[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/MapsProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/MarkerLookupTrait[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/MarkerScan[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/MarkerSourceFallback[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/MessageDispatchProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/MessageIdMinter[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/MockRegisterPage[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/NcAppLinkRowsProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/NcAppLinkTableProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/OpenCorporatesProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/OpenCorporatesSearchInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/OpenProjectProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/PhotosProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/PollsProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/ScheduledMessageDelivery[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/ShareRow[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/ShareWalkRun[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/SharesProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/TalkProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/TalkRoomScope[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/TimeProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Integration/Providers/XwikiProvider[.]php$'
+          value: 'lib/Service/Integration/Providers/[^/]*$'
         - type: directory
           value: 'lib/Service/Mcp/[^/]*$'
         - type: directory
@@ -10019,6 +9903,8 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/ScheduledFilterEvaluator[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ScheduledFilterGrammar[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/ScheduledFilterOperands[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ScheduledFilterParser[.]php$'
         - type: directory

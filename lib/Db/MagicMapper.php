@@ -43,6 +43,10 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\EmptyTables;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchCore;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings;
 use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\DeletedMarkerTally;
 use OCA\OpenRegister\Db\MagicMapper\DeletedScanTable;
@@ -909,7 +913,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore The bundle.
 	 */
 	private function searchCore(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore {
-		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+		return new MagicSearchCore(
 			db: $this->db,
 			logger: $this->logger,
 			schemaTypeConverter: $this->container->get(SchemaTypeConverterInterface::class),
@@ -923,7 +927,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess The bundle.
 	 */
 	private function searchAccess(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess {
-		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+		return new MagicSearchAccess(
 			rbacHandler: $this->slots()->rbacHandler,
 			organizationHandler: $this->slots()->organizationHandler,
 			relatedRows: $this->createRelatedRowApplier(),
@@ -937,7 +941,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns The bundle.
 	 */
 	private function searchColumns(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns {
-		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+		return new MagicSearchColumns(
 			languageService: $this->container->get(RequestLanguagesInterface::class),
 			metadataColumns: $this->slots()->metadataColumnHealer,
 			searchProfile: $this->container->get(PropertySearchProfileInterface::class)
@@ -950,7 +954,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings The bundle.
 	 */
 	private function searchSettings(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings {
-		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings(
+		return new MagicSearchSettings(
 			appConfig: $this->appConfig,
 			textSearch: $this->textSearch,
 			probeCache: $this->createProbeCache()
@@ -14369,7 +14373,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function deferNextInsertAnnouncement(): void {
-		$this->writeState()->deferNextAnnouncement = true;
+		$this->writeState()->holdNextInsert = true;
 	}//end deferNextInsertAnnouncement()
 
 	/**
@@ -14378,8 +14382,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return bool Whether this insert holds its announcement back.
 	 */
 	private function takeDeferNextAnnouncement(): bool {
-		$defer = $this->writeState()->deferNextAnnouncement;
-		$this->writeState()->deferNextAnnouncement = false;
+		$defer = $this->writeState()->holdNextInsert;
+		$this->writeState()->holdNextInsert = false;
 		return $defer;
 	}//end takeDeferNextAnnouncement()
 
@@ -14401,7 +14405,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			return;
 		}
 
-		$this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)] = [
+		$this->writeState()->heldAnnouncements[spl_object_id($inserted)] = [
 			'entity'   => $inserted,
 			'target'   => $target,
 			'replaced' => $this->writeState()->replacedByLastInsert,
@@ -14424,12 +14428,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function announceDeferredInsert(ObjectEntity $inserted): void {
-		$held = ($this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)] ?? null);
+		$held = ($this->writeState()->heldAnnouncements[spl_object_id($inserted)] ?? null);
 		if ($held === null) {
 			return;
 		}
 
-		unset($this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)]);
+		unset($this->writeState()->heldAnnouncements[spl_object_id($inserted)]);
 		// A listener writing this object must not change what the insert answers about this row.
 		$writeAction = $this->writeState()->lastWriteAction;
 		$this->writeState()->replacedByLastInsert = $held['replaced'];
@@ -17387,7 +17391,7 @@ class MagicMapper extends AbstractObjectMapper implements
 				$candidates = [$schemaValue];
 			}
 
-			foreach (array_filter($candidates, [$this, 'isSchemaIdLike']) as $candidate) {
+			foreach (array_filter($candidates, fn (mixed $candidate): bool => $this->isSchemaIdLike(candidate: $candidate)) as $candidate) {
 				$ids[(int)$candidate] = true;
 			}
 		}
