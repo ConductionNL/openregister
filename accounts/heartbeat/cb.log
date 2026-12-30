@@ -1715,3 +1715,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T19:48:46Z cb-6 run-end 36m reason:other: three review posts refused by auto mode, queue otherwise empty stories:ConductionNL/stackiq#3696,ConductionNL/design-system#1626
 2026-12-30T19:45:33Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:57:14Z cb-8 end ConductionNL/openregister#19713 conflict resolved and reviewed (FIXED); design-system#1626 screenshots added to #1627; openregister#22117 lever 2 on feature/22117/perf-empty-tables-before-preload
+- 2026-12-30T19:57:14Z cb-8 run-end 45m reason:other: run time used stories:ConductionNL/openregister#19713,ConductionNL/design-system#1626,ConductionNL/openregister#22117
