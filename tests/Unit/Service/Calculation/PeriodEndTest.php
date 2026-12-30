@@ -41,9 +41,9 @@ class PeriodEndTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$this->eval = new CalculationEvaluator(new PlaceholderResolver($session));
+		$this->eval = new CalculationEvaluator(placeholders: new PlaceholderResolver(userSession: $session));
 	}//end setUp()
 
 	/**
@@ -75,7 +75,10 @@ class PeriodEndTest extends TestCase {
 	 */
 	#[DataProvider('periodProvider')]
 	public function testPeriodGivesItsLastDay(string $period, string $expected): void {
-		$this->assertSame($expected, $this->eval->evaluate(['plannedPeriod' => $period], ['periodEnd' => [['prop' => 'plannedPeriod']]]));
+		$this->assertSame(
+			expected: $expected,
+			actual: $this->eval->evaluate(object: ['plannedPeriod' => $period], expression: ['periodEnd' => [['prop' => 'plannedPeriod']]])
+		);
 	}//end testPeriodGivesItsLastDay()
 
 	/**
@@ -86,12 +89,12 @@ class PeriodEndTest extends TestCase {
 	public function testValueThatIsNotAPeriodGivesNull(): void {
 		foreach (['soon', '', '2026-Q5', '2026-13', '2026-00', '26-Q1', null, 2026] as $value) {
 			$this->assertNull(
-				$this->eval->evaluate(['plannedPeriod' => $value], ['periodEnd' => ['prop' => 'plannedPeriod']]),
-				'value ' . var_export($value, true)
+				actual: $this->eval->evaluate(object: ['plannedPeriod' => $value], expression: ['periodEnd' => ['prop' => 'plannedPeriod']]),
+				message: 'value ' . var_export($value, true)
 			);
 		}
 
-		$this->assertNull($this->eval->evaluate([], ['periodEnd' => [['prop' => 'plannedPeriod']]]));
+		$this->assertNull(actual: $this->eval->evaluate(object: [], expression: ['periodEnd' => [['prop' => 'plannedPeriod']]]));
 	}//end testValueThatIsNotAPeriodGivesNull()
 
 	/**
@@ -101,9 +104,9 @@ class PeriodEndTest extends TestCase {
 	 */
 	public function testOperatorIsListedInTheCatalogue(): void {
 		$catalogue = new OperatorCatalogue();
-		$this->assertTrue($catalogue->has('periodEnd'));
+		$this->assertTrue(condition: $catalogue->has(op: 'periodEnd'));
 		$rows = array_values(array_filter($catalogue->all(), static fn (array $row): bool => $row['op'] === 'periodEnd'));
-		$this->assertSame(['period'], $rows[0]['operands']);
-		$this->assertSame('date', $rows[0]['result']);
+		$this->assertSame(expected: ['period'], actual: $rows[0]['operands']);
+		$this->assertSame(expected: 'date', actual: $rows[0]['result']);
 	}//end testOperatorIsListedInTheCatalogue()
 }//end class
