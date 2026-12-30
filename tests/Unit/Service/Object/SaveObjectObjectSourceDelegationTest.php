@@ -35,6 +35,8 @@ use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
 use OCA\OpenRegister\Tests\Support\AuditChangeCalls;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -42,21 +44,22 @@ use RuntimeException;
 
 /**
  * Object-source delegation, golden.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry
- * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedTable
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSourceChange
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSourceChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags::class)]
 final class SaveObjectObjectSourceDelegationTest extends TestCase {
 
 	/**

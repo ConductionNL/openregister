@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Cycles found in adjacency lists, deduplicated by their rotated signature.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk::class)]
 class ComputedFieldCycleWalkTest extends TestCase {
 
 	public function testNoCycles(): void {

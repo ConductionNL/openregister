@@ -41,23 +41,23 @@ use OCP\IAppConfig;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\CacheHandler
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerRuntime
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerStores
- * @uses \OCA\OpenRegister\Service\Object\CacheNameScopeSources
- * @uses \OCA\OpenRegister\Service\Object\CachedName
- * @uses \OCA\OpenRegister\Service\Object\NameLookupRun
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Object\NameVisibilityRun
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\CacheHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheHandlerRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheHandlerStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheNameScopeSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CachedName::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\NameLookupRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\NameVisibilityRun::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CacheHandlerLookupMetricsTest extends TestCase {
 
 	/**
