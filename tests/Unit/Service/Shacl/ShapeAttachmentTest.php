@@ -29,24 +29,26 @@ use OCA\OpenRegister\Service\Shacl\ShapesDocument;
 use OCA\OpenRegister\Service\Shacl\ShapeSlicer;
 use OCA\OpenRegister\Service\Shacl\ShapeSlicing;
 use OCA\OpenRegister\Service\Shacl\ShapesParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A shapes document is attached to a schema as a slice with provenance,
  * through the schema update path (shacl-validation REQ-SHV-001).
  *
- * @covers \OCA\OpenRegister\Service\Shacl\ShapeAttachment
- * @covers \OCA\OpenRegister\Service\Shacl\SchemaClassIri
- * @covers \OCA\OpenRegister\Service\Shacl\ShapesDocument
- * @covers \OCA\OpenRegister\Service\Shacl\ShapeSlicing
- * @uses \OCA\OpenRegister\Service\Shacl\ShapeTriples
- * @uses \OCA\OpenRegister\Service\Shacl\ShapesParser
- * @uses \OCA\OpenRegister\Service\Shacl\ShapeSlicer
- * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapeAttachment::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\SchemaClassIri::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesDocument::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapeSlicing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Shacl\ShapeTriples::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Shacl\ShapesParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Shacl\ShapeSlicer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
 class ShapeAttachmentTest extends TestCase
 {
 
