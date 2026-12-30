@@ -198,6 +198,7 @@ that provider only.
 - **GIVEN** the same row, owned by an organisation the calling account is not a member of
 - **WHEN** pipelinq calls `findByIdentifier` as that account
 - **THEN** it receives no entry
+- @e2e exclude a contract call with no screen of its own; asserted by phpunit:Service\IdentifierMatch\IdentifierMatchServiceTest::testAnotherTenantsRowIsNotAnswered (the read keeps organisation scoping on, and a scoped read that returns nothing answers nothing)
 
 #### Scenario: A property without the annotation is not searched
 
