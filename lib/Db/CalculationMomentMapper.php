@@ -26,6 +26,7 @@ use DateTime;
 use DateTimeInterface;
 use DateTimeZone;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\Exception as DbException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -59,13 +60,26 @@ class CalculationMomentMapper extends QBMapper {
 	 *
 	 * @return CalculationMoment The stored moment.
 	 *
+	 * @throws DbException On any database failure other than a unique violation from a concurrent arm.
+	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function arm(CalculationMoment $moment): CalculationMoment {
 		$this->disarm(objectUuid: $moment->getObjectUuid(), subject: $moment->getSubject());
 		$moment->setArmedAt(new DateTime('now', new DateTimeZone('UTC')));
 
-		return $this->insert(entity: $moment);
+		try {
+			return $this->insert(entity: $moment);
+		} catch (DbException $e) {
+			// A save of the same object armed this subject between our delete and our insert: the later arm wins.
+			if ($e->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				throw $e;
+			}
+
+			$this->disarm(objectUuid: $moment->getObjectUuid(), subject: $moment->getSubject());
+
+			return $this->insert(entity: $moment);
+		}
 	}//end arm()
 
 	/**

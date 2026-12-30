@@ -155,9 +155,35 @@ class CalculationOnSaveListener implements IEventListener {
 		$run = new CalculationSaveRun(object: $object, slug: (string)($schema->getSlug() ?? ''), sequenceContext: $sequenceContext, payload: $data);
 		$this->applyAll(run: $run, calcs: $calcs);
 
-		// Design D-4: the step temporal calculations get a moment at their next crossing.
-		$this->moments?->arm(saved: new SavedObject(object: $object, schema: $schema, payload: $run->payload()));
+		$this->armMoments(saved: new SavedObject(object: $object, schema: $schema, payload: $run->payload()));
 	}//end process()
+
+	/**
+	 * Arm the moments of the step temporal calculations at their next crossing (design D-4).
+	 *
+	 * A failure is logged and never fails the save: the read still derives the value, and the next
+	 * save of the object arms again.
+	 *
+	 * @param SavedObject $saved The object being saved, its schema and the payload of the save.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	private function armMoments(SavedObject $saved): void {
+		if ($this->moments === null) {
+			return;
+		}
+
+		try {
+			$this->moments->arm(saved: $saved);
+		} catch (Throwable $e) {
+			$this->lookups->logger->warning(
+				message: '[CalculationOnSaveListener] Moments not armed for ' . (string) $saved->object->getUuid() . ': ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
+			);
+		}
+	}//end armMoments()
 
 	/**
 	 * Apply every calculation in declaration order, then write the payload back.

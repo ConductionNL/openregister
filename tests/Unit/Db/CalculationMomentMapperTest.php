@@ -25,11 +25,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use DateTime;
 use DateTimeImmutable;
+use DateTimeZone;
 use OCA\OpenRegister\Db\CalculationMoment;
 use OCA\OpenRegister\Db\CalculationMomentMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use OCP\AppFramework\Db\Entity;
+use OCP\DB\Exception as DbException;
+use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -79,6 +84,62 @@ final class CalculationMomentMapperTest extends TestCase {
 		$this->assertFalse($due[0]->isCalculation());
 		$this->assertSame('due-soon', $due[0]->subjectName());
 	}//end testReArmingReplacesTheEarlierMoment()
+
+	/**
+	 * A mapper whose first insert loses to a concurrent arm of the same subject, then fails with this reason.
+	 *
+	 * @param int $reason The `OCP\DB\Exception` reason the lost insert reports.
+	 *
+	 * @return CalculationMomentMapper The mapper.
+	 */
+	private function mapperLosingTheFirstInsert(int $reason): CalculationMomentMapper {
+		$violation = $this->createMock(DbException::class);
+		$violation->method('getReason')->willReturn($reason);
+		$competing = (new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at(new DateTimeImmutable('2027-01-02T00:00:00+00:00'));
+
+		return new class($this->database->idbConnection(), $competing, $violation) extends CalculationMomentMapper {
+
+			/**
+			 * Whether the first insert has been lost.
+			 *
+			 * @var boolean
+			 */
+			private bool $lost = false;
+
+			public function __construct(IDBConnection $db, private readonly CalculationMoment $competing, private readonly DbException $violation) {
+				parent::__construct($db);
+			}
+
+			public function insert(Entity $entity): Entity {
+				if ($this->lost === false) {
+					$this->lost = true;
+					$this->competing->setArmedAt(new DateTime('now', new DateTimeZone('UTC')));
+					parent::insert($this->competing);
+
+					throw $this->violation;
+				}
+
+				return parent::insert($entity);
+			}
+		};
+	}//end mapperLosingTheFirstInsert()
+
+	public function testArmingBesideAConcurrentArmReplacesItInsteadOfFailing(): void {
+		$mapper = $this->mapperLosingTheFirstInsert(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION);
+
+		$mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at(new DateTimeImmutable('2027-02-02T00:00:00+00:00')));
+
+		$due = $this->mapper->findDue(new DateTimeImmutable('2028-01-01T00:00:00+00:00'), 10);
+		$this->assertCount(1, $due);
+		$this->assertSame('2027-02-02', $due[0]->getDueAt()->format('Y-m-d'));
+	}//end testArmingBesideAConcurrentArmReplacesItInsteadOfFailing()
+
+	public function testAnyOtherDatabaseFailureWhileArmingPropagates(): void {
+		$mapper = $this->mapperLosingTheFirstInsert(DbException::REASON_CONNECTION_LOST);
+
+		$this->expectException(DbException::class);
+		$mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at(new DateTimeImmutable('2027-02-02T00:00:00+00:00')));
+	}//end testAnyOtherDatabaseFailureWhileArmingPropagates()
 
 	public function testDueMomentsComeEarliestFirstWithinTheLimit(): void {
 		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
