@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListCreatorInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
@@ -246,14 +247,16 @@ final class ArchivalAnswerRecorderTest extends TestCase {
 	public function testDestroyIsSavedAuditedAndAnswered(): void {
 		$overridden = [['uuid' => 'z-1'], ['uuid' => 'z-2']];
 		$this->reviews->expects($this->once())->method('assertConflictsAcknowledged')
-			->with('e-1', 'destroy', true)->willReturn($overridden);
+			->with('e-1', ['answer' => 'destroy', 'acknowledged' => true])->willReturn($overridden);
 		$after = ['decisions' => [['answer' => 'first'], ['answer' => 'destroy', 'by' => 'anna']]];
 		$this->reviews->expects($this->once())->method('recordAnswer')->with(
 			['objects' => [['uuid' => 'e-1']]],
 			'e-1',
 			$this->isInstanceOf(ReviewerAnswer::class),
-			null,
-			$overridden
+			$this->callback(
+				static fn (AnswerOutcome $outcome): bool => $outcome->transferRef === null
+					&& $outcome->overriddenConflicts === $overridden
+			)
 		)->willReturn($after);
 		$this->reviews->method('entry')->with($after, 'e-1')->willReturn(['uuid' => 'e-1', 'state' => 'answered']);
 		$this->lists->expects($this->once())->method('save')->with($this->list, $after);
