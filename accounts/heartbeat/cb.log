@@ -1550,5 +1550,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T13:25:15Z cb-4 run-end 37m reason:no buildable slice found, priority and review queues empty stories:ConductionNL/pipelinq#6589
 2026-12-30T13:13:56Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T13:50:37Z cb-6 end ConductionNL/humaniq#1913 nine refactoring slices (PRs 2176-2184) into feature/refactoring; dossiq#10771 moved to in-review (PR 11036 builds it)
+- 2026-12-30T13:50:37Z cb-6 run-end 38m reason:other: no budget stop; nine slices done, PRs opened, the last slot too short for another stories:ConductionNL/humaniq#1913
 2026-12-30T13:21:11Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:33:20Z cb-7 end ConductionNL/integriq#5582 PR integriq#5973 opened: OpenBesluitvorming votes import as a flow
 - 2026-12-30T13:27:21Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:37:52Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:50:36Z cb-3 start
+2026-12-30T13:50:36Z cb-3 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

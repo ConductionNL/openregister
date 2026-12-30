@@ -925,3 +925,15 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T13:29:31Z ag-1 end ConductionNL/openregister#22338 review post refused by safety check (body claimed a full read; I read only part of the 54-line test diff), unclaimed
 - 2026-12-30T13:29:31Z ag-1 run-end 12m reason:other: auto mode refused the review post on openregister#22338; I unclaimed it and stopped stories:none
 2026-12-30T13:29:07Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:33:56Z ag-2 end ConductionNL/openregister#22488 gate 16 spec tags fixed and pushed
+2026-12-30T13:33:56Z ag-2 run-end 25m reason:other: gate fix on own PR, then context/time stop stories:ConductionNL/openregister#22329
+2026-12-30T13:38:33Z ag-3 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T13:50:23Z ag-8 end ConductionNL/dossiq#11018 three coverage slices up: #11071 (Twig computed not forwarded), #11072 (failed mention bell still notifies the other, 200), #11074 (case number for a letter); four scenarios named as not provable in Dossiq. openregister#22329: gate-122 fix on #22488 was pushed by a sibling ag worker first (30af7601, 9dd19241), mine dropped. openregister#22291 promotion review: approval post refused by auto mode, unclaimed.
+- 2026-12-30T13:50:23Z ag-8 run-end 39m reason:other: 45-minute budget nearly used, next slice (role-based-step-routing task lists) too big for the minutes left stories:ConductionNL/dossiq#11018,ConductionNL/openregister#22329,ConductionNL/openregister#21506
+2026-12-30T13:43:22Z ag-7 end ConductionNL/openregister#21506 six phpmd slices up (#22507 #22509 #22515 #22519 #22523 #22527); openregister#19121 tests migrated (#22532); openregister#20297 closed (done by #20323); portaliq#5242 PR #5983; hermiq#2871 five slices (#3131-#3135)
+- 2026-12-30T13:43:22Z ag-7 run-end 39m reason:other: time used, work continues next run stories:ConductionNL/openregister#21506,ConductionNL/openregister#19121,ConductionNL/openregister#20297,ConductionNL/portaliq#5242,ConductionNL/hermiq#2871
+2026-12-30T13:50:04Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:54:15Z ag-5 end ConductionNL/dossiq#11018 party-pages and openregister-integration looked at: scenarios not built, listed on the story, no PR
+- 2026-12-30T13:54:15Z ag-5 run-end 16m reason:other: coverage scenarios inspected were not built or browser-only; no ready story left that fit stories:ConductionNL/dossiq#11018
