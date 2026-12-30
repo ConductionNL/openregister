@@ -240,6 +240,26 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	}//end testSumAndAverageAcrossRelatedObjects()
 
 	/**
+	 * A `map` argument that is not an arrow function is refused: the computed value stays empty and the save goes on.
+	 *
+	 * @return void
+	 */
+	public function testAMapArgumentThatIsNotAnArrowFunctionIsRefused(): void {
+		$properties = [
+			'lines' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
+			'total' => ['type' => 'integer', 'computed' => ['expression' => "{{ _ref_list.lines|map('amount')|reduce((c, v) => c + v, 0) }}", 'evaluateOn' => 'save']],
+		];
+
+		$stored = $this->pass(
+			properties: $properties,
+			data: ['lines' => ['r-1']],
+			stored: ['r-1' => ['amount' => 10]]
+		);
+
+		$this->assertNull($stored['total'] ?? null);
+	}//end testAMapArgumentThatIsNotAnArrowFunctionIsRefused()
+
+	/**
 	 * An expression that does not read `_ref_list` looks up none of the referenced objects of an array.
 	 *
 	 * @return void
