@@ -7339,6 +7339,6 @@ Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel
 Db/AuditTrail/OwnAuditActivity.php,,Db,,,,,Compliance
 Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
-Service/Integration/Providers/OutboundMessage.php,,Service,,,,,Kernel
-Service/Integration/Providers/MessageDispatcherInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
+Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Integrations/IntegrationCatalogueInterface.php,,Kernel,,,,,Integrations
