@@ -245,6 +245,19 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	}//end jobsPane()
 
 	/**
+	 * Dispatches that neither reached anybody nor were held back by choice.
+	 *
+	 * @param array<string, int> $statuses The dispatch count by status.
+	 *
+	 * @return int The count.
+	 */
+	private static function needingALook(array $statuses): int {
+		$ignored = array_flip(array: [self::STATUS_DISPATCHED, ...self::STATUSES_BY_CHOICE]);
+
+		return (int) array_sum(array: array_diff_key($statuses, $ignored));
+	}//end needingALook()
+
+	/**
 	 * The notification pane: dispatches by outcome, the queue, the gaps.
 	 *
 	 * @param DateTime $since The start of the window.
@@ -257,7 +270,6 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 		$statuses = $this->notifications->statistics->countByStatus(since: $since);
 		$delivered = (int)($statuses[self::STATUS_DISPATCHED] ?? 0);
 		$total = array_sum($statuses);
-		$byChoice = array_sum(array_intersect_key($statuses, array_flip(self::STATUSES_BY_CHOICE)));
 		$gaps = $this->notifications->templates->gaps();
 
 		return [
@@ -265,7 +277,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 			'total' => $total,
 			// Anything the dispatcher did not send for a reason other than a choice, plus
 			// every platform event that would have no words if it fired.
-			'attention' => (($total - $delivered - $byChoice) + count($gaps)),
+			'attention' => (self::needingALook(statuses: $statuses) + count($gaps)),
 			'counts' => $statuses,
 			'delivered' => $delivered,
 			'queued' => $this->queueDepth(),
