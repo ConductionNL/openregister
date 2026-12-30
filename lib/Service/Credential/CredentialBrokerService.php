@@ -255,10 +255,10 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		$run->scope = CredentialAdmission::scopeOf(data: $run->data);
 
 		// Guard 2 — allowed app.
-		$this->assertAppAllowed(data: $run->data, appId: $run->appId, credentialId: $run->credentialId);
+		$this->providers()->assertAppAllowed(data: $run->data, appId: $run->appId, credentialId: $run->credentialId);
 
 		// Guard 3 + 4 — provider resolution, allow-rules, host-lock.
-		$run->provider = $this->resolveProvider(data: $run->data, credentialId: $run->credentialId);
+		$run->provider = $this->providers()->provider(data: $run->data, credentialId: $run->credentialId);
 		$run->kind     = (new CredentialKind(provider: $run->provider))->kind;
 
 		// A vault connection's secret is the vault's own login: it serves outside
@@ -469,12 +469,12 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		$data = $credential->jsonSerialize();
 
 		// Guard 2 — allowed app.
-		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+		$this->providers()->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
 		return $this->injectables()->secret(
 			data: $data,
 			credentialId: $request->credentialId,
-			kind: $this->kindAt(data: $data, credentialId: $request->credentialId)
+			kind: $this->providers()->kindOf(data: $data, credentialId: $request->credentialId)
 		);
 	}//end resolveInjectableFor()
 
@@ -502,7 +502,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		$request = $this->byUuid(request: $request);
 		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
 		$data = $credential->jsonSerialize();
-		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+		$this->providers()->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
 		$this->writes()->rewrite(
 			slot: InjectableSecretWrites::slotOf(uuid: (string)$credential->getUuid(), data: $data),
@@ -523,7 +523,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @throws CredentialAccessDeniedException When the provider is unknown.
 	 */
 	private function plainInjectOnly(array $data, string $credentialId): bool {
-		return $this->kindAt(data: $data, credentialId: $credentialId)->isPlainInjectOnly();
+		return $this->providers()->kindOf(data: $data, credentialId: $credentialId)->isPlainInjectOnly();
 	}//end plainInjectOnly()
 
 	/**
@@ -572,7 +572,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		$request = $this->byUuid(request: $request);
 		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
 		$data = $credential->jsonSerialize();
-		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+		$this->providers()->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
 		$uuid = (string)$credential->getUuid();
 
@@ -595,7 +595,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @throws CredentialAccessDeniedException When the provider is unknown.
 	 */
 	private function heldHereInjectOnly(array $data, string $credentialId): bool {
-		return $this->kindAt(data: $data, credentialId: $credentialId)->isHeldHereInjectOnly(data: $data);
+		return $this->providers()->kindOf(data: $data, credentialId: $credentialId)->isHeldHereInjectOnly(data: $data);
 	}//end heldHereInjectOnly()
 
 	/**
@@ -624,12 +624,12 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
 		$data = $credential->jsonSerialize();
 
-		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+		$this->providers()->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
 		return $this->injectables()->fields(
 			data: $data,
 			credentialId: $request->credentialId,
-			kind: $this->kindAt(data: $data, credentialId: $request->credentialId)
+			kind: $this->providers()->kindOf(data: $data, credentialId: $request->credentialId)
 		);
 	}//end resolveInjectableFields()
 
@@ -684,9 +684,9 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			ask: new CredentialAdmissionRequest(credentialId: $credentialId, actingUserId: $actingUserId)
 		);
 		$data = $credential->jsonSerialize();
-		$this->assertAppAllowed(data: $data, appId: $appId, credentialId: $credentialId);
+		$this->providers()->assertAppAllowed(data: $data, appId: $appId, credentialId: $credentialId);
 
-		if ($this->kindAt(data: $data, credentialId: $credentialId)->readsStoredFields() === false) {
+		if ($this->providers()->kindOf(data: $data, credentialId: $credentialId)->readsStoredFields() === false) {
 			return 'refused: not an inject-only credential';
 		}
 
@@ -853,94 +853,16 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		);
 	}//end admissionOf()
 
-
 	/**
-	 * Guard 2 — assert the calling app is in the credential's allow-list.
+	 * Guards 2 and 3: the allowed app and the credential's provider.
 	 *
-	 * @param array<string, mixed> $data The credential's serialised data.
-	 * @param string $appId The authenticated calling app id.
-	 * @param string $credentialId The credential UUID (for logging).
-	 *
-	 * @return void
-	 *
-	 * @throws CredentialAccessDeniedException When the app is not allowed.
+	 * @return CredentialProviderGuard
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	private function assertAppAllowed(array $data, string $appId, string $credentialId): void {
-		$allowedApps = ($data['allowedApps'] ?? []);
-		if (is_array($allowedApps) === false || in_array($appId, $allowedApps, true) === false) {
-			$this->deny(reason: 'app "' . $appId . '" not in allowedApps', credentialId: $credentialId);
-		}
-	}//end assertAppAllowed()
-
-	/**
-	 * Resolve the credential's provider: the read-only catalogue first, then an admitted declaration.
-	 *
-	 * The reviewed catalogue always wins: its identifiers carry no colon, and it is
-	 * consulted before the declaration layer is reached. Anything not admitted denies.
-	 *
-	 * @param array<string, mixed> $data The credential's serialised data.
-	 * @param string $credentialId The credential UUID (for logging).
-	 *
-	 * @return array<string, mixed> The catalogue provider entry.
-	 *
-	 * @throws CredentialAccessDeniedException When the provider is unknown or not admitted.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function resolveProvider(array $data, string $credentialId): array {
-		$providerId = (string)($data['provider'] ?? '');
-		$provider = $this->sources->catalogue->get($providerId);
-		if ($provider !== null) {
-			return $provider;
-		}
-
-		$declared = $this->sources->declared;
-		if ($declared === null || $declared->isDeclaredIdentifier(identifier: $providerId) === false) {
-			$this->deny(reason: 'unknown provider "' . $providerId . '"', credentialId: $credentialId);
-		}
-
-		return $this->admittedDeclaredProvider(declared: $declared, data: $data, credentialId: $credentialId);
-	}//end resolveProvider()
-
-	/**
-	 * The entry of an admitted declared provider, for a credential scoped to the declaring app only.
-	 *
-	 * The credential must allow exactly the declaring app. Guard 2 has already checked the
-	 * calling app is in `allowedApps`, so together they keep a declared provider usable by
-	 * the app that declared it and nobody else, whatever path minted the credential.
-	 *
-	 * @param DeclaredProviderResolver $declared     The declaration admission.
-	 * @param array<string, mixed>     $data         The credential's serialised data.
-	 * @param string                   $credentialId The credential UUID (for logging).
-	 *
-	 * @return array<string, mixed> The admitted entry.
-	 *
-	 * @throws CredentialAccessDeniedException When the declaration is not admitted or the credential is shared wider.
-	 *
-	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
-	 */
-	private function admittedDeclaredProvider(DeclaredProviderResolver $declared, array $data, string $credentialId): array {
-		$providerId = (string)($data['provider'] ?? '');
-		$state = $declared->resolve(identifier: $providerId);
-		if ($state['entry'] === null) {
-			$this->deny(
-				reason: 'declared provider "' . $providerId . '" is not admitted (' . $state['status'] . ')',
-				credentialId: $credentialId
-			);
-		}
-
-		if (($data['allowedApps'] ?? null) !== [$state['origin']]) {
-			$this->deny(
-				reason: 'declared provider "' . $providerId . '" is usable only by its declaring app',
-				credentialId: $credentialId
-			);
-		}
-
-		return $state['entry'];
-	}//end admittedDeclaredProvider()
+	private function providers(): CredentialProviderGuard {
+		return new CredentialProviderGuard(sources: $this->sources, outbound: $this->outbound);
+	}//end providers()
 
 	/**
 	 * The reader for a credential's stored secret and fields.
@@ -961,20 +883,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	private function injectables(): InjectableSecretRead {
 		return new InjectableSecretRead(sources: $this->sources, outbound: $this->outbound);
 	}//end injectables()
-
-	/**
-	 * The kind of an admitted credential's provider.
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The `credential` object UUID.
-	 *
-	 * @return CredentialKind
-	 *
-	 * @throws CredentialAccessDeniedException When the provider is unknown.
-	 */
-	private function kindAt(array $data, string $credentialId): CredentialKind {
-		return new CredentialKind(provider: $this->resolveProvider(data: $data, credentialId: $credentialId));
-	}//end kindAt()
 
 	/**
 	 * Log a secret-free reason and throw the static access-denied exception.
