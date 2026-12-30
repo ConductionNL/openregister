@@ -3044,3 +3044,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T06:03:09Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:10:39Z dd-6 end ConductionNL/nextcloud-vue#3781 union sources wired into CnIndexPage (useUnionSources + 5 tests), branch pushed at cca4a933, claim kept; reviewed promotion openregister#21767 except own-account commit 4ac029b8 (progress comment, unclaimed)
 - 2026-12-30T06:10:39Z dd-6 run-end 22m reason:other: time used, story continues next run stories:ConductionNL/nextcloud-vue#3781,ConductionNL/openregister#21767
+2026-12-30T06:14:14Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
