@@ -194,7 +194,10 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 	private function settleRefusal(Schema $schema, array $unchecked, array $refusal): void {
 		$error   = $refusal['error'];
 		$dropped = $refusal['validator']->droppedKeys();
-		if (($error instanceof ObjectSourceQueryRefusedException) === false && $unchecked['check'] === Schema::CONFIGURATION_CHECK_LENIENT) {
+		// A refused shacl block is thrown on a hydrated configuration too: nulled, the schema would
+		// lose its whole configuration and its shapes with a 200 (shacl-validation design 3.3).
+		$thrown = ($error instanceof ObjectSourceQueryRefusedException) || ($error instanceof ShaclConfigurationException);
+		if ($thrown === false && $unchecked['check'] === Schema::CONFIGURATION_CHECK_LENIENT) {
 			$schema->acceptCheckedConfiguration(configuration: null, droppedKeys: $dropped);
 			return;
 		}
