@@ -327,8 +327,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 
 		return $this->filter->accepts(
 			graph: $this->published->graphOf(flowId: $flowId),
-			event: $trigger->event,
-			context: ($trigger->context + [FlowTriggerFilter::HOLDER => $flowId])
+			trigger: new FlowTrigger(event: $trigger->event, context: ($trigger->context + [FlowTriggerFilter::HOLDER => $flowId]))
 		);
 	}//end acceptedBy()
 }//end class

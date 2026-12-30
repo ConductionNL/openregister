@@ -23,15 +23,16 @@ use OCA\OpenRegister\Listener\IntegrationGlobalScriptListener;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for IntegrationGlobalScriptListener.
  *
- * @covers \OCA\OpenRegister\Listener\IntegrationGlobalScriptListener
  *
  * @spec openspec/changes/universal-shared-integration-registry/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Listener\IntegrationGlobalScriptListener::class)]
 class IntegrationGlobalScriptListenerTest extends TestCase {
 	private IntegrationGlobalScriptListener $listener;
 

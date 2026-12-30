@@ -107,7 +107,8 @@ class ChangeGatePendingStore {
 		$service = $this->sequences->sequenceService;
 		$service->provision(
 			chain: $service->chain(template: $pending['template']),
-			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: $requester, registerId: $this->registerIdOf(object: $base))
+			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: $requester)
+				->inRegister(registerId: $this->registerIdOf(object: $base))
 		);
 	}//end startDecision()
 

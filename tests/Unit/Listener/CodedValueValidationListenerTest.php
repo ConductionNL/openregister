@@ -38,34 +38,36 @@ use OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle;
 use OCA\OpenRegister\Service\Vocabulary\ConceptRepository;
 use OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess;
 use OCA\OpenRegister\Service\Vocabulary\ConceptShapeGuardInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * REQ-MSR-003 through the listener a write dispatches, with the real guard over a scheme
  * whose concepts are read at save time (the repository double stands in for the vocabulary register).
- *
- * @covers \OCA\OpenRegister\Listener\CodedValueValidationListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Exception\CodedValueException
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedNarrowing
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueCheck
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueGuard
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueMatch
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueRefusals
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueRules
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueSubject
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueWrite
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess
  */
+#[CoversClass(\OCA\OpenRegister\Listener\CodedValueValidationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CodedValueException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 class CodedValueValidationListenerTest extends TestCase {
 
 	private const SCHEME = 'https://identifier.overheid.nl/tooi/set/scw_woo_informatiecategorieen';

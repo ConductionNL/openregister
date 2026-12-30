@@ -567,11 +567,15 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 			return $this->getCachedTemplate(templateString: $template)->render($run->input);
 		}
 
-		return $this->nativeValue->evaluate(
+		$value = $this->nativeValue->evaluate(
 			template: $this->getCachedTemplate(templateString: $this->nativeValue->capturingTemplate(expression: $expression)),
-			context: $run->input,
-			keepScalars: $this->nativeValue->isExplicit(expression: $expression)
+			context: $run->input
 		);
+		if ($this->nativeValue->isExplicit(expression: $expression) === true) {
+			return $value;
+		}
+
+		return $this->nativeValue->scalarsAsText(value: $value);
 	}//end renderTemplate()
 
 	/**

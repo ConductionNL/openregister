@@ -349,7 +349,7 @@ final class ObjectsSchemaTarget {
 	 *
 	 * @return array<int, int> The schema ids of the identity's pairs.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	private function narrowedToIdentity(array $schemaIds, mixed $identity): array {
 		if ($this->namesIdentity(identity: $identity) === false || empty($schemaIds) === true) {
@@ -371,7 +371,7 @@ final class ObjectsSchemaTarget {
 	 *
 	 * @return bool True when the schema is searched.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	private function identityKeepsSchema(mixed $identity, ?int $schemaId): bool {
 		if ($this->namesIdentity(identity: $identity) === false || $schemaId === null) {
@@ -403,7 +403,7 @@ final class ObjectsSchemaTarget {
 	 *
 	 * @return array<int, int> The schema ids; empty when the id names no identity.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	private function identitySchemaIds(string $identity): array {
 		$wanted = $this->identities->byId(id: $identity);

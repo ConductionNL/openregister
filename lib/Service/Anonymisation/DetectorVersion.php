@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use JsonSerializable;
  * @category ValueObject
  * @package  OCA\OpenRegister\Service\Anonymisation
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
  */
 final class DetectorVersion implements JsonSerializable {
 
@@ -97,7 +97,7 @@ final class DetectorVersion implements JsonSerializable {
 	 * @param array<string, mixed> $fields engine, engineVersion, model, modelVersion,
 	 *                                     patternSetVersion, datasets and changedAt.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	public function __construct(array $fields) {
 		$this->engine            = self::text(value: ($fields['engine'] ?? null));
@@ -116,7 +116,7 @@ final class DetectorVersion implements JsonSerializable {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
 	 */
 	public function withChangedAt(string $changedAt): self {
 		return new self(fields: array_merge($this->jsonSerialize(), ['changedAt' => $changedAt]));
@@ -129,7 +129,7 @@ final class DetectorVersion implements JsonSerializable {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
 	 */
 	public function sameDetectorAs(DetectorVersion $other): bool {
 		$mine   = $this->jsonSerialize();
@@ -145,7 +145,7 @@ final class DetectorVersion implements JsonSerializable {
 	 * @return array{engine: string, engineVersion: string, model: string, modelVersion: string, patternSetVersion: string, datasets: array<int,
 	 *                       array{name: string, version: string}>, changedAt: string}
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
@@ -194,16 +194,30 @@ final class DetectorVersion implements JsonSerializable {
 
 		$datasets = [];
 		foreach ($value as $dataset) {
-			if (is_array($dataset) === false || self::text(value: ($dataset['name'] ?? null)) === self::UNKNOWN) {
-				continue;
+			$entry = self::dataset(value: $dataset);
+			if ($entry !== null) {
+				$datasets[] = $entry;
 			}
-
-			$datasets[] = [
-				'name' => self::text(value: $dataset['name']),
-				'version' => self::text(value: ($dataset['version'] ?? null)),
-			];
 		}
 
 		return $datasets;
 	}//end datasetList()
+
+	/**
+	 * One dataset entry as its name and version, or null when it names no dataset.
+	 *
+	 * @param mixed $value One entry of the stored dataset list.
+	 *
+	 * @return array{name: string, version: string}|null The entry, or null to skip it.
+	 */
+	private static function dataset(mixed $value): ?array {
+		if (is_array($value) === false || self::text(value: ($value['name'] ?? null)) === self::UNKNOWN) {
+			return null;
+		}
+
+		return [
+			'name' => self::text(value: $value['name']),
+			'version' => self::text(value: ($value['version'] ?? null)),
+		];
+	}//end dataset()
 }//end class

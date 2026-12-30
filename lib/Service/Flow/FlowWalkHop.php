@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ final class FlowWalkHop extends FlowHop {
 	 *
 	 * @return array The suspended run result.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function suspended(FlowSuspension $suspension): array {
 		$this->pass->log[] = $this->suspendedEntry(suspension: $suspension);

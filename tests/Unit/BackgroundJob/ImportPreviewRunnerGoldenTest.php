@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\ImportPreviewMapper;
 use OCA\OpenRegister\Service\Import\ImportPreviewService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -38,13 +40,12 @@ use Throwable;
 
 /**
  * Pins every call run() makes on the mapper, the service and the logger.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\ImportPreviewRunner
- * @uses \OCA\OpenRegister\Db\ImportPreview
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Import\ImportCommit
- * @uses \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ImportPreviewRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreview::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportCommit::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices::class)]
 class ImportPreviewRunnerGoldenTest extends TestCase {
 
 	/**

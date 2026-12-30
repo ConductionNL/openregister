@@ -379,7 +379,7 @@ class FederatedStoreCatalog {
 			return $this->failedReport(typeId: (string)$ref['typeId'], error: $e);
 		}
 
-		return ['success' => true, 'components' => $this->installedComponents(result: $result, typeId: (string)$ref['typeId'])];
+		return ['success' => true, 'components' => (new StoreInstallComponents(result: $result, typeId: (string)$ref['typeId']))->lines()];
 	}//end install()
 
 	/**
@@ -452,87 +452,6 @@ class FederatedStoreCatalog {
 			]
 		);
 	}//end failedReport()
-
-	/**
-	 * The components a successful install reports, the type itself when it named none.
-	 *
-	 * @param array  $result The type's install result.
-	 * @param string $typeId The type the bundle was installed through.
-	 *
-	 * @return array<int, array<string, string>>
-	 */
-	private function installedComponents(array $result, string $typeId): array {
-		$components = [];
-		foreach ($this->installedEntries(result: $result) as $entry) {
-			$components[] = ['schema' => $this->componentName(entry: $entry, fallback: $typeId), 'status' => 'installed', 'message' => ''];
-		}
-
-		if ($components === []) {
-			$components[] = self::typeComponent(result: $result, typeId: $typeId);
-		}
-
-		return $components;
-	}//end installedComponents()
-
-	/**
-	 * The one component reported when the result names no installed component: the type itself.
-	 *
-	 * A type that lists an empty `installed` wrote nothing: say so rather than
-	 * report the type itself as installed (integriq-a5, 10 Dec). A result
-	 * without a readable list keeps naming the type, as its shape tells nothing.
-	 *
-	 * @param array<string, mixed> $result The type's install result.
-	 * @param string               $typeId The type installed through.
-	 *
-	 * @return array{schema: string, status: string, message: string}
-	 */
-	private static function typeComponent(array $result, string $typeId): array {
-		if (($result['installed'] ?? null) === []) {
-			return ['schema' => $typeId, 'status' => self::STATUS_NOTHING_INSTALLED, 'message' => 'The install ran, but the bundle wrote nothing.'];
-		}
-
-		return ['schema' => $typeId, 'status' => 'installed', 'message' => ''];
-	}//end typeComponent()
-
-	/**
-	 * The entries a type's install result lists as installed, none when it lists nothing readable.
-	 *
-	 * @param array $result The type's install result.
-	 *
-	 * @return array
-	 */
-	private function installedEntries(array $result): array {
-		$installed = ($result['installed'] ?? []);
-		if (is_array($installed) === false) {
-			$installed = [];
-		}
-
-		return $installed;
-	}//end installedEntries()
-
-	/**
-	 * Name one installed component for the report.
-	 *
-	 * A type reports what it installed in its own terms: some return plain
-	 * names, others return descriptors. Both are read here rather than
-	 * assuming one shape.
-	 *
-	 * @param mixed  $entry    One entry from the type's install result.
-	 * @param string $fallback The type id, used when the entry names nothing.
-	 *
-	 * @return string The component name.
-	 */
-	private function componentName(mixed $entry, string $fallback): string {
-		if (is_string($entry) === true) {
-			return $entry;
-		}
-
-		if (is_array($entry) === true) {
-			return (string)($entry['type'] ?? $fallback);
-		}
-
-		return $fallback;
-	}//end componentName()
 
 	/**
 	 * Read a repository's bundle from the first conventional path that answers.

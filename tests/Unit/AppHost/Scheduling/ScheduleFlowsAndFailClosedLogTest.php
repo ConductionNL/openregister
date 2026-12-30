@@ -37,22 +37,23 @@ use OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerValidatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * ScheduleFlowStore::ofApplication and ConfidentialityReadGate::logFailClosed.
- *
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore
- * @covers \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
- * @uses   \OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ScheduleFlowsAndFailClosedLogTest extends TestCase {
 

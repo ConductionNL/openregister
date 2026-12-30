@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/visual-flow-builder/specs/integration-flow/spec.md
+ * @spec openspec/specs/integration-flow/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Reads the object off an object create, update or delete event; any other event carries none.
  *
- * @spec openspec/changes/visual-flow-builder/specs/integration-flow/spec.md
+ * @spec openspec/specs/integration-flow/spec.md
  */
 final class LifecycleEventObject {
 	/**
@@ -41,7 +41,7 @@ final class LifecycleEventObject {
 	 *
 	 * @return ObjectEntity|null The object, or null for any other event.
 	 *
-	 * @spec openspec/changes/visual-flow-builder/specs/integration-flow/spec.md
+	 * @spec openspec/specs/integration-flow/spec.md
 	 */
 	public function of(Event $event): ?ObjectEntity {
 		if ($event instanceof ObjectCreatedEvent

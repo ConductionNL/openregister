@@ -434,7 +434,7 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testAnAuthorizationBlockIsNeverMergedKeyByKey(): void {
 		$case = $this->portaliqUpgrade();
@@ -458,7 +458,7 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testADecisionOnTheBlockTakesTheShippedPolicyWhole(): void {
 		$case = $this->portaliqUpgrade();
@@ -478,7 +478,7 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testAnUpstreamOnlyBlockChangeIsTakenWhole(): void {
 		$block = ['read' => ['authenticated'], 'export' => ['authenticated']];
@@ -496,7 +496,7 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testAPropertyAuthorizationIsItsOwnBlock(): void {
 		$property = static fn (array $auth): array => ['properties' => ['bsn' => ['type' => 'string', 'authorization' => $auth]]];
@@ -515,7 +515,7 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testADecisionKeepsALocalBlockTheShippedDefinitionLacks(): void {
 		$parts = new DescriptorParts();

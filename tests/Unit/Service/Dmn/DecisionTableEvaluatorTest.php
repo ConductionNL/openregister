@@ -338,7 +338,7 @@ class DecisionTableEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function testABoolColumnMatchesARealBoolean(): void {
 		$table = [
@@ -359,7 +359,7 @@ class DecisionTableEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function testEveryNumericAliasIsTreatedAsANumber(): void {
 		foreach (['int', 'integer', 'long', 'float', 'double', 'decimal', 'INTEGER'] as $declared) {
@@ -384,7 +384,7 @@ class DecisionTableEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function testAnUnrecognisedTypeStillFallsBackToString(): void {
 		$table = [

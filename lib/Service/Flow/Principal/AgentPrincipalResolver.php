@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ class AgentPrincipalResolver implements IPrincipalResolver, AgentPrincipalResolv
 	 *
 	 * @param IUserManager $users Nextcloud's user manager.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(private readonly IUserManager $users) {
 
@@ -72,7 +72,7 @@ class AgentPrincipalResolver implements IPrincipalResolver, AgentPrincipalResolv
 	 *
 	 * @return string `agent`.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	#[\Override]
 	public function type(): string {
@@ -91,7 +91,7 @@ class AgentPrincipalResolver implements IPrincipalResolver, AgentPrincipalResolv
 	 *
 	 * @return array<int, string> The uid, or nothing when no such identity exists.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	#[\Override]
 	public function resolve(string $id): array {

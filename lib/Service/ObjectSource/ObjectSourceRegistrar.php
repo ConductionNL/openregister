@@ -51,7 +51,7 @@ final class ObjectSourceRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#1-provider-interface-registry
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
 	public static function register(IRegistrationContext $context): void {
 		ObjectSourceWiring::register(context: $context);
@@ -69,7 +69,7 @@ final class ObjectSourceRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#5-caldav-vtodo-provider
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	public static function boot($server): void {
 		ObjectSourceWiring::boot(server: $server);
