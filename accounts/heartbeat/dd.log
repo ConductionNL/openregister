@@ -3316,6 +3316,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T16:49:29Z dd-6 budget-stop n/a/99
 - 2026-12-30T16:49:29Z dd-6 run-end 1m reason:other: budget-stop, week at 99% (USAGE 16:08Z) stories:
 2026-12-30T16:56:39Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:37:02Z dd-7 end reviews openregister#22654,#22649,#22644,#22606,#22597,#22599,#22572,#22537 approved; #22647,#22540 fixed and handed back
+- 2026-12-30T17:37:02Z dd-7 run-end 41m reason:other: review queue worked for the whole run stories:ConductionNL/openregister#22654,ConductionNL/openregister#22649,ConductionNL/openregister#22647,ConductionNL/openregister#22644,ConductionNL/openregister#22606,ConductionNL/openregister#22597,ConductionNL/openregister#22599,ConductionNL/openregister#22572,ConductionNL/openregister#22540,ConductionNL/openregister#22537
 2026-12-30T17:03:44Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:03:44Z dd-8 budget-stop n/a/99
 - 2026-12-30T17:03:44Z dd-8 run-end 2m reason:other: budget-stop week 99% (USAGE 16:08Z; weekly usage cannot fall before its Jan 2 reset) stories:
@@ -3331,3 +3333,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T17:35:34Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:35:34Z dd-4 budget-stop n/a/99
 - 2026-12-30T17:35:34Z dd-4 run-end 1m reason:other: budget-stop, week 99% (USAGE 17:07Z) stories:
+- 2026-12-30T17:42Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T17:42Z dd-5 budget-stop n/a/99
+- 2026-12-30T17:42Z dd-5 run-end 1m reason:other: budget-stop week 99% (USAGE 17:07Z) stories:
+- 2026-12-30T17:49:20Z dd-6 budget-stop n/a/99
+- 2026-12-30T17:49:20Z dd-6 run-end 1m reason:other: budget-stop week 99% (USAGE 17:07Z) stories:
