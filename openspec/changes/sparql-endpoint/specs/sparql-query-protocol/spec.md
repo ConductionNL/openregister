@@ -99,8 +99,14 @@ Through the plan of `sparql-engine-adapter`, the adapter MUST execute SELECT, AS
 #### Scenario: W3C syntax tests parse or fail as they should
 - GIVEN the positive and negative syntax tests of the W3C SPARQL 1.1 Query and Update test suites
 - WHEN each is parsed
-- THEN every positive test on the committed pass list parses, and every negative test fails to parse except those listed in `negative-accepted.txt`, a list that may only shrink
+- THEN every positive test on the committed pass list parses, and every negative test fails to parse
 - @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/W3cSyntaxSuiteTest.php}
+
+#### Scenario: A BIND that rebinds an in-scope variable is refused
+- GIVEN `SELECT * { ?s ?p ?o BIND(1 AS ?o) }`
+- WHEN it is parsed
+- THEN it fails naming `?o` and the spot of the BIND
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/QueryParserTest.php}
 
 ### Requirement: Results MUST be served in the standard media types by content negotiation (REQ-SPQ-003)
 

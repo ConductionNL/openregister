@@ -7277,8 +7277,10 @@ Service/Sparql/Parser/TokenType.php,41,Service,Service,Service/Sparql/Parser/Tok
 Service/Sparql/Parser/Tokeniser.php,182,Service,Service,Service/Sparql/Parser/Tokeniser.php,0,,Core
 Service/Sparql/Parser/Normaliser.php,332,Service,Service,Service/Sparql/Parser/Normaliser.php,0,,Core
 Service/Sparql/Parser/UnsupportedFeatureException.php,40,Service,Service,Service/Sparql/Parser/UnsupportedFeatureException.php,0,,Core
+Service/Sparql/Parser/ScopeRules.php,183,Service,Service,Service/Sparql/Parser/ScopeRules.php,0,,Core
 Service/Sparql/Parser/PathExpansion.php,117,Service,Service,Service/Sparql/Parser/PathExpansion.php,0,,Core
 Service/Sparql/Parser/FilterPlacement.php,150,Service,Service,Service/Sparql/Parser/FilterPlacement.php,0,,Core
+Service/Sparql/Parser/VariableNames.php,52,Service,Service,Service/Sparql/Parser/VariableNames.php,0,,Core
 Service/Shacl/CompiledShapes.php,,Service,,,,,Core
 Service/Shacl/Constraint/ClassConstraint.php,,Service,,,,,Core
 Service/Shacl/Constraint/ConstraintComponent.php,,Service,,,,,Core
