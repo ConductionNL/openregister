@@ -25,8 +25,6 @@ use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Event\ObjectWriteRequestEvent::class)]
 class ObjectWriteRequestEventTest extends TestCase {
 

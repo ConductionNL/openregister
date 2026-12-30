@@ -39,6 +39,7 @@ version, not a replacement for its identity.
 - **WHEN** the flow is published again
 - **THEN** the run MUST still name the ordinal it was pinned to
 - **AND** the semantic version MUST NOT be what the run resolves its graph by
+- @e2e exclude run resolution with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowPublishedGraphBehaviourTest::testARunResolvesItsGraphByItsPinnedOrdinal (the graph comes from the run's ordinal, the published version is never asked; seen red with the lookup going through the published version)
 
 ---
 
@@ -90,6 +91,7 @@ it would make an idempotent operation fail.
 - **GIVEN** a published flow
 - **WHEN** a draft adding a step, an edge and a config key is published
 - **THEN** the change MUST be classified MINOR
+- @e2e exclude a graph comparison with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowGraphDiffTest::testAddingIsMinor (a new step, a new edge and a new config key on a surviving step give MINOR; seen red with added steps counted as removed)
 
 #### Scenario: An identical republish is minor, not a refusal
 

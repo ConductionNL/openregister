@@ -35,8 +35,6 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Stringable;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Calendar\RegisterCalendar::class)]
 #[UsesClass(\OCA\OpenRegister\Calendar\CalendarDefinition::class)]
 #[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchQuery::class)]

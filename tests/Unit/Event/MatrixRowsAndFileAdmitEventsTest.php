@@ -22,8 +22,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Event\MatrixRowsRequestedEvent::class)]
 #[CoversClass(\OCA\OpenRegister\Event\FileRestrictionAdmitEvent::class)]
 #[CoversClass(\OCA\OpenRegister\Event\ViewUpdatedEvent::class)]

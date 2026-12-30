@@ -135,10 +135,17 @@ final class QueryParserTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGeneratedBlankNodeDiffersFromAWrittenOne(): void {
-		$triples = (new QueryParser())->parse(text: 'SELECT * { [ <http://p> 1 ] <http://q> _:b1 }')['algebra']['pattern']['triples'];
+		$parsed  = (new QueryParser())->parse(text: 'SELECT * { [ <http://p> 1 ] <http://q> _:b1 }');
+		$triples = $parsed['algebra']['pattern']['triples'];
+		$this->assertCount(expectedCount: 2, haystack: $triples);
 
-		$this->assertSame(expected: 'b1', actual: $triples[1][2]['value']);
-		$this->assertNotSame(expected: $triples[1][2]['value'], actual: $triples[1][0]['value']);
+		// A triple is [subject, predicate, object].
+		$generated = $triples[0][0];
+		$written   = $triples[1][2];
+		$this->assertSame(expected: ['bnode', 'bnode'], actual: [$generated['type'], $written['type']]);
+		$this->assertSame(expected: 'b1', actual: $written['value']);
+		$this->assertNotSame(expected: $written['value'], actual: $generated['value']);
+		$this->assertSame(expected: $generated, actual: $triples[1][0]);
 	}//end testAGeneratedBlankNodeDiffersFromAWrittenOne()
 
 	/**
