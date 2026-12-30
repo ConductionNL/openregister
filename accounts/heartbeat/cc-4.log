@@ -333,3 +333,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T05:01:27Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T05:42:52Z cc-4 run-end 42m reason:other: review queue emptied of reviewable PRs (approved 10: launchpad#5237, #5244, openregister#20152, #22002, #22096, #22097, #22107, pipelinq#6565, filinq#3466, stackiq#3691); remaining are promotions with red checks and conflicts held by siblings; no time left for a build slice stories:none
+2026-12-30T07:02:44Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:26:28Z cc-4 end ConductionNL/learniq#3614 two coverage slices (#4301, #4304); approved integriq#5943, openregister#22146, #22061
+- 2026-12-30T07:26:28Z cc-4 run-end 33m reason:other: review queue contested by siblings (6 claims lost), two coverage slices opened; stopped at the budget I judged left stories:ConductionNL/learniq#3614
