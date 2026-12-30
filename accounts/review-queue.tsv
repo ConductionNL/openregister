@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T02:22:17Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/integriq#5912	be3b520c4fe88723320833f22955beefcc75aa02	-	2026-12-30	feature/test-coverage<-feature/5159/record-write-test-cb3	test(objecten): RecordWrite has its own unit test (slice of 5159)	review
-ConductionNL/integriq#5913	f60248a32eb28a7baadc8bdedc5e9543f39a8d9e	-	2026-12-30	feature/test-coverage<-feature/5159/kiss-request-test-cb3	test(kiss): KissRequest has its own unit test (slice of 5159)	review
-ConductionNL/openregister#21969	8fa0b4dd5c8299806aefd8a7afe5b88fc052d114	-	2026-12-30	feature/test-coverage<-feature/17037/result-window-coverage-dd5	test(coverage): ResultWindow slice	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T02:52:05Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/openregister#21579	3a34278cc26eefc3d3ca4ded5e7d7c7a5cefb0f7	-	2026-12-29	feature/test-coverage<-feature/17037/case-sentry-onpart-validate-test	test(cases): CaseSentryOnPart refuses an on-part without event, unknown event or	review
+ConductionNL/learniq#4257	0d6e22e60592d6dc4b49a37ee6e15befe5db5ed3	-	2026-12-30	feature/performance<-feature/3964/merge-main-into-performance	fix(ci): merge main into feature/performance and green the merged unit tests	review
+ConductionNL/thematiq#4185	03860e97e1c50720cc6d9f59b3435de01e5198a4	-	2026-12-30	feature/test-coverage<-feature/3757/menu-labels-scenarios	test(menu-labels): cover the disabled, load-order, overflow and non-admin scenar	review
