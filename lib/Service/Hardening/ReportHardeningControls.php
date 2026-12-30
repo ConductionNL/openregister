@@ -91,6 +91,25 @@ class ReportHardeningControls implements ReportHardeningControlsSource {
 	#[\Override]
 	public function data(ReportSectionRun $run): array {
 		$this->assertAdministrator();
+		$type = self::sectionType(run: $run);
+		$rows = $this->filtered(filters: $run->source->filter);
+		if ($type === 'total') {
+			return ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => count($rows)]]];
+		}
+
+		return ['groups' => [], 'table' => ['columns' => self::ROW_FIELDS, 'rows' => self::table(rows: $rows)]];
+	}//end data()
+
+	/**
+	 * The section's type, refused when it is not one the controls can render.
+	 *
+	 * @param ReportSectionRun $run The section run.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the section type is not one of SECTION_TYPES.
+	 */
+	private static function sectionType(ReportSectionRun $run): string {
 		$type = $run->type();
 		if (in_array(needle: $type, haystack: self::SECTION_TYPES, strict: true) === false) {
 			throw new InvalidArgumentException(
@@ -98,21 +117,25 @@ class ReportHardeningControls implements ReportHardeningControlsSource {
 			);
 		}
 
-		$rows = $this->filtered(filters: $run->source->filter);
-		if ($type === 'total') {
-			return ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => count($rows)]]];
-		}
+		return $type;
+	}//end sectionType()
 
-		$table = array_map(
+	/**
+	 * The rows as value lists in ROW_FIELDS order.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The control rows.
+	 *
+	 * @return array<int, array<int, mixed>>
+	 */
+	private static function table(array $rows): array {
+		return array_map(
 			static fn (array $row): array => array_map(
 				static fn (string $field): mixed => self::cell(row: $row, field: $field),
 				self::ROW_FIELDS
 			),
 			$rows
 		);
-
-		return ['groups' => [], 'table' => ['columns' => self::ROW_FIELDS, 'rows' => $table]];
-	}//end data()
+	}//end table()
 
 	/**
 	 * A row's value of a field: null stays null (an unknown reading), a field the row lacks is empty.
@@ -177,21 +200,27 @@ class ReportHardeningControls implements ReportHardeningControlsSource {
 	 */
 	private static function matches(array $row, array $filters): bool {
 		foreach ($filters as $field => $wanted) {
-			$value = ($row[$field] ?? null);
-			if (is_bool($value) === true) {
-				$wanted = filter_var($wanted, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-			}
-
-			if (is_bool($value) === false) {
-				$value  = (string)$value;
-				$wanted = (string)$wanted;
-			}
-
-			if ($value !== $wanted) {
+			if (self::sameValue(value: ($row[$field] ?? null), wanted: $wanted) === false) {
 				return false;
 			}
 		}
 
 		return true;
 	}//end matches()
+
+	/**
+	 * Whether a row value equals a filter's wanted value: a boolean field reads the wanted value as a boolean, others compare as text.
+	 *
+	 * @param mixed $value  The row's value.
+	 * @param mixed $wanted The filter's value.
+	 *
+	 * @return bool
+	 */
+	private static function sameValue(mixed $value, mixed $wanted): bool {
+		if (is_bool($value) === true) {
+			return $value === filter_var($wanted, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		}
+
+		return (string)$value === (string)$wanted;
+	}//end sameValue()
 }//end class

@@ -95,16 +95,26 @@ class HardeningReportAnswer {
 			section: $section,
 			period: new ReportPeriod(from: '1970-01-01', to: '1970-01-01'),
 		);
-		$rows = [];
-		foreach ($this->controls->data(run: $run)['table']['rows'] as $values) {
-			$row = array_combine(ReportHardeningControls::ROW_FIELDS, $values);
-			if ($row['note'] === '') {
-				unset($row['note']);
-			}
 
-			$rows[] = $row;
+		return array_map(
+			static fn (array $values): array => self::keyed(values: $values),
+			$this->controls->data(run: $run)['table']['rows']
+		);
+	}//end keyedRows()
+
+	/**
+	 * One rendered row keyed by field again; an empty `note` is left out as the report did.
+	 *
+	 * @param array<int, mixed> $values The row's values in ROW_FIELDS order.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function keyed(array $values): array {
+		$row = array_combine(ReportHardeningControls::ROW_FIELDS, $values);
+		if ($row['note'] === '') {
+			unset($row['note']);
 		}
 
-		return $rows;
-	}//end keyedRows()
+		return $row;
+	}//end keyed()
 }//end class
