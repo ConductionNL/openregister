@@ -2,7 +2,7 @@
 
 ### Requirement: A report condition can compare against the render moment in hours
 
-A report template's condition SHALL accept the operand `NOW`, the render moment, optionally followed by `- <n>h` or `+ <n>h` with a whole number of hours. A comparison with `NOW` SHALL compare timestamps. A field value that holds a date without a time SHALL count as midnight in the render's time zone. Comparisons with `TODAY`, `PERIOD_START` and `PERIOD_END` SHALL keep comparing calendar days.
+A report template's condition SHALL accept the operand `NOW`, the render moment, optionally followed by `- <n>h` or `+ <n>h` with a whole number of hours. A comparison with `NOW` SHALL compare timestamps. A field value that holds a date without a time SHALL count as midnight in the instance's default time zone (UTC on Nextcloud), as every date comparison of the engine reads it. Comparisons with `TODAY`, `PERIOD_START` and `PERIOD_END` SHALL keep comparing calendar days.
 
 #### Scenario: A run running for more than six hours is listed
 - **GIVEN** a rows section with the condition `status = 'running' AND startedAt < NOW - 6h`

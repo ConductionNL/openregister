@@ -40,6 +40,8 @@ use OCP\IAppConfig;
 use OCP\ICacheFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -47,23 +49,23 @@ use RuntimeException;
 
 require_once __DIR__ . '/FakeMemcache.php';
 
-/**
- * @covers \OCA\OpenRegister\Service\Resilience\DependencyConsole
- * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
- * @uses   \OCA\OpenRegister\Service\Resilience\DatabasePressureMeter
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Service\Audit\AuditEntryWriter
- * @uses   \OCA\OpenRegister\Service\Audit\OperatorActionAudit
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
- * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
- */
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\DependencyConsole::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\CircuitBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerTrip::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DatabasePressureMeter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditEntryWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\OperatorActionAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class DependencyConsoleTest extends TestCase {
 
 	private int $now = 1_000_000;

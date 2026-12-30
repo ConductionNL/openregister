@@ -42,22 +42,23 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStop
- * @uses   \OCA\OpenRegister\Service\Sync\HarvestRun
- * @covers \OCA\OpenRegister\Service\Sync\SourceHarvester
- * @uses   \OCA\OpenRegister\Kernel\Contracts\SourceHarvestRefused
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceHarvester::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\SourceHarvestRefused::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SourceSyncLedger::class)]
 class HarvestSourceNodeTest extends TestCase {
 
 	/** @var SourceMapperInterface&MockObject */

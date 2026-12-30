@@ -60,6 +60,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TagStepConfig::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateRights::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TagPorts::class)]
 class TagObjectNodeTailTest extends TestCase {
 
 	private TaggingHandlerInterface&MockObject $tags;

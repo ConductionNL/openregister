@@ -28,22 +28,22 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UnlockObjectNode
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockStepContext
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UnlockActor
- * @uses \OCA\OpenRegister\Contract\UnlockRequest
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UnlockObjectNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockStepContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UnlockActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\UnlockRequest::class)]
 final class UnlockObjectNodeTest extends TestCase {
 
 	private const RUN = 'run-aaaaaaaa-0000-0000-0000-000000000001';

@@ -23,6 +23,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Geo;
 
 use OCA\OpenRegister\Search\Service\Geo\GeoFilter;
 use OCA\OpenRegister\Search\Service\Geo\GeoSpatialEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use TypeError;
@@ -32,11 +34,10 @@ use TypeError;
  * as one string of 1/0 per filter (E where the evaluator throws a TypeError),
  * with any PHP warnings raised on the way. Compared with
  * fixtures/geo-spatial-evaluator-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Geo\GeoSpatialEvaluator
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoFilter
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoPoint
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Geo\GeoSpatialEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoPoint::class)]
 class GeoSpatialEvaluatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/geo-spatial-evaluator-golden.json';
 

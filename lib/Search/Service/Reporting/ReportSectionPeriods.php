@@ -108,7 +108,7 @@ final class ReportSectionPeriods {
 	}//end compared()
 
 	/**
-	 * Whether a section lists only the group keys that dropped out of the period:
+	 * Whether a grouped section lists only the group keys that dropped out of the period:
 	 * `missingFromPeriod` together with `compareWithPreviousPeriod`.
 	 *
 	 * @param array<string, mixed> $section The section.
@@ -118,7 +118,9 @@ final class ReportSectionPeriods {
 	 * @spec openspec/changes/report-condition-now-and-missing-keys/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-list-the-keys-missing-from-the-period
 	 */
 	public function listsMissingKeys(array $section): bool {
-		return ($section['missingFromPeriod'] ?? false) === true && ($section['compareWithPreviousPeriod'] ?? false) === true;
+		return ($section['type'] ?? null) === 'grouped'
+			&& ($section['missingFromPeriod'] ?? false) === true
+			&& ($section['compareWithPreviousPeriod'] ?? false) === true;
 	}//end listsMissingKeys()
 
 	/**
@@ -132,21 +134,38 @@ final class ReportSectionPeriods {
 	 * @spec openspec/changes/report-condition-now-and-missing-keys/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-list-the-keys-missing-from-the-period
 	 */
 	public function missingFromPeriod(array $current, array $previous): array {
-		$present = [];
-		foreach ($current as $group) {
-			if (is_numeric($group['value'] ?? null) === true && (float) $group['value'] > 0) {
-				$present[(string) ($group['key'] ?? '')] = true;
-			}
-		}
+		$present = array_flip(self::countedKeys(groups: $current));
 
-		$missing = [];
-		foreach ($previous as $group) {
-			$counted = is_numeric($group['value'] ?? null) === true && (float) $group['value'] > 0;
-			if ($counted === true && isset($present[(string) ($group['key'] ?? '')]) === false) {
-				$missing[] = $group;
-			}
-		}
-
-		return $missing;
+		return array_values(
+			array_filter(
+				$previous,
+				static fn (array $group): bool => self::isCounted(group: $group) === true
+					&& isset($present[(string) ($group['key'] ?? '')]) === false
+			)
+		);
 	}//end missingFromPeriod()
+
+	/**
+	 * The keys of the groups that counted at least one object.
+	 *
+	 * @param array<int, array<string, mixed>> $groups The groups, `{key, value}`.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function countedKeys(array $groups): array {
+		$counted = array_filter($groups, static fn (array $group): bool => self::isCounted(group: $group));
+
+		return array_map(static fn (array $group): string => (string) ($group['key'] ?? ''), array_values($counted));
+	}//end countedKeys()
+
+	/**
+	 * Whether a group counted at least one object.
+	 *
+	 * @param array<string, mixed> $group The group, `{key, value}`.
+	 *
+	 * @return boolean
+	 */
+	private static function isCounted(array $group): bool {
+		return is_numeric($group['value'] ?? null) === true && (float) $group['value'] > 0;
+	}//end isCounted()
 }//end class

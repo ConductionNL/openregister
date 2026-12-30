@@ -37,17 +37,17 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @covers \OCA\OpenRegister\Files\BackgroundJob\ChunkAsVectorSource
- * @covers \OCA\OpenRegister\Search\Db\ViewFormatting
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\ObjectMetadataFields
- * @covers \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Files\Db\Chunk
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[CoversClass(\OCA\OpenRegister\Files\BackgroundJob\ChunkAsVectorSource::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\ObjectMetadataFields::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
 final class MaskViewAndAccessObjectsTest extends TestCase {
 
 	public function testAMaskSubstitutesLongestFirstAndSkipsEmptyNeedles(): void {

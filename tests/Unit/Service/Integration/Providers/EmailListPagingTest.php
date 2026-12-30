@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Integration\Providers\EmailListPaging;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\Providers\EmailListPaging
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\EmailListPaging::class)]
 class EmailListPagingTest extends TestCase {
 
 	public function testWithoutALimitThereIsNoPaging(): void {

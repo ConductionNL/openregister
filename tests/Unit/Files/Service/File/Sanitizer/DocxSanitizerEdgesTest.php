@@ -20,19 +20,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 
 use OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizationRun
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\RelsPrune
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\RelsPrune::class)]
 final class DocxSanitizerEdgesTest extends TestCase {
 
 	private const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';

@@ -45,6 +45,8 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -68,30 +70,29 @@ if (class_exists('OCA\\Bookmarks\\Db\\Bookmark') === false) {
  * inserted entity plus the fields marked updated, compared with
  * tests/Unit/Service/fixtures/link-row-stamp-golden.json.
  * Run with UPDATE_GOLDEN=1 to re-record.
- *
- * @covers \OCA\OpenRegister\Service\DeckLinkService
- * @covers \OCA\OpenRegister\Service\MapLinkService
- * @covers \OCA\OpenRegister\Service\PollLinkService
- * @covers \OCA\OpenRegister\Service\PollRecordWriter
- * @covers \OCA\OpenRegister\Service\PollRowReader
- * @covers \OCA\OpenRegister\Service\BookmarkLinkService
- * @covers \OCA\OpenRegister\Service\CospendLinkService
- * @covers \OCA\OpenRegister\Service\PhotoLinkService
- * @covers \OCA\OpenRegister\Service\LinkTarget
- * @uses   \OCA\OpenRegister\Db\DeckLink
- * @uses   \OCA\OpenRegister\Db\MapLink
- * @uses   \OCA\OpenRegister\Db\PollLink
- * @uses   \OCA\OpenRegister\Db\BookmarkLink
- * @uses   \OCA\OpenRegister\Db\CospendEntryKey
- * @uses   \OCA\OpenRegister\Db\CospendLink
- * @uses   \OCA\OpenRegister\Db\PhotoLink
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Service\BookmarkDraft
- * @uses \OCA\OpenRegister\Service\AlbumLinkRun
- * @uses \OCA\OpenRegister\Service\CospendProjectDraft
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\PollIdentity
  */
+#[CoversClass(\OCA\OpenRegister\Service\DeckLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MapLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PollLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PollRecordWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PollRowReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\BookmarkLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\CospendLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PhotoLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DeckLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PollLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BookmarkLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CospendEntryKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CospendLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PhotoLink::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BookmarkDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AlbumLinkRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CospendProjectDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PollIdentity::class)]
 class LinkRowStampGoldenTest extends TestCase {
 
 	/**

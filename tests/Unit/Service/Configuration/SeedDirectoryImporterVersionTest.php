@@ -23,14 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter::class)]
 class SeedDirectoryImporterVersionTest extends TestCase {
 
 	/**

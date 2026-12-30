@@ -27,15 +27,15 @@ use OCA\OpenRegister\Exception\BpmnImportRefused;
 use OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator;
 use OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary;
 use OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter
- * @uses   \OCA\OpenRegister\Exception\BpmnImportRefused
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BpmnImportRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout::class)]
 class FlowBpmnImporterRefusalTest extends TestCase {
 
 	/**

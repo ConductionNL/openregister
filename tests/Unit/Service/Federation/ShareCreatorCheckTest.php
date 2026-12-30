@@ -24,13 +24,13 @@ use OCA\OpenRegister\Service\Federation\ShareGrantorInterface;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Federation\ShareCreatorCheck
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 class ShareCreatorCheckTest extends TestCase {
 
 	/**

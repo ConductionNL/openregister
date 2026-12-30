@@ -24,19 +24,19 @@ use OCA\OpenRegister\Service\OperationsConsoleJobs;
 use OCA\OpenRegister\Service\OperationsConsoleRules;
 use OCA\OpenRegister\Service\OperationsRuns;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\OperationsRuns
- * @uses \OCA\OpenRegister\Service\OperationsConsoleJobs
- * @uses \OCA\OpenRegister\Service\OperationsConsoleRules
- * @uses \OCA\OpenRegister\Db\BulkJob
- * @uses \OCA\OpenRegister\Db\BulkJob\BulkJobJson
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\RuleRun
- * @uses \OCA\OpenRegister\Db\RuleRunSummary
- */
+#[CoversClass(\OCA\OpenRegister\Service\OperationsRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperationsConsoleJobs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperationsConsoleRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJob\BulkJobJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRunSummary::class)]
 final class OperationsRunsTest extends TestCase {
 
 	/**

@@ -19,6 +19,8 @@ use OCP\Files\Folder;
 use OCP\Files\Storage\IStorage;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -26,10 +28,9 @@ use RuntimeException;
 /**
  * DocumentVersionsTest covers the versions app being off; this covers it on,
  * with a version manager that answers, refuses or is missing.
- *
- * @covers \OCA\OpenRegister\Service\File\DocumentVersions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentVersions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class DocumentVersionsManagerTest extends TestCase {
 
 	protected function setUp(): void {

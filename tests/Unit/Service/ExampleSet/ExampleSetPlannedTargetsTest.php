@@ -28,12 +28,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPlannedTargets;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
 use OCA\OpenRegister\Tests\Unit\Service\ExampleSet\Fake\FakeExampleSetStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetPlannedTargets
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetStore
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPlannedTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetStore::class)]
 class ExampleSetPlannedTargetsTest extends TestCase {
 
 	private function planned(string $register, string $schema, array $data): array {

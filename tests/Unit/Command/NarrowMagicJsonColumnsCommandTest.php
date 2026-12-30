@@ -24,15 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\NarrowMagicJsonColumnsCommand;
 use OCA\OpenRegister\Db\MagicMapper\MagicJsonColumnNarrower;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * @covers \OCA\OpenRegister\Command\NarrowMagicJsonColumnsCommand
  *
  * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
  */
+#[CoversClass(\OCA\OpenRegister\Command\NarrowMagicJsonColumnsCommand::class)]
 class NarrowMagicJsonColumnsCommandTest extends TestCase {
 
 	public function testOffMariaDbItSaysThereIsNothingToNarrow(): void {

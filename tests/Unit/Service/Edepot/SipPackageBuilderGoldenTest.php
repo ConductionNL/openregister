@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\Edepot\MdtoXmlGenerator;
 use OCA\OpenRegister\Service\Edepot\SipPackageBuilder;
 use OCP\IAppConfig;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ZipArchive;
@@ -36,20 +38,19 @@ use OCA\OpenRegister\Service\Edepot\TransferPackageRequest;
  * single and split, plus every refusal: the checksums in each manifest are
  * verified against the bytes they describe, then masked, so only the moment
  * of packaging (PREMIS event time, Bagging-Date) is not pinned literally.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\SipPackageBuilder
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Edepot\BagitPayload
- * @uses \OCA\OpenRegister\Service\Edepot\PremisIdentifier
- * @uses \OCA\OpenRegister\Service\Edepot\SipArchiveWriter
- * @uses \OCA\OpenRegister\Service\Edepot\SipContents
- * @uses \OCA\OpenRegister\Service\Edepot\SipLayout
- * @uses \OCA\OpenRegister\Service\Edepot\SipMetsDocument
- * @uses \OCA\OpenRegister\Service\Edepot\SipPackageRun
- * @uses \OCA\OpenRegister\Service\Edepot\SipPart
- * @uses \OCA\OpenRegister\Service\Edepot\SipPremisDocument
- * @uses \OCA\OpenRegister\Service\Edepot\TransferPackageRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\SipPackageBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\BagitPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\PremisIdentifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\SipArchiveWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\SipContents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\SipLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\SipMetsDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\SipPackageRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\SipPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\SipPremisDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferPackageRequest::class)]
 class SipPackageBuilderGoldenTest extends TestCase {
 
 	/**

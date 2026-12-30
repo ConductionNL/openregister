@@ -460,5 +460,4 @@ final class ReportCondition {
 		$this->fields[$name] = true;
 		return ['field' => $name];
 	}//end nameOperand()
-
 }//end class
