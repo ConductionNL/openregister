@@ -107,11 +107,11 @@ final class LifecycleEdgeModeTest extends TestCase {
 		$template->setRegister('5');
 		$template->setObject(['caseType' => 'ct-1', 'transitions' => json_encode([['id' => 'start', 'fromStatus' => 'a', 'toStatus' => 'b']])]);
 
-		$store = $this->createMock(ObjectOperationsInterface::class);
+		$store = $this->createMock(originalClassName: ObjectOperationsInterface::class);
 		$store->method('findAll')->willReturn([$template]);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($store);
-		$resolver = new LifecycleEdgeResolver(container: $container, logger: $this->createMock(LoggerInterface::class));
+		$resolver = new LifecycleEdgeResolver(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$case = new ObjectEntity();
 		$case->setRegister('5');
@@ -126,7 +126,7 @@ final class LifecycleEdgeModeTest extends TestCase {
 		$mode = new LifecycleEdgeMode(resolver: $resolver, verdicts: null, userSession: $this->session(), inputs: new TransitionInputs());
 		$annotation = $mode->annotationFor(annotation: ['field' => 'status', 'edges' => $edges, 'transitions' => ['close' => []]], object: $case);
 
-		self::assertSame(['start'], array_keys($annotation['transitions']));
-		self::assertSame('status', $annotation['field']);
+		self::assertSame(expected: ['start'], actual: array_keys(array: $annotation['transitions']));
+		self::assertSame(expected: 'status', actual: $annotation['field']);
 	}//end testWithAResolverTheDefinitionsEdgesAreTheTransitions()
 }
