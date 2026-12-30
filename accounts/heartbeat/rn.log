@@ -2024,3 +2024,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T10:53:28Z rn-8 end ConductionNL/opencatalogi#4124 nextcloud-vue#3844 (search endpoint sources) and #3845 (file-pair widget) open for review; opencatalogi branch feature/4124/declarative-pages-own-gap converts /search, redaction page next; reviewed filinq#3471 and hermiq#3080 (CHANGES: red checks)
 - 2026-12-30T10:53:28Z rn-8 run-end 29m reason:other: story claim kept, next step needs the redaction page conversion in a fresh run stories:ConductionNL/opencatalogi#4124
 2026-12-30T10:49:43Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:55:39Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
