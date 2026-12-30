@@ -487,6 +487,7 @@ Controller/Support/BulkControllerServices.php,10,Controller,Access,Access/Contro
 Controller/Support/BulkBatchWriter.php,,Controller,,,,,Core
 Controller/Support/BulkRefusals.php,,Controller,,,,,Core
 Controller/Support/BulkSaveResponses.php,,Controller,,,,,Core
+Controller/Support/BulkSaveSummaries.php,,Controller,,,,,Core
 Controller/Support/BulkJobsControllerServices.php,10,Controller,Flows,Flows/Controller/Support/BulkJobsControllerServices.php,0,,Processes
 Controller/Support/BulkJobsDomain.php,16,Controller,Flows,Flows/Controller/Support/BulkJobsDomain.php,0,,Processes
 Controller/Support/BulkJobsPlatform.php,15,Controller,Flows,Flows/Controller/Support/BulkJobsPlatform.php,0,,Processes
