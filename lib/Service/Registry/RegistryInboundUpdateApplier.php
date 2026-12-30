@@ -121,27 +121,31 @@ class RegistryInboundUpdateApplier {
 		}
 
 		if ($update->subscriptionState === RegistrySubscription::STATE_FAILED) {
-			$this->settle(row: $row, state: RegistrySubscription::STATE_FAILED, reason: self::failureReason(update: $update));
+			$this->settle(row: $row, reason: self::failureReason(update: $update));
 			return false;
 		}
 
 		if (count($update->properties) === 0) {
-			$this->settle(row: $row, state: RegistrySubscription::STATE_ACTIVE, reason: null);
+			$this->settle(row: $row, reason: null);
 		}
 
 		return true;
 	}//end settleRequested()
 
 	/**
-	 * Store a requested row's new state and refusal reason.
+	 * Store a requested row's outcome: failed with the reason given, or active when there is none.
 	 *
 	 * @param RegistrySubscription $row    The requested subscription.
-	 * @param string               $state  Its new state.
-	 * @param string|null          $reason Why it failed, or null.
+	 * @param string|null          $reason Why it failed, or null when it is now active.
 	 *
 	 * @return void
 	 */
-	private function settle(RegistrySubscription $row, string $state, ?string $reason): void {
+	private function settle(RegistrySubscription $row, ?string $reason): void {
+		$state = RegistrySubscription::STATE_ACTIVE;
+		if ($reason !== null) {
+			$state = RegistrySubscription::STATE_FAILED;
+		}
+
 		$row->setRefusalReason($reason);
 		$row->moveTo(state: $state);
 		$this->subscriptionMapper->save(subscription: $row);

@@ -27,18 +27,18 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePayload
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePayload::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectWriteNestedFieldsBehaviourTest extends TestCase {
 
 	/**

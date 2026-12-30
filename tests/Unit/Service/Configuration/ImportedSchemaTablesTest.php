@@ -39,6 +39,8 @@ use RuntimeException;
  * @spec openspec/specs/schema-import/spec.md
  */
 #[CoversClass(ImportedSchemaTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ImportedSchemaTablesTest extends TestCase
 {
 

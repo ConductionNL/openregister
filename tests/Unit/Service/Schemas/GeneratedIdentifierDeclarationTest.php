@@ -20,9 +20,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
-use OCA\OpenRegister\Service\Schemas\SequenceDraw;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,9 +34,9 @@ use PHPUnit\Framework\TestCase;
  * and reads back another is an import that advances the wrong counter, or no
  * counter, and the collision does not surface until the hundred-and-twentieth
  * create. So every rendering case is read straight back.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SequenceDraw::class)]
 class GeneratedIdentifierDeclarationTest extends TestCase {
 
 	/**

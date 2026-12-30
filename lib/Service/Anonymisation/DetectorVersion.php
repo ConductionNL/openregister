@@ -194,16 +194,30 @@ final class DetectorVersion implements JsonSerializable {
 
 		$datasets = [];
 		foreach ($value as $dataset) {
-			if (is_array($dataset) === false || self::text(value: ($dataset['name'] ?? null)) === self::UNKNOWN) {
-				continue;
+			$entry = self::dataset(value: $dataset);
+			if ($entry !== null) {
+				$datasets[] = $entry;
 			}
-
-			$datasets[] = [
-				'name' => self::text(value: $dataset['name']),
-				'version' => self::text(value: ($dataset['version'] ?? null)),
-			];
 		}
 
 		return $datasets;
 	}//end datasetList()
+
+	/**
+	 * One dataset entry as its name and version, or null when it names no dataset.
+	 *
+	 * @param mixed $value One entry of the stored dataset list.
+	 *
+	 * @return array{name: string, version: string}|null The entry, or null to skip it.
+	 */
+	private static function dataset(mixed $value): ?array {
+		if (is_array($value) === false || self::text(value: ($value['name'] ?? null)) === self::UNKNOWN) {
+			return null;
+		}
+
+		return [
+			'name' => self::text(value: $value['name']),
+			'version' => self::text(value: ($value['version'] ?? null)),
+		];
+	}//end dataset()
 }//end class

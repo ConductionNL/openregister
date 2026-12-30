@@ -708,7 +708,7 @@ class NoteService implements NoteServiceInterface {
 			$this->commentsManager->save($comment);
 		}
 
-		return $this->commentToArray(comment: $comment);
+		return $this->view->commentToArray(comment: $comment);
 	}//end unlinkNote()
 
 	/**

@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * One run record per set in app config; at most one run of a set is queued or running.
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The service joins the catalogue, installer, remover, lock and job list by design.
  */
@@ -156,7 +156,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return array<int, array{id: string, apps: array<int, string>, loaded: bool, run: array<string, mixed>|null}>
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	#[\Override]
 	public function sets(): array {
@@ -188,7 +188,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	#[\Override]
@@ -207,7 +207,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
 	 */
 	#[\Override]
 	public function startRefreshingInstall(string $set, array $adopt=[]): array {
@@ -351,7 +351,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-new-passwords-are-shown-once
+	 * @spec openspec/specs/example-sets/spec.md#requirement-new-passwords-are-shown-once
 	 */
 	#[\Override]
 	public function status(string $set): ?array {
@@ -377,7 +377,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
 	 */
 	#[\Override]
 	public function activeRun(string $set): ?array {
@@ -396,7 +396,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-finished-run-records-the-memory-it-used
 	 */
 	#[\Override]

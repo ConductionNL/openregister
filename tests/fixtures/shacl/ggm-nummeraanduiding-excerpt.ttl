@@ -1,0 +1,534 @@
+# Excerpt of the Gemeentelijk Gegevensmodel v3.0.0 shapes file, recorded 27 Dec 2026:
+# https://github.com/Gemeente-Delft/Gemeentelijk-Gegevensmodel (v3.0.0/linked data/Gemeentelijk Gegevensmodel Linked Data-shapes.ttl)
+# Licence: EUPL-1.2. Holds the bag Nummeraanduiding shapes and three unrelated classes, for ShapeSlicerTest.
+
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dc: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+<https://lod.gemeentelijkgegevensmodel.nl/shapes/kern/bag/nummeraanduiding>
+  a sh:NodeShape ;
+  rdfs:label "Nummeraanduiding"@nl ;
+  dc:identifier "EAID_32A22BC6_89EC_44af_8D7D_79B12311AE2D" ;
+  sh:property [
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "geconstateerd"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/geconstateerd>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description "De datum waarop de object in de BAG formeel is ingetrokken."@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "datumEinde"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/datumeinde>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/buurt> ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "Ligt in"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/ligt-in-buurt>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "Een door of namens het bevoegd gemeentelijk orgaan ten aanzien van een adresseerbaar object toegekende nadere toevoeging aan een huisnummer of een combinatie van huisnummer en huisletter."@nl ;
+    sh:maxCount 1 ;
+    sh:maxLength 4 ;
+    sh:minCount 1 ;
+    sh:name "huisnummertoevoeging"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/huisnummertoevoeging>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/rsgbplus/rsgb/kern-rsgb/gebied> ;
+    sh:name "ligt in"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/ligt-in-gebied>
+  ], [
+    sh:datatype xsd:integer ;
+    sh:description "Het unieke nummer van het brondocument"@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "documentnummer"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/documentnummer>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description "De datum op basis waarvan een opname of mutatie van gegevens ten aanzien van een BAG-object heeft plaatsgevonden."@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "documentdatum"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/documentdatum>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats> ;
+    sh:maxCount 1 ;
+    sh:name "Ligt in"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/ligt-in-woonplaats>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "De door PostNL vastgestelde code behorende bij een bepaalde combinatie van een naam van een woonplaats, naam van een openbare ruimte en een huisnummer"@nl ;
+    sh:maxCount 1 ;
+    sh:maxLength 6 ;
+    sh:minCount 1 ;
+    sh:name "postcode"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/postcode>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte> ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "Ligt aan"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/ligt-aan>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description """Definitie
+EindGeldigheid is de datum waarop de periode van geldigheid van een versie van een BAG-object eindigt. Bijvoorbeeld als gevolg van de vaststelling van een nieuw brondocument. Wanneer er geen tijdstip is ingevuld, dan is de versie nog geldig. Dit tijdstip wordt vastgelegd in de eindGeldigheid.
+Beschrijving
+Tot deze datum zijn gegevens in de BAG geldig. Iedere keer als een gegeven van een object verandert, zetten we bij de laatste gegevens van dat object een datum EindGeldigheid. Wanneer er geen tijdstip EindGeldigheid is ingevuld, is die versie van het object nog geldig."""@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "eindeGeldigheid"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/eindegeldigheid>
+  ], [
+    sh:datatype <http://www.opengis.net/ont/geosparql#wktLiteral> ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "geometrie"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/geometrie>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "Unieke identificatiecode van het object"@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "identificatie"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/identificatie>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "Een door of namens het bevoegd gemeentelijk orgaan ten aanzien van een adresseerbaar object toegekende toevoeging aan een huisnummer in de vorm van een alfanumeriek teken."@nl ;
+    sh:maxCount 1 ;
+    sh:maxLength 1 ;
+    sh:name "huisletter"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/huisletter>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusnummeraanduiding> ;
+    sh:description """De levenscyclus van een nummeraanduiding, waarin de betreffende nummeraanduiding zich bevindt.
+
+- Naamgeving uitgegeven
+- Naamgeving ingetrokken"""@nl ;
+    sh:in (
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusnummeraanduiding/naamgeving-uitgegeven>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusnummeraanduiding/naamgeving-ingetrokken>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusnummeraanduiding/onbekend>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusnummeraanduiding/leeg>
+   ) ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "status"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/status>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeadresseerbaarobject> ;
+    sh:description "Het type addresseerbaarobject (landelijke identificatie) wat door de nummeraanduiding wordt aangeduid."@nl ;
+    sh:in (
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeadresseerbaarobject/verblijfsobject>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeadresseerbaarobject/ligplaats>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeadresseerbaarobject/standplaats>
+   ) ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "typeAdresseerbaarObject"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/typeadresseerbaarobject>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/rsgbplus/rsgb/kern-rsgb/vestiging> ;
+    sh:description "De ADRESSEERBAAR OBJECT AANDUIDING bij het BENOEMD OBJECT waarin de VESTIGING (één van) haar lokatie(s) heeft en die bij inschrijving gekozen is als vestigingssadres."@nl ;
+    sh:name "heeft als locatie-adres"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/heeft-als-locatie-adres>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/interne-organisatie/vastgoed/locatieaanduidingwozobject> ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "verwijst naar"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/verwijst-naar>
+  ], [
+    sh:datatype xsd:integer ;
+    sh:description "Een door of namens het bevoegd gemeentelijk orgaan ten aanzien van een adresseerbaar object toegekende nummering."@nl ;
+    sh:maxCount 1 ;
+    sh:maxLength 5 ;
+    sh:minCount 1 ;
+    sh:name "huisnummer"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/huisnummer>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description "Definitie BeginGeldigheid is de datum waarop een versie van een BAG-object geldig is in de werkelijkheid conform de ingangsdatum in het brondocument. Dit tijdstip wordt vastgelegd in de beginGeldigheid. Als er geen expliciete ingangsdatum van geldigheid is opgenomen, wordt de datum van het brondocument overgenomen. Beschrijving Vanaf deze datum zijn gegevens in de BAG geldig. Bij elke verandering in de BAG zetten we een datum BeginGeldigheid . Wanneer er geen startdatum van geldigheid is, dan gebruiken we de datum van het brondocument als startdatum"@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "beginGeldigheid"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/begingeldigheid>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description "Datum waarop het object is ontstaan"@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "datumIngang"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/datumingang>
+  ], [
+    sh:datatype xsd:integer ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "versie"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding/versie>
+  ] ;
+  sh:targetClass <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding> .
+
+<https://lod.gemeentelijkgegevensmodel.nl/shapes/kern/bag/statusnummeraanduiding>
+  a sh:NodeShape ;
+  rdfs:label "statusNummeraanduiding"@nl ;
+  sh:property [ sh:path rdfs:label ], [ sh:path skos:notation ], [ sh:path skos:definition ], [
+    sh:hasValue <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusnummeraanduiding> ;
+    sh:path rdf:type
+  ], [
+    sh:hasValue <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusnummeraanduiding> ;
+    sh:path skos:inScheme
+  ] ;
+  sh:targetClass <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusnummeraanduiding> .
+
+<https://lod.gemeentelijkgegevensmodel.nl/shapes/kern/bag/openbareruimte>
+  a sh:NodeShape ;
+  rdfs:label "OpenbareRuimte"@nl ;
+  dc:identifier "EAID_BFE30E32_8CB9_4272_A559_9FB3FD74DACC" ;
+  sh:property [
+    sh:datatype xsd:boolean ;
+    sh:description "Een aanduiding waarmee kan worden aangegeven dat een object in de registratie is opgenomen als gevolg van een feitelijke constatering, zonder dat er op het moment van opname sprake is van een formele grondslag voor deze opname"@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "geconstateerd"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/geconstateerd>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "Het laagste en het hoogste huisnummer, zijnde even getallen, van de objecten waaraan NUMMERAANDUIDINGen zijn toegekend die gerelateerd zijn aan de OPENBARE RUIMTE en die gelegen zijn aan één van beide zijden van de OPENBARE RUIMTE."@nl ;
+    sh:maxCount 1 ;
+    sh:maxLength 11 ;
+    sh:minCount 1 ;
+    sh:name "Huisnummerrange even nummers"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/huisnummerrange-even-nummers>
+  ], [
+    sh:datatype xsd:integer ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "versie"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/versie>
+  ], [
+    sh:datatype xsd:integer ;
+    sh:description "Het unieke nummer van het brondocument"@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "documentnummer"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/documentnummer>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description "Datum waarop het object is ontstaan"@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "datumIngang"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/datumingang>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusopenbareruimte> ;
+    sh:description "De fase van de levenscyclus van een OPENBARE RUIMTE, waarin de betreffende  OPENBARE RUIMTE zich bevindt"@nl ;
+    sh:in (
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusopenbareruimte/naamgeving-uitgegeven>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusopenbareruimte/naamgeving-ingetrokken>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusopenbareruimte/onbekend>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statusopenbareruimte/leeg>
+   ) ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "status"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/status>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeringopenbareruimte> ;
+    sh:description """De aard van de als zodanig benoemde OPENBARE
+RUIMTE."""@nl ;
+    sh:in (
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeringopenbareruimte/weg>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeringopenbareruimte/water>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeringopenbareruimte/spoorbaan>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeringopenbareruimte/terrein>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeringopenbareruimte/kunstwerk>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeringopenbareruimte/landschappelijk-gebied>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeringopenbareruimte/functioneel-gebied>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeringopenbareruimte/administratief-gebied>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeringopenbareruimte/onbekend>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/typeringopenbareruimte/leeg>
+   ) ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "typeOpenbareruimte"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/typeopenbareruimte>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "De unieke aanduiding van een OPENBARE RUIMTE."@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "identificatie"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/identificatie>
+  ], [
+    sh:datatype <http://www.opengis.net/ont/geosparql#wktLiteral> ;
+    sh:description "De geometrische representatie van de openbare ruimte als een lijn."@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "wegsegment"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/wegsegment>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/rsgbplus/rsgb/archief/kern-rsgb/buurt> ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "ligt in"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/ligt-in-buurt>
+  ], [
+    sh:datatype <http://www.opengis.net/ont/geosparql#wktLiteral> ;
+    sh:description "De tweedimensionale geometrische representatie van de omtrekken van de openbare ruimte."@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "geometrie"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/geometrie>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats> ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "Ligt in"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/ligt-in-woonplaats>
+  ], [
+    sh:datatype xsd:dateTime ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "documentdatum"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/documentdatum>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "Het laagste en het hoogste huisnummer, zijnde oneven getallen, van de objecten waaraan NUMMERAANDUIDINGen zijn toegekend die gerelateerd zijn aan de OPENBARE RUIMTE en die gelegen zijn aan één van beide zijden van de OPENBARE RUIMTE."@nl ;
+    sh:maxCount 1 ;
+    sh:maxLength 11 ;
+    sh:minCount 1 ;
+    sh:name "Huisnummerrange oneven nummers"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/huisnummerrange-oneven-nummers>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description "Definitie BeginGeldigheid is de datum waarop een versie van een BAG-object geldig is in de werkelijkheid conform de ingangsdatum in het brondocument. Dit tijdstip wordt vastgelegd in de beginGeldigheid. Als er geen expliciete ingangsdatum van geldigheid is opgenomen, wordt de datum van het brondocument overgenomen. Beschrijving Vanaf deze datum zijn gegevens in de BAG geldig. Bij elke verandering in de BAG zetten we een datum BeginGeldigheid . Wanneer er geen startdatum van geldigheid is, dan gebruiken we de datum van het brondocument als startdatum"@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "begingeldigheid"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/begingeldigheid>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/buurt> ;
+    sh:minCount 1 ;
+    sh:name "Ligt in"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/ligt-in-buurt-2>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "Bevat de naam van de openbare ruimte ten behoeve van visualisatie."@nl ;
+    sh:maxCount 1 ;
+    sh:maxLength 80 ;
+    sh:minCount 1 ;
+    sh:name "labelNaam"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/labelnaam>
+  ], [
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:maxLength 80 ;
+    sh:minCount 1 ;
+    sh:name "straatcode"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/straatcode>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description """Definitie
+EindGeldigheid is de datum waarop de periode van geldigheid van een versie van een BAG-object eindigt. Bijvoorbeeld als gevolg van de vaststelling van een nieuw brondocument. Wanneer er geen tijdstip is ingevuld, dan is de versie nog geldig. Dit tijdstip wordt vastgelegd in de eindGeldigheid.
+Beschrijving
+Tot deze datum zijn gegevens in de BAG geldig. Iedere keer als een gegeven van een object verandert, zetten we bij de laatste gegevens van dat object een datum EindGeldigheid. Wanneer er geen tijdstip EindGeldigheid is ingevuld, is die versie van het object nog geldig."""@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "eindGeldigheid"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/eindgeldigheid>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "De officiële straatnaam zoals door het bevoegd gemeentelijk orgaan is vastgesteld, zo nodig ingekort conform de specificaties van de NEN 5825."@nl ;
+    sh:maxCount 1 ;
+    sh:maxLength 24 ;
+    sh:minCount 1 ;
+    sh:name "straatnaam"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/straatnaam>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description "De datum waarop de object in de BAG formeel is ingetrokken."@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "datumEinde"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/datumeinde>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "Het laagste en het hoogste huisnummer van de objecten waaraan NUMMERAANDUIDINGen zijn toegekend die gerelateerd zijn aan de OPENBARE RUIMTE in die gevallen dat aan één of beide zijden van de OPENBARE RUIMTE zowel even als oneven huisnummers voorkomen dan wel dat even en/of oneven huisnummers aan beide zijden van de openbare ruimte voorkomen."@nl ;
+    sh:maxCount 1 ;
+    sh:maxLength 11 ;
+    sh:minCount 1 ;
+    sh:name "Huisnummerrange even en oneven nummers"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/huisnummerrange-even-en-oneven-nummers>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "Een door het bevoegde gemeentelijke orgaan aan een OPENBARE RUIMTE toegekende benaming"@nl ;
+    sh:maxCount 1 ;
+    sh:maxLength 80 ;
+    sh:minCount 1 ;
+    sh:name "naamOpenbareruimte"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte/naamopenbareruimte>
+  ] ;
+  sh:targetClass <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/openbareruimte> .
+
+<https://lod.gemeentelijkgegevensmodel.nl/shapes/kern/bag/woonplaats>
+  a sh:NodeShape ;
+  rdfs:label "Woonplaats"@nl ;
+  dc:identifier "EAID_24BDA4BA_CFCC_4e3f_8305_671F4ED7C502" ;
+  sh:property [
+    sh:datatype xsd:string ;
+    sh:description "De officiële plaatsnaam conform NEN"@nl ;
+    sh:maxCount 1 ;
+    sh:maxLength 24 ;
+    sh:minCount 1 ;
+    sh:name "woonplaatsnaamNEN"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/woonplaatsnaamnen>
+  ], [
+    sh:datatype xsd:integer ;
+    sh:description "Het unieke nummer van het brondocument"@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "documentnummer"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/documentnummer>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description """Definitie
+EindGeldigheid is de datum waarop de periode van geldigheid van een versie van een BAG-object eindigt. Bijvoorbeeld als gevolg van de vaststelling van een nieuw brondocument. Wanneer er geen tijdstip is ingevuld, dan is de versie nog geldig. Dit tijdstip wordt vastgelegd in de eindGeldigheid.
+Beschrijving
+Tot deze datum zijn gegevens in de BAG geldig. Iedere keer als een gegeven van een object verandert, zetten we bij de laatste gegevens van dat object een datum EindGeldigheid. Wanneer er geen tijdstip EindGeldigheid is ingevuld, is die versie van het object nog geldig."""@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "eindGeldigheid"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/eindgeldigheid>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "De unieke aanduiding van een WOONPLAATS, zoals opgenomen in de landelijke woonplaatsentabel."@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "identificatie"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/identificatie>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description "Datum waarop het object is ontstaan"@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "datumIngang"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/datumingang>
+  ], [
+    sh:datatype xsd:boolean ;
+    sh:description "Een aanduiding waarmee kan worden aangegeven dat een object in de registratie is opgenomen als gevolg van een feitelijke constatering, zonder dat er op het moment van opname sprake is van een formele grondslag voor deze opname."@nl ;
+    sh:maxCount 1 ;
+    sh:name "geconstateerd"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/geconstateerd>
+  ], [
+    sh:datatype xsd:dateTime ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "tijdstipRegistratie"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/tijdstipregistratie>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description "De datum waarop het brondocument is vastgesteld"@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "documentdatum"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/documentdatum>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statuswoonplaats> ;
+    sh:description "De fase van de levenscyclus van een WOONPLAATS, waarin de betreffende WOONPLAATS zich bevindt."@nl ;
+    sh:in (
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statuswoonplaats/woonplaats-aangewezen>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statuswoonplaats/woonplaats-ingetrokken>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statuswoonplaats/onbekend>
+     <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/statuswoonplaats/leeg>
+   ) ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "status"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/status>
+  ], [
+    sh:datatype xsd:string ;
+    sh:description "De door het bevoegde gemeentelijke orgaan aan een WOONPLAATS toegekende benaming."@nl ;
+    sh:maxCount 1 ;
+    sh:maxLength 80 ;
+    sh:minCount 1 ;
+    sh:name "woonplaatsnaam"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/woonplaatsnaam>
+  ], [
+    sh:class <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/gemeente> ;
+    sh:name "Ligt in"@nl ;
+    sh:nodeKind sh:IRI ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/ligt-in>
+  ], [
+    sh:datatype xsd:date ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "voorkomen"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/voorkomen>
+  ], [
+    sh:datatype xsd:dateTime ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "tijdstipActief"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/tijdstipactief>
+  ], [
+    sh:datatype <http://www.opengis.net/ont/geosparql#wktLiteral> ;
+    sh:description "De tweedimensionale geometrische representatie van het vlak dat wordt gevormd door de omtrekken van een woonplaats."@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "geometrie"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/geometrie>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description "De datum waarop de object in de BAG formeel is ingetrokken."@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "datumEinde"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/datumeinde>
+  ], [
+    sh:datatype xsd:integer ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "versie"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/versie>
+  ], [
+    sh:datatype xsd:date ;
+    sh:description """Definitie
+BeginGeldigheid is de datum waarop een versie van een BAG-object geldig is in de werkelijkheid conform de ingangsdatum in het brondocument. Dit tijdstip wordt vastgelegd in de beginGeldigheid. Als er geen expliciete ingangsdatum van geldigheid is opgenomen, wordt de datum van het brondocument overgenomen.
+Beschrijving
+Vanaf deze datum zijn gegevens in de BAG geldig. Bij elke verandering in de BAG zetten we een datum BeginGeldigheid . Wanneer er geen startdatum van geldigheid is, dan gebruiken we de datum van het brondocument als startdatum"""@nl ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "beginGeldigheid"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/begingeldigheid>
+  ], [
+    sh:datatype xsd:dateTime ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "eindRegistratie"@nl ;
+    sh:path <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats/eindregistratie>
+  ] ;
+  sh:targetClass <https://lod.gemeentelijkgegevensmodel.nl/kern/bag/woonplaats> .
+

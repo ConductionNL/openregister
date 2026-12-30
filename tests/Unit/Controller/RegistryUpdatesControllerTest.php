@@ -38,9 +38,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\RegistryUpdatesController
- */
 class RegistryUpdatesControllerTest extends TestCase {
 
 	private RegistrySubscriptionService&MockObject $subscriptions;

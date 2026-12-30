@@ -51,7 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaLookup;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch;
@@ -59,7 +59,7 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo;
 use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaSaveCheckState;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads;
 use OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
@@ -309,7 +309,10 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->eventDispatcher    = $services->eventDispatcher;
 		$this->validator          = $services->validator;
 		$this->logger             = $services->logger;
-		$this->configurationCheck = new ConfigurationCheck(calendarDates: $services->calendarDates);
+		$this->configurationCheck = new ConfigurationCheck(
+			calendarDates: $services->checks?->calendarDates(),
+			shapesBodies: $services->checks?->shapesBodies()
+		);
 		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->cacheFactory);
 		$this->cacheFactory       = $services->cacheFactory;
 		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->cacheFactory);
@@ -2768,6 +2771,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			SchemaDeclarationOrder::HINGE => static fn () => $advisory->checkHinge(schema: $schema),
 			SchemaDeclarationOrder::SURVIVORSHIP => static fn () => $advisory->checkSurvivorship(schema: $schema),
 			SchemaDeclarationOrder::MERGE => static fn () => $advisory->checkMerge(schema: $schema),
+			SchemaDeclarationOrder::PROCESSING => static fn () => $records->checkProcessing(schema: $schema),
 			SchemaDeclarationOrder::SEARCH_RESULT => static fn () => $records->checkSearchResult(schema: $schema),
 		];
 	}//end dataSteps()

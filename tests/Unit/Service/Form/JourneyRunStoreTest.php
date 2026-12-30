@@ -22,19 +22,19 @@ use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyRunStore;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\JourneyRunStore
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses \OCA\OpenRegister\Service\Form\FormSubmission
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitter
- * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
- * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRunStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingCommit::class)]
 final class JourneyRunStoreTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;
@@ -142,7 +142,7 @@ final class JourneyRunStoreTest extends TestCase {
 	}//end testOnlyAForEachWriteRepeats()
 
 	/**
-	 * A commit hands the writes, the answers and the submitter's scope to submit(), with the Idempotency-Key.
+	 * A commit hands the submission (writes, answers, the submitter's scope) to submit(), with the Idempotency-Key.
 	 *
 	 * @return void
 	 */
@@ -155,7 +155,7 @@ final class JourneyRunStoreTest extends TestCase {
 			)
 			->willReturn(['committed' => true]);
 
-		$out = $this->store()->commit(writes: $writes, answers: ['kind' => 'a'], submitter: new FormSubmitter(scope: 'journey-1'), idempotencyKey: 'key-1');
+		$out = $this->store()->commit(submission: new FormSubmission(writes: $writes, payload: ['kind' => 'a'], submitter: new FormSubmitter(scope: 'journey-1')), idempotencyKey: 'key-1');
 
 		$this->assertSame(['committed' => true], $out);
 	}//end testACommitIsOneSubmitWithTheIdempotencyKey()
@@ -171,7 +171,7 @@ final class JourneyRunStoreTest extends TestCase {
 			->with($this->callback(static fn (FormSubmission $s): bool => $s->writes === [$destination] && $s->payload === ['kind' => 'a'] && $s->draftId === 'd-1'))
 			->willReturn(['id' => 'd-1', 'status' => 'draft']);
 
-		$out = $this->store()->saveDraft(destination: $destination, answers: ['kind' => 'a'], submitter: new FormSubmitter(draftId: 'd-1'));
+		$out = $this->store()->saveDraft(submission: new FormSubmission(writes: [$destination], payload: ['kind' => 'a'], submitter: new FormSubmitter(draftId: 'd-1')));
 
 		$this->assertSame(['id' => 'd-1', 'status' => 'draft'], $out);
 	}//end testADraftIsSavedIntoTheDestination()

@@ -227,12 +227,23 @@ class LinkJourneyGuard {
 			return null;
 		}
 
+		return self::liveObject(object: $object);
+	}//end read()
+
+	/**
+	 * The object when it is an entity and not soft-deleted, else null.
+	 *
+	 * @param mixed $object What the lookup returned.
+	 *
+	 * @return ObjectEntity|null The live object.
+	 */
+	private static function liveObject(mixed $object): ?ObjectEntity {
 		if ($object instanceof ObjectEntity === false || $object->isSoftDeleted() === true) {
 			return null;
 		}
 
 		return $object;
-	}//end read()
+	}//end liveObject()
 
 	/**
 	 * Whether the caller holds the update right on the object; false when it cannot be asked.

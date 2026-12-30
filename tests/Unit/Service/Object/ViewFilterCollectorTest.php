@@ -22,12 +22,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\ViewFilterCollector;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ViewFilterCollector
- * @uses   \OCA\OpenRegister\Support\FilterParams
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ViewFilterCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
 class ViewFilterCollectorTest extends TestCase {
 
 	/**

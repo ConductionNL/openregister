@@ -56,6 +56,8 @@ use RuntimeException;
 #[UsesClass(FederatedConfigTransport::class)]
 #[UsesClass(GitHubApiBase::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubFileBudget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubFileSelection::class)]
 final class GitHubRepoReaderTest extends TestCase {
 
 	/**
@@ -217,7 +219,7 @@ final class GitHubRepoReaderTest extends TestCase {
 	/**
 	 * The service's reader reads a package anonymously from the configured API base.
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function testTheServiceReadsAPackageFromTheConfiguredApiBase(): void {
 		$tarball   = self::tarball(['root/larpinq-skill.json' => '{}']);

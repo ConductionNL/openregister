@@ -32,11 +32,10 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger::class)]
 class RuleReachLedgerTest extends TestCase {
 
 	/**

@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
  */
 
 declare(strict_types=1);
@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\ConditionOperatorComparer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -49,9 +50,8 @@ class ConditionOperatorComparerTest extends TestCase {
 	 * @param bool   $holds    Whether it holds.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testOperators(?string $operator, mixed $actual, mixed $expected, bool $holds): void {
 		self::assertSame(expected: $holds, actual: $this->comparer->compare(condition: ['op' => $operator, 'value' => $expected], actual: $actual));
 	}

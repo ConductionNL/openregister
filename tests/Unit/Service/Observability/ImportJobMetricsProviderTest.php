@@ -32,15 +32,15 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\ImportJobMetricsProvider
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\ImportJobMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 final class ImportJobMetricsProviderTest extends TestCase {
 
 	/**

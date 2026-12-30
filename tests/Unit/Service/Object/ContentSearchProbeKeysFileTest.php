@@ -26,14 +26,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\ContentSearchProbes;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The lists hold the keys the constants named, and the probe drops every one of them while
  * keeping the search terms and property filters.
- *
- * @covers \OCA\OpenRegister\Service\Object\ContentSearchProbes
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ContentSearchProbes::class)]
 class ContentSearchProbeKeysFileTest extends TestCase {
 	private const DROPPED = [
 		'_limit', '_offset', '_page', '_facetable', '_facets', '_aggregations', '_extend', '_fields',

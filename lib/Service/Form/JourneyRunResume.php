@@ -34,7 +34,7 @@ use OCP\IL10N;
  * rules to the first step whose fields are not all answered. Every miss
  * answers the same 404, so a resume is not an oracle for which runs exist.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
  */
 class JourneyRunResume {
 
@@ -63,7 +63,7 @@ class JourneyRunResume {
 	 *
 	 * @throws FormSubmitRefusedException 404 no such run.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function run(JourneyDefinition $journey, array $destination, FormSubmitter $runner): array {
 		$draft = $this->ownDraft(destination: $destination, submitter: $runner);
@@ -106,7 +106,7 @@ class JourneyRunResume {
 	 *
 	 * @return array<string, mixed> The answers, keyed by field name.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public static function answersFrom(array $write, array $data): array {
 		$mapping = $write['mapping'] ?? null;
@@ -177,9 +177,10 @@ class JourneyRunResume {
 		$given   = array_keys(array_filter($answers, static fn (mixed $value): bool => $value !== null));
 		$current = $journey->stepIds()[0];
 		$visited = [];
+		$holds   = fn (array $when): bool => $this->conditions->holds(condition: $when, values: $answers);
 		while (isset($visited[$current]) === false && array_diff($journey->fieldsOf(stepId: $current), $given) === []) {
 			$visited[$current] = true;
-			$next = $journey->nextAfter(stepId: $current, answers: $answers, conditions: $this->conditions);
+			$next = $journey->nextAfter(stepId: $current, holds: $holds);
 			if ($next === null) {
 				return $current;
 			}

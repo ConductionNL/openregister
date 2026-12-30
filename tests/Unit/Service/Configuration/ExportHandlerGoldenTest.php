@@ -36,6 +36,8 @@ use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,30 +47,31 @@ use Psr\Log\LoggerInterface;
  * exported document and every collaborator call with
  * `fixtures/export-config-golden.json`. Set `OR_GOLDEN_WRITE=1` to
  * regenerate the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ExportHandler
- * @covers \OCA\OpenRegister\Service\Configuration\ExportSlugMaps
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationExportRun
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
- * @uses \OCA\OpenRegister\Service\Configuration\ExportHandlerMappers
- * @uses \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ExportHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ExportSlugMaps::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerLinked::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerScoping::class)]
 class ExportHandlerGoldenTest extends TestCase {
 
 	/**

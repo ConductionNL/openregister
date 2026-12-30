@@ -163,31 +163,60 @@ class PdfTextLayerWords {
 	 * @return list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}> The words.
 	 */
 	private function pageWords(array $rows, array $page): array {
-		['number' => $number, 'size' => $size] = $page;
-		$runs = $this->runs(rows: $rows);
+		$runs  = $this->runs(rows: $rows);
 		$words = [];
-		foreach ($runs as $index => $run) {
-			$width = $this->measurableWidth(runs: $runs, index: $index);
-			if ($width <= 0.0) {
-				continue;
-			}
-
-			// An OCR engine's word box can start at the word's second glyph (Tesseract
-			// left a BSN's leading 1 outside its box), so every word also reaches one
-			// character to its left.
-			$lead = $this->charWidthOf(runs: $runs, index: $index);
-			foreach ($this->split(run: $run, width: $width) as [$token, $tokenRun, $tokenWidth]) {
-				$tokenRun['x']    -= $lead;
-				$tokenRun['width'] = ($tokenWidth + $lead);
-				$box = $this->box(run: $tokenRun, size: $size);
-				if ($this->hasArea(box: $box) === true) {
-					$words[] = ['text' => $token, 'page' => $number, 'box' => $box];
-				}
-			}
+		foreach (array_keys($runs) as $index) {
+			$words = array_merge($words, $this->runWords(runs: $runs, index: $index, page: $page));
 		}
 
 		return $words;
 	}//end pageWords()
+
+	/**
+	 * The words of one run, each with its box on the page.
+	 *
+	 * @param list<array{text: string, x: float, y: float, size: float}>              $runs  The page's runs.
+	 * @param int                                                                     $index The run.
+	 * @param array{number: int, size: array{0: float, 1: float, 2: float, 3: float}} $page  The page.
+	 *
+	 * @return list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}> The words, none when the run cannot be placed.
+	 */
+	private function runWords(array $runs, int $index, array $page): array {
+		$width = $this->measurableWidth(runs: $runs, index: $index);
+		if ($width <= 0.0) {
+			return [];
+		}
+
+		// An OCR engine's word box can start at the word's second glyph (Tesseract
+		// left a BSN's leading 1 outside its box), so every word also reaches one
+		// character to its left.
+		$lead  = $this->charWidthOf(runs: $runs, index: $index);
+		$parts = $this->split(run: $runs[$index], width: $width);
+		$words = array_map(fn (array $part): ?array => $this->boxedWord(part: $part, lead: $lead, page: $page), $parts);
+
+		return array_values(array_filter($words));
+	}//end runWords()
+
+	/**
+	 * One word of a run with its box widened to the left by the lead, or null when the box has no area.
+	 *
+	 * @param array{0: string, 1: array<string, float>, 2: float}                     $part The token, its run and its width.
+	 * @param float                                                                   $lead The width of one character to reach to the left.
+	 * @param array{number: int, size: array{0: float, 1: float, 2: float, 3: float}} $page The page.
+	 *
+	 * @return array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}|null The word.
+	 */
+	private function boxedWord(array $part, float $lead, array $page): ?array {
+		[$token, $tokenRun, $tokenWidth] = $part;
+		$tokenRun['x']    -= $lead;
+		$tokenRun['width'] = ($tokenWidth + $lead);
+		$box = $this->box(run: $tokenRun, size: $page['size']);
+		if ($this->hasArea(box: $box) === false) {
+			return null;
+		}
+
+		return ['text' => $token, 'page' => $page['number'], 'box' => $box];
+	}//end boxedWord()
 
 	/**
 	 * A run's width, or 0.0 when the run has no font size to measure it by.

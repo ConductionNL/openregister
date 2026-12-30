@@ -43,6 +43,8 @@ use OCP\Mail\IEMailTemplate;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use OCP\Notification\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -51,19 +53,18 @@ use ReflectionMethod;
  * A Dutch owner's report mail reads Dutch, from the backend catalogue `l10n/nl.json`;
  * without a factory the mail stays the English source.
  *
- * @covers \OCA\OpenRegister\Service\ScheduledReportService
- * @uses \OCA\OpenRegister\Service\ScheduledReportDelivery
- * @uses \OCA\OpenRegister\Service\ScheduledReportExporters
- * @uses \OCA\OpenRegister\Service\ScheduledReportOwnerServices
- * @uses \OCA\OpenRegister\Service\ScheduledReportRun
- * @uses \OCA\OpenRegister\Service\ScheduledReportStores
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Notifications\Db\ScheduledReport
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- *
  * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\ScheduledReportService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportExporters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportOwnerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ScheduledReport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ScheduledReportMailLanguageTest extends TestCase {
 
 	/** @var list<string> The subjects set on the message. */

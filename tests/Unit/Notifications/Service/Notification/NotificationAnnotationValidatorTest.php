@@ -463,6 +463,58 @@ class NotificationAnnotationValidatorTest extends TestCase {
 		$this->assertSame([], $errors);
 	}
 
+	/**
+	 * @param array<string, mixed> $extra Extra rule keys.
+	 *
+	 * @return array<int, string> The error codes.
+	 */
+	private function smsRuleCodes(array $extra): array {
+		$errors = $this->v->validate([
+			'x-openregister-notifications' => [
+				'opened' => array_merge([
+					'trigger' => ['type' => 'transition', 'action' => 'open'],
+					'recipients' => [['kind' => 'users', 'users' => ['admin']]],
+					'channels' => ['sms'],
+					'subject' => 'x',
+				], $extra),
+			],
+			'properties' => [],
+		]);
+
+		return array_column($errors, 'code');
+	}
+
+	public function testSmsChannelWithSourceAndPhoneFieldAccepted(): void {
+		$this->assertSame([], $this->smsRuleCodes(['source' => 'cmcom-sms', 'phoneField' => 'mobile']));
+	}
+
+	public function testSmsChannelWithoutSourceIsRefused(): void {
+		$codes = $this->smsRuleCodes(['phoneField' => 'mobile']);
+		$this->assertContains('notification-sms-no-source', $codes);
+		$this->assertNotContains('notification-sms-no-phone-field', $codes);
+	}
+
+	public function testSmsChannelWithoutPhoneFieldIsRefused(): void {
+		$codes = $this->smsRuleCodes(['source' => 'twilio-sms']);
+		$this->assertContains('notification-sms-no-phone-field', $codes);
+		$this->assertNotContains('notification-sms-no-source', $codes);
+	}
+
+	public function testSourceAndPhoneFieldAreIgnoredWithoutTheSmsChannel(): void {
+		$errors = $this->v->validate([
+			'x-openregister-notifications' => [
+				'opened' => [
+					'trigger' => ['type' => 'transition', 'action' => 'open'],
+					'recipients' => [['kind' => 'users', 'users' => ['admin']]],
+					'channels' => ['email'],
+					'subject' => 'x',
+				],
+			],
+			'properties' => [],
+		]);
+		$this->assertSame([], $errors);
+	}
+
 	public function testEmailAndActivityChannelsAccepted(): void {
 		$errors = $this->v->validate([
 			'x-openregister-notifications' => [

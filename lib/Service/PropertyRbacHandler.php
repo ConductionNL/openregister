@@ -439,4 +439,37 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	public function maySummariseValues(?Schema $schema, string $property): bool {
 		return $this->caller->aggregateVisibility(rbac: $this, logger: $this->logger)->maySummariseValues(schema: $schema, property: $property);
 	}//end maySummariseValues()
+
+	/**
+	 * Whether a property may be described to the caller at all.
+	 *
+	 * Answered by the same AggregateVisibility as maySummariseValues(), so a caller outside Core asks this
+	 * handler instead of building the rule check itself.
+	 *
+	 * @param Schema|null $schema   The schema the property belongs to; null for a metadata field.
+	 * @param string      $property The property name.
+	 *
+	 * @return bool Whether it may be described.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	#[\Override]
+	public function maySummarise(?Schema $schema, string $property): bool {
+		return $this->caller->aggregateVisibility(rbac: $this, logger: $this->logger)->maySummarise(schema: $schema, property: $property);
+	}//end maySummarise()
+
+	/**
+	 * Whether the caller may read this property on at least one row of the schema.
+	 *
+	 * @param Schema $schema   The schema the property belongs to.
+	 * @param string $property The property name.
+	 *
+	 * @return bool Whether some row shows it.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	#[\Override]
+	public function mayReadOnSomeRow(Schema $schema, string $property): bool {
+		return $this->caller->aggregateVisibility(rbac: $this, logger: $this->logger)->mayReadOnSomeRow(schema: $schema, property: $property);
+	}//end mayReadOnSomeRow()
 }//end class

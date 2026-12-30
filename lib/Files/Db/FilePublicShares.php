@@ -24,6 +24,7 @@ use DateTime;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use RuntimeException;
 
 /**
  * Publishes, depublishes and finds the public link share of a file for {@see FileMapper}.
@@ -169,7 +170,7 @@ final class FilePublicShares {
 
 		$qb->values(values: $values);
 		if ($qb->executeStatement() !== 1) {
-			throw new \RuntimeException('Failed to create public share in database');
+			throw new RuntimeException('Failed to create public share in database');
 		}
 
 		// Get the ID of the newly created share.

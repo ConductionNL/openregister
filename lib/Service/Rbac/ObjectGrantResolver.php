@@ -213,21 +213,11 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	private function resolve(string $userId): array {
 		$manager = $this->shareManager();
 		if ($manager === null) {
-			// Fail CLOSED: an unreachable share manager means "no grants", which
-			// hides objects rather than exposing them. It must never fall
-			// through to an open result.
-			$this->logger->error(
-				message: '[ObjectGrantResolver] Share manager unreachable; treating the caller as holding no grants',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId]
-			);
-			return [];
+			return $this->noGrantsWithoutShareManager(userId: $userId);
 		}
 
 		$run = new ShareGrantRun(manager: $manager, userId: $userId);
-		foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
-			$run->shareType = $shareType;
-			$this->sharePages()->collect(run: $run);
-		}
+		$this->collectPrincipalShares(run: $run);
 
 		// THE ISSUER KEEPS WHAT THEY ISSUED (D-3). A grant the caller issued
 		// conveys its access to the caller too, read from the grant itself
@@ -235,15 +225,45 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		// folder check, so revoking the grant takes the issuer's access with
 		// it. Nothing is inferred from any other row.
 		$run->issued = true;
-		foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
-			$run->shareType = $shareType;
-			$this->sharePages()->collect(run: $run);
-		}
+		$this->collectPrincipalShares(run: $run);
 
 		$this->admitCandidates(run: $run);
 
 		return $this->expandDownHierarchies(granted: $run->granted);
 	}//end resolve()
+
+	/**
+	 * No grants, because the share manager cannot be reached.
+	 *
+	 * @param string $userId The caller.
+	 *
+	 * @return array<string, int> Always empty.
+	 */
+	private function noGrantsWithoutShareManager(string $userId): array {
+		// Fail CLOSED: an unreachable share manager means "no grants", which
+		// hides objects rather than exposing them. It must never fall
+		// through to an open result.
+		$this->logger->error(
+			message: '[ObjectGrantResolver] Share manager unreachable; treating the caller as holding no grants',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId]
+		);
+
+		return [];
+	}//end noGrantsWithoutShareManager()
+
+	/**
+	 * Collect the run's shares for every principal share type, in the run's current mode.
+	 *
+	 * @param ShareGrantRun $run The run being filled.
+	 *
+	 * @return void
+	 */
+	private function collectPrincipalShares(ShareGrantRun $run): void {
+		foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
+			$run->shareType = $shareType;
+			$this->sharePages()->collect(run: $run);
+		}
+	}//end collectPrincipalShares()
 
 	/**
 	 * Expand a direct grant map down every declared hierarchy.

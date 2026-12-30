@@ -48,47 +48,48 @@ use OCP\IURLGenerator;
 use OCP\IUserManager;
 use OCP\Mail\IMailer;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ActionLinkResolver
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\LinkableUrl
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ChannelSet
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\DispatchGates
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\EmailSender
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageRendering
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleAudience
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TalkSender
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Service\Task\TaskStateRules
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionLinkResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\LinkableUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ChannelSet::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DispatchGates::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\EmailSender::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageRendering::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkSender::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskStateRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 final class ActionLinkGoldenTest extends TestCase {

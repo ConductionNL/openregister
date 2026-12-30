@@ -21,15 +21,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 use OCA\OpenRegister\Service\Observability\DatabaseQueryTimer;
 use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The database query timer: duration per operation, slow queries counted and logged.
- *
- * @covers \OCA\OpenRegister\Service\Observability\DatabaseQueryTimer
  */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\DatabaseQueryTimer::class)]
 final class DatabaseQueryTimerTest extends TestCase {
 
 	/**

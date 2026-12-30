@@ -37,6 +37,8 @@ use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,13 +47,12 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
  * Unit tests for the one anonymous timeline reader.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery
- * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
 class PublicTimelineTest extends TestCase {
 
 	/**

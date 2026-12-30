@@ -49,6 +49,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -56,16 +57,14 @@ use OCA\OpenRegister\Service\Export\ExportTable;
 use ReflectionMethod;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 
-/**
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtWriter
- * @uses \OCA\OpenRegister\Service\Export\RecordPdfRows
- * @uses \OCA\OpenRegister\Service\Export\Odt\HtmlToOdt
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtTableBuilder
- * @uses \OCA\OpenRegister\Service\Export\Odt\VisibleText
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtLogo
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtFont
- * @uses \OCA\OpenRegister\Service\Export\DocumentStyleReader
- */
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\RecordPdfRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\HtmlToOdt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtTableBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\VisibleText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtLogo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtFont::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\DocumentStyleReader::class)]
 class ExportServicePdfTest extends TestCase {
 
 	/**

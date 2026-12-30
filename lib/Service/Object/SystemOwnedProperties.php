@@ -83,16 +83,27 @@ final class SystemOwnedProperties {
 			}
 
 			if (self::changes(sent: $payload[$name], before: self::before(stored: $stored, name: $name)) === true) {
-				$violations[] = [
-					'property' => $name,
-					'rule'     => WriteRuleRefusedException::RULE_SYSTEM_OWNED,
-					'message'  => "'$name' is system-owned: only the backend writes it, so a client cannot set or change it.",
-				];
+				$violations[] = self::violation(name: $name);
 			}
 		}
 
 		return $violations;
 	}//end violations()
+
+	/**
+	 * The refusal of a client write to one system-owned property.
+	 *
+	 * @param string $name The property.
+	 *
+	 * @return array{property: string, rule: string, message: string}
+	 */
+	private static function violation(string $name): array {
+		return [
+			'property' => $name,
+			'rule'     => WriteRuleRefusedException::RULE_SYSTEM_OWNED,
+			'message'  => "'$name' is system-owned: only the backend writes it, so a client cannot set or change it.",
+		];
+	}//end violation()
 
 	/**
 	 * Whether a sent value sets (on a create) or changes (on an update) the property.

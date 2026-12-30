@@ -24,13 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\RotateTenantKeyCommand;
 use OCA\OpenRegister\Service\TenantKeyService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\OpenRegister\Command\RotateTenantKeyCommand
- */
+#[CoversClass(\OCA\OpenRegister\Command\RotateTenantKeyCommand::class)]
 class RotateTenantKeyCommandTest extends TestCase {
 
 	/**

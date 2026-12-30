@@ -14,14 +14,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\LocalConditionEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every operator of `$defs.visibleWhen`, the all/any groups, and the modes it does not evaluate.
- *
- * @covers \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
 class LocalConditionEvaluatorTest extends TestCase {
 
 	/**

@@ -12,16 +12,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Rbac\ClassifiedObject;
 use OCA\OpenRegister\Service\Rbac\ObjectClassification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An object's label, placed on its scale, with what cannot be placed logged.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectClassification
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassifiedObject
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectClassification::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassifiedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ObjectClassificationTest extends TestCase {
 
 	/**

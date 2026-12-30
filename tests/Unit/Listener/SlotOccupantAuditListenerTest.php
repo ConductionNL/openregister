@@ -34,24 +34,27 @@ use OCA\OpenRegister\Event\PersonUnlinkedEvent;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Listener\SlotOccupantAuditListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\SlotOccupantAuditListener
- * @covers \OCA\OpenRegister\Listener\SlotOccupantChange
- * @uses   \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\AbstractPersonLinkEvent
- * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
- */
+#[CoversClass(\OCA\OpenRegister\Listener\SlotOccupantAuditListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\SlotOccupantChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPersonLinkEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlots::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PersonLinkUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PersonLinkedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PersonUnlinkedEvent::class)]
 class SlotOccupantAuditListenerTest extends TestCase {
 
 	/**

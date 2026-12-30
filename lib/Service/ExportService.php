@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Export\ExportFilters;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportTable;
 use OCA\OpenRegister\Service\Export\PdfReportHtml;
+use OCA\OpenRegister\Service\Export\RecordPdfHeading;
 use OCA\OpenRegister\Service\Export\RecordPdfRows;
 use OCA\OpenRegister\Service\Export\RowsPdfSection;
 use OCA\OpenRegister\Service\Export\RowsTable;
@@ -62,6 +63,7 @@ use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
+use OCA\OpenRegister\Service\Export\Odt\OdtLayout;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
 use OCA\OpenRegister\Support\NameList;
@@ -671,8 +673,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			value: fn (string $name): ?string => $this->getObjectValue(object: $object, header: $name)
 		);
 		$table = $rows->table(
-			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
-			uuid: $object->getUuid(),
+			heading: new RecordPdfHeading(name: $object->getName(), uuid: $object->getUuid()),
 			properties: $schema->getProperties()
 		);
 
@@ -866,8 +867,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		$odt = (new OdtWriter())->fromHtml(
 			html: implode('', $sections),
-			landscape: true,
-			houseStyle: $this->houseStyleFor(uid: $uid)
+			layout: new OdtLayout(landscape: true, houseStyle: $this->houseStyleFor(uid: $uid))
 		);
 
 		return $this->officeConverter->odtToPdf(odtBytes: $odt);

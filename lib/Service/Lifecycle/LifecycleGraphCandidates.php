@@ -46,6 +46,13 @@ final class LifecycleGraphCandidates
 	private readonly GraphMoveCatalogue $graphMoves;
 
 	/**
+	 * Publishes a move's form and checks the values posted to it.
+	 *
+	 * @var GraphMoveForms
+	 */
+	private readonly GraphMoveForms $moveForms;
+
+	/**
 	 * The read of a graph's ordered siblings.
 	 *
 	 * @var GraphSiblingRead
@@ -66,7 +73,8 @@ final class LifecycleGraphCandidates
 		private readonly LifecycleCallerPermission $permission,
 		private readonly Closure $loadSchema
 	) {
-		$this->graphMoves = new GraphMoveCatalogue();
+		$this->moveForms  = new GraphMoveForms();
+		$this->graphMoves = new GraphMoveCatalogue(forms: $this->moveForms);
 		$this->siblings   = new GraphSiblingRead(objectService: $objectService);
 	}//end __construct()
 
@@ -80,6 +88,17 @@ final class LifecycleGraphCandidates
 	public function moves(): GraphMoveCatalogue {
 		return $this->graphMoves;
 	}//end moves()
+
+	/**
+	 * Publishes a move's form and checks the values posted to it, for the apply path.
+	 *
+	 * @return GraphMoveForms
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function forms(): GraphMoveForms {
+		return $this->moveForms;
+	}//end forms()
 
 	/**
 	 * Derive the candidate transitions for a graph-mode object.
@@ -342,7 +361,7 @@ final class LifecycleGraphCandidates
 		$form = $this->graphMoves->moveForm(graph: $graph, targetFinal: $targetFinal);
 
 		return [
-			'published' => $this->graphMoves->withForm(action: $this->buildGraphAction(sibling: $sibling), form: $form),
+			'published' => $this->moveForms->withForm(action: $this->buildGraphAction(sibling: $sibling), form: $form),
 			'write' => [$field => (string)$sibling->getUuid()],
 			'form' => $form,
 		];
@@ -371,7 +390,7 @@ final class LifecycleGraphCandidates
 
 		return [
 			[
-				'published' => $this->graphMoves->withForm(
+				'published' => $this->moveForms->withForm(
 					action: $this->reopenAction(target: $target, reopen: $reopen),
 					form: $reopen['form']
 				),

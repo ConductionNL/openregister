@@ -37,33 +37,34 @@ use OCA\OpenRegister\Search\Service\DashboardService;
 use OCA\OpenRegister\Search\Service\DashboardSizes;
 use OCA\OpenRegister\Search\Service\RegisterSchemaLookup;
 use OCA\OpenRegister\Tests\Support\AuditStatisticsCalls;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins what the dashboard reads return and log, success and failure, against a recorded golden.
- *
- * @covers \OCA\OpenRegister\Search\Service\DashboardService
- * @uses   \OCA\OpenRegister\Search\Service\DashboardAuditReads
- * @uses   \OCA\OpenRegister\Search\Service\DashboardErrorLog
- * @uses   \OCA\OpenRegister\Search\Service\DashboardSizes
- * @uses   \OCA\OpenRegister\Search\Service\RegisterSchemaLookup
- * @uses   \OCA\OpenRegister\Search\Service\ActivityWindow
- * @uses   \OCA\OpenRegister\Search\Service\DashboardPeriod
- * @uses   \OCA\OpenRegister\Search\Service\DashboardScope
- * @uses   \OCA\OpenRegister\Search\Service\RegisterSchemaPair
- * @uses   \OCA\OpenRegister\Search\Service\SizeTally
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Search\Service\DashboardMappers
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\DashboardService::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\DashboardAuditReads::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\DashboardErrorLog::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\DashboardSizes::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\RegisterSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ActivityWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\DashboardPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\DashboardScope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\RegisterSchemaPair::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\SizeTally::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\DashboardMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 class DashboardServiceReadsGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/Golden/dashboard-service-reads.json';

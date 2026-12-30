@@ -43,41 +43,42 @@ use OCA\OpenRegister\Service\Deletion\DeletionRetention;
 use OCA\OpenRegister\Service\Deletion\DeletionWindow;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreService
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestorePlan
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreItem
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreResult
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException
- * @uses \OCA\OpenRegister\Service\Deletion\DeletionRetention
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreStore
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreContext
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeVerdict
- * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindow
- * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectPatch
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRelink
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestorePlan::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreItem::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreResult::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionRetention::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreStore::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreContext::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeVerdict::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionWindowQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRelink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreClassifier::class)]
 final class CascadeRestoreServiceTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';
 	private const DELETED_AT = '2026-11-20T10:00:00+00:00';

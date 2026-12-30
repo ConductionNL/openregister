@@ -1117,21 +1117,31 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 		$n = (int)$amount;
 		$magnitude = abs($n);
 
-		$interval = $this->intervalFromDuration(
-			value: match ($unit) {
-				'days' => 'P' . $magnitude . 'D',
-				'weeks' => 'P' . ($magnitude * 7) . 'D',
-				'months' => 'P' . $magnitude . 'M',
-				'years' => 'P' . $magnitude . 'Y',
-				default => null,
-			}
-		);
+		$interval = $this->intervalFromDuration(value: self::durationFor(magnitude: $magnitude, unit: $unit));
 		if ($interval !== null && $n < 0) {
 			$interval->invert = 1;
 		}
 
 		return $interval;
 	}//end intervalFromAmountUnit()
+
+	/**
+	 * The ISO-8601 duration of a magnitude in a unit keyword; null for a unit that is not supported.
+	 *
+	 * @param int    $magnitude The size of the interval, never negative.
+	 * @param string $unit      One of days, weeks, months, years.
+	 *
+	 * @return string|null The duration, such as `P30D`.
+	 */
+	private static function durationFor(int $magnitude, string $unit): ?string {
+		return match ($unit) {
+			'days' => 'P' . $magnitude . 'D',
+			'weeks' => 'P' . ($magnitude * 7) . 'D',
+			'months' => 'P' . $magnitude . 'M',
+			'years' => 'P' . $magnitude . 'Y',
+			default => null,
+		};
+	}//end durationFor()
 
 	/**
 	 * Reserve and zero-pad the next running number for a declared scope.

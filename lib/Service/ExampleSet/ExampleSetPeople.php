@@ -1054,7 +1054,7 @@ class ExampleSetPeople {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function groupsOfSet(array $plan, array $record): array {
 		$gids = array_values(array_filter((array) ($record['groups'] ?? []), 'is_string'));

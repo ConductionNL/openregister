@@ -126,8 +126,9 @@ class FileAuditHandlerTest extends TestCase {
 			)
 		);
 
-		$this->assertSame('Anonymous', $captured->getUser());
-		$this->assertStringContainsString('192.168.1.50', $captured->getUserName());
+		$this->assertSame('anonymous', $captured->getUser());
+		$this->assertSame('anonymous', $captured->getUserName());
+		$this->assertSame('192.168.1.50', $captured->getChanged()['remoteAddress']);
 	}//end testLogBulkDownloadAnonymous()
 
 	/**

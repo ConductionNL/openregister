@@ -23,17 +23,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calendar;
 
 use OCA\OpenRegister\Exception\CalendarDateKindException;
 use OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration
- * @uses   \OCA\OpenRegister\Exception\CalendarDateKindException
- * @uses   \OCA\OpenRegister\Service\Calendar\ObjectDateLayout
- * @uses   \OCA\OpenRegister\Service\Calendar\ObjectDateExtent
- * @uses   \OCA\OpenRegister\Service\Calendar\ObjectDateTerm
- * @uses \OCA\OpenRegister\Service\Calendar\DateDeclarationRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CalendarDateKindException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\DateDeclarationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateExtent::class)]
 class ObjectDateDeclarationShapeTest extends TestCase
 {
     /**

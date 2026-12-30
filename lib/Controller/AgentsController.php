@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ResourceWrite;
 use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\AgentsControllerServices;
@@ -249,7 +250,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 		} catch (Exception $e) {
 			$context = ['line' => __LINE__, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()];
 			$this->logFailure(message: 'Failed to create agent', context: $context);
-			return $this->writeFailed(error: $e, noun: 'Agent', verb: 'create');
+			return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Agent', verb: 'create'));
 		}
 	}//end create()
 
@@ -317,7 +318,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 		} catch (Exception $e) {
 			$context = ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()];
 			$this->logFailure(message: 'Failed to update agent', context: $context);
-			return $this->writeFailed(error: $e, noun: 'Agent', verb: 'update');
+			return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Agent', verb: 'update'));
 		}
 	}//end update()
 
@@ -392,7 +393,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 		} catch (Exception $e) {
 			$context = ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()];
 			$this->logFailure(message: 'Failed to delete agent', context: $context);
-			return $this->writeFailedWithoutDetail(error: $e, noun: 'Agent', verb: 'delete');
+			return $this->writeFailedWithoutDetail(error: $e, write: new ResourceWrite(noun: 'Agent', verb: 'delete'));
 		}
 	}//end destroy()
 

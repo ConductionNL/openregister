@@ -28,16 +28,17 @@ use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Import\InstanceAppConfigReader;
 use OCA\OpenRegister\Service\Import\InstanceSetObjectReaders;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The private stages are driven directly with a real secret filter.
- *
- * @covers \OCA\OpenRegister\Service\Import\InstanceSetSerialiser
- * @uses   \OCA\OpenRegister\Service\Import\InstanceSecretFilter
- * @uses   \OCA\OpenRegister\Service\Import\InstanceSetObjectReaders
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\InstanceSetSerialiser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\InstanceSecretFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\InstanceSetObjectReaders::class)]
 class InstanceSetSerialiserShapeTest extends TestCase {
 
 	/**

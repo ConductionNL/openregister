@@ -25,12 +25,12 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
 class AggregateReportPeriodsTest extends TestCase {
 	public function testMissingMonthsAreFilledWithZeroInTimeOrder(): void {
 		$filled = AggregateReportPeriods::fillGaps(

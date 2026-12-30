@@ -32,20 +32,20 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\SchemaCacheHandler
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaCacheSlot
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaCacheTable
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaCacheCodec
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheCodec::class)]
 final class SchemaCacheHandlerRowsGoldenTest extends TestCase {
 
 	/**

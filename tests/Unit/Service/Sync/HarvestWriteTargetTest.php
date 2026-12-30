@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Pins what a HarvestWriteTarget carries.
  */
 #[CoversClass(HarvestWriteTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Source::class)]
 class HarvestWriteTargetTest extends TestCase {
 
 	/**

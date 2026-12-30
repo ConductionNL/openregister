@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Sent, partial, failed and skipped per D-2.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally::class)]
 final class NotificationRunTallyTest extends TestCase {
 
 	public function testEveryDeliveryOutIsSent(): void {

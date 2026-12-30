@@ -48,6 +48,8 @@ use RuntimeException;
 #[UsesClass(GitHubApiBase::class)]
 #[UsesClass(GitHubArchiveExtractor::class)]
 #[UsesClass(GitHubRepoRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubFileBudget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubFileSelection::class)]
 final class GitHubRepoReaderFileTest extends TestCase {
 
 	/**

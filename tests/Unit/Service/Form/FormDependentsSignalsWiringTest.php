@@ -28,22 +28,23 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The dependents question goes out on the signals' dispatcher, and the author's notice on its notification manager.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormDependentsSignals
- * @covers \OCA\OpenRegister\Service\Form\FormDependentsCheck
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractSchemaEvent
- * @uses \OCA\OpenRegister\Event\FormDestinationDependentsEvent
- * @uses \OCA\OpenRegister\Service\Form\FormDependent
- * @uses \OCA\OpenRegister\Service\Form\FormDestination
- * @uses \OCA\OpenRegister\Service\Form\FormUnpublishRun
- * @uses \OCA\OpenRegister\Service\Form\PublishedForm
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormDependentsSignals::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormDependentsCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FormDestinationDependentsEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDependent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestination::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUnpublishRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\PublishedForm::class)]
 class FormDependentsSignalsWiringTest extends TestCase {
 
 	/**

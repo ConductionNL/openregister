@@ -25,12 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Service\Export\RowsPdfSection;
 use OCA\OpenRegister\Service\Export\RowsTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Export\RowsPdfSection
- * @uses \OCA\OpenRegister\Service\Export\RowsTable
- */
+#[CoversClass(\OCA\OpenRegister\Service\Export\RowsPdfSection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\RowsTable::class)]
 class RowsPdfSectionTest extends TestCase {
 
 	/**

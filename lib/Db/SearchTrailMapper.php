@@ -35,6 +35,7 @@ use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use OCA\OpenRegister\Service\AuditSessionDigest;
 use OCP\IUserSession;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailFiller;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun;
@@ -42,6 +43,7 @@ use OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterConditions;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailPage;
 use OCA\OpenRegister\Db\SearchTrail\CreatedRange;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics;
+use LogicException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -93,12 +95,14 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 * @param IRequest $request Request object for getting request data
 	 * @param IUserSession $userSession User session for getting user information
 	 * @param LoggerInterface $logger Logger
+	 * @param AuditSessionDigest|null $sessionDigest Hashes the stored session id; autowired, and a trail is not written without it
 	 */
 	public function __construct(
 		IDBConnection $db,
 		private readonly IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly ?AuditSessionDigest $sessionDigest = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_search_trails', entityClass: SearchTrail::class);
 	}//end __construct()
@@ -285,7 +289,11 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 	 */
 	private function recordSearch(SearchTrail $searchTrail, array $searchQuery): SearchTrail {
 		// Set the search parameters, the request information and the user information.
-		(new SearchTrailFiller(request: $this->request, userSession: $this->userSession))->fill(searchTrail: $searchTrail, query: $searchQuery);
+		(new SearchTrailFiller(
+			request: $this->request,
+			userSession: $this->userSession,
+			sessionDigest: ($this->sessionDigest ?? throw new LogicException('The search trail mapper needs the session digest to store a session.'))
+		))->fill(searchTrail: $searchTrail, query: $searchQuery);
 
 		// Calculate and set the size of the search trail entry, with a minimum default of 14 bytes.
 		$serializedSize = strlen(serialize($searchTrail->jsonSerialize()));

@@ -134,21 +134,19 @@ final class PropertyPath {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws InvalidArgumentException When the node is not a list of two or more paths.
+	 * @throws InvalidArgumentException When the node is not a list of two to NESTING_CAP paths ending in
+	 *                                  rdf:nil, or the list is cyclic: never a path cut short.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
 	 */
 	private function compileList(Graph $shapes, Resource $head, int $depth): array {
 		$members = [];
-		$cell    = $head;
-		$cells   = 0;
-		while ($cell instanceof Resource && $cell->getUri() !== self::RDF.'nil' && $cells <= self::NESTING_CAP) {
-			$cells++;
-			$first = $shapes->get($cell->getUri(), '<'.self::RDF.'first>');
+		foreach ($this->listMembers(shapes: $shapes, head: $head) as $first) {
 			if ($first instanceof Resource === false) {
 				throw new InvalidArgumentException(message: 'A property path is neither an IRI, a known path node nor a list of paths.');
 			}
 
 			$members[] = $this->compile(shapes: $shapes, node: $first, depth: $depth);
-			$cell      = $shapes->get($cell->getUri(), '<'.self::RDF.'rest>');
 		}
 
 		if (count($members) < 2) {
@@ -157,6 +155,58 @@ final class PropertyPath {
 
 		return $members;
 	}//end compileList()
+
+	/**
+	 * The `rdf:first` of every cell of an RDF list, read to its `rdf:nil`.
+	 *
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $head   The list's first cell.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @throws InvalidArgumentException When the list is cyclic, longer than NESTING_CAP or does not end in rdf:nil.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
+	 */
+	private function listMembers(Graph $shapes, Resource $head): array {
+		$firsts = [];
+		$seen   = [];
+		$cell   = $head;
+		while ($cell instanceof Resource && $cell->getUri() !== self::RDF.'nil') {
+			$this->guardCell(seen: $seen, uri: $cell->getUri());
+			$seen[$cell->getUri()] = true;
+			$firsts[] = $shapes->get($cell->getUri(), '<'.self::RDF.'first>');
+			$cell      = $shapes->get($cell->getUri(), '<'.self::RDF.'rest>');
+		}
+
+		if ($cell instanceof Resource === false) {
+			throw new InvalidArgumentException(message: 'A property path list does not end in rdf:nil.');
+		}
+
+		return $firsts;
+	}//end listMembers()
+
+	/**
+	 * Refuse a list cell that was seen before or lies past the cap.
+	 *
+	 * @param array<string, true> $seen The cells read so far.
+	 * @param string              $uri  The next cell.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the list is cyclic or longer than NESTING_CAP.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
+	 */
+	private function guardCell(array $seen, string $uri): void {
+		if (isset($seen[$uri]) === true) {
+			throw new InvalidArgumentException(message: 'A property path list is cyclic.');
+		}
+
+		if (count($seen) >= self::NESTING_CAP) {
+			throw new InvalidArgumentException(message: 'A property path list has more than '.self::NESTING_CAP.' members.');
+		}
+	}//end guardCell()
 
 	/**
 	 * The distinct value nodes a compiled path reaches from a focus node.

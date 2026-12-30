@@ -13,7 +13,6 @@ use OCA\OpenRegister\Db\Conversation;
 use OCA\OpenRegister\Db\Feedback;
 use OCA\OpenRegister\Db\FeedbackMapperInterface;
 use OCA\OpenRegister\Db\Message;
-use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
 use OCA\OpenRegister\Service\Chat\ChatFeedbackWriter;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
@@ -47,7 +46,7 @@ class ChatFeedbackWriterTest extends TestCase {
 		$feedbackMapper->expects($this->once())->method('insert')->willReturnCallback(fn (Feedback $f) => $f);
 		$feedbackMapper->expects($this->never())->method('update');
 
-		$writer = new ChatFeedbackWriter($feedbackMapper, $this->createMock(MessageMapperInterface::class), $this->createMock(LoggerInterface::class));
+		$writer = new ChatFeedbackWriter($feedbackMapper, static fn (int $id): int => 0, $this->createMock(LoggerInterface::class));
 		$saved  = $writer->save(
 			conversation: $this->conversation(),
 			userId: 'alice',
@@ -75,7 +74,7 @@ class ChatFeedbackWriterTest extends TestCase {
 		$feedbackMapper->expects($this->once())->method('update')->willReturnCallback(fn (Feedback $f) => $f);
 		$feedbackMapper->expects($this->never())->method('insert');
 
-		$writer = new ChatFeedbackWriter($feedbackMapper, $this->createMock(MessageMapperInterface::class), $this->createMock(LoggerInterface::class));
+		$writer = new ChatFeedbackWriter($feedbackMapper, static fn (int $id): int => 0, $this->createMock(LoggerInterface::class));
 		$saved  = $writer->save(
 			conversation: $this->conversation(),
 			userId: 'alice',
@@ -94,18 +93,28 @@ class ChatFeedbackWriterTest extends TestCase {
 	public function testMessageInConversation(): void {
 		$message = new Message();
 		$message->setConversationId(7);
-		$messageMapper = $this->createMock(MessageMapperInterface::class);
-		$messageMapper->method('find')->willReturnCallback(function (int $id) use ($message) {
+		$conversationOfMessage = static function (int $id) use ($message): int {
 			if ($id === 1) {
-				return $message;
+				return $message->getConversationId();
 			}
 
 			throw new DoesNotExistException('none');
-		});
+		};
 
-		$writer = new ChatFeedbackWriter($this->createMock(FeedbackMapperInterface::class), $messageMapper, $this->createMock(LoggerInterface::class));
+		$writer = new ChatFeedbackWriter($this->createMock(FeedbackMapperInterface::class), $conversationOfMessage, $this->createMock(LoggerInterface::class));
 
 		$this->assertTrue($writer->messageInConversation(conversation: $this->conversation(), messageId: 1));
 		$this->assertFalse($writer->messageInConversation(conversation: $this->conversation(), messageId: 2));
 	}//end testMessageInConversation()
+
+	/**
+	 * A message without a conversation is not in the conversation, and does not throw.
+	 *
+	 * @return void
+	 */
+	public function testMessageWithoutConversationIsNotInTheConversation(): void {
+		$writer = new ChatFeedbackWriter($this->createMock(FeedbackMapperInterface::class), static fn (int $id): ?int => null, $this->createMock(LoggerInterface::class));
+
+		$this->assertFalse($writer->messageInConversation(conversation: $this->conversation(), messageId: 1));
+	}//end testMessageWithoutConversationIsNotInTheConversation()
 }//end class

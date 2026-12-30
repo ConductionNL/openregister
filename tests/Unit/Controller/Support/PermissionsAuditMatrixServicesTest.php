@@ -22,17 +22,17 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\PermissionsAuditDispatch
- * @covers \OCA\OpenRegister\Controller\Support\PermissionsAuditMatrix
- * @covers \OCA\OpenRegister\Controller\Support\PermissionsAuditRows
- * @covers \OCA\OpenRegister\Controller\Support\PermissionsAuditStamp
- * @covers \OCA\OpenRegister\Controller\Support\PermissionsAuditTrail
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditDispatch::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditMatrix::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditRows::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditStamp::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditTrail::class)]
 class PermissionsAuditMatrixServicesTest extends TestCase {
 
 	/**

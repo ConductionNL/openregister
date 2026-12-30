@@ -18,7 +18,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -188,7 +188,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#scenario-sannes-read-only-link
+	 * @spec openspec/specs/example-sets/spec.md#scenario-sannes-read-only-link
 	 */
 	public function testALinkIsMintedAsItsAccountAndRecordedWithoutItsAnchor(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
@@ -243,7 +243,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#scenario-a-link-revoked-during-a-demonstration
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-link-revoked-during-a-demonstration
 	 */
 	public function testARefreshMintsTheLinkAgainFromTheRefreshDay(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
@@ -268,7 +268,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#scenario-removing-the-set
+	 * @spec openspec/specs/example-sets/spec.md#scenario-removing-the-set-removes-its-access-links
 	 */
 	public function testRemoveDeletesExactlyTheHeldLinks(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
@@ -317,7 +317,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#scenario-dossiqs-link-record-names-its-link
+	 * @spec openspec/specs/example-sets/spec.md#scenario-dossiqs-link-record-names-its-link
 	 */
 	public function testAChangeQuotesTheMintedLink(): void {
 		$this->caseWith(links: [$this->sanneLink()], share: true);
@@ -416,7 +416,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#scenario-juridische-zaken-shared-by-pieter
+	 * @spec openspec/specs/example-sets/spec.md#scenario-juridische-zaken-shared-by-pieter
 	 */
 	public function testAGrantIsMadeAsItsAccountAndKeptRefreshedAndRemoved(): void {
 		$this->caseWith(grants: [$this->staffGrant()]);
@@ -464,7 +464,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#scenario-an-account-that-may-not-share
+	 * @spec openspec/specs/example-sets/spec.md#scenario-an-account-that-may-not-share
 	 */
 	public function testAGrantTheGuardRefusesIsReportedAndTheSetGoesOn(): void {
 		$this->caseWith(links: [$this->sanneLink()], grants: [['key' => 'grant-staff', 'data' => ['sharedBy' => '{{cast:sanne.uid}}'] + $this->staffGrant()['data']]]);

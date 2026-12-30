@@ -29,14 +29,14 @@ use OCA\OpenRegister\BackgroundJob\ScheduledMessageSweepJob;
 use OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageSweep;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\ScheduledMessageSweepJob
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ScheduledMessageSweepJob::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt::class)]
 class ScheduledMessageSweepJobTest extends TestCase {
 
 	public function testAPassRunsAtTheClocksTimeAndLogsItsCounts(): void {

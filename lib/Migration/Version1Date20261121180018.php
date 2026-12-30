@@ -39,6 +39,17 @@ use OCP\Migration\IOutput;
 class Version1Date20261121180018 extends TargetedMigrationStep {
 
 	/**
+	 * The withdrawal columns, in the order they are added: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const WITHDRAWAL_COLUMNS = [
+		'withdrawn_by' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'withdrawn_at' => [Types::DATETIME, ['notnull' => false]],
+		'withdrawn_reason' => [Types::TEXT, ['notnull' => false]],
+	];
+
+	/**
 	 * Add the withdrawal columns.
 	 *
 	 * @param IOutput $output        Output for the migration.
@@ -62,12 +73,7 @@ class Version1Date20261121180018 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable('openregister_timeline_entries');
-		$columns = [
-			'withdrawn_by' => [Types::STRING, ['notnull' => false, 'length' => 64]],
-			'withdrawn_at' => [Types::DATETIME, ['notnull' => false]],
-			'withdrawn_reason' => [Types::TEXT, ['notnull' => false]],
-		];
-		foreach ($columns as $name => [$type, $columnOptions]) {
+		foreach (self::WITHDRAWAL_COLUMNS as $name => [$type, $columnOptions]) {
 			if ($table->hasColumn($name) === true) {
 				continue;
 			}

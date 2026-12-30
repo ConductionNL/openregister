@@ -20,13 +20,14 @@ use OCP\Authentication\TwoFactorAuth\IRegistry;
 use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\SecondFactorReadGate
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\SecondFactorReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SecondFactorProviders::class)]
 final class SecondFactorVerifiedTest extends TestCase {
 
 	/**

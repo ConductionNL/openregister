@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTransportValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTransportValidator
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTransportValidator::class)]
 class NotificationTransportValidatorTest extends TestCase {
 
 	/**

@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * The picker for the object name a reader sees in their own language.
  */
 #[CoversClass(TranslatedNamePicker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\TranslatedNameSource::class)]
 final class TranslatedNamePickerTest extends TestCase {
 
 	public function testALanguageMapCarryingTheNameGivesItsTranslation(): void {

@@ -40,8 +40,6 @@ use Psr\Log\LoggerInterface;
  * `buildSearchQuery()` is the request boundary of an object search: what it
  * returns goes to the facet path and to the magic-table searches, which read
  * `_rbac`/`_multitenancy` from the query.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\SearchQueryHandler
  */
 class SearchQueryHandlerAccessPostureTest extends TestCase {
 

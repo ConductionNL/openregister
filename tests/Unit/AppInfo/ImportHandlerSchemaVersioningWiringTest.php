@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportHandlerBuildRun;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -49,7 +49,7 @@ use RuntimeException;
 class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 
 	/**
-	 * The optional import services include the schema versioning service.
+	 * The optional import services include the schema versioning, through its Kernel contract.
 	 *
 	 * @return void
 	 */
@@ -73,11 +73,11 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 			)
 		);
 
-		$versioning = $this->createMock(SchemaVersioningService::class);
+		$versioning = $this->createMock(SchemaEvolutionInterface::class);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($versioning): object {
-				if ($id === SchemaVersioningService::class) {
+				if ($id === SchemaEvolutionInterface::class) {
 					return $versioning;
 				}
 

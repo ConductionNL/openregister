@@ -63,6 +63,11 @@ final class DatatypeConstraint implements ConstraintComponent {
 
 	/**
 	 * The XSD integer subtypes with their bounds; null is unbounded.
+	 *
+	 * `long` and the upper end of `unsignedLong` carry no bound here: their
+	 * limits (2^63 and 2^64) lie beyond what the float comparison in inRange()
+	 * can tell apart, so a value just past them is accepted rather than
+	 * compared wrongly. Only the sign of an `unsignedLong` is checked.
 	 */
 	private const INTEGER_RANGES = [
 		'byte'               => [-128, 127],
@@ -177,6 +182,21 @@ final class DatatypeConstraint implements ConstraintComponent {
 			return $this->inRange(lexical: $lexical, range: self::INTEGER_RANGES[$local]);
 		}
 
+		return $this->matchesLexical(lexical: $lexical, local: $local, datatype: $datatype);
+	}//end wellFormed()
+
+	/**
+	 * Whether a lexical form matches its datatype's pattern, and names a real day for a date.
+	 *
+	 * A datatype without a pattern accepts every lexical form.
+	 *
+	 * @param string $lexical  The lexical form.
+	 * @param string $local    The datatype's local name in the XSD namespace.
+	 * @param string $datatype The datatype IRI.
+	 *
+	 * @return bool
+	 */
+	private function matchesLexical(string $lexical, string $local, string $datatype): bool {
 		$pattern = (self::LEXICAL[$local] ?? null);
 		if ($pattern === null) {
 			return true;
@@ -186,12 +206,9 @@ final class DatatypeConstraint implements ConstraintComponent {
 			return false;
 		}
 
-		if (str_starts_with($datatype, self::XSD.'date') === true) {
-			return checkdate((int)$match[2], (int)$match[3], (int)$match[1]);
-		}
-
-		return true;
-	}//end wellFormed()
+		return str_starts_with($datatype, self::XSD.'date') === false
+			|| checkdate((int)$match[2], (int)$match[3], (int)$match[1]);
+	}//end matchesLexical()
 
 	/**
 	 * Whether an integer lexical form lies within an integer subtype's bounds.

@@ -3089,7 +3089,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return null;
 		}
 
-		$this->addNativeFilterPredicates(query: $query, filter: $request->spec['filter']);
+		$this->addNativeFilterPredicates(query: $query, filter: self::identifierFilterKeys(filter: $request->spec['filter'], schema: $request->schema));
 		return $query;
 	}//end nativeQueryFor()
 
@@ -3401,6 +3401,34 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			$this->addNativeFilterPredicate(target: new NativeFilterColumn(query: $query, column: $column), value: $value);
 		}
 	}//end addNativeFilterPredicates()
+
+	/**
+	 * The filter with an undeclared `id` or `uuid` key renamed to the `_uuid` column.
+	 *
+	 * Such a key names the object's identifier, which the table keeps in `_uuid` (the list path lifts
+	 * it the same way, see IdentifierFilterLift). Left as `id` it named no column, the statement
+	 * failed and the figure came from the PHP path.
+	 *
+	 * @param array  $filter The placeholder-resolved filter map
+	 * @param Schema $schema The schema, whose declared properties decide what `id` and `uuid` name
+	 *
+	 * @return array The filter map keyed by column
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	private static function identifierFilterKeys(array $filter, Schema $schema): array {
+		$declared = $schema->getProperties();
+		$keyed    = [];
+		foreach ($filter as $name => $value) {
+			if (in_array($name, ['id', 'uuid'], true) === true && isset($declared[$name]) === false) {
+				$name = '_uuid';
+			}
+
+			$keyed[$name] = $value;
+		}
+
+		return $keyed;
+	}//end identifierFilterKeys()
 
 	/**
 	 * Add the predicate of one filter entry: a null check, a scalar

@@ -24,20 +24,20 @@ use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternSourceInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyLayers;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRuleSourceInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\PolicyLayers
- * @covers \OCA\OpenRegister\Controller\RedactionPolicyLayersController
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlLicensePlates
- * @uses \OCA\OpenRegister\Formats\BsnFormat
- * @uses \OCA\OpenRegister\Formats\IdentifierFormats
- * @uses \OCA\OpenRegister\Formats\LicensePlateNlFormat
- */
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\PolicyLayers::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\RedactionPolicyLayersController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlLicensePlates::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\BsnFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\IdentifierFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\LicensePlateNlFormat::class)]
 class PolicyLayersTest extends TestCase {
 
 	private function layers(array $rules, array $patterns): PolicyLayers {

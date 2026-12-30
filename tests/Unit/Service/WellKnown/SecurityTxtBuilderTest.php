@@ -25,12 +25,12 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder
- * @uses \OCA\OpenRegister\Service\Outbound\AppConfigValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Outbound\AppConfigValue::class)]
 class SecurityTxtBuilderTest extends TestCase {
 
 	/**

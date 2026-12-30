@@ -45,6 +45,8 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -53,28 +55,27 @@ use RuntimeException;
 
 /**
  * The ManualEntityService branches ManualEntityServiceTest leaves unrun.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\ManualEntityService
- * @uses   \OCA\OpenRegister\Exception\ManualEntityException
- * @uses   \OCA\OpenRegister\Files\Service\File\ChunkTextMatcher
- * @uses   \OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue
- * @uses   \OCA\OpenRegister\Files\Service\File\ManualEntityRecording
- * @uses   \OCA\OpenRegister\Files\Service\File\ManualEntityRequest
- * @uses \OCA\OpenRegister\Files\Db\Chunk
- * @uses \OCA\OpenRegister\Files\Db\EntityMention
- * @uses \OCA\OpenRegister\Files\Service\File\ChunkMatchRun
- * @uses \OCA\OpenRegister\Files\Service\File\ChunkSearch
- * @uses \OCA\OpenRegister\Files\Service\File\EntityPlacement
- * @uses \OCA\OpenRegister\Files\Service\File\ManualEntityResult
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
- * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Db\GdprEntity
- * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners
- * @uses \OCA\OpenRegister\Exception\ChunkMatcherException
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ManualEntityService::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ManualEntityException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ChunkTextMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\EntityMention::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ChunkMatchRun::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ChunkSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\EntityPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityResult::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ChunkMatcherException::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityContext::class)]
 class ManualEntityServiceEdgesTest extends TestCase {
 

@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Controller\Support;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Notifications\Controller\Support\QueryText;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Controller\Support\QueryText
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\Support\QueryText::class)]
 class QueryTextTest extends TestCase {
 
 	public function testATextValueIsTrimmed(): void {

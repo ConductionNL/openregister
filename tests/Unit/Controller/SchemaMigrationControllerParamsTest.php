@@ -33,13 +33,17 @@ use OCA\OpenRegister\Service\Schema\SchemaMigrationServiceInterface;
 use OCA\OpenRegister\Service\Schema\SchemaObjectReaderInterface;
 use OCA\OpenRegister\Service\Schema\SchemaRevalidatorInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Two request readers, driven on the input class over a request.
- *
- * @covers \OCA\OpenRegister\Controller\Support\SchemaMigrationInput
+ * Two request readers, driven on a controller holding only its request.
  */
+#[CoversClass(\OCA\OpenRegister\Controller\SchemaMigrationController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationInput::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationMappers::class)]
 class SchemaMigrationControllerParamsTest extends TestCase {
 
 	/**

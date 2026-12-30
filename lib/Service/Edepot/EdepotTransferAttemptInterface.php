@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Edepot;
 
-use OCA\OpenRegister\Service\Edepot\Transport\TransportInterface;
 
 /**
  * Run one transport attempt for a transfer list; the job decides on retry.
@@ -34,12 +33,11 @@ interface EdepotTransferAttemptInterface {
 	 * Run ONE transport attempt for a transfer list.
 	 *
 	 * @param array<string,mixed> $transferList The transfer list data.
-	 * @param TransportInterface  $transport    The transport to use.
-	 * @param int                 $attempt      The 1-based attempt number.
+	 * @param TransferAttempt     $attempt      The attempt: its 1-based number and the transport to use.
 	 *
 	 * @return array<string,mixed> The updated transfer list (status, attempts[], transferResult).
 	 *
 	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
-	public function executeAttempt(array $transferList, TransportInterface $transport, int $attempt): array;
+	public function executeAttempt(array $transferList, TransferAttempt $attempt): array;
 }//end interface

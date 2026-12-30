@@ -43,6 +43,10 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\EmptyTables;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchCore;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings;
 use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\DeletedMarkerTally;
 use OCA\OpenRegister\Db\MagicMapper\DeletedScanTable;
@@ -184,6 +188,7 @@ use OCA\OpenRegister\Exception\DraftAlreadyLeftException;
 use OCA\OpenRegister\Exception\PropertyAlreadySetException;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Db\MagicMapper\MagicWriteState;
+use OCA\OpenRegister\Db\MagicMapper\MagicHandlerSlots;
 use OCA\OpenRegister\Db\MagicMapper\MagicRequestMemo;
 use OCA\OpenRegister\Exception\ObjectExistsException;
 use OCA\OpenRegister\Exception\ObjectLookupFailedException;
@@ -341,6 +346,14 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @var MagicWriteState|null
 	 */
 	private ?MagicWriteState $writeState = null;
+
+	/**
+	 * The handlers this mapper builds on first use. Read it through slots(): a mapper built
+	 * without its constructor still gets one.
+	 *
+	 * @var MagicHandlerSlots|null
+	 */
+	private ?MagicHandlerSlots $handlerSlots = null;
 
 	/**
 	 * Which magic tables exist, the live table list, the column-to-property map per schema and
@@ -540,94 +553,17 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * Handler instances for specialized functionality
 	 */
 
-	/**
-	 * Search handler for dynamic table operations
-	 *
-	 * @var MagicSearchHandler|null
-	 */
-	private ?MagicSearchHandler $searchHandler = null;
 
-	/**
-	 * The organisation boundary rules shared with the search handler.
-	 *
-	 * @var OrganisationBoundaryRules|null
-	 */
-	private ?OrganisationBoundaryRules $organisationBoundary = null;
 
-	/**
-	 * RBAC handler for permission filtering
-	 *
-	 * @var MagicRbacHandler|null
-	 */
-	private ?MagicRbacHandler $rbacHandler = null;
 
-	/**
-	 * Bulk operations handler for high-performance operations
-	 *
-	 * @var MagicBulkHandler|null
-	 */
-	private ?MagicBulkHandler $bulkHandler = null;
 
-	/**
-	 * Organization handler for multi-tenancy support
-	 *
-	 * @var MagicOrganizationHandler|null
-	 */
-	private ?MagicOrganizationHandler $organizationHandler = null;
 
-	/**
-	 * Facet handler for aggregations and faceting
-	 *
-	 * @var MagicFacetHandler|null
-	 */
-	private ?MagicFacetHandler $facetHandler = null;
 
-	/**
-	 * Table management handler for table lifecycle operations
-	 *
-	 * @var MagicTableHandler|null
-	 */
-	private ?MagicTableHandler $tableHandler = null;
 
-	/**
-	 * Finds and adds the metadata columns a magic table lacks.
-	 *
-	 * Shared by the request path, the reconcile command and the repair step.
-	 *
-	 * @var MagicMetadataColumnHealer|null
-	 */
-	private ?MagicMetadataColumnHealer $metadataColumnHealer = null;
 
-	/**
-	 * Catalogue answers kept across requests (see MagicCatalogueCache).
-	 *
-	 * @var MagicCatalogueCache|null
-	 */
-	private ?MagicCatalogueCache $catalogue = null;
 
-	/**
-	 * Statistics handler for aggregations and chart data
-	 *
-	 * @var MagicStatisticsHandler|null
-	 */
-	private ?MagicStatisticsHandler $statisticsHandler = null;
 
-	/**
-	 * Answers once whether pg_trgm is available.
-	 *
-	 * @var MagicPgTrgmProbe|null
-	 */
-	private ?MagicPgTrgmProbe $pgTrgmProbe = null;
 
-	/**
-	 * Remembers the undeclared properties reported as discarded.
-	 *
-	 * MagicMapper is one shared service per process, so this lives for one
-	 * request (or one occ/cron run).
-	 *
-	 * @var MagicDroppedProperties|null
-	 */
-	private ?MagicDroppedProperties $droppedProperties = null;
 
 	/**
 	 * Database connection for table operations.
@@ -817,15 +753,15 @@ class MagicMapper extends AbstractObjectMapper implements
 		// Built first: the RBAC handler asks it which metadata columns a
 		// degraded table still lacks, so the read predicate does not name a
 		// `_status` column the table could not be given.
-		$this->metadataColumnHealer = new MagicMetadataColumnHealer(
+		$this->slots()->metadataColumnHealer = new MagicMetadataColumnHealer(
 			sql: $this->tableSql(),
 			magicMapper: $this,
 			cache: $this->createMetadataColumnCache(),
 			catalogue: $this->catalogue()
 		);
 
-		$this->rbacHandler         = $this->createRbacHandler();
-		$this->organizationHandler = $this->buildOrganizationHandler();
+		$this->slots()->rbacHandler         = $this->createRbacHandler();
+		$this->slots()->organizationHandler = $this->buildOrganizationHandler();
 	}//end initializeAccessHandlers()
 
 	/**
@@ -892,7 +828,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function rbacSettings(): MagicRbacSettings {
 		return new MagicRbacSettings(
 			appConfig: $this->appConfig,
-			metadataColumns: $this->metadataColumnHealer,
+			metadataColumns: $this->slots()->metadataColumnHealer,
 			tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
 		);
 	}//end rbacSettings()
@@ -946,15 +882,15 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function initializeSearchHandler(): OrganisationBoundaryRules {
 		$this->initializeTableHandler();
-		$this->searchHandler        = new MagicSearchHandler(
+		$this->slots()->searchHandler        = new MagicSearchHandler(
 			core: $this->searchCore(),
 			access: $this->searchAccess(),
 			columns: $this->searchColumns(),
 			settings: $this->searchSettings()
 		);
-		$this->organisationBoundary = $this->searchHandler->getOrganisationBoundary();
+		$this->slots()->organisationBoundary = $this->slots()->searchHandler->getOrganisationBoundary();
 
-		return $this->organisationBoundary;
+		return $this->slots()->organisationBoundary;
 	}//end initializeSearchHandler()
 
 	/**
@@ -968,7 +904,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function organisationBoundary(): OrganisationBoundaryRules {
-		return ($this->organisationBoundary ?? $this->initializeSearchHandler());
+		return ($this->slots()->organisationBoundary ?? $this->initializeSearchHandler());
 	}//end organisationBoundary()
 
 	/**
@@ -977,7 +913,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore The bundle.
 	 */
 	private function searchCore(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore {
-		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+		return new MagicSearchCore(
 			db: $this->db,
 			logger: $this->logger,
 			schemaTypeConverter: $this->container->get(SchemaTypeConverterInterface::class),
@@ -991,9 +927,9 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess The bundle.
 	 */
 	private function searchAccess(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess {
-		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
-			rbacHandler: $this->rbacHandler,
-			organizationHandler: $this->organizationHandler,
+		return new MagicSearchAccess(
+			rbacHandler: $this->slots()->rbacHandler,
+			organizationHandler: $this->slots()->organizationHandler,
 			relatedRows: $this->createRelatedRowApplier(),
 			explicitReveal: $this->container->get(\OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface::class)
 		);
@@ -1005,9 +941,9 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns The bundle.
 	 */
 	private function searchColumns(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns {
-		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+		return new MagicSearchColumns(
 			languageService: $this->container->get(RequestLanguagesInterface::class),
-			metadataColumns: $this->metadataColumnHealer,
+			metadataColumns: $this->slots()->metadataColumnHealer,
 			searchProfile: $this->container->get(PropertySearchProfileInterface::class)
 		);
 	}//end searchColumns()
@@ -1018,7 +954,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings The bundle.
 	 */
 	private function searchSettings(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings {
-		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings(
+		return new MagicSearchSettings(
 			appConfig: $this->appConfig,
 			textSearch: $this->textSearch,
 			probeCache: $this->createProbeCache()
@@ -1060,11 +996,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return void
 	 */
 	private function initializeTableHandler(): void {
-		$this->tableHandler = new MagicTableHandler(
+		$this->slots()->tableHandler = new MagicTableHandler(
 			sql: $this->tableSql(),
 			appConfig: $this->appConfig,
 			magicMapper: $this,
-			metadataColumns: $this->metadataColumnHealer,
+			metadataColumns: $this->slots()->metadataColumnHealer,
 			catalogue: $this->catalogue(),
 			buildLocks: fn (): ?IMemcache => $this->buildLocks()
 		);
@@ -1113,12 +1049,16 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function createRelatedRowApplier(): RelatedRowQueryApplier {
 		$relatedRowAccess = new RelatedRowAccess(
-			rbac: $this->rbacHandler,
+			rbac: $this->slots()->rbacHandler,
 			logger: $this->logger,
 			guard: new PropertyReadGuard(container: $this->container, logger: $this->logger)
 		);
 		return new RelatedRowQueryApplier(
-			lookups: new RelatedRowLookups(schemaMapper: $this->schemaMapper, tableHandler: $this->tableHandler, registerMapper: $this->registerMapper),
+			lookups: new RelatedRowLookups(
+				schemaMapper: $this->schemaMapper,
+				tableHandler: $this->slots()->tableHandler,
+				registerMapper: $this->registerMapper
+			),
 			db: $this->db,
 			logger: $this->logger,
 			access: $relatedRowAccess
@@ -1131,7 +1071,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return void
 	 */
 	private function initializeAnalysisHandlers(): void {
-		$this->bulkHandler = new MagicBulkHandler(
+		$this->slots()->bulkHandler = new MagicBulkHandler(
 			sql: $this->tableSql(),
 			dateTimeNormalizer: $this->container->get(DateTimeNormalizerInterface::class),
 			objectIndex: $this->objectIndex()
@@ -1154,10 +1094,10 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	private function initializeFacetHandler(): void {
-		$this->facetHandler = new MagicFacetHandler(
+		$this->slots()->facetHandler = new MagicFacetHandler(
 			db: $this->db,
 			logger: $this->logger,
-			searchHandler: $this->searchHandler,
+			searchHandler: $this->slots()->searchHandler,
 			container: $this->container,
 			tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
 		);
@@ -1169,7 +1109,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return void
 	 */
 	private function initializeStatisticsHandler(): void {
-		$this->statisticsHandler = new MagicStatisticsHandler(
+		$this->slots()->statisticsHandler = new MagicStatisticsHandler(
 			sql: $this->tableSql(),
 			catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this),
 			dateTimeNormalizer: $this->container->get(DateTimeNormalizerInterface::class),
@@ -1189,7 +1129,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
 	 */
 	private function wireStatisticsCountCallback(): void {
-		$this->statisticsHandler->setCountCallback(
+		$this->slots()->statisticsHandler->setCountCallback(
 			function (array $query, Register $register, Schema $schema): int {
 				$this->markListedTablesExist();
 
@@ -1200,7 +1140,7 @@ class MagicMapper extends AbstractObjectMapper implements
 				);
 			}
 		);
-		$this->statisticsHandler->setBatchCountCallback(
+		$this->slots()->statisticsHandler->setBatchCountCallback(
 			fn (array $tables): array => $this->countManyIn(tables: $tables)
 		);
 	}//end wireStatisticsCountCallback()
@@ -1215,7 +1155,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
 	 */
 	private function markListedTablesExist(): void {
-		$listed = ($this->statisticsHandler?->listedMagicTables() ?? []);
+		$listed = ($this->slots()->statisticsHandler?->listedMagicTables() ?? []);
 		if (count($listed) === $this->requestMemo()->listedTablesMarked) {
 			return;
 		}
@@ -1269,7 +1209,7 @@ class MagicMapper extends AbstractObjectMapper implements
 				return 0;
 			}
 
-			return $this->searchHandler->countQueryBuilder(
+			return $this->slots()->searchHandler->countQueryBuilder(
 				query: ['_count' => true],
 				tableSearch: new TableSearch(table: $table, tableName: $target->tableName)
 			);
@@ -1323,19 +1263,19 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec exclude performance cache over information_schema; every answer is the one the catalogue query gives
 	 */
 	public function catalogue(): MagicCatalogueCache {
-		if ($this->catalogue !== null) {
-			return $this->catalogue;
+		if ($this->slots()->catalogue !== null) {
+			return $this->slots()->catalogue;
 		}
 
-		$this->catalogue = new MagicCatalogueCache(local: null, shared: null);
+		$this->slots()->catalogue = new MagicCatalogueCache(local: null, shared: null);
 		try {
-			$this->catalogue = $this->cachedCatalogue() ?? $this->catalogue;
+			$this->slots()->catalogue = $this->cachedCatalogue() ?? $this->slots()->catalogue;
 		} catch (\Throwable $e) {
 			// No cache: every lookup goes to the catalogue, as it did before.
-			return $this->catalogue;
+			return $this->slots()->catalogue;
 		}
 
-		return $this->catalogue;
+		return $this->slots()->catalogue;
 	}//end catalogue()
 
 	/**
@@ -1500,8 +1440,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function getMetadataColumnHealer(): MagicMetadataColumnHealer {
-		if ($this->metadataColumnHealer === null) {
-			$this->metadataColumnHealer = new MagicMetadataColumnHealer(
+		if ($this->slots()->metadataColumnHealer === null) {
+			$this->slots()->metadataColumnHealer = new MagicMetadataColumnHealer(
 				sql: $this->tableSql(),
 				magicMapper: $this,
 				cache: $this->createMetadataColumnCache(),
@@ -1509,7 +1449,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			);
 		}
 
-		return $this->metadataColumnHealer;
+		return $this->slots()->metadataColumnHealer;
 	}//end getMetadataColumnHealer()
 
 	/**
@@ -1628,9 +1568,9 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return MagicPgTrgmProbe
 	 */
 	private function trgmProbe(): MagicPgTrgmProbe {
-		$this->pgTrgmProbe ??= new MagicPgTrgmProbe(db: $this->db, logger: $this->logger);
+		$this->slots()->pgTrgmProbe ??= new MagicPgTrgmProbe(db: $this->db, logger: $this->logger);
 
-		return $this->pgTrgmProbe;
+		return $this->slots()->pgTrgmProbe;
 	}//end trgmProbe()
 
 	/**
@@ -1648,7 +1588,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function ensureTableForRegisterSchema(Register $register, Schema $schema): bool {
-		return $this->tableHandler->ensureTargetTable(target: new MagicTableTarget(register: $register, schema: $schema), force: false);
+		return $this->slots()->tableHandler->ensureTargetTable(target: new MagicTableTarget(register: $register, schema: $schema), force: false);
 	}//end ensureTableForRegisterSchema()
 
 	/**
@@ -1663,7 +1603,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function rebuildTableForRegisterSchema(Register $register, Schema $schema): bool {
-		return $this->tableHandler->ensureTargetTable(target: new MagicTableTarget(register: $register, schema: $schema), force: true);
+		return $this->slots()->tableHandler->ensureTargetTable(target: new MagicTableTarget(register: $register, schema: $schema), force: true);
 	}//end rebuildTableForRegisterSchema()
 
 	/**
@@ -1676,7 +1616,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function getTableNameForRegisterSchema(Register $register, Schema $schema): string {
-		return $this->tableHandler->getTableNameForRegisterSchema(register: $register, schema: $schema);
+		return $this->slots()->tableHandler->getTableNameForRegisterSchema(register: $register, schema: $schema);
 	}//end getTableNameForRegisterSchema()
 
 	/**
@@ -1721,7 +1661,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		return new PlanScanResolver(
 			lookup: fn (ScanTarget $target): ?ScanSource => $this->planSource(target: $target),
 			tableName: fn (Register $register, Schema $schema): string => $this->getTableNameForRegisterSchema(register: $register, schema: $schema),
-			access: new ScanAccessResolver(tables: $this, scopes: $this->organizationHandler),
+			access: new ScanAccessResolver(tables: $this, scopes: $this->slots()->organizationHandler),
 			platform: $platform
 		);
 	}//end planResolver()
@@ -1793,7 +1733,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function existsTableForRegisterSchema(Register $register, Schema $schema): bool {
-		return $this->tableHandler->existsTableForRegisterSchema(register: $register, schema: $schema);
+		return $this->slots()->tableHandler->existsTableForRegisterSchema(register: $register, schema: $schema);
 	}//end existsTableForRegisterSchema()
 
 	/**
@@ -1937,7 +1877,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function searchTableWithDriftRepair(RegisterSchema $table, array $search): array {
 		$tableName = $search['tableName'];
 		$result    = (new MagicColumnDriftRetry())->run(
-			read: fn () => $this->searchHandler->searchTable(
+			read: fn () => $this->slots()->searchHandler->searchTable(
 				query: $search['query'],
 				tableSearch: new TableSearch(table: $table, tableName: $tableName, dateTimeColumns: $this->getDateTimeColumns(tableName: $tableName))
 			),
@@ -1987,7 +1927,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function getIgnoredFilters(): array {
-		return $this->searchHandler->getIgnoredFilters();
+		return $this->slots()->searchHandler->getIgnoredFilters();
 	}//end getIgnoredFilters()
 
 	/**
@@ -2177,7 +2117,10 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		// A table missing a column its schema declares is synced once and counted again.
 		return (new MagicColumnDriftRetry())->run(
-			read: fn () => $this->searchHandler->searchTable(query: $countQuery, tableSearch: new TableSearch(table: $table, tableName: $target->tableName)),
+			read: fn () => $this->slots()->searchHandler->searchTable(
+				query: $countQuery,
+				tableSearch: new TableSearch(table: $table, tableName: $target->tableName)
+			),
 			repair: fn () => $this->repairColumnDrift(table: $table, tableName: $target->tableName)
 		);
 	}//end runCountQuery()
@@ -2203,7 +2146,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			$this->initializeHandlers();
 			$target            = new MagicTableTarget(register: $table->register, schema: $table->schema);
 			$target->tableName = $tableName;
-			return $this->facetHandler->getSimpleFacets(target: $target, query: $query);
+			return $this->slots()->facetHandler->getSimpleFacets(target: $target, query: $query);
 		} catch (\Exception $e) {
 			$this->logFacetFailure(tableName: $tableName, error: $e);
 			return [];
@@ -2323,7 +2266,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		// Initialize handlers if needed.
 		$this->initializeHandlers();
 
-		return $this->facetHandler->getSimpleFacetsUnion(
+		return $this->slots()->facetHandler->getSimpleFacetsUnion(
 			tableConfigs: $tableConfigs,
 			query: $query
 		);
@@ -3849,7 +3792,7 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		$table   = new MagicReadTable(schema: $arm->schema, registerId: $arm->register->getId(), tableName: $arm->tableName);
 		$request = new WhereClauseRequest(query: $armQuery, table: $table, existingColumns: $arm->existingColumns);
-		return $this->searchHandler->buildWhereClause(request: $request);
+		return $this->slots()->searchHandler->buildWhereClause(request: $request);
 	}//end unionArmWhereClauses()
 
 	/**
@@ -4551,7 +4494,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function syncTableForRegisterSchema(Register $register, Schema $schema): array {
-		return $this->tableHandler->syncTableForRegisterSchema(register: $register, schema: $schema);
+		return $this->slots()->tableHandler->syncTableForRegisterSchema(register: $register, schema: $schema);
 	}//end syncTableForRegisterSchema()
 
 	/**
@@ -5011,6 +4954,19 @@ class MagicMapper extends AbstractObjectMapper implements
 	}//end writeState()
 
 	/**
+	 * The handler slots of this mapper, made on first use.
+	 *
+	 * @return MagicHandlerSlots The slots.
+	 */
+	private function slots(): MagicHandlerSlots {
+		if ($this->handlerSlots === null) {
+			$this->handlerSlots = new MagicHandlerSlots();
+		}
+
+		return $this->handlerSlots;
+	}//end slots()
+
+	/**
 	 * The request-scoped memos of this mapper, made on first use.
 	 *
 	 * @return MagicRequestMemo The memos.
@@ -5061,8 +5017,8 @@ class MagicMapper extends AbstractObjectMapper implements
 			$propertyColumns->forObject(data: $data, schema: $schema)
 		);
 
-		$this->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
-		$this->droppedProperties->report(data: $data, schema: $schema);
+		$this->slots()->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
+		$this->slots()->droppedProperties->report(data: $data, schema: $schema);
 
 		return $preparedData;
 	}//end prepareObjectDataForTable()
@@ -5125,7 +5081,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function convertRowToObjectEntity(array $row, Register $_register, Schema $_schema): ?ObjectEntity {
-		return $this->statisticsHandler->toObjectEntity(row: $row, table: new RegisterSchema(register: $_register, schema: $_schema));
+		return $this->slots()->statisticsHandler->toObjectEntity(row: $row, table: new RegisterSchema(register: $_register, schema: $_schema));
 	}//end convertRowToObjectEntity()
 
 	/**
@@ -5138,7 +5094,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function tableExistsForRegisterSchema(Register $register, Schema $schema): bool {
-		return $this->tableHandler->tableExistsForRegisterSchema(register: $register, schema: $schema);
+		return $this->slots()->tableHandler->tableExistsForRegisterSchema(register: $register, schema: $schema);
 	}//end tableExistsForRegisterSchema()
 
 	/**
@@ -6132,7 +6088,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function clearCache(?int $registerId = null, ?int $schemaId = null): void {
-		$this->tableHandler->clearCache(registerId: $registerId, schemaId: $schemaId);
+		$this->slots()->tableHandler->clearCache(registerId: $registerId, schemaId: $schemaId);
 	}//end clearCache()
 
 	/**
@@ -6145,7 +6101,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function getExistingRegisterSchemaTables(): array {
-		return $this->tableHandler->getExistingRegisterSchemaTables();
+		return $this->slots()->tableHandler->getExistingRegisterSchemaTables();
 	}//end getExistingRegisterSchemaTables()
 
 	/**
@@ -6158,7 +6114,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function isMagicMappingEnabled(Register $register, Schema $schema): bool {
-		return $this->tableHandler->isMagicMappingEnabled(register: $register, schema: $schema);
+		return $this->slots()->tableHandler->isMagicMappingEnabled(register: $register, schema: $schema);
 	}//end isMagicMappingEnabled()
 
 	/**
@@ -6171,7 +6127,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function isMagicMappingEnabledForSchema(Schema $schema): bool {
-		return $this->tableHandler->isMagicMappingEnabledForSchema(schema: $schema);
+		return $this->slots()->tableHandler->isMagicMappingEnabledForSchema(schema: $schema);
 	}//end isMagicMappingEnabledForSchema()
 
 	// ==================================================================================.
@@ -6295,12 +6251,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function applyFindAccessControl(TableFilterRun $run, ReadPosture $posture): void {
 		if ($posture->rbac === true || (new OrganisationContext())->multitenancy(requested: $posture->multitenancy) === true) {
-			$this->searchHandler->applyAccessControlToQuery(run: $run, posture: $posture);
+			$this->slots()->searchHandler->applyAccessControlToQuery(run: $run, posture: $posture);
 			return;
 		}
 
-		if ($this->rbacHandler !== null) {
-			$this->rbacHandler->applyAdministratorClassification(
+		if ($this->slots()->rbacHandler !== null) {
+			$this->slots()->rbacHandler->applyAdministratorClassification(
 				call: (new RbacFilterCall(qb: $run->qb, schema: $run->table->schema))->onTable(tableName: (string) $run->table->tableName)
 			);
 		}
@@ -8008,7 +7964,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function crossTableHitPassesAccessControl(MagicCrossTableHit $hit): bool {
 		$accessQb = $this->crossTableHitQuery(hit: $hit);
-		$this->searchHandler->applyAccessControlToQuery(
+		$this->slots()->searchHandler->applyAccessControlToQuery(
 			run: new TableFilterRun(
 				qb: $accessQb,
 				query: [],
@@ -8053,11 +8009,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function administratorClassificationNarrows(MagicCrossTableHit $hit): bool {
-		if ($hit->schema === null || $this->rbacHandler === null) {
+		if ($hit->schema === null || $this->slots()->rbacHandler === null) {
 			return false;
 		}
 
-		return $this->rbacHandler->administratorClassificationSql(
+		return $this->slots()->rbacHandler->administratorClassificationSql(
 			call: (new RbacAccessCall(schema: $hit->schema))->onTable(tableName: $hit->tableName)
 		) !== null;
 	}//end administratorClassificationNarrows()
@@ -8107,7 +8063,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		// first statistics call of the request therefore counted zero objects
 		// while its table already held them, which is what the dashboard and
 		// `exploreSchemaProperties()` were reporting.
-		$this->statisticsHandler?->forgetMagicTableList();
+		$this->slots()->statisticsHandler?->forgetMagicTableList();
 
 	}//end invalidateTableMemos()
 
@@ -9603,7 +9559,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function applyDeletedScanAccess(IQueryBuilder $qb, DeletedScanTable $scan, Schema $schema): void {
 		$run     = new TableFilterRun(qb: $qb, query: [], table: $this->deletedScanReadTable(schema: $schema, table: $scan->table));
 		$posture = new ReadPosture(rbac: $scan->rbac(), multitenancy: $scan->multitenancy(), multitenancyExplicit: false);
-		$this->searchHandler->applyAccessControlToQuery(run: $run, posture: $posture);
+		$this->slots()->searchHandler->applyAccessControlToQuery(run: $run, posture: $posture);
 	}//end applyDeletedScanAccess()
 
 	/**
@@ -10204,7 +10160,8 @@ class MagicMapper extends AbstractObjectMapper implements
 			$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
 		}
 
-		return (new RbacRowPredicate(rbac: $this->rbacHandler))->forCall(call: (new RbacAccessCall(schema: $schema))->onTable(tableName: $tableName));
+		$call = (new RbacAccessCall(schema: $schema))->onTable(tableName: $tableName);
+		return (new RbacRowPredicate(rbac: $this->slots()->rbacHandler))->forCall(call: $call);
 	}//end rbacRowPredicateSql()
 
 	/**
@@ -10221,7 +10178,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function callerQualifiesForAction(Schema $schema, string $action = 'read'): bool {
-		return $this->rbacHandler->callerQualifiesForAction(schema: $schema, action: $action);
+		return $this->slots()->rbacHandler->callerQualifiesForAction(schema: $schema, action: $action);
 	}//end callerQualifiesForAction()
 
 	/**
@@ -10237,7 +10194,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function publicReadLiftsOrganisationFilter(Schema $schema): bool {
-		return $this->rbacHandler->publicReadLiftsOrganisationFilter(schema: $schema);
+		return $this->slots()->rbacHandler->publicReadLiftsOrganisationFilter(schema: $schema);
 	}//end publicReadLiftsOrganisationFilter()
 
 	/**
@@ -10313,12 +10270,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function callerOrganisationsHold(ObjectEntity $row): bool {
-		if ($this->organizationHandler === null) {
+		if ($this->slots()->organizationHandler === null) {
 			return false;
 		}
 
-		$scope = $this->organizationHandler->resolveWriteScope(
-			adminBypassEnabled: $this->organizationHandler->isAdminOverrideEnabled(),
+		$scope = $this->slots()->organizationHandler->resolveWriteScope(
+			adminBypassEnabled: $this->slots()->organizationHandler->isAdminOverrideEnabled(),
 			registerId: $this->numericIdOrNull(value: $row->getRegister()),
 			schemaId: $this->numericIdOrNull(value: $row->getSchema())
 		);
@@ -10342,11 +10299,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function readsOnlyAsShippedConfiguration(ObjectEntity $row): bool {
-		if ($this->organizationHandler === null) {
+		if ($this->slots()->organizationHandler === null) {
 			return false;
 		}
 
-		$default = $this->organizationHandler->defaultOrganisation();
+		$default = $this->slots()->organizationHandler->defaultOrganisation();
 		if ($default === null || $row->getOrganisation() !== $default) {
 			return false;
 		}
@@ -10391,8 +10348,8 @@ class MagicMapper extends AbstractObjectMapper implements
 		$entity->setId($insertedId ?? $this->storedIdAfterLostInsert(uuid: $uuid, tableName: $write['table']));
 
 		// The answer is what was stored: the keys the row could not hold go (#3673).
-		$this->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
-		$this->droppedProperties->forgetOn(entity: $entity, schema: $table->schema);
+		$this->slots()->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
+		$this->slots()->droppedProperties->forgetOn(entity: $entity, schema: $table->schema);
 
 		return $entity;
 	}//end insertObjectIn()
@@ -10836,8 +10793,8 @@ class MagicMapper extends AbstractObjectMapper implements
 		// (lib/private/DB/Connection.php), which logs a synthetic exception —
 		// ~5.9 MB of serialised backtrace per occurrence. On every object update.
 		// The entity does lose the keys the row could not hold (#3673).
-		$this->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
-		$this->droppedProperties->forgetOn(entity: $entity, schema: $table->schema);
+		$this->slots()->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
+		$this->slots()->droppedProperties->forgetOn(entity: $entity, schema: $table->schema);
 
 		return $entity;
 	}//end updateObjectIn()
@@ -11729,7 +11686,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			return 0;
 		}
 
-		return $this->bulkHandler->purgeExpired(
+		return $this->slots()->bulkHandler->purgeExpired(
 			register: $register,
 			schema: $schema,
 			tableName: $this->getTableNameForRegisterSchema(register: $register, schema: $schema)
@@ -12126,7 +12083,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		);
 
 		try {
-			return $this->bulkHandler->upsert(command: $prepared);
+			return $this->slots()->bulkHandler->upsert(command: $prepared);
 		} catch (\Exception $e) {
 			return $this->retryBulkUpsertAfterCreatingTable(command: $prepared, error: $e);
 		}
@@ -12186,7 +12143,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		$target->tableName = $command->tableName;
 		$this->createMissingBulkTable(error: $error, target: $target);
 
-		return $this->bulkHandler->upsert(
+		return $this->slots()->bulkHandler->upsert(
 			command: new BulkUpsertCommand(objects: $command->objects, table: $command->table, tableName: $command->tableName)
 		);
 	}//end retryBulkUpsertAfterCreatingTable()
@@ -12628,7 +12585,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function buildOrganisationFilterForRelation(): array {
 		$user = $this->userSession->getUser();
 
-		if ($user === null && $this->rbacHandler !== null && $this->rbacHandler->isTrustedSystemCaller(user: null) === true) {
+		if ($user === null && $this->slots()->rbacHandler !== null && $this->slots()->rbacHandler->isTrustedSystemCaller(user: null) === true) {
 			return ['', []];
 		}
 
@@ -12769,7 +12726,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function getAllRegisterSchemaPairs(): array {
-		return $this->statisticsHandler->getAllRegisterSchemaPairs();
+		return $this->slots()->statisticsHandler->getAllRegisterSchemaPairs();
 	}//end getAllRegisterSchemaPairs()
 
 	/**
@@ -12782,7 +12739,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-schema-scoped-table-resolution-does-not-scan-the-whole-catalog
 	 */
 	public function getRegisterSchemaPairsForSchema(int $schemaId): array {
-		return $this->statisticsHandler->getRegisterSchemaPairsForSchema(schemaId: $schemaId);
+		return $this->slots()->statisticsHandler->getRegisterSchemaPairsForSchema(schemaId: $schemaId);
 	}//end getRegisterSchemaPairsForSchema()
 
 	/**
@@ -14186,7 +14143,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			->where($qb->expr()->in($uuidCol, $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
 			->andWhere($qb->expr()->isNull('t.' . self::METADATA_PREFIX . 'deleted'));
 
-		$this->searchHandler->applyAccessControlToQuery(
+		$this->slots()->searchHandler->applyAccessControlToQuery(
 			run: new TableFilterRun(qb: $qb, query: [], table: $table),
 			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
@@ -14416,7 +14373,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function deferNextInsertAnnouncement(): void {
-		$this->writeState()->deferNextAnnouncement = true;
+		$this->writeState()->holdNextInsert = true;
 	}//end deferNextInsertAnnouncement()
 
 	/**
@@ -14425,8 +14382,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return bool Whether this insert holds its announcement back.
 	 */
 	private function takeDeferNextAnnouncement(): bool {
-		$defer = $this->writeState()->deferNextAnnouncement;
-		$this->writeState()->deferNextAnnouncement = false;
+		$defer = $this->writeState()->holdNextInsert;
+		$this->writeState()->holdNextInsert = false;
 		return $defer;
 	}//end takeDeferNextAnnouncement()
 
@@ -14448,7 +14405,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			return;
 		}
 
-		$this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)] = [
+		$this->writeState()->heldAnnouncements[spl_object_id($inserted)] = [
 			'entity'   => $inserted,
 			'target'   => $target,
 			'replaced' => $this->writeState()->replacedByLastInsert,
@@ -14471,12 +14428,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function announceDeferredInsert(ObjectEntity $inserted): void {
-		$held = ($this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)] ?? null);
+		$held = ($this->writeState()->heldAnnouncements[spl_object_id($inserted)] ?? null);
 		if ($held === null) {
 			return;
 		}
 
-		unset($this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)]);
+		unset($this->writeState()->heldAnnouncements[spl_object_id($inserted)]);
 		// A listener writing this object must not change what the insert answers about this row.
 		$writeAction = $this->writeState()->lastWriteAction;
 		$this->writeState()->replacedByLastInsert = $held['replaced'];
@@ -15818,7 +15775,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function getStatistics(StatisticsScope $scope=new StatisticsScope()): array {
-		return $this->statisticsHandler->getStatistics(scope: $scope);
+		return $this->slots()->statisticsHandler->getStatistics(scope: $scope);
 	}//end getStatistics()
 
 	/**
@@ -15834,7 +15791,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function rememberPairCounts(callable $work): mixed {
-		return $this->statisticsHandler->rememberPairCounts(work: $work);
+		return $this->slots()->statisticsHandler->rememberPairCounts(work: $work);
 	}//end rememberPairCounts()
 
 	/**
@@ -15849,7 +15806,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function getStatisticsGroupedBySchema(array $schemaIds): array {
-		return $this->statisticsHandler->getStatisticsGroupedBySchema(schemaIds: $schemaIds);
+		return $this->slots()->statisticsHandler->getStatisticsGroupedBySchema(schemaIds: $schemaIds);
 	}//end getStatisticsGroupedBySchema()
 
 	/**
@@ -15864,7 +15821,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function getRegisterChartData(?int $registerId = null, ?int $schemaId = null): array {
-		return $this->statisticsHandler->getRegisterChartData(
+		return $this->slots()->statisticsHandler->getRegisterChartData(
 			registerId: $registerId,
 			schemaId: $schemaId
 		);
@@ -15882,7 +15839,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function getSchemaChartData(?int $registerId = null, ?int $schemaId = null): array {
-		return $this->statisticsHandler->getSchemaChartData(
+		return $this->slots()->statisticsHandler->getSchemaChartData(
 			registerId: $registerId,
 			schemaId: $schemaId
 		);
@@ -16779,7 +16736,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			return 0;
 		}
 
-		return $this->searchHandler->countOrganisationless(
+		return $this->slots()->searchHandler->countOrganisationless(
 			query: $filters,
 			tableSearch: $this->tableSearchOf(live: $live, tableName: $target->tableName)
 		);
@@ -17434,7 +17391,7 @@ class MagicMapper extends AbstractObjectMapper implements
 				$candidates = [$schemaValue];
 			}
 
-			foreach (array_filter($candidates, [$this, 'isSchemaIdLike']) as $candidate) {
+			foreach (array_filter($candidates, fn (mixed $candidate): bool => $this->isSchemaIdLike(candidate: $candidate)) as $candidate) {
 				$ids[(int)$candidate] = true;
 			}
 		}

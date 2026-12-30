@@ -47,6 +47,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IDBConnection;
 use OCP\IUserSession;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -55,10 +57,24 @@ use Psr\Log\NullLogger;
  * Story scenario "Publication window applies", on a one-scan plan: an anonymous reader of
  * `besluiten` under `{"publicatieDatum": {"$lte": "$now"}}` does not see a besluit dated next
  * week, and sees it once its date has passed.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanExecutor
- * @covers \OCA\OpenRegister\Service\ConditionMatcher
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanExecutor::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Project::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Scan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ResolvedScan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanCompiler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanListLenses::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
 final class PlanExecutorPublicationWindowTest extends TestCase {
 
 	/**
