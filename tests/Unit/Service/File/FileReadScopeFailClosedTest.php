@@ -33,6 +33,8 @@ use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,12 +42,11 @@ use RuntimeException;
 
 /**
  * A caller without a file tree, a failing lookup and an orphaned object file all read as unreadable.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\FileReadScope
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeTree
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeRules
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\FileReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeTree::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FileReadScopeFailClosedTest extends TestCase {
 
 	/**

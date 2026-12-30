@@ -25,16 +25,17 @@ use OCA\OpenRegister\Controller\AnonymiserEntityTypesController;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The listing answers the handler's types, or 503 when there are none.
- *
- * @covers \OCA\OpenRegister\Controller\AnonymiserEntityTypesController
- * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
- * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\AnonymiserEntityTypesController::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AnonymiserEntityTypesControllerTest extends TestCase {
 
 	/**

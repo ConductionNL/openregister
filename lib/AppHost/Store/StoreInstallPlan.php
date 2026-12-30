@@ -8,8 +8,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Controller
- * @package  OCA\OpenRegister\AppHost\Controller\Support
+ * @category Store
+ * @package  OCA\OpenRegister\AppHost\Store
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,10 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\AppHost\Controller\Support;
-
-use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
-use OCA\OpenRegister\AppHost\Store\StoreManifest;
+namespace OCA\OpenRegister\AppHost\Store;
 
 /**
  * An install the store controller has accepted: the store it goes through and the caller's choice.
