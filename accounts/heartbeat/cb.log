@@ -1457,3 +1457,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T09:16:43Z cb-3 end ConductionNL/launchpad#4672,#4810 PRs launchpad#5279 #5280 (tests), #5283 (health-ping coupling)
 - 2026-12-30T09:16:43Z cb-3 run-end 36m reason:other: slices opened as PRs, customer-360 story held live by cb-1; stories:ConductionNL/launchpad#4672,ConductionNL/launchpad#4810
+2026-12-30T09:20:43Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
