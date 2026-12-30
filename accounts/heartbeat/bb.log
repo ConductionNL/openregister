@@ -2788,3 +2788,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T22:58:30Z bb-6 run-end 40m reason:other: review queue emptied after 7 reviews, story keepiq#3148 built and PR opened, no further buildable story fit stories:ConductionNL/keepiq#3148,ConductionNL/stackiq#3151
 2026-12-30T22:57:56Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:05:41Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
