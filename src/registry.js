@@ -113,6 +113,8 @@ export default {
 	AvgIndex: page(() => import('./views/avg/AvgIndex.vue')),
 	// The DSAR tab of the declared AVG page (src/manifest.d/avg-page.json).
 	AvgDsarWidget: widget(() => import('./views/avg/widgets/AvgDsarWidget.vue')),
+	// The Cases tab of the declared AVG page (src/manifest.d/avg-page.json).
+	AvgCasesWidget: widget(() => import('./views/avg/widgets/AvgCasesWidget.vue')),
 	ReportsIndex: page(() => import('./views/reports/ReportsIndex.vue')),
 	ReportView: page(() => import('./views/reports/ReportView.vue')),
 	FeaturesRoadmapIndex: page(
