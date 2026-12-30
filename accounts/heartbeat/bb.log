@@ -2297,3 +2297,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T23:11:14Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T23:18:11Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:26:05Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:06:29Z bb-11 end ConductionNL/openregister#21482 merged main in to clear the ratchet red; approved openregister#21881; 21587 slices already taken
+- 2026-12-30T00:06:29Z bb-11 run-end 40m reason:other: API quota spent 23:26-23:53, then review races and claims held by siblings stories:ConductionNL/openregister#21482,ConductionNL/openregister#21881
