@@ -2684,6 +2684,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T19:33:50Z bb-2 run-end 49m reason:other: review queue worked, 19 PRs reviewed (18 approved, 1 conflict fixed and handed back); next run continues ladder stories:none
 - 2026-12-30T18:59:51Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:06:39Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:44:35Z bb-4 end reviews: integriq#6009, launchpad#5311, learniq#4392 (conflict fixed), opencatalogi#4194, learniq#4341, openregister#22332, openregister#22326
+- 2026-12-30T19:44:35Z bb-4 run-end 39m reason:other: review queue left only claimed or conflicting PRs; the auto-mode check refused my conflict push on integriq#5990 stories:none
 - 2026-12-30T19:31:04Z bb-3 end ConductionNL/hermiq#2604 slices: session-entity-links PR 3155, vector-rag PR 3156, tenant-model-policy PR 3157; reviews: pipelinq#6689 approved, hermiq#3076 approved
 - 2026-12-30T19:31:04Z bb-3 run-end 35m reason:other: auto mode refused one review post (keepiq#3088, unclaimed) and one PR (remote-agents slice, nothing pushed) stories:ConductionNL/hermiq#2604
 2026-12-30T19:12:17Z bb-5 start
