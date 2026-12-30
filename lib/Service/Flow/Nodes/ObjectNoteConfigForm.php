@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The editor form of the "Add a note" flow node.
+ * The editor form of the object-note step.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,23 +25,24 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 use OCP\IL10N;
 
 /**
- * Builds the editor form fields of the note node.
+ * Builds the config form fields of the object-note step: the target, the dedupe and the sync fields.
  *
  * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
  */
-class ObjectNoteConfigForm
-{
+final class ObjectNoteConfigForm {
+
 	/**
 	 * Constructor.
 	 *
-	 * @param IL10N $l10n Translations.
+	 * @param IL10N $l10n Translates the labels.
 	 */
-	public function __construct(private readonly IL10N $l10n)
-	{
+	public function __construct(
+		private readonly IL10N $l10n,
+	) {
 	}//end __construct()
 
 	/**
-	 * The editor form.
+	 * Every field of the editor form.
 	 *
 	 * @return array<int, array<string, mixed>> The fields.
 	 *
@@ -98,8 +99,8 @@ class ObjectNoteConfigForm
 			$this->textField(
 				key: 'author',
 				label: $this->l10n->t('Author')
-			) + ['help' => $this->l10n->t('Optional. The account the note is filed under. Only a flow that runs as an administrator may set it. '
-					. 'Empty: the account the flow runs as.')],
+			) + ['help' => $this->l10n->t('Optional. The account the note is filed under. Only a flow that runs as an administrator, '
+					. 'or as an account holding noteAs on the object, may set it. Empty: the account the flow runs as.')],
 		];
 	}//end dedupeFields()
 

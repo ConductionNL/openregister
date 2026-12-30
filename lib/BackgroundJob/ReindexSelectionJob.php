@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\JobRunProgressInterface;
+use OCA\OpenRegister\Service\Operations\ReindexRun;
 use OCA\OpenRegister\Service\Operations\ReindexSelectionServiceInterface;
 
 /**
@@ -69,53 +70,14 @@ class ReindexSelectionJob extends RecordedQueuedJob {
 	 */
 	#[\Override]
 	protected function runRecorded(mixed $argument): void {
-		[$runKey, $actor] = self::runOf(argument: $argument);
 		$this->reindex->run(
-			runKey: $runKey,
-			actor: $actor,
+			run: new ReindexRun(argument: $argument),
 			onProgress: function (array $details): void {
 				$this->reportProgress(details: $details);
 			}
 		);
 
 	}//end runRecorded()
-
-	/**
-	 * The run key and the administrator a reindex job names.
-	 *
-	 * @param mixed $argument The job argument.
-	 *
-	 * @return array{0: string, 1: string} The run key and the actor.
-	 *
-	 * @throws InvalidArgumentException When either is missing.
-	 */
-	private static function runOf(mixed $argument): array {
-		$runKey = null;
-		$actor  = null;
-		if (is_array($argument) === true) {
-			$runKey = ($argument['run'] ?? null);
-			$actor  = ($argument['actor'] ?? null);
-		}
-
-		if (self::isName(value: $runKey) === false || self::isName(value: $actor) === false) {
-			throw new InvalidArgumentException('A reindex run names its run key and the administrator who started it.');
-		}
-
-		return [$runKey, $actor];
-	}//end runOf()
-
-	/**
-	 * Whether a value is a non-empty string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True for a non-empty string.
-	 *
-	 * @psalm-assert-if-true non-empty-string $value
-	 */
-	private static function isName(mixed $value): bool {
-		return is_string($value) === true && $value !== '';
-	}//end isName()
 
 	/**
 	 * Write the progress onto this run's row, when the recorder can.

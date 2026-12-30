@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ObjectNoteSyncConfig: which sync settings an object-note step refuses and how it reads the adoption mode.
+ * ObjectNoteConfigForm: the editor form of the object-note step.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,21 +29,59 @@ use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The editor form of the note node lists every setting the node reads.
+ * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
  */
 class ObjectNoteConfigFormTest extends TestCase {
 
-	/**
-	 * The fields of the form, with translations passed through.
-	 *
-	 * @return array<int, array<string, mixed>> The fields.
-	 */
 	private function fields(): array {
 		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => $text);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return (new ObjectNoteConfigForm($l10n))->fields();
-	}//end fields()
+	}
+
+	public function testEveryFieldHasAKeyALabelAndAType(): void {
+		$fields = $this->fields();
+		$this->assertNotEmpty($fields);
+		foreach ($fields as $field) {
+			$this->assertNotSame('', (string) ($field['key'] ?? ''));
+			$this->assertNotSame('', (string) ($field['label'] ?? ''));
+			$this->assertContains($field['type'] ?? null, ['text', 'select', 'checkbox', 'textarea', 'number']);
+		}
+	}
+
+	public function testTheFormCoversTheCoreKeysOfTheStep(): void {
+		$keys = array_column($this->fields(), 'key');
+		foreach (['uuid', 'message', 'visibility', 'externalId', 'author', 'dedupe', 'adopt'] as $expected) {
+			$this->assertContains($expected, $keys);
+		}
+	}
+
+	public function testASelectFieldListsItsChoicesAsValueAndLabel(): void {
+		$selects = array_values(array_filter($this->fields(), static fn (array $field): bool => ($field['type'] ?? '') === 'select'));
+		$this->assertNotEmpty($selects);
+		foreach ($selects[0]['options'] as $option) {
+			$this->assertArrayHasKey('value', $option);
+			$this->assertArrayHasKey('label', $option);
+		}
+	}
+	public function testTheFieldsComeInTheEditorsOrder(): void {
+		$this->assertSame(
+			[
+				'uuid', 'message', 'visibility', 'externalId', 'dedupe', 'author',
+				'sourceSystem', 'sourceUrl', 'sourceVersion', 'createdAt', 'authorName', 'sourceVisibility',
+				'adopt', 'unknownAuthor',
+			],
+			array_column($this->fields(), 'key')
+		);
+	}
+
+	public function testTheNoteTextIsRequiredAndTheAuthorHelpNamesWhoMaySetIt(): void {
+		$byKey = array_column($this->fields(), null, 'key');
+		$this->assertTrue($byKey['message']['required']);
+		$this->assertStringContainsString('administrator', $byKey['author']['help']);
+		$this->assertStringContainsString('noteAs', $byKey['author']['help']);
+	}
 
 	public function testEveryFormFieldIsAConfigKey(): void {
 		$keys = array_column($this->fields(), 'key');
@@ -71,4 +109,4 @@ class ObjectNoteConfigFormTest extends TestCase {
 
 		self::assertSame(ObjectNoteNode::UNKNOWN_AUTHOR, array_column($field['options'], 'value'));
 	}//end testUnknownAuthorChoicesMatchTheModesTheNodeAccepts()
-}//end class
+}

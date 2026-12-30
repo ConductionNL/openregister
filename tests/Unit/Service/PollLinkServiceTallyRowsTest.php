@@ -39,16 +39,18 @@ class PollLinkServiceTallyRowsTest extends TestCase {
 	 */
 	public function testTallyRowsCountsAndMarksOwnAnswers(): void {
 		$tally = PollLinkService::tallyRows(
-			options: [['id' => '7', 'poll_option_text' => 'A'], ['poll_option_text' => 'B']],
-			votes: [
-				['vote_option_text' => 'A', 'vote_answer' => 'yes', 'user_id' => 'bob'],
-				['vote_option_text' => 'A', 'vote_answer' => 'no', 'user_id' => 'alice'],
-				['vote_option_text' => 'A', 'vote_answer' => 'maybe', 'user_id' => 'alice'],
-				['vote_option_text' => 'B', 'vote_answer' => 'yes', 'user_id' => 'carol'],
-				['vote_option_text' => 'B', 'vote_answer' => 'yes'],
-				['vote_option_text' => 'B', 'vote_answer' => 'abstain', 'user_id' => 'alice'],
-				['vote_option_text' => 'C', 'vote_answer' => 'yes', 'user_id' => 'alice'],
-				['vote_answer' => 'no'],
+			rows: [
+				'options' => [['id' => '7', 'poll_option_text' => 'A'], ['poll_option_text' => 'B']],
+				'votes' => [
+					['vote_option_text' => 'A', 'vote_answer' => 'yes', 'user_id' => 'bob'],
+					['vote_option_text' => 'A', 'vote_answer' => 'no', 'user_id' => 'alice'],
+					['vote_option_text' => 'A', 'vote_answer' => 'maybe', 'user_id' => 'alice'],
+					['vote_option_text' => 'B', 'vote_answer' => 'yes', 'user_id' => 'carol'],
+					['vote_option_text' => 'B', 'vote_answer' => 'yes'],
+					['vote_option_text' => 'B', 'vote_answer' => 'abstain', 'user_id' => 'alice'],
+					['vote_option_text' => 'C', 'vote_answer' => 'yes', 'user_id' => 'alice'],
+					['vote_answer' => 'no'],
+				],
 			],
 			uid: 'alice'
 		);
@@ -74,7 +76,7 @@ class PollLinkServiceTallyRowsTest extends TestCase {
 	public function testNoOptionsTallyNothing(): void {
 		$this->assertSame(
 			expected: ['options' => [], 'totals' => ['yes' => 0, 'no' => 0, 'maybe' => 0]],
-			actual: PollLinkService::tallyRows(options: [], votes: [['vote_option_text' => '', 'vote_answer' => 'yes']], uid: '')
+			actual: PollLinkService::tallyRows(rows: ['options' => [], 'votes' => [['vote_option_text' => '', 'vote_answer' => 'yes']]], uid: '')
 		);
 
 	}//end testNoOptionsTallyNothing()

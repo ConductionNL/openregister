@@ -17,14 +17,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Credential\OAuth2TokenSet;
 use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2TokenSet
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Issuance
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Tokens
- * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Issuance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Tokens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
 final class OAuth2TokenSetWithAccountOfTest extends TestCase {
 
 	/**
@@ -36,7 +36,7 @@ final class OAuth2TokenSetWithAccountOfTest extends TestCase {
 		return OAuth2TokenSet::fromResponse(
 			['access_token' => 'at-1', 'refresh_token' => 'rt-1', 'expires_in' => 3600, 'scope' => 'read write', 'extra' => 'kept'],
 			new TokenResponseOptions(now: new DateTimeImmutable('2026-09-04T12:00:00+00:00'))
-		)->withAccount('1', '@old', 'Old');
+		)->withAccountOf(['id' => '1', 'handle' => '@old', 'displayName' => 'Old']);
 	}
 
 	/**
@@ -74,19 +74,5 @@ final class OAuth2TokenSetWithAccountOfTest extends TestCase {
 			$set->withAccountOf(['displayName' => 'Seven', 'id' => 7, 'email' => 'x@example.org'])->getAccount()
 		);
 		$this->assertSame(['id' => '', 'handle' => '@h', 'displayName' => ''], $set->withAccountOf(['handle' => '@h', 'id' => null])->getAccount());
-	}
-
-	/**
-	 * withAccount() is withAccountOf() over its three arguments.
-	 *
-	 * @return void
-	 */
-	public function testWithAccountIsTheSameAsWithAccountOf(): void {
-		$set = self::issued();
-
-		$this->assertSame(
-			$set->withAccountOf(['id' => '42', 'handle' => '@example', 'displayName' => 'Example'])->toStoredJson(),
-			$set->withAccount('42', '@example', 'Example')->toStoredJson()
-		);
 	}
 }//end class

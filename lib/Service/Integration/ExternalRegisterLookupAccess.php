@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
  * with: the register and the schema, the caller's read right on it, and the
  * log of a lookup that could not be resolved.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 final class ExternalRegisterLookupAccess {
 	/**
@@ -43,7 +43,7 @@ final class ExternalRegisterLookupAccess {
 	 * @param SchemaReadCheckInterface $permissions The caller's read right on the schema.
 	 * @param LoggerInterface          $logger      Logs a lookup that could not be resolved.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function __construct(
 		public readonly RegisterMapperInterface $registers,

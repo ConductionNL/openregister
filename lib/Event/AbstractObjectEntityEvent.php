@@ -28,7 +28,9 @@ use OCP\EventDispatcher\Event;
 /**
  * An event about an object: the entity it happened to.
  */
-abstract class AbstractObjectEntityEvent extends Event {
+abstract class AbstractObjectEntityEvent extends Event implements QuietAwareEvent {
+	use QuietEventTrait;
+
 	/**
 	 * Constructor for AbstractObjectEntityEvent.
 	 *
@@ -38,6 +40,7 @@ abstract class AbstractObjectEntityEvent extends Event {
 	 */
 	public function __construct(private readonly ObjectEntity $object) {
 		parent::__construct();
+		$this->stampQuiet();
 	}//end __construct()
 
 	/**

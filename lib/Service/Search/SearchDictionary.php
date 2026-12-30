@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ namespace OCA\OpenRegister\Service\Search;
 /**
  * An administered synonym and stopword dictionary for one language.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class SearchDictionary {
 
@@ -69,7 +69,7 @@ final class SearchDictionary {
 	 *
 	 * @return self The empty dictionary.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function empty(): self {
 		return new self(groups: [], stopwords: []);
@@ -89,7 +89,7 @@ final class SearchDictionary {
 	 *
 	 * @return self The dictionary.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function fromDeclarations(array $concepts, array $stopwords): self {
 		$groups = [];
@@ -149,7 +149,7 @@ final class SearchDictionary {
 	 *
 	 * @return DictionaryExpansion What the term became, and why.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function expand(string $term, SynonymCaps $caps): DictionaryExpansion {
 		$words = preg_split('/\s+/u', trim($term), -1, PREG_SPLIT_NO_EMPTY);
