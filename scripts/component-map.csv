@@ -710,6 +710,7 @@ Controller/Support/TasksPlatform.php,12,Controller,Work,Work/Controller/Support/
 Controller/Support/TmloControllerServices.php,10,Controller,Compliance,Compliance/Controller/Support/TmloControllerServices.php,0,,Core
 Controller/Support/TmloGuards.php,12,Controller,Compliance,Compliance/Controller/Support/TmloGuards.php,0,,Core
 Controller/Support/TmloRecords.php,16,Controller,Compliance,Compliance/Controller/Support/TmloRecords.php,0,,Core
+Controller/Support/TransferArchivist.php,,Controller,Access,Access/Controller/Support/TransferArchivist.php,0,,Compliance
 Controller/Support/TransferControllerServices.php,16,Controller,Access,Access/Controller/Support/TransferControllerServices.php,0,,Compliance
 Controller/Support/TransferDueRecords.php,12,Controller,Access,Access/Controller/Support/TransferDueRecords.php,0,,Compliance
 Controller/Support/TransferLists.php,11,Controller,Access,Access/Controller/Support/TransferLists.php,0,,Compliance
@@ -3232,6 +3233,7 @@ Service/Integration/ExternalIntegrationRouterInterface.php,10,Service,Integratio
 Service/Integration/ExternalRegisterDegrade.php,70,Service,Integrations,Integrations/Service/Integration/ExternalRegisterDegrade.php,0,,Integrations
 Service/Integration/IntegrationProvider.php,21,Service,Integrations,Integrations/Service/Integration/IntegrationProvider.php,45,,Integrations
 Service/Integration/IntegrationRegistrar.php,194,Service,Integrations,Integrations/Service/Integration/IntegrationRegistrar.php,0,,Integrations
+Service/Integration/IntegrationsBootstrap.php,,Service,,,,,Integrations
 Service/Integration/IntegrationRegistry.php,118,Service,Integrations,Integrations/Service/Integration/IntegrationRegistry.php,22,256,Integrations
 Service/Integration/LeafBundle.php,29,Service,Integrations,Integrations/Service/Integration/LeafBundle.php,0,454,Integrations
 Service/Integration/LeafDescriptor.php,98,Service,Integrations,Integrations/Service/Integration/LeafDescriptor.php,180,299,Integrations
@@ -7323,6 +7325,7 @@ Service/Shacl/Constraint/ShippedConstraints.php,,Service,,,,,Core
 Service/Shacl/,,Service,,,,,Core
 BackgroundJob/ShaclAttachJob.php,,BackgroundJob,,,,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
+Db/MagicMapper/PlanGroupClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
 Db/MagicMapper/Plan/Expand.php,,Db,,,,,Core
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
@@ -7340,5 +7343,5 @@ Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel
 Db/AuditTrail/OwnAuditActivity.php,,Db,,,,,Compliance
 Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
-Service/Integration/Providers/OutboundMessage.php,,Service,,,,,Kernel
-Service/Integration/Providers/MessageDispatcherInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
+Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
