@@ -327,6 +327,44 @@ describe('ImportSchemaWizard', () => {
 		)
 	})
 
+	it('opens a folder of a tree provider instead of choosing it as the schema', async () => {
+		store.browse = jest.fn(async () => {
+			store.browseResult = {
+				items: [
+					{
+						id: 'don',
+						label: 'don',
+						kind: 'folder',
+						path: 'don',
+						description: 'Schemas of developer.overheid.nl',
+					},
+				],
+				hasMore: false,
+				page: 1,
+			}
+		})
+		const wrapper = await mountWizard()
+		await wrapper.findAll('.or-import-wizard__card')[0].trigger('click')
+		await primary(wrapper).trigger('click')
+		await flushPromises()
+
+		const row = wrapper.find('.or-import-wizard__row')
+		expect(row.classes()).toContain('or-import-wizard__row--folder')
+		expect(row.text()).toContain('Schemas of developer.overheid.nl')
+		expect(row.attributes('aria-pressed')).toBeUndefined()
+
+		await row.trigger('click')
+		await flushPromises()
+		expect(store.browse).toHaveBeenLastCalledWith('don', { path: 'don' })
+		expect(primary(wrapper).attributes('disabled')).toBeDefined()
+		expect(wrapper.find('.or-import-wizard__row').text()).toContain('Folder')
+
+		await wrapper.find('.or-import-wizard__up').trigger('click')
+		await flushPromises()
+		expect(store.browse).toHaveBeenLastCalledWith('don', { q: '', page: 1 })
+		expect(wrapper.find('.or-import-wizard__up').exists()).toBe(false)
+	})
+
 	it('blocks the import while a reference is undecided', async () => {
 		const wrapper = await mountWizard()
 		wrapper.vm.providerId = 'don'
