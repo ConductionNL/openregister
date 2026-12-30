@@ -2999,3 +2999,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T04:14:21Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T04:21:28Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:28:10Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:00:47Z dd-3 end ConductionNL/openregister#17011 PRs #22079 and #22089 (Core contract moves); promotion #21767 conflict resolved at ddcf2dc6b4; duplicate #22083 closed
+- 2026-12-30T05:00:47Z dd-3 run-end 35m reason:other: next free #17011 slices need a larger move than fits the time left stories:ConductionNL/openregister#17011
