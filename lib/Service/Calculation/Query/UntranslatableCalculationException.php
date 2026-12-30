@@ -45,4 +45,14 @@ class UntranslatableCalculationException extends InvalidArgumentException
 	{
 		parent::__construct(message: sprintf('The calculation "%s" cannot be used to filter or sort: %s', $calculation, $reason));
 	}//end __construct()
+
+	/**
+	 * The body of the 400 a refused filter or sort answers with.
+	 *
+	 * @return array{error: string, calculation: string, message: string}
+	 */
+	public function toResponseBody(): array
+	{
+		return ['error' => 'untranslatable_calculation', 'calculation' => $this->calculation, 'message' => $this->getMessage()];
+	}//end toResponseBody()
 }//end class

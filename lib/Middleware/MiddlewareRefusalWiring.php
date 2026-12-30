@@ -117,13 +117,9 @@ final class MiddlewareRefusalWiring {
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\PortalPropertyMiddleware::class);
 
 		// A refused `_where` condition tree answers 400 with the node path of
-		// the refused node (list-query-condition-groups).
+		// the refused node (list-query-condition-groups); so does a filter or
+		// sort on a calculation the query cannot express, naming it.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ConditionGroupMiddleware::class);
-
-		// A filter or sort on a calculation that is not stored and that the
-		// query cannot express answers 400 naming the calculation
-		// (temporal-values-without-sweep D-3).
-		$context->registerMiddleware(\OCA\OpenRegister\Middleware\UntranslatableCalculationMiddleware::class);
 
 		// Register the UnknownMetadataFieldMiddleware: maps
 		// UnknownMetadataFieldException — thrown when a `@self` filter names a

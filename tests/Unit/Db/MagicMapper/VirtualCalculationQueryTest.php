@@ -24,6 +24,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\FieldOrder;
+use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
+use OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\MagicMapper\VirtualCalculationQuery;
 use OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -105,16 +109,16 @@ final class VirtualCalculationQueryTest extends TestCase {
 	}//end setUp()
 
 	public function testOverdueCasesAreSelectedByTheirDeadline(): void {
-		$this->assertTrue($this->query->filter(qb: $this->qb, properties: self::PROPERTIES, filter: ['isOverdue', 'true']));
+		$this->assertTrue($this->query->filter(fields: $this->fields(properties: self::PROPERTIES), filter: ['isOverdue', 'true']));
 
 		$this->assertSame(['t.due_date < :p0'], $this->wheres);
 		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $this->parameters[':p0']);
 	}//end testOverdueCasesAreSelectedByTheirDeadline()
 
 	public function testEveryFilterOfOneRequestComparesWithTheSameMoment(): void {
-		$this->query->filter(qb: $this->qb, properties: self::PROPERTIES, filter: ['isOverdue', 'true']);
+		$this->query->filter(fields: $this->fields(properties: self::PROPERTIES), filter: ['isOverdue', 'true']);
 		usleep(1100000);
-		$this->query->filter(qb: $this->qb, properties: self::PROPERTIES, filter: ['isOverdue', 'true']);
+		$this->query->filter(fields: $this->fields(properties: self::PROPERTIES), filter: ['isOverdue', 'true']);
 
 		$this->assertSame($this->parameters[':p0'], $this->parameters[':p1']);
 	}//end testEveryFilterOfOneRequestComparesWithTheSameMoment()
@@ -122,24 +126,24 @@ final class VirtualCalculationQueryTest extends TestCase {
 	public function testSortingOnDaysRemainingSortsOnTheDueDate(): void {
 		$term = new FieldOrder(qb: $this->qb, field: 'daysRemaining', direction: 'asc');
 
-		$this->assertTrue($this->query->order(qb: $this->qb, properties: self::PROPERTIES, term: $term));
+		$this->assertTrue($this->query->order(properties: self::PROPERTIES, term: $term));
 		$this->assertSame([['t.due_date', 'ASC']], $this->orders);
 	}//end testSortingOnDaysRemainingSortsOnTheDueDate()
 
 	public function testStoredPropertiesAndMaterialisedCalculationsAreLeftToTheColumnFilters(): void {
 		$term = new FieldOrder(qb: $this->qb, field: 'total', direction: 'desc');
 
-		$this->assertFalse($this->query->filter(qb: $this->qb, properties: self::PROPERTIES, filter: ['dueDate', '2026-12-30']));
-		$this->assertFalse($this->query->filter(qb: $this->qb, properties: self::PROPERTIES, filter: ['total', '3']));
-		$this->assertFalse($this->query->filter(qb: $this->qb, properties: null, filter: ['isOverdue', 'true']));
-		$this->assertFalse($this->query->order(qb: $this->qb, properties: self::PROPERTIES, term: $term));
+		$this->assertFalse($this->query->filter(fields: $this->fields(properties: self::PROPERTIES), filter: ['dueDate', '2026-12-30']));
+		$this->assertFalse($this->query->filter(fields: $this->fields(properties: self::PROPERTIES), filter: ['total', '3']));
+		$this->assertFalse($this->query->filter(fields: $this->fields(properties: null), filter: ['isOverdue', 'true']));
+		$this->assertFalse($this->query->order(properties: self::PROPERTIES, term: $term));
 		$this->assertSame([], $this->wheres);
 		$this->assertSame([], $this->orders);
 	}//end testStoredPropertiesAndMaterialisedCalculationsAreLeftToTheColumnFilters()
 
 	public function testAnUntranslatableFilterIsRefusedByName(): void {
 		try {
-			$this->query->filter(qb: $this->qb, properties: self::PROPERTIES, filter: ['score', '4']);
+			$this->query->filter(fields: $this->fields(properties: self::PROPERTIES), filter: ['score', '4']);
 			$this->fail('A filter on a calculation without a query form must be refused.');
 		} catch (UntranslatableCalculationException $exception) {
 			$this->assertSame('score', $exception->calculation);
@@ -153,6 +157,19 @@ final class VirtualCalculationQueryTest extends TestCase {
 		$this->expectException(UntranslatableCalculationException::class);
 		$this->expectExceptionMessage('"score"');
 
-		$this->query->order(qb: $this->qb, properties: self::PROPERTIES, term: new FieldOrder(qb: $this->qb, field: 'score', direction: 'asc'));
+		$this->query->order(properties: self::PROPERTIES, term: new FieldOrder(qb: $this->qb, field: 'score', direction: 'asc'));
 	}//end testAnUntranslatableSortIsRefusedByName()
+
+	/**
+	 * A filter pass over the recording query for a schema with these properties.
+	 *
+	 * @param array<string, mixed>|null $properties The schema's properties.
+	 *
+	 * @return ObjectFilterRun
+	 */
+	private function fields(?array $properties): ObjectFilterRun {
+		$table = new TableFilterRun(qb: $this->qb, query: [], table: new MagicReadTable(schema: $this->createMock(Schema::class)));
+
+		return new ObjectFilterRun(table: $table, properties: ($properties ?? []), isPostgres: true);
+	}//end fields()
 }//end class

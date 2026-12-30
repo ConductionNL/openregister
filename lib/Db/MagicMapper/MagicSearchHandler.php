@@ -282,9 +282,9 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * Writes filters and sorts on calculations that are not stored, at one current time per request.
 	 *
-	 * @var VirtualCalculationQuery
+	 * @var VirtualCalculationQuery|null
 	 */
-	private VirtualCalculationQuery $virtualCalculations;
+	private ?VirtualCalculationQuery $virtualCalculations = null;
 
 	/**
 	 * Constructor for MagicSearchHandler
@@ -316,7 +316,6 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$this->termCompiler = SearchGrammar::termCompiler();
 		$this->columnRoles  = new MagicMetadataColumn();
 		$this->nestedPaths  = new NestedPathFilter();
-		$this->virtualCalculations = new VirtualCalculationQuery();
 	}//end __construct()
 
 	/**
@@ -4960,6 +4959,16 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	}//end refuseEncryptedFieldFilters()
 
 	/**
+	 * The writer of filters and sorts on calculations that are not stored, made once per request.
+	 *
+	 * @return VirtualCalculationQuery
+	 */
+	private function virtualCalculations(): VirtualCalculationQuery {
+		$this->virtualCalculations ??= new VirtualCalculationQuery();
+		return $this->virtualCalculations;
+	}//end virtualCalculations()
+
+	/**
 	 * Apply every plain object-field filter on the QueryBuilder path
 	 *
 	 * @param ObjectFilterRun      $fields  The object-filter pass: filter pass, declared properties, platform.
@@ -4974,7 +4983,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function applyFieldFilters(ObjectFilterRun $fields, array $filters): void {
 		$qb = $fields->table->qb;
 		foreach ($filters as $field => $value) {
-			if ($this->virtualCalculations->filter(qb: $qb, properties: $fields->properties, filter: [$field, $value]) === true) {
+			if ($this->virtualCalculations()->filter(fields: $fields, filter: [$field, $value]) === true) {
 				continue;
 			}
 
@@ -6834,11 +6843,9 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return true;
 		}
 
-		if ($this->virtualCalculations->order(qb: $term->qb, properties: $sort->schema->getProperties(), term: $term) === true) {
-			return true;
-		}
-
-		if ($this->applyPropertyOrder(sort: $sort, term: $term) === true) {
+		if ($this->virtualCalculations()->order(properties: $sort->schema->getProperties(), term: $term) === true
+			|| $this->applyPropertyOrder(sort: $sort, term: $term) === true
+		) {
 			return true;
 		}
 

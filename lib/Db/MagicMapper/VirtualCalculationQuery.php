@@ -51,8 +51,7 @@ final class VirtualCalculationQuery
 	/**
 	 * Add the condition a filter on a virtual calculation asks for.
 	 *
-	 * @param IQueryBuilder             $qb         The query.
-	 * @param array<string, mixed>|null $properties The schema's properties.
+	 * @param ObjectFilterRun                $fields The filter pass: its query and the schema's properties.
 	 * @param array{0: int|string, 1: mixed} $filter The filtered property and the filter value.
 	 *
 	 * @return bool Whether the property is a virtual calculation (and the condition was added).
@@ -61,10 +60,11 @@ final class VirtualCalculationQuery
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
 	 */
-	public function filter(IQueryBuilder $qb, ?array $properties, array $filter): bool
+	public function filter(ObjectFilterRun $fields, array $filter): bool
 	{
 		[$field, $value] = $filter;
-		$predicate       = $this->filtersOf(properties: $properties)->predicate(name: (string) $field, value: $value);
+		$qb              = $fields->table->qb;
+		$predicate       = $this->filtersOf(properties: $fields->properties)->predicate(name: (string) $field, value: $value);
 		if ($predicate === null) {
 			return false;
 		}
@@ -76,9 +76,8 @@ final class VirtualCalculationQuery
 	/**
 	 * Add the sort an order on a virtual calculation asks for.
 	 *
-	 * @param IQueryBuilder             $qb         The query.
 	 * @param array<string, mixed>|null $properties The schema's properties.
-	 * @param FieldOrder                $term       The ordered field and its direction.
+	 * @param FieldOrder                $term       The ordered field, its direction and its query.
 	 *
 	 * @return bool Whether the field is a virtual calculation (and the sort was added).
 	 *
@@ -86,14 +85,14 @@ final class VirtualCalculationQuery
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
 	 */
-	public function order(IQueryBuilder $qb, ?array $properties, FieldOrder $term): bool
+	public function order(?array $properties, FieldOrder $term): bool
 	{
 		$order = $this->filtersOf(properties: $properties)->order(name: $term->field, direction: $term->direction);
 		if ($order === null) {
 			return false;
 		}
 
-		$this->sqlOn(qb: $qb)->orderBy(order: $order);
+		$this->sqlOn(qb: $term->qb)->orderBy(order: $order);
 		return true;
 	}//end order()
 
