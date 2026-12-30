@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class CredentialRecordsTest extends TestCase {
 	private const UUID = '11111111-1111-1111-1111-111111111111';
 

@@ -28,17 +28,18 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\TranslationSearchOptions;
 use OCA\OpenRegister\Controller\Support\TranslationSearchRequest;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Translation search parameters become a filter, a bounded listing and two flags.
- *
- * @covers \OCA\OpenRegister\Controller\Support\TranslationSearchRequest
- * @covers \OCA\OpenRegister\Controller\Support\TranslationSearchOptions
- * @uses \OCA\OpenRegister\Controller\Support\TranslationFilter
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TranslationSearchRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TranslationSearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TranslationFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TranslationSearchRequestTest extends TestCase {
 	public function testFilterFieldsAreReadAndCastToString(): void {
 		$request = TranslationSearchRequest::fromParams(

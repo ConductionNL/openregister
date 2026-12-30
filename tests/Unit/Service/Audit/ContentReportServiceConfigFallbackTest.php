@@ -28,14 +28,14 @@ use OCA\OpenRegister\Db\ContentReportMapperInterface;
 use OCA\OpenRegister\Service\Audit\ContentReportService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\ContentReportService
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ContentReportService::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ContentReportServiceConfigFallbackTest extends TestCase {
 
 	/**

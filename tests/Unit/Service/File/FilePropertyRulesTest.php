@@ -14,13 +14,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\FilePropertyRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Bytes vs editor megabytes, the two allowed-type spellings, and the items rule.
- *
- * @covers \OCA\OpenRegister\Service\File\FilePropertyRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
 class FilePropertyRulesTest extends TestCase {
 
 	/**

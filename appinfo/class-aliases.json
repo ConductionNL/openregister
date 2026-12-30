@@ -1906,6 +1906,16 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Credential\\CredentialMint": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMint",
+			"eager": true,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Credential\\CredentialMintOptions": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMintOptions",
+			"eager": true,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Schemas\\SemanticRoleHandlerInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface",
 			"eager": false,

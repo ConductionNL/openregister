@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,15 +36,14 @@ use RuntimeException;
 /**
  * `engineFor()` falls back to MariaDB syntax when the platform cannot be read;
  * an unknown storage or engine is refused rather than rendered.
- *
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowInnerRow
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlTarget
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSubquery
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowBoundCondition
  */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowInnerRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubquery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBoundCondition::class)]
 class RelatedRowExistsClauseEngineTest extends TestCase {
 
 	/**

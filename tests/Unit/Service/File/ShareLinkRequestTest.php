@@ -17,14 +17,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\ShareLinkRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The permissions a share link grants: the asked ones, else read for a public
  * link and all for any other share type.
- *
- * @covers \OCA\OpenRegister\Service\File\ShareLinkRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\ShareLinkRequest::class)]
 class ShareLinkRequestTest extends TestCase {
 
 	public function testAPublicLinkDefaultsToReadOnly(): void {
