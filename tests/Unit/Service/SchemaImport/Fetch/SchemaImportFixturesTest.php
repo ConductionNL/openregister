@@ -289,6 +289,54 @@ class SchemaImportFixturesTest extends TestCase {
 	}//end testAFileOutsideTheDirectoryIsRefused()
 
 	/**
+	 * A manifest file that is a symlink to a file outside the fixture directory is refused.
+	 *
+	 * @return void
+	 */
+	public function testASymlinkOutsideTheDirectoryIsRefused(): void {
+		$dir     = sys_get_temp_dir() . '/schema-fixture-' . bin2hex(random_bytes(4));
+		$outside = $dir . '-outside.json';
+		mkdir($dir);
+		file_put_contents($outside, '{"secret":true}');
+		symlink($outside, $dir . '/doc.json');
+		file_put_contents($dir . '/manifest.json', json_encode(['responses' => ['https://a.example.org/x' => ['file' => 'doc.json']]]));
+
+		try {
+			$this->expectException(exception: InvalidArgumentException::class);
+			$this->expectExceptionMessage(message: 'must be inside the fixture directory: doc.json');
+			FixtureManifest::load($dir)->response('https://a.example.org/x');
+		} finally {
+			unlink($dir . '/doc.json');
+			unlink($dir . '/manifest.json');
+			unlink($outside);
+			rmdir($dir);
+		}
+	}//end testASymlinkOutsideTheDirectoryIsRefused()
+
+	/**
+	 * A manifest file that is a symlink to another file inside the fixture directory is read.
+	 *
+	 * @return void
+	 */
+	public function testASymlinkInsideTheDirectoryIsRead(): void {
+		$dir = sys_get_temp_dir() . '/schema-fixture-' . bin2hex(random_bytes(4));
+		mkdir($dir);
+		file_put_contents($dir . '/real.json', '{"ok":true}');
+		symlink($dir . '/real.json', $dir . '/doc.json');
+		file_put_contents($dir . '/manifest.json', json_encode(['responses' => ['https://a.example.org/x' => ['file' => 'doc.json']]]));
+
+		try {
+			$response = FixtureManifest::load($dir)->response('https://a.example.org/x');
+			$this->assertSame(expected: '{"ok":true}', actual: $response['body'] ?? null);
+		} finally {
+			unlink($dir . '/doc.json');
+			unlink($dir . '/real.json');
+			unlink($dir . '/manifest.json');
+			rmdir($dir);
+		}
+	}//end testASymlinkInsideTheDirectoryIsRead()
+
+	/**
 	 * The stubbed lookup answers the listed addresses, case-insensitively, and nothing for an unlisted host.
 	 *
 	 * @return void
