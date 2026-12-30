@@ -1420,3 +1420,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T02:47:30Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:59:45Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:04:52Z jc-1 end ConductionNL/thematiq#4186,#4187 approved
+- 2026-12-30T03:04:52Z jc-1 run-end 40m reason:other: review queue and ladder worked; the rest was claimed by siblings or not yet green (earlier run-end line of this run said ~48m, the real time was 40m) stories:ConductionNL/learniq#3964,ConductionNL/openregister#21767,ConductionNL/integriq#5588
+- 2026-12-30T03:06:42Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

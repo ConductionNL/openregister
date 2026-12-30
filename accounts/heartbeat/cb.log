@@ -1295,8 +1295,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T03:00:33Z cb-7 end ConductionNL/openregister#17011 three Core contract slices up (#21977 #21984 #21993), review of openregister#21983 approved
 - 2026-12-30T03:00:33Z cb-7 run-end 40m reason:other: 45-minute budget used stories:ConductionNL/openregister#17011
 2026-12-30T02:26:25Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:04:48Z cb-8 end ConductionNL/openregister#17036 probe measured server-side: resolve 4.32 -> 1.79 ms, search 212 -> 209 ms, still over the API budget; claim kept for the refstack tick
+- 2026-12-30T03:04:48Z cb-8 run-end 39m reason:other: queue empty for this account and the last open item (humaniq#2117, 2k lines) taken by another worker as the 45 minutes ran out; reviewed openregister#21950 (changes), shillinq#5061 (approve), fixed hermiq#3038 and buildiq#2901 promotions stories:ConductionNL/openregister#17036
 2026-12-30T02:38:07Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T02:59:16Z cb-1 run-end 27m reason:stopped early, my choice; I left a coverage slice (launchpad#4672) and the decidiq promotion unstarted; review claims were 'lost' to other workers on three more PRs stories:openregister#21979,openregister#21980,openregister#21987,larpinq#1677
 2026-12-30T02:45:09Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:58:19Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:04:23Z cb-4 run-end 9m reason:other: promotion PRs held by siblings or red/running checks; no story built stories:none
