@@ -1787,3 +1787,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T23:07:29Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:14:27Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:23:38Z cb-6 end ConductionNL/nextcloud-vue#3859 PR #3867 ready
+- 2026-12-30T23:23:38Z cb-6 run-end 25m reason:other: reviews done, one story to PR, rest of the ladder not started stories:ConductionNL/nextcloud-vue#3859
