@@ -210,88 +210,13 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function send(BrokerCaller $caller, BrokerOutboundCall $call): array {
-		$run = new BrokerCallRun();
-		$run->credentialId = $this->uuidFor(credentialId: $caller->credentialId, actingUserId: $caller->actingUserId);
-		$run->appId        = $caller->appId;
-		$run->method       = strtoupper($call->method);
-		$run->matchPath    = $this->callGuard()->normalisePath(path: $call->path);
-		$run->path         = $call->path;
-		$run->headers      = $call->headers;
-		$run->body         = $call->body;
-		$run->actingUserId = $caller->actingUserId;
+		$dispatch = new BrokerCallDispatch(secrets: $this->secrets(), principals: $this->principals, outbound: $this->outbound);
 
-		$this->admitCall(run: $run);
-		$run->url = $this->lockedCallUrl(run: $run);
+		$guard    = new BrokerCallGuard(logger: $this->outbound->logger);
 
-		return (new BrokerCallDispatch(secrets: $this->secrets(), principals: $this->principals, outbound: $this->outbound))->dispatchCall(run: $run);
+		return (new BrokerCallPath(admission: $this->admission(), providers: $this->providers(), dispatch: $dispatch, guard: $guard))
+			->send(caller: $caller, call: $call);
 	}//end send()
-
-	/**
-	 * Guards 1 to 3 of a brokered call: admit the caller to the credential, check the
-	 * calling app is allowed, and resolve the provider; the run takes the credential's
-	 * document, scope and provider.
-	 *
-	 * @param BrokerCallRun $run The call.
-	 *
-	 * @return void
-	 *
-	 * @throws CredentialAccessDeniedException When a guard fails closed.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function admitCall(BrokerCallRun $run): void {
-		// Guard 1 — access (per-object IDOR): scope-dispatched owner/membership check.
-		// TRUST BOUNDARY (openregister#450): request() is HTTP-routed (credential#brokerRequest),
-		// so it MUST NEVER let a caller assert an acting organisation — passing null keeps the
-		// sessionless organisation-assertion admit path unreachable from a routed request,
-		// exactly as the controller passes no actingUserId. A sessionless call against an
-		// organisation credential is admitted only for an asserted actingUserId that is an
-		// enabled member of the credential's organisation, and that value comes only from
-		// trusted in-process code: both HTTP endpoints refuse a caller without a session.
-		$credential = $this->admission()->loadAdmittedCredential(
-			ask: new CredentialAdmissionRequest(credentialId: $run->credentialId, actingUserId: $run->actingUserId, actingOrganisationId: null)
-		);
-		$run->data  = $credential->jsonSerialize();
-		$run->scope = CredentialAdmission::scopeOf(data: $run->data);
-
-		// Guard 2 — allowed app.
-		$this->providers()->assertAppAllowed(data: $run->data, appId: $run->appId, credentialId: $run->credentialId);
-
-		// Guard 3 + 4 — provider resolution, allow-rules, host-lock.
-		$run->provider = $this->providers()->provider(data: $run->data, credentialId: $run->credentialId);
-		$run->kind     = (new CredentialKind(provider: $run->provider))->kind;
-
-		// A vault connection's secret is the vault's own login: it serves outside
-		// credentials inside the broker and is never sent anywhere else.
-		if ($run->kind === CredentialKind::OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never proxied', credentialId: $run->credentialId);
-		}
-	}//end admitCall()
-
-	/**
-	 * Guard 4 of a brokered call: refuse an inject-only provider, match the allow-rules,
-	 * and resolve the host-locked URL.
-	 *
-	 * @param BrokerCallRun $run The admitted call.
-	 *
-	 * @return string The resolved, host-locked URL.
-	 *
-	 * @throws CredentialAccessDeniedException When a guard fails closed.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function lockedCallUrl(BrokerCallRun $run): string {
-		// An inject-only provider carries no baseUrl/allowRules and MUST NEVER be proxied
-		// (an unbounded host is exactly what the constrained proxy exists to prevent). Its
-		// secret is reachable only app-side via resolveInjectable(); fail closed here.
-		if ((new CredentialKind(provider: $run->provider))->injectOnly === true) {
-			$this->deny(reason: 'inject-only provider cannot be proxied; use resolveInjectable', credentialId: $run->credentialId);
-		}
-
-		$this->callGuard()->assertRuleAllowed(run: $run);
-
-		return $this->callGuard()->resolveAndLockUrl(run: $run);
-	}//end lockedCallUrl()
 
 	/**
 	 * Broker a call for a background task's user, judged by the sessionless rules only.
@@ -328,17 +253,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			$this->ignoreSession = $previous;
 		}
 	}//end requestForBackgroundUser()
-
-	/**
-	 * Guards 3 and 4: the path, the allow-rules and the host lock.
-	 *
-	 * @return BrokerCallGuard The guard.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function callGuard(): BrokerCallGuard {
-		return new BrokerCallGuard(logger: $this->outbound->logger);
-	}//end callGuard()
 
 	/**
 	 * The uuid a credential reference stands for, for this acting user.

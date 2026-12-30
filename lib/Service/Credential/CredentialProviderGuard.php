@@ -146,7 +146,8 @@ final class CredentialProviderGuard {
 	}//end admittedDeclaredProvider()
 
 	/**
-	 * Log a secret-free reason and throw the static access-denied exception.
+	 * Log a secret-free reason and throw the static access-denied exception, for this
+	 * guard and for the broker paths that refuse after it.
 	 *
 	 * @param string $reason       The real, secret-free reason (server-side only).
 	 * @param string $credentialId The credential UUID, for correlation.
@@ -154,8 +155,10 @@ final class CredentialProviderGuard {
 	 * @return never
 	 *
 	 * @throws CredentialAccessDeniedException Always.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	private function deny(string $reason, string $credentialId): never {
+	public function deny(string $reason, string $credentialId): never {
 		$this->outbound->logger->warning(
 			CredentialAccessDeniedException::LOG_PREFIX . $reason,
 			['credential' => $credentialId]
