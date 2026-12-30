@@ -2030,7 +2030,7 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		try {
 			return $this->countMatching(query: $query, target: $target);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException | \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException $e) {
 			// Fail loud (design intent): never degrade a filter on an encrypted
 			// property, or a refused `_where` tree, to a silent count of 0.
 			throw $e;
@@ -16251,7 +16251,7 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		try {
 			return $this->searchObjectsInRegisterSchemaTable(table: $this->soleTable(registerId: $refs[0], schemaId: $refs[1]), query: $query);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException | \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException $e) {
 			throw $e;
 		} catch (\Exception $e) {
 			return $this->unresolvedSearch(error: $e);
@@ -16496,7 +16496,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		try {
 			$table = $this->soleTable(registerId: $refs[0], schemaId: $refs[1]);
 			return $this->countObjectsInRegisterSchemaTable(query: $query, register: $table->register, schema: $table->schema);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException | \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException $e) {
 			throw $e;
 		} catch (\Exception $e) {
 			return $this->unresolvedCount(error: $e);
@@ -17567,7 +17567,7 @@ class MagicMapper extends AbstractObjectMapper implements
 				register: $pair['register'],
 				schema: $pair['schema']
 			);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException | \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException $e) {
 			// Fail loud: never silently drop a schema from the total because its
 			// count hit an encrypted-field filter or a refused `_where` tree.
 			throw $e;

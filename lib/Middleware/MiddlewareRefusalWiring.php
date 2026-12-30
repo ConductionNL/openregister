@@ -120,6 +120,11 @@ final class MiddlewareRefusalWiring {
 		// the refused node (list-query-condition-groups).
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ConditionGroupMiddleware::class);
 
+		// A filter or sort on a calculation that is not stored and that the
+		// query cannot express answers 400 naming the calculation
+		// (temporal-values-without-sweep D-3).
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\UntranslatableCalculationMiddleware::class);
+
 		// Register the UnknownMetadataFieldMiddleware: maps
 		// UnknownMetadataFieldException — thrown when a `@self` filter names a
 		// field that no metadata column corresponds to — onto an HTTP 400 that

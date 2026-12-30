@@ -280,6 +280,13 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private NestedPathFilter $nestedPaths;
 
 	/**
+	 * Writes filters and sorts on calculations that are not stored, at one current time per request.
+	 *
+	 * @var VirtualCalculationQuery
+	 */
+	private VirtualCalculationQuery $virtualCalculations;
+
+	/**
 	 * Constructor for MagicSearchHandler
 	 *
 	 * @param MagicSearchCore                $core                 The connection, logger and value converters
@@ -309,6 +316,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$this->termCompiler = SearchGrammar::termCompiler();
 		$this->columnRoles  = new MagicMetadataColumn();
 		$this->nestedPaths  = new NestedPathFilter();
+		$this->virtualCalculations = new VirtualCalculationQuery();
 	}//end __construct()
 
 	/**
@@ -4959,11 +4967,17 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return void
 	 *
+	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When a filter on a
+	 *                                                                                       virtual calculation has no query form.
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function applyFieldFilters(ObjectFilterRun $fields, array $filters): void {
 		$qb = $fields->table->qb;
 		foreach ($filters as $field => $value) {
+			if ($this->virtualCalculations->filter(qb: $qb, properties: $fields->properties, filter: [$field, $value]) === true) {
+				continue;
+			}
+
 			$filter = $fields->fieldFilter(field: $field);
 			if ($filter === null) {
 				$this->ignoreUndeclaredFieldFilter(qb: $qb, field: $field);
@@ -6771,6 +6785,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return void
 	 *
 	 * @throws EncryptedFieldSortException When the order names an encrypted property.
+	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When the order names a
+	 *                                                                                       virtual calculation without a query form.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
@@ -6815,6 +6831,10 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$metadataColumn = $this->metadataSortColumn(field: $term->field);
 		if ($metadataColumn !== null) {
 			$this->addMetadataOrder(term: $term, column: $metadataColumn);
+			return true;
+		}
+
+		if ($this->virtualCalculations->order(qb: $term->qb, properties: $sort->schema->getProperties(), term: $term) === true) {
 			return true;
 		}
 
