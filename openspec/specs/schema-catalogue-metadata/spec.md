@@ -76,3 +76,4 @@ each schema's classification and catalogue block, and an import SHALL restore th
 - **GIVEN** a register whose schemas carry classifications and catalogue blocks
 - **WHEN** an administrator exports it and imports the file on another instance
 - **THEN** each imported schema has the same classification and catalogue block
+- @e2e exclude {an export file and an import with no screen of their own; asserted by SchemaCatalogueExportImportTest::testAnImportedSchemaHasTheSameClassificationAndCatalogue (phpunit)}
