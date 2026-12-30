@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-mock-mode/tasks.md
+ * @spec openspec/specs/integration-registry/spec.md
  */
 
 declare(strict_types=1);

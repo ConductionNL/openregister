@@ -47,7 +47,7 @@ use Psr\Log\NullLogger;
 /**
  * A preview of renaming `omschrijving` lists the saved view that sorts on it, next to the sample.
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/specs/schema-migration/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Controller\SchemaMigrationController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionPlatform::class)]

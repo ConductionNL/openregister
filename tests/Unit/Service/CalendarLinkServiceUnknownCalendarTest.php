@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/nextcloud-entity-relations/tasks.md
+ * @spec openspec/specs/nextcloud-entity-relations/spec.md
  */
 
 declare(strict_types=1);

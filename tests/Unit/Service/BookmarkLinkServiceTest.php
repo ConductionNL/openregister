@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-bookmarks/tasks.md
+ * @spec openspec/specs/integration-bookmarks/spec.md
  */
 
 declare(strict_types=1);

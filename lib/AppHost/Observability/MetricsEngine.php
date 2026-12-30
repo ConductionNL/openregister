@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Renders an app's declarative + implicit metrics to Prometheus text.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class MetricsEngine {
 
@@ -78,7 +78,7 @@ class MetricsEngine {
 	 *
 	 * @return string Prometheus text 0.0.4.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function render(ObservabilityManifest $manifest): string {
 		$samples = $this->implicitMetrics(appId: $manifest->appId, upValue: $this->upValue(manifest: $manifest));

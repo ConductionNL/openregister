@@ -1902,7 +1902,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @throws Exception When the sync fails.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-a-read-repairs-a-missing-column/specs/magic-table-reads/spec.md#requirement-a-read-on-a-table-missing-a-schema-column-repairs-the-table-once
+	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-read-on-a-table-missing-a-schema-column-repairs-the-table-once
 	 */
 	private function repairColumnDrift(RegisterSchema $table, string $tableName): void {
 		$this->logger->warning(
@@ -3015,7 +3015,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return array The rows without it.
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
-	 * @spec openspec/changes/a-search-without-hits-counts-nothing/tasks.md#task-1.2
+	 * @spec openspec/specs/upgrade-performance/spec.md
 	 */
 	private function takeUnionRowTotal(array $rows, MagicUnionPage $page): array {
 		if ($rows === []) {

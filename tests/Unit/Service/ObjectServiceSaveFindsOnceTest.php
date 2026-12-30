@@ -39,26 +39,26 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\SaveAccessRequest;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Service\Object\ObjectSaveRun
- * @uses   \OCA\OpenRegister\Service\Object\ObjectDeleteRequest
- * @uses   \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses   \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Service\Object\SaveAccessRequest
- * @uses   \OCA\OpenRegister\Service\Object\AccessFlags
- * @uses   \OCA\OpenRegister\Service\Object\DeleteRowRules
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\AppendOnlyException
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectDeleteRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AccessFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeleteRowRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AppendOnlyException::class)]
 class ObjectServiceSaveFindsOnceTest extends TestCase {
 
 	/**
@@ -216,6 +216,64 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $this->finds);
 
 	}//end testARowOfAnotherIdentifierIsNotReused()
+
+	/**
+	 * A row of the same identifier found in another schema is not taken: the check looks it up in this one.
+	 *
+	 * @return void
+	 */
+	public function testARowOfAnotherSchemaIsNotReused(): void {
+		$schema = new Schema();
+		$schema->setId(7);
+		$schema->setSlug('notes');
+		$this->setProperty(name: 'currentSchema', value: $schema);
+
+		$sameSchema = new ObjectEntity();
+		$sameSchema->setUuid($this->stored->getUuid());
+		$sameSchema->setSchema('7');
+		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $sameSchema]);
+		$this->assertSame(expected: 0, actual: $this->finds);
+
+		$otherSchema = new ObjectEntity();
+		$otherSchema->setUuid($this->stored->getUuid());
+		$otherSchema->setSchema('9');
+		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $otherSchema]);
+		$this->assertSame(expected: 1, actual: $this->finds);
+
+	}//end testARowOfAnotherSchemaIsNotReused()
+
+	/**
+	 * Without a row from the permission check, a transferred object the lookup finds is refused.
+	 *
+	 * @return void
+	 */
+	public function testATransferredObjectTheLookupFindsIsRefused(): void {
+		$this->stored->setRetention(['archiefstatus' => 'overgebracht']);
+
+		try {
+			$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, null]);
+			$this->fail(message: 'A transferred object must be refused.');
+		} catch (DoesNotExistException $exception) {
+			$this->assertStringStartsWith(prefix: 'OBJECT_TRANSFERRED:', string: $exception->getMessage());
+		}
+
+		$this->assertSame(expected: 1, actual: $this->finds);
+
+	}//end testATransferredObjectTheLookupFindsIsRefused()
+
+	/**
+	 * Without a row from the permission check, a new identifier the lookup cannot find passes the transfer check.
+	 *
+	 * @return void
+	 */
+	public function testANewIdentifierPassesTheTransferCheck(): void {
+		$this->missing = true;
+
+		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, null]);
+
+		$this->assertSame(expected: 1, actual: $this->finds);
+
+	}//end testANewIdentifierPassesTheTransferCheck()
 
 	/**
 	 * The write-rule baseline and the draft check of the same save read the row already found.

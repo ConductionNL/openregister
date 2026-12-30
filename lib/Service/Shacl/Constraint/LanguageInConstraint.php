@@ -101,11 +101,23 @@ final class LanguageInConstraint implements ConstraintComponent {
 		}
 
 		foreach ($ranges as $range) {
-			if ($range === '*' || $range === $tag || str_starts_with($tag, $range.'-') === true) {
+			if ($this->rangeMatches(range: $range, tag: $tag) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end matches()
+
+	/**
+	 * Whether one range matches a tag: `*`, the tag itself, or a prefix of it followed by a hyphen.
+	 *
+	 * @param string $range The range, lower case.
+	 * @param string $tag   The language tag, lower case and not empty.
+	 *
+	 * @return bool
+	 */
+	private function rangeMatches(string $range, string $tag): bool {
+		return $range === '*' || $range === $tag || str_starts_with($tag, $range.'-') === true;
+	}//end rangeMatches()
 }//end class
