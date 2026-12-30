@@ -17,6 +17,7 @@ use OCA\OpenRegister\Service\Quality\QualityAuditRefusedException;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -27,9 +28,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/data-quality-scoring/spec.md
  *
- * @covers \OCA\OpenRegister\Controller\Support\QualityAuditActions
  * @uses   \OCA\OpenRegister\Service\Quality\QualityAuditRefusedException
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\QualityAuditActions::class)]
 final class QualityAuditActionsTest extends TestCase {
 
 	private QualityAuditService&MockObject $service;
