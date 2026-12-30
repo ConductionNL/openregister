@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  * Creates a test object, verifies an audit entry is created, updates
  * it, verifies version increments, then deletes it.
  */
+
 import { expect, test } from '@playwright/test'
 
 const RUN_ID = `e2e-${Date.now()}`

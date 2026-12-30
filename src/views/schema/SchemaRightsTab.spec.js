@@ -1,4 +1,4 @@
-/**
+/*!
  * The Rights tab of a schema: the grid it builds from the matrix, a save that
  * changes `authorization.matrix` and nothing else, a refusal answered next to
  * the cell it names, and the per-user preview.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SchemaRightsTab from './SchemaRightsTab.vue'
 import {

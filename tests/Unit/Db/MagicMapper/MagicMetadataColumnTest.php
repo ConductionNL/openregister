@@ -18,11 +18,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
 class MagicMetadataColumnTest extends TestCase {
 
 	/**

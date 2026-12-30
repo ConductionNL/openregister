@@ -109,6 +109,7 @@ class ScheduledReportServiceWriteGoldenTest extends TestCase {
 			}
 		);
 		$this->mapper->method('insert')->willReturnArgument(0);
+		$this->mapper->method('newReport')->willReturnCallback(static fn (): ScheduledReport => new ScheduledReport());
 		$this->mapper->method('update')->willReturnArgument(0);
 		$this->service = new ScheduledReportService(
 			new ScheduledReportStores($this->mapper, new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),

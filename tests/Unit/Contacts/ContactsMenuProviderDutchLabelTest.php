@@ -35,14 +35,17 @@ use OCP\Contacts\ContactsMenu\IEntry;
 use OCP\Contacts\ContactsMenu\ILinkAction;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Renders the contacts menu with a translator that answers from l10n/nl.json.
- *
- * @covers \OCA\OpenRegister\Contacts\ContactsMenuProvider
  */
+#[CoversClass(\OCA\OpenRegister\Contacts\ContactsMenuProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Contacts\Support\ContactsMenuPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Contacts\Support\ContactsMenuSources::class)]
 class ContactsMenuProviderDutchLabelTest extends TestCase {
 
 	/**

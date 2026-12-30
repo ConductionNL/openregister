@@ -144,7 +144,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 * @return array{deleted_count: int, deleted_uuids: array<int, string>, schema_id: int} The deletion result.
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	#[\Override]
 	public function deleteObjectsBySchema(RegisterSchemaRef $table, TableDeletionOptions $options = new TableDeletionOptions()): array {
@@ -323,7 +323,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 * @return array{deletedCount: int, deletedUuids: array<int, string>, tableDropped: bool} The cascade result.
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	#[\Override]
@@ -382,7 +382,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 *
 	 * @return bool True when no magic table for this schema remains.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	#[\Override]
 	public function dropEmptyTablesForSchema(Schema $schema): bool {

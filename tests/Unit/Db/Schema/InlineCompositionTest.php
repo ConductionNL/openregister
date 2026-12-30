@@ -15,14 +15,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\Schema\InlineComposition;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\InlineComposition
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ParentReference
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class InlineCompositionTest extends TestCase {
 
 	/**

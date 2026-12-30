@@ -1,4 +1,4 @@
-/**
+/*!
  * The Detection method a never-chosen install shows: the stored `auto` marker
  * survives the settings load so the backend state can resolve it, to the
  * detected OpenAnonymiser ExApp when there is one, and is saved back as `auto`
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import FileConfiguration from './FileConfiguration.vue'
 

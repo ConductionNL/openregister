@@ -41,11 +41,19 @@ use OCA\OpenRegister\Service\Import\BaseSchemaProposer;
 use OCA\OpenRegister\Service\Import\BaseSetReader;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\BaseImportQueue
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\BaseImportQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPlanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportRunServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSetReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaserowBaseReader::class)]
 final class BaseImportQueueTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/../../../Fixtures/import/baserow-projecten-taken.json';

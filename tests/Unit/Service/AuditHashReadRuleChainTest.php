@@ -35,19 +35,19 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\AuditHashService
- * @covers \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\BulkJob
- * @uses \OCA\OpenRegister\Db\EndpointLog
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Service\AuditHashService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EndpointLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class AuditHashReadRuleChainTest extends TestCase {
 
 	private AuditHashService $service;

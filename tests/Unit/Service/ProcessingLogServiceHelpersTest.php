@@ -14,15 +14,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Service\ProcessingLogLookups;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ProcessingLogService
- * @uses   \OCA\OpenRegister\Db\ProcessingLogReadScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\ProcessingLogService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProcessingLogLookups::class)]
 final class ProcessingLogServiceHelpersTest extends TestCase {
 
 	/**
@@ -45,8 +47,7 @@ final class ProcessingLogServiceHelpersTest extends TestCase {
 
 		$this->service = new ProcessingLogService(
 			$this->createMock(ProcessingLogMapperInterface::class),
-			$this->createMock(VerwerkingsactiviteitMapperInterface::class),
-			$catalog,
+			new ProcessingLogLookups(catalog: $catalog, activities: $this->createMock(VerwerkingsactiviteitMapperInterface::class)),
 			$this->createMock(IUserSession::class),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -78,18 +79,6 @@ final class ProcessingLogServiceHelpersTest extends TestCase {
 			\OC::$CLI = $previous;
 		}
 	}//end testTheCommandLineIsTheBackgroundChannel()
-
-	/**
-	 * No schema or register id loads no configuration and reads nothing.
-	 *
-	 * @return void
-	 */
-	public function testAbsentIdsLoadNoConfiguration(): void {
-		foreach ([null, '', 0] as $id) {
-			$this->assertNull($this->call('loadSchemaConfig', [$id]));
-			$this->assertNull($this->call('loadRegisterConfig', [$id]));
-		}
-	}//end testAbsentIdsLoadNoConfiguration()
 
 	/**
 	 * A value that is no array coerces to an empty array; an array stays itself.

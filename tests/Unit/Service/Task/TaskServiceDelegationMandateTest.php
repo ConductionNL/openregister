@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 
 declare(strict_types=1);
@@ -39,34 +39,37 @@ use OCA\OpenRegister\Service\Task\TaskIntake;
 use OCA\OpenRegister\Service\Task\TaskLifecycleServices;
 use OCA\OpenRegister\Service\Task\TaskMandateGuard;
 use OCA\OpenRegister\Service\Task\TaskPerformerResolver;
+use OCA\OpenRegister\Service\Task\TaskDecisionGuards;
 use OCA\OpenRegister\Service\Task\TaskGuards;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Delegation with a mandate.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskService
- * @uses \OCA\OpenRegister\Service\Task\TaskMandateGuard
- * @uses \OCA\OpenRegister\Exception\TaskMandateRefusedException
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskAudit
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
- * @uses \OCA\OpenRegister\Service\Task\TaskAssignment
- * @uses \OCA\OpenRegister\Service\Task\TaskBuilder
- * @uses \OCA\OpenRegister\Service\Task\TaskCommit
- * @uses \OCA\OpenRegister\Service\Task\TaskIntake
- * @uses \OCA\OpenRegister\Service\Task\TaskLifecycleServices
- * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Service\Task\TaskTables
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskDelegation
- * @uses \OCA\OpenRegister\Service\Task\TaskGuards
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskMandateGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskMandateRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAssignment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskLifecycleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTables::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskDelegation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskDecisionGuards::class)]
 class TaskServiceDelegationMandateTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;
@@ -138,7 +141,7 @@ class TaskServiceDelegationMandateTest extends TestCase {
 				intake: new TaskIntake(builder: new TaskBuilder()),
 				resolver: $this->createMock(TaskPerformerResolver::class)
 			),
-			guards: new TaskGuards(mandates: $this->guard)
+			guards: new TaskGuards(decisions: new TaskDecisionGuards(mandates: $this->guard))
 		);
 	}//end service()
 

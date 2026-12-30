@@ -33,25 +33,26 @@ use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Listener\AuthorizationCacheInvalidationListener;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Eviction on schema and register policy writes.
- *
- * @covers \OCA\OpenRegister\Listener\AuthorizationCacheInvalidationListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses \OCA\OpenRegister\Event\RegisterUpdatedEvent
- * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
- * @uses \OCA\OpenRegister\Event\RegisterDeletedEvent
- * @uses \OCA\OpenRegister\Event\SchemaDeletedEvent
- * @uses \OCA\OpenRegister\Event\AbstractRegisterEvent
- * @uses \OCA\OpenRegister\Event\AbstractSchemaEvent
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  */
+#[CoversClass(\OCA\OpenRegister\Listener\AuthorizationCacheInvalidationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractRegisterEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 class AuthorizationCacheInvalidationListenerTest extends TestCase {
 
 	/**

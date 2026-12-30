@@ -28,20 +28,26 @@ use OCA\OpenRegister\Service\ComplianceServiceRegistrar;
 use OCA\OpenRegister\Service\Gdpr\GdprRegistrar;
 use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\SearchTrailService;
+use OCA\OpenRegister\Service\TenantKeyService;
 use OCA\OpenRegister\Service\TmloService;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use OCP\IDBConnection;
+use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Service\ComplianceServiceRegistrar
- * @covers \OCA\OpenRegister\Service\ComplianceServiceBindings
- * @uses   \OCA\OpenRegister\Db\DbRegistrar
- * @uses   \OCA\OpenRegister\Service\Gdpr\GdprRegistrar
- * @uses \OCA\OpenRegister\Db\ServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Service\ComplianceServiceRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ComplianceServiceBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\GdprRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ServiceAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenantKeyService::class)]
 final class ComplianceServiceRegistrarTest extends TestCase {
 
 	/**
@@ -74,12 +80,12 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testContractBindingsDoesNotBindThemAgain(): void {
-		$twice = array_intersect_key(ComplianceServiceRegistrar::BINDINGS, ContractBindings::BINDINGS);
+		$twice = array_intersect_key(ComplianceServiceRegistrar::BINDINGS, ContractBindings::bindings());
 		$this->assertSame([], $twice);
 	}//end testContractBindingsDoesNotBindThemAgain()
 
 	/**
-	 * register() registers exactly what the GDPR registrar registers, in its order, after the area's bindings.
+	 * register() registers the TenantKeyService, then exactly what the GDPR registrar registers, in its order.
 	 *
 	 * @return void
 	 */
@@ -89,10 +95,35 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 		$direct = new RecordingRegistrationContext();
 		GdprRegistrar::register(context: $direct);
 
-		$this->assertNotSame([], $entry->services);
-		$this->assertSame($direct->services, $entry->services);
+		$this->assertNotSame([], $direct->services);
+		$this->assertSame(TenantKeyService::class, $entry->services[0]);
+		$this->assertSame($direct->services, array_slice($entry->services, 1));
 		$this->assertSame(ComplianceServiceBindings::BINDINGS, array_column($entry->aliases, 'target', 'alias'));
 	}//end testRegisterEndsWithTheGdprServices()
+
+	/**
+	 * Compliance builds the TenantKeyService itself, from the database, the crypto service and the logger.
+	 *
+	 * @return void
+	 */
+	public function testRegisterBuildsTheTenantKeyService(): void {
+		$context = new RecordingRegistrationContext();
+		ComplianceServiceRegistrar::register(context: $context);
+
+		$asked     = [];
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use (&$asked): object {
+				$asked[] = $id;
+				return $this->createMock($id);
+			}
+		);
+
+		$service = ($context->factories[TenantKeyService::class])($container);
+
+		$this->assertInstanceOf(TenantKeyService::class, $service);
+		$this->assertSame([IDBConnection::class, ICrypto::class, LoggerInterface::class], $asked);
+	}//end testRegisterBuildsTheTenantKeyService()
 
 	/**
 	 * The object search records its trails through the Core port the search trail service answers.
@@ -162,7 +193,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 */
 	public function testTheAuditResealPortIsAnsweredByTheAuditHashService(): void {
 		$this->assertSame(AuditHashService::class, (ComplianceServiceRegistrar::BINDINGS[AuditResealInterface::class] ?? null));
-		$this->assertArrayNotHasKey(AuditResealInterface::class, ContractBindings::BINDINGS);
+		$this->assertArrayNotHasKey(AuditResealInterface::class, ContractBindings::bindings());
 		$this->assertTrue(is_subclass_of(object_or_class: AuditHashService::class, class: AuditResealInterface::class));
 	}//end testTheAuditResealPortIsAnsweredByTheAuditHashService()
 }//end class

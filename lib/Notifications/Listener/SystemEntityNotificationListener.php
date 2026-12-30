@@ -143,7 +143,7 @@ class SystemEntityNotificationListener implements IEventListener {
 	private function dispatchChange(array $eventData, Schema $schema): void {
 		[$entity, $slug, $trigger] = $eventData;
 
-		$adapter = new SystemEntityObjectAdapter(entity: $entity, systemSlug: $slug);
+		$adapter = (new SystemEntityObjectAdapter())->wrap(entity: $entity, systemSlug: $slug);
 		$context = $this->changeContext(eventData: $eventData);
 		if ($context === null) {
 			return;
@@ -164,7 +164,7 @@ class SystemEntityNotificationListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The context, or null when an update moved nothing worth telling.
 	 */
-	private function changeContext(array $eventData): ?array {
+	private function changeContext(array $eventData): array|null {
 		[$entity, , $trigger, $oldData] = $eventData;
 		if ($trigger !== 'updated' || $oldData === null) {
 			return [];

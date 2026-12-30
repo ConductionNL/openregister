@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,7 +8,7 @@
  * single placeholder child until its branch is loaded, so the tree can be
  * opened without loading more than one level at a time.
  *
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 
 /** The schema annotation that declares the hierarchy. */
@@ -28,7 +28,7 @@ const openBranches = new Map()
  *
  * @param {object|null} schema The schema.
  * @return {string|null} The property name.
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 export function hierarchyParentField(schema) {
 	const block = hierarchyBlock(schema)
@@ -53,7 +53,7 @@ function hierarchyBlock(schema) {
  *
  * @param {number} page The page, from 1.
  * @return {object} The query parameters.
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 export function rootParams(page = 1) {
 	return { _roots: true, _childCount: true, _limit: LEVEL_LIMIT, _page: page }
@@ -66,7 +66,7 @@ export function rootParams(page = 1) {
  * @param {string} parentId The parent record's uuid.
  * @param {number} page The page, from 1.
  * @return {object} The query parameters.
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 export function branchParams(parentField, parentId, page = 1) {
 	return {
@@ -111,7 +111,7 @@ export function listedRecords(data) {
  * @param {Array<object>} objects The records.
  * @param {object} config The view's tree presentation: `labelField` and optional `fields`.
  * @return {Array<object>} The nodes.
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 export function treeNodes(objects, config = {}) {
 	const presentation = {
@@ -199,7 +199,7 @@ export function needsBranch(node) {
  * @param {string} id The node whose branch was loaded.
  * @param {Array<object>} children Its children.
  * @return {Array<object>} A new tree; the other nodes are shared.
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 export function withChildren(nodes, id, children) {
 	return (nodes || []).map((node) =>
@@ -275,7 +275,7 @@ export function newlyOpened(before, after) {
  *
  * @param {string} viewKey The view.
  * @return {Array<string>} The open ids, in the order they were opened.
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 export function rememberedBranches(viewKey) {
 	return [...(openBranches.get(String(viewKey)) || [])]

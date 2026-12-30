@@ -29,14 +29,14 @@ use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\TranslationMapper
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\Translation
- * @uses   \OCA\OpenRegister\Db\TranslationSlot
- */
+#[CoversClass(\OCA\OpenRegister\Db\TranslationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Translation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationSlot::class)]
 final class TranslationRowStatusMigratedTest extends TestCase {
 
 	private const TABLE = 'openregister_translations';

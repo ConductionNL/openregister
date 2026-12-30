@@ -25,19 +25,22 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals;
 use OCA\OpenRegister\Service\Retention\ExpiryDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 
 /**
  * REQ-EXP-001: a schema save with a valid expiry block passes; an unknown
  * action or a kept property the schema lacks is refused, naming the fault.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals
- * @covers \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class)]
 final class SchemaExpiryValidationTest extends TestCase {
 
 	/**
@@ -64,7 +67,7 @@ final class SchemaExpiryValidationTest extends TestCase {
 	 * @return ArchivalDeclarationRefusals
 	 */
 	private function refusals(): ArchivalDeclarationRefusals {
-		return new ArchivalDeclarationRefusals(logger: $this->createMock(LoggerInterface::class));
+		return new ArchivalDeclarationRefusals(logger: $this->createMock(LoggerInterface::class), retention: new RetentionAnnotationValidator());
 	}//end refusals()
 
 	/**

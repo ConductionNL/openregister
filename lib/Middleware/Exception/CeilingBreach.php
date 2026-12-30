@@ -31,19 +31,44 @@ namespace OCA\OpenRegister\Middleware\Exception;
 final class CeilingBreach {
 
 	/**
+	 * The administered ceiling.
+	 *
+	 * @var integer
+	 */
+	public readonly int $limit;
+
+	/**
+	 * The window the ceiling applies over, in seconds.
+	 *
+	 * @var integer
+	 */
+	public readonly int $windowSeconds;
+
+	/**
+	 * The unix time the window rolls.
+	 *
+	 * @var integer
+	 */
+	public readonly int $resetAt;
+
+	/**
+	 * The current unix time.
+	 *
+	 * @var integer
+	 */
+	public readonly int $now;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param int $limit The administered ceiling.
-	 * @param int $windowSeconds The window the ceiling applies over.
-	 * @param int $resetAt The unix time the window rolls.
-	 * @param int $now The current unix time.
+	 * @param CeilingRate  $rate  The administered ceiling and the window it applies over.
+	 * @param CeilingClock $clock When the window rolls, and the time of the call.
 	 */
-	public function __construct(
-		public readonly int $limit,
-		public readonly int $windowSeconds,
-		public readonly int $resetAt,
-		public readonly int $now,
-	) {
+	public function __construct(CeilingRate $rate, CeilingClock $clock) {
+		$this->limit         = $rate->limit;
+		$this->windowSeconds = $rate->windowSeconds;
+		$this->resetAt       = $clock->resetAt;
+		$this->now           = $clock->now;
 	}//end __construct()
 
 	/**

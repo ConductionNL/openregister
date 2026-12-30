@@ -93,4 +93,26 @@ final class AirtableBaseReaderCellsTest extends TestCase {
 		$this->assertSame('bart@example.org', $table->rows['rec2']['Eigenaar']);
 		$this->assertSame(['rec2'], $table->rows['rec1']['Volgt']);
 	}//end testDecimalsCollaboratorsAndBareLinks()
+
+	/**
+	 * A document whose tables carry no fields, or whose tables are a map, is no base export.
+	 *
+	 * @return void
+	 */
+	public function testTablesWithoutFieldsAreNoBase(): void {
+		foreach ([['tables' => []], ['tables' => [['name' => 'Taken']]], ['tables' => ['a' => ['fields' => []]]], ['tables' => 'x']] as $document) {
+			$this->path = sys_get_temp_dir().'/airtable-'.bin2hex(random_bytes(4)).'.json';
+			file_put_contents($this->path, (string) json_encode($document));
+			try {
+				(new AirtableBaseReader())->read($this->path);
+				$this->fail('A document without field-carrying tables was read as a base.');
+			} catch (\InvalidArgumentException $error) {
+				$this->assertStringContainsString('not an Airtable base export', $error->getMessage());
+			} finally {
+				@unlink($this->path);
+			}
+		}
+
+		$this->path = '';
+	}//end testTablesWithoutFieldsAreNoBase()
 }//end class

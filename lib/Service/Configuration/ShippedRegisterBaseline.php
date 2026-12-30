@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
-use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuardInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 
 /**
@@ -49,12 +49,12 @@ final class ShippedRegisterBaseline
 	/**
 	 * Constructor.
 	 *
-	 * @param ShippedConfigurationGuard|null $guard The guard that keeps baselines; none records nothing.
+	 * @param ShippedConfigurationGuardInterface|null $guard The guard that keeps baselines; none records nothing.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function __construct(
-		private readonly ?ShippedConfigurationGuard $guard,
+		private readonly ?ShippedConfigurationGuardInterface $guard,
 	) {
 	}//end __construct()
 

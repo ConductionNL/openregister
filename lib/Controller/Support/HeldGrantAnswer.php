@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * applied once a different administrator confirms it
  * (`POST /api/hardening/held-grants/{id}/confirm`).
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 final class HeldGrantAnswer {
 
@@ -52,9 +52,30 @@ final class HeldGrantAnswer {
 	 *
 	 * @return JSONResponse|null The answer.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public static function for(ContainerInterface $container, Register|Schema $target, array $document, string $requestedBy): ?JSONResponse {
+		$hold = self::holdFrom(container: $container);
+		if ($hold === null) {
+			return null;
+		}
+
+		$held = $hold->hold(target: $target, document: $document, requestedBy: $requestedBy);
+		if ($held === null) {
+			return null;
+		}
+
+		return self::accepted(held: $held);
+	}//end for()
+
+	/**
+	 * The grant hold, or null when the container cannot build one.
+	 *
+	 * @param ContainerInterface $container Resolves the grant hold.
+	 *
+	 * @return GrantHoldInterface|null The hold.
+	 */
+	private static function holdFrom(ContainerInterface $container): ?GrantHoldInterface {
 		try {
 			$hold = $container->get(GrantHoldInterface::class);
 		} catch (Throwable $unresolved) {
@@ -66,11 +87,17 @@ final class HeldGrantAnswer {
 			return null;
 		}
 
-		$held = $hold->hold(target: $target, document: $document, requestedBy: $requestedBy);
-		if ($held === null) {
-			return null;
-		}
+		return $hold;
+	}//end holdFrom()
 
+	/**
+	 * The 202 answer that carries the held grant.
+	 *
+	 * @param array<string, mixed> $held The held grant.
+	 *
+	 * @return JSONResponse The answer.
+	 */
+	private static function accepted(array $held): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'held'      => true,
@@ -84,5 +111,5 @@ final class HeldGrantAnswer {
 			],
 			statusCode: Http::STATUS_ACCEPTED
 		);
-	}//end for()
+	}//end accepted()
 }//end class

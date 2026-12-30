@@ -43,10 +43,9 @@ use DateTime;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallKeys;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
-use OCP\IAppConfig;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -55,15 +54,10 @@ use Throwable;
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\ApiCaller
+ *
+ * @spec openspec/specs/api-surface-governance/spec.md
  */
 class ApiCallRecorder implements ApiCallRecorderInterface {
-
-	/**
-	 * The app the switch lives under.
-	 *
-	 * @var string
-	 */
-	private const APP_ID = 'openregister';
 
 	/**
 	 * Configuration key switching the record off.
@@ -107,18 +101,16 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ApiCallRecordMapperInterface $mapper Writes the record.
-	 * @param IUserSession $userSession Names the caller.
-	 * @param IAppConfig $appConfig Reads the switch.
-	 * @param LoggerInterface $logger Records a write that did not happen.
-	 * @param ICacheFactory|null $cacheFactory Gives the cache that counts calls between writes.
+	 * @param ApiCallRecordMapperInterface $mapper       Writes the record.
+	 * @param ApiCallRecordingContext      $context      Reads the switch and names the caller.
+	 * @param LoggerInterface              $logger       Records a write that did not happen.
+	 * @param ICacheFactory|null           $cacheFactory Gives the cache that counts calls between writes.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ApiCallRecordMapperInterface $mapper,
-		private readonly IUserSession $userSession,
-		private readonly IAppConfig $appConfig,
+		private readonly ApiCallRecordingContext $context,
 		private readonly LoggerInterface $logger,
 		?ICacheFactory $cacheFactory=null,
 	) {
@@ -134,11 +126,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
 	public function isEnabled(): bool {
-		try {
-			return $this->appConfig->getValueBool(self::APP_ID, self::ENABLED_KEY, true);
-		} catch (Throwable) {
-			return false;
-		}
+		return $this->context->isEnabled();
 
 	}//end isEnabled()
 
@@ -151,16 +139,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	 */
 	#[\Override]
 	public function principal(): string {
-		try {
-			$user = $this->userSession->getUser();
-			if ($user !== null) {
-				return $user->getUID();
-			}
-		} catch (Throwable) {
-			return '';
-		}
-
-		return '';
+		return $this->context->principal();
 
 	}//end principal()
 
@@ -219,19 +198,33 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 			return 1;
 		}
 
+		return self::claimWindow(buffer: $this->buffer, id: $id, pending: $pending);
+
+	}//end callsToWrite()
+
+	/**
+	 * Open the flush window for a key and take its pending calls, or 0 when another
+	 * request holds the window or the buffer fails.
+	 *
+	 * @param IMemcache $buffer  The shared call buffer.
+	 * @param string    $id      The buffer id of the key.
+	 * @param int       $pending The calls pending for the key.
+	 *
+	 * @return int The calls to write now.
+	 */
+	private static function claimWindow(IMemcache $buffer, string $id, int $pending): int {
 		try {
-			if ($this->buffer->add('window_' . $id, 1, self::FLUSH_SECONDS) === false) {
+			if ($buffer->add('window_' . $id, 1, self::FLUSH_SECONDS) === false) {
 				return 0;
 			}
 
-			$this->buffer->dec('pending_' . $id, $pending);
+			$buffer->dec('pending_' . $id, $pending);
 		} catch (Throwable) {
 			return 0;
 		}
 
 		return $pending;
-
-	}//end callsToWrite()
+	}//end claimWindow()
 
 	/**
 	 * Count this call in the buffer and return the calls pending for the key, or null when the buffer cannot tell.
@@ -305,8 +298,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	private function callKey(ApiCallObservation $call): ApiCallKey {
 		return ApiCallKeys::of(
 			principal: $this->principal(),
-			route: self::routeOf(path: $call->path),
-			method: strtoupper(substr($call->method, 0, 10)),
+			call: new ApiCallRoute(route: self::routeOf(path: $call->path), method: strtoupper(substr($call->method, 0, 10))),
 			apiVersion: $call->apiVersion,
 			client: ApiClientName::fromUserAgent(userAgent: $call->client),
 		);

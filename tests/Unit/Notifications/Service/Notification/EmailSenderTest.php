@@ -29,16 +29,16 @@ use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingMessage;
 use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingSymfonyMessage;
 use OCP\IUserManager;
 use OCP\Mail\IMailer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\EmailSender
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailAddressee
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailContent
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\EmailSender::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MailAddressee::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MailContent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy::class)]
 class EmailSenderTest extends TestCase {
 
 	/**

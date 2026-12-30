@@ -56,15 +56,6 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 	private const VALID_DATE_DIFF_UNITS = ['years', 'months', 'weeks', 'days', 'hours', 'minutes', 'seconds'];
 
 	/**
-	 * Operator vocabulary recognised by the calculation evaluator.
-	 *
-	 * Read from the published catalogue rather than restated here, so a schema
-	 * can never be refused for an operator the catalogue offers an author. The
-	 * catalogue in turn sits beside the evaluator's dispatch.
-	 */
-	private const VALID_OPS = CalculationEvaluator::OPERATORS;
-
-	/**
 	 * Allowed `metric` values for an aggregate-reference declaration.
 	 */
 	private const VALID_AGGREGATE_METRICS = ['count', 'sum', 'avg', 'min', 'max'];
@@ -348,7 +339,7 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 		}
 
 		$op = (string)array_key_first($expr);
-		if (array_key_exists($op, self::VALID_OPS) === false) {
+		if (CalculationOperatorTable::has($op) === false) {
 			$walk->fail(code: 'calculation-unknown-op', message: sprintf('Calculation "%s": unknown operator "%s".', $walk->name, $op));
 			return null;
 		}

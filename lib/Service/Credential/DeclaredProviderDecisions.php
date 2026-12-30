@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -85,25 +86,29 @@ class DeclaredProviderDecisions {
 	];
 
 	/**
+	 * Computes the digest a decision is pinned to; stateless, so this class builds its own.
+	 *
+	 * @var DeclarationValidator
+	 */
+	private readonly DeclarationValidator $validator;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param DeclaredProviderLoader    $loader        The discovered declarations.
-	 * @param DeclaredProviderResolver  $resolver      The current admission state.
+	 * @param DeclaredProviderResolver  $resolver      The current admission state and the declaration behind it.
 	 * @param DeclaredProviderApprovals $approvals     The read side, forgotten after a write.
-	 * @param DeclarationValidator      $validator     Computes the digest the decision is pinned to.
 	 * @param ObjectOperationsInterface $objectService Writes the approval record.
 	 * @param LoggerInterface           $logger        Logs a failed write, secret-free.
 	 *
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
 	 */
 	public function __construct(
-		private readonly DeclaredProviderLoader $loader,
 		private readonly DeclaredProviderResolver $resolver,
 		private readonly DeclaredProviderApprovals $approvals,
-		private readonly DeclarationValidator $validator,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->validator = new DeclarationValidator();
 	}//end __construct()
 
 	/**
@@ -129,8 +134,8 @@ class DeclaredProviderDecisions {
 			throw new DeclaredProviderDecisionRefused(message: 'A decision needs the deciding administrator.', status: 401);
 		}
 
-		$declaration = $this->decidable(identifier: $identifier);
-		$current     = $this->resolver->resolve(identifier: $identifier)['status'];
+		$declared = $this->decidable(identifier: $identifier);
+		$current  = $this->resolver->resolve(identifier: $identifier)['status'];
 		if (in_array($current, self::FROM[$decision], true) === false) {
 			throw new DeclaredProviderDecisionRefused(
 				message: 'The declared provider is ' . $current . '; it cannot be ' . $decision . '.',
@@ -138,7 +143,7 @@ class DeclaredProviderDecisions {
 			);
 		}
 
-		$this->write(record: $this->record(declaration: $declaration, decision: $decision, decidedBy: $decidedBy, note: $note));
+		$this->write(record: $this->record(declaration: $declared, decided: ['status' => $decision, 'decidedBy' => $decidedBy, 'decisionNote' => $note]));
 		$this->approvals->forget(identifier: $identifier);
 
 		return $this->resolver->resolve(identifier: $identifier);
@@ -154,11 +159,7 @@ class DeclaredProviderDecisions {
 	 * @throws DeclaredProviderDecisionRefused When there is nothing to decide on.
 	 */
 	private function decidable(string $identifier): array {
-		$declaration = null;
-		if ($this->resolver->isDeclaredIdentifier(identifier: $identifier) === true) {
-			$declaration = $this->loader->get(identifier: $identifier);
-		}
-
+		$declaration = $this->resolver->declarationOf(identifier: $identifier);
 		if ($declaration === null) {
 			throw new DeclaredProviderDecisionRefused(message: 'No enabled app declares this provider.', status: 404);
 		}
@@ -180,24 +181,22 @@ class DeclaredProviderDecisions {
 	/**
 	 * The approval record of a decision: who decided, when, on which digest, and what they saw.
 	 *
-	 * @param array{app: string, entry: array<string, mixed>} $declaration The declaration.
-	 * @param string                                         $decision    The decision.
-	 * @param string                                         $decidedBy   The deciding administrator.
-	 * @param string                                         $note        The note.
+	 * @param array{app: string, entry: array<string, mixed>}                $declaration The declaration.
+	 * @param array{status: string, decidedBy: string, decisionNote: string} $decided     The decision, the deciding administrator and the note.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function record(array $declaration, string $decision, string $decidedBy, string $note): array {
+	private function record(array $declaration, array $decided): array {
 		$entry = $declaration['entry'];
 
 		return [
 			'providerIdentifier' => (string)$entry['identifier'],
 			'declaringApp'       => $declaration['app'],
 			'declarationDigest'  => $this->validator->digest(entry: $entry),
-			'status'             => $decision,
-			'decidedBy'          => $decidedBy,
+			'status'             => $decided['status'],
+			'decidedBy'          => $decided['decidedBy'],
 			'decidedAt'          => gmdate(DATE_ATOM),
-			'decisionNote'       => trim($note),
+			'decisionNote'       => trim($decided['decisionNote']),
 			'baseUrl'            => (string)$entry['baseUrl'],
 			'allowRulesSnapshot' => array_map(
 				static fn (array $rule): array => ['method' => $rule['method'], 'pathPattern' => $rule['pathPattern']],
@@ -220,7 +219,7 @@ class DeclaredProviderDecisions {
 			$this->objectService->saveObject(
 				object: $record,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: DeclaredProviderApprovals::SCHEMA)
+					target: new ObjectFindTarget(register: CredentialBrokerStoreInterface::REGISTER, schema: DeclaredProviderApprovals::SCHEMA)
 				)
 			);
 		} catch (Throwable $e) {

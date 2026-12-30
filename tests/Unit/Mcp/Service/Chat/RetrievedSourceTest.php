@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\Service\Chat;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Mcp\Service\Chat\RetrievedSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Service\Chat\RetrievedSource
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\RetrievedSource::class)]
 class RetrievedSourceTest extends TestCase {
 
 	public function testAnObjectHitCarriesItsRegisterAndSchemaFromMetadata(): void {

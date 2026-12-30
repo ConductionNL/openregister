@@ -26,13 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 use OCA\OpenRegister\Service\Configuration\GitLabApiSettings;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * GitLabApiSettings.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\GitLabApiSettings
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitLabApiSettings::class)]
 class GitLabApiSettingsTest extends TestCase {
 
 	private function settings(array $appValues, ?string $systemUrl = null, ?IConfig $config = null): GitLabApiSettings {

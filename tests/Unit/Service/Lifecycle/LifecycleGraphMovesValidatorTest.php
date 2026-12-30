@@ -24,15 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesValidator;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesValidator
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesCheck
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesCheck::class)]
 class LifecycleGraphMovesValidatorTest extends TestCase {
 
 	/**

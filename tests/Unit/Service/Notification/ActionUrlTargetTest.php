@@ -26,20 +26,19 @@ use OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext;
 use OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase;
 use OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ActionLinkResolver
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\LinkableUrl
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks
- * @uses \OCA\OpenRegister\Db\ObjectEntity
-  * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionLinkResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\LinkableUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ActionUrlTargetTest extends TestCase {
 
 	public static function targets(): array {

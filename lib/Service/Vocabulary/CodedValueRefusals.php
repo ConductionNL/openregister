@@ -57,7 +57,7 @@ final class CodedValueRefusals {
 	 *
 	 * @return string|null The refusal message, or null when the value is allowed.
 	 */
-	public function violationFor(CodedValueSubject $subject, CodedValueMatch $match): ?string {
+	public function violationFor(CodedValueSubject $subject, CodedValueMatch $match): string|null {
 		return ($this->deprecatedViolation(subject: $subject, match: $match)
 			?? $this->windowViolation(subject: $subject, match: $match)
 			?? $this->leafViolation(subject: $subject, match: $match)
@@ -72,7 +72,7 @@ final class CodedValueRefusals {
 	 *
 	 * @return string The refusal message.
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md#requirement-a-property-can-take-its-values-from-a-concept-scheme
+	 * @spec openspec/specs/skos-concept-registers/spec.md#requirement-a-property-can-take-its-values-from-a-concept-scheme
 	 */
 	public function notInScheme(CodedValueSubject $subject, string $value): string {
 		return sprintf(
@@ -91,7 +91,7 @@ final class CodedValueRefusals {
 	 *
 	 * @return string|null The refusal message, or null when the concept is current or deprecated values are allowed.
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md#requirement-a-property-can-take-its-values-from-a-concept-scheme
+	 * @spec openspec/specs/skos-concept-registers/spec.md#requirement-a-property-can-take-its-values-from-a-concept-scheme
 	 */
 	private function deprecatedViolation(CodedValueSubject $subject, CodedValueMatch $match): ?string {
 		if ($subject->declaration->allowDeprecated === true || ($match->concept['deprecated'] ?? false) !== true) {

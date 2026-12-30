@@ -20,23 +20,25 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ExampleOrganisationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
+use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
- * @uses \OCA\OpenRegister\Db\Organisation
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 class ExampleSetInstanceTest extends TestCase {
 	/** @var OrganisationMapper&MockObject */
 	private $mapper;
@@ -166,6 +168,18 @@ class ExampleSetInstanceTest extends TestCase {
 
 		$error = 'its quota could not be written: database is gone';
 		$this->assertSame(['uuid' => 'org-waterland', 'created' => false, 'error' => $error], $result);
+	}
+
+	/**
+	 * Configuration reaches the instance only through the Kernel port, which the container binds to it.
+	 */
+	public function testTheInstanceIsTheBoundExampleOrganisationsPort(): void {
+		$this->assertInstanceOf(ExampleOrganisationsInterface::class, $this->instance());
+		$this->assertSame(ExampleSetInstance::class, CoreServiceBindings::BINDINGS[ExampleOrganisationsInterface::class]);
+		$this->assertSame(
+			['deleted', 'left', 'in use', 'failed'],
+			[ExampleSetInstance::DELETED, ExampleSetInstance::LEFT, ExampleSetInstance::IN_USE, ExampleSetInstance::FAILED]
+		);
 	}
 
 	public function testALookupThatFailsIsNotReadAsGoneAndNothingIsForgotten(): void {

@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\SystemUserId;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
@@ -149,7 +150,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * active. The double-underscore prefix is rejected by Nextcloud's user-ID
 	 * validator, guaranteeing this identifier cannot collide with a real user.
 	 */
-	public const SYSTEM_USER_ID_DEFAULT = '__system__';
+	public const SYSTEM_USER_ID_DEFAULT = SystemUserId::DEFAULT_ID;
 
 	/**
 	 * Static cache for default organisation (shared across all instances)
@@ -1915,16 +1916,17 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * config forever, so every later read pays the walk. Persisting the survivor
 	 * once makes the walk a one-off per user per merge.
 	 *
-	 * @param string       $userId       The user whose setting is being corrected.
-	 * @param string       $storedUuid   The UUID currently in user config.
-	 * @param Organisation $organisation The organisation the merge resolved to.
+	 * @param string                          $userId The user whose setting is being corrected.
+	 * @param array{from: string, to: string} $merge  The UUID currently in user config (`from`) and the
+	 *                                                UUID of the organisation the merge resolved to (`to`).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/consolidate-organisation-on-or/tasks.md#3-merge-resolution
 	 */
-	private function persistFollowedMerge(string $userId, string $storedUuid, Organisation $organisation): void {
-		$survivorUuid = (string) $organisation->getUuid();
+	private function persistFollowedMerge(string $userId, array $merge): void {
+		$storedUuid   = $merge['from'];
+		$survivorUuid = $merge['to'];
 		if ($survivorUuid === '' || $survivorUuid === $storedUuid) {
 			return;
 		}
@@ -2029,7 +2031,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return 'invalid';
 		}
 
-		$this->persistFollowedMerge(userId: $userId, storedUuid: $activeUuid, organisation: $organisation);
+		$this->persistFollowedMerge(userId: $userId, merge: ['from' => $activeUuid, 'to' => (string) $organisation->getUuid()]);
 		return $organisation;
 	}//end storedMembershipOrReason()
 

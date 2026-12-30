@@ -99,23 +99,22 @@ final class TransitionEventScope {
 		}
 
 		return new RegisterSchemaRef(
-			register: $this->slugOrId(kind: 'Register', ref: $registerRef, find: fn () => $this->registerMapper->find($registerRef)->getSlug()),
-			schema: $this->slugOrId(kind: 'Schema', ref: $schemaRef, find: fn () => $this->schemaMapper->find($schemaRef, _multitenancy: false)->getSlug())
+			register: $this->slugOrId(kind: 'Register', ref: $registerRef),
+			schema: $this->slugOrId(kind: 'Schema', ref: $schemaRef)
 		);
 	}//end of()
 
 	/**
 	 * A register's or schema's slug, or the id it was given when the slug does not resolve.
 	 *
-	 * @param string                 $kind 'Register' or 'Schema', for the debug line.
-	 * @param string                 $ref  The id.
-	 * @param callable(): ?string    $find Reads the slug; may throw.
+	 * @param string $kind 'Register' or 'Schema': which mapper reads the slug, and the debug line's key.
+	 * @param string $ref  The id.
 	 *
 	 * @return string The slug, or the id.
 	 */
-	private function slugOrId(string $kind, string $ref, callable $find): string {
+	private function slugOrId(string $kind, string $ref): string {
 		try {
-			$slug = $find();
+			$slug = $this->slugOf(kind: $kind, ref: $ref);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: sprintf('[TransitionEngine] %s slug not resolved, keeping the id', $kind),
@@ -133,4 +132,22 @@ final class TransitionEventScope {
 
 		return $ref;
 	}//end slugOrId()
+
+	/**
+	 * The slug of the register or schema with this id, read without multitenancy for a schema.
+	 *
+	 * @param string $kind 'Register' or 'Schema'.
+	 * @param string $ref  The id.
+	 *
+	 * @return string|null The slug; null or empty when it has none.
+	 *
+	 * @throws Throwable When the lookup fails.
+	 */
+	private function slugOf(string $kind, string $ref): ?string {
+		if ($kind === 'Register') {
+			return $this->registerMapper->find($ref)->getSlug();
+		}
+
+		return $this->schemaMapper->find($ref, _multitenancy: false)->getSlug();
+	}//end slugOf()
 }//end class

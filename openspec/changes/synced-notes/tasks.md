@@ -51,3 +51,6 @@
 - [x] 8. Set the source link through the note API (`NoteEditing::update`) for administrators:
       a payload with `sourceLink` links the note (`NoteSourceLinking`, `TimelineAudience::readerIsAdministrator`).
 - [x] 9. A real note run puts the same `outcomes` counts on its step report as its dry run (`ObjectNoteWriteOutcome::report`), without changing its items (REQ-SYN-016, iafc-or-hygiene).
+- [x] 10. Remove a note's source link for flows and migrations: `NoteWriterInterface::unlinkNote`
+      (`NoteExternalId::clear`, `NoteSyncFields::unlink`); silent, and a note without a link is not
+      saved (REQ-SYN-017, openregister#20970).

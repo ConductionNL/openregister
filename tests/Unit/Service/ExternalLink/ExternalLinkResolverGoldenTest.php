@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExternalLink;
 
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -29,9 +30,8 @@ use PHPUnit\Framework\TestCase;
  * Each case resolves a list of link declarations against one object and
  * records the links, or the error thrown. Compared with
  * fixtures/external-link-resolver-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver::class)]
 class ExternalLinkResolverGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/external-link-resolver-golden.json';
 

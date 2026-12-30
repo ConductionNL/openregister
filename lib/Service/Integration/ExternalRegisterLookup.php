@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * cached answer reused, for as long as
  * {@see ExternalRegisterDegrade::cacheSecondsFor()} allows.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 
@@ -57,7 +57,7 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 	 * @param ExternalRegisterLookupAccess $access The register, the schema, the caller's read right and the log.
 	 * @param ExternalRegisterLookupSource $source The source, the state of the read, the cache and the clock.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function __construct(
 		private readonly ExternalRegisterLookupAccess $access,
@@ -74,10 +74,10 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 	 *
 	 * @return array{state:string,adminActionable:bool,record:array<string,mixed>|null,fetchedAt:string,source:string|null,cacheSeconds:int}|null
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
 	 */
 	#[\Override]
-	public function read(ExternalRecordRef $ref, bool $refresh): ?array {
+	public function read(ExternalRecordRef $ref, bool $refresh): array|null {
 		$schemaEntity = $this->readableSchema(register: $ref->register, schema: $ref->schema);
 		if ($schemaEntity === null) {
 			return null;

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\LinkedFormLookupInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -30,7 +31,7 @@ use OCP\AppFramework\Db\Entity;
  * Callers type against this interface and resolve it from the container; the
  * registrar binds it to FormLinkMapper. Guarded by F05InterfaceBindingsTest.
  */
-interface FormLinkMapperInterface {
+interface FormLinkMapperInterface extends LinkedFormLookupInterface {
 
 	/**
 	 * Find the form-level link (submissionId NULL) for the given `(object, form)` pair.
@@ -42,6 +43,7 @@ interface FormLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/integration-forms/spec.md
 	 */
+	#[\Override]
 	public function findFormLink(string $objectUuid, int $formId): ?FormLink;
 
 	/**

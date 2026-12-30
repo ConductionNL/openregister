@@ -384,7 +384,7 @@ class EndpointsController extends Controller {
 			// Throws DoesNotExistException when the endpoint does not exist.
 			$this->services->endpointMapper->find($id);
 			[$limit, $offset] = $this->page();
-			$logs = $this->services->endpointLogMapper->findByEndpoint(endpointId: $id, limit: $limit, offset: $offset);
+			$logs = $this->services->endpointLogMapper->findByEndpoint(endpointId: $id, query: new ListQuery(limit: $limit, offset: $offset));
 			return new JSONResponse(data: ['results' => $logs, 'total' => count($logs)], statusCode: 200);
 		} catch (DoesNotExistException $e) {
 			return $this->endpointNotFound();
@@ -631,23 +631,33 @@ class EndpointsController extends Controller {
 	 */
 	private function logPage(?int $endpointId): JSONResponse {
 		[$limit, $offset] = $this->page();
+		[$logs, $total]   = $this->logsAndTotal(endpointId: $endpointId, query: new ListQuery(limit: $limit, offset: $offset));
+
+		return new JSONResponse(data: ['results' => $logs, 'total' => $total], statusCode: 200);
+	}//end logPage()
+
+	/**
+	 * One page of logs and its total, of one endpoint or of all, limited to visible endpoints for a non-admin.
+	 *
+	 * @param int|null  $endpointId The endpoint, or null for all endpoints.
+	 * @param ListQuery $query      The limit and offset.
+	 *
+	 * @return array{0: array, 1: int} The logs and their total.
+	 */
+	private function logsAndTotal(?int $endpointId, ListQuery $query): array {
+		$mapper = $this->services->endpointLogMapper;
 		if ($this->isCurrentUserAdmin() === false) {
 			$visibleIds = array_map(static fn (Endpoint $endpoint): int => (int)$endpoint->getId(), $this->services->endpointMapper->findAll());
-			[$logs, $total] = $this->services->endpointLogMapper->findPageWithin(
-				scope: new EndpointLogScope(visibleIds: $visibleIds, endpointId: $endpointId),
-				query: new ListQuery(limit: $limit, offset: $offset)
-			);
-			return new JSONResponse(data: ['results' => $logs, 'total' => $total], statusCode: 200);
+			return $mapper->findPageWithin(scope: new EndpointLogScope(visibleIds: $visibleIds, endpointId: $endpointId), query: $query);
 		}
 
 		if ($endpointId === null) {
-			$logs = $this->services->endpointLogMapper->findAll(limit: $limit, offset: $offset);
-			$total = $this->services->endpointLogMapper->countAll();
-			return new JSONResponse(data: ['results' => $logs, 'total' => $total], statusCode: 200);
+			return [$mapper->findAll(limit: $query->limit, offset: $query->offset), $mapper->countAll()];
 		}
 
-		$logs = $this->services->endpointLogMapper->findByEndpoint(endpointId: $endpointId, limit: $limit, offset: $offset);
-		$total = $this->services->endpointLogMapper->countByEndpoints(endpointIds: [$endpointId]);
-		return new JSONResponse(data: ['results' => $logs, 'total' => $total], statusCode: 200);
-	}//end logPage()
+		return [
+			$mapper->findByEndpoint(endpointId: $endpointId, query: $query),
+			$mapper->countByEndpoints(endpointIds: [$endpointId]),
+		];
+	}//end logsAndTotal()
 }//end class

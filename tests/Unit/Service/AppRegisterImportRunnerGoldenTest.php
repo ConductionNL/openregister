@@ -31,16 +31,16 @@ use OCA\OpenRegister\AppHost\AppContainerLocator;
 use OCA\OpenRegister\Service\AppRegisterImportRunner;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\AppRegisterImportRunner
- * @uses \OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader
- * @uses \OCA\OpenRegister\Service\RegisterImportRoute
- */
+#[CoversClass(\OCA\OpenRegister\Service\AppRegisterImportRunner::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterImportRoute::class)]
 class AppRegisterImportRunnerGoldenTest extends TestCase {
 
 	private const APP = 'demoapp';

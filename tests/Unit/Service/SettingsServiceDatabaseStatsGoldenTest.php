@@ -16,6 +16,8 @@ use OCA\OpenRegister\Service\SettingsService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -25,11 +27,10 @@ use ReflectionMethod;
  * Records the queries, log lines and result of the private getDatabaseStats(), per scenario,
  * against fixtures/settings-database-stats-golden.json. Set UPDATE_GOLDEN=1 to rewrite the fixture.
  * SQL is compared with whitespace collapsed and comments removed.
- *
- * @covers \OCA\OpenRegister\Service\SettingsService
- * @uses \OCA\OpenRegister\Service\Settings\SettingsOperationHandlers
- * @uses \OCA\OpenRegister\Service\Settings\SettingsStoreHandlers
  */
+#[CoversClass(\OCA\OpenRegister\Service\SettingsService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsOperationHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsStoreHandlers::class)]
 class SettingsServiceDatabaseStatsGoldenTest extends TestCase {
 
 	/**

@@ -241,4 +241,19 @@ class ExecutableContentDetectorTest extends TestCase {
 
 		$this->assertTrue($this->detector->containsEmbeddedPhpTag($padding . $tag, 'notes.txt'));
 	}//end testTagAtTheEndOfTheScannedPrefixIsFlagged()
+	/**
+	 * The Files upload validation reads the checks through the Core port, so the
+	 * detector must be that port, and the extension check reads the shared list.
+	 *
+	 * @return void
+	 */
+	public function testItIsTheExecutableContentScreenPortAndRefusesDangerousExtensions(): void {
+		$this->assertInstanceOf(\OCA\OpenRegister\Kernel\Contracts\Core\ExecutableContentScreenInterface::class, $this->detector);
+		$this->assertTrue($this->detector->isDangerousExtension('exe'));
+		$this->assertTrue($this->detector->isDangerousExtension('phar'));
+		$this->assertFalse($this->detector->isDangerousExtension('pdf'));
+		$this->assertFalse($this->detector->isDangerousExtension(''));
+		// The caller lower-cases first; the list itself is lower case only.
+		$this->assertFalse($this->detector->isDangerousExtension('EXE'));
+	}//end testItIsTheExecutableContentScreenPortAndRefusesDangerousExtensions()
 }//end class
