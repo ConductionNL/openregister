@@ -174,6 +174,25 @@ class AggregationRunnerRunGoldenTest extends TestCase {
 	}//end testASchemaKeyNamingAnotherSchemaCountsThatSchema()
 
 	/**
+	 * A cache hit is answered from the cache alone: the result is flagged
+	 * `cached` and the table behind it is never read, so there is no backend
+	 * roundtrip on the second call.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function testACacheHitAnswersWithoutReadingTheTable(): void {
+		$cases = self::cases();
+		$observed = $this->observe(case: $cases['cache-hit'][0]);
+
+		$this->assertTrue($observed['result']['cached'] ?? false, 'the result is flagged as a cache hit');
+		$tableReads = array_filter($observed['calls'], static fn (array $call): bool => isset($call['table']));
+		$this->assertSame([], array_values($tableReads), 'a cache hit must not read the table');
+		$this->assertCount(0, array_filter($observed['calls'], static fn (array $call): bool => isset($call['cacheSet'])), 'a hit is not stored again');
+	}//end testACacheHitAnswersWithoutReadingTheTable()
+
+	/**
 	 * @param array<string, mixed> $case
 	 *
 	 * @return array<string, mixed>

@@ -680,6 +680,7 @@ The runner MUST consult `AggregationCache` before computing. Cache key: `agg:{re
 - WHEN a second call arrives within 60 s
 - THEN the response carries `X-OR-Cache: hit`
 - AND total request time is under 5 ms (no backend roundtrip)
+- @e2e exclude covered by tests/Unit/Search/Controller/AggregationControllerTest.php::testHeaderHitOnCacheReplay (phpunit; the hit carries `X-OR-Cache: hit`) and tests/Unit/Service/Aggregation/AggregationRunnerRunGoldenTest.php::testACacheHitAnswersWithoutReadingTheTable (phpunit; a hit never reads the table, which is why it is fast; the 5 ms figure itself is a timing and is not asserted)
 
 ### Requirement: Response MUST carry backend attribution
 Every aggregation response MUST include a `backend` field with one of `"postgres"` or `"php-fallback"`. Apps and operators use this to debug slow queries.
