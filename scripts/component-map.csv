@@ -7568,3 +7568,4 @@ Controller/SupportLogController.php,,Controller,,,,,Platform
 Controller/Support/SupportDiagnosticsControllerServices.php,,Controller,,,,,Platform
 Controller/Support/SupportLogControllerServices.php,,Controller,,,,,Platform
 Service/BugReport/,,Service,,,,,Platform
+Kernel/Contracts/Integrations/LeafRegistryInterface.php,,Kernel,,,,,Integrations
