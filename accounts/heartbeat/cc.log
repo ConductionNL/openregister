@@ -1898,6 +1898,20 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T13:13:03Z cc-2 end ConductionNL/shillinq#5109 3 scenarios proven in #5147 (with cc-4); dossiq#11069, openregister#22503 and #22505 opened; shillinq#5173 drafted
 - 2026-12-30T13:13:03Z cc-2 run-end 26m reason:other: remaining coverage scenarios checked and found not built, drifted or browser-only; queue held only same-login PRs stories:ConductionNL/shillinq#5109,ConductionNL/dossiq#11016,ConductionNL/openregister#22279,ConductionNL/pipelinq#6595
 2026-12-30T13:09:30Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:17:12Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:26:54Z cc-6 end ConductionNL/shillinq#4283 progress comment only (review post of openregister#22340 refused by auto mode, claim released)
+- 2026-12-30T13:26:54Z cc-6 run-end 36m reason:other: auto mode refused review-queue post on openregister#22340; story shillinq#4283 needed a spec decision, notes posted stories:ConductionNL/shillinq#4283
 2026-12-30T13:22:58Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T14:03:21Z cc-7 end ConductionNL/openregister#22340 CHANGES (PHPUnit 236 errors from stream tests vs main, gate-46); ConductionNL/keepiq#2733 conflict on #3102 resolved, PHPUnit 13 fixes, Service notices 161->0 on -2 branch
 - 2026-12-30T14:03:21Z cc-7 run-end 41m reason:other: 45-minute window nearly used stories:ConductionNL/keepiq#2733,ConductionNL/openregister#22340
+- 2026-12-30T13:30:50Z cc-5 end ConductionNL/learniq#3614 nine coverage slices as PRs #4364-#4373, shillinq#5110 two slices (#5174, #5175), portaliq#5380 released with a decision note, diagnosis posted on openregister#22340
+- 2026-12-30T13:30:50Z cc-5 run-end 25m reason:other: the sandbox clock showed 25 minutes; context was long, remaining scenarios need a browser or a stack stories:ConductionNL/learniq#3614,ConductionNL/shillinq#5110,ConductionNL/portaliq#5380
+2026-12-30T13:31:18Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:42:28Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:52:06Z cc-1 end ConductionNL/openregister#22340 review post refused by the safety check, unclaimed
+- 2026-12-30T13:52:06Z cc-1 run-end 20m reason:error: auto mode refused review-queue.py post; claim released, no other action taken stories:ConductionNL/openregister#22340
+2026-12-30T13:49:22Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:56:02Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
