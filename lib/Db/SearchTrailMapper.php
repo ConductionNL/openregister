@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterConditions;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailPage;
 use OCA\OpenRegister\Db\SearchTrail\CreatedRange;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics;
+use LogicException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -291,7 +292,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 		(new SearchTrailFiller(
 			request: $this->request,
 			userSession: $this->userSession,
-			sessionDigest: ($this->sessionDigest ?? throw new \LogicException('The search trail mapper needs the session digest to store a session.'))
+			sessionDigest: ($this->sessionDigest ?? throw new LogicException('The search trail mapper needs the session digest to store a session.'))
 		))->fill(searchTrail: $searchTrail, query: $searchQuery);
 
 		// Calculate and set the size of the search trail entry, with a minimum default of 14 bytes.
