@@ -32,7 +32,7 @@ interface SettingsSectionReaderInterface {
 	 *
 	 * @return array Archival settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getArchivalSettingsOnly(): array;
 
@@ -41,7 +41,7 @@ interface SettingsSectionReaderInterface {
 	 *
 	 * @return array File settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getFileSettingsOnly(): array;
 
@@ -50,7 +50,7 @@ interface SettingsSectionReaderInterface {
 	 *
 	 * @return array LLM settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getLLMSettingsOnly(): array;
 
@@ -63,7 +63,7 @@ interface SettingsSectionReaderInterface {
 	 *     defaultUserTenant: ''|mixed, defaultObjectTenant: ''|mixed,
 	 *     adminOverride: mixed|true}, availableTenants: array}
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getMultitenancySettingsOnly(): array;
 
@@ -72,7 +72,7 @@ interface SettingsSectionReaderInterface {
 	 *
 	 * @return array Object settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getObjectSettingsOnly(): array;
 
@@ -84,7 +84,7 @@ interface SettingsSectionReaderInterface {
 	 * @psalm-return array{organisation: array{default_organisation: mixed|null,
 	 *               auto_create_default_organisation: mixed|true}}
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getOrganisationSettingsOnly(): array;
 
@@ -93,7 +93,7 @@ interface SettingsSectionReaderInterface {
 	 *
 	 * @return array RBAC settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getRbacSettingsOnly(): array;
 
@@ -102,7 +102,7 @@ interface SettingsSectionReaderInterface {
 	 *
 	 * @return array Retention settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getRetentionSettingsOnly(): array;
 }//end interface

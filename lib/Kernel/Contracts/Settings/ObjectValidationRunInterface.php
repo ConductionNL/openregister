@@ -54,7 +54,7 @@ interface ObjectValidationRunInterface {
 	 *
 	 * @throws \Exception If validation operation fails.
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
 	 */
 	public function validateAllObjects(): array;
 }//end interface

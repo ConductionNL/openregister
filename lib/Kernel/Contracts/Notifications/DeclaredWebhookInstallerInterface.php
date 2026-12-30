@@ -31,7 +31,7 @@ use OCP\EventDispatcher\Event;
  * Configuration installs the persistent webhooks the schema's
  * `x-openregister-notifications` declare and binds its installer in its own wiring.
  *
- * @spec openspec/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
  */
 interface DeclaredWebhookInstallerInterface {
 
@@ -42,7 +42,7 @@ interface DeclaredWebhookInstallerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
 	 */
 	public function handle(Event $event): void;
 }//end interface

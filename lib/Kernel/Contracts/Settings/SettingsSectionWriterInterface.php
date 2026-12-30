@@ -34,7 +34,7 @@ interface SettingsSectionWriterInterface {
 	 *
 	 * @return array Updated archival settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function updateArchivalSettingsOnly(array $data): array;
 
@@ -45,7 +45,7 @@ interface SettingsSectionWriterInterface {
 	 *
 	 * @return array Updated file settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function updateFileSettingsOnly(array $data): array;
 
@@ -56,7 +56,7 @@ interface SettingsSectionWriterInterface {
 	 *
 	 * @return array Updated LLM settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function updateLLMSettingsOnly(array $data): array;
 
@@ -67,7 +67,7 @@ interface SettingsSectionWriterInterface {
 	 *
 	 * @return array Updated multitenancy settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function updateMultitenancySettingsOnly(array $data): array;
 
@@ -78,7 +78,7 @@ interface SettingsSectionWriterInterface {
 	 *
 	 * @return array Updated object settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function updateObjectSettingsOnly(array $data): array;
 
@@ -90,7 +90,7 @@ interface SettingsSectionWriterInterface {
 	 * @return array<string, mixed> Updated organisation settings, or the pending
 	 *                              write when the settings facade stages it.
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function updateOrganisationSettingsOnly(array $data): array;
 
@@ -101,7 +101,7 @@ interface SettingsSectionWriterInterface {
 	 *
 	 * @return array Updated RBAC settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function updateRbacSettingsOnly(array $data): array;
 
@@ -112,7 +112,7 @@ interface SettingsSectionWriterInterface {
 	 *
 	 * @return array Updated retention settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function updateRetentionSettingsOnly(array $data): array;
 }//end interface

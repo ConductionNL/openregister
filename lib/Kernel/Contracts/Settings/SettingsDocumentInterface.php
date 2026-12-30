@@ -32,7 +32,7 @@ interface SettingsDocumentInterface {
 	 *
 	 * @return array Settings configuration
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getSettings(): array;
 
@@ -43,7 +43,7 @@ interface SettingsDocumentInterface {
 	 *
 	 * @return array Updated settings
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function updateSettings(array $data): array;
 
@@ -62,7 +62,7 @@ interface SettingsDocumentInterface {
 	 *     message: 'Cache cleared and ready for rebuild'}},
 	 *     timestamp?: int<1, max>}
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-5
 	 */
 	public function rebase(array $options = []): array;
 
@@ -71,7 +71,7 @@ interface SettingsDocumentInterface {
 	 *
 	 * @return array Version information
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-5
 	 */
 	public function getVersionInfoOnly(): array;
 
@@ -116,7 +116,7 @@ interface SettingsDocumentInterface {
 	 *     }
 	 * }
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-5
 	 */
 	public function getStats(): array;
 
@@ -125,8 +125,8 @@ interface SettingsDocumentInterface {
 	 *
 	 * @return array Search backend configuration
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getSearchBackendConfig(): array;
 }//end interface

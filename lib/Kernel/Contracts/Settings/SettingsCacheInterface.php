@@ -34,7 +34,7 @@ interface SettingsCacheInterface {
 	 *
 	 * @return array Clear cache result
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
 	 */
 	public function clearCache(?string $cacheType = null): array;
 
@@ -43,7 +43,7 @@ interface SettingsCacheInterface {
 	 *
 	 * @return array Cache statistics
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
 	 */
 	public function getCacheStats(): array;
 
@@ -52,7 +52,7 @@ interface SettingsCacheInterface {
 	 *
 	 * @return array Warmup result
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
 	 */
 	public function warmupNamesCache(): array;
 }//end interface

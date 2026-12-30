@@ -52,7 +52,7 @@ interface TmloServiceInterface extends ObjectArchivalMetadataInterface {
 	 *
 	 * @return bool True if TMLO is enabled
 	 *
-	 * @spec openspec/specs/tmlo-metadata/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-2
 	 */
 	#[\Override]
 	public function isTmloEnabled(Register $register): bool;
