@@ -61,6 +61,7 @@ Schema authorization blocks MUST accept conditional rules that filter objects ba
 - **THEN** only the first rule MUST apply (group match succeeds for `behandelaars`)
 - **AND** the SQL MUST filter on `t._organisation = 'org-1'`
 - **AND** escalated zaken from other organisations MUST NOT be visible to `jan`
+- @e2e exclude a backend row filter with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicRbacHandlerAlternativeRulesTest::testACaseHandlerIsFilteredOnItsOrganisationAndNotAdmittedToEscalatedRows (jan gets the organisation filter and no escalated condition), ::testAManagerIsAdmittedToEscalatedRowsOfAnyOrganisation and ::testACallerInBothGroupsIsAdmittedByEitherRule (each caller gets the rules of its own groups)
 
 ### Requirement: RLS rules MUST support dynamic variable resolution in match conditions
 Match conditions MUST support dynamic variables that resolve at runtime to the current user's context. The system MUST support `$userId` / `$user` (current user UID), `$organisation` / `$activeOrganisation` (current user's active organisation UUID), and `$now` (current datetime). Variables MUST be resolved consistently in both `MagicRbacHandler` (SQL-level) and `ConditionMatcher` (PHP-level) evaluation paths.
