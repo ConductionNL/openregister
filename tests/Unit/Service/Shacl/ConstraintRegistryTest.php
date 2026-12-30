@@ -52,7 +52,7 @@ class ConstraintRegistryTest extends TestCase
 	 */
 	private function component(string $iri, array $parameters): ConstraintComponent
 	{
-		$component = $this->createMock(ConstraintComponent::class);
+		$component = $this->createMock(originalClassName: ConstraintComponent::class);
 		$component->method('iri')->willReturn($iri);
 		$component->method('parameters')->willReturn($parameters);
 
@@ -84,11 +84,11 @@ class ConstraintRegistryTest extends TestCase
 	public function testTableMapsEachComponentToItsParameters(): void
 	{
 		$this->assertSame(
-			[
+			expected: [
 				self::SH.'MinCountConstraintComponent' => [self::SH.'minCount'],
 				self::SH.'PatternConstraintComponent'  => [self::SH.'pattern', self::SH.'flags'],
 			],
-			$this->registry()->table()
+			actual: $this->registry()->table()
 		);
 
 	}//end testTableMapsEachComponentToItsParameters()
@@ -102,8 +102,8 @@ class ConstraintRegistryTest extends TestCase
 	{
 		$table = (new ConstraintRegistry())->table();
 
-		$this->assertNotSame([], $table);
-		$this->assertSame(array_keys($table), array_map(static fn (ConstraintComponent $component): string => $component->iri(), (new ShippedConstraints())->all()));
+		$this->assertNotSame(expected: [], actual: $table);
+		$this->assertSame(expected: array_keys($table), actual: array_map(static fn (ConstraintComponent $component): string => $component->iri(), (new ShippedConstraints())->all()));
 
 	}//end testTheShippedSetIsTheDefault()
 
@@ -117,7 +117,7 @@ class ConstraintRegistryTest extends TestCase
 		$min      = $this->component(iri: self::SH.'MinCountConstraintComponent', parameters: [self::SH.'minCount']);
 		$registry = new ConstraintRegistry(components: [$min]);
 
-		$this->assertSame($min, $registry->component(iri: self::SH.'MinCountConstraintComponent'));
+		$this->assertSame(expected: $min, actual: $registry->component(iri: self::SH.'MinCountConstraintComponent'));
 
 	}//end testComponentReturnsTheComponentOfAnIri()
 
@@ -128,8 +128,8 @@ class ConstraintRegistryTest extends TestCase
 	 */
 	public function testAnUnknownComponentIsRefused(): void
 	{
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Unknown SHACL constraint component "urn:other".');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'Unknown SHACL constraint component "urn:other".');
 
 		$this->registry()->component(iri: 'urn:other');
 
@@ -148,10 +148,10 @@ class ConstraintRegistryTest extends TestCase
 
 		$uses = $this->registry()->declaredBy(shapes: $shapes, shape: $shape);
 
-		$this->assertCount(1, $uses);
-		$this->assertSame(self::SH.'MinCountConstraintComponent', $uses[0][0]);
-		$this->assertCount(1, $uses[0][1][self::SH.'minCount']);
-		$this->assertSame('1', $uses[0][1][self::SH.'minCount'][0]['value']);
+		$this->assertCount(expectedCount: 1, haystack: $uses);
+		$this->assertSame(expected: self::SH.'MinCountConstraintComponent', actual: $uses[0][0]);
+		$this->assertCount(expectedCount: 1, haystack: $uses[0][1][self::SH.'minCount']);
+		$this->assertSame(expected: '1', actual: $uses[0][1][self::SH.'minCount'][0]['value']);
 
 	}//end testDeclaredByReturnsTheComponentsAShapeUses()
 
@@ -166,7 +166,7 @@ class ConstraintRegistryTest extends TestCase
 		$shape  = $shapes->resource('urn:shape:person');
 		$shapes->addLiteral('urn:shape:person', self::SH.'flags', 'i');
 
-		$this->assertSame([], $this->registry()->declaredBy(shapes: $shapes, shape: $shape));
+		$this->assertSame(expected: [], actual: $this->registry()->declaredBy(shapes: $shapes, shape: $shape));
 
 	}//end testDeclaredByNeedsTheFirstParameter()
 
@@ -189,8 +189,8 @@ class ConstraintRegistryTest extends TestCase
 
 		$uses = $registry->declaredBy(shapes: $shapes, shape: $shape);
 
-		$this->assertCount(1, $uses);
-		$this->assertSame(['a', 'b'], array_map(static fn (array $term): string => $term['value'], $uses[0][1][self::SH.'in']));
+		$this->assertCount(expectedCount: 1, haystack: $uses);
+		$this->assertSame(expected: ['a', 'b'], actual: array_map(static fn (array $term): string => $term['value'], $uses[0][1][self::SH.'in']));
 
 	}//end testDeclaredByFlattensAnRdfListIntoItsMembers()
 }//end class
