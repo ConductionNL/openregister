@@ -145,6 +145,9 @@ export default {
 		 */
 		providerTitle() {
 			const id = this.importSource.provider
+			if (!id) {
+				return id
+			}
 			const known = (useSchemaImportStore().providers || []).find(
 				(provider) => provider.id === id,
 			)
@@ -232,8 +235,11 @@ export default {
 	},
 
 	created() {
+		if (!this.importSource.provider) {
+			return
+		}
 		const store = useSchemaImportStore()
-		if (this.importSource.provider && !(store.providers || []).length) {
+		if (!(store.providers || []).length) {
 			store.loadProviders().catch(() => {})
 		}
 	},
