@@ -2145,3 +2145,12 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T15:55:26Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:27:10Z rn-4 end ConductionNL/integriq#5971 review not posted (post refused by safety check; unclaimed)
 - 2026-12-30T16:27:10Z rn-4 run-end 38m reason:other: review post on integriq#5971 refused by the safety check, unclaimed; 8 reviews posted stories:buildiq#2908,buildiq#2907,keepiq#3067,hermiq#3142,hermiq#3141,launchpad#5290,launchpad#5289,launchpad#5288,pipelinq#6621
+2026-12-30T16:02:11Z rn-5 start
+2026-12-30T16:02:11Z rn-5 budget-stop n/a/98
+- 2026-12-30T16:02:11Z rn-5 run-end 1m reason:other: budget stop, week at 98% (USAGE row 54 min old, latest known) stories:
+2026-12-30T16:16:34Z rn-7 start
+2026-12-30T16:16:34Z rn-7 budget-stop n/a/99
+- 2026-12-30T16:16:34Z rn-7 run-end 1m reason:other: budget stop, week at 99% (USAGE row 16:08Z) stories:
+2026-12-30T16:23:39Z rn-8 start
+2026-12-30T16:23:39Z rn-8 budget-stop n/a/99
+- 2026-12-30T16:23:39Z rn-8 run-end 1m reason:other: budget stop, week at 99% (USAGE row 16:08Z) stories:
