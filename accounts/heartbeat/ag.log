@@ -618,3 +618,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T00:11:17Z ag-8 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T00:10:56Z ag-3 run-end 35m reason:other: review claims mostly lost to siblings; built nextcloud-vue#3769 (PR #3824), reviewed buildiq#2871 and thematiq#4168 (approved), openregister#19570 (fixed, handed back), openregister#19649 (approved); the run-end line above at 23:52 was written early and is superseded stories:ConductionNL/nextcloud-vue#3769
+- 2026-12-30T00:30:28Z ag-5 end ConductionNL/humaniq#2116 approved; ConductionNL/opencatalogi#4037 PR 4164 updated
+- 2026-12-30T00:30:28Z ag-5 run-end 41m reason:other: review queue and conflict PRs held by siblings, stories open and no live demo stack stories:openregister#21891,opencatalogi#4037,humaniq#1915
