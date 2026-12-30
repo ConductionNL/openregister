@@ -41,7 +41,7 @@ final class ReportRelationFilteredSection {
 	 *
 	 * @param ReportRelationGroups $groups Reads, fills and keeps the rows, and counts them.
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public function __construct(
 		private readonly ReportRelationGroups $groups,
@@ -84,16 +84,9 @@ final class ReportRelationFilteredSection {
 	private function relationSeries(ReportSectionSource $source, array $call): array {
 		$gap = strtolower((string)($call['section']['interval'] ?? 'month'));
 		$period = $call['period'];
-		$counts = $this->groups->seriesCounts(
-			source: $source,
-			call: [
-				'filter' => $call['rows']->databaseFilter(period: $period, dateField: $source->dateField),
-				'rows' => $call['rows'],
-				'period' => $period,
-				'dateField' => $source->dateField,
-				'gap' => $gap,
-			]
-		);
+		$filter = $call['rows']->databaseFilter(period: $period, dateField: $source->dateField);
+		$read = ['filter' => $filter, 'dateField' => $source->dateField, 'gap' => $gap];
+		$counts = $this->groups->seriesCounts(source: $source, call: $read + ['rows' => $call['rows'], 'period' => $period]);
 		$series = $period->labelledSeries(groups: [], gap: $gap);
 		foreach ($series as $index => $bucket) {
 			$series[$index]['value'] = ($counts[(string)$bucket['key']] ?? 0);

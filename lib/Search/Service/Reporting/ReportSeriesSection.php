@@ -41,7 +41,7 @@ final class ReportSeriesSection {
 	 * @param AggregationControllerServices $services The query validator and the runner's schema lookup.
 	 * @param Closure                       $run      Runs a query for a source: `fn (ReportSectionSource, AggregationQuery): array`.
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
@@ -78,7 +78,7 @@ final class ReportSeriesSection {
 	 *
 	 * @return AggregationQuery The query.
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private function seriesQuery(ReportSectionSource $source, string $gap, array $range): AggregationQuery {
 		return $this->services->validator->validate(

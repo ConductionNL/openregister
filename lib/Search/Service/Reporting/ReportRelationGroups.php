@@ -50,7 +50,7 @@ class ReportRelationGroups {
 	 * @param ReportRowReader     $reader Reads the section's objects with the caller's rights.
 	 * @param ReportRelationPaths $paths  Fills the relation path on those objects.
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public function __construct(
 		private readonly ReportRowReader $reader,
@@ -205,7 +205,7 @@ class ReportRelationGroups {
 	 *
 	 * @return list<array{row: string, column: string, value: int|float|null}>
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private static function cells(string $metric, array $values): array {
 		$cells = [];
@@ -227,7 +227,7 @@ class ReportRelationGroups {
 	 * @return array{rows: array<string, list<int|float>>, columns: array<string, list<int|float>>,
 	 *               cells: array<string, array<string, list<int|float>>>}
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private function pivotValues(ReportSectionSource $source, array $call): array {
 		$fields = ['row' => (string)$call['section']['groupBy'], 'column' => (string)$call['section']['columnBy']];
@@ -257,7 +257,7 @@ class ReportRelationGroups {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public function filledRows(ReportSectionSource $source, array $read): array {
 		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);

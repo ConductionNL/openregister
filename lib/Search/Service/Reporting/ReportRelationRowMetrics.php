@@ -42,7 +42,7 @@ final class ReportRelationRowMetrics {
 	 *
 	 * @param ReportRelationGroups $groups Reads, fills and keeps the rows.
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public function __construct(
 		private readonly ReportRelationGroups $groups,
@@ -91,12 +91,12 @@ final class ReportRelationRowMetrics {
 	 */
 	public function metricValue(ReportSectionSource $source, array $call): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($call['section']['expression'] ?? ''));
-		$rows = $this->keptRows(source: $source, call: $call, fields: self::valueFields(expression: $expression));
+		$rows = $this->keptRows(source: $source, call: $call + ['fields' => self::valueFields(expression: $expression)]);
 
 		return $expression->evaluate(
 			aggregate: static fn (string $metric, ?string $field, array $extra): int|float|null => self::answer(
 				metric: $metric,
-				values: self::keptValues(rows: $rows, field: $field, extra: $extra)
+				values: self::keptValues(rows: $rows, call: ['field' => $field, 'extra' => $extra])
 			)
 		);
 	}//end metricValue()
@@ -120,7 +120,7 @@ final class ReportRelationRowMetrics {
 	public function metricGroups(ReportSectionSource $source, array $call): array {
 		$section = (array)$call['section'];
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-		$rows = $this->keptRows(source: $source, call: $call, fields: self::groupedFields(expression: $expression, section: $section));
+		$rows = $this->keptRows(source: $source, call: $call + ['fields' => self::groupedFields(expression: $expression, section: $section)]);
 
 		return $expression->groupedValues(
 			run: static fn (string $metric, ?string $field, array $extra, string $groupBy): array => ReportRelationAggregates::sorted(
@@ -203,15 +203,14 @@ final class ReportRelationRowMetrics {
 	 * The rows a calculated metric reads, after one read of the kept rows with the paths the metric names.
 	 *
 	 * @param ReportSectionSource  $source Where the section counts.
-	 * @param array<string, mixed> $call   `{section, filter, rows, period}`.
-	 * @param array<int, string>   $fields The fields and conditions the expression reads.
+	 * @param array<string, mixed> $call   `{section, filter, rows, period, fields}`: `fields` are the fields and conditions the expression reads.
 	 *
 	 * @return array<int, array<string, mixed>> The filled, kept rows.
 	 *
 	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
-	private function keptRows(ReportSectionSource $source, array $call, array $fields): array {
-		$read = ['paths' => array_values(array_unique($fields)), 'field' => null, 'filter' => $call['filter']];
+	private function keptRows(ReportSectionSource $source, array $call): array {
+		$read = ['paths' => array_values(array_unique((array)$call['fields'])), 'field' => null, 'filter' => $call['filter']];
 		$read += ReportRelationAggregates::relationFilter(call: $call);
 
 		return $this->groups->filledRows(source: $source, read: $read);
@@ -221,18 +220,17 @@ final class ReportRelationRowMetrics {
 	 * The values of a field in the rows that meet an aggregation's own condition.
 	 *
 	 * @param array<int, array<string, mixed>> $rows  The filled, kept rows.
-	 * @param string|null                      $field The aggregation's field, or null for a count.
-	 * @param array<string, mixed>             $extra The aggregation's condition, as a filter.
+	 * @param array<string, mixed>             $call `{field, extra}`: the aggregation's field (null for a count) and its condition, as a filter.
 	 *
 	 * @return array<int, mixed> The values.
 	 *
 	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
-	private static function keptValues(array $rows, ?string $field, array $extra): array {
+	private static function keptValues(array $rows, array $call): array {
 		$values = [];
 		foreach ($rows as $row) {
-			if (ReportRelationRowFilter::meetsFilter(row: $row, filter: $extra) === true) {
-				$values = array_merge($values, ReportRelationAggregates::valueOf(row: $row, field: $field));
+			if (ReportRelationRowFilter::meetsFilter(row: $row, filter: (array)$call['extra']) === true) {
+				$values = array_merge($values, ReportRelationAggregates::valueOf(row: $row, field: $call['field']));
 			}
 		}
 
@@ -284,15 +282,16 @@ final class ReportRelationRowMetrics {
 
 		$read = ['paths' => [], 'field' => $plainDate, 'filter' => $call['filter']] + ReportRelationAggregates::relationFilter(call: $call);
 
-		return self::bucketCounts(rows: $this->groups->filledRows(source: $source, read: $read), dateField: $dateField, gap: (string)$call['gap']);
+		$rows = $this->groups->filledRows(source: $source, read: $read);
+
+		return self::bucketCounts(rows: $rows, call: ['dateField' => $dateField, 'gap' => (string)$call['gap']]);
 	}//end seriesCounts()
 
 	/**
 	 * The rows counted per bucket label of their date, rows without a date left out.
 	 *
 	 * @param array<int, array<string, mixed>> $rows      The filled, kept rows.
-	 * @param string                           $dateField The date field or relation path.
-	 * @param string                           $gap       The interval.
+	 * @param array<string, string>            $call      `{dateField, gap}`: the date field or relation path and the interval.
 	 *
 	 * @return array<string, int> The count per bucket label.
 	 *
@@ -300,12 +299,13 @@ final class ReportRelationRowMetrics {
 	 *
 	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
-	private static function bucketCounts(array $rows, string $dateField, string $gap): array {
+	private static function bucketCounts(array $rows, array $call): array {
+		$dateField = (string)$call['dateField'];
 		$counts = [];
 		foreach ($rows as $row) {
 			$date = ($row[$dateField] ?? null);
 			if (is_string($date) === true && $date !== '') {
-				$label = AggregateReportPeriods::label(key: $date, gap: $gap);
+				$label = AggregateReportPeriods::label(key: $date, gap: (string)$call['gap']);
 				$counts[$label] = (($counts[$label] ?? 0) + 1);
 			}
 		}

@@ -58,6 +58,8 @@ class ReportSectionQuery {
 	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF, SUMPRODUCT, SUMEXPR and status history sections; without it they are refused.
 	 * @param ReportSectionReaders|null     $readers  Counts through a related object (`currentValue`, a relation path) or across
 	 *                                                the whole instance (`scope: instance`); a reader left out refuses its sections.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
@@ -139,6 +141,8 @@ class ReportSectionQuery {
 	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function periodData(ReportSectionSource $source, array $section, array $filter, array $sets): array {
 		$type = (string)($section['type'] ?? 'grouped');
@@ -238,6 +242,8 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
 		if ((string)($section['type'] ?? 'grouped') === 'histogram') {
@@ -260,6 +266,8 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $read   `{section, filter}`: the section, and the source filter narrowed to the period.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function runnerGroups(ReportSectionSource $source, array $read): array {
 		$section = (array)($read['section'] ?? []);
@@ -392,6 +400,8 @@ class ReportSectionQuery {
 	 * @param ReportSectionSource $source Where the section counts.
 	 *
 	 * @return \Closure|null `fn(array $factors, array $filter, string $groupBy): array<string, float>`; null when no per-object reader is wired.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function groupedProducts(ReportSectionSource $source): ?\Closure {
 		$objects = $this->objects;
@@ -442,6 +452,8 @@ class ReportSectionQuery {
 	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
 	 *
 	 * @return float|null The value, or null when the expression has none.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[]): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
@@ -466,6 +478,8 @@ class ReportSectionQuery {
 	 * @return ReportObjectMetrics
 	 *
 	 * @throws InvalidArgumentException When no per-object reader is wired.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function rowReader(): ReportObjectMetrics {
 		if ($this->objects === null) {
@@ -524,6 +538,8 @@ class ReportSectionQuery {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery::grouped() is the engine's fail-fast static
 	 *   factory (mirrors AggregationRunner's own usage); no instance alternative exists.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function query(string $metric, ?string $field, array $filter, ?array $groupBy): AggregationQuery {
 		return AggregationQuery::grouped(metric: $metric, field: $field, filter: $filter, groupBy: $groupBy);
@@ -536,6 +552,8 @@ class ReportSectionQuery {
 	 * @param string               $metric  The metric.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function metricField(array $section, string $metric): ?string {
 		if ($metric === AggregationQuery::METRIC_COUNT || is_string($section['field'] ?? null) === false) {
@@ -552,6 +570,8 @@ class ReportSectionQuery {
 	 * @param AggregationQuery    $query  The query.
 	 *
 	 * @return array<string, mixed> The runner's envelope.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function run(ReportSectionSource $source, AggregationQuery $query): array {
 		$instance = (new ReportInstanceRoute())->runner(instance: $this->readers?->instance, source: $source);
@@ -566,6 +586,8 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $result The runner's envelope.
 	 *
 	 * @return int|float
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function scalar(array $result): int|float {
 		$value = ($result['value'] ?? $result['count'] ?? 0);

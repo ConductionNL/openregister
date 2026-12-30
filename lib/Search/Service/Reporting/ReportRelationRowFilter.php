@@ -54,7 +54,7 @@ final class ReportRelationRowFilter {
 	 * @param array<string, array<string, mixed>> $paths    The relation-path filters, as operator => value.
 	 * @param string|null                         $datePath The relation-path date field, or null when the date is a plain field.
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private function __construct(
 		public readonly array $filter,
@@ -214,7 +214,7 @@ final class ReportRelationRowFilter {
 	 *
 	 * @throws InvalidArgumentException When an operator is not supported.
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private static function operators(string $path, mixed $condition): array {
 		if (is_array($condition) === false) {
@@ -242,7 +242,7 @@ final class ReportRelationRowFilter {
 	 *
 	 * @return bool
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private static function meets(mixed $value, array $operators): bool {
 		if ($value === null || is_scalar($value) === false) {
@@ -276,8 +276,20 @@ final class ReportRelationRowFilter {
 			return in_array(self::text(value: $value), $list, true);
 		}
 
-		$order = self::order(left: $value, right: $expected);
+		return self::orderMatches(operator: $operator, order: self::order(left: $value, right: $expected));
+	}//end compares()
 
+	/**
+	 * Whether an order (below, at or above zero) satisfies a comparison operator.
+	 *
+	 * @param string $operator The operator: eq, ne, gt, gte, lt or lte.
+	 * @param int    $order    Below, at or above zero.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private static function orderMatches(string $operator, int $order): bool {
 		return match ($operator) {
 			'eq' => $order === 0,
 			'ne' => $order !== 0,
@@ -286,7 +298,7 @@ final class ReportRelationRowFilter {
 			'lt' => $order < 0,
 			default => $order <= 0,
 		};
-	}//end compares()
+	}//end orderMatches()
 
 	/**
 	 * The order of two values: numerically when both are numbers, else as text.
@@ -296,7 +308,7 @@ final class ReportRelationRowFilter {
 	 *
 	 * @return int Below, at or above zero.
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private static function order(mixed $left, mixed $right): int {
 		if (is_numeric($left) === true && is_numeric($right) === true) {
@@ -313,18 +325,15 @@ final class ReportRelationRowFilter {
 	 *
 	 * @return string
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private static function text(mixed $value): string {
-		if (is_bool($value) === true) {
-			return var_export($value, true);
-		}
-
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return '';
+		return match (true) {
+			$value === true => 'true',
+			$value === false => 'false',
+			is_scalar($value) => (string)$value,
+			default => '',
+		};
 	}//end text()
 
 	/**
@@ -335,7 +344,7 @@ final class ReportRelationRowFilter {
 	 *
 	 * @return bool
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private static function inPeriod(mixed $value, array $bounds): bool {
 		$moment = self::moment(value: $value);
@@ -353,7 +362,7 @@ final class ReportRelationRowFilter {
 	 *
 	 * @return DateTimeImmutable|null
 	 *
-	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private static function moment(mixed $value): ?DateTimeImmutable {
 		if (is_string($value) === false || trim($value) === '') {
