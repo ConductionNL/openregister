@@ -332,7 +332,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * descriptive names for distinct lifecycle stages of the same template value; abbreviating would
 	 * obscure the claim-before-send ordering that prevents duplicate dispatches.
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
 	 */
 	#[\Override]
 	public function dispatch(ObjectEntity $object, string $trigger, array $context = []): void {

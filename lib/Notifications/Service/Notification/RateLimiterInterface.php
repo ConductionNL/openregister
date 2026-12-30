@@ -45,7 +45,7 @@ interface RateLimiterInterface {
 	 *
 	 * @return bool True when the dispatch may proceed.
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-8
 	 */
 	public function tryConsume(string $ruleId, string $recipient, ?array $perRuleOverride = null): bool;
 }//end interface

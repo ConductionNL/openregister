@@ -128,7 +128,7 @@ class NotificationCoalescer {
 	 *
 	 * @return bool True when the dispatch may proceed.
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-9
 	 */
 	public function shouldDispatch(CoalesceBucket $bucket, array|null $perRuleOverride): bool {
 		// No rule-level config = no coalescing for this rule; empty keys
@@ -197,7 +197,7 @@ class NotificationCoalescer {
 	 *
 	 * @return array{count:int,opened:int}|null Null when no state exists.
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-9
 	 */
 	public function inspect(string $ruleId, string $recipient): ?array {
 		if ($this->cache === null || $ruleId === '' || $recipient === '') {
