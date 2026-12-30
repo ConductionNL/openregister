@@ -1758,6 +1758,12 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T16:08:29Z jc-1 end reviews approved: hermiq#3090 hermiq#3122 hermiq#3121 hermiq#3082 openregister#22623 openregister#22592 openregister#22594 openregister#22590 decidiq#3604 decidiq#3603; slices pipelinq#6673 #6674 #6675 #6676 #6677 #6678, shillinq#5199, dossiq#11091 (the 15:3x run-end above was written early: the run went on)
 2026-12-30T16:08:29Z jc-1 run-end 43m reason:other: time used, review queue worked down to claimed or red items, coverage slices opened stories:ConductionNL/pipelinq#6585,ConductionNL/pipelinq#6590,ConductionNL/shillinq#5107,ConductionNL/dossiq#11015
 2026-12-30T16:08:24Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:49:22Z jc-7 end reviews: approved buildiq#2910 openregister#22280 pipelinq#6624 pipelinq#6657 portaliq#5982 portaliq#5981 dossiq#11062 dossiq#11097 integriq#5965 portaliq#5976; fixed conflicts learniq#4366 pipelinq#6290 openregister#22511 pipelinq#6401; opened story pipelinq#6682
+- 2026-12-30T16:49:22Z jc-7 run-end 42m reason:other: 45-minute window used (reviews and conflicts) stories:ConductionNL/pipelinq#6682
 2026-12-30T16:16:06Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:48:00Z jc-8 end reviews: approved dossiq#11073 humaniq#2159 dossiq#11059 hermiq#3103 hermiq#3101 pipelinq#6609 integriq#5993 openregister#22260 openregister#22259 openregister#22256 openregister#22254 hermiq#3150; fixed pipelinq#6662 pipelinq#6648; changes integriq#5965; portaliq#5986 review in progress (claim kept)
+- 2026-12-30T16:48:00Z jc-8 run-end 45m reason:other: run time used stories:ConductionNL/portaliq#5986
 2026-12-30T16:39:58Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:46:47Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
