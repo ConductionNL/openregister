@@ -12,6 +12,8 @@
   "lib/Controller/ExportRunsController.php -> lib/AppInfo/Application.php",
   "lib/Controller/Support/HeldGrantChangeLog.php -> lib/Service/AuthorizationAuditService.php",
   "lib/Controller/SurveyResultsController.php -> lib/AppInfo/Application.php",
+  "lib/Notifications/Service/Notification/SmsMessage.php -> lib/Service/Integration/Providers/OutboundMessage.php",
+  "lib/Notifications/Service/Notification/SmsSender.php -> lib/Service/Integration/Providers/MessageDispatcherInterface.php",
   "lib/Repair/FillCalendarTimeZones.php -> lib/Repair/Support/WorkingCalendarStore.php"
  ],
  "exposed_files": [

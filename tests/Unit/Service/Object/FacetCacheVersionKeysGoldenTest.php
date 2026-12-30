@@ -25,6 +25,8 @@ use OCA\OpenRegister\Tests\Unit\Support\FakeMemcache;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,10 +34,9 @@ use RuntimeException;
 
 /**
  * The exact keys, tokens and backend calls of the facet freshness counter.
- *
- * @covers \OCA\OpenRegister\Service\Object\FacetCacheVersion
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetCacheVersion::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FacetCacheVersionKeysGoldenTest extends TestCase {
 	/**
 	 * Which keys one write bumps, in order.

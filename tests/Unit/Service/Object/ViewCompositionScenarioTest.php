@@ -24,14 +24,17 @@ use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The zoeken-filteren view composition scenarios, each through ViewScopeApplier::apply().
- *
- * @covers \OCA\OpenRegister\Service\Object\ViewScopeApplier
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ViewScopeApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\StoredViewQueries::class)]
 final class ViewCompositionScenarioTest extends TestCase {
 
 	/**

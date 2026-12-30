@@ -15,12 +15,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Object\MigrationRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\MigrationRun
- * @uses \OCA\OpenRegister\Service\Object\MigrationSide
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationSide::class)]
 final class MigrationRunAddDetailTest extends TestCase {
 
 	/**
