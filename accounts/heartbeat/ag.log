@@ -1045,3 +1045,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T19:12:56Z ag-3 run-end 46m reason:other: time used reviewing, one large review (keepiq#3102) continues next run stories:none
 2026-12-30T19:05:57Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T19:12:49Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:31:06Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:35:04Z ag-2 run-end 25m reason:other: fixed keepiq#3102 red check; context handoff stories:ConductionNL/keepiq#3102
