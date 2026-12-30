@@ -2451,3 +2451,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T05:42:27Z bb-16 run-end 42m reason:other: review post refused by auto mode, then coverage slices stories:ConductionNL/hermiq#2604
 - 2026-12-30T05:47:43Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:50:48Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:28:29Z bb-2 end reviews: approved shillinq#5068 planninq#2018 planninq#2021 learniq#4299 thematiq#4205 thematiq#4204 decidiq#3577; two posts refused by auto mode (keepiq#3040, openregister#22131), both unclaimed
+- 2026-12-30T06:28:29Z bb-2 run-end 37m reason:other: review queue worked, 2 posts refused by auto mode, no build story fit stories:none
