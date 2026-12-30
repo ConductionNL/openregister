@@ -253,7 +253,7 @@ class ObjectServiceWriteGuardHelpersTest extends TestCase {
 		$this->context(null, self::schema(1));
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('new'));
 
-		$this->assertNull($this->call('transferCheckRow', ['u-1', new \OCA\OpenRegister\Service\Object\AccessFlags(rbac: false, multitenancy: false)]));
+		$this->assertNull($this->call('storedRowInContextOrNull', ['u-1', new \OCA\OpenRegister\Service\Object\AccessFlags(rbac: false, multitenancy: false)]));
 	}//end testTheTransferCheckRowIsNullForANewObject()
 
 	public function testTheUuidComesFromTheArgumentTheEntityOrTheData(): void {

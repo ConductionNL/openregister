@@ -4237,7 +4237,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function enforceReadOnlyOnUpdate(array $object, WriteTarget $target): void
     {
-        $uuid         = $target->uuid;
         $existingData = $this->writeRuleBaseline(object: $object, target: $target);
         if ($existingData === null) {
             return;
@@ -4247,25 +4246,41 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // are for business properties only.
         $candidate = array_diff_key($object, ['@self' => true]);
 
-        $readOnly  = $this->readOnlyViolations(check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData), uuid: $uuid);
+        $readOnly  = $this->readOnlyViolations(check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData), uuid: $target->uuid);
         $immutable = $this->immutableViolations(candidate: $candidate, existingData: $existingData);
         if ($readOnly === [] && $immutable === []) {
             return;
         }
 
-        $this->logWriteRuleRefusal(uuid: $uuid, violations: array_merge($readOnly, $immutable));
+        $this->logWriteRuleRefusal(uuid: $target->uuid, violations: array_merge($readOnly, $immutable));
 
-        // ValidationException's `$errors` argument is typed `?ValidationError`
-        // (Opis), not an arbitrary array; the violations ride on the subclass,
-        // so an app reads which property broke which rule without the text.
-        throw new WriteRuleRefusedException(
+        throw $this->writeRuleRefusal(readOnly: $readOnly, immutable: $immutable);
+    }//end enforceReadOnlyOnUpdate()
+
+    /**
+     * The refusal of an update that changes readOnly or immutable properties.
+     *
+     * ValidationException's `$errors` argument is typed `?ValidationError`
+     * (Opis), not an arbitrary array; the violations ride on the subclass, so
+     * an app reads which property broke which rule without the text.
+     *
+     * @param array $readOnly  The readOnly violations.
+     * @param array $immutable The immutable violations.
+     *
+     * @return WriteRuleRefusedException The refusal, naming each property and its rule.
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-operation-may-stamp-a-readonly-property
+     */
+    private function writeRuleRefusal(array $readOnly, array $immutable): WriteRuleRefusedException
+    {
+        return new WriteRuleRefusedException(
             message: $this->describeWriteRuleRefusal(readOnly: $readOnly, immutable: $immutable),
             violations: array_merge(
                 self::ruleViolations(violations: $readOnly, rule: WriteRuleRefusedException::RULE_READ_ONLY),
                 self::ruleViolations(violations: $immutable, rule: WriteRuleRefusedException::RULE_IMMUTABLE)
             )
         );
-    }//end enforceReadOnlyOnUpdate()
+    }//end writeRuleRefusal()
 
     /**
      * The stored data an update's write rules compare against, null when no rule applies.
@@ -5704,19 +5719,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // The row the permission check found is this row: the identifier is unique
         // within the register and schema, deleted or not (openregister#21028).
         $row = $this->storedRowFor(uuid: (string) $target->uuid, stored: $target->stored);
-        $row = ($row ?? $this->transferCheckRow(uuid: (string) $target->uuid, access: $access));
+        $row = ($row ?? $this->storedRowInContextOrNull(uuid: (string) $target->uuid, access: $access));
         if ($row !== null && $this->isTransferred(object: $row) === true) {
             throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
         }
     }//end rejectIfTransferred()
 
     /**
-     * The stored row whose transfer status can block this write; null for a new object.
+     * The row stored under this uuid in the current register and schema, deleted or not; null when there is none.
      *
      * Scoped to the register and schema currently in context: the only object
-     * whose transfer status can block this write is the one being written.
-     * Unscoped, this UNION-ed every magic table on the instance, the second
-     * such lookup in the same phase, on the same UUID. Deleted rows count.
+     * whose state can block this write is the one being written. Unscoped,
+     * the transfer check UNION-ed every magic table on the instance, the
+     * second such lookup in the same phase, on the same UUID.
      *
      * @param string      $uuid   The object UUID to check.
      * @param AccessFlags $access Whether RBAC and the tenant scope apply to the lookup.
@@ -5725,7 +5740,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function transferCheckRow(string $uuid, AccessFlags $access): ?ObjectEntity
+    private function storedRowInContextOrNull(string $uuid, AccessFlags $access): ?ObjectEntity
     {
         try {
             return $this->objectMapper->find(
@@ -5739,7 +5754,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
             return null;
         }
-    }//end transferCheckRow()
+    }//end storedRowInContextOrNull()
 
     /**
      * Whether an object has been transferred to the e-Depot.
@@ -5796,20 +5811,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function anyRowStoredUnder(string $uuid): bool
     {
-        try {
-            $this->objectMapper->find(
-                identifier: $uuid,
-                register: $this->currentRegister,
-                schema: $this->currentSchema,
-                includeDeleted: true,
-                _rbac: false,
-                _multitenancy: false
-            );
-        } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-            return false;
-        }
-
-        return true;
+        return $this->storedRowInContextOrNull(uuid: $uuid, access: new AccessFlags(rbac: false, multitenancy: false)) !== null;
     }//end anyRowStoredUnder()
 
     /**
