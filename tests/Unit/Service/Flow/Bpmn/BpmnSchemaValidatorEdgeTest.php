@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Bpmn;
 use DOMDocument;
 use OCA\OpenRegister\Exception\BpmnSchemaInvalid;
 use OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator
- * @uses   \OCA\OpenRegister\Exception\BpmnSchemaInvalid
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BpmnSchemaInvalid::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BpmnSchemaValidatorEdgeTest extends TestCase {
 
 	/**
