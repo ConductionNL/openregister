@@ -401,7 +401,7 @@
   "lib/Kernel/Contracts/Core/DeclaredGroupCollectorInterface.php",
   "lib/Kernel/Contracts/Core/DeclaredGroupProvisionerInterface.php",
   "lib/Kernel/Contracts/Core/DeclaredObjectLinkMintInterface.php",
-  "lib/Kernel/Contracts/Core/DeepLinkResolverInterface.php",
+  "lib/Kernel/Contracts/Core/DeepLinkRegistryServiceInterface.php",
   "lib/Kernel/Contracts/Core/DeferredEntry.php",
   "lib/Kernel/Contracts/Core/DefinitionManageRightsInterface.php",
   "lib/Kernel/Contracts/Core/DelegationVerdictInterface.php",
@@ -1053,7 +1053,6 @@
   "lib/Service/Dbal/QueryPreviewException.php",
   "lib/Service/Decision/ReviewPolicyFileOwners.php",
   "lib/Service/DeclaredPair.php",
-  "lib/Service/DeepLinkRegistryServiceInterface.php",
   "lib/Service/Deferral/DeferralOptions.php",
   "lib/Service/Deferral/DeferredEntryObjectResolverInterface.php",
   "lib/Service/Deferral/DeferredListenerContext.php",
@@ -1181,11 +1180,11 @@
  "exposed_loc": {
   "Compliance": 241,
   "Configuration": 46,
-  "Core": 3158,
+  "Core": 3168,
   "Files": 70,
   "Integrations": 717,
-  "Kernel": 13358,
-  "Notifications": 279,
+  "Kernel": 13360,
+  "Notifications": 281,
   "Platform": 0,
   "Processes": 184,
   "Search": 196
@@ -1932,7 +1931,6 @@
   "lib/Service/Dbal/DbalConnectionException.php",
   "lib/Service/Dbal/QueryPreviewException.php",
   "lib/Service/Decision/ReviewPolicyFileOwners.php",
-  "lib/Service/DeepLinkRegistryServiceInterface.php",
   "lib/Service/Deferral/DeferralOptions.php",
   "lib/Service/Deferral/DeferredEntryObjectResolverInterface.php",
   "lib/Service/Deferral/DeferredListenerContext.php",
@@ -2043,7 +2041,7 @@
   "lib/Support/RouteTemplateSource.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16337,
- "total_loc": 632951,
+ "kernel_loc": 16339,
+ "total_loc": 633383,
  "violation_degree": 0.0013
 }
