@@ -24,5 +24,10 @@ listed private address is refused with `unsafe_url` exactly as on the network.
   These are written for the tests in the shape DON publishes, not copied from it, so a test that
   depends on DON's exact wording belongs elsewhere.
 
-Still to add: a GGM release subset, schema.org (Person, Thing, Organization and their
-ancestors), an Objecttypen API, an OpenAPI document and a Turtle vocabulary with SHACL shapes.
+- `objecttypen/`: an Objecttypen API (v2) on `objecttypen.example.org`: a listing over two pages,
+  whose second `next` link points at another host and must not be followed, one objecttype and
+  its versions with their `jsonSchema`.
+
+Still to add: a GGM release subset, an OpenAPI document and a Turtle vocabulary with SHACL
+shapes. The `schemaorg` preset needs no fixture: it reads the snapshot bundled with the app, not
+the network.

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchBinding;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
 use OCA\OpenRegister\Service\SchemaImport\JsonSchema\GithubTreeListing;
+use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenApi;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderStore;
 use OCP\ICache;
@@ -361,5 +362,40 @@ class SchemaImportFixturesTest extends TestCase {
 			$this->assertSame(expected: 'object', actual: json_decode($document->body, true)['type'], message: $file);
 		}
 	}//end testTheDonPresetReadsItsFixtures()
+
+	/**
+	 * An Objecttypen API is listed over its pages, and a `next` link to another host is not followed.
+	 *
+	 * @return void
+	 */
+	public function testTheObjecttypenApiReadsItsFixtures(): void {
+		$provider = new SchemaProvider(
+			record: [
+				'id' => 'objecttypen-fixture',
+				'preset' => null,
+				'kind' => 'objecttypen-api',
+				'dialect' => 'json-schema',
+				'title' => 'Objecttypen fixture',
+				'enabled' => true,
+				'config' => ['baseUrl' => 'https://objecttypen.example.org'],
+				'license' => [],
+				'hasSecret' => false,
+				'secretLabel' => '',
+			]
+		);
+		$api      = new ObjecttypenApi(fetcher: $this->fetcher());
+
+		$listing = $api->objecttypes(provider: $provider);
+		$this->assertSame(expected: ['Boom', 'Lantaarnpaal'], actual: array_column($listing['items'], 'name'));
+		$this->assertSame(expected: 2, actual: $listing['count']);
+		$this->assertSame(expected: '"objecttypes-v1"', actual: $listing['etag']);
+
+		$uuid = '0b6f3c1e-2a4d-4f6b-9c1e-7d8a9b0c1d2e';
+		$this->assertSame(expected: 'Bomen', actual: $api->objecttype(provider: $provider, uuid: $uuid)['namePlural']);
+
+		$versions = $api->versions(provider: $provider, uuid: $uuid);
+		$this->assertCount(expectedCount: 1, haystack: $versions);
+		$this->assertSame(expected: ['soort'], actual: $versions[0]['jsonSchema']['required']);
+	}//end testTheObjecttypenApiReadsItsFixtures()
 
 }//end class
