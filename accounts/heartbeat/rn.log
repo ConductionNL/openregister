@@ -1983,6 +1983,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T08:56:34Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:56:46Z rn-3 end ConductionNL/nextcloud-vue#3779 PR 3843 opened
 - 2026-12-30T08:56:46Z rn-3 run-end 25m reason:other: one story built, PR open, session wrapped stories:ConductionNL/nextcloud-vue#3779
+2026-12-30T09:34:31Z rn-4 end ConductionNL/shillinq#4222 12 slices of coverage markers/tests in PRs #5081, #5083-#5088, #5090-#5095 into feature/test-coverage; draft story shillinq#5089 opened (epic full)
+- 2026-12-30T09:34:31Z rn-4 run-end 41m reason:other: coverage slices done, review queue empty, own PRs waiting for review stories:ConductionNL/shillinq#4222,ConductionNL/hermiq#2940(not touched)
 2026-12-30T09:01:39Z rn-8 end ConductionNL/.github#1181 #3464 done (upgrade check covers slugs, tables#144); #3462/#3463 found out of scope, released with Depends on .github#1363
 2026-12-30T09:01:39Z rn-8 end ConductionNL/openregister#16962 eight complexity slices: PRs 22186 22188 22191 22196 22203 22206 22209 22213
 - 2026-12-30T09:01:39Z rn-8 run-end 38m reason:other: wrap-up near the 45-minute mark (a further slice would not finish) stories:ConductionNL/.github#1181,ConductionNL/openregister#16962
@@ -1991,3 +1993,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T09:16:33Z rn-6 end ConductionNL/integriq#5610 and ConductionNL/pipelinq#5945 closed (baselines already empty on feature/refactoring)
 - 2026-12-30T09:16:33Z rn-6 run-end 6m reason:other: no story built; hermiq#2940 waits on PR #3062 (same GitHub account, needs another account's review); two cleanup stories closed; buildiq coverage slice found only OR-RBAC scenarios not testable in unit tests stories:ConductionNL/integriq#5610,ConductionNL/pipelinq#5945,ConductionNL/hermiq#2940
 2026-12-30T09:17:19Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:23:20Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:34:41Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

@@ -1792,3 +1792,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T09:11:26Z cc-8 run-end 42m reason:other: 45-minute run used stories:ConductionNL/openregister#16984,ConductionNL/openregister#21996
 2026-12-30T09:16:54Z cc-6 start
 - pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:36:31Z cc-4 end ConductionNL/portaliq#5795,buildiq#2746,openregister#17037 archive PR portaliq#5953; buildiq PRs #2907 #2908; seven coverage slice PRs in openregister
+- 2026-12-30T09:36:31Z cc-4 run-end 38m reason:other: no further buildable item fit in the time left stories:ConductionNL/portaliq#5795,ConductionNL/buildiq#2746,ConductionNL/openregister#17037
+2026-12-30T09:23:29Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:29:27Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
