@@ -61,6 +61,8 @@ deptrac:
             - type: directory
               value: 'lib/Controller/Support/ResourceWrite[.]php$'
             - type: directory
+              value: 'lib/Controller/Support/ResultWindow[.]php$'
+            - type: directory
               value: 'lib/Controller/Support/RetentionPlatform[.]php$'
             - type: directory
               value: 'lib/Controller/Support/SessionPrincipal[.]php$'
@@ -819,8 +821,6 @@ deptrac:
           value: 'lib/Controller/Support/RenderedObjectUuids[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RequestIntParam[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/ResultWindow[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RevalidatedJson[.]php$'
         - type: directory
@@ -7390,7 +7390,7 @@ deptrac:
         - type: directory
           value: 'lib/Repair/(AdoptAuditTombstoneLedger|KeyAuditHashChain|PrepareAuditSealing|RechainAuditTrailForFlowAttribution|V1ChainVerificationRun)[.]php$'
         - type: directory
-          value: 'lib/Service/(AuditCanonicalV1|AuditChainKey|AuditHashService|AuditHashServiceInterface|AuditQueryService|AuditQueryServiceInterface|AuditRechainInterface|AuditRetentionResolver|AuditRetentionResolverInterface|AuditSealInterface|AuditSessionDigest|AuthorizationAuditService|AvgComplianceService|AvgComplianceServiceInterface|AvgRetentionErasureRun|AvgRetentionObjects|AvgRetentionPassInterface|AvgRetentionService|AvgRetentionSources|ComplianceServiceBindings|ComplianceServiceRegistrar|ContentScanService|DisposalSweep|DsarErasureRun|DsarErasureStep|DsarGuards|DsarObjectAccess|DsarService|DsarServiceInterface|DsarStores|DsarSubjectQuery|ExecutedDestruction|HoldOrder|LogObjectInTable|LogService|LogServiceInterface|ProcessingAttribution|ProcessingConfigResolver|ProcessingLogService|ReadCaptureRun|RetentionArchivalChecks|RetentionClock|RetentionPass|RetentionRules|RetentionService|RetentionServiceInterface|RetentionStores|RowCreationWindow|SchemaCascade|SchemaCascadeRun|SchemaDefinitionMappers|SchemaDeletionService|SchemaDeletionStores|SchemaMagicTables|SchemaObjectPorts|SchemaTableEmptier|SchemaTeardownGuard|SearchPeriod|SearchTrailActivityInsights|SearchTrailListing|SearchTrailNameEnricher|SearchTrailQueryConfig|SearchTrailReports|SearchTrailService|SearchTrailServiceInterface|SearchTrailStatistics|SearchTrailUserAgentParser|TableDeletionRun|TableObjectRef|TenantKeyService|TmloService|UnclassifiedProcessing|WholeTableRowLock|WholeTableRows)[.]php$'
+          value: 'lib/Service/(AuditCanonicalV1|AuditChainKey|AuditHashService|AuditHashServiceInterface|AuditQueryService|AuditQueryServiceInterface|AuditRechainInterface|AuditRetentionResolver|AuditRetentionResolverInterface|AuditSealInterface|AuditSessionDigest|AuthorizationAuditService|AvgComplianceService|AvgComplianceServiceInterface|AvgRetentionErasureRun|AvgRetentionObjects|AvgRetentionPassInterface|AvgRetentionService|AvgRetentionSources|ComplianceServiceBindings|ComplianceServiceRegistrar|ContentScanService|DisposalSweep|DsarErasureRun|DsarErasureStep|DsarGuards|DsarObjectAccess|DsarService|DsarServiceInterface|DsarStores|DsarSubjectQuery|ExecutedDestruction|HoldOrder|LogObjectInTable|LogService|LogServiceInterface|ProcessingAttribution|ProcessingConfigResolver|ProcessingLogLookups|ProcessingLogService|ReadCaptureRun|RetentionArchivalChecks|RetentionClock|RetentionPass|RetentionRules|RetentionService|RetentionServiceInterface|RetentionStores|RowCreationWindow|SchemaCascade|SchemaCascadeRun|SchemaDefinitionMappers|SchemaDeletionService|SchemaDeletionStores|SchemaMagicTables|SchemaObjectPorts|SchemaTableEmptier|SchemaTeardownGuard|SearchPeriod|SearchTrailActivityInsights|SearchTrailListing|SearchTrailNameEnricher|SearchTrailQueryConfig|SearchTrailReports|SearchTrailService|SearchTrailServiceInterface|SearchTrailStatistics|SearchTrailUserAgentParser|TableDeletionRun|TableObjectRef|TenantKeyService|TmloService|UnclassifiedProcessing|WholeTableRowLock|WholeTableRows)[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/AnonymisationBackendCollaborators[.]php$'
         - type: directory
