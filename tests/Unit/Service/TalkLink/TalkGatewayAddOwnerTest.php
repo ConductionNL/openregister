@@ -18,18 +18,18 @@ use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCA\OpenRegister\Service\TalkLink\TalkGateway;
 use OCP\App\IAppManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\TalkLink\TalkGateway
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\TalkLink\TalkGateway::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TalkGatewayAddOwnerTest extends TestCase {
 
 	private const PARTICIPANT_SERVICE = 'OCA\\Talk\\Service\\ParticipantService';
