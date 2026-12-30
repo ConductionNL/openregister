@@ -141,7 +141,7 @@ class ODataService {
 		$base    = $address['root'].self::ref(register: $register).'/'.self::schemaRef(schema: $schema);
 		$next    = self::nextLink(options: ['total' => $total] + $options, params: $params);
 
-		return self::withNextLink(page: $page, base: $base, next: $next);
+		return self::withNextLink(page: $page, link: [$base, $next]);
 	}//end entitySet()
 
 	/**
@@ -177,13 +177,13 @@ class ODataService {
 	/**
 	 * The page with its `@odata.nextLink` when the server cut it.
 	 *
-	 * @param array<string, mixed> $page The OData collection.
-	 * @param string               $base The entity set's URL, without query.
-	 * @param string|null          $next The next page's query, or null when this page is the last.
+	 * @param array<string, mixed>       $page The OData collection.
+	 * @param array{0: string, 1: ?string} $link The entity set's URL without query, and the next page's query (null when this page is the last).
 	 *
 	 * @return array<string, mixed> The page, with the link when there is a next page.
 	 */
-	private static function withNextLink(array $page, string $base, ?string $next): array {
+	private static function withNextLink(array $page, array $link): array {
+		[$base, $next] = $link;
 		if ($next !== null) {
 			$page['@odata.nextLink'] = $base.'?'.$next;
 		}
