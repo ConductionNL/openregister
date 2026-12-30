@@ -222,3 +222,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T22:56:08Z cc-6 run-end 43m reason:other: queue mostly claimed by siblings; one review post refused by auto mode stories:ConductionNL/learniq#3614
 2026-12-29T23:15:48Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:16:26Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:29:35Z cc-6 end ConductionNL/filinq#3431 Anonymization page PR #3453 opened, render checked
+- 2026-12-30T01:29:35Z cc-6 run-end 30m reason:other: reviews all held by siblings, own PRs waiting on CI; one slice PR built stories:ConductionNL/filinq#3431
