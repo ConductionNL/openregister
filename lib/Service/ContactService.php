@@ -556,7 +556,7 @@ class ContactService implements ContactServiceInterface {
 		$this->cardDavBackend->createCard(
 			$addressbook['id'],
 			$contactUri,
-			$this->newCardData(placement: $placement, contact: $contact)
+			(new NewContactCard())->text(placement: $placement, contact: $contact)
 		);
 
 		$link = $this->newContactLink(placement: $placement, contact: $contact + ['addressbookId' => $addressbook['id'], 'contactUri' => $contactUri]);
@@ -626,67 +626,6 @@ class ContactService implements ContactServiceInterface {
 			'org' => $data['org'] ?? null,
 		];
 	}//end newContactFields()
-
-	/**
-	 * The vCard 3.0 text of a new contact tagged with the object it is linked to.
-	 *
-	 * @param ContactPlacement    $placement The linked object and the contact's role.
-	 * @param array<string,mixed> $contact   uid, displayName, email, phone and org.
-	 *
-	 * @return string
-	 */
-	private function newCardData(ContactPlacement $placement, array $contact): string {
-		$lines = [
-			'BEGIN:VCARD',
-			'VERSION:3.0',
-			'UID:' . $contact['uid'],
-			'FN:' . $contact['displayName'],
-		];
-		$lines = array_merge($lines, self::optionalCardLines(contact: $contact), self::objectCardLines(placement: $placement));
-		$lines[] = 'END:VCARD';
-
-		return implode("\r\n", $lines) . "\r\n";
-	}//end newCardData()
-
-	/**
-	 * The email, phone and organisation lines of a new card, for the fields that are set.
-	 *
-	 * @param array<string, mixed> $contact The contact's fields.
-	 *
-	 * @return list<string>
-	 */
-	private static function optionalCardLines(array $contact): array {
-		$lines = [];
-		if (empty($contact['email']) === false) {
-			$lines[] = 'EMAIL;TYPE=INTERNET:' . $contact['email'];
-		}
-
-		if (empty($contact['phone']) === false) {
-			$lines[] = 'TEL;TYPE=CELL:' . $contact['phone'];
-		}
-
-		if (empty($contact['org']) === false) {
-			$lines[] = 'ORG:' . $contact['org'];
-		}
-
-		return $lines;
-	}//end optionalCardLines()
-
-	/**
-	 * The lines that tie a new card to its object and role.
-	 *
-	 * @param ContactPlacement $placement The object and role.
-	 *
-	 * @return list<string>
-	 */
-	private static function objectCardLines(ContactPlacement $placement): array {
-		$lines = ['X-OPENREGISTER-OBJECT:' . $placement->objectUuid];
-		if ($placement->role !== null) {
-			$lines[] = 'X-OPENREGISTER-ROLE:' . $placement->role;
-		}
-
-		return $lines;
-	}//end objectCardLines()
 
 	/**
 	 * Update the role on a contact-object link.
