@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema operations of a register, read from its OpenAPI description
  * (api-explorer-in-the-app, REQ-APIX-001).
  *
