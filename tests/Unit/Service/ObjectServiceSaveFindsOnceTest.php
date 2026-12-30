@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectDeletion;
 use OCA\OpenRegister\Service\Object\WriteTarget;
+use OCA\OpenRegister\Service\Object\DeleteHandOver;
 use OCA\OpenRegister\Contract\ObjectFindTarget;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
@@ -303,7 +304,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeleteHandlerIsHandedTheRow(): void {
-		$deletion = $this->call(method: 'deletionRequest', arguments: [$this->deleteRequest(), false, $this->stored]);
+		$deletion = $this->call(method: 'deletionRequest', arguments: [$this->deleteRequest(), new DeleteHandOver(permanent: false, found: $this->stored)]);
 
 		$this->assertSame(expected: $this->stored, actual: $deletion->options->preResolved);
 

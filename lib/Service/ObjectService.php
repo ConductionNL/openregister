@@ -147,6 +147,7 @@ use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
 use OCA\OpenRegister\Service\Object\AccessFlags;
 use OCA\OpenRegister\Service\Object\WriteTarget;
+use OCA\OpenRegister\Service\Object\DeleteHandOver;
 use OCP\AppFramework\Db\DoesNotExistException as OcpDoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -4831,6 +4832,25 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $this->deleteFromObjectSource(schema: $sourcedSchema, request: $request);
         }
 
+        return $this->deleteStoredRow(request: $request, permanent: $permanent);
+    }//end deleteWithinScope()
+
+    /**
+     * Delete a row stored in a magic table, once the caller may delete it.
+     *
+     * @param ObjectDeleteRequest $request   The delete call.
+     * @param bool                $permanent Whether the caller asked to remove the object for good.
+     *
+     * @return bool Whether the object was deleted.
+     *
+     * @throws \Exception When the acting user may not delete the object.
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md
+     *
+     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors deleteObject()'s own permanent flag.
+     */
+    private function deleteStoredRow(ObjectDeleteRequest $request, bool $permanent): bool
+    {
         $objectToDelete = $this->resolvePermittedDeleteTarget(request: $request);
 
         // A draft is removed for good, with its files: a tombstone of
@@ -4842,19 +4862,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $this->refuseDeletingSomebodyElsesDraft(request: $request, object: $objectToDelete);
 
-        // Only a scoped delete hands its row on: the handler pairs it with the
-        // register in context, which an unscoped lookup may not have found it in.
-        $handedRow = null;
-        if ($request->scoped === true) {
-            $handedRow = $objectToDelete;
-        }
-
         return $this->removal->deleteHandler->deleteObject(
-            request: $this->deletionRequest(request: $request, permanent: $permanent, row: $handedRow),
+            request: $this->deletionRequest(request: $request, handOver: new DeleteHandOver(permanent: $permanent, found: $objectToDelete)),
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
         );
-    }//end deleteWithinScope()
+    }//end deleteStoredRow()
 
     /**
      * The current schema when an object source serves it; null otherwise.
@@ -4873,13 +4886,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * The delete handler's request for a scoped delete in the current register and schema.
      *
-     * @param ObjectDeleteRequest $request   The delete as the caller asked it.
-     * @param bool                $permanent Whether the object is removed for good.
-     * @param ObjectEntity|null $row The row this delete found, handed to the handler so it does not find it again.
+     * @param ObjectDeleteRequest $request  The delete as the caller asked it.
+     * @param DeleteHandOver      $handOver Whether the object is removed for good, and the row this delete found,
+     *                                      handed to the handler so it does not find it again.
      *
      * @return DeletionRequest
      */
-    private function deletionRequest(ObjectDeleteRequest $request, bool $permanent, ?ObjectEntity $row=null): DeletionRequest
+    private function deletionRequest(ObjectDeleteRequest $request, DeleteHandOver $handOver): DeletionRequest
     {
         return new DeletionRequest(
             register: $this->currentRegister,
@@ -4887,8 +4900,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             uuid: $request->uuid,
             options: new DeletionOptions(
                 scoped: $request->scoped,
-                preResolved: $row,
-                permanent: $permanent,
+                preResolved: $handOver->handedRow(scoped: $request->scoped),
+                permanent: $handOver->permanent,
                 actingUserId: $request->actingUserId(),
                 reach: $request->reach
             )
@@ -5525,8 +5538,29 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $request->row;
         }
 
+        $row = $this->findDeleteRowOrNull(request: $request);
+
+        $request->row      = $row;
+        $request->rowScope = $scope;
+
+        return $row;
+    }//end deleteRowInContext()
+
+    /**
+     * Look up the row a delete names in the register and schema in context; null on a miss.
+     *
+     * Deleted rows count; the caller's RBAC and multitenancy flags apply.
+     *
+     * @param ObjectDeleteRequest $request The delete call.
+     *
+     * @return ObjectEntity|null The row, or null when the identifier names none.
+     *
+     * @spec exclude Performance: one lookup of the deleted object per delete (openregister#21028), no behaviour change.
+     */
+    private function findDeleteRowOrNull(ObjectDeleteRequest $request): ?ObjectEntity
+    {
         try {
-            $row = $this->objectMapper->find(
+            return $this->objectMapper->find(
                 identifier: $request->uuid,
                 register: $this->currentRegister,
                 schema: $this->currentSchema,
@@ -5535,14 +5569,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 _multitenancy: $request->multitenancy
             );
         } catch (OcpDoesNotExistException) {
-            $row = null;
+            return null;
         }
-
-        $request->row      = $row;
-        $request->rowScope = $scope;
-
-        return $row;
-    }//end deleteRowInContext()
+    }//end findDeleteRowOrNull()
 
     /**
      * The register and schema in context, as the key a delete's row was found under.
