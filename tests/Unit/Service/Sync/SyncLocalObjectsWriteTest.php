@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Sync\HarvestedWrite;
@@ -49,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestImportServices
  * @uses   \OCA\OpenRegister\Service\Sync\SyncObjectRights
  * @uses   \OCA\OpenRegister\Service\Sync\SyncConflictResolver
+ * @uses   \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
  * @uses   \OCA\OpenRegister\Db\Source
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
@@ -79,7 +81,7 @@ final class SyncLocalObjectsWriteTest extends TestCase {
 			mappingMapper: $this->createMock(MappingMapperInterface::class),
 			mappingService: $this->createMock(MappingService::class),
 			objectService: $this->objects,
-			conflictResolver: new SyncConflictResolver()
+			conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 		);
 		$this->locals  = new SyncLocalObjects(
 			import: $import,
