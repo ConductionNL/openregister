@@ -4056,6 +4056,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/PropertyReveal[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/ProvenanceDenials[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/ProvenanceOptions[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ProvenanceResolver[.]php$'
@@ -9809,6 +9811,8 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/NotificationEvent[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationFaults[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/NotificationPreferenceKeys[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationPreferenceService[.]php$'
         - type: directory
