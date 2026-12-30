@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Db;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Search\Db\View;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Db\View
- */
+#[CoversClass(\OCA\OpenRegister\Search\Db\View::class)]
 class ViewSharedWithTest extends TestCase {
 
 	public function testANewViewIsSharedWithNobodyAndKeepsTheSharesItIsGiven(): void {

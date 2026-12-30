@@ -34,21 +34,22 @@ use OCA\OpenRegister\Service\Decision\RelationDecisionStores;
 use OCA\OpenRegister\Service\Decision\ReviewPolicy;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * The ownership check before a decision change, golden.
- *
- * @covers \OCA\OpenRegister\Service\Decision\RelationDecisionService
- * @uses \OCA\OpenRegister\Db\Decision
- * @uses \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Service\Decision\DecisionOwnedException
- * @uses \OCA\OpenRegister\Service\Decision\DecisionQuestion
- * @uses \OCA\OpenRegister\Service\Decision\DecisionRun
- * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicy
  */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\RelationDecisionService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionOwnedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
 final class RelationDecisionOwnedDecisionTest extends TestCase {
 
 	/**

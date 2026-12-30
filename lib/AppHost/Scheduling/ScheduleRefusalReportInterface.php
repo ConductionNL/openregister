@@ -22,11 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Scheduling;
 
+use OCA\OpenRegister\Kernel\Contracts\Processes\ScheduleRefusalsInterface;
+
 /**
  * What the schedule refusal middleware needs of ScheduleRefusals.
  * Bound to ScheduleRefusals in FlowRegistrar, so it resolves to the same shared instance.
  */
-interface ScheduleRefusalReportInterface {
+interface ScheduleRefusalReportInterface extends ScheduleRefusalsInterface {
 
 	/**
 	 * The refusals recorded so far.

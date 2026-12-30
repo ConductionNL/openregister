@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden characterization test for ImportHandler::autoCreateRegisterIfApplication().
+ * Golden characterization test for ApplicationRegisterImport::apply() (formerly ImportHandler::autoCreateRegisterIfApplication()).
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Configuration
@@ -19,23 +19,21 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
-use GuzzleHttp\Client;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
-use OCA\OpenRegister\Service\Configuration\ImportHandler;
+use OCA\OpenRegister\Service\Configuration\ApplicationRegisterImport;
+use OCA\OpenRegister\Service\Configuration\ApplicationRegisterStore;
 use OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate;
-use OCA\OpenRegister\Service\Configuration\UploadHandler;
-use OCA\OpenRegister\Service\ObjectService;
-use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -44,31 +42,31 @@ use Psr\Log\LoggerInterface;
  * the result registers, the configuration's register ids and every mapper,
  * magic-table and log call with `fixtures/application-register-golden.json`.
  * Set `OR_GOLDEN_WRITE=1` to regenerate the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ImportHandler
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Configuration\SeedRelatedItems
- * @uses \OCA\OpenRegister\Service\Configuration\ImportDuplicates
- * @uses \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
- * @uses \OCA\OpenRegister\Service\Configuration\AppConfigurationRecord
- * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaShape
- * @uses \OCA\OpenRegister\Service\Configuration\RejectedSchemaReport
- * @uses \OCA\OpenRegister\Service\Configuration\ForeignSeedSchema
- * @uses \OCA\OpenRegister\Service\Configuration\ArrayStructure
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\AppImport
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords
- * @uses \OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate
- * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
- * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\RegisterListing
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterImport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedRelatedItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportDuplicates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\AppConfigurationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RejectedSchemaReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ForeignSeedSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ArrayStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterListing::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterStore::class)]
 class ImportHandlerApplicationRegisterGoldenTest extends TestCase {
 
 	/**
@@ -272,25 +270,7 @@ class ImportHandlerApplicationRegisterGoldenTest extends TestCase {
 			);
 		}
 
-		$handler = new ImportHandler(
-			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(
-				registers: $registerMapper,
-				schemas: $schemaMapper,
-				tables: $this->createMock(MagicMapper::class)
-			),
-			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
-				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-					configurations: $configurationMapper,
-					mappings: $this->createMock(MappingMapper::class),
-					appConfig: $this->createMock(IAppConfig::class)
-				),
-				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-				objectService: $this->createMock(ObjectService::class),
-				appDataPath: '/tmp',
-				logger: $logger
-			)
-		);
-
+		$magicMapper = null;
 		if ($withMagic === true) {
 			$magicMapper = $this->createMock(MagicMapper::class);
 			$magicMapper->method('ensureTableForRegisterSchema')->willReturnCallback(
@@ -303,7 +283,6 @@ class ImportHandlerApplicationRegisterGoldenTest extends TestCase {
 					return true;
 				}
 			);
-			$handler->setMagicMapper($magicMapper);
 		}
 
 		$schemas = [self::schema(id: 21, slug: 'zaak'), self::schema(id: 12, slug: 'Besluit'), self::schema(id: null, slug: 'unsaved'), 'not-a-schema', self::schema(id: 22, slug: 'broken'), self::schema(id: 23, slug: null)];
@@ -324,9 +303,13 @@ class ImportHandlerApplicationRegisterGoldenTest extends TestCase {
 		$configuration = new Configuration();
 		$configuration->setRegisters($configRegisterIds);
 
-		$closure = (new \ReflectionMethod(ImportHandler::class, 'autoCreateRegisterIfApplication'))->getClosure($handler);
+		$import = new ApplicationRegisterImport(
+			store: new ApplicationRegisterStore(registerMapper: $registerMapper, schemaMapper: $schemaMapper, logger: $logger),
+			configurationMapper: $configurationMapper,
+			logger: $logger
+		);
 		$update = new ImportedConfigurationUpdate(configuration: $configuration, result: ['schemas' => $schemas] + $result);
-		$closure(new AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false), $update);
+		$import->apply(import: new AppImport(appId: 'myapp', data: $data, version: '1.0.0', force: false), update: $update, magicMapper: $magicMapper);
 		$result = array_diff_key($update->result, ['schemas' => true]);
 
 		$registers = [];

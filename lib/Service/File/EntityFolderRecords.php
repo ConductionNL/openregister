@@ -75,9 +75,9 @@ final class EntityFolderRecords {
 		FolderManagementHandlerServices $services,
 		private readonly ManagedFolderPaths $paths,
 	) {
-		$this->objectEntityMapper = $services->objectEntityMapper;
-		$this->folderRecorder     = $services->folderRecorder;
-		$this->logger             = $services->logger;
+		$this->objectEntityMapper = $services->records->objectEntityMapper;
+		$this->folderRecorder     = $services->records->folderRecorder;
+		$this->logger             = $services->signals->logger;
 	}//end __construct()
 
 	/**

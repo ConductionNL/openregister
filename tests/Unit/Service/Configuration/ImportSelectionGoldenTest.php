@@ -21,6 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\ImportSelection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -28,10 +30,9 @@ use PHPUnit\Framework\TestCase;
  * Pins isEmpty(), filter() and hasContent() for each document and selection.
  *
  * Compared with fixtures/import-selection-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ImportSelection
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportSelection::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ImportSelectionGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/import-selection-golden.json';
 

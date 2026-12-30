@@ -40,32 +40,35 @@ use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionGroup
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionGroupParser
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
- * @uses   \OCA\OpenRegister\Db\MagicMapper\FieldComparison
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses   \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TypedColumnRef
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\ConditionGroupException
- * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses   \OCA\OpenRegister\Support\FilterParams
- * @uses   \OCA\OpenRegister\Support\NullFilter
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionGroup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionGroupParser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionLeaf::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FieldComparison::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TypedColumnRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ConditionGroupException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NullFilter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 class MagicSearchHandlerConditionGroupTest extends TestCase {
 
 	private const PROPERTIES = [
@@ -99,13 +102,17 @@ class MagicSearchHandlerConditionGroupTest extends TestCase {
 		$relatedRows->method('mayReadProperty')->willReturnCallback(static fn (Schema $schema, string $property): bool => $property !== 'secret');
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $this->createMock(LoggerInterface::class),
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class),
-			relatedRows: $relatedRows
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $relatedRows
+			)
 		);
 	}
 
@@ -125,6 +132,7 @@ class MagicSearchHandlerConditionGroupTest extends TestCase {
 		$expr->method('orX')->willReturnCallback(static fn (...$parts): ICompositeExpression => self::composite(type: 'OR', parts: $parts));
 
 		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('getColumnName')->willReturnArgument(0);
 		$qb->method('expr')->willReturn($expr);
 		$qb->method('createNamedParameter')->willReturnCallback(static fn ($value): string => ':' . json_encode($value));
 		$qb->method('andWhere')->willReturnCallback(

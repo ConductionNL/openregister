@@ -40,13 +40,13 @@ use PHPUnit\Framework\TestCase;
 final class AnonymisationCopyPortsBindingTest extends TestCase {
 
 	public function testThePropertyHistoryPortResolvesToTheStateHistoryMapper(): void {
-		$this->assertSame(StateHistoryMapper::class, DbRegistrar::BINDINGS[ObjectPropertyHistoryInterface::class] ?? null);
-		$this->assertSame(StateHistoryMapper::class, DbRegistrar::BINDINGS[StateHistoryMapperInterface::class] ?? null);
+		$this->assertSame(StateHistoryMapper::class, DbRegistrar::bindings()[ObjectPropertyHistoryInterface::class] ?? null);
+		$this->assertSame(StateHistoryMapper::class, DbRegistrar::bindings()[StateHistoryMapperInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(StateHistoryMapperInterface::class, ObjectPropertyHistoryInterface::class));
 	}
 
 	public function testTheChunkPortResolvesToTheChunkMapperWhichCanDeleteBySource(): void {
-		$this->assertSame(ChunkMapper::class, FilesRegistrar::BINDINGS[ChunkMapperInterface::class] ?? null);
+		$this->assertSame(ChunkMapper::class, FilesRegistrar::bindings()[ChunkMapperInterface::class] ?? null);
 		$this->assertTrue(method_exists(ChunkMapperInterface::class, 'deleteBySource'));
 		$this->assertTrue(is_subclass_of(ChunkMapper::class, ChunkMapperInterface::class));
 	}

@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use OCA\OpenRegister\Service\Integration\CallSignature;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\CallSignature
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\CallSignature::class)]
 class CallSignatureTest extends TestCase {
 
 	public function testAParameterOfThatNameIsAccepted(): void {

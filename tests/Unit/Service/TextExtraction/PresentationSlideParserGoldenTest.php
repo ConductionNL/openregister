@@ -30,17 +30,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
 use DOMDocument;
 use OCA\OpenRegister\Files\Service\TextExtraction\PresentationSlideParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the output of PresentationSlideParser's three public reads.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\PresentationSlideParser
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\SlideParagraphReader
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\SlideWalk
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SlideParagraphReader
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SlideWalk
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\PresentationSlideParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SlideParagraphReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SlideWalk::class)]
 class PresentationSlideParserGoldenTest extends TestCase {
 
 	private const NS = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'

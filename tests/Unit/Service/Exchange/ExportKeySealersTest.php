@@ -31,20 +31,21 @@ use OCA\OpenRegister\Service\Exchange\EncryptedSetWriter;
 use OCA\OpenRegister\Service\Exchange\ExportKeyException;
 use OCA\OpenRegister\Service\Exchange\ExportKeySealers;
 use OCA\OpenRegister\Service\Exchange\ExportKeyService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The newest usable export key of the organisation seals the copy; nothing else does.
- *
- * @covers \OCA\OpenRegister\Service\Exchange\ExportKeySealers
- * @covers \OCA\OpenRegister\Service\Exchange\ExportKeySealer
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetReader
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetWriter
- * @uses \OCA\OpenRegister\Service\Exchange\ExportKeyException
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\ExportKeySealers::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\ExportKeySealer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\ExportKeyException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ExportKeySealersTest extends TestCase {
 
 	private const ORG = 'org-zuiddrecht';

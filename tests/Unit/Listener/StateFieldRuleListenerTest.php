@@ -50,9 +50,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Listener\Support\StateFieldRulePlatform;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Listener\StateFieldRuleListener
- */
 class StateFieldRuleListenerTest extends TestCase {
 
 	private SchemaMapper&MockObject $schemaMapper;

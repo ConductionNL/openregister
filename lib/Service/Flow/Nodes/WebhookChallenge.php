@@ -57,7 +57,7 @@ final class WebhookChallenge {
 	 *
 	 * @spec openspec/changes/credential-broker-webhook-verification/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-answers-a-get-challenge-and-reads-its-delivery-id-where-the-caller-puts-it
 	 */
-	public static function check(?array $challenge): void {
+	public static function check(array|null $challenge): void {
 		if ($challenge !== null && WebhookTriggerOptions::textOf(values: $challenge, key: 'queryParam') === '') {
 			throw new InvalidArgumentException('The webhook trigger\'s "challenge" must name its "queryParam".');
 		}

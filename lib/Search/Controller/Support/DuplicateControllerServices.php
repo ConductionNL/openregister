@@ -25,8 +25,6 @@ namespace OCA\OpenRegister\Search\Controller\Support;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\Quality\DismissedPairStore;
-use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServiceInterface;
-use OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope;
 
 /**
  * The services of the duplicate-detection API.
@@ -37,20 +35,18 @@ final class DuplicateControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param DuplicateDetectionServiceInterface $duplicates    The duplicate detection service
-	 * @param DismissedPairStore                 $dismissals    The dismissed-pair store
-	 * @param ObjectOperationsInterface          $objectService The object operations
-	 * @param ControllerSession                  $session       The caller's session
-	 * @param NearDuplicateScope|null           $nearDuplicates The readable files of a near-duplicate scope.
+	 * @param DuplicateDetection        $detection     The duplicate detection service and the near-duplicate scope
+	 * @param DismissedPairStore        $dismissals    The dismissed-pair store
+	 * @param ObjectOperationsInterface $objectService The object operations
+	 * @param ControllerSession         $session       The caller's session
 	 *
 	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
 	 */
 	public function __construct(
-		public readonly DuplicateDetectionServiceInterface $duplicates,
+		public readonly DuplicateDetection $detection,
 		public readonly DismissedPairStore $dismissals,
 		public readonly ObjectOperationsInterface $objectService,
 		public readonly ControllerSession $session,
-		public readonly ?NearDuplicateScope $nearDuplicates = null,
 	) {
 	}//end __construct()
 }//end class

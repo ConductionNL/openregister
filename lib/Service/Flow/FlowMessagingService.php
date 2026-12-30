@@ -366,7 +366,7 @@ class FlowMessagingService {
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-flow-step-asks-integriq-before-it-mails-an-external-address-req-ero-001
 	 */
 	private function askOptOut(FlowSend $send): void {
-		$runId = (string)($this->scalarContext(context: $send->context)[FlowRunContext::CONTEXT_RUN] ?? '');
+		$runId = (string)($this->scalarContext(context: $send->context)[FlowRunContextInterface::CONTEXT_RUN] ?? '');
 		$send->decisions = $this->optOut->askQuestion(
 			question: new OptOutQuestion(
 				channel: 'email',

@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunStepMapper;
 use OCA\OpenRegister\Db\TaskInboxAnchor;
@@ -39,36 +40,38 @@ use OCA\OpenRegister\Db\TaskInboxDueWindow;
 use OCA\OpenRegister\Db\TaskInboxFilter;
 use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Db\TaskMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowRunMapper
- * @covers \OCA\OpenRegister\Db\FlowRunStepMapper
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @covers \OCA\OpenRegister\Db\StoredMomentTrait
- * @uses \OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport
- * @uses \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunStepMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\StoredMomentTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunWindow::class)]
 class FlowProgressAggregatesTest extends TestCase {
 	use FluentQueryBuilderTrait;
 
 	/**
 	 * The organisation and window every read below counts over.
 	 *
-	 * @return array{organisation: string, from: DateTime, to: DateTime}
+	 * @return array{window: FlowRunWindow}
 	 */
 	private static function window(): array {
 		return [
-			'organisation' => 'org-a',
-			'from' => new DateTime('2026-08-01T00:00:00+00:00'),
-			'to' => new DateTime('2026-10-30T00:00:00+00:00'),
+			'window' => new FlowRunWindow(
+				organisation: 'org-a',
+				span: [new DateTime('2026-08-01T00:00:00+00:00'), new DateTime('2026-10-30T00:00:00+00:00')]
+			),
 		];
 	}
 

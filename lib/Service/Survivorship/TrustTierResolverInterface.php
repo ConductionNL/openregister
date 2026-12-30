@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Survivorship;
 
-use DateTimeImmutable;
-
 /**
  * The part of TrustTierResolver that code outside lib/Service uses.
  */
@@ -39,15 +37,15 @@ interface TrustTierResolverInterface {
 	 * possible). When no row matches, returns null so the caller falls back
 	 * to the annotation's `defaultTier`.
 	 *
-	 * @param TrustTuple $tuple The (entityType, attribute, sourceSystem) tuple to match.
+	 * @param TierResolutionRun                $run       The (entityType, attribute, sourceSystem) tuple to match,
+	 *                                                    and the reference instant for effectiveFrom resolution.
 	 * @param array<int, array<string, mixed>> $trustRows Candidate trust-configuration rows.
-	 * @param DateTimeImmutable $asOf Reference instant for effectiveFrom resolution.
 	 *
 	 * @return string|null The effective tier, or null when no row applies.
 	 *
 	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
 	 */
-	public function resolveTier(TrustTuple $tuple, array $trustRows, DateTimeImmutable $asOf): ?string;
+	public function resolveTier(TierResolutionRun $run, array $trustRows): ?string;
 
 	/**
 	 * Apply freshness decay: step the tier down exactly one level on

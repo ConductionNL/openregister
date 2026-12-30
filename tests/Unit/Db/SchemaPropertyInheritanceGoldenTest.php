@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\SchemaPropertyInheritance;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaPropertyInheritance
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaPropertyInheritance::class)]
 class SchemaPropertyInheritanceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/schema-property-inheritance-golden.json';

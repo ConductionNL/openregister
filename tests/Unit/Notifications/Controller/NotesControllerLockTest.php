@@ -88,7 +88,7 @@ class NotesControllerLockTest extends TestCase {
 		$this->notes->expects($this->once())->method('requireNoteOf')->with('uuid-1', 12);
 		$this->notes->method('getNote')->with(12)->willReturn(['id' => 12, 'locked' => false]);
 		$locked = ['id' => 12, 'locked' => true, 'lockedBy' => 'teamleider', 'lockedAt' => '2026-11-13T10:00:00+00:00'];
-		$this->notes->expects($this->once())->method('lockNote')->with(12, true)->willReturn($locked);
+		$this->notes->expects($this->once())->method('lockNoteAsManager')->with(12)->willReturn($locked);
 		$this->notes->expects($this->once())->method('auditLock')->with($this->object, $locked)->willReturn(true);
 
 		$response = $controller->lock('reg', 'sch', 'id', '12');
@@ -101,7 +101,7 @@ class NotesControllerLockTest extends TestCase {
 		$controller = $this->controller();
 		$this->visibility->method('mayManageObject')->willReturn(false);
 		$this->notes->method('getNote')->willReturn(['id' => 12, 'locked' => true]);
-		$this->notes->method('lockNote')->with(12, false)->willReturn(['id' => 12, 'locked' => true]);
+		$this->notes->method('lockNote')->with(12)->willReturn(['id' => 12, 'locked' => true]);
 		$this->notes->expects($this->never())->method('auditLock');
 
 		$this->assertSame(200, $controller->lock('reg', 'sch', 'id', '12')->getStatus());

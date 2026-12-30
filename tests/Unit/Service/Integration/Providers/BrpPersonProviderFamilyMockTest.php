@@ -21,10 +21,12 @@ use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\Providers\BrpMockRegister;
 use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -33,16 +35,15 @@ use Psr\Log\LoggerInterface;
 /**
  * The seeded family of BSN 999990627 answers through the same method and shape
  * as the real BRP, and the mock is read only when the source says `mock`.
- *
- * @covers \OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider
- * @covers \OCA\OpenRegister\Service\Integration\Providers\BrpMockRegister
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Exception\ProviderUnavailableException
- * @uses   \OCA\OpenRegister\Service\Integration\UpstreamRequest
- * @uses \OCA\OpenRegister\Service\Integration\Providers\BrpResidentScope
- * @uses \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\BrpMockRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ProviderUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\BrpResidentScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BrpPersonProviderFamilyMockTest extends TestCase {
 
 	/**
@@ -250,7 +251,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 	 */
 	private function provider(): BrpPersonProvider {
 		$seed = json_decode((string)file_get_contents(__DIR__ . '/../../../../../lib/Settings/brp_register.json'), true);
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config) use ($seed): array {
 				$filters = $config['filters'];
@@ -268,7 +269,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 			}
 		);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectService::class)->willReturn($objects);
+		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
 
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->willReturnCallback(

@@ -29,22 +29,24 @@ use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration;
 use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory;
 use OCA\OpenRegister\Service\Vocabulary\ConceptDeleteGuard;
 use OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * What the guard counts when it cannot look, how many holders it names, and the refusal texts.
- *
- * @covers \OCA\OpenRegister\Service\Vocabulary\ConceptDeleteGuard
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedNarrowing
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueRules
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptHolding
  */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\ConceptDeleteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptHolding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle::class)]
 class ConceptDeleteGuardRefusalTest extends TestCase {
 
 	private const SCHEME = 'https://example.org/scheme';
@@ -77,7 +79,7 @@ class ConceptDeleteGuardRefusalTest extends TestCase {
 	private function guard(): ConceptDeleteGuard {
 		return new ConceptDeleteGuard(
 			lifecycle: new ConceptLifecycle(),
-			tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(schemas: $this->schemas, declarations: new CodedPropertyDeclarationFactory(), objects: $this->objects)
+			tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(schemas: $this->schemas, objects: $this->objects)
 		);
 	}//end guard()
 

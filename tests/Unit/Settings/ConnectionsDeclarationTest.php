@@ -31,15 +31,15 @@ namespace OCA\OpenRegister\Tests\Unit\Settings;
 use OCA\OpenRegister\Service\Connection\ConnectionReporter;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * Guards lib/Settings/connections.json against hydra connection-registry D2 and D12.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConnectionsDeclarationTest extends TestCase {
 
 	/**

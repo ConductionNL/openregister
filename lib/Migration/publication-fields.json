@@ -1,0 +1,18 @@
+{
+    "tables": {
+        "openregister_schemas": "schema",
+        "openregister_registers": "register"
+    },
+    "comments": {
+        "published": "Publication timestamp. When set, %s becomes publicly accessible regardless of organisation restrictions.",
+        "depublished": "Depublication timestamp. When set, %s becomes inaccessible after this date/time."
+    },
+    "closing": [
+        "✅ Publication fields added successfully",
+        "🎯 Features enabled:",
+        "   • Publication timestamps for schemas and registers",
+        "   • Depublication timestamps for schemas and registers",
+        "   • Publication-based multi-tenancy bypass support",
+        "   • Consistent publication handling across objects, schemas, and registers"
+    ]
+}

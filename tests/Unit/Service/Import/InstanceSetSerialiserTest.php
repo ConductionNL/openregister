@@ -83,7 +83,7 @@ final class InstanceSetSerialiserTest extends TestCase {
 
 		$filter = new InstanceSecretFilter();
 
-		return new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $filter);
+		return new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter));
 	}
 
 	public function testAnInstanceWithCredentialsIsSerialisedWithoutThemAndSaysSo(): void {
@@ -186,7 +186,7 @@ final class InstanceSetSerialiserTest extends TestCase {
 		$appConfig->method('getAllValues')->willReturn([]);
 		$filter = new InstanceSecretFilter();
 
-		$set = (new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $filter, $collector))->serialise();
+		$set = (new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $collector))->serialise();
 
 		$this->assertSame(['zaken' => ['u' => [['name' => 'zaken.pdf']]], 'leeg' => ['u' => [['name' => 'leeg.pdf']]]], $set['files']);
 		$this->assertSame(

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Sync\SyncRecordResolver;
 /**
  * Bundles the source and sync record mappers, the resolver and the caller's session: listing a source's queue and resolving its records.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 final class SyncRecordsControllerServices {
 
@@ -42,7 +42,7 @@ final class SyncRecordsControllerServices {
 	 * @param SyncRecordResolver            $resolver The queue and the resolutions.
 	 * @param SyncRecordsCaller             $session  The caller, the admin check and the log of a failed resolution.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function __construct(
 		public readonly SourceMapperInterface $sources,

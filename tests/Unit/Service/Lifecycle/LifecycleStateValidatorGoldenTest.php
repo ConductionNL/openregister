@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleStateValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -33,13 +35,12 @@ use PHPUnit\Framework\TestCase;
  * declares status, title, owner and amount. The full error list, order
  * included, is compared with fixtures/lifecycle-states-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleStateValidator
- * @covers \OCA\OpenRegister\Service\Lifecycle\StateConditionValidator
- * @covers \OCA\OpenRegister\Service\Lifecycle\StateConditionSite
- * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldRuleScope
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateDeclarationScope
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStateValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\StateConditionValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\StateConditionSite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRuleScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateDeclarationScope::class)]
 class LifecycleStateValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/lifecycle-states-golden.json';
 

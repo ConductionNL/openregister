@@ -31,11 +31,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
-use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
-use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper;
+use OCA\OpenRegister\Files\Service\File\Pdf\PdfPlainParser;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
@@ -51,23 +50,44 @@ class PdfDocumentSanitizer {
 	public const MIME = 'application/pdf';
 
 	/**
-	 * Constructor.
+	 * Strips annotations, embedded files, JavaScript and actions.
 	 *
-	 * @param IRootFolder            $rootFolder  Resolves the file.
-	 * @param ITempManager           $tempManager Allocates the result file.
-	 * @param PdfMetadataSanitizer   $metadata    Strips /Info and XMP identity fields.
-	 * @param LoggerInterface        $logger      The log.
-	 * @param PdfPayloadStripper     $payload     Strips annotations, embedded files, JavaScript and actions.
-	 * @param PdfReachableSerialiser $serialiser  Writes the full save.
+	 * @var PdfPayloadStripper
+	 */
+	private readonly PdfPayloadStripper $payload;
+
+	/**
+	 * Writes the full save.
+	 *
+	 * @var PdfReachableSerialiser
+	 */
+	private readonly PdfReachableSerialiser $serialiser;
+
+	/**
+	 * Parses the bytes, refusing a non-PDF and an encrypted PDF.
+	 *
+	 * @var PdfPlainParser
+	 */
+	private readonly PdfPlainParser $parser;
+
+	/**
+	 * Constructor. The payload stripper, the serialiser and the parser hold no state,
+	 * so the sanitiser builds them itself.
+	 *
+	 * @param IRootFolder          $rootFolder  Resolves the file.
+	 * @param ITempManager         $tempManager Allocates the result file.
+	 * @param PdfMetadataSanitizer $metadata    Strips /Info and XMP identity fields.
+	 * @param LoggerInterface      $logger      The log.
 	 */
 	public function __construct(
 		private readonly IRootFolder $rootFolder,
 		private readonly ITempManager $tempManager,
 		private readonly PdfMetadataSanitizer $metadata,
 		private readonly LoggerInterface $logger,
-		private readonly PdfPayloadStripper $payload = new PdfPayloadStripper(),
-		private readonly PdfReachableSerialiser $serialiser = new PdfReachableSerialiser(),
 	) {
+		$this->payload    = new PdfPayloadStripper();
+		$this->serialiser = new PdfReachableSerialiser();
+		$this->parser     = new PdfPlainParser();
 	}//end __construct()
 
 	/**
@@ -160,7 +180,7 @@ class PdfDocumentSanitizer {
 	 * @throws SanitizationException When the PDF is encrypted or cannot be sanitised.
 	 */
 	public function sanitizeBytes(string $bytes): array {
-		$doc = $this->parse(bytes: $bytes);
+		$doc = $this->parser->parse(bytes: $bytes);
 
 		try {
 			$metadata = $this->metadata->sanitize(doc: $doc);
@@ -173,53 +193,4 @@ class PdfDocumentSanitizer {
 		return [$clean, new PdfSanitizationReport(metadata: $metadata, payload: $stripped)];
 
 	}//end sanitizeBytes()
-
-	/**
-	 * Parse PDF bytes, refusing what is not a PDF and an encrypted PDF.
-	 *
-	 * @param string $bytes The PDF.
-	 *
-	 * @return PDFDoc The parsed document.
-	 *
-	 * @throws SanitizationException When the bytes are not a PDF, are encrypted, or cannot be parsed.
-	 */
-	private function parse(string $bytes): PDFDoc {
-		self::assertPlainPdf(bytes: $bytes);
-
-		try {
-			$doc = PdfPageTreeGuard::load(bytes: $bytes);
-		} catch (Throwable $e) {
-			$doc = false;
-		}
-
-		if ($doc === false) {
-			throw new SanitizationException(reason: SanitizationException::REASON_INTERNAL, message: 'The PDF could not be parsed');
-		}
-
-		return $doc;
-
-	}//end parse()
-
-	/**
-	 * Refuse bytes that are not a PDF, and an encrypted PDF.
-	 *
-	 * @param string $bytes The candidate PDF.
-	 *
-	 * @return void
-	 *
-	 * @throws SanitizationException When the bytes are not a PDF or are encrypted.
-	 */
-	private static function assertPlainPdf(string $bytes): void {
-		if (str_starts_with(ltrim($bytes), '%PDF') === false) {
-			throw new SanitizationException(reason: SanitizationException::REASON_UNSUPPORTED_MIME, message: 'The bytes are not a PDF');
-		}
-
-		if (preg_match('#/Encrypt\s*(\d+\s+\d+\s+R|<<)#', $bytes) === 1) {
-			throw new SanitizationException(
-				reason: SanitizationException::REASON_ENCRYPTED,
-				message: 'The PDF is encrypted; decrypt it before sanitising'
-			);
-		}
-
-	}//end assertPlainPdf()
 }//end class

@@ -86,12 +86,18 @@ class InstanceSetSerialiser {
 	private const FIELDS_OMITTED = 'omitted';
 
 	/**
+	 * Leaves secret values out of the exports. It holds no state, so the serialiser builds it itself.
+	 *
+	 * @var InstanceSecretFilter
+	 */
+	private readonly InstanceSecretFilter $filter;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RegisterMapperInterface $registerMapper Lists the registers to serialise.
 	 * @param ExportHandler           $exportHandler  Exports one register with its schemas and objects.
 	 * @param InstanceAppConfigReader $configReader   Reads the app configuration without secrets.
-	 * @param InstanceSecretFilter    $filter         Leaves secret values out of the exports.
 	 * @param InstanceFileCollector|null $files       Reads the objects' files into the set.
 	 * @param FieldEnvelopeOpenerInterface|null $fields     Opens field-encrypted values for an encrypted set.
 	 *
@@ -101,10 +107,10 @@ class InstanceSetSerialiser {
 		private readonly RegisterMapperInterface $registerMapper,
 		private readonly ExportHandler $exportHandler,
 		private readonly InstanceAppConfigReader $configReader,
-		private readonly InstanceSecretFilter $filter,
 		private readonly ?InstanceFileCollector $files=null,
 		private readonly ?FieldEnvelopeOpenerInterface $fields=null,
 	) {
+		$this->filter = new InstanceSecretFilter();
 	}//end __construct()
 
 	/**

@@ -28,15 +28,15 @@ use OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchAudit
- * @uses   \OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery
- * @uses   \OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal
- */
+#[CoversClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal::class)]
 class IdentifierMatchAuditFlushTest extends TestCase {
 
 	/**

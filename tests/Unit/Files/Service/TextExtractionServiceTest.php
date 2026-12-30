@@ -3023,7 +3023,7 @@ class TextExtractionServiceTest extends TestCase {
 	 * An object's chunks are replaced by its uuid and stored with it, never by its numeric id,
 	 * which another magic table's object may share.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 *
 	 * @return void
 	 */

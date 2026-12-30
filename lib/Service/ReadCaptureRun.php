@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 
 /**
  * One capture of ProcessingLogService: the read, the object it is anchored on, the objects read and the effective configuration.

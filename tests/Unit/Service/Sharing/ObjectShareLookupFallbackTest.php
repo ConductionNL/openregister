@@ -14,13 +14,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sharing;
 use OCA\OpenRegister\Service\Sharing\ObjectShareLookup;
 use OCP\Files\Folder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sharing\ObjectShareLookup
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\ObjectShareLookup::class)]
 class ObjectShareLookupFallbackTest extends TestCase {
 
 	/**

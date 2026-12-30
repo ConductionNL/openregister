@@ -15,18 +15,19 @@ use OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchema;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * RelationPropertyShape::targetSchemaId and ImportedSchema::toSchemaArray, which no test covered.
  *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape
- * @covers \OCA\OpenRegister\Service\SchemaImport\ImportedSchema
- * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition
- * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading
- *
  * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading::class)]
 class SchemaShapeHelpersDirectTest extends TestCase {
 
 	public function testANumericRefIsTheTargetSchema(): void {

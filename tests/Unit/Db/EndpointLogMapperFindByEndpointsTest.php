@@ -22,16 +22,16 @@ use OCA\OpenRegister\Db\EndpointLogMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\EndpointLogScope;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\EndpointLogMapper
- * @uses   \OCA\OpenRegister\Db\EndpointLog
- * @uses \OCA\OpenRegister\Db\EndpointLogScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\EndpointLogMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EndpointLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EndpointLogScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EndpointLogMapperFindByEndpointsTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -60,6 +60,12 @@ class EndpointLogMapperFindByEndpointsTest extends TestCase {
 		$this->mapper()->findByEndpoint(3);
 
 		$this->assertSame(self::expectedLog('[3]', false), $this->queryLog);
+	}
+
+	public function testOneEndpointIsPagedByTheGivenQuery(): void {
+		$this->mapper()->findByEndpoint(3, new ListQuery(limit: 5, offset: 10));
+
+		$this->assertSame(self::expectedLog('[3]', true), $this->queryLog);
 	}
 
 	public function testAPageWithinVisibleEndpointsCoversAllOfThem(): void {

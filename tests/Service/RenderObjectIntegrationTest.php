@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -36,9 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  *
  * Tests object rendering including extensions, field filtering,
  * depth control, caching, and inverse relations.
- *
- * @group DB
  */
+#[Group('DB')]
 class RenderObjectIntegrationTest extends TestCase {
 	private RenderObject $renderHandler;
 	private SaveObject $saveHandler;

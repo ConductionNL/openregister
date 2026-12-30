@@ -22,12 +22,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use JsonSerializable;
 use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\AnonymousEnvelope
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\AnonymousEnvelope::class)]
 class AnonymousEnvelopeTest extends TestCase {
 
 	/**

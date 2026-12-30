@@ -69,6 +69,13 @@ final class LifecycleEdgeResolver {
 	private array $memo = [];
 
 	/**
+	 * Reads one definition's edges. Stateless, so this class builds it itself.
+	 *
+	 * @var LifecycleEdgeList
+	 */
+	private readonly LifecycleEdgeList $list;
+
+	/**
 	 * Wire the resolver.
 	 *
 	 * The object read path comes from the container when first needed: the
@@ -76,14 +83,13 @@ final class LifecycleEdgeResolver {
 	 * they are built would run in a circle through ObjectService itself.
 	 *
 	 * @param ContainerInterface $container Supplies ObjectOperationsInterface.
-	 * @param LifecycleEdgeList  $list      Reads one definition's edges.
 	 * @param LoggerInterface    $logger    Where skipped edges are reported.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly LifecycleEdgeList $list,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->list = new LifecycleEdgeList();
 	}//end __construct()
 
 	/**
@@ -117,7 +123,8 @@ final class LifecycleEdgeResolver {
 			return $this->memo[$key];
 		}
 
-		$this->memo[$key] = $this->resolve(edges: $edges, register: $register, wanted: $wanted, pin: $pin);
+		$lookup = new LifecycleDefinitionLookup(schema: (string)($edges['schema'] ?? ''), register: $register, wanted: $wanted, pin: $pin);
+		$this->memo[$key] = $this->resolve(edges: $edges, lookup: $lookup);
 
 		return $this->memo[$key];
 	}//end transitionsFor()
@@ -125,16 +132,13 @@ final class LifecycleEdgeResolver {
 	/**
 	 * Find the one definition and read it.
 	 *
-	 * @param array<string, mixed>  $edges    The `edges` block.
-	 * @param string                $register The object's register.
-	 * @param array<string, scalar> $wanted   Definition property to the value it must hold.
-	 * @param string                $pin      The definition id the object pins, or ''.
+	 * @param array<string, mixed>      $edges  The `edges` block.
+	 * @param LifecycleDefinitionLookup $lookup What the definition is looked up by.
 	 *
 	 * @return array{transitions: array<string, array<string, mixed>>, refusal: string|null}
 	 */
-	private function resolve(array $edges, string $register, array $wanted, string $pin): array {
-		$schema = (string)($edges['schema'] ?? '');
-		$matches = $this->definitionsFor(schema: $schema, register: $register, wanted: $wanted, pin: $pin);
+	private function resolve(array $edges, LifecycleDefinitionLookup $lookup): array {
+		$matches = $this->definitionsFor(lookup: $lookup);
 		if (count($matches) !== 1) {
 			$refusal = self::NO_DEFINITION;
 			if (count($matches) > 1) {
@@ -228,18 +232,17 @@ final class LifecycleEdgeResolver {
 	 * here, because a store's filter on a boolean or on an absent property is
 	 * not something this rule should depend on.
 	 *
-	 * @param string                $schema   The definition schema.
-	 * @param string                $register The object's register.
-	 * @param array<string, scalar> $wanted   Definition property to value.
+	 * @param LifecycleDefinitionLookup $lookup The schema, register and wanted values.
 	 *
 	 * @return list<ObjectEntity>
 	 */
-	private function definitions(string $schema, string $register, array $wanted): array {
-		if ($schema === '' || $wanted === []) {
+	private function definitions(LifecycleDefinitionLookup $lookup): array {
+		$wanted = $lookup->wanted;
+		if ($lookup->schema === '' || $wanted === []) {
 			return [];
 		}
 
-		$filters = $this->narrowingFilters(schema: $schema, register: $register, wanted: $wanted);
+		$filters = $lookup->narrowingFilters();
 		$found   = $this->objects()->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false);
 
 		return array_values(
@@ -253,19 +256,16 @@ final class LifecycleEdgeResolver {
 	/**
 	 * The candidate definitions: the pinned one when the object pins one, else those `match` and `where` select.
 	 *
-	 * @param string                $schema   The definition schema.
-	 * @param string                $register The object's register.
-	 * @param array<string, scalar> $wanted   Definition property to value.
-	 * @param string                $pin      The pinned definition id, or ''.
+	 * @param LifecycleDefinitionLookup $lookup The schema, register, wanted values and pin.
 	 *
 	 * @return list<ObjectEntity>
 	 */
-	private function definitionsFor(string $schema, string $register, array $wanted, string $pin): array {
-		if ($pin !== '') {
-			return $this->pinned(schema: $schema, register: $register, pin: $pin);
+	private function definitionsFor(LifecycleDefinitionLookup $lookup): array {
+		if ($lookup->pin !== '') {
+			return $this->pinned(lookup: $lookup);
 		}
 
-		return $this->definitions(schema: $schema, register: $register, wanted: $wanted);
+		return $this->definitions(lookup: $lookup);
 	}//end definitionsFor()
 
 	/**
@@ -311,18 +311,17 @@ final class LifecycleEdgeResolver {
 	 * than falling back to `match`: an object pinned to one version must not move
 	 * along another version's edges.
 	 *
-	 * @param string $schema   The definition schema.
-	 * @param string $register The object's register.
-	 * @param string $pin      The pinned definition id or uuid.
+	 * @param LifecycleDefinitionLookup $lookup The schema, register and the pinned definition id or uuid.
 	 *
 	 * @return list<ObjectEntity>
 	 */
-	private function pinned(string $schema, string $register, string $pin): array {
-		if ($schema === '') {
+	private function pinned(LifecycleDefinitionLookup $lookup): array {
+		$pin = $lookup->pin;
+		if ($lookup->schema === '') {
 			return [];
 		}
 
-		$filters = $this->scopeFilters(schema: $schema, register: $register);
+		$filters = $lookup->scopeFilters();
 		$found   = $this->objects()->findAll(config: ['filters' => $filters, 'ids' => [$pin]], _rbac: false, _multitenancy: false);
 
 		return array_values(
@@ -344,43 +343,6 @@ final class LifecycleEdgeResolver {
 	private function isPinned(ObjectEntity $candidate, string $pin): bool {
 		return (string)$candidate->getUuid() === $pin || (string)$candidate->getId() === $pin;
 	}//end isPinned()
-
-	/**
-	 * The schema filter, plus the register when the object has one.
-	 *
-	 * @param string $schema   The definition schema.
-	 * @param string $register The object's register.
-	 *
-	 * @return array<string, string>
-	 */
-	private function scopeFilters(string $schema, string $register): array {
-		$filters = ['schema' => $schema];
-		if ($register !== '') {
-			$filters['register'] = $register;
-		}
-
-		return $filters;
-	}//end scopeFilters()
-
-	/**
-	 * The store filters that narrow the read: schema, register and every non-empty string value.
-	 *
-	 * @param string                $schema   The definition schema.
-	 * @param string                $register The object's register.
-	 * @param array<string, scalar> $wanted   Definition property to value.
-	 *
-	 * @return array<string, scalar>
-	 */
-	private function narrowingFilters(string $schema, string $register, array $wanted): array {
-		$filters = $this->scopeFilters(schema: $schema, register: $register);
-		foreach ($wanted as $property => $value) {
-			if (is_string($value) === true && $value !== '') {
-				$filters[$property] = $value;
-			}
-		}
-
-		return $filters;
-	}//end narrowingFilters()
 
 	/**
 	 * Whether a definition holds every wanted value; an empty wanted value matches an empty or absent property.

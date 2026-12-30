@@ -37,7 +37,9 @@ use OCA\OpenRegister\Service\Task\TaskSequenceServices;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -47,28 +49,27 @@ use RuntimeException;
  * inserts, and the exact calls onTaskTerminal() makes per scenario. Compared
  * with fixtures/task-sequence-service-golden.json; set UPDATE_GOLDEN=1 to
  * rewrite the fixture. The random sequence uuid is masked as `<seq>`.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskSequenceService
- * @uses \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
- * @uses \OCA\OpenRegister\Service\Task\ChainPosition
- * @uses \OCA\OpenRegister\Service\Task\PositionTaskData
- * @uses \OCA\OpenRegister\Service\Task\TaskSequenceRows
- * @uses \OCA\OpenRegister\Service\Task\PositionAdvance
- * @uses \OCA\OpenRegister\Service\Task\ResolvedChain
- * @uses \OCA\OpenRegister\Service\Task\SequenceAnchor
- * @uses \OCA\OpenRegister\Service\Task\SequenceClosure
- * @uses \OCA\OpenRegister\Service\Task\TaskSequenceServices
- * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
- * @uses \OCA\OpenRegister\Service\Task\SequenceProvenance
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskSequence
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Event\AbstractTaskSequenceEvent
- * @uses \OCA\OpenRegister\Event\TaskSequenceCompletedEvent
- * @uses \OCA\OpenRegister\Event\TaskSequenceUndecidedEvent
- * @uses \OCA\OpenRegister\Event\TaskSequenceRejectedEvent
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSequenceService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovingOutcomeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ChainPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\PositionTaskData::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\PositionAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ResolvedChain::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceClosure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractTaskSequenceEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\TaskSequenceCompletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\TaskSequenceUndecidedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\TaskSequenceRejectedEvent::class)]
 class TaskSequenceServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/task-sequence-service-golden.json';
 

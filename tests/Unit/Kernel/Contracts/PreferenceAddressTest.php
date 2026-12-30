@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\PreferenceAddress
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\PreferenceAddress::class)]
 class PreferenceAddressTest extends TestCase {
 
 	public function testAnUnscopedAddressBecomesGlobal(): void {

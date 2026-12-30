@@ -75,6 +75,19 @@ final class ReportMultiValueGroups {
 		}
 
 		$properties = $this->services->runner->findSchema(schemaRef: $source->schema, registerRef: $source->register)->getProperties();
+
+		return self::anyArray(properties: $properties, fields: $fields);
+	}//end applies()
+
+	/**
+	 * Whether any of the fields is an array property.
+	 *
+	 * @param array<string, mixed> $properties The schema's properties.
+	 * @param array<int, string>   $fields     The grouping fields.
+	 *
+	 * @return bool
+	 */
+	private static function anyArray(array $properties, array $fields): bool {
 		foreach ($fields as $field) {
 			if (($properties[$field]['type'] ?? null) === 'array') {
 				return true;
@@ -82,5 +95,5 @@ final class ReportMultiValueGroups {
 		}
 
 		return false;
-	}//end applies()
+	}//end anyArray()
 }//end class

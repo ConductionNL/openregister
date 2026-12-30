@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\FacetLabelLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\FacetLabelLookup
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\FacetLabelLookup::class)]
 class FacetLabelLookupTest extends TestCase {
 
 	public function testBeforeAnyLookupEveryUuidIsUncached(): void {

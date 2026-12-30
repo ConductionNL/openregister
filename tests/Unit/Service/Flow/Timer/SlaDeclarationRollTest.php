@@ -22,13 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * No roll means none; a declared roll must be one of the known ones.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration::class)]
 class SlaDeclarationRollTest extends TestCase {
 
 	/**

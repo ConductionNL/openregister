@@ -33,17 +33,17 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\RegisterSchemaLinkageRepairService;
 use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\RegisterSchemaLinkageRepairService
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\CatalogueScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\RegisterSchemaLinkageRepairService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
 class RegisterSchemaLinkageRepairEvidenceTest extends TestCase {
 
 	private IDBConnection&MockObject $db;

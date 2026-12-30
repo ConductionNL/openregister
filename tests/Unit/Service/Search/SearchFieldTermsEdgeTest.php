@@ -12,14 +12,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Exception\SearchTermSyntaxException;
+use OCA\OpenRegister\Service\Search\SearchFieldSchema;
 use OCA\OpenRegister\Service\Search\SearchFieldTerms;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\SearchFieldTerms
- * @uses   \OCA\OpenRegister\Service\Search\SearchFieldTermsResult
- * @uses   \OCA\OpenRegister\Exception\SearchTermSyntaxException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchFieldTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchFieldTermsResult::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SearchTermSyntaxException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchFieldSchema::class)]
 final class SearchFieldTermsEdgeTest extends TestCase {
 
 	private const PROPERTIES = ['status' => ['type' => 'string'], 'title' => ['type' => 'string']];
@@ -30,7 +32,7 @@ final class SearchFieldTermsEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFieldWordInsideAPhraseStaysInTheTerm(): void {
-		$result = (new SearchFieldTerms())->split('"a status:open b" fiets', self::PROPERTIES, null);
+		$result = (new SearchFieldTerms())->split('"a status:open b" fiets', new SearchFieldSchema(properties: self::PROPERTIES, language: null));
 
 		$this->assertSame([], $result->filters);
 		$this->assertSame('"a status:open b" fiets', $result->remaining);
@@ -43,7 +45,7 @@ final class SearchFieldTermsEdgeTest extends TestCase {
 	 */
 	public function testAnEmptyFieldValueIsRefused(): void {
 		try {
-			(new SearchFieldTerms())->split('fiets status:""', self::PROPERTIES, null);
+			(new SearchFieldTerms())->split('fiets status:""', new SearchFieldSchema(properties: self::PROPERTIES, language: null));
 			$this->fail('An empty field value was accepted.');
 		} catch (SearchTermSyntaxException $e) {
 			$this->assertSame("The field 'status' needs a value", $e->getReason());
@@ -57,7 +59,7 @@ final class SearchFieldTermsEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testATrailingAndIsDropped(): void {
-		$result = (new SearchFieldTerms())->split('fiets AND status:open', self::PROPERTIES, null);
+		$result = (new SearchFieldTerms())->split('fiets AND status:open', new SearchFieldSchema(properties: self::PROPERTIES, language: null));
 
 		$this->assertSame(['status' => 'open'], $result->filters);
 		$this->assertSame('fiets', $result->remaining);

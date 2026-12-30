@@ -143,13 +143,7 @@ class McpController extends Controller {
 			$detail = $this->mcpDiscoveryService->getCapabilityDetail(capability: $capability);
 
 			if ($detail === null) {
-				return new JSONResponse(
-					data: [
-						'error' => 'Unknown capability: ' . $capability,
-						'available' => $this->mcpDiscoveryService->getCapabilityIds(),
-					],
-					statusCode: 404
-				);
+				return $this->unknownCapability(capability: $capability);
 			}
 
 			return new JSONResponse(data: $detail);
@@ -157,6 +151,23 @@ class McpController extends Controller {
 			return $this->handleApiException(e: $e, context: 'Failed to describe a capability');
 		}
 	}//end discoverCapability()
+
+	/**
+	 * The 404 for a capability that does not exist, listing the ones that do.
+	 *
+	 * @param string $capability The requested capability.
+	 *
+	 * @return JSONResponse
+	 */
+	private function unknownCapability(string $capability): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => 'Unknown capability: ' . $capability,
+				'available' => $this->mcpDiscoveryService->getCapabilityIds(),
+			],
+			statusCode: 404
+		);
+	}//end unknownCapability()
 
 	/**
 	 * The menu of rights that exist to give.

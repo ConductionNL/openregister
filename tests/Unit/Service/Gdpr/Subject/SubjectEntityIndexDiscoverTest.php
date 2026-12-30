@@ -21,14 +21,14 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex
- * @uses \OCA\OpenRegister\Service\Gdpr\SubjectQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\SubjectQuery::class)]
 final class SubjectEntityIndexDiscoverTest extends TestCase {
 
 	/**

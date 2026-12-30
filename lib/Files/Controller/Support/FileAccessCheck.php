@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Controller\Support;
 
-use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\ObjectFileAccessInterface;
 
 /**
  * What a file action needs from the object rule before it runs.
@@ -52,7 +52,7 @@ final class FileAccessCheck {
 	 *
 	 * @var string
 	 */
-	public string $verb = ObjectFileAccess::ADD_FILES;
+	public string $verb = ObjectFileAccessInterface::ADD_FILES;
 
 	/**
 	 * The file the action is on, when it is on one.
@@ -103,7 +103,7 @@ final class FileAccessCheck {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function forRemoving(): self {
-		$this->verb = ObjectFileAccess::DELETE_FILES;
+		$this->verb = ObjectFileAccessInterface::DELETE_FILES;
 		return $this;
 	}//end forRemoving()
 

@@ -31,12 +31,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Service\ShippedRegister;
 use OCA\OpenRegister\Service\AppRegisterImportRunnerInterface;
 use OCA\OpenRegister\Service\RegisterDescriptorServiceInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -45,38 +45,6 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 class DescriptorListCommand extends Command {
-
-	/**
-	 * The command's options in registration order: name, mode, description.
-	 *
-	 * @var array<int, array{0: string, 1: int, 2: string}>
-	 */
-	private const OPTIONS = [
-		[
-			'problems-only',
-			InputOption::VALUE_NONE,
-			'Show only registers that are absent or behind the descriptor their app ships',
-		],
-		[
-			'import',
-			InputOption::VALUE_REQUIRED,
-			'Re-import the app\'s REAL register configuration (lib/Settings/<app>_register.json plus register.d), forced, '
-				.'the same import an install or upgrade runs. The slug must be a register that configuration declares. '
-				.'Each schema\'s authorization becomes the file\'s, also where it was changed on this instance; '
-				.'every such replacement is counted and recorded on the audit trail. Requires --app.',
-		],
-		[
-			'mock',
-			InputOption::VALUE_NONE,
-			'With --import: import the app\'s SAMPLE descriptor (x-openregister.type: mock, demo objects) instead of its real configuration. '
-				.'A mock declares the real register\'s slug, so the register takes the mock\'s version.',
-		],
-		[
-			'app',
-			InputOption::VALUE_REQUIRED,
-			'The app whose configuration --import re-imports.',
-		],
-	];
 
 	/**
 	 * The console tag each non-current state is wrapped in.
@@ -120,9 +88,7 @@ class DescriptorListCommand extends Command {
 			->setDescription(
 				description: 'List every register descriptor an installed app ships, and whether it landed on this instance.'
 			);
-		foreach (self::OPTIONS as [$name, $mode, $description]) {
-			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/descriptor-list-options.json');
 	}//end configure()
 
 	/**

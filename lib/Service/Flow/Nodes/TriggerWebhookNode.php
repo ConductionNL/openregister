@@ -185,11 +185,13 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	private function profileField(): array {
 		return $this->jsonField(
 			key: WebhookVerificationProfile::KEY,
-			label: $this->l10n->t('Signature profile'),
-			help: $this->l10n->t(
-				'Used when the caller signs as a profile describes. A JSON object: credentialRef, algorithm, header, prefix, encoding, '
-				. 'signedContent, timestampHeader, toleranceSeconds and secretSelector. The secret stays in the credential.'
-			)
+			text: [
+				'label' => $this->l10n->t('Signature profile'),
+				'help' => $this->l10n->t(
+					'Used when the caller signs as a profile describes. A JSON object: credentialRef, algorithm, header, prefix, encoding, '
+					. 'signedContent, timestampHeader, toleranceSeconds and secretSelector. The secret stays in the credential.'
+				),
+			]
 		);
 	}//end profileField()
 
@@ -201,11 +203,13 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	private function deliveryIdField(): array {
 		return $this->jsonField(
 			key: WebhookTriggerOptions::DELIVERY_ID,
-			label: $this->l10n->t('Delivery id'),
-			help: $this->l10n->t(
-				'Where the caller puts the id of a delivery, so a repeat starts no second run: {"header": "…"} or {"bodyPath": "…"}. '
-				. 'Empty reads X-Delivery-Id.'
-			)
+			text: [
+				'label' => $this->l10n->t('Delivery id'),
+				'help' => $this->l10n->t(
+					'Where the caller puts the id of a delivery, so a repeat starts no second run: {"header": "…"} or {"bodyPath": "…"}. '
+					. 'Empty reads X-Delivery-Id.'
+				),
+			]
 		);
 	}//end deliveryIdField()
 
@@ -217,8 +221,10 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	private function challengeField(): array {
 		return $this->jsonField(
 			key: WebhookTriggerOptions::CHALLENGE,
-			label: $this->l10n->t('Challenge'),
-			help: $this->l10n->t('Answer a GET that checks the address by echoing one query parameter: {"queryParam": "…", "pattern": "…"}.')
+			text: [
+				'label' => $this->l10n->t('Challenge'),
+				'help' => $this->l10n->t('Answer a GET that checks the address by echoing one query parameter: {"queryParam": "…", "pattern": "…"}.'),
+			]
 		);
 	}//end challengeField()
 
@@ -274,14 +280,13 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	/**
 	 * A form field holding a JSON object.
 	 *
-	 * @param string $key   The config key.
-	 * @param string $label The label.
-	 * @param string $help  The help text.
+	 * @param string                             $key  The config key.
+	 * @param array{label: string, help: string} $text The label and the help text.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function jsonField(string $key, string $label, string $help): array {
-		return ['key' => $key, 'label' => $label, 'type' => 'textarea', 'help' => $help];
+	private function jsonField(string $key, array $text): array {
+		return ['key' => $key, 'label' => $text['label'], 'type' => 'textarea', 'help' => $text['help']];
 	}//end jsonField()
 
 	/**

@@ -20,6 +20,8 @@ use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,25 +36,25 @@ use Psr\Log\LoggerInterface;
  * user `alice`: a reach built for anyone else reaches nothing and may change
  * nothing, so a forged owner or userId in the body shows up as a refusal or
  * as a different recorded uid. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Search\Controller\ViewsController
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPatch
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewEdits
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPaging
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewResponses
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
- * @uses \OCA\OpenRegister\Service\View\ViewAlert
- * @uses \OCA\OpenRegister\Exception\InvalidViewAlertException
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
- * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
- * @uses \OCA\OpenRegister\Search\Service\ViewAudience
- * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
- * @uses \OCA\OpenRegister\Search\Service\ViewEdit
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ReachedView
- * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
  */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\ViewsController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewEdits::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPaging::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidViewAlertException::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ReachedView::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewStoreServices::class)]
 class ViewsControllerWriteGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/views-write-golden.json';
 
@@ -123,8 +125,7 @@ class ViewsControllerWriteGoldenTest extends TestCase {
 		$controller = new ViewsController(
 			$request,
 			new \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices(
-				$this->viewService($case),
-				$this->createMock(ViewPresentationService::class),
+				new \OCA\OpenRegister\Search\Controller\Support\ViewStoreServices($this->viewService($case), $this->createMock(ViewPresentationService::class)),
 				$logger,
 				$this->resolver($case),
 				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
