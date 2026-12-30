@@ -1648,3 +1648,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:19:42Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:28:07Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:07:33Z cb-8 end ConductionNL/integriq#5385 traced no_edge_to_status to dossiq StatusEdgeMover, progress comment posted, claim kept; reviews: APPROVE shillinq#5117 thematiq#4240 learniq#4328 shillinq#5114 shillinq#5106 learniq#4326 shillinq#5217 opencatalogi#4196, FIXED (conflict) openregister#22219 openregister#22260, review progress on openregister#22639
+- 2026-12-30T18:07:33Z cb-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/integriq#5385,ConductionNL/openregister#22639
