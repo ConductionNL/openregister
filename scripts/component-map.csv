@@ -1187,6 +1187,7 @@ Event/IdentityClaimsCollectingEvent.php,29,Event,Event,Event/IdentityClaimsColle
 Event/MatrixRowsRequestedEvent.php,35,Event,Event,Event/MatrixRowsRequestedEvent.php,2,,Core
 Event/ObjectActivatedEvent.php,20,Event,Event,Event/ObjectActivatedEvent.php,20,,Core
 Event/ObjectCreatedEvent.php,14,Event,Event,Event/ObjectCreatedEvent.php,1028,,Kernel
+Event/ObjectCreatedInGeoFenceEvent.php,40,Event,Event,Event/ObjectCreatedInGeoFenceEvent.php,0,,Kernel
 Event/ObjectCreatingEvent.php,4,Event,Event,Event/ObjectCreatingEvent.php,1363,,Kernel
 Event/ObjectDeletedEvent.php,14,Event,Event,Event/ObjectDeletedEvent.php,250,,Kernel
 Event/ObjectDeletingEvent.php,4,Event,Event,Event/ObjectDeletingEvent.php,179,,Kernel
@@ -3232,6 +3233,7 @@ Service/Integration/ExternalIntegrationRouterInterface.php,10,Service,Integratio
 Service/Integration/ExternalRegisterDegrade.php,70,Service,Integrations,Integrations/Service/Integration/ExternalRegisterDegrade.php,0,,Integrations
 Service/Integration/IntegrationProvider.php,21,Service,Integrations,Integrations/Service/Integration/IntegrationProvider.php,45,,Integrations
 Service/Integration/IntegrationRegistrar.php,194,Service,Integrations,Integrations/Service/Integration/IntegrationRegistrar.php,0,,Integrations
+Service/Integration/IntegrationsBootstrap.php,,Service,,,,,Integrations
 Service/Integration/IntegrationRegistry.php,118,Service,Integrations,Integrations/Service/Integration/IntegrationRegistry.php,22,256,Integrations
 Service/Integration/LeafBundle.php,29,Service,Integrations,Integrations/Service/Integration/LeafBundle.php,0,454,Integrations
 Service/Integration/LeafDescriptor.php,98,Service,Integrations,Integrations/Service/Integration/LeafDescriptor.php,180,299,Integrations

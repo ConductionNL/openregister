@@ -22,11 +22,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\SmsRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One SMS keeps its source and text and trims its number.
  */
+#[CoversClass(SmsRequest::class)]
 class SmsRequestTest extends TestCase {
 
 	/**

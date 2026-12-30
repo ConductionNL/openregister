@@ -1,4 +1,4 @@
-/**
+/*!
  * A schema share sent to a second instance: accept, open, revoke, fail to open.
  *
  * Needs two Nextcloud instances with OpenRegister that can reach each other.
