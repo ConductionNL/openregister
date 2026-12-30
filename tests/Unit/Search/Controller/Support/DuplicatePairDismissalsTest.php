@@ -23,6 +23,7 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices;
+use OCA\OpenRegister\Search\Controller\Support\DuplicateDetection;
 use OCA\OpenRegister\Search\Controller\Support\DuplicatePairDismissals;
 use OCA\OpenRegister\Search\Service\Quality\DismissedPairStore;
 use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServiceInterface;
@@ -67,7 +68,7 @@ class DuplicatePairDismissalsTest extends TestCase
     {
         return new DuplicatePairDismissals(
             new DuplicateControllerServices(
-                duplicates: $this->duplicates,
+                detection: new DuplicateDetection(duplicates: $this->duplicates),
                 dismissals: $this->store,
                 objectService: $this->objects,
                 session: new ControllerSession(userSession: $this->session, groupManager: $this->groups, logger: new NullLogger())

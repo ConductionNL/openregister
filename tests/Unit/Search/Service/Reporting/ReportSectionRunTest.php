@@ -26,8 +26,8 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun::class)]
