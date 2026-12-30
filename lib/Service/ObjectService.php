@@ -2582,7 +2582,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 '_dedupOverride' => $options->policy->dedupOverride,
                 '_owner'         => $options->actor->owner,
                 '_organisation'  => $options->actor->organisation,
-                'row'            => $options->row,
+                'row'            => $this->rowOfOptions(options: $options),
             ]
         );
     }//end saveObject()
@@ -3521,6 +3521,24 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $existingObject;
     }//end assertMayUpdateStored()
+
+    /**
+     * The row the caller passed on its save options, if it passed one.
+     *
+     * @param PublishedObjectSaveOptions $options The options of the saveObject() call.
+     *
+     * @return ObjectEntityInterface|null The row, or null.
+     *
+     * @spec exclude Private step of saveObject(); see knownRowFor().
+     */
+    private function rowOfOptions(PublishedObjectSaveOptions $options): ?ObjectEntityInterface
+    {
+        if ($options instanceof \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions) {
+            return $options->row;
+        }
+
+        return null;
+    }//end rowOfOptions()
 
     /**
      * The row the caller already read, when it is the stored row this save names.
