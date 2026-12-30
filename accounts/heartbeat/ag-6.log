@@ -265,3 +265,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T09:56:33Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T10:19:21Z ag-6 end ConductionNL/portaliq#5242 rendered environment page at 1440/390, found apps-table cell overlap, progress comment posted; approved shillinq#5073
 - 2026-12-30T10:19:21Z ag-6 run-end 33m reason:other: stack setup took most of the run; claim on portaliq#5242 kept, no code pushed stories:ConductionNL/portaliq#5242
+2026-12-30T13:57:30Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T14:30:00Z ag-6 end ConductionNL/dossiq#11018 PR #11075, 5 scenarios proven, rest named
+- 2026-12-30T14:30:00Z ag-6 run-end 38m reason:other: remaining dossiq#11018 scenarios not buildable in this repo; one slice PR opened stories:ConductionNL/dossiq#11018,ConductionNL/openregister#22458
