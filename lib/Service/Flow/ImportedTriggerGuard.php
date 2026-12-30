@@ -130,8 +130,8 @@ final class ImportedTriggerGuard {
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
 	public function heldTriggers(Flow $flow): array {
-		$importer = $this->importingUid();
-		$held = [];
+		$importer = ($this->importingUid() ?? '');
+		$held     = [];
 		foreach (($flow->getNodes() ?? []) as $index => $node) {
 			$runAs = $this->unvouchedRunAs(node: $node, importer: $importer);
 			if ($runAs !== null) {
@@ -145,12 +145,12 @@ final class ImportedTriggerGuard {
 	/**
 	 * The user a node runs as when nobody vouched for it, or null.
 	 *
-	 * @param mixed       $node     One entry of the flow's node list.
-	 * @param string|null $importer The importing uid, or null without a session.
+	 * @param mixed  $node     One entry of the flow's node list.
+	 * @param string $importer The importing uid, or an empty string without a session.
 	 *
 	 * @return string|null The `runAs` to hold, or null when the node is fine.
 	 */
-	private function unvouchedRunAs(mixed $node, ?string $importer): ?string {
+	private function unvouchedRunAs(mixed $node, string $importer): ?string {
 		$config   = $this->nodeConfig(node: $node);
 		$runAs    = trim((string)($config['runAs'] ?? ''));
 		$declared = (trim((string)($config[self::DECLARED_BY] ?? '')) !== '');
