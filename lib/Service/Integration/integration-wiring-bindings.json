@@ -21,7 +21,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\IntegrationIdIndexInterface": "OCA\\OpenRegister\\Service\\Integration\\IntegrationRegistry",
     "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterLookupInterface": "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterLookup",
     "OCA\\OpenRegister\\Service\\Integration\\Providers\\KvkLookupInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\KvkProvider",
-    "OCA\\OpenRegister\\Service\\Integration\\LeafRegistryInterface": "OCA\\OpenRegister\\Service\\Integration\\LeafRegistry",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafRegistryInterface": "OCA\\OpenRegister\\Service\\Integration\\LeafRegistry",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\PersonLinkEventsInterface": "OCA\\OpenRegister\\Service\\PersonLinkEvents",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\ConnectionHealthReportInterface": "OCA\\OpenRegister\\Service\\Connection\\ConnectionReportKind",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafClientBundlesInterface": "OCA\\OpenRegister\\Service\\Integration\\LeafRegistry",
