@@ -33,7 +33,6 @@ use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\WriteConstraintCheck::class)]

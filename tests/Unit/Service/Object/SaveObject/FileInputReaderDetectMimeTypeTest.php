@@ -23,7 +23,6 @@ use Psr\Log\NullLogger;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FileInputReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileInputReader::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FileInputReaderDetectMimeTypeTest extends TestCase {
 
