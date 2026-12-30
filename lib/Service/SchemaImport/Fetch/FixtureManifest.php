@@ -38,17 +38,31 @@ use InvalidArgumentException;
 final class FixtureManifest {
 
 	/**
+	 * The responses by URL.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private readonly array $responses;
+
+	/**
+	 * The addresses by lower-case host name.
+	 *
+	 * @var array<string, list<string>>
+	 */
+	private readonly array $hosts;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string                                                                         $directory The fixture directory, without a trailing slash.
-	 * @param array<string, array{status?: int, headers?: array<string, string>, file?: string, body?: string}> $responses The responses by URL.
-	 * @param array<string, list<string>>                                                    $hosts     The addresses by lower-case host name.
+	 * @param string                                                          $directory The fixture directory, without a trailing slash.
+	 * @param array{responses: array<string, mixed>, hosts: array<string, list<string>>} $maps      The responses by URL and the addresses by host.
 	 */
 	private function __construct(
 		private readonly string $directory,
-		private readonly array $responses,
-		private readonly array $hosts,
+		array $maps,
 	) {
+		$this->responses = $maps['responses'];
+		$this->hosts     = $maps['hosts'];
 	}//end __construct()
 
 	/**
@@ -74,8 +88,10 @@ final class FixtureManifest {
 
 		return new self(
 			directory: $directory,
-			responses: (array) ($manifest['responses'] ?? []),
-			hosts: self::hostsOf(hosts: (array) ($manifest['hosts'] ?? []))
+			maps: [
+				'responses' => (array) ($manifest['responses'] ?? []),
+				'hosts'     => self::hostsOf(hosts: (array) ($manifest['hosts'] ?? [])),
+			]
 		);
 	}//end load()
 
