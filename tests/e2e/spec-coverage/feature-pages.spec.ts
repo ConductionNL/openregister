@@ -157,15 +157,35 @@ test.describe('feature-pages — real UI render + actions', () => {
 		expect(e.http, e.http.join(' | ')).toHaveLength(0)
 	})
 
+	test('AVG: an unknown processing activity shows the shared not-found state', async ({
+		page,
+	}) => {
+		await gotoPage(
+			page,
+			`${AvgIndex}/activities/00000000-0000-4000-8000-000000000000`,
+		)
+		await expect(
+			page.getByText(/not found|could not be found|does not exist/i).first(),
+		).toBeVisible({ timeout: 20_000 })
+	})
+
 	test('AVG: heading + New activity + section tabs switch', async ({ page }) => {
 		const e = trackErrors(page)
 		await gotoPage(page, AvgIndex)
 		await expectHeading(page, /GDPR \/ AVG processing register/i)
 		await expectButton(page, /New activity/i)
-		// The four AVG section buttons act as a tab strip.
-		for (const sec of ['Accountability', 'DSAR', 'Compliance', 'Activities']) {
+		// The five declared tabs (Activities, Accountability, DSAR, Cases,
+		// Compliance) switch without a console or HTTP error.
+		for (const sec of [
+			'Accountability',
+			'DSAR',
+			'Cases',
+			'Compliance',
+			'Activities',
+		]) {
 			await page
-				.getByRole('button', { name: new RegExp(`^${sec}$`) })
+				.getByRole('tab', { name: new RegExp(`^${sec}$`) })
+				.or(page.getByRole('button', { name: new RegExp(`^${sec}$`) }))
 				.first()
 				.click()
 			await page.waitForTimeout(400)
