@@ -1708,3 +1708,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:44:44Z jc-7 end ConductionNL/pipelinq#6590 seven coverage slices (#6650-#6656); nextcloud-vue#3852 section notes and buildiq#2876 rate-limit hint on its branch; integriq#5031 main merged in to clear the stub-drift red
 - 2026-12-30T14:44:44Z jc-7 run-end 39m reason:other: about 45 minutes used; review queue empty all run, ladder worked to step 6 stories:ConductionNL/integriq#5031,ConductionNL/nextcloud-vue#3756,ConductionNL/buildiq#2876,ConductionNL/pipelinq#6590
+2026-12-30T14:46:53Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T14:55:58Z jc-4 end ConductionNL/shillinq#5108 PR #5183 goodwill/badwill slice; review post of openregister#22340 refused by auto mode, unclaimed
+- 2026-12-30T14:55:58Z jc-4 run-end 40m reason:other: review post refused by auto mode; one coverage slice done stories:ConductionNL/shillinq#5108
