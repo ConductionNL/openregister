@@ -50,3 +50,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T14:44:48Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:29:58Z bb-1 end ConductionNL/portaliq#5800 read the client-link code, posted findings and next steps; no PR
 - 2026-12-29T15:29:58Z bb-1 run-end 45m reason:other: reviewed openregister#21584, learniq#4116 and #4117 (approved), learniq#4141 and #4142 (changes, duplicates); review queue then held by siblings; the data-holder classes in humaniq have no logic to test; the first 7 minutes waited for the API rate limit stories:ConductionNL/portaliq#5800,ConductionNL/humaniq#1748
+2026-12-30T05:44:50Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
