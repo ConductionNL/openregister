@@ -1871,3 +1871,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T21:56:40Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:07:42Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T22:11:05Z jc-2 run-end 38m reason:other: ladder worked to the time limit; one review post refused by the safety check (openregister#20105, unclaimed) stories:ConductionNL/thematiq#3757
