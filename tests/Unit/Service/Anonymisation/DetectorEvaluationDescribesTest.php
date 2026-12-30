@@ -18,8 +18,8 @@ use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation;
 use OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation::class)]

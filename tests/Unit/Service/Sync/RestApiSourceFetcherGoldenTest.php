@@ -26,6 +26,8 @@ use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Sync\RestApiSourceFetcher;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,11 +37,10 @@ use Psr\Log\LoggerInterface;
  * source and records the result or the error, every request (url, headers,
  * options) and every decrypt call. Compared with
  * fixtures/rest-api-source-fetcher-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Sync\RestApiSourceFetcher
- * @uses \OCA\OpenRegister\Db\Source
- * @uses \OCA\OpenRegister\Service\Sync\ListingGather
  */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\RestApiSourceFetcher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\ListingGather::class)]
 class RestApiSourceFetcherGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/rest-api-source-fetcher-golden.json';
 

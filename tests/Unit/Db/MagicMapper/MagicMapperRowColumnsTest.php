@@ -23,6 +23,8 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -32,20 +34,19 @@ use Stringable;
 
 /**
  * Runs through MagicMapper's private row preparation.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFlaggedEncryption
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSharePrincipals
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\RegisterSchema
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFlaggedEncryption::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSharePrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 class MagicMapperRowColumnsTest extends TestCase {
 	private AbstractLogger $logger;
 

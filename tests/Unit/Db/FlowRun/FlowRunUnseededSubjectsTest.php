@@ -23,14 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRun\FlowRunUnseededSubjects;
 use OCA\OpenRegister\Tests\Unit\Db\RecordsQueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The read filters in SQL and pages by id.
- *
- * @covers \OCA\OpenRegister\Db\FlowRun\FlowRunUnseededSubjects
- * @uses   \OCA\OpenRegister\Db\FlowRun
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRun\FlowRunUnseededSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 final class FlowRunUnseededSubjectsTest extends TestCase {
 	use RecordsQueries;
 

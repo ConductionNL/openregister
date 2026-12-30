@@ -91,6 +91,7 @@ class FakeAnonymiserPublicFunctions {
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\ProbeResultCache::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
 class AnonymisationBackendExAppRequestTest extends TestCase {
 
 	/**

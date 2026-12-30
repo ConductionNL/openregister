@@ -60,6 +60,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Db\RedactionReviewMark::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 class ReviewGateTest extends TestCase {
 
 	private const JAN = ['relation_id' => 1, 'entity_type' => 'PERSON', 'entity_value' => 'Jan Jansen', 'position_start' => 10, 'redaction_decision' => 'redact'];
