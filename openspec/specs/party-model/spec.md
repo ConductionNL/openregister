@@ -215,3 +215,4 @@ does not ship. The report SHALL be a warning: the schema SHALL be saved and its 
 - **WHEN** an app adds the profile's properties to it
 - **THEN** the schema diff classifies every change as compatible, because no profile property is required and no
   existing property changes
+- @e2e exclude covered by tests/Unit/Service/Party/PartyProfileSchemaDiffTest.php::testAddingTheProfileToAnExistingSchemaIsCompatible (phpunit), which diffs a live schema against itself plus the shipped profile's properties and asserts the classification is compatible, every change an addition, and (in the second test) that requiring a profile property is what would make it breaking

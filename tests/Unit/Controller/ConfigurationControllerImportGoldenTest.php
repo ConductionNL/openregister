@@ -113,6 +113,15 @@ class ConfigurationControllerImportGoldenTest extends TestCase {
 		];
 	}
 
+	/**
+	 * Each import-from-source request fetches the config, builds the Configuration entity and runs the standard import.
+	 *
+	 * @param array<string, mixed> $case The recorded case
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-import-a-configuration-from-a-remote-source
+	 */
 	#[DataProvider('cases')]
 	public function testImportMatchesTheRecording(array $case): void {
 		$this->calls = [];
