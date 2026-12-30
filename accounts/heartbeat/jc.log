@@ -1460,7 +1460,19 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T04:22:06Z jc-4 end ConductionNL/openregister#16959 slices ReferentialIntegrityService, TokenGrantRateLimiter, RegisterConfigurationLocator, ClassificationFloorCheck, FileService, PdfTextLayerWords (PRs 22042 22046 22047 22049 22051 22054); ConductionNL/keepiq#2459 slices ShareExpiryService, SecretVersionController (PRs 3046 3047); reviews approved buildiq#2904, decidiq#3572, openregister#22037
 - 2026-12-30T04:22:06Z jc-4 run-end 37m reason:other: queue siblings held remaining reviews, 8 refactoring slices opened, run ended with the time used stories:ConductionNL/openregister#16959,ConductionNL/keepiq#2459
 2026-12-30T03:56:25Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:00:30Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:30:49Z jc-6 end ConductionNL/keepiq#3049 phpmd fix for the refactoring promotion (TeamFolderQueryService split); reviewed opencatalogi#4166 (approve), keepiq#3040 (changes)
+- 2026-12-30T04:30:49Z jc-6 run-end 50m reason:other: time used, review plus one fix PR stories:ConductionNL/keepiq#3049
 2026-12-30T04:07:30Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:44:36Z jc-7 end ConductionNL/openregister#21926 DSAR tab cut into AvgDsarWidget with spec, pushed to feature/21926/declarative-pages-avg; reviewed openregister#22029 #22048 #22053, buildiq#2901, integriq#5932, portaliq#5747
+- 2026-12-30T04:44:36Z jc-7 run-end 40m reason:other: run time used; story kept claimed with progress comment stories:ConductionNL/openregister#21926
 2026-12-30T04:14:05Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:21:32Z jc-5 end ConductionNL/opencatalogi#3895 reviewed 5 PRs (openregister#21994, #22037, #22036, decidiq#3574, planninq#2013), opened opencatalogi#4170 and #4171 (coverage slices)
 - 2026-12-30T04:21:32Z jc-5 run-end 32m reason:other: review queue emptied by sibling claims, coverage slices opened stories:ConductionNL/opencatalogi#3895
+- 2026-12-30T04:25:32Z jc-1 start
+- pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:34:53Z jc-6 end ConductionNL/portaliq#5934 approved (tests)
+- 2026-12-30T04:34:53Z jc-6 run-end 48m reason:other: reviews done, time used stories:ConductionNL/keepiq#3049
+2026-12-30T04:31:42Z jc-2 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:40:48Z jc-2 run-end 12m reason:other: auto mode refused review post on learniq#4280 (unclaimed); no further GitHub writes attempted stories:ConductionNL/learniq#4280
