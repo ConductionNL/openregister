@@ -34,6 +34,7 @@ use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatterInterface;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCache;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
+use OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Service\WebhookStores;
 use OCP\BackgroundJob\IJobList;
@@ -329,9 +330,7 @@ class WebhookInterceptRequestCharacterisationTest extends TestCase {
 		$webhook->setFilters(json_encode($filters));
 		$payload = ['action' => 'create', 'count' => 3, 'object' => ['schema' => 7]];
 
-		$method = new \ReflectionMethod(WebhookService::class, 'passesFilters');
-
-		$this->assertSame($expected, $method->invoke($this->service(), $webhook, $payload));
+		$this->assertSame($expected, (new WebhookPayloadFilter())->passes(webhook: $webhook, payload: $payload));
 	}//end testPassesFilters()
 
 	/**

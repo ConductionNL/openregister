@@ -5810,6 +5810,12 @@ Service/Webhook/OwnedWebhookFieldRules.php,170,Service,,,,,Integrations
 Service/Webhook/OwnedObjectReader.php,,Service,,,,,Integrations
 Service/Webhook/WebhookMappingRunner.php,,Service,,,,,Integrations
 Service/Webhook/WebhookPayloadBuilder.php,,Service,,,,,Integrations
+Service/Webhook/WebhookPayloadFilter.php,,Service,,,,,Integrations
+Service/Webhook/WebhookReceiverBreaker.php,,Service,,,,,Integrations
+Service/Webhook/WebhookDeliveryQueue.php,,Service,,,,,Integrations
+Service/Webhook/WebhookInterception.php,,Service,,,,,Integrations
+Service/Webhook/WebhookResponseBodyPreview.php,,Service,,,,,Integrations
+Service/Webhook/WebhookRequestSender.php,,Service,,,,,Integrations
 Service/Webhook/WebhookInterceptionMatcher.php,,Service,,,,,Integrations
 Service/Webhook/WebhookDeliveryWithhold.php,,Service,,,,,Integrations
 Listener/OwnedWebhooksEndWithOwnerListener.php,,Listener,,,,,Integrations
