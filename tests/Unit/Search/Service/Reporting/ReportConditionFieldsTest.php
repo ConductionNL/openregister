@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests that a condition on SUM, AVG, MIN, MAX and COUNT is refused before any object is read when its field is not on the schema.
+ * Tests that a condition on SUM, AVG, MIN or MAX is refused before any object is read when its field is not on the schema.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -94,5 +94,19 @@ final class ReportConditionFieldsTest extends TestCase {
 		$this->expectException(exception: InvalidArgumentException::class);
 		$metrics = [['metric' => 'count'], ['expression' => "SUM(total, nothing='x')", 'as' => 'net']];
 		$query->data(self::source(), ['groupBy' => 'staff', 'metrics' => $metrics], new ReportPeriod(from: '2026-01-01', to: '2026-03-31'));
+	}
+
+	/**
+	 * A metadata field of the object is not a schema property and is never refused.
+	 *
+	 * @return void
+	 */
+	public function testAMetadataConditionFieldIsNotRefused(): void {
+		$query   = $this->query();
+		$section = ['type' => 'metric', 'expression' => "SUM(total, @self.owner='x')"];
+
+		$query->data(self::source(), $section, new ReportPeriod(from: '2026-01-01', to: '2026-03-31'));
+
+		$this->assertGreaterThan(0, $this->reads);
 	}
 }

@@ -186,6 +186,10 @@ class ReportSectionQuery {
 
 		$properties = $this->services->runner->findSchema(schemaRef: $source->schema, registerRef: $source->register)->getProperties();
 		foreach (array_unique($fields) as $field) {
+			if (str_starts_with($field, '@self.') === true) {
+				continue;
+			}
+
 			if (isset($properties[$field]) === false) {
 				throw new InvalidArgumentException(sprintf('A condition reads "%s", which schema "%s" does not have', $field, $source->schema));
 			}
