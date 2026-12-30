@@ -6813,6 +6813,8 @@ Kernel/Contracts/Core/AuditChange.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AuditFlowHop.php,,Kernel,,,,,Core
 Db/FlowReadCache.php,,Db,,,,,Processes
 Service/Lifecycle/LifecycleEdgeQuestion.php,,Service,,,,,Processes
+Service/Lifecycle/LifecycleFireMoment.php,89,Service,Flows,Flows/Service/Lifecycle/LifecycleFireMoment.php,0,,Processes
+Service/Lifecycle/LifecycleFiresAtValidator.php,124,Service,Flows,Flows/Service/Lifecycle/LifecycleFiresAtValidator.php,0,,Processes
 Service/Query/ReferencedField.php,,Service,,,,,Core
 Service/Query/ReferencedRowJoin.php,,Service,,,,,Core
 Search/Service/Reporting/TransparencyReportRequest.php,,Search,,,,,Search
@@ -6828,6 +6830,10 @@ Service/File/PdfImageUnreadableException.php,,Service,,,,,Files
 Service/Rbac/PersonalTokenRef.php,,Service,,,,,Core
 Service/Rbac/TokenGrantWrite.php,,Service,,,,,Core
 Service/Lifecycle/LifecycleGraphMovesCheck.php,,Service,,,,,Processes
+Service/Lifecycle/LifecycleScheduleReconciler.php,267,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleReconciler.php,0,,Processes
+Service/Lifecycle/LifecycleScheduleStep.php,55,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleStep.php,0,,Processes
+Service/Lifecycle/LifecycleScheduleTimers.php,167,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleTimers.php,0,,Processes
+Service/Lifecycle/LifecycleScheduleWrite.php,50,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleWrite.php,0,,Processes
 Service/Object/SearchQueryHandlerServices.php,,Service,,,,,Core
 Service/Object/SearchQuerySchemaLookup.php,,Service,,,,,Core
 Service/Object/SearchQueryLensServices.php,,Service,,,,,Core
@@ -7098,6 +7104,7 @@ Listener/DeclaredFlowImporter.php,,Listener,,,,,Processes
 Listener/DeclaredFlowPublisher.php,,Listener,,,,,Processes
 Listener/DeclaredFlowParts.php,,Listener,,,,,Processes
 Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
+Listener/LifecycleScheduleListener.php,122,Listener,Flows,Flows/Listener/LifecycleScheduleListener.php,0,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/RegisterDescriptorControllerServices.php,,Controller,,,,,Configuration
