@@ -1199,6 +1199,7 @@ The system MUST provide configurable performance optimizations including: facet 
 - **WHEN** the system processes the query
 - **THEN** it MUST execute TWO queries: one for results (with LIMIT/OFFSET) and one for total count (SELECT COUNT(*))
 - **AND** the count query MUST use `_count: true` to trigger `MagicSearchHandler` to return only the integer count
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperSearchObjectsPaginatedTest.php::testSearchTakesTheRecordedRoute (phpunit: the page query with `_limit` and the count query run as two calls), tests/Unit/Db/MagicMapper/MagicMapperCountInTableTest.php::testACountAsksTheHandlerWithTheCountFlag (phpunit: the count query carries `_count: true`) and tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testCountRunsTheFilteredQueryAsACount (phpunit: the handler answers that flag with the integer count)
 
 #### Scenario: Query parameter deduplication via PHP dot-to-underscore fix
 - **GIVEN** PHP converts dots in query parameter names to underscores (e.g., `@self.register` becomes `@self_register`)
