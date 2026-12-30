@@ -96,7 +96,7 @@ class ValidationOperationsHandler {
 	 *
 	 * @return array Validation report with total_objects, valid/invalid counts, errors, and summary.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function validateAllObjects(): array {
 		// Get all objects from the system.

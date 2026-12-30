@@ -247,7 +247,7 @@ class FileSettingsHandler implements
 	 *
 	 * @throws \RuntimeException If File Management settings retrieval fails.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function getFileSettingsOnly(): array {
@@ -321,7 +321,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-1
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public static function withCeiling(array $fileSettings, array $source): array {
 		$textExtraction = ($fileSettings[self::TEXT_EXTRACTION_KEY] ?? []);
@@ -344,7 +344,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array{partSizeBytes: int, sessionTtl: string}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	#[\Override]
 	public function uploadSettings(): array {
@@ -390,7 +390,7 @@ class FileSettingsHandler implements
 	 *     batchSize: 10|mixed,
 	 *     dolphinApiEndpoint: ''|mixed, dolphinApiKey: ''|mixed}
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function updateFileSettingsOnly(array $fileData): array {
 		try {
@@ -534,7 +534,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return bool True when review is required.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md
 	 */
 	#[\Override]
 	public function requireReview(): bool {
@@ -547,7 +547,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return bool True when a colleague must anonymise what someone checked.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md
 	 */
 	#[\Override]
 	public function fourEyes(): bool {
@@ -590,7 +590,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return CapacityPolicy
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	#[\Override]
 	public function capacityPolicy(): CapacityPolicy {
@@ -602,7 +602,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	#[\Override]
 	public function officialsSource(): ?array {
@@ -614,7 +614,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array<string, string>|null The source and its purpose.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	#[\Override]
 	public function personRegister(): ?array {
@@ -626,7 +626,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	#[\Override]
 	public function personRegisterBoost(): float {
@@ -638,7 +638,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	#[\Override]
 	public function placeRegister(): ?array {

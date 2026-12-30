@@ -202,7 +202,7 @@ class CacheSettingsHandler {
 	 *
 	 * @return array Cache stats with overview, services, names, distributed, performance, and lastUpdated.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function getCacheStats(): array {
 		try {
@@ -438,7 +438,7 @@ class CacheSettingsHandler {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function clearCache(string $type = 'all', ?string $userId = null): array {
 		try {
@@ -618,7 +618,7 @@ class CacheSettingsHandler {
 	 *
 	 * @return array Result with success, loaded_names, execution_time, and before/after stats.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function warmupNamesCache(): array {
 		try {
