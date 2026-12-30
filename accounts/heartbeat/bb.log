@@ -2525,6 +2525,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T12:13:06Z bb-2 run-end 26m reason:other: review queue empty after fixing the openregister#22338 promotion conflict; remaining ready stories already have PRs, are on hold, or no unit test can prove them (checked portaliq#5245 waits on own PR #5948, integriq#5956, openregister#22205, .github#1384, dossiq#11019) stories:ConductionNL/openregister#22272,ConductionNL/openregister#22338
 2026-12-30T11:58:59Z bb-1 end ConductionNL/integriq#5956 PR #5961 opened
 - 2026-12-30T11:58:59Z bb-1 run-end 40m reason:story-done-next-taken stories:ConductionNL/integriq#5959,ConductionNL/integriq#5956
+- 2026-12-30T12:44:55Z bb-1 run-end 67m reason:other: both PRs green and waiting for review (integriq#5960, #5961) stories:ConductionNL/integriq#5959,ConductionNL/integriq#5956
 2026-12-30T12:04:18Z bb-7 end ConductionNL/.github#1335 proto/base and seven prototype branches merged into proto/integration (fork c11db9f8), #161 back on proto/base
 - 2026-12-30T12:04:18Z bb-7 run-end 38m reason:other: story slice done, next step waits on #161 CI stories:ConductionNL/.github#1335
 2026-12-30T12:05:04Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2545,3 +2546,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T12:33:41Z bb-6 run-end 20m reason:context-full stories:ConductionNL/openregister#22271,ConductionNL/integriq#5956
 - 2026-12-30T12:26:48Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T12:34:00Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:57:42Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
