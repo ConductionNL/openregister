@@ -37,7 +37,6 @@ use OCA\OpenRegister\Service\ConfigurationService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\Group;
 
 #[Group('DB')]
 class MockRegistersIntegrationTest extends TestCase {

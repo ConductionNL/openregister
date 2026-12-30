@@ -47,7 +47,6 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\TalkLink\ExternalInvitation;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Minimal Talk `Manager`/`ParticipantService` stubs, aliased under Talk's own

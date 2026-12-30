@@ -19,7 +19,6 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
-use PHPUnit\Framework\Attributes\Group;
 
 #[Group('DB')]
 class OrganisationMapperIntegrationTest extends TestCase {

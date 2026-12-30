@@ -42,7 +42,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
-use PHPUnit\Framework\Attributes\Group;
 
 #[Group('DB')]
 class RegisterI18nPhase3IntegrationTest extends TestCase {

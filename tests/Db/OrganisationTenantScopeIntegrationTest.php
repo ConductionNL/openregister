@@ -14,7 +14,6 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * What `findLocalTenants()` actually returns, against a real database.

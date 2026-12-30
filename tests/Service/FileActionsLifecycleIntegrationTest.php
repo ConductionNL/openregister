@@ -55,7 +55,6 @@ use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\File\FileRename;
 use OCA\OpenRegister\Service\File\FileTransfer;
 use OCA\OpenRegister\Service\File\FileMetadataChange;
-use PHPUnit\Framework\Attributes\Group;
 
 #[Group('DB')]
 class FileActionsLifecycleIntegrationTest extends TestCase {

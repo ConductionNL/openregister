@@ -33,8 +33,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 #[CoversClass(\OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware::class)]
 #[UsesClass(\OCA\OpenRegister\Middleware\Support\LeanListenerManifest::class)]

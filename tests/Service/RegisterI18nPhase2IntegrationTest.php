@@ -48,7 +48,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\ObjectTranslationRequest;
-use PHPUnit\Framework\Attributes\Group;
 
 #[Group('DB')]
 class RegisterI18nPhase2IntegrationTest extends TestCase {

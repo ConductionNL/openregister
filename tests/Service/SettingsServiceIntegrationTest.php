@@ -19,7 +19,6 @@ use OCA\OpenRegister\Kernel\Contracts\MassValidationRequest;
 use OCA\OpenRegister\Service\SettingsService;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for SettingsService

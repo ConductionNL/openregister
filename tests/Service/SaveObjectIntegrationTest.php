@@ -33,7 +33,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for SaveObject handler

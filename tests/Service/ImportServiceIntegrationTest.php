@@ -29,7 +29,6 @@ use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportScope;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportOptions;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for ImportService

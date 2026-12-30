@@ -33,7 +33,6 @@ use OCA\OpenRegister\Capabilities\UrnCapability;
 use OCA\OpenRegister\Service\UrnService;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\Group;
 
 #[Group('DB')]
 class UrnCapabilityIntegrationTest extends TestCase {

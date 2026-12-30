@@ -59,7 +59,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
-use PHPUnit\Framework\Attributes\Group;
 use ReflectionProperty;
 
 /**

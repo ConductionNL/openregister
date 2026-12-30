@@ -34,7 +34,6 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\Group;
 
 #[Group('DB')]
 class RawAppendIntegrationTest extends TestCase {

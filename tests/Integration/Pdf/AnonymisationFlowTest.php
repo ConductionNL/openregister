@@ -53,7 +53,6 @@ use OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * PDF anonymisation flow tests against checked-in fixtures.

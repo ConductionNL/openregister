@@ -24,7 +24,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use Symfony\Component\Uid\Uuid;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * What a purge deletes, against a real database.

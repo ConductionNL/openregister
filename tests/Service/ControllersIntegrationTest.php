@@ -66,7 +66,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for six controllers

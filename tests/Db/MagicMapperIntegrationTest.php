@@ -31,7 +31,6 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use PHPUnit\Framework\Attributes\Group;
 
 #[Group('DB')]
 class MagicMapperIntegrationTest extends TestCase {

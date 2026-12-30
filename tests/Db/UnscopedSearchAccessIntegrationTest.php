@@ -45,7 +45,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
-use PHPUnit\Framework\Attributes\Group;
 
 #[Group('DB')]
 class UnscopedSearchAccessIntegrationTest extends TestCase {

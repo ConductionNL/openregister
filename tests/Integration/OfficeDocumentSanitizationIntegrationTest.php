@@ -65,7 +65,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ZipArchive;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for the office-document-sanitization + AnonymisationLog chain.

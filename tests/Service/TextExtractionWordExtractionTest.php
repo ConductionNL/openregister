@@ -22,7 +22,6 @@ use OCP\Files\File;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
-use PHPUnit\Framework\Attributes\Group;
 
 #[Group('DB')]
 class TextExtractionWordExtractionTest extends TestCase {

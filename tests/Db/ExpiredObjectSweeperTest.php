@@ -57,7 +57,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use Throwable;
-use PHPUnit\Framework\Attributes\Group;
 
 #[Group('DB')]
 class ExpiredObjectSweeperTest extends TestCase {

@@ -47,7 +47,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\Group;
 
 foreach (['CollectiveService', 'PageService'] as $collectivesClass) {
 	if (class_exists('OCA\\Collectives\\Service\\' . $collectivesClass) === false) {

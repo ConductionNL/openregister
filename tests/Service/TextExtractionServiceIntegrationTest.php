@@ -34,7 +34,6 @@ use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeDialect;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan;
 use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeRequest;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for TextExtractionService and EntityRecognitionHandler

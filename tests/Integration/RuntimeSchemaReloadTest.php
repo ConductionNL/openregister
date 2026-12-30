@@ -74,7 +74,6 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Service-level integration tests for the runtime-schema-api spec.

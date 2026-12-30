@@ -45,7 +45,6 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Integration tests for ObjectsController
