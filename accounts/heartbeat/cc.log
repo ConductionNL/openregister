@@ -1963,3 +1963,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T16:15:52Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:23:28Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:30:53Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:11:38Z cc-8 end ConductionNL/portaliq#5945 reviews: portaliq#5945 FIXED (unchanged save answered 502, a9a7209c; follow-up story portaliq#5988), APPROVE decidiq#3589, openregister#22310, openregister#22460, openregister#22428, decidiq#3612, integriq#5967, launchpad#5306, integriq#5966, integriq#5964; shillinq#5073 unclaimed after a refused post
+- 2026-12-30T17:11:38Z cc-8 run-end 42m reason:other: 45-minute run used, review queue worked stories:ConductionNL/portaliq#5945,ConductionNL/portaliq#5988
