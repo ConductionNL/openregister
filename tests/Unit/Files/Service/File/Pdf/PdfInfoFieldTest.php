@@ -17,13 +17,13 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 use ddn\sapp\pdfvalue\PDFValueObject;
 use ddn\sapp\pdfvalue\PDFValueString;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfInfoField;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An /Info entry reads, replaces and removes its own key in the dictionary it was taken from.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfInfoField
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfInfoField::class)]
 class PdfInfoFieldTest extends TestCase {
 
 	private function info(): PDFValueObject {

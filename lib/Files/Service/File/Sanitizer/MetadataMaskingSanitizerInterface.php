@@ -40,9 +40,8 @@ interface MetadataMaskingSanitizerInterface extends SanitizerInterface {
 	 * mask, stripping identity fields, and removing and naming the fields
 	 * that cannot be masked.
 	 *
-	 * @param string       $sourcePath Path to the source document.
-	 * @param string       $destPath   Path to write the sanitised output.
-	 * @param MetadataMask $mask       The run's substitution map; collects the unmaskable fields.
+	 * @param SanitizationPaths $paths Where the run reads the document and writes the sanitised copy.
+	 * @param MetadataMask      $mask  The run's substitution map; collects the unmaskable fields.
 	 *
 	 * @throws SanitizationException On encryption / corrupt-zip / internal failure.
 	 *
@@ -50,5 +49,5 @@ interface MetadataMaskingSanitizerInterface extends SanitizerInterface {
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
-	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport;
+	public function sanitizeMasked(SanitizationPaths $paths, MetadataMask $mask): SanitizationReport;
 }//end interface

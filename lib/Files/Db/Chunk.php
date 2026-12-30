@@ -39,6 +39,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setSourceType(string $sourceType)
  * @method int getSourceId()
  * @method void setSourceId(int $sourceId)
+ * @method string|null getSourceUuid()
+ * @method void setSourceUuid(?string $sourceUuid)
  * @method string getTextContent()
  * @method void setTextContent(string $textContent)
  * @method int getStartOffset()
@@ -93,6 +95,7 @@ class Chunk extends Entity implements JsonSerializable {
 		'uuid',
 		'sourceType',
 		'sourceId',
+		'sourceUuid',
 		'chunkIndex',
 		'startOffset',
 		'endOffset',
@@ -131,6 +134,13 @@ class Chunk extends Entity implements JsonSerializable {
 	 * @var integer|null
 	 */
 	protected ?int $sourceId = null;
+
+	/**
+	 * The object's uuid, for an object chunk; null for a file chunk, which is keyed by its source id.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $sourceUuid = null;
 
 	/**
 	 * Text content.
@@ -273,13 +283,15 @@ class Chunk extends Entity implements JsonSerializable {
 	 * @return (array|null|scalar)[]
 	 *
 	 * @psalm-return array{id: int, uuid: null|string, sourceType: null|string,
-	 *     sourceId: int|null, chunkIndex: int, startOffset: int, endOffset: int,
+	 *     sourceId: int|null, sourceUuid: null|string, chunkIndex: int, startOffset: int, endOffset: int,
 	 *     language: null|string, languageLevel: null|string,
 	 *     languageConfidence: float|null, indexed: bool, vectorized: bool,
 	 *     embeddingProvider: null|string, overlapSize: int, owner: null|string,
 	 *     organisation: null|string, checksum: null|string,
 	 *     createdAt: null|string, updatedAt: null|string,
 	 *     positionReference: array|null}
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
