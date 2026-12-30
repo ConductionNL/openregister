@@ -451,11 +451,10 @@ class ObjectServiceAppendOnlyHiddenRowTest extends TestCase {
 		try {
 			$this->objectService->saveObject(
 				object: ['title' => 'overwritten'],
-				options: new ObjectSaveOptions(
+				options: (new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: 'uuid-b',
-					row: $row
-				),
+					uuid: 'uuid-b'
+				))->withRow(row: $row),
 				_rbac: $rbac,
 				_multitenancy: $multitenancy
 			);

@@ -65,12 +65,11 @@ final class ObjectUpdate {
 	public function saved(string $uuid, ?ObjectEntity $existing=null): ObjectEntity {
 		return (new ClientWrite())->run(save: fn (): ObjectEntity => $this->target->objectService->saveObject(
 			object: $this->object,
-			options: new ObjectSaveOptions(
+			options: (new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $this->target->resolved['register'], schema: $this->target->resolved['schema']),
 				uuid: $uuid,
-				uploadedFiles: $this->caller->uploads(),
-				row: $existing
-			),
+				uploadedFiles: $this->caller->uploads()
+			))->withRow(row: $existing),
 			_rbac: $this->caller->scoped,
 			_multitenancy: $this->caller->scoped
 		));

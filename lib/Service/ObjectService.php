@@ -3551,8 +3551,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function knownRowFor(SaveAccessRequest $request, ?ObjectEntityInterface $known): ?ObjectEntity
     {
+        if ($known instanceof ObjectEntity === false) {
+            return null;
+        }
+
         // Only a scoped save: its own lookup is scoped, as the caller's read was.
-        if ($known instanceof ObjectEntity === false || $request->rbac === false || $request->multitenancy === false) {
+        if ($request->rbac === false || $request->multitenancy === false) {
             return null;
         }
 
