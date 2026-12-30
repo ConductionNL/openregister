@@ -2029,3 +2029,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T10:49:43Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:55:39Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:24:27Z rn-4 end ConductionNL/pipelinq#6562 diagnosed: beta.24 import leaves ~35 schemas (lead, ticket) out; comment posted
+- 2026-12-30T11:24:27Z rn-4 run-end 37m reason:other: held story waits on a sibling's diagnostic build; review queue empty, own PR hydra#982 blocked by billing stories:ConductionNL/pipelinq#6562
