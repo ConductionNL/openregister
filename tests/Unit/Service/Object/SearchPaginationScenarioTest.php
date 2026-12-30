@@ -22,6 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Controller\Support\ResultWindow;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Service\Object\PaginationLinks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -29,12 +31,11 @@ use ReflectionMethod;
 /**
  * The zoeken-filteren pagination scenarios: the query offset, the response
  * envelope and the navigation links, each read from the class that owns it.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ResultWindow
- * @covers \OCA\OpenRegister\Service\Object\PaginationLinks
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ResultWindow::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\PaginationLinks::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SearchPaginationScenarioTest extends TestCase {
 
 	/**

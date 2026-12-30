@@ -24,14 +24,19 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\Object\TranslationScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Which properties of a schema the translation handler treats as translatable.
- *
- * @covers \OCA\OpenRegister\Service\Object\TranslationHandler
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\TranslationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LanguageService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
 class TranslatableFlagTest extends TestCase {
 
 	/**

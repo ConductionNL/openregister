@@ -23,12 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRules;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\CascadeRules
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRun::class)]
 class CascadeRulesTest extends TestCase {
 
 	/**

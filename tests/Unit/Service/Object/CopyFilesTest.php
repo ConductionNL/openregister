@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Object\CopyFiles;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,12 +38,11 @@ use RuntimeException;
 /**
  * The files a copy takes along, each reported on its own.
  *
- * @covers \OCA\OpenRegister\Service\Object\CopyFiles
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- *
  * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\CopyFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CopyFilesTest extends TestCase {
 
 	/**

@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\ObjectSourceWindow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ObjectSourceWindow pages a source provider's rows and says where the page sits.
- *
- * @covers \OCA\OpenRegister\Service\Object\ObjectSourceWindow
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectSourceWindow::class)]
 class ObjectSourceWindowTest extends TestCase {
 
 	/**

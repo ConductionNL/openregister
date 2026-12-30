@@ -22,16 +22,17 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Listener\CodedValueValidationListener;
 use OCA\OpenRegister\Listener\DependentValueListener;
 use OCA\OpenRegister\Service\Object\ObjectSaveChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Both checks run on the same object, schema and stored version; their
  * violations come back in order, coded values first.
- *
- * @covers \OCA\OpenRegister\Service\Object\ObjectSaveChecks
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectSaveChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectSaveChecksTest extends TestCase {
 
 	/**
