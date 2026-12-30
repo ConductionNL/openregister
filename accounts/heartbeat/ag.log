@@ -707,3 +707,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T04:07:37Z ag-4 run-end 24m reason:other: no budget stop; ran the ladder to a stop at about 24 minutes (handed-back PR belongs to ag-5, integriq#5654 promotion review too large for the time left) stories:ConductionNL/planninq#1741,ConductionNL/dossiq#10857
 2026-12-30T04:04:02Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:10:59Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:22:54Z ag-1 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
