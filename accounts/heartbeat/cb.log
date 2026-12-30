@@ -1541,3 +1541,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T13:00:45Z cb-7 run-end 41m reason:other: slices done and run time nearly used stories:ConductionNL/humaniq#1913,ConductionNL/openregister#22142
 2026-12-30T12:52:35Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T13:00:35Z cb-3 run-end 25m reason:other: review queue empty, own PRs all approved; one coverage slice (pipelinq#6624); remaining pipelinq#6588 scenarios checked and not built stories:ConductionNL/pipelinq#6588
+2026-12-30T13:04:24Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
