@@ -1022,7 +1022,17 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T18:04:26Z ag-3 run-end 30m reason:other: review and story queue exhausted for what a sonnet sandbox run could build; auto mode refused one review post (nextcloud-vue#3842, unclaimed) stories:ConductionNL/shillinq#5210,ConductionNL/shillinq#5111
 - 2026-12-30T18:05:44Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:11:50Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:23:12Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:43:04Z ag-1 end ConductionNL/opencatalogi#4199 PR 4200 open; ConductionNL/pipelinq#6690 PR 6692 open; approved 10 promotion/slice PRs
+- 2026-12-30T18:43:04Z ag-1 run-end 45m reason:other: time used stories:ConductionNL/opencatalogi#4199,ConductionNL/pipelinq#6690
 - 2026-12-30T18:37:09Z ag-7 end ConductionNL/pipelinq#5660 loyalty getKpis and liability read the engine (head 00895584, parity test, no PR yet; next: tier report); PR openregister#22685 (tables-virtual-register slice of #22278); .github#1181 set blocked on #1341
 - 2026-12-30T18:37:09Z ag-7 run-end 31m reason:other: 45-minute window used; next step on pipelinq#5660 (tier report tests) left in its progress comment stories:ConductionNL/pipelinq#5660,ConductionNL/openregister#22278,ConductionNL/.github#1181
+- 2026-12-30T18:40:32Z ag-7 end ConductionNL/pipelinq#5660 correction to the line above: kpis, liability and tiers now read the loyalty template (head 32da9bc6, no PR yet; next: screen and exports, then 4.2 and 5.1)
+- 2026-12-30T18:40:32Z ag-7 run-end 34m reason:other: correction of the earlier run-end line, which was written at 31m; worked on until the window closed stories:ConductionNL/pipelinq#5660,ConductionNL/openregister#22278,ConductionNL/.github#1181
 2026-12-30T18:38:44Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:44:28Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:51:28Z ag-8 end ConductionNL/openregister#22419 seed card PR #22686; openregister#22278 slice PR #22688 (JSON export translations) plus not-built findings; openregister#21506 updated #22264/#22493 from base so CI runs; fix PRs into feature/refactoring pipelinq#6693, keepiq#3137, buildiq#2930; reviews: nextcloud-vue#3842, keepiq#3129, openregister#22651 approved; humaniq#2179 CHANGES (new class untested); promotions integriq#6009, pipelinq#6691, keepiq#3134, buildiq#2928 CHANGES (new red checks, named)
+- 2026-12-30T18:51:28Z ag-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#22419,ConductionNL/openregister#22278,ConductionNL/openregister#21506,ConductionNL/openregister#21762
+2026-12-30T19:05:57Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
