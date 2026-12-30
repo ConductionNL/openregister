@@ -34,20 +34,20 @@ use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Controller\CrossRegisterReportController
- * @uses   \OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\CrossRegisterReportController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class CrossRegisterReportControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;

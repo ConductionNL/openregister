@@ -13,14 +13,14 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The id checks of the whole-table deletions: 400 for an id that is not numeric,
  * 404 for one that names nothing, null for one that is fine.
- *
- * @covers \OCA\OpenRegister\Controller\Support\BulkTableIds
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\BulkTableIds::class)]
 final class BulkTableIdsTest extends TestCase {
 
 	public function testAnExistingSchemaPassesAndIsLookedUpAsAnInteger(): void {

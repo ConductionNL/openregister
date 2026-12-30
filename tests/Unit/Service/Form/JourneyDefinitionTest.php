@@ -16,14 +16,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 use OCA\OpenRegister\Kernel\Contracts\ConditionHoldsInterface;
 use OCA\OpenRegister\Service\Form\JourneyDefinition;
 use OCA\OpenRegister\Service\Form\LocalConditionEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Steps, field scope, next rules and access of a stored journey.
- *
- * @covers \OCA\OpenRegister\Service\Form\JourneyDefinition
- * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
 class JourneyDefinitionTest extends TestCase {
 
 	/**

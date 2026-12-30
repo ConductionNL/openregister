@@ -78,6 +78,12 @@ class IndexReconciliationProbes {
 	private const VECTORS = 'openregister_vectors';
 
 	/**
+	 * The app config key that says the object index is complete; the same key ObjectIndexMapper::COMPLETE_KEY writes.
+	 * Spelled here so this class does not depend on the database layer.
+	 */
+	private const OBJECT_INDEX_COMPLETE_KEY = 'object_index_complete';
+
+	/**
 	 * The scope of a file the index should hold, as the extraction backlog reads it.
 	 *
 	 * @var array<string, string>
@@ -104,7 +110,7 @@ class IndexReconciliationProbes {
 	}//end __construct()
 
 	/**
-	 * The five probes, keyed by slug.
+	 * The probes, keyed by slug.
 	 *
 	 * @return array<string, array<string, mixed>> The probes.
 	 *
@@ -117,13 +123,14 @@ class IndexReconciliationProbes {
 			$probes[$slug]  = $probe;
 		}
 
-		$probes['index-embedding-missing']['skip'] = $this->embeddingSkipReason();
+		$probes['index-embedding-missing']['skip']     = $this->embeddingSkipReason();
+		$probes['index-object-chunk-orphaned']['skip'] = $this->objectIndexSkipReason();
 
 		return $probes;
 	}//end probes()
 
 	/**
-	 * The five probes, keyed by slug, each naming the static method that builds its query.
+	 * The probes, keyed by slug, each naming the static method that builds its query.
 	 *
 	 * Read once per process from index-reconciliation-probes.json beside this class. The
 	 * embedding probe's `skip` is filled in by probes() from the file settings.
@@ -201,6 +208,47 @@ class IndexReconciliationProbes {
 			$qb->andWhere($qb->expr()->notLike('fc.path', $qb->createNamedParameter(self::FILE_SCOPE[$excluded])));
 		}
 	}//end excludeNonUserPaths()
+
+	/**
+	 * Why the orphaned-object-chunk probe does not run, or null when it does.
+	 *
+	 * The probe calls a chunk orphaned when its uuid is not in the object index, and its repair deletes it.
+	 * Until the index backfill has finished, or after a failed index write marked it incomplete, live objects
+	 * are missing from the index, so the probe would report their chunks and the repair would delete them.
+	 *
+	 * @return string|null The reason, or null once the object index is complete.
+	 */
+	private function objectIndexSkipReason(): ?string {
+		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::OBJECT_INDEX_COMPLETE_KEY, '0') !== '1') {
+			return 'The object index is not complete yet, so a missing object cannot be told from one the index has not read.';
+		}
+
+		return null;
+	}//end objectIndexSkipReason()
+
+	/**
+	 * Object chunks whose object is no longer in the object index.
+	 *
+	 * Matched by the object's uuid, the key the chunks are written under. Objects live in per-register
+	 * magic tables, and the object index is the one table that lists every one of them, a soft-deleted
+	 * object included (its chunks are kept until it is deleted for good).
+	 *
+	 * @param IQueryBuilder $qb The query builder.
+	 *
+	 * @return IQueryBuilder The query.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md
+	 */
+	public static function orphanedObjectChunksQuery(IQueryBuilder $qb): IQueryBuilder {
+		$sub = $qb->getConnection()->getQueryBuilder();
+		$sub->select('uuid')->from('openregister_object_index');
+
+		return $qb->select('ch.id', 'ch.source_uuid', 'ch.chunk_index')
+			->from(self::CHUNKS, 'ch')
+			->where($qb->expr()->eq('ch.source_type', $qb->createNamedParameter('object')))
+			->andWhere($qb->expr()->isNotNull('ch.source_uuid'))
+			->andWhere($qb->expr()->notIn('ch.source_uuid', $qb->createFunction($sub->getSQL())));
+	}//end orphanedObjectChunksQuery()
 
 	/**
 	 * File chunks whose file is no longer in the file cache.

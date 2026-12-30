@@ -23,20 +23,21 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IUserManager;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Pins the notification row and the web-push jobs NcNotificationSender produces.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\InAppNotice
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NoticeContent
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NoticeRule
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PushRideAlong
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\InAppNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeContent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeRule::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PushRideAlong::class)]
 class NcNotificationSenderCharacterisationTest extends TestCase
 {
 

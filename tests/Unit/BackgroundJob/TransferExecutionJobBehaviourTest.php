@@ -134,7 +134,8 @@ class TransferExecutionJobBehaviourTest extends TestCase {
 		$this->transferService->method('executeAttempt')->willThrowException(new \RuntimeException('boom'));
 
 		$saved = null;
-		$this->recordService->expects($this->once())->method('saveTransferList')->willReturnCallback(
+		// The first save is the in-progress write before the attempt, the second the reschedule.
+		$this->recordService->expects($this->exactly(2))->method('saveTransferList')->willReturnCallback(
 			function (array $list) use (&$saved): array {
 				$saved = $list;
 				return $list;
@@ -166,7 +167,7 @@ class TransferExecutionJobBehaviourTest extends TestCase {
 		$this->config['edepot_transport'] = 'sftp';
 		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1']);
 		$this->transferService->expects($this->once())->method('executeAttempt')
-			->with(['uuid' => 't1'], $this->identicalTo($this->sftp), 1)
+			->with(['uuid' => 't1', 'status' => 'in_progress'], $this->identicalTo($this->sftp), 1)
 			->willReturn(['uuid' => 't1', 'status' => 'completed']);
 
 		$this->runJob(['transferListId' => 't1']);
@@ -176,7 +177,7 @@ class TransferExecutionJobBehaviourTest extends TestCase {
 		$this->config['edepot_transport'] = 'openconnector';
 		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1']);
 		$this->transferService->expects($this->once())->method('executeAttempt')
-			->with(['uuid' => 't1'], $this->identicalTo($this->oc), 1)
+			->with(['uuid' => 't1', 'status' => 'in_progress'], $this->identicalTo($this->oc), 1)
 			->willReturn(['uuid' => 't1', 'status' => 'completed']);
 
 		$this->runJob(['transferListId' => 't1']);
@@ -185,7 +186,7 @@ class TransferExecutionJobBehaviourTest extends TestCase {
 	public function testRestTransportIsTheDefault(): void {
 		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1']);
 		$this->transferService->expects($this->once())->method('executeAttempt')
-			->with(['uuid' => 't1'], $this->identicalTo($this->rest), 1)
+			->with(['uuid' => 't1', 'status' => 'in_progress'], $this->identicalTo($this->rest), 1)
 			->willReturn(['uuid' => 't1', 'status' => 'completed']);
 
 		$this->runJob(['transferListId' => 't1']);

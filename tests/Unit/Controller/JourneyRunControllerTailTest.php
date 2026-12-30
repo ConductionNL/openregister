@@ -38,6 +38,9 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(JourneyRunController::class)]
 #[UsesClass(FormSubmitter::class)]
 #[UsesClass(JourneyStepInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunSubject::class)]
 final class JourneyRunControllerTailTest extends TestCase {
 
 	public function testAStepThatIsNotAStringAndAnswersThatAreNotAnObjectReachTheRunAsAbsent(): void {

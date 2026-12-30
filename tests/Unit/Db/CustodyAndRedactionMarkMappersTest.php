@@ -23,17 +23,18 @@ use OCA\OpenRegister\Db\OriginalCustody;
 use OCA\OpenRegister\Db\OriginalCustodyMapper;
 use OCA\OpenRegister\Db\RedactionReviewMarkMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Neither mapper had a test that built it: the services that use them mock them.
- *
- * @covers \OCA\OpenRegister\Db\OriginalCustodyMapper
- * @covers \OCA\OpenRegister\Db\RedactionReviewMarkMapper
- * @uses   \OCA\OpenRegister\Db\OriginalCustody
- * @uses   \OCA\OpenRegister\Db\RedactionReviewMark
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\OriginalCustodyMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RedactionReviewMarkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\OriginalCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RedactionReviewMark::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CustodyAndRedactionMarkMappersTest extends TestCase {
 	use RecordsQueries;
 

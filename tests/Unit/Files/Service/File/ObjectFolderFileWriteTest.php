@@ -28,16 +28,16 @@ use OCA\OpenRegister\Service\File\MalwareScanRefusal;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\ObjectFolderFileWrite
- * @uses   \OCA\OpenRegister\Service\File\FileTarget
- * @uses   \OCA\OpenRegister\Service\File\FileUpload
- * @uses   \OCA\OpenRegister\Service\File\MalwareScanRefusal
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderFileWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\MalwareScanRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ObjectFolderFileWriteTest extends TestCase {
 
 	private FileServiceInterface&MockObject $fileService;

@@ -19,63 +19,65 @@ use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A PDF's page images go through the image seam in the same anonymisation as its text.
  *
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
- * @uses \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
- * @uses \OCA\OpenRegister\Service\File\ImageBurner
- * @uses \OCA\OpenRegister\Service\File\ImageRedactionService
- * @uses \OCA\OpenRegister\Service\File\ImageRegion
- * @uses \OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry
- * @uses \OCA\OpenRegister\Service\File\ImageRegionNotBurnableException
- * @uses \OCA\OpenRegister\Service\File\OcrWordLocator
- * @uses \OCA\OpenRegister\Service\File\OcrWords
- * @uses \OCA\OpenRegister\Service\File\OfficeMediaBurner
- * @uses \OCA\OpenRegister\Service\File\PdfImageBurner
- * @uses \OCA\OpenRegister\Service\File\PdfPageBlanker
- * @uses \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Db\GdprEntity
- * @uses \OCA\OpenRegister\Exception\PdfAnonymisationException
- * @uses \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @uses \OCA\OpenRegister\Files\Db\Chunk
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses \OCA\OpenRegister\Files\Service\File\MaskForm
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderText
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
- * @uses \OCA\OpenRegister\Service\File\PdfImageDecoder
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegionNotBurnableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWordLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OfficeMediaBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfImageBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfPageBlanker::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\PdfAnonymisationException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\StructurePreservation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfImageDecoder::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 final class DocumentProcessingHandlerPdfImageTest extends TestCase {
 	use PdfAnonymiseHarness;
 

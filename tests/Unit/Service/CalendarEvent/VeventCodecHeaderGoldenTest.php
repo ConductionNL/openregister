@@ -29,13 +29,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\CalendarEvent;
 use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Service\CalendarEvent\VeventCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\CalendarEvent\VeventDraft;
 
-/**
- * @covers \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
- * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventDraft
- */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarEvent\VeventCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\VeventDraft::class)]
 class VeventCodecHeaderGoldenTest extends TestCase {
 
 	/**

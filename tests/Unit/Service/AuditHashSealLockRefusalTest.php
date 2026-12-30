@@ -19,6 +19,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -27,9 +28,8 @@ use RuntimeException;
 
 /**
  * Re-seal and keyed-chain start refuse on a held lock; a held lock is never re-taken; untombstoned rows need no ledger lookup.
- *
- * @covers \OCA\OpenRegister\Service\AuditHashService
  */
+#[CoversClass(\OCA\OpenRegister\Service\AuditHashService::class)]
 class AuditHashSealLockRefusalTest extends TestCase {
 
 	/**

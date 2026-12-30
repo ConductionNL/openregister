@@ -27,16 +27,16 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Each reading reports the configured value, a default, or null when it cannot be read.
- *
- * @covers \OCA\OpenRegister\Service\Hardening\PlatformSecurityReader
- * @covers \OCA\OpenRegister\Service\Hardening\PlatformConfiguration
  */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\PlatformSecurityReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\PlatformConfiguration::class)]
 final class PlatformSecurityReaderTest extends TestCase {
 
 	private IConfig&MockObject $config;

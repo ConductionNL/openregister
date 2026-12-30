@@ -45,23 +45,23 @@ use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Config\Types\FlowShareableConfigType
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDefinitions
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDefinitionVersions
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNewOwnership
- * @uses   \OCA\OpenRegister\Db\Flow\FlowJson
- * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
- * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Config\Types\FlowShareableConfigType::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionVersions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNewOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowShareableConfigTypeGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/flow-shareable-config-golden.json';
 

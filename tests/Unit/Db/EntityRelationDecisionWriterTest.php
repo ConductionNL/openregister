@@ -31,16 +31,21 @@ use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Db\EntityRelationDecisionWriter
- *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationDecisionWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DecisionMetadataEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionStore::class)]
 class EntityRelationDecisionWriterTest extends TestCase {
 
 	private EntityRelationMapper&MockObject $mapper;

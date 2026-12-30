@@ -16,16 +16,17 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
 use OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor
- * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException
- * @uses \OCA\OpenRegister\AppHost\Observability\DescriptorValue
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthCheckTarget
- *
  * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\DescriptorValue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckTarget::class)]
 class HealthCheckDescriptorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/health-check-descriptor-golden.json';
 

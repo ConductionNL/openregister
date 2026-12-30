@@ -33,24 +33,24 @@ use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\LegalHoldService;
 use OCA\OpenRegister\Service\Archival\LinkedRetentionConflictFinder;
 use OCA\OpenRegister\Service\Archival\ReferencingSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\LinkedRetentionConflictFinder
- * @uses   \OCA\OpenRegister\Service\Archival\ReferencingSchema
- * @uses   \OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator
- * @uses   \OCA\OpenRegister\Service\Archival\LegalHoldService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\LinkedRetentionConflictFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ReferencingSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\LegalHoldService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LinkedRetentionConflictFinderEdgesTest extends TestCase {
 
 	private const CASE = '11111111-0000-4000-8000-000000000042';

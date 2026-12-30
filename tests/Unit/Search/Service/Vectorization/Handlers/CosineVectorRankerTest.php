@@ -27,14 +27,14 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Vectorization\Handlers;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\CosineVectorRanker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\CosineVectorRanker
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\CosineVectorRanker::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec::class)]
 class CosineVectorRankerTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */

@@ -223,6 +223,7 @@ class TransferExecutionJob extends QueuedJob {
 		}
 
 		$run->list = $list;
+		$this->markInProgress(run: $run);
 		$this->attempt(run: $run);
 
 		$this->settle(run: $run);
@@ -269,6 +270,29 @@ class TransferExecutionJob extends QueuedJob {
 
 		return (string)$argument['transferListId'];
 	}//end transferListIdOf()
+
+	/**
+	 * Save the list as in progress before the transport is called, so the audit trail holds the status.
+	 *
+	 * A list already in progress (a retry, saved by reschedule) is not written again.
+	 *
+	 * @param TransferAttemptRun $run The run; its list gets the in-progress status.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
+	 */
+	private function markInProgress(TransferAttemptRun $run): void {
+		if (($run->list['status'] ?? '') === TransferListServiceInterface::STATUS_IN_PROGRESS) {
+			return;
+		}
+
+		$run->list['status'] = TransferListServiceInterface::STATUS_IN_PROGRESS;
+		$saved = $this->transferRecords->saveTransferList($run->list);
+		if ($saved !== []) {
+			$run->list = $saved;
+		}
+	}//end markInProgress()
 
 	/**
 	 * Run one attempt; an unexpected throw counts as a partially failed attempt.

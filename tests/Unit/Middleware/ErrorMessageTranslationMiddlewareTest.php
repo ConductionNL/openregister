@@ -18,22 +18,22 @@ use OCA\OpenRegister\Middleware\Support\ErrorMessageTemplates;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-I18N-BE-001 (openregister#1904).
- *
- * @covers \OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware
- *
- * @uses \OCA\OpenRegister\Service\ObjectSource\DbalWriteException
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses \OCA\OpenRegister\Exception\SchemaImportException
- * @uses \OCA\OpenRegister\Service\CapturedTime
- * @uses \OCA\OpenRegister\Db\Flow\FlowShares
- * @uses \OCA\OpenRegister\Exception\ObjectExistsException
- * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaImportException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CapturedTime::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowShares::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectExistsException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNote::class)]
 class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 	/**

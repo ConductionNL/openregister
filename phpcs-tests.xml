@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<ruleset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="openregister-tests" xsi:noNamespaceSchemaLocation="phpcs.xsd">
+    <description>
+        Test files: calls to our own code and to PHPUnit pass named arguments.
+        Only the named-parameters sniff runs here; scripts/phpcs-tests.sh feeds it
+        every file under tests/ except the ones listed in .phpcs-tests-baseline.txt.
+    </description>
+
+    <rule ref="./vendor/conduction/hydra-gates/quality-config/phpcs-custom-sniffs/CustomSniffs/Sniffs/Functions/NamedParametersSniff.php">
+        <type>error</type>
+    </rule>
+</ruleset>

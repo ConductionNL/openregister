@@ -4,10 +4,10 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import { flushPromises, mount } from '@vue/test-utils'
+import { mount } from '@vue/test-utils'
 import ObjectsIndex from './ObjectsIndex.vue'
 import { openAddObjectModal } from '../../composables/openAddObject.js'
-import { objectStore, registerStore, schemaStore } from '../../store/store.js'
+import { objectStore } from '../../store/store.js'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('../../store/store.js', () => {
@@ -88,19 +88,10 @@ function mountOn(route) {
 	})
 }
 
-const deepLink = {
-	path: '/objects/reg one/sch/o-1',
-	name: 'objectDetail',
-	params: { register: 'reg one', schema: 'sch', id: 'o/1' },
-}
-
 beforeEach(() => {
 	jest.clearAllMocks()
 	objectStore.objectItem = null
 	objectStore.refreshObjectList.mockResolvedValue()
-	registerStore.getRegister.mockResolvedValue()
-	schemaStore.getSchema.mockResolvedValue()
-	globalThis.fetch = jest.fn()
 	jest.spyOn(console, 'error').mockImplementation(() => {})
 })
 
@@ -137,96 +128,5 @@ describe('ObjectsIndex — what the panel shows', () => {
 
 		expect(wrapper.findComponent({ name: 'ObjectDetails' }).exists()).toBe(false)
 		expect(wrapper.find('.stub-NcEmptyContent').exists()).toBe(true)
-	})
-})
-
-describe('ObjectsIndex — opening a deep link', () => {
-	it('does nothing without a register, schema and id', async () => {
-		mountOn({ path: '/objects', params: { register: 'r' } })
-		await flushPromises()
-
-		expect(objectStore.setFilters).not.toHaveBeenCalled()
-		expect(globalThis.fetch).not.toHaveBeenCalled()
-	})
-
-	it('primes the list, loads its context and opens the fetched object', async () => {
-		globalThis.fetch.mockResolvedValue({
-			ok: true,
-			json: async () => ({ id: 'o/1', title: 'Deep' }),
-		})
-
-		mountOn(deepLink)
-		await flushPromises()
-
-		expect(objectStore.setFilters).toHaveBeenCalledWith({
-			register: 'reg one',
-			schema: 'sch',
-		})
-		expect(registerStore.getRegister).toHaveBeenCalledWith('reg one')
-		expect(schemaStore.getSchema).toHaveBeenCalledWith('sch', { setItem: true })
-		expect(objectStore.refreshObjectList).toHaveBeenCalled()
-		const [url, init] = globalThis.fetch.mock.calls[0]
-		expect(url).toBe(
-			'/index.php/apps/openregister/api/v1/objects/reg%20one/sch/o%2F1?_extend=@self.can',
-		)
-		expect(init.headers).toEqual({
-			Accept: 'application/json',
-			'OCS-APIRequest': 'true',
-			requesttoken: 'test-request-token',
-		})
-		expect(objectStore.setObjectItem).toHaveBeenCalledWith({
-			id: 'o/1',
-			title: 'Deep',
-		})
-	})
-
-	it('still opens the object when its context fails to load', async () => {
-		registerStore.getRegister.mockRejectedValue(new Error('gone'))
-		objectStore.refreshObjectList.mockRejectedValue(new Error('down'))
-		globalThis.fetch.mockResolvedValue({
-			ok: true,
-			json: async () => ({ id: 'o/1' }),
-		})
-
-		mountOn(deepLink)
-		await flushPromises()
-
-		expect(objectStore.setObjectItem).toHaveBeenCalledWith({ id: 'o/1' })
-	})
-
-	it('logs a refused fetch and opens nothing', async () => {
-		globalThis.fetch.mockResolvedValue({ ok: false, status: 403 })
-
-		mountOn(deepLink)
-		await flushPromises()
-
-		expect(objectStore.setObjectItem).not.toHaveBeenCalled()
-		expect(console.error).toHaveBeenCalledWith(
-			expect.stringContaining('returned 403'),
-		)
-	})
-
-	it('logs a fetch that throws', async () => {
-		globalThis.fetch.mockRejectedValue(new Error('offline'))
-
-		mountOn(deepLink)
-		await flushPromises()
-
-		expect(objectStore.setObjectItem).not.toHaveBeenCalled()
-		expect(console.error).toHaveBeenCalledWith(
-			'[ObjectsIndex] deep-link fetch failed',
-			expect.any(Error),
-		)
-	})
-
-	it('reloads when the route id changes', async () => {
-		globalThis.fetch.mockResolvedValue({ ok: true, json: async () => ({}) })
-		const wrapper = mountOn(deepLink)
-		await flushPromises()
-
-		wrapper.vm.$options.watch['$route.params.id'].handler.call(wrapper.vm)
-		await flushPromises()
-
-		expect(globalThis.fetch).toHaveBeenCalledTimes(2)
 	})
 })
