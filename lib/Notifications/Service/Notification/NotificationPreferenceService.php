@@ -111,9 +111,10 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 
 	/**
 	 * The channels a person can switch per notification. Webhook and Talk are
-	 * broadcast once per rule, so nobody can opt in or out of them.
+	 * broadcast once per rule, so nobody can opt in or out of them. `sms` is
+	 * per recipient and opt-in: it goes only to a person who switched it on.
 	 */
-	public const PER_RECIPIENT_CHANNELS = ['nc-notification', 'email', 'activity', 'web-push'];
+	public const PER_RECIPIENT_CHANNELS = ['nc-notification', 'email', 'activity', 'web-push', 'sms'];
 
 	/**
 	 * The opt-in channels a rule declares: delivered only to someone who

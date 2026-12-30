@@ -31,17 +31,17 @@ use OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener;
 use OCA\OpenRegister\Service\File\FolderAccessDenial;
 use OCA\OpenRegister\Service\File\FolderBindRun;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\FolderAccessDenial
- * @uses   \OCA\OpenRegister\Service\File\FolderBindRun
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\FolderAccessDeniedEvent
- * @uses \OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\FolderAccessDenial::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderBindRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FolderAccessDeniedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FolderAccessDenialTest extends TestCase {
 
 	public function testRecordsTheDeniedFolderUnderTheActingUserAndTheObjectScope(): void {

@@ -35,18 +35,19 @@ use OCP\ICacheFactory;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\GitHubIssueSubmitter
- * @uses   \OCA\OpenRegister\Controller\Support\GitHubIssuesDomain
- * @uses   \OCA\OpenRegister\Controller\Support\GitHubIssuesPlatform
- * @uses   \OCA\OpenRegister\Controller\Support\GitHubIssuesControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\GitHubIssueSubmitter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssuesDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssuesPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssuesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubFailureResponses::class)]
 class GitHubIssuesControllerGuardGapsTest extends TestCase {
 
 	private RateLimiterService&MockObject $rateLimiter;

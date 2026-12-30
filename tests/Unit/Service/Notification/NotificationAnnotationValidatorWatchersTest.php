@@ -28,8 +28,6 @@ use PHPUnit\Framework\TestCase;
  * A rule addressed to `"yes"` rather than `true` would pass silently and then
  * address nobody, every night, with nothing in any log to say so. Catching it
  * at save time is the whole point of the check.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator
  */
 class NotificationAnnotationValidatorWatchersTest extends TestCase {
 

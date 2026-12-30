@@ -24,13 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Service\Schemas\ProcessingAnnotationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The faults of a processing annotation block.
  *
- * @covers \OCA\OpenRegister\Service\Schemas\ProcessingAnnotationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ProcessingAnnotationValidator::class)]
 final class ProcessingAnnotationValidatorTest extends TestCase {
 
 	/**
