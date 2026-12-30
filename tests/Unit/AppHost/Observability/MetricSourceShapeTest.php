@@ -14,15 +14,16 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Observability;
 
 use OCA\OpenRegister\AppHost\Observability\MetricSourceShape;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\AppHost\Observability\MetricSourceShape
  *
  * @uses \OCA\OpenRegister\AppHost\Observability\DescriptorValue
  * @uses \OCA\OpenRegister\AppHost\Observability\MetricDescriptor
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\MetricSourceShape::class)]
 final class MetricSourceShapeTest extends TestCase {
 
 	/**

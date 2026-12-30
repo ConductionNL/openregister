@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Lifecycle;
 
 use OCA\OpenRegister\Lifecycle\GuardResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * GuardResult is allowed without a message, or denied with one.
- *
- * @covers \OCA\OpenRegister\Lifecycle\GuardResult
  */
+#[CoversClass(\OCA\OpenRegister\Lifecycle\GuardResult::class)]
 final class GuardResultTest extends TestCase {
 	/**
 	 * An allowed result carries no message.
