@@ -14,7 +14,6 @@
 	<SearchSideBar v-else-if="$route.path.startsWith('/tables')" />
 	<RegisterSideBar v-else-if="/^\/registers\/.+/.test($route.path)" />
 	<RegistersSideBar v-else-if="$route.path.startsWith('/registers')" />
-	<DeletedSideBar v-else-if="$route.path.startsWith('/deleted')" />
 	<EntitiesSideBar v-else-if="$route.path.startsWith('/entities')" />
 	<AuditTrailSideBar v-else-if="$route.path.startsWith('/audit-trails')" />
 	<SearchTrailSideBar v-else-if="$route.path.startsWith('/search-trails')" />
@@ -50,9 +49,6 @@ import RegistersSideBar from './register/RegistersSideBar.vue'
 // own chunk when its route first shows it; imported statically, they and
 // their styles (inserted when the module runs) were part of the code every
 // OpenRegister page evaluates before it renders.
-const DeletedSideBar = defineAsyncComponent(
-	() => import('./deleted/DeletedSideBar.vue'),
-)
 const EntitiesSideBar = defineAsyncComponent(
 	() => import('./entities/EntitiesSideBar.vue'),
 )
@@ -73,7 +69,6 @@ export default {
 		DashboardSideBar,
 		RegisterSideBar,
 		RegistersSideBar,
-		DeletedSideBar,
 		EntitiesSideBar,
 		AuditTrailSideBar,
 		SearchTrailSideBar,

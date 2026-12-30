@@ -16,10 +16,6 @@ jest.mock('./dashboard/DashboardSideBar.vue', () => ({
 		template: '<i class="DashboardSideBar" />',
 	},
 }))
-jest.mock('./deleted/DeletedSideBar.vue', () => ({
-	__esModule: true,
-	default: { name: 'DeletedSideBar', template: '<i class="DeletedSideBar" />' },
-}))
 jest.mock('./entities/EntitiesSideBar.vue', () => ({
 	__esModule: true,
 	default: { name: 'EntitiesSideBar', template: '<i class="EntitiesSideBar" />' },
@@ -72,7 +68,6 @@ describe('SideBars', () => {
 		['/tables', 'SearchSideBar'],
 		['/registers/5', 'RegisterSideBar'],
 		['/registers', 'RegistersSideBar'],
-		['/deleted', 'DeletedSideBar'],
 		['/entities', 'EntitiesSideBar'],
 		['/audit-trails', 'AuditTrailSideBar'],
 		['/search-trails', 'SearchTrailSideBar'],
@@ -82,5 +77,9 @@ describe('SideBars', () => {
 
 	it('shows no sidebar on a route without one', async () => {
 		expect(await shownFor('/schemas')).toEqual([])
+	})
+
+	it('leaves /deleted to the declared index page, which draws its own sidebar', async () => {
+		expect(await shownFor('/deleted')).toEqual([])
 	})
 })

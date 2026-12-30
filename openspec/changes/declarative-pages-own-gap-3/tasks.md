@@ -9,7 +9,8 @@
   - [ ] 1.4c The sidebar's filters (register, schema, deleted by, deleted since) and search reach the endpoint from the declared page (`sourceConfig.searchFields`, or DeletedSideBar publishing to the page), and its statistics stay.
     - Done: register and schema. The deleted endpoint answers `facets.register` and `facets.schema` (`DeletedFacetTally`), and the page declares them as source facets with `searchFields`. The pickers show ids with counts until nextcloud-vue can label a source facet through a formatter.
     - Done: the deleted list takes `deletedUntil` (ISO 8601; a bare date means the end of that day) beside `deletedSince`, so a `date-range` field can map to `range: ['deletedSince', 'deletedUntil']`.
-    - Open: that sidebar field in the manifest, deleted by (no endpoint parameter yet), and the sidebar's statistics on the declared page.
+    - Done: the page's own index sidebar (`config.sidebar`) offers the deletion date as a `date-range` field, mapped by `searchFields.deleted` to `deletedSince` and `deletedUntil`. `SideBars.vue` no longer mounts the hand-written `DeletedSideBar` on `/deleted`, so the page shows one sidebar.
+    - Open: deleted by (no endpoint parameter yet), and the deletion statistics and top deleters, which only `DeletedSideBar` drew. The declared index sidebar takes no extra tab from the manifest, so they need either a registered widget slot in nextcloud-vue's `CnIndexSidebar` or a home on the page itself.
   - [x] 1.4d Register and schema names instead of ids, and the title fallback the old page had, as column formatters (`src/deletedCellFormatters.js`, passed to CnAppRoot as `formatters`).
 - [ ] 1.5 `avg`: declare as the tabbed page; cut the Accountability, DSAR, Cases and Compliance content that is not an index into registered widgets.
 - [ ] 1.6 Delete `DeletedIndex`, `AvgIndex` and their CSS, or reduce them to the widgets a tab mounts; update registry entries and specs.

@@ -218,6 +218,9 @@
             "schema": {
               "param": "schema",
               "single": true
+            },
+            "deleted": {
+              "range": ["deletedSince", "deletedUntil"]
             }
           },
           "facets": [
@@ -234,6 +237,18 @@
               "allLabel": "All schemas"
             }
           ]
+        },
+        "sidebar": {
+          "enabled": true,
+          "fields": {
+            "deleted": {
+              "type": "string",
+              "format": "date",
+              "title": "Deletion date range",
+              "facetable": true,
+              "inputControl": "date-range"
+            }
+          }
         },
         "showAdd": false,
         "description": "Soft deleted items",

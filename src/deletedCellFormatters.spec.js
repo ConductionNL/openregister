@@ -71,11 +71,19 @@ describe('deletedCellFormatters', () => {
 		expect(source.searchFields).toEqual({
 			register: { param: 'register', single: true },
 			schema: { param: 'schema', single: true },
+			deleted: { range: ['deletedSince', 'deletedUntil'] },
 		})
 		expect(source.facets.map((facet) => [facet.field, facet.path])).toEqual([
 			['register', 'facets.register'],
 			['schema', 'facets.schema'],
 		])
+	})
+
+	it('offers the deletion date as a range in the page\'s own sidebar', () => {
+		const sidebar = manifest.pages.find((entry) => entry.id === 'deleted').config.sidebar
+
+		expect(sidebar.enabled).toBe(true)
+		expect(sidebar.fields.deleted).toMatchObject({ facetable: true, inputControl: 'date-range' })
 	})
 
 	it('is what the deleted page columns name', () => {
