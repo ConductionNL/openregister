@@ -125,7 +125,7 @@ final class SearchResultDeclaration {
 		foreach (self::KEYS as $key) {
 			$named = ($block[$key] ?? null);
 			if (self::isUnknownProperty(named: $named, properties: $properties) === true) {
-				$faults[] = self::ANNOTATION . '.' . $key . ' "' . (string)json_encode($named) . '" is not a property of this schema.';
+				$faults[] = self::ANNOTATION . '.' . $key . ' ' . (string)json_encode($named) . ' is not a property of this schema.';
 			}
 		}
 
