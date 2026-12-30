@@ -2313,3 +2313,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T23:40:10Z bb-13 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T23:42:51Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:50:01Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:18:47Z bb-2 end ConductionNL/openregister#20934 fixed conflict (base moved writes to BulkBatchWriter), FIXED posted; pipelinq#6424 approved; learniq#4182 and #4185 CHANGES (duplicate tests already on the stream); openregister#20925 released (large TransitionEngine conflict); filinq#3446 review refused by auto mode, unclaimed
+- 2026-12-30T00:18:47Z bb-2 run-end 33m reason:other: review queue left only claimed or large conflicts; coverage slices found no untested class; one review post refused by auto mode stories:ConductionNL/openregister#20934,ConductionNL/pipelinq#6424,ConductionNL/learniq#4182,ConductionNL/learniq#4185
