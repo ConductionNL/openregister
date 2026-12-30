@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
 use OCA\OpenRegister\Formats\UuidFormat;
@@ -2581,6 +2582,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 '_dedupOverride' => $options->policy->dedupOverride,
                 '_owner'         => $options->actor->owner,
                 '_organisation'  => $options->actor->organisation,
+                'row'            => $options->row,
             ]
         );
     }//end saveObject()
@@ -3378,7 +3380,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // check is made against. Not finding it here means the same thing it has
         // always meant — treat the write as a create with a caller-chosen UUID.
         try {
-            $run->stored = $this->assertMayUpdateStored(request: $request);
+            $run->stored = $this->assertMayUpdateStored(request: $request, known: ($run->options['row'] ?? null));
             return $run->stored->getUuid();
         } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
             $stored = $this->assertMayWriteUnseen(request: $request);
@@ -3496,7 +3498,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * Find the row a uuid names for this caller and ask the update permission on it.
      *
-     * @param SaveAccessRequest $request What the save asks for.
+     * @param SaveAccessRequest         $request What the save asks for.
+     * @param ObjectEntityInterface|null $known   The row the caller already read, reused when it is the row of this uuid, register and schema.
      *
      * @return ObjectEntity The stored row the caller may update.
      *
@@ -3504,9 +3507,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function assertMayUpdateStored(SaveAccessRequest $request): ObjectEntity
+    private function assertMayUpdateStored(SaveAccessRequest $request, ?ObjectEntityInterface $known=null): ObjectEntity
     {
-        $existingObject = $this->objectMapper->find(
+        $existingObject = $this->knownRowFor(request: $request, known: $known);
+        $existingObject ??= $this->objectMapper->find(
             identifier: $request->uuid,
             register: $this->currentRegister,
             schema: $this->currentSchema
@@ -3517,6 +3521,35 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $existingObject;
     }//end assertMayUpdateStored()
+
+    /**
+     * The row the caller already read, when it is the stored row this save names.
+     *
+     * @param SaveAccessRequest         $request What the save asks for.
+     * @param ObjectEntityInterface|null $known   The row the caller passed, if any.
+     *
+     * @return ObjectEntity|null The row to judge, or null when the save must find it.
+     *
+     * @spec exclude Private step of saveObject(); the rules live in assertMayUpdateStored().
+     */
+    private function knownRowFor(SaveAccessRequest $request, ?ObjectEntityInterface $known): ?ObjectEntity
+    {
+        // Only a scoped save: its own lookup is scoped, as the caller's read was.
+        $sameRow = ($known instanceof ObjectEntity
+            && $request->rbac === true
+            && $request->multitenancy === true
+            && $known->getUuid() === $request->uuid
+            && $this->currentRegister !== null
+            && $this->currentSchema !== null
+            && (string) $known->getRegister() === (string) $this->currentRegister->getId()
+            && (string) $known->getSchema() === (string) $this->currentSchema->getId());
+
+        if ($sameRow === true) {
+            return $known;
+        }
+
+        return null;
+    }//end knownRowFor()
 
     /**
      * Refuse an update of a row of another organisation that no marked update rule allows.

@@ -41,6 +41,9 @@ class ObjectSaveOptions {
 	 * @param array|null       $uploadedFiles Uploaded files from multipart/form-data.
 	 * @param SavePolicy       $policy        Events, validation, insert-only and duplicate-override choices.
 	 * @param SaveActor        $actor         The acting user and the owner the row is stamped with.
+	 * @param ObjectEntityInterface|null $row The stored row the caller already read for this uuid, register and
+	 *                                        schema. The save reuses it for its permission check instead of
+	 *                                        finding it again, and finds it as before when it is not that row.
 	 *
 	 * @phpstan-param array<array-key, mixed>|null $extend
 	 * @phpstan-param array<array-key, mixed>|null $uploadedFiles
@@ -56,6 +59,7 @@ class ObjectSaveOptions {
 		public readonly ?array $uploadedFiles=null,
 		public readonly SavePolicy $policy=new SavePolicy(),
 		public readonly SaveActor $actor=new SaveActor(),
+		public readonly ?ObjectEntityInterface $row=null,
 	) {
 	}//end __construct()
 }//end class
