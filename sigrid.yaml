@@ -43,6 +43,7 @@ components:
       - ".*/lib/Controller/Support/RawRequestBody[.]php"
       - ".*/lib/Controller/Support/RegisterAccessAudit[.]php"
       - ".*/lib/Controller/Support/RequestListPage[.]php"
+      - ".*/lib/Controller/Support/ResourceWrite[.]php"
       - ".*/lib/Controller/Support/RetentionPlatform[.]php"
       - ".*/lib/Controller/Support/SessionPrincipal[.]php"
       - ".*/lib/Controller/Support/TasksPlatform[.]php"
