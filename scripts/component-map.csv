@@ -7341,3 +7341,8 @@ Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
 Service/Integration/Providers/OutboundMessage.php,,Service,,,,,Kernel
 Service/Integration/Providers/MessageDispatcherInterface.php,,Service,,,,,Kernel
+Controller/SupportDiagnosticsController.php,,Controller,,,,,Platform
+Controller/SupportLogController.php,,Controller,,,,,Platform
+Controller/Support/SupportDiagnosticsControllerServices.php,,Controller,,,,,Platform
+Controller/Support/SupportLogControllerServices.php,,Controller,,,,,Platform
+Service/BugReport/,,Service,,,,,Platform
