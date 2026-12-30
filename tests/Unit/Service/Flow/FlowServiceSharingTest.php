@@ -432,4 +432,27 @@ final class FlowServiceSharingTest extends TestCase {
 
 		$this->assertSame(['flow-mine'], array_map(static fn (Flow $flow): ?string => $flow->getUuid(), $flows));
 	}//end testTheListReadsTheObjectsTheCallerSees()
+	/**
+	 * Read from the objects, the total counts the rows the list shows.
+	 *
+	 * @return void
+	 */
+	public function testTheTotalCountsTheListedObjects(): void {
+		$mine = new ObjectEntity();
+		$mine->setUuid('flow-mine');
+		$mine->setOwner('anja');
+		$mine->setOrganisation('org-a');
+		$unshared = new ObjectEntity();
+		$unshared->setUuid('flow-unshared');
+		$unshared->setOwner('erik');
+		$unshared->setOrganisation('org-a');
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects(self::once())
+			->method('searchObjects')
+			->with(self::callback(static fn (array $query): bool => $query['_limit'] === 1000 && $query['app'] === 'zaken'), true, true)
+			->willReturn([$mine, $unshared]);
+		$this->mapper->expects(self::never())->method('countFlows');
+
+		$this->assertSame(1, $this->service(uid: 'anja', source: $this->objectSource($objects))->count('zaken'));
+	}//end testTheTotalCountsTheListedObjects()
 }//end class

@@ -230,6 +230,12 @@ class FlowService implements FlowServiceInterface {
 			return 0;
 		}
 
+		$source = $this->definitions->source;
+		if ($source !== null && $source->readsObjects() === true) {
+			// The viewer is applied to the rows read, so the total counts the same rows the list shows.
+			return count($this->listFlows(query: ListQuery::unbounded(filters: ['app' => $app, 'applicationSlug' => $applicationSlug])));
+		}
+
 		$selection = new FlowSelection(
 			app: $app,
 			applicationSlug: $applicationSlug,

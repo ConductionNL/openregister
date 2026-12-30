@@ -11,5 +11,5 @@
 - [x] 2.2 Keep the trigger index and the read cache in step with object writes (`FlowObjectLookup` answers through `FlowReadCache`; `FlowObjectReadsListener` forgets it on every flow-object write and drops a deleted flow's index rows)
 - [x] 2.3 Unit tests for the port and the access check (`FlowFromObjectTest`, `FlowObjectLookupTest`, `FlowObjectReaderTest`, `FlowLookupSourceTest`, `FlowLocatorStoresLookupTest`, `FlowObjectReadsListenerTest`, `FlowServiceSharingTest`)
 - [x] 2.4 The flow list reads the objects when the setting is on (`FlowService::listFlows` and `findAll`, with their app, application, enabled, slug and configuration filters)
-- [ ] 2.5 `FlowService::count` reads the objects when the setting is on, so the list's total matches its rows
+- [x] 2.5 `FlowService::count` reads the objects when the setting is on, so the list's total matches its rows
 - [ ] 2.6 A Playwright test: with the setting on, another organisation's flow is not listed and opening it answers 404
