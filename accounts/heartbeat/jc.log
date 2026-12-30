@@ -1620,3 +1620,5 @@ pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
 - 2026-12-30T11:04:33Z jc-1 run-end 40m reason:other: ladder had no review work for jc-1 (own PRs approved or waiting), worked cleanup stream stories:ConductionNL/learniq#3615,ConductionNL/pipelinq#6323
 2026-12-30T11:07:42Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:14:58Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:54:07Z jc-8 end ConductionNL/openregister#16959 eleven U07 unit-size slice PRs into feature/refactoring (#22399 #22403 #22409 #22423 #22427 #22431 #22434 #22438 #22441 #22442 #22445)
+- 2026-12-30T11:54:07Z jc-8 run-end 40m reason:other: time used; review queue empty except the promotion Ruben approves himself, own red PR held by jc-2, worked cleanup stream stories:ConductionNL/openregister#16959
