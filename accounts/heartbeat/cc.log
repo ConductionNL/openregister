@@ -1998,3 +1998,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T17:49:35Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:54:13Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:03:41Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:39:20Z cc-4 end ConductionNL/learniq#3614 five coverage slices as PRs #4386-#4391; reviews: openregister#22378, #22350, #22639 approved, buildiq#2908 accepted; #22340 review refused by the safety check, unclaimed
+- 2026-12-30T18:39:20Z cc-4 run-end 40m reason:other: ladder worked, time used; no budget stop stories:ConductionNL/learniq#3614
