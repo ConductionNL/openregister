@@ -70,8 +70,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
- * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions
  * @uses \OCA\OpenRegister\Db\LockTerms
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Db\ObjectEntity

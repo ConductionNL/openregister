@@ -72,6 +72,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\TaskConflictException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\TaskCompletionCommand::class)]
 class PortalTaskControllerTest extends TestCase {
 
 	/**

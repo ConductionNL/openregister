@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(WebhookReceiverBreaker::class)]
 #[UsesClass(DependencyUnavailableException::class)]
 #[UsesClass(WebhookDeliveryAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
 final class WebhookReceiverBreakerTest extends TestCase {
 
 	/**

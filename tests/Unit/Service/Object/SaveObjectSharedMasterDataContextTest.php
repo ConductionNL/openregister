@@ -81,8 +81,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses \OCA\OpenRegister\Service\Rbac\AdminGate
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
- * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
@@ -127,8 +127,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses   \OCA\OpenRegister\Service\Object\TranslationScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
- * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions

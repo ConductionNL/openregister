@@ -1970,6 +1970,7 @@ Service/Configuration/ApplicationRegisterImport.php,,Service,,,,,Configuration
 Service/Configuration/ApplicationRegisterStore.php,,Service,,,,,Configuration
 Service/Configuration/ExportHandlerMappers.php,15,Service,Configuration,Configuration/Service/Configuration/ExportHandlerMappers.php,0,,Configuration
 Service/Configuration/ImportActingUser.php,183,Service,Configuration,Configuration/Service/Configuration/ImportActingUser.php,0,,Configuration
+Service/Configuration/RegisterSchemaLinks.php,144,Service,Configuration,Configuration/Service/Configuration/RegisterSchemaLinks.php,0,,Configuration
 Service/Configuration/RegisterScopedSchemaIds.php,224,Service,Configuration,Configuration/Service/Configuration/RegisterScopedSchemaIds.php,0,,Configuration
 Service/FieldEncryptionKeyRing.php,,Service,,,,,Core
 Service/Object/ExpiredDraftLister.php,267,Service,Service,Service/Object/ExpiredDraftLister.php,0,,Core
@@ -2211,6 +2212,9 @@ Search/Service/Reporting/ReportSectionQuery.php,90,Search,Search,Search/Service/
 Search/Service/Reporting/ReportSectionSource.php,25,Search,Search,Search/Service/Reporting/ReportSectionSource.php,0,,Search
 Search/Service/Reporting/ReportSeriesForecast.php,,Search,,,,,Search
 Search/Service/Reporting/ReportGroupLabel.php,,Search,,,,,Search
+Search/Service/Reporting/ReportInstanceObjects.php,,Search,,,,,Search
+Search/Service/Reporting/ReportInstanceRoute.php,,Search,,,,,Search
+Search/Service/Reporting/ReportSectionReaders.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateGenerator.php,130,Search,Search,Search/Service/Reporting/ReportTemplateGenerator.php,0,,Search
 Search/Service/Reporting/SpreadsheetReportWriter.php,189,Search,Search,Search/Service/Reporting/SpreadsheetReportWriter.php,0,,Search
 Search/Service/Search/PlaceholderResolver.php,84,Search,Search,Search/Service/Search/PlaceholderResolver.php,0,301,Core
@@ -2854,6 +2858,7 @@ Service/Export/Odt/WoffUnwrapper.php,198,Service,Configuration,Configuration/Ser
 Service/Export/Odt/OdtTableBuilder.php,93,Service,Configuration,Configuration/Service/Export/Odt/OdtTableBuilder.php,0,,Configuration
 Service/Export/Odt/OdtWriter.php,125,Service,Configuration,Configuration/Service/Export/Odt/OdtWriter.php,0,224,Configuration
 Service/Export/Odt/VisibleText.php,22,Service,Configuration,Configuration/Service/Export/Odt/VisibleText.php,0,,Configuration
+Service/Export/RecordPdfHeading.php,12,Service,Configuration,Configuration/Service/Export/RecordPdfHeading.php,0,,Configuration
 Service/Export/RecordPdfRows.php,30,Service,Configuration,Configuration/Service/Export/RecordPdfRows.php,0,,Configuration
 Service/Export/RowsPdfSection.php,60,Service,Configuration,Configuration/Service/Export/RowsPdfSection.php,0,,Configuration
 Service/Export/XmlNamedValue.php,60,Service,Configuration,Configuration/Service/Export/XmlNamedValue.php,0,,Configuration
@@ -3883,6 +3888,7 @@ Service/Rbac/GrantHolderCeiling.php,,Service,,,,,Core
 Service/Rbac/GrantManageGuard.php,46,Service,Access,Access/Service/Rbac/GrantManageGuard.php,0,,Core
 Service/Rbac/GrantRuleFit.php,77,Service,Access,Access/Service/Rbac/GrantRuleFit.php,0,,Core
 Service/Rbac/HierarchyAnnotationValidator.php,170,Service,Service,Service/Rbac/HierarchyAnnotationValidator.php,0,,Core
+Service/Rbac/HierarchyColumnCatalogue.php,,Service,Access,Access/Service/Rbac/HierarchyColumnCatalogue.php,0,,Core
 Service/Rbac/HierarchyDescender.php,244,Service,Access,Access/Service/Rbac/HierarchyDescender.php,0,87,Core
 Service/Rbac/HierarchyGrantExpander.php,206,Service,Access,Access/Service/Rbac/HierarchyGrantExpander.php,0,109,Core
 Service/Rbac/InheritedGrantLister.php,76,Service,Access,Access/Service/Rbac/InheritedGrantLister.php,0,,Core
@@ -6207,7 +6213,7 @@ Db/AuditTrail/AuditedChange.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditedChangeDetails.php,,Db,,,,,Kernel
 Db/AuditTrail/HardeningChange.php,,Db,,,,,Kernel
 Db/AuditTrail/RegisterAuditEvent.php,,Db,,,,,Kernel
-Db/AuditTrail/SlugBackfill.php,,Db,,,,,Core
+Kernel/Contracts/Core/Audit/SlugBackfill.php,,Kernel,,,,,Core
 Search/Service/ExampleSet/ExampleSetViewRowsInterface.php,,Search,,,,,Configuration
 Service/Capability/ToolGrantCoordinates.php,,Service,,,0,,Integrations
 Kernel/Contracts/TaskSequenceInterface.php,,Kernel,,,,,Kernel
@@ -6721,9 +6727,9 @@ Files/Service/InboundMessage/InboundMessageView.php,,Files,,,,,Files
 Files/Service/InboundMessage/RemoteContentConsent.php,,Files,,,,,Files
 Files/Service/InboundMessage/RemoteReferenceHold.php,,Files,,,,,Files
 Files/Service/InboundMessage/RemoteReferenceRules.php,,Files,,,,,Files
-Db/AuditTrail/PurposeRefusal.php,,Db,,,,,Core
-Db/AuditTrail/SharedMasterDataRefusal.php,,Db,,,,,Core
-Db/AuditTrail/SharedMasterDataRefusalOptions.php,,Db,,,,,Core
+Kernel/Contracts/Core/Audit/PurposeRefusal.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/Audit/SharedMasterDataRefusal.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/Audit/SharedMasterDataRefusalOptions.php,,Kernel,,,,,Core
 Service/Calculation/CalculationPayload.php,,Service,,,,,Kernel
 Controller/RemoteObjectGrantController.php,,Controller,,,,,Core
 Service/Rbac/RemoteGrantObjectReader.php,,Service,,,,,Core
@@ -6964,6 +6970,8 @@ Kernel/Contracts/Core/AuditChange.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AuditFlowHop.php,,Kernel,,,,,Core
 Db/FlowReadCache.php,,Db,,,,,Processes
 Service/Lifecycle/LifecycleEdgeQuestion.php,,Service,,,,,Processes
+Service/Lifecycle/LifecycleFireMoment.php,89,Service,Flows,Flows/Service/Lifecycle/LifecycleFireMoment.php,0,,Processes
+Service/Lifecycle/LifecycleFiresAtValidator.php,124,Service,Flows,Flows/Service/Lifecycle/LifecycleFiresAtValidator.php,0,,Processes
 Service/Query/ReferencedField.php,,Service,,,,,Core
 Service/Query/ReferencedRowJoin.php,,Service,,,,,Core
 Search/Service/Reporting/TransparencyReportRequest.php,,Search,,,,,Search
@@ -6979,6 +6987,10 @@ Service/File/PdfImageUnreadableException.php,,Service,,,,,Files
 Service/Rbac/PersonalTokenRef.php,,Service,,,,,Core
 Service/Rbac/TokenGrantWrite.php,,Service,,,,,Core
 Service/Lifecycle/LifecycleGraphMovesCheck.php,,Service,,,,,Processes
+Service/Lifecycle/LifecycleScheduleReconciler.php,267,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleReconciler.php,0,,Processes
+Service/Lifecycle/LifecycleScheduleStep.php,55,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleStep.php,0,,Processes
+Service/Lifecycle/LifecycleScheduleTimers.php,167,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleTimers.php,0,,Processes
+Service/Lifecycle/LifecycleScheduleWrite.php,50,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleWrite.php,0,,Processes
 Service/Object/SearchQueryHandlerServices.php,,Service,,,,,Core
 Service/Object/SearchQuerySchemaLookup.php,,Service,,,,,Core
 Service/Object/SearchQueryLensServices.php,,Service,,,,,Core
@@ -7254,6 +7266,7 @@ Listener/DeclaredFlowImporter.php,,Listener,,,,,Processes
 Listener/DeclaredFlowPublisher.php,,Listener,,,,,Processes
 Listener/DeclaredFlowParts.php,,Listener,,,,,Processes
 Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
+Listener/LifecycleScheduleListener.php,122,Listener,Flows,Flows/Listener/LifecycleScheduleListener.php,0,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/RegisterDescriptorControllerServices.php,,Controller,,,,,Configuration
@@ -7502,6 +7515,8 @@ Service/Shacl/TargetResolver.php,,Service,,,,,Core
 Service/Shacl/UnsupportedPatternException.php,,Service,,,,,Core
 Service/Shacl/PatternEscapes.php,,Service,,,,,Core
 Service/Shacl/Constraint/ShippedConstraints.php,,Service,,,,,Core
+Service/Shacl/,,Service,,,,,Core
+BackgroundJob/ShaclAttachJob.php,,BackgroundJob,,,,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
 Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
 Db/MagicMapper/Plan/Expand.php,,Db,,,,,Core

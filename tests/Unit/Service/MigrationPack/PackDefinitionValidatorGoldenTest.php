@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\MigrationPack;
 use OCA\OpenRegister\Exception\InvalidPackDefinitionException;
 use OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,11 +34,10 @@ use PHPUnit\Framework\TestCase;
  * findings, each as its untranslated text plus its parameters, with
  * fixtures/pack-definition-validator-golden.json. Set UPDATE_GOLDEN=1 to
  * rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator
- * @uses \OCA\OpenRegister\Service\MigrationPack\PackTransformValidator
- * @uses \OCA\OpenRegister\Exception\InvalidPackDefinitionException
  */
+#[CoversClass(\OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\PackTransformValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidPackDefinitionException::class)]
 class PackDefinitionValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/pack-definition-validator-golden.json';
 

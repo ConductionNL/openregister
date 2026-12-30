@@ -29,16 +29,16 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Registry\RegistryOwnedPropertyGuard;
 use OCA\OpenRegister\Service\Registry\RegistryUpdateTargetGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Registry\RegistryUpdateTargetGuard
- * @uses \OCA\OpenRegister\Db\RegistrySubscription
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Registry\RegistryOwnedPropertyGuard
- */
+#[CoversClass(\OCA\OpenRegister\Service\Registry\RegistryUpdateTargetGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegistrySubscription::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryOwnedPropertyGuard::class)]
 class RegistryUpdateTargetGuardOwnedShapeTest extends TestCase {
 
 	private function guardFor(mixed $owned): RegistryUpdateTargetGuard {

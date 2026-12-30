@@ -107,6 +107,8 @@ class ErrorEntryIdentityTest extends TestCase {
 
 	/**
 	 * The 400 entry carries the declared message and, next to it, the rule and property it is about.
+	 *
+	 * @spec openspec/specs/schema-validation-messages/spec.md#scenario-a-caseworker-sees-the-dutch-message
 	 */
 	public function testTheResponseEntryKeepsKeywordAndPropertyNextToADeclaredMessage(): void {
 		$error   = $this->error(['postcode' => 'ABCD']);

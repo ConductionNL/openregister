@@ -66,6 +66,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Command\Support\RematerialisePreResolvers::class)]
 final class CalculationRematerialiserTableDirectTest extends TestCase {
 
 	/**

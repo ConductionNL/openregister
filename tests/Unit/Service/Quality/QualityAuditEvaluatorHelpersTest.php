@@ -15,11 +15,10 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
 use OCA\OpenRegister\Service\Quality\QualityAuditPass;
 use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Quality\QualityAuditEvaluator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\QualityAuditEvaluator::class)]
 final class QualityAuditEvaluatorHelpersTest extends TestCase {
 
 	/**
