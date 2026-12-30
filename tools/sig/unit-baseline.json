@@ -7193,7 +7193,7 @@
   "lib/Service/ExampleSet/ExampleSetCollectivesPages.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 85, "s": [0, 0, 0], "sha": "b4c785e239fa"},
   "lib/Service/ExampleSet/ExampleSetCollectivesStore.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 90, "s": [0, 0, 0], "sha": "edf2a519c93a"},
   "lib/Service/ExampleSet/ExampleSetConfigKey.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "eef538e047e8"},
-  "lib/Service/ExampleSet/ExampleSetConfigShape.php": {"c": [14, 0, 0], "i": [14, 0, 0], "lang": "php", "loc": 118, "s": [0, 0, 0], "sha": "5cbfe155dd6d"},
+  "lib/Service/ExampleSet/ExampleSetConfigShape.php": {"c": [0, 0, 0], "i": [15, 0, 0], "lang": "php", "loc": 128, "s": [0, 0, 0], "sha": "d8d1b47c87ed"},
   "lib/Service/ExampleSet/ExampleSetConfigStore.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 55, "s": [0, 0, 0], "sha": "f1134c0643e0"},
   "lib/Service/ExampleSet/ExampleSetConfigTrigger.php": {"c": [0, 0, 0], "i": [8, 0, 0], "lang": "php", "loc": 169, "s": [0, 0, 0], "sha": "55ffe34e0e18"},
   "lib/Service/ExampleSet/ExampleSetConfigValue.php": {"c": [0, 0, 0], "i": [9, 0, 0], "lang": "php", "loc": 21, "s": [0, 0, 0], "sha": "d8363f2d985f"},
