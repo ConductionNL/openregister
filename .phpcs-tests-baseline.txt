@@ -573,7 +573,6 @@ tests/Unit/BackgroundJob/ReviewReminderJobPassTest.php
 tests/Unit/BackgroundJob/ReviewReminderJobTest.php
 tests/Unit/BackgroundJob/RuleRunRetentionJobTest.php
 tests/Unit/BackgroundJob/ScheduledReportJobLogGoldenTest.php
-tests/Unit/BackgroundJob/ShaclAttachJobTest.php
 tests/Unit/BackgroundJob/SharerAccessSweepJobTest.php
 tests/Unit/BackgroundJob/SourceRecordRecomputeJobTest.php
 tests/Unit/BackgroundJob/StateHistoryRebuildJobBehaviourTest.php
@@ -1892,7 +1891,6 @@ tests/Unit/Db/Schema/SchemaHydrateInputTest.php
 tests/Unit/Db/Schema/SchemaJsonTest.php
 tests/Unit/Db/Schema/SchemaPropertyDocumentTest.php
 tests/Unit/Db/Schema/SchemaPropertyFlagsTest.php
-tests/Unit/Db/Schema/ShaclConfigurationRuleTest.php
 tests/Unit/Db/Schema/VocabularyEntriesPartyKindsTest.php
 tests/Unit/Db/Schema/WriteOnlyPathsWithoutPropertiesTest.php
 tests/Unit/Db/SchemaAnnotationVocabularyTest.php
@@ -6862,11 +6860,6 @@ tests/Unit/Service/SettingsServiceDeepTest.php
 tests/Unit/Service/SettingsServiceGapTest.php
 tests/Unit/Service/SettingsServiceMassValidateGoldenTest.php
 tests/Unit/Service/SettingsServiceTest.php
-tests/Unit/Service/Shacl/ShapeAttachmentTest.php
-tests/Unit/Service/Shacl/ShapeSlicerTest.php
-tests/Unit/Service/Shacl/ShapesAttachRequestTest.php
-tests/Unit/Service/Shacl/ShapesParserTest.php
-tests/Unit/Service/Shacl/ShapesSourceTest.php
 tests/Unit/Service/ShareLinkServiceAccessGoldenTest.php
 tests/Unit/Service/ShareLinkServiceAuditFailureTest.php
 tests/Unit/Service/ShareLinkServiceEdgeTest.php
@@ -6914,7 +6907,6 @@ tests/Unit/Service/ShippedBaseline/LocalEditAttributionPathlessTest.php
 tests/Unit/Service/ShippedBaseline/LocalEditAttributionTest.php
 tests/Unit/Service/ShippedBaseline/SchemaPartWriterScalarPartTest.php
 tests/Unit/Service/ShippedBaseline/SchemaPartWriterTest.php
-tests/Unit/Service/ShippedBaseline/ShaclWholePartTest.php
 tests/Unit/Service/ShippedBaseline/ShippedAuditTrailTest.php
 tests/Unit/Service/ShippedBaseline/ShippedBaselineResetServiceSluglessTest.php
 tests/Unit/Service/ShippedBaseline/ShippedBaselineResetServiceTest.php

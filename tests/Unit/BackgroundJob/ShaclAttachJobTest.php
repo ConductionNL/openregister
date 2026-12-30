@@ -81,9 +81,9 @@ class ShaclAttachJobTest extends TestCase
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(ShapesAttachRequest::class);
-		$this->pending = $this->createMock(ShaclAttachPending::class);
-		$this->logger  = $this->createMock(LoggerInterface::class);
+		$this->request = $this->createMock(originalClassName: ShapesAttachRequest::class);
+		$this->pending = $this->createMock(originalClassName: ShaclAttachPending::class);
+		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -96,14 +96,14 @@ class ShaclAttachJobTest extends TestCase
 	private function runJob(mixed $argument): void {
 		$schema = new Schema();
 		$schema->setId(7);
-		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
 		$run = new ShaclAttachRun(
 			step: new ShaclAttachStep(schemas: $schemas, request: $this->request),
 			outcome: new ShaclAttachOutcome(pending: $this->pending, logger: $this->logger)
 		);
-		$job = new ShaclAttachJob(time: $this->createMock(ITimeFactory::class), attachRun: $run);
+		$job = new ShaclAttachJob(time: $this->createMock(originalClassName: ITimeFactory::class), attachRun: $run);
 		(new ReflectionMethod($job, 'run'))->invoke($job, $argument);
 	}//end runJob()
 
@@ -115,7 +115,7 @@ class ShaclAttachJobTest extends TestCase
 	public function testTheAttachRunsAndClearsThePendingState(): void {
 		$this->request->expects($this->once())->method('attachUrl')
 			->with(
-				$this->isInstanceOf(Schema::class),
+				$this->isInstanceOf(className: Schema::class),
 				['inline' => true, 'schemaId' => 7, 'url' => 'https://example.org/s.ttl', 'provider' => 'ggm', 'userId' => 'admin']
 			)
 			->willReturn(['queued' => false, 'schema' => new Schema()]);
@@ -165,7 +165,7 @@ class ShaclAttachJobTest extends TestCase
 		$this->request->method('attachUrl')->willThrowException(new RuntimeException('database gone'));
 		$this->logger->expects($this->once())->method('error');
 		$this->pending->expects($this->once())->method('failed')
-			->with(7, $this->callback(static fn (array $refusal): bool => $refusal['error'] === 'shapes_attach_failed'));
+			->with(7, $this->callback(callback: static fn (array $refusal): bool => $refusal['error'] === 'shapes_attach_failed'));
 
 		$this->runJob(argument: ['schemaId' => 7, 'url' => 'https://example.org/s.ttl']);
 	}//end testAFailureIsLoggedAndRecorded()
