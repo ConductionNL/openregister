@@ -207,6 +207,8 @@ class ObjectSoftRemovalTest extends TestCase {
 	 * A cascade names its own action and passes its context to the audit entry.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#scenario-audit-cascade-action
 	 */
 	public function testACascadeDeleteIsAuditedWithItsActionAndContext(): void {
 		$this->settings->method('getRetentionSettingsOnly')->willReturn([]);
