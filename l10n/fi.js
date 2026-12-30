@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Lukumerkintöjen näkyvyys päivitetty",
     "Read from {directory}" : "Luettu hakemistosta {directory}",
     "Read only" : "Vain luku",
+    "Read, not changed: {count}" : "Luettu, ei muutettu: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Vain luku -näkymä rekisterille ja skeemalle tunnistetuista mahdollisista kaksoiskappalepareista. Yhdistämistä ei suoriteta täällä.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Vain luku -tilastot webhookien toimituksista: toimitetut, epäonnistuneet ja uudelleenyritystä odottavat webhookeittain sekä viimeaikaiset virheet.",
     "Reader roles" : "Lukijaroolit",

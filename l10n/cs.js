@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Viditelnost záznamů o čtení aktualizována",
     "Read from {directory}" : "Načteno z {directory}",
     "Read only" : "Jen pro čtení",
+    "Read, not changed: {count}" : "Přečteno, nezměněno: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Pohled pouze pro čtení na kandidátské dvojice duplicit zjištěné pro registr a schéma. Provedení sloučení sem nepatří.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Telemetrie doručování webhooků pouze pro čtení: počty doručených, selhaných a čekajících opakování podle webhooku a nedávná selhání.",
     "Reader roles" : "Role s právem číst",

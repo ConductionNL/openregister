@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Видимостта на записите за прочитане е актуализирана",
     "Read from {directory}" : "Прочетено от {directory}",
     "Read only" : "Само за четене",
+    "Read, not changed: {count}" : "Прочетени, непроменени: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Изглед само за четене на двойките кандидати за дубликати, открити за регистър и схема. Изпълнението на сливането е извън обхвата тук.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Телеметрия за доставката на webhook-ове само за четене: брой доставени / неуспешни / чакащи повторен опит по webhook и скорошни грешки.",
     "Reader roles" : "Роли на читателите",

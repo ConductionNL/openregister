@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Skaitymo įrašų matomumas atnaujintas",
     "Read from {directory}" : "Perskaityta iš {directory}",
     "Read only" : "Tik skaitymui",
+    "Read, not changed: {count}" : "Perskaityta, nepakeista: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Tik skaitymui skirtas registrui ir schemai aptiktų dublikatų kandidatų porų rodinys. Sujungimo vykdymas čia nenumatytas.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Tik skaitymui skirta žiniatinklio kabliukų pristatymo telemetrija: pristatytų, nepavykusių ir laukiančių pakartojimų skaičius pagal kabliuką bei naujausios nesėkmės.",
     "Reader roles" : "Skaitytojų vaidmenys",

@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Okuma kaydı görünürlüğü güncellendi",
     "Read from {directory}" : "{directory} konumundan okundu",
     "Read only" : "Salt okunur",
+    "Read, not changed: {count}" : "Okundu, değiştirilmedi: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Bir kayıt defteri ve şema için saptanan aday yinelenen çiftlerin salt okunur görünümü. Birleştirmenin yürütülmesi buranın kapsamı dışındadır.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Salt okunur webhook teslim telemetrisi: webhook başına teslim edilen / başarısız / yeniden deneme bekleyen sayıları ve son hatalar.",
     "Reader roles" : "Okuyucu rolleri",

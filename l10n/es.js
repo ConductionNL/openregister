@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Visibilidad de las entradas de lectura actualizada",
     "Read from {directory}" : "Leído de {directory}",
     "Read only" : "Solo lectura",
+    "Read, not changed: {count}" : "Leídos, sin cambios: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Vista de solo lectura de los pares de duplicados candidatos detectados para un registro y un esquema. La ejecución de fusiones queda fuera del alcance aquí.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Telemetría de entrega de webhooks de solo lectura: recuentos de entregados / fallidos / pendientes de reintento por webhook y fallos recientes.",
     "Reader roles" : "Roles de lectura",

@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Zaktualizowano widoczność wpisów odczytu",
     "Read from {directory}" : "Odczytano z {directory}",
     "Read only" : "Tylko do odczytu",
+    "Read, not changed: {count}" : "Odczytane, niezmienione: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Widok tylko do odczytu par potencjalnych duplikatów wykrytych dla rejestru i schematu. Scalanie nie jest tu wykonywane.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Telemetria doręczeń webhooków tylko do odczytu: liczba doręczonych, nieudanych i oczekujących na ponowienie dla każdego webhooka oraz ostatnie błędy.",
     "Reader roles" : "Role z prawem odczytu",

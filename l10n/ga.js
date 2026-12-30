@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Infheictheacht na n-iontrálacha léitheoireachta nuashonraithe",
     "Read from {directory}" : "Léite ó {directory}",
     "Read only" : "Inléite amháin",
+    "Read, not changed: {count}" : "Léite, gan athrú: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Amharc inléite amháin ar na péirí dúblacha iarrthóra a braitheadh do chlár agus do scéimre. Níl rith an chumaisc san áireamh anseo.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Teiliméadracht inléite amháin ar sheachadadh Webhook: líon na seachadtaí, na dteipeanna agus na n-atrialacha ar feitheamh de réir Webhook, mar aon le teipeanna le déanaí.",
     "Reader roles" : "Róil léitheoireachta",

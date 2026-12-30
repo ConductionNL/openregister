@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Η ορατότητα των καταχωρίσεων ανάγνωσης ενημερώθηκε",
     "Read from {directory}" : "Ανάγνωση από {directory}",
     "Read only" : "Μόνο για ανάγνωση",
+    "Read, not changed: {count}" : "Αναγνώστηκαν, δεν άλλαξαν: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Προβολή μόνο για ανάγνωση των ζευγών πιθανών διπλοτύπων που εντοπίστηκαν για ένα μητρώο και σχήμα. Η συγχώνευση δεν εκτελείται εδώ.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Τηλεμετρία παραδόσεων webhook μόνο για ανάγνωση: παραδοθέντα, αποτυχημένα και σε αναμονή επανάληψης ανά webhook, καθώς και πρόσφατες αποτυχίες.",
     "Reader roles" : "Ρόλοι ανάγνωσης",

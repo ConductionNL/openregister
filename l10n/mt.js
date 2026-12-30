@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Il-viżibbiltà tal-entrati tal-qari ġiet aġġornata",
     "Read from {directory}" : "Moqri minn {directory}",
     "Read only" : "Għal qari biss",
+    "Read, not changed: {count}" : "Moqri, mhux mibdul: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Veduta li tinqara biss tal-pari duplikati kandidati identifikati għal Reġistru u skema. L-eżekuzzjoni tal-għaqda mhijiex koperta hawn.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Telemetrija li tinqara biss tal-kunsinna tal-Webhooks: l-għadd ta' kunsinni, fallimenti u tentattivi pendenti skont il-Webhook, kif ukoll fallimenti reċenti.",
     "Reader roles" : "Rwoli tal-qari",

@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Lasījumu ierakstu redzamība atjaunināta",
     "Read from {directory}" : "Nolasīts no {directory}",
     "Read only" : "Tikai lasāms",
+    "Read, not changed: {count}" : "Nolasīts, nav mainīts: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Tikai lasāms skats uz reģistram un shēmai atklātajiem dublikātu kandidātu pāriem. Apvienošanas izpilde šeit netiek aptverta.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Tikai lasāma tīmekļa āķu piegādes telemetrija: piegādāto, neizdevušos un gaidošo atkārtojumu skaits pa tīmekļa āķiem, kā arī nesenās kļūmes.",
     "Reader roles" : "Lasītāju lomas",

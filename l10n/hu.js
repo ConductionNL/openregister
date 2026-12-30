@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "A megnyitási bejegyzések láthatósága frissítve",
     "Read from {directory}" : "Beolvasva innen: {directory}",
     "Read only" : "Csak olvasható",
+    "Read, not changed: {count}" : "Olvasva, nem módosítva: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Egy nyilvántartáshoz és sémához észlelt lehetséges duplikátumpárok csak olvasható nézete. Az egyesítés itt nem hajtható végre.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Csak olvasható webhook-kézbesítési telemetria: kézbesített, sikertelen és újrapróbálkozásra váró darabszám webhookonként, valamint a friss hibák.",
     "Reader roles" : "Olvasói szerepkörök",

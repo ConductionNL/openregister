@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Vidnost vnosov branja je posodobljena",
     "Read from {directory}" : "Prebrano iz {directory}",
     "Read only" : "Samo za branje",
+    "Read, not changed: {count}" : "Prebrano, nespremenjeno: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Pogled samo za branje na pare kandidatov za dvojnike, zaznane za register in shemo. Izvedba združitve sem ne sodi.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Telemetrija dostave webhookov samo za branje: število dostavljenih, neuspelih in čakajočih ponovnih poskusov po webhooku ter nedavne napake.",
     "Reader roles" : "Vloge z dostopom za branje",

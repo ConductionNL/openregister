@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Lugemiskirjete nähtavus uuendatud",
     "Read from {directory}" : "Loetud asukohast {directory}",
     "Read only" : "Ainult lugemiseks",
+    "Read, not changed: {count}" : "Loetud, muutmata: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Kirjutuskaitstud vaade registri ja skeemi jaoks tuvastatud duplikaadikandidaatide paaridele. Ühendamise käivitamine siia ei kuulu.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Kirjutuskaitstud veebihaakide kohaletoimetamise telemeetria: kohale toimetatud, ebaõnnestunud ja ootel korduste arv veebihaagi kaupa ning hiljutised tõrked.",
     "Reader roles" : "Lugejarollid",

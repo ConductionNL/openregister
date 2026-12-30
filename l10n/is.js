@@ -3704,6 +3704,7 @@ OC.L10N.register(
     "Read entry visibility updated" : "Sýnileiki lestrarfærslna uppfærður",
     "Read from {directory}" : "Lesið úr {directory}",
     "Read only" : "Skrifvarið",
+    "Read, not changed: {count}" : "Lesið, ekki breytt: {count}",
     "Read-only view of candidate duplicate pairs detected for a register and schema. Merge execution is out of scope here." : "Skrifvarið yfirlit yfir möguleg tvítakspör sem fundust fyrir gagnaskrá og skema. Framkvæmd sameiningar fellur ekki hér undir.",
     "Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures." : "Skrifvarin fjarmæling á afhendingu vefkróka: fjöldi afhentra, misheppnaðra og endurtekninga í bið eftir vefkrók, ásamt nýlegum bilunum.",
     "Reader roles" : "Lesendahlutverk",
