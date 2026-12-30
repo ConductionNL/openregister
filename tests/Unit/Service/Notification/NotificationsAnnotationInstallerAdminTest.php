@@ -13,7 +13,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
  */
 
 declare(strict_types=1);
