@@ -1033,9 +1033,15 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T18:44:28Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:14:37Z ag-4 end reviews: launchpad#5311 launchpad#5272 hermiq#3057 openregister#22173 integriq#5977 integriq#5976 humaniq#2170 buildiq#2914 approved; keepiq#3102 fix (PartnerUnreachableExceptionTest unclosed docblock) not pushed, blocked
+- 2026-12-30T19:14:37Z ag-4 run-end 40m reason:other: auto mode blocked the push to keepiq#3102 stories:none
 - 2026-12-30T18:51:28Z ag-8 end ConductionNL/openregister#22419 seed card PR #22686; openregister#22278 slice PR #22688 (JSON export translations) plus not-built findings; openregister#21506 updated #22264/#22493 from base so CI runs; fix PRs into feature/refactoring pipelinq#6693, keepiq#3137, buildiq#2930; reviews: nextcloud-vue#3842, keepiq#3129, openregister#22651 approved; humaniq#2179 CHANGES (new class untested); promotions integriq#6009, pipelinq#6691, keepiq#3134, buildiq#2928 CHANGES (new red checks, named)
 - 2026-12-30T18:51:28Z ag-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#22419,ConductionNL/openregister#22278,ConductionNL/openregister#21506,ConductionNL/openregister#21762
 2026-12-30T18:57:29Z ag-6 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T19:26:03Z ag-6 end ConductionNL/portaliq#5992 PR #5993 opened (4 of the stripes fixed, screenshots and gate still open); reviews posted: portaliq#5980, dossiq#11036, dossiq#11082, openregister#22378, shillinq#5182 #5189 #5190 #5191
 - 2026-12-30T19:26:03Z ag-6 run-end 33m reason:other: auto mode refused the review post on openregister#22340 and the push of a conflict merge to humaniq#2170; stories:ConductionNL/portaliq#5992
+2026-12-30T19:12:56Z ag-3 end ConductionNL/keepiq#3102 review in progress (progress comment posted, claim kept); reviews done: dossiq#11101 #11091, shillinq#5201, portaliq#5960 #5955 #5954 #5951 approved; learniq#3996, openregister#20848 #20776 changes (superseded); openregister#20609 fixed (merge conflict)
+- 2026-12-30T19:12:56Z ag-3 run-end 46m reason:other: time used reviewing, one large review (keepiq#3102) continues next run stories:none
+2026-12-30T19:05:57Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:12:49Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
