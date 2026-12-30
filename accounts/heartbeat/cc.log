@@ -1569,3 +1569,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T23:48:44Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:02:06Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:40:28Z cc-4 end ConductionNL/launchpad#4672 slices StoreOpenLinks (#5224) and SummaryMailSender in review; learniq#3614 slices #4251 and #4252 in review
+- 2026-12-30T00:40:28Z cc-4 run-end 39m reason:other: ladder worked to the end (own PR closed, 3 reviews and conflicts handled, 4 coverage slices opened); the review-queue conflict list was mostly stale or claimed, remaining candidate classes were plain data holders stories:ConductionNL/learniq#3614,ConductionNL/launchpad#4672
