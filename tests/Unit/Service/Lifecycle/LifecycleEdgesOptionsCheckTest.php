@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgesOptionsCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -17,10 +18,9 @@ use PHPUnit\Framework\TestCase;
  * Every finding carries code `lifecycle-edges-malformed`; findings about the pin and about
  * the defaults are reported together, never one hiding the other.
  *
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgesOptionsCheck
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgesOptionsCheck::class)]
 class LifecycleEdgesOptionsCheckTest extends TestCase {
 
 	private const PIN   = 'x-openregister-lifecycle.edges.pin must name the object property that holds the definition id.';

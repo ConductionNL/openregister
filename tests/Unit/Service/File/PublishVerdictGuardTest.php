@@ -40,27 +40,28 @@ use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IFilesMetadata;
 use OCP\IServerContainer;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * `publishFile()` refuses an anonymised copy whose stored verdict is not clean.
- *
- * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
- * @covers \OCA\OpenRegister\Exception\RedactionNotPublishableException
- * @uses   \OCA\OpenRegister\Service\File\ObjectFileFinder
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
- * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
- * @uses \OCA\OpenRegister\Db\FileDigest
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Files\Db\PublicShareRequest
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
- * @uses \OCA\OpenRegister\Files\Db\PublicationWindow
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FilePublishingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\RedactionNotPublishableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicShareRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicationWindow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PublishVerdictGuardTest extends TestCase {
 	use PassThroughDigestsTrait;
 
