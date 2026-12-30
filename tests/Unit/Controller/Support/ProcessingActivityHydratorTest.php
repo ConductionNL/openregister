@@ -27,15 +27,16 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ProcessingActivityHydrator;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How a request payload lands on a processing activity.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ProcessingActivityHydrator
- * @uses   \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ProcessingActivityHydrator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ProcessingActivityHydratorTest extends TestCase {
 	public function testEveryKnownFieldIsWrittenAndTheSameEntityReturned(): void {
 		$entity = new Verwerkingsactiviteit();
