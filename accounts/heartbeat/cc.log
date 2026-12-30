@@ -1757,3 +1757,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:54:43Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:12:06Z cc-2 end ConductionNL/decidiq#3528,ConductionNL/learniq#4280 reviews posted (FIXED, APPROVE); shillinq#4933 review read in full but approval post refused twice by auto mode, unclaimed; portaliq#5380 audited and released
+- 2026-12-30T08:12:06Z cc-2 run-end 45m reason:other: no further buildable item fit; reviews done, one post refused by auto mode stories:ConductionNL/decidiq#3528,ConductionNL/learniq#4280,ConductionNL/portaliq#5380
