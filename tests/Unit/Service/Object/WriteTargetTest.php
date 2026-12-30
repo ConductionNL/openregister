@@ -38,8 +38,8 @@ class WriteTargetTest extends TestCase {
 
 		$target = WriteTarget::fromWrite(write: ['uuid' => 'u-1', 'stored' => $stored]);
 
-		$this->assertSame('u-1', $target->uuid);
-		$this->assertSame($stored, $target->stored);
+		$this->assertSame(expected: 'u-1', actual: $target->uuid);
+		$this->assertSame(expected: $stored, actual: $target->stored);
 	}//end testFromWriteKeepsUuidAndStoredRow()
 
 	/**
@@ -50,7 +50,7 @@ class WriteTargetTest extends TestCase {
 	public function testFromWriteWithoutStoredRowIsNull(): void {
 		$target = WriteTarget::fromWrite(write: ['uuid' => null]);
 
-		$this->assertNull($target->uuid);
-		$this->assertNull($target->stored);
+		$this->assertNull(actual: $target->uuid);
+		$this->assertNull(actual: $target->stored);
 	}//end testFromWriteWithoutStoredRowIsNull()
 }//end class

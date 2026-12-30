@@ -38,8 +38,8 @@ class DeleteHandOverTest extends TestCase {
 
 		$handOver = new DeleteHandOver(permanent: true, found: $row);
 
-		$this->assertSame($row, $handOver->handedRow(scoped: true));
-		$this->assertTrue($handOver->permanent);
+		$this->assertSame(expected: $row, actual: $handOver->handedRow(scoped: true));
+		$this->assertTrue(condition: $handOver->permanent);
 	}//end testAScopedDeleteHandsItsRowOn()
 
 	/**
@@ -50,7 +50,7 @@ class DeleteHandOverTest extends TestCase {
 	public function testAnUnscopedDeleteHandsNoRowOn(): void {
 		$handOver = new DeleteHandOver(permanent: false, found: new ObjectEntity());
 
-		$this->assertNull($handOver->handedRow(scoped: false));
-		$this->assertFalse($handOver->permanent);
+		$this->assertNull(actual: $handOver->handedRow(scoped: false));
+		$this->assertFalse(condition: $handOver->permanent);
 	}//end testAnUnscopedDeleteHandsNoRowOn()
 }//end class

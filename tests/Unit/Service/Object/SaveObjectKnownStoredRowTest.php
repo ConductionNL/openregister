@@ -171,7 +171,7 @@ class SaveObjectKnownStoredRowTest extends TestCase
         foreach ([1, 2] as $attempt) {
             try {
                 $this->findStored(call: $call);
-                $this->fail('Attempt '.$attempt.' finds no object.');
+                $this->fail(message: 'Attempt '.$attempt.' finds no object.');
             } catch (DoesNotExistException $miss) {
                 $this->assertSame(expected: 'missing', actual: $miss->getMessage());
             }
