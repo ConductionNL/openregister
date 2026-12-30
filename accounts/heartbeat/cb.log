@@ -1396,3 +1396,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:58:11Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:25:10Z cb-2 end ConductionNL/launchpad#4672 slices OrphanRowQueries (PR 5267) and ColumnMatchQueries (PR 5268); closed openregister#18118 (already on main); reviewed humaniq#2139
+- 2026-12-30T07:25:10Z cb-2 run-end 40m reason:time-used stories:ConductionNL/dossiq#10431,ConductionNL/launchpad#4672,ConductionNL/openregister#18118
