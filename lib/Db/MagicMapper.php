@@ -7408,7 +7408,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @return array{found: array|null, rank: int, unreadable: bool} The resolved row or null, its rank, and whether a located row could not be read.
 	 */
-	private function rankedChunkHit(array $chunk, MagicCrossTableHit $template): ?array {
+	private function rankedChunkHit(array $chunk, MagicCrossTableHit $template): array {
 		$probe   = new MagicIdentifierProbe(identifier: (string)$template->identifier, includeDeleted: $template->includeDeleted, rankUuid: true);
 		$located = $this->locateIdentifierInMagicTables(tables: array_keys($chunk), probe: $probe);
 		if ($located === null) {
