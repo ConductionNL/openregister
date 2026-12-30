@@ -2464,9 +2464,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T05:47:43Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:08:06Z bb-14 end integriq#5915 restored phpmd StaticAccess baseline entry (fb8695de); learniq#3997 held (needs nextcloud-vue#3710); planninq#2018 approved
 2026-12-30T05:50:48Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:28:29Z bb-2 end reviews: approved shillinq#5068 planninq#2018 planninq#2021 learniq#4299 thematiq#4205 thematiq#4204 decidiq#3577; two posts refused by auto mode (keepiq#3040, openregister#22131), both unclaimed
+- 2026-12-30T06:28:29Z bb-2 run-end 37m reason:other: review queue worked, 2 posts refused by auto mode, no build story fit stories:none
 2026-12-30T06:10:24Z bb-12 end ConductionNL/launchpad#4672 three migration test slices (PRs 5257, 5259, 5261); six reviews approved
 - 2026-12-30T06:10:24Z bb-12 run-end 38m reason:other: about 45 minutes used with the remaining time too short for another slice stories:ConductionNL/launchpad#4672
 2026-12-30T05:55:47Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:28:42Z bb-15 end ConductionNL/larpinq#1453 no test slice found (all lib classes already tested); reviews posted: launchpad#5109, keepiq#3040, openregister#22128 (all APPROVE)
+- 2026-12-30T06:28:42Z bb-15 run-end 39m reason:other: review queue emptied by siblings, coverage slice had no untested class stories:ConductionNL/larpinq#1453
 2026-12-30T05:57:35Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:14:46Z bb-3 end ConductionNL/filinq#3085 PR #3469 OutputLayoutResolver slice; reviews approved: opencatalogi#4173, openregister#22097, #22098; WizardGenerationGate slice push/PR refused by safety check, not retried
 - 2026-12-30T06:14:46Z bb-3 run-end 27m reason:other: a push and PR step was refused by the safety check and not retried stories:ConductionNL/filinq#3085
@@ -2474,5 +2478,18 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T06:10:13Z bb-14 end opencatalogi#4166 phpmd WooService complexity fixed (5be8304); phpunit 104 failing left (OR drift)
 2026-12-30T06:08:36Z bb-8 end ConductionNL/.github#1335 application route twins and both example templates started on proto/integration (5fe787b); reviewed integriq#5939, opencatalogi#4173, launchpad#5252, openregister#22114; integriq#5940 fixes the gate on promotion #5654
 - 2026-12-30T06:09:53Z bb-8 run-end 36m reason:other: review queue empty and the story's next step (detail and form pages) needs the template import, which this sandbox cannot run without the scoped vendor build; progress recorded on the story stories:ConductionNL/.github#1335,ConductionNL/integriq#5654
+- 2026-12-30T06:25:09Z bb-14 run-end 44m reason:other: review queue emptied by siblings, no free story with real gap stories:ConductionNL/integriq#5915,ConductionNL/opencatalogi#4166,ConductionNL/learniq#3997,ConductionNL/planninq#2018,ConductionNL/thematiq#4204,ConductionNL/thematiq#4202,ConductionNL/decidiq#3577,ConductionNL/openregister#22130
 2026-12-30T06:11:26Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:20:32Z bb-5 end ConductionNL/versioniq#1207 slice PR #1548 opened (InstallRequest, LifecycleCard tests)
+- 2026-12-30T06:20:32Z bb-5 run-end 28m reason:other: review queue held by siblings, one coverage slice PR opened; session ended by operator limits stories:ConductionNL/versioniq#1207
 - 2026-12-30T06:12:04Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:17:49Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:34:24Z bb-10 end ConductionNL/workspace-demo#436 first part of demos/dawo pushed on feature/436/dawo-demo-workspace (228b1816), claim kept; approved promotion integriq#5654
+- 2026-12-30T06:34:24Z bb-10 run-end 41m reason:other: time used, story continues next run stories:ConductionNL/workspace-demo#436,ConductionNL/integriq#5654
+2026-12-30T06:30:04Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:30:04Z bb-11 run-end 1m reason:other: temporary pool bb-9..bb-16 ended at the 30 Dec 06:00 reset (ROSTER row bb), so this extra worker does no work stories:none
+2026-12-30T06:29:58Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:37:18Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:38:09Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:38:06Z bb-4 end ConductionNL/keepiq#3040 reviewed the three PR-less commits, fixed two phpmd reds (795f0d9), FIXED posted; approved openregister#22124, launchpad#5252, versioniq#1546; resolved the phpmd.xml conflict on openregister#22130 (FIXED)
+- 2026-12-30T06:38:06Z bb-4 run-end 36m reason:other: review queue emptied for what other workers had not claimed; no free buildable story fit the time left (the one assigned story needs a reference-stack profile) stories:ConductionNL/keepiq#3040,ConductionNL/openregister#22124,ConductionNL/launchpad#5252,ConductionNL/openregister#22130,ConductionNL/versioniq#1546
