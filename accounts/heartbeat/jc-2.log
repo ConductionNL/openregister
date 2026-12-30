@@ -391,3 +391,5 @@ pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:47:25Z jc-2 end ConductionNL/openregister#21998 merged main into the red photos PR; dossiq#11019 slices checked, none buildable (commented)
 - 2026-12-30T11:47:25Z jc-2 run-end 40m reason:other: own red PR re-run and main merged; coverage slices checked were not buildable stories:ConductionNL/dossiq#11019,ConductionNL/openregister#21998
+- 2026-12-30T16:33:52Z jc-2 start
+- 2026-12-30T16:33:52Z jc-2 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
