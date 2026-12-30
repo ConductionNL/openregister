@@ -141,6 +141,55 @@ class ReportRelationGroups {
 	}//end total()
 
 	/**
+	 * A calculated metric's value over the objects its relation-path filter and date keep.
+	 *
+	 * The expression is evaluated twice: once to learn the fields and conditions it reads, then, after one read of
+	 * the kept rows, to answer each COUNT, SUM, AVG, MIN and MAX (with its own condition) from those rows.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, filter, rows, period}`.
+	 *
+	 * @return float|null The value, or null when an aggregation has none or it divides by zero.
+	 *
+	 * @throws InvalidArgumentException When the expression uses another call than COUNT, SUM, AVG, MIN or MAX.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	public function metricValue(ReportSectionSource $source, array $call): ?float {
+		$expression = new ReportMetricExpression(expression: (string)($call['section']['expression'] ?? ''));
+		$fields = [];
+		$expression->evaluate(
+			aggregate: static function (string $metric, ?string $field, array $extra) use (&$fields): int {
+				if (in_array($metric, [AggregationQuery::METRIC_COUNT, ...self::FIELD_METRICS], true) === false) {
+					throw new InvalidArgumentException('A metric section filtered through a relation path supports COUNT, SUM, AVG, MIN and MAX, not '.$metric);
+				}
+
+				$fields = array_merge($fields, array_filter([$field], 'is_string'), array_map('strval', array_keys($extra)));
+				return 1;
+			}
+		);
+		$read = ['paths' => array_values(array_unique($fields)), 'field' => null, 'filter' => $call['filter']] + self::relationFilter(call: $call);
+		$rows = $this->filledRows(source: $source, read: $read);
+
+		return $expression->evaluate(
+			aggregate: static function (string $metric, ?string $field, array $extra) use ($rows): int|float|null {
+				$values = [];
+				foreach ($rows as $row) {
+					if (ReportRelationRowFilter::meetsFilter(row: $row, filter: $extra) === true) {
+						$values = array_merge($values, self::valueOf(row: $row, field: $field));
+					}
+				}
+
+				if ($metric !== AggregationQuery::METRIC_COUNT && $metric !== AggregationQuery::METRIC_SUM && $values === []) {
+					return null;
+				}
+
+				return self::aggregate(metric: $metric, values: $values);
+			}
+		);
+	}//end metricValue()
+
+	/**
 	 * How many objects fall in each bucket of a series, by the bucket's label, when the series filters or dates through a relation.
 	 *
 	 * @param ReportSectionSource  $source Where the section counts.

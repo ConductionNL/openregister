@@ -589,4 +589,29 @@ final class ReportRelationPathsTest extends TestCase {
 		self::assertSame(expected: 141, actual: $total);
 		self::assertSame(expected: [['key' => 'credit', 'value' => 1], ['key' => 'debit', 'value' => 1], ['key' => 'unknown', 'value' => 1]], actual: $bySide);
 	}
+
+	public function testACalculatedMetricIsAnsweredFromTheKeptLines(): void {
+		$source = $this->salesLines();
+		$this->objects['cases'][0]['side'] = 'credit';
+		$this->objects['cases'][1]['side'] = 'debit';
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$call = ['filter' => [], 'rows' => ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField), 'period' => $period];
+		$metric = fn (string $expression): ?float => $this->relationGroups()->metricValue(source: $source, call: $call + ['section' => ['type' => 'metric', 'expression' => $expression]]);
+
+		// Kept: l1 (100, credit) and l2 (40, debit) of the settled March transaction.
+		self::assertSame(expected: 70.0, actual: $metric("SUM(amount) / COUNT(*)"));
+		self::assertSame(expected: 1.0, actual: $metric("COUNT(side='credit')"));
+		self::assertSame(expected: 40.0, actual: $metric("SUM(amount, side!='credit')"));
+		self::assertNull(actual: $metric("AVG(amount, side='none')"));
+	}
+
+	public function testACalculatedMetricOverARelationRefusesACallItCannotAnswerFromRows(): void {
+		$source = $this->salesLines();
+		$call = ['filter' => [], 'rows' => ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField), 'period' => new ReportPeriod(from: '2026-03-01', to: '2026-03-31')];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('supports COUNT, SUM, AVG, MIN and MAX');
+
+		$this->relationGroups()->metricValue(source: $source, call: $call + ['section' => ['type' => 'metric', 'expression' => 'MEDIAN(amount)']]);
+	}
 }

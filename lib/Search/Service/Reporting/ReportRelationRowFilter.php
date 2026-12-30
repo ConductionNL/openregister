@@ -178,6 +178,31 @@ final class ReportRelationRowFilter {
 	}//end kept()
 
 	/**
+	 * Whether a row meets a plain filter as a calculated metric's condition writes it: `[field => value]` or
+	 * `[field => ['ne' => value]]`, with the operators a relation-path filter accepts.
+	 *
+	 * @param array<string, mixed> $row    The row.
+	 * @param array<string, mixed> $filter The condition's filter.
+	 *
+	 * @return bool
+	 *
+	 * @throws InvalidArgumentException When an operator is not supported.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	public static function meetsFilter(array $row, array $filter): bool {
+		foreach ($filter as $field => $condition) {
+			$field = (string)$field;
+			$value = ($row[$field] ?? ReportRowFields::valueOf(row: $row, field: $field));
+			if (self::meets(value: $value, operators: self::operators(path: $field, condition: $condition)) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end meetsFilter()
+
+	/**
 	 * A filter condition as operator => value: a scalar is `eq`, a list is `in`.
 	 *
 	 * @param string $path      The relation path, for the refusal.

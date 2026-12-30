@@ -106,4 +106,13 @@ final class ReportRelationRowFilterTest extends TestCase {
 
 		ReportRelationRowFilter::split(filter: ['transaction.status' => ['like' => 'sett%']], dateField: '@self.created');
 	}
+
+	public function testAConditionFilterIsMetOnPlainAndRelatedValues(): void {
+		$row = ['side' => 'credit', 'account.type' => 'revenue', 'amount' => 5];
+
+		$this->assertTrue(ReportRelationRowFilter::meetsFilter(row: $row, filter: ['side' => 'credit', 'account.type' => ['ne' => 'assets']]));
+		$this->assertFalse(ReportRelationRowFilter::meetsFilter(row: $row, filter: ['side' => ['ne' => 'credit']]));
+		$this->assertFalse(ReportRelationRowFilter::meetsFilter(row: $row, filter: ['missing' => 'x']));
+		$this->assertTrue(ReportRelationRowFilter::meetsFilter(row: $row, filter: []));
+	}
 }

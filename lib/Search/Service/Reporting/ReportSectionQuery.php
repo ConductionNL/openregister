@@ -141,6 +141,27 @@ class ReportSectionQuery {
 	}//end relationSeries()
 
 	/**
+	 * A calculated metric's data from its value: rounded to its decimals, as an ungrouped metric section answers.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param float|null           $value   The value.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private function relationMetric(array $section, ?float $value): array {
+		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
+		if ($value !== null) {
+			$value = round($value, $decimals);
+		}
+
+		$metric = (new ReportSectionRows())->metricBlock(section: $section, value: $value, decimals: $decimals);
+
+		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
+	}//end relationMetric()
+
+	/**
 	 * A total or grouped section whose filter or date reads a relation path, through the relation reader.
 	 *
 	 * @param ReportSectionSource  $source  Where the section counts.
@@ -163,8 +184,14 @@ class ReportSectionQuery {
 			return ['groups' => [['key' => (string)($section['title'] ?? 'Total'), 'value' => $related->groups()->total(source: $source, call: $call)]]];
 		}
 
+		if ($type === 'metric' && isset($section['groupBy']) === false) {
+			return $this->relationMetric(section: $section, value: $related->groups()->metricValue(source: $source, call: $call));
+		}
+
 		if ($type !== 'grouped' || is_string($groupBy) === false || $groupBy === '') {
-			throw new InvalidArgumentException('A filter or dateField through a relation path is supported in a series, a total and a grouped section');
+			throw new InvalidArgumentException(
+				'A filter or dateField through a relation path is supported in a series, a total, a grouped and an ungrouped metric section'
+			);
 		}
 
 		if (is_string($section['columnBy'] ?? null) === true) {
