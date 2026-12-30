@@ -1767,6 +1767,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T22:13:12Z cb-4 end ConductionNL/dossiq#11019 findings posted, claim released, no code
 - 2026-12-30T22:13:12Z cb-4 run-end 20m reason:other: review posts refused by auto mode; stories:ConductionNL/dossiq#11019
 2026-12-30T22:06:34Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:47:05Z cb-5 end ConductionNL/dossiq#11019 no code (stale list, rest not built), progress comment posted, claim released; reviewed thematiq#4374, #4376, keepiq#3155, openregister#22768, #22773, #22771, #22779, #22778, humaniq#2202 (approved), hermiq#3164 (conflict fixed)
+- 2026-12-30T22:47:05Z cb-5 run-end 48m reason:time stories:ConductionNL/dossiq#11019
 2026-12-30T22:13:58Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:38:04Z cb-6 end ConductionNL/integriq#5159 7 slice PRs into feature/test-coverage (#6028-#6034), uncovered 181->174 once merged
 - 2026-12-30T22:38:04Z cb-6 run-end 27m reason:other: remaining coverage scenarios in my picks are not built in code (listed on the story); no ready story left that fits stories:ConductionNL/integriq#5159
@@ -1776,3 +1778,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T22:37:30Z cb-8 run-end 38m reason:other: started the parity test slice too late to install composer and run it; claim kept, progress comment posted stories:ConductionNL/shillinq#4303,ConductionNL/portaliq#5788
 2026-12-30T22:38:00Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:44:56Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:51:48Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
