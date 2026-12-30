@@ -41,7 +41,8 @@ final class ReportSeriesSectionTest extends TestCase {
 		$series = new ReportSeriesSection(services: new AggregationControllerServices($runner, $validator), run: $run);
 		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'case', 'filters' => ['status' => 'open']], 'dateField' => 'ingediend'], []);
 
-		$groups = $series->groups(source: $source, section: ['type' => 'series', 'interval' => 'Month'], period: new ReportPeriod('2026-01-01', '2026-03-31'));
+		$call = ['section' => ['type' => 'series', 'interval' => 'Month'], 'period' => new ReportPeriod('2026-01-01', '2026-03-31')];
+		$groups = $series->groups(source: $source, call: $call);
 
 		$this->assertSame([['2026-01', 0], ['2026-02', 3], ['2026-03', 0]], array_map(static fn (array $group): array => [$group['key'], $group['value']], $groups));
 		$this->assertSame('ingediend', $sent[0]['field']);

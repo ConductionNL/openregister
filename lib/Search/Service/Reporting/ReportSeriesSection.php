@@ -40,6 +40,8 @@ final class ReportSeriesSection {
 	 *
 	 * @param AggregationControllerServices $services The query validator and the runner's schema lookup.
 	 * @param Closure                       $run      Runs a query for a source: `fn (ReportSectionSource, AggregationQuery): array`.
+	 *
+	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
@@ -50,13 +52,16 @@ final class ReportSeriesSection {
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The period.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, period}`: the section and the ReportPeriod.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
-	public function groups(ReportSectionSource $source, array $section, ReportPeriod $period): array {
+	public function groups(ReportSectionSource $source, array $call): array {
+		$section = (array)$call['section'];
+		$period = $call['period'];
 		$gap = strtolower((string)($section['interval'] ?? 'month'));
 		$range = ['from' => $period->from, 'to' => $period->exclusiveEnd()];
 		$query = $this->seriesQuery(source: $source, gap: $gap, range: $range);
@@ -72,6 +77,8 @@ final class ReportSeriesSection {
 	 * @param array{from: mixed, to: mixed}     $range  The period, its end exclusive.
 	 *
 	 * @return AggregationQuery The query.
+	 *
+	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private function seriesQuery(ReportSectionSource $source, string $gap, array $range): AggregationQuery {
 		return $this->services->validator->validate(

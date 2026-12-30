@@ -41,6 +41,8 @@ final class ReportRelationRowMetrics {
 	 * Constructor.
 	 *
 	 * @param ReportRelationGroups $groups Reads, fills and keeps the rows.
+	 *
+	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public function __construct(
 		private readonly ReportRelationGroups $groups,
@@ -89,32 +91,13 @@ final class ReportRelationRowMetrics {
 	 */
 	public function metricValue(ReportSectionSource $source, array $call): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($call['section']['expression'] ?? ''));
-		$fields = [];
-		$expression->evaluate(
-			aggregate: static function (string $metric, ?string $field, array $extra) use (&$fields): int {
-				$fields = array_merge($fields, self::callFields(metric: $metric, field: $field, extra: $extra));
-				return 1;
-			}
-		);
-		$read = ['paths' => array_values(array_unique($fields)), 'field' => null, 'filter' => $call['filter']];
-		$read += ReportRelationAggregates::relationFilter(call: $call);
-		$rows = $this->groups->filledRows(source: $source, read: $read);
+		$rows = $this->keptRows(source: $source, call: $call, fields: self::valueFields(expression: $expression));
 
 		return $expression->evaluate(
-			aggregate: static function (string $metric, ?string $field, array $extra) use ($rows): int|float|null {
-				$values = [];
-				foreach ($rows as $row) {
-					if (ReportRelationRowFilter::meetsFilter(row: $row, filter: $extra) === true) {
-						$values = array_merge($values, ReportRelationAggregates::valueOf(row: $row, field: $field));
-					}
-				}
-
-				if ($metric !== AggregationQuery::METRIC_COUNT && $metric !== AggregationQuery::METRIC_SUM && $values === []) {
-					return null;
-				}
-
-				return ReportRelationAggregates::aggregate(metric: $metric, values: $values);
-			}
+			aggregate: static fn (string $metric, ?string $field, array $extra): int|float|null => self::answer(
+				metric: $metric,
+				values: self::keptValues(rows: $rows, field: $field, extra: $extra)
+			)
 		);
 	}//end metricValue()
 
@@ -137,33 +120,147 @@ final class ReportRelationRowMetrics {
 	public function metricGroups(ReportSectionSource $source, array $call): array {
 		$section = (array)$call['section'];
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
+		$rows = $this->keptRows(source: $source, call: $call, fields: self::groupedFields(expression: $expression, section: $section));
+
+		return $expression->groupedValues(
+			run: static fn (string $metric, ?string $field, array $extra, string $groupBy): array => ReportRelationAggregates::sorted(
+				counts: ReportRelationAggregates::aggregated(
+					metric: $metric,
+					values: self::keptValuesByGroup(rows: $rows, call: ['field' => $field, 'extra' => $extra, 'groupBy' => $groupBy])
+				)
+			),
+			section: $section
+		);
+	}//end metricGroups()
+
+	/**
+	 * The fields and conditions a calculated metric's expression reads, learned by evaluating it once.
+	 *
+	 * @param ReportMetricExpression $expression The expression.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @throws InvalidArgumentException When the expression uses another call than COUNT, SUM, AVG, MIN or MAX.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private static function valueFields(ReportMetricExpression $expression): array {
+		$fields = [];
+		$expression->evaluate(
+			aggregate: static function (string $metric, ?string $field, array $extra) use (&$fields): int {
+				$fields = array_merge($fields, self::callFields(metric: $metric, call: ['field' => $field, 'extra' => $extra]));
+				return 1;
+			}
+		);
+
+		return $fields;
+	}//end valueFields()
+
+	/**
+	 * The fields, conditions and group field a grouped calculated metric reads, learned by evaluating it once.
+	 *
+	 * @param ReportMetricExpression $expression The expression.
+	 * @param array<string, mixed>   $section    The section, whose `groupBy` is read.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @throws InvalidArgumentException When the expression uses another call than COUNT, SUM, AVG, MIN or MAX.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private static function groupedFields(ReportMetricExpression $expression, array $section): array {
 		$fields = [(string)($section['groupBy'] ?? '')];
 		$expression->groupedValues(
 			run: static function (string $metric, ?string $field, array $extra) use (&$fields): array {
-				$fields = array_merge($fields, self::callFields(metric: $metric, field: $field, extra: $extra));
+				$fields = array_merge($fields, self::callFields(metric: $metric, call: ['field' => $field, 'extra' => $extra]));
 				return [];
 			},
 			section: $section
 		);
+
+		return $fields;
+	}//end groupedFields()
+
+	/**
+	 * One aggregation of a calculated metric over its values; null when SUM-less aggregations have no value.
+	 *
+	 * @param string            $metric The aggregation.
+	 * @param array<int, mixed> $values The values.
+	 *
+	 * @return int|float|null
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private static function answer(string $metric, array $values): int|float|null {
+		if ($metric !== AggregationQuery::METRIC_COUNT && $metric !== AggregationQuery::METRIC_SUM && $values === []) {
+			return null;
+		}
+
+		return ReportRelationAggregates::aggregate(metric: $metric, values: $values);
+	}//end answer()
+
+	/**
+	 * The rows a calculated metric reads, after one read of the kept rows with the paths the metric names.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, filter, rows, period}`.
+	 * @param array<int, string>   $fields The fields and conditions the expression reads.
+	 *
+	 * @return array<int, array<string, mixed>> The filled, kept rows.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private function keptRows(ReportSectionSource $source, array $call, array $fields): array {
 		$read = ['paths' => array_values(array_unique($fields)), 'field' => null, 'filter' => $call['filter']];
 		$read += ReportRelationAggregates::relationFilter(call: $call);
-		$rows = $this->groups->filledRows(source: $source, read: $read);
 
-		return $expression->groupedValues(
-			run: static function (string $metric, ?string $field, array $extra, string $groupBy) use ($rows): array {
-				$values = [];
-				foreach ($rows as $row) {
-					if (ReportRelationRowFilter::meetsFilter(row: $row, filter: $extra) === true) {
-						$key = ReportRelationAggregates::groupKey(value: ($row[$groupBy] ?? ReportRowFields::valueOf(row: $row, field: $groupBy)));
-						$values[$key] = array_merge(($values[$key] ?? []), ReportRelationAggregates::valueOf(row: $row, field: $field));
-					}
-				}
+		return $this->groups->filledRows(source: $source, read: $read);
+	}//end keptRows()
 
-				return ReportRelationAggregates::sorted(counts: ReportRelationAggregates::aggregated(metric: $metric, values: $values));
-			},
-			section: $section
-		);
-	}//end metricGroups()
+	/**
+	 * The values of a field in the rows that meet an aggregation's own condition.
+	 *
+	 * @param array<int, array<string, mixed>> $rows  The filled, kept rows.
+	 * @param string|null                      $field The aggregation's field, or null for a count.
+	 * @param array<string, mixed>             $extra The aggregation's condition, as a filter.
+	 *
+	 * @return array<int, mixed> The values.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private static function keptValues(array $rows, ?string $field, array $extra): array {
+		$values = [];
+		foreach ($rows as $row) {
+			if (ReportRelationRowFilter::meetsFilter(row: $row, filter: $extra) === true) {
+				$values = array_merge($values, ReportRelationAggregates::valueOf(row: $row, field: $field));
+			}
+		}
+
+		return $values;
+	}//end keptValues()
+
+	/**
+	 * The values of a field per group in the rows that meet an aggregation's own condition.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The filled, kept rows.
+	 * @param array<string, mixed>             $call `{field, extra, groupBy}`: the field, the condition and the group field.
+	 *
+	 * @return array<string, array<int, mixed>> The values, by group key.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private static function keptValuesByGroup(array $rows, array $call): array {
+		$groupBy = (string)$call['groupBy'];
+		$values = [];
+		foreach ($rows as $row) {
+			if (ReportRelationRowFilter::meetsFilter(row: $row, filter: (array)$call['extra']) === true) {
+				$key = ReportRelationAggregates::groupKey(value: ($row[$groupBy] ?? ReportRowFields::valueOf(row: $row, field: $groupBy)));
+				$values[$key] = array_merge(($values[$key] ?? []), ReportRelationAggregates::valueOf(row: $row, field: $call['field']));
+			}
+		}
+
+		return $values;
+	}//end keptValuesByGroup()
 
 	/**
 	 * How many objects fall in each bucket of a series, by the bucket's label, when the series filters or dates through a relation.
@@ -186,36 +283,53 @@ final class ReportRelationRowMetrics {
 		}
 
 		$read = ['paths' => [], 'field' => $plainDate, 'filter' => $call['filter']] + ReportRelationAggregates::relationFilter(call: $call);
-		$counts = [];
-		foreach ($this->groups->filledRows(source: $source, read: $read) as $row) {
-			$date = ($row[$dateField] ?? null);
-			if (is_string($date) === false || $date === '') {
-				continue;
-			}
 
-			$label = AggregateReportPeriods::label(key: $date, gap: (string)$call['gap']);
-			$counts[$label] = (($counts[$label] ?? 0) + 1);
+		return self::bucketCounts(rows: $this->groups->filledRows(source: $source, read: $read), dateField: $dateField, gap: (string)$call['gap']);
+	}//end seriesCounts()
+
+	/**
+	 * The rows counted per bucket label of their date, rows without a date left out.
+	 *
+	 * @param array<int, array<string, mixed>> $rows      The filled, kept rows.
+	 * @param string                           $dateField The date field or relation path.
+	 * @param string                           $gap       The interval.
+	 *
+	 * @return array<string, int> The count per bucket label.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods::label() is pure.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private static function bucketCounts(array $rows, string $dateField, string $gap): array {
+		$counts = [];
+		foreach ($rows as $row) {
+			$date = ($row[$dateField] ?? null);
+			if (is_string($date) === true && $date !== '') {
+				$label = AggregateReportPeriods::label(key: $date, gap: $gap);
+				$counts[$label] = (($counts[$label] ?? 0) + 1);
+			}
 		}
 
 		return $counts;
-	}//end seriesCounts()
+	}//end bucketCounts()
 
 	/**
 	 * The fields one aggregation of a calculated metric reads: its own field and the fields of its condition.
 	 *
 	 * @param string               $metric The aggregation.
-	 * @param string|null          $field  Its field, or null for a count.
-	 * @param array<string, mixed> $extra  Its condition, as a filter.
+	 * @param array<string, mixed> $call   `{field, extra}`: its field (null for a count) and its condition, as a filter.
 	 *
 	 * @return list<string>
 	 *
 	 * @throws InvalidArgumentException When the aggregation is not COUNT, SUM, AVG, MIN or MAX.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
-	private static function callFields(string $metric, ?string $field, array $extra): array {
+	private static function callFields(string $metric, array $call): array {
 		if (in_array($metric, [AggregationQuery::METRIC_COUNT, ...ReportRelationAggregates::FIELD_METRICS], true) === false) {
 			throw new InvalidArgumentException('A metric section filtered through a relation path supports COUNT, SUM, AVG, MIN and MAX, not '.$metric);
 		}
 
-		return array_values(array_merge(array_filter([$field], 'is_string'), array_map('strval', array_keys($extra))));
+		return array_values(array_merge(array_filter([$call['field']], 'is_string'), array_map('strval', array_keys((array)$call['extra']))));
 	}//end callFields()
 }//end class

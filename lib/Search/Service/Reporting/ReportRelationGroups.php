@@ -49,6 +49,8 @@ class ReportRelationGroups {
 	 *
 	 * @param ReportRowReader     $reader Reads the section's objects with the caller's rights.
 	 * @param ReportRelationPaths $paths  Fills the relation path on those objects.
+	 *
+	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public function __construct(
 		private readonly ReportRowReader $reader,
@@ -202,6 +204,8 @@ class ReportRelationGroups {
 	 * @param array<string, array<string, list<int|float>>> $values The values per row and column key.
 	 *
 	 * @return list<array{row: string, column: string, value: int|float|null}>
+	 *
+	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private static function cells(string $metric, array $values): array {
 		$cells = [];
@@ -222,6 +226,8 @@ class ReportRelationGroups {
 	 *
 	 * @return array{rows: array<string, list<int|float>>, columns: array<string, list<int|float>>,
 	 *               cells: array<string, array<string, list<int|float>>>}
+	 *
+	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private function pivotValues(ReportSectionSource $source, array $call): array {
 		$fields = ['row' => (string)$call['section']['groupBy'], 'column' => (string)$call['section']['columnBy']];
@@ -250,25 +256,56 @@ class ReportRelationGroups {
 	 * @psalm-param array{paths: list<string>, field: ?string, filter: array<string, mixed>, rows?: ReportRelationRowFilter, period?: ReportPeriod} $read
 	 *
 	 * @return list<array<string, mixed>>
+	 *
+	* @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public function filledRows(ReportSectionSource $source, array $read): array {
 		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+		$paths = $this->pathsToRead(read: $read);
+		$fields = $this->paths->sourceFields(fields: array_values(array_filter([...$paths, $read['field']], 'is_string')));
+		$rows = iterator_to_array($this->reader->rows(register: $register, schema: $schema, filter: $read['filter'], fields: $fields), false);
+		$filled = $this->paths->fill(source: (new ReportRelationSource(register: $register, schema: $schema))->reading(fields: $paths), rows: $rows);
+
+		return $this->keptRows(filled: $filled, read: $read);
+	}//end filledRows()
+
+	/**
+	 * The relation paths to fill: the grouped fields and the paths the relation filter and date read.
+	 *
+	 * @param array<string, mixed> $read The read, as filledRows() takes it.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private function pathsToRead(array $read): array {
 		$rowFilter = ($read['rows'] ?? null);
 		$filterPaths = [];
 		if ($rowFilter instanceof ReportRelationRowFilter) {
 			$filterPaths = $rowFilter->readPaths();
 		}
 
-		$paths = array_values(array_unique(array_merge($read['paths'], $filterPaths)));
-		$fields = $this->paths->sourceFields(fields: array_values(array_filter([...$paths, $read['field']], 'is_string')));
-		$rows = iterator_to_array($this->reader->rows(register: $register, schema: $schema, filter: $read['filter'], fields: $fields), false);
-		$filled = $this->paths->fill(source: (new ReportRelationSource(register: $register, schema: $schema))->reading(fields: $paths), rows: $rows);
+		return array_values(array_unique(array_merge($read['paths'], $filterPaths)));
+	}//end pathsToRead()
+
+	/**
+	 * The filled rows the read's relation filter and period keep; all of them without a relation filter and period.
+	 *
+	 * @param list<array<string, mixed>> $filled The rows with their relation paths filled in.
+	 * @param array<string, mixed>       $read   The read, as filledRows() takes it.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private function keptRows(array $filled, array $read): array {
+		$rowFilter = ($read['rows'] ?? null);
 		$period = ($read['period'] ?? null);
 		if ($rowFilter instanceof ReportRelationRowFilter === false || $period instanceof ReportPeriod === false) {
 			return $filled;
 		}
 
 		return $rowFilter->kept(rows: $filled, period: $period);
-	}//end filledRows()
+	}//end keptRows()
 
 }//end class

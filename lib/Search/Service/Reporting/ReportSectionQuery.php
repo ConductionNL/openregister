@@ -85,19 +85,9 @@ class ReportSectionQuery {
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
 		(new ReportInstanceRoute())->runner(instance: $this->readers?->instance, source: $source)?->assertCountable(source: $source, section: $section);
-		if ($source->statusField !== null) {
-			return ['groups' => $this->statusHistoryGroups(source: $source, section: $section, period: $period)];
-		}
-
-		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
-		if ($rows->readsRelations() === true) {
-			$filtered = new ReportRelationFilteredSection(groups: ($this->readers ?? new ReportSectionReaders())->related()->groups());
-			return $filtered->data(source: $source, section: $section, read: ['rows' => $rows, 'period' => $period]);
-		}
-
-		if ((string)($section['type'] ?? 'grouped') === 'series') {
-			$series = new ReportSeriesSection(services: $this->services, run: $this->run(...));
-			return ['groups' => $series->groups(source: $source, section: $section, period: $period)];
+		$answered = $this->answeredByReader(source: $source, call: ['section' => $section, 'period' => $period]);
+		if ($answered !== null) {
+			return $answered;
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
@@ -108,6 +98,37 @@ class ReportSectionQuery {
 
 		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
 	}//end data()
+
+	/**
+	 * The data of a section answered by its own reader: status history, a relation-path filter or date, or a series.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, period}`: the section and the period.
+	 *
+	 * @return array<string, mixed>|null The data, or null when the section is counted through the period-narrowed filter.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationRowFilter::split() is a pure parse of the filter keys.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private function answeredByReader(ReportSectionSource $source, array $call): ?array {
+		if ($source->statusField !== null) {
+			return ['groups' => $this->statusHistoryGroups(source: $source, section: $call['section'], period: $call['period'])];
+		}
+
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+		if ($rows->readsRelations() === true) {
+			$filtered = new ReportRelationFilteredSection(groups: ($this->readers ?? new ReportSectionReaders())->related()->groups());
+			return $filtered->data(source: $source, call: $call + ['rows' => $rows]);
+		}
+
+		if ((string)($call['section']['type'] ?? 'grouped') === 'series') {
+			$series = new ReportSeriesSection(services: $this->services, run: $this->run(...));
+			return ['groups' => $series->groups(source: $source, call: $call)];
+		}
+
+		return null;
+	}//end answeredByReader()
 
 	/**
 	 * A metric, pivot, total or grouped section over the period-narrowed filter.
