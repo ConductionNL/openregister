@@ -42,9 +42,6 @@ use ReflectionClass;
 use RuntimeException;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Search\Controller\DuplicateController
- */
 class DuplicateControllerTest extends TestCase {
 
 	private DuplicateDetectionService&MockObject $duplicates;

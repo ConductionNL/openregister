@@ -43,53 +43,53 @@ final class DmnDecisionChoice {
 	/**
 	 * Constructor.
 	 *
-	 * @param DmnElements $dom DOM reads.
+	 * @param DmnElements      $dom    DOM reads.
+	 * @param DmnMappingReport $report Takes the refusals and notes of the import this choice is for.
 	 */
 	public function __construct(
 		private readonly DmnElements $dom,
+		private readonly DmnMappingReport $report,
 	) {
 	}//end __construct()
 
 	/**
 	 * The decision to import.
 	 *
-	 * @param DOMElement       $root   The definitions.
-	 * @param string|null      $wanted The id or name asked for; required when there is more than one decision.
-	 * @param DmnMappingReport $report Takes refusals and notes.
+	 * @param DOMElement  $root   The definitions.
+	 * @param string|null $wanted The id or name asked for; required when there is more than one decision.
 	 *
 	 * @return DOMElement|null The decision, null when refused.
 	 *
 	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
-	public function choose(DOMElement $root, ?string $wanted, DmnMappingReport $report): ?DOMElement {
-		$decisions = $this->decisionsOf(root: $root, report: $report);
+	public function choose(DOMElement $root, ?string $wanted): ?DOMElement {
+		$decisions = $this->decisionsOf(root: $root);
 		$wanted    = trim((string)$wanted);
 		if ($decisions === []) {
-			$report->refuse(element: 'definitions', reason: 'The file holds no decision.');
+			$this->report->refuse(element: 'definitions', reason: 'The file holds no decision.');
 			return null;
 		}
 
 		$ambiguity = self::ambiguity(decisions: $decisions, wanted: $wanted);
 		if ($ambiguity !== null) {
-			$report->refuse(element: 'definitions', reason: $ambiguity);
+			$this->report->refuse(element: 'definitions', reason: $ambiguity);
 			return null;
 		}
 
-		return $this->pick(decisions: $decisions, wanted: $wanted, report: $report);
+		return $this->pick(decisions: $decisions, wanted: $wanted);
 	}//end choose()
 
 	/**
 	 * The decisions among the definitions' children; the diagram layout is noted, anything
 	 * else but a description or extension elements is refused.
 	 *
-	 * @param DOMElement       $root   The definitions.
-	 * @param DmnMappingReport $report Takes refusals and notes.
+	 * @param DOMElement $root The definitions.
 	 *
 	 * @return list<DOMElement> The decisions in file order.
 	 *
 	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
-	private function decisionsOf(DOMElement $root, DmnMappingReport $report): array {
+	private function decisionsOf(DOMElement $root): array {
 		$decisions = [];
 		foreach ($this->dom->children(parent: $root) as $child) {
 			if ($this->dom->isDmn(element: $child, names: ['decision']) === true) {
@@ -97,7 +97,7 @@ final class DmnDecisionChoice {
 				continue;
 			}
 
-			$this->reportSkipped(child: $child, report: $report);
+			$this->reportSkipped(child: $child);
 		}
 
 		return $decisions;
@@ -107,19 +107,18 @@ final class DmnDecisionChoice {
 	 * Report a child of the definitions that is not a decision: a note for the
 	 * diagram layout, a refusal for anything but a description or extension elements.
 	 *
-	 * @param DOMElement       $child  The child that is not imported.
-	 * @param DmnMappingReport $report The mapping report.
+	 * @param DOMElement $child The child that is not imported.
 	 *
 	 * @return void
 	 */
-	private function reportSkipped(DOMElement $child, DmnMappingReport $report): void {
+	private function reportSkipped(DOMElement $child): void {
 		if ($child->namespaceURI === self::NS_DMNDI) {
-			$report->note(element: 'DMNDI', note: 'The diagram layout is not imported.');
+			$this->report->note(element: 'DMNDI', note: 'The diagram layout is not imported.');
 			return;
 		}
 
 		if ($this->dom->isDmn(element: $child, names: ['description', 'extensionElements']) === false) {
-			$report->refuse(element: $this->dom->named(element: $child), reason: 'Only a decision with a decision table is imported.');
+			$this->report->refuse(element: $this->dom->named(element: $child), reason: 'Only a decision with a decision table is imported.');
 		}
 	}//end reportSkipped()
 
@@ -147,20 +146,19 @@ final class DmnDecisionChoice {
 	 *
 	 * @param array<int, DOMElement> $decisions The decisions in the file.
 	 * @param string                 $wanted    The id or name asked for, empty for the only one.
-	 * @param DmnMappingReport       $report    Takes refusals and notes.
 	 *
 	 * @return DOMElement|null The decision, null when none matches.
 	 */
-	private function pick(array $decisions, string $wanted, DmnMappingReport $report): ?DOMElement {
+	private function pick(array $decisions, string $wanted): ?DOMElement {
 		$chosen = self::firstMatch(decisions: $decisions, wanted: $wanted);
 		foreach ($decisions as $candidate) {
 			if ($candidate !== $chosen) {
-				$report->note(element: $this->dom->named(element: $candidate), note: 'Not imported: another decision was chosen.');
+				$this->report->note(element: $this->dom->named(element: $candidate), note: 'Not imported: another decision was chosen.');
 			}
 		}
 
 		if ($chosen === null) {
-			$report->refuse(element: 'definitions', reason: sprintf('No decision has the id or name "%s".', $wanted));
+			$this->report->refuse(element: 'definitions', reason: sprintf('No decision has the id or name "%s".', $wanted));
 		}
 
 		return $chosen;

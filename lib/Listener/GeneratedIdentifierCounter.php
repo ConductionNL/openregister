@@ -69,7 +69,7 @@ final readonly class GeneratedIdentifierCounter {
 	 *
 	 * @return string The scope key.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
 	 */
 	public function scopeKey(string $period): string {

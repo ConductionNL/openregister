@@ -22,15 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\DocumentStoreStatusCommand;
 use OCA\OpenRegister\Service\File\DocumentStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\OpenRegister\Command\DocumentStoreStatusCommand
- */
+#[CoversClass(\OCA\OpenRegister\Command\DocumentStoreStatusCommand::class)]
 class DocumentStoreStatusCommandTest extends TestCase {
 	/**
 	 * The described store.

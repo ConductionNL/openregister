@@ -27,14 +27,15 @@ use OCA\OpenRegister\Files\Db\NoteVersion;
 use OCA\OpenRegister\Files\Db\NoteVersionMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordsQueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * NoteVersionMapper::findByComment() and deleteByComments().
- *
- * @covers \OCA\OpenRegister\Files\Db\NoteVersionMapper
- * @uses \OCA\OpenRegister\Files\Db\NoteVersion
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\NoteVersionMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\NoteVersion::class)]
 final class NoteVersionMapperCommentQueriesTest extends TestCase {
 	use RecordsQueries;
 

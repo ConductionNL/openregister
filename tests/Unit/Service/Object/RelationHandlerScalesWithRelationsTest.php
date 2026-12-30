@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/linked-entity-types/spec.md#requirement-related-objects-must-be-found-without-scanning-every-schema
+ * @spec openspec/specs/linked-entity-types/spec.md#requirement-related-objects-must-be-found-without-scanning-every-schema
  */
 
 declare(strict_types=1);

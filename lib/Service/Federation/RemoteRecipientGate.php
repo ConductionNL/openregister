@@ -102,15 +102,16 @@ class RemoteRecipientGate {
 	/**
 	 * Whether a deny takes this verb on this object from the share's recipient.
 	 *
-	 * @param FederatedShare $share  The share being served.
-	 * @param ObjectEntity   $object The object.
-	 * @param string         $verb   The verb, `read` for a serve.
+	 * @param FederatedShare $share The share being served.
+	 * @param RecipientAct   $act   The verb on the object, `read` for a serve.
 	 *
 	 * @return bool True when the object must not be served or written for this verb.
 	 *
 	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
-	public function refuses(FederatedShare $share, ObjectEntity $object, string $verb): bool {
+	public function refuses(FederatedShare $share, RecipientAct $act): bool {
+		$object = $act->object;
+		$verb   = $act->verb;
 		try {
 			$denial = $this->permissions->remoteRecipientDenial(
 				schema: $this->schemaOf(object: $object),
