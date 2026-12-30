@@ -2171,3 +2171,17 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-30T01:40:21Z rc-7 run-end 37m reason:other: review queue left only conflicts claimed by siblings or too large for the minutes left (openregister#21555, 2,400 lines) stories:ConductionNL/thematiq#3742,ConductionNL/thematiq#4174,ConductionNL/openregister#21916,ConductionNL/planninq#2008,ConductionNL/humaniq#2053
 - 2026-12-30T01:50:20Z rc-4 start
 pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
+- 2026-12-30T02:18:04Z rc-4 end ConductionNL/openregister#19377 slice 2: PRs #21950 Rules, #21953 Vocabulary, #21960 Authorization, #21964 Aggregation, #21967 Relation; reviewed shillinq#4887
+- 2026-12-30T02:18:04Z rc-4 run-end 35m reason:other: stopped at 35 of 45 minutes, five slices done and the next needed more than the time left stories:ConductionNL/openregister#19377
+2026-12-30T01:54:36Z rc-8 end ConductionNL/nextcloud-vue#3781 timeline sources and union-rows helper pushed on feature/3781/multi-source-index-timeline (9f3998bd), claim kept; reviews: approved openregister#21923 #21924, fixed pipelinq#6475 openregister#19556 launchpad#5197, progress on versioniq#1332 openregister#19254; openregister#21764 blocked on #21664, workspace-demo#434 in review
+- 2026-12-30T01:54:36Z rc-8 run-end 37m reason:other: stopped early to log before the window closed; the review queue held only conflicts other workers had claimed stories:ConductionNL/nextcloud-vue#3781,ConductionNL/openregister#21764,ConductionNL/workspace-demo#434,ConductionNL/.github#1181
+2026-12-30T02:02:43Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:10:18Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:10:18Z rc-7 budget-stop n/a/98
+- 2026-12-30T02:10:18Z rc-7 run-end 1m reason:other: budget-stop week 98% (USAGE 02:07Z) stories:
+2026-12-30T02:17:55Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T02:17:55Z rc-8 budget-stop n/a/98
+- 2026-12-30T02:17:55Z rc-8 run-end 1m reason:other: budget-stop, week at 98% on the 02:07Z usage row stories:
+- 2026-12-30T02:24:09Z rc-4 end ConductionNL/openregister#19377 slice 2: PRs #21950 Rules, #21953 Vocabulary, #21960 Authorization, #21964 Aggregation, #21967 Relation, #21968 Interaction, #21970 Federation; Quality converted locally but its push and PR call was refused by the safety check twice
+- 2026-12-30T02:24:09Z rc-4 run-end 40m reason:other: the safety check refused the Quality slice push and PR call twice stories:ConductionNL/openregister#19377
