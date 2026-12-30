@@ -31,12 +31,11 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationsCapabilityFactory
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationsCapabilityFactory::class)]
 final class IntegrationsCapabilityFactoryTest extends TestCase {
 
 	/**

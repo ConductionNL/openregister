@@ -26,12 +26,11 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionRequest;
 use OCA\OpenRegister\Service\Lifecycle\TransitionRun;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode::class)]
 final class LifecycleProviderModeTest extends TestCase {
 	/** @var list<TransitionMove> */
 	private array $announced = [];

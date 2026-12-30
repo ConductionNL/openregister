@@ -20,6 +20,7 @@ schemas; the caller SHALL also hold the role permitting the action.
 - **AND** they attempt to create, update, or delete a register in that org
 - **THEN** the operation is rejected with HTTP 403
 - **AND** no register row is written
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuthorizationRbacScenariosTest::testAMemberWithoutTheRegisterWriteRoleIsRefusedAndNothingIsWritten with data sets create, update and delete (a non-admin member without the `editors` role gets 403 naming the action, and the database is never asked for a query builder)
 
 #### Scenario: Role-holder succeeds
 

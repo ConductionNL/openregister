@@ -22,13 +22,12 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionRun;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun::class)]
 final class TransitionSystemRunTest extends TestCase {
 	private function transitionRun(): TransitionRun {
 		$object = new ObjectEntity();

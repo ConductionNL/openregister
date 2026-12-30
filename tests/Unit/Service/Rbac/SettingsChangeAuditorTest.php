@@ -111,6 +111,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#scenario-a-changed-key-is-traceable
 	 */
 	public function testAChangedKeyBecomesOneRow(): void {
 		$written = $this->auditor()->recordUpdate(

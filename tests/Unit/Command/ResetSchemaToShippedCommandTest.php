@@ -183,6 +183,8 @@ class ResetSchemaToShippedCommandTest extends TestCase {
 	 * --apply as an administrator restores the rule, records the actor, and leaves no session behind.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/occ-commands/spec.md#requirement-a-command-that-changes-data-shows-what-it-would-do-before-it-writes
 	 */
 	public function testApplyAsAnAdministratorResetsAndRecords(): void {
 		$tester = $this->tester();
@@ -218,6 +220,8 @@ class ResetSchemaToShippedCommandTest extends TestCase {
 	 * An unknown actor and a non-administrator get the same refusal line, before any lookup of the schema.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/occ-commands/spec.md#requirement-a-command-that-changes-data-shows-what-it-would-do-before-it-writes
 	 */
 	public function testTheRefusalNamesWhatIsNeeded(): void {
 		$tester = $this->tester();
@@ -240,6 +244,8 @@ class ResetSchemaToShippedCommandTest extends TestCase {
 	 * @spec openspec/specs/schema-import/spec.md#scenario-no-part-named-or-no-administrator-named-means-no-reset
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/occ-commands/spec.md#requirement-a-command-that-changes-data-shows-what-it-would-do-before-it-writes
 	 */
 	public function testNoPartNamedOrNoAdministratorNamedMeansNoReset(): void {
 		$tester = $this->tester();
