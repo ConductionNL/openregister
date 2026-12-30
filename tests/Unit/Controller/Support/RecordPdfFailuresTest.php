@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for RecordPdfFailures.
+ * Unit tests for how RecordPdfRefusals answers a failed PDF export.
  *
  * Pins the answer a record PDF export gives for each failure: 404 for a missing
  * register, schema or record, 501 with the office-server body, and a logged 500
@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
-use OCA\OpenRegister\Controller\Support\RecordPdfFailures;
+use OCA\OpenRegister\Controller\Support\RecordPdfRefusals;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
@@ -52,7 +52,7 @@ final class RecordPdfFailuresTest extends TestCase {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
-		$response = (new RecordPdfFailures(logger: $logger))->responseFor(error: $error);
+		$response = (new RecordPdfRefusals(logger: $logger))->forFailure(error: $error);
 
 		$this->assertSame(expected: 404, actual: $response->getStatus());
 		$this->assertSame(expected: ['error' => 'Record not found'], actual: $response->getData());
@@ -81,7 +81,7 @@ final class RecordPdfFailuresTest extends TestCase {
 		$logger->expects($this->never())->method('error');
 		$error = new OfficeServerRequiredException();
 
-		$response = (new RecordPdfFailures(logger: $logger))->responseFor(error: $error);
+		$response = (new RecordPdfRefusals(logger: $logger))->forFailure(error: $error);
 
 		$this->assertSame(expected: 501, actual: $response->getStatus());
 		$this->assertSame(expected: $error->toResponseData(), actual: $response->getData());
@@ -98,7 +98,7 @@ final class RecordPdfFailuresTest extends TestCase {
 		$logger->expects($this->once())->method('error')
 			->with('[RecordPdfController] Record PDF export failed', ['exception' => $error]);
 
-		$response = (new RecordPdfFailures(logger: $logger))->responseFor(error: $error);
+		$response = (new RecordPdfRefusals(logger: $logger))->forFailure(error: $error);
 
 		$this->assertSame(expected: 500, actual: $response->getStatus());
 		$this->assertSame(expected: ['error' => 'The record could not be exported.'], actual: $response->getData());
@@ -110,11 +110,11 @@ final class RecordPdfFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotFoundAndUnauthenticated(): void {
-		$failures = new RecordPdfFailures(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$failures = new RecordPdfRefusals(logger: $this->createMock(originalClassName: LoggerInterface::class));
 
 		$this->assertSame(expected: 404, actual: $failures->notFound()->getStatus());
 		$this->assertSame(expected: ['error' => 'Record not found'], actual: $failures->notFound()->getData());
-		$this->assertSame(expected: 401, actual: $failures->unauthenticated()->getStatus());
-		$this->assertSame(expected: ['error' => 'Not authenticated'], actual: $failures->unauthenticated()->getData());
+		$this->assertSame(expected: 401, actual: $failures->notAuthenticated()->getStatus());
+		$this->assertSame(expected: ['error' => 'Not authenticated'], actual: $failures->notAuthenticated()->getData());
 	}//end testNotFoundAndUnauthenticated()
 }//end class

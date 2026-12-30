@@ -87,7 +87,7 @@ Destruction lists MUST support full approval, partial approval (excluding specif
 - **THEN** the destruction list status MUST change to `approved`
 - **AND** a `DestructionExecutionJob` MUST be queued to permanently delete all 15 objects
 - **AND** an audit trail entry MUST be created with action `archival.destruction_approved` recording the approving archivist and timestamp
-- @e2e exclude {covered in part by phpunit:Service\Archival\DestructionServiceApproveTest::testFullApprovalApprovesTheListAndQueuesItsExecutionJob (approve_all on a 15-object list in review sets status approved, queues DestructionExecutionJob with the list uuid and records the approving archivist and time); the HTTP route and the `archival.destruction_approved` audit entry are not asserted there}
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\DestructionServiceTest::testApproveListQueuesJobWithUuidTheJobCanActuallyRead (status approved, the execution job queued) and OCA\OpenRegister\Tests\Unit\Controller\RetentionControllerApprovalCountTest::testTheAuditTrailNamesTheApprovingArchivist (action `archival.destruction_approved` naming the archivist; the entry's timestamp is the audit trail's own)
 
 #### Scenario: Partial approval excludes specific objects
 @e2e exclude no screen exists yet for excluding objects from a destruction list (approve_partial on POST /api/archival/destruction-lists/{id}/approve)
@@ -557,6 +557,7 @@ OpenRegister SHALL declare a page `Archival` at `/archival`, in the Administrati
 - **GIVEN** the merged manifest
 - **WHEN** the navigation is built
 - **THEN** an `Archival` entry sits in the Administration group and its page's widgets read `/apps/openregister/api/archival/overview`
+- @e2e exclude {navigation and widget wiring are manifest config; asserted by vitest:src/tests/archival-overview-page.spec.js "sits in the Administration group with a registered icon" and "reads every list and fact card from the overview endpoint" (the Archival menu entry relocates to AdministrationGroup, and every list and fact card reads the overview endpoint under its /api/v1/ alias)}
 
 ### Requirement: A destruction list can be drawn up from the page (REQ-AOV-003)
 
