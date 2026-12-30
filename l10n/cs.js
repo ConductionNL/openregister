@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Užitná plocha",
     "Floor area in square meters" : "Plocha v metrech čtverečních",
     "Flow" : "Tok",
+    "Flow run history" : "Historie běhů toků",
     "Flow settings updated" : "Nastavení toku aktualizováno",
     "Flow steps" : "Kroky toku",
     "Flows" : "Toky",

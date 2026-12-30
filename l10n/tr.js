@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Taban alanı",
     "Floor area in square meters" : "Metrekare cinsinden alan",
     "Flow" : "Akış",
+    "Flow run history" : "Akış çalıştırma geçmişi",
     "Flow settings updated" : "Akış ayarları güncellendi",
     "Flow steps" : "Akış adımları",
     "Flows" : "Akışlar",

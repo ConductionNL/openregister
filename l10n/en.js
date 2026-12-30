@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Floor Area",
     "Floor area in square meters" : "Floor area in square meters",
     "Flow" : "Flow",
+    "Flow run history" : "Flow run history",
     "Flow settings updated" : "Flow settings updated",
     "Flow steps" : "Flow steps",
     "Flows" : "Flows",

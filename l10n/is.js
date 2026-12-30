@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Gólfflötur",
     "Floor area in square meters" : "Gólfflötur í fermetrum",
     "Flow" : "Flæði",
+    "Flow run history" : "Keyrslusaga flæða",
     "Flow settings updated" : "Stillingar flæðis uppfærðar",
     "Flow steps" : "Flæðisskref",
     "Flows" : "Flæði",

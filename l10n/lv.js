@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Platība",
     "Floor area in square meters" : "Platība kvadrātmetros",
     "Flow" : "Plūsma",
+    "Flow run history" : "Plūsmu izpilžu vēsture",
     "Flow settings updated" : "Plūsmas iestatījumi atjaunināti",
     "Flow steps" : "Plūsmas soļi",
     "Flows" : "Plūsmas",
