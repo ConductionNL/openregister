@@ -61,3 +61,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T10:53:01Z bb-6 run-end 40m reason:other: no small untested class left for my slice pick; review queue empty for me stories:ConductionNL/keepiq#2458,ConductionNL/workspace-demo#432
 2026-12-29T18:00:16Z bb-6 end ConductionNL/shillinq#4802 red gate 52 fixed with documented ratchet exclusion (head 8c56aa0); reviewed openregister#21713, pipelinq#6523 (APPROVE)
 - 2026-12-29T18:00:16Z bb-6 run-end 49m reason:other: GitHub core rate limit exhausted 17:26-17:52 UTC (shared PAT), then queue reviews lost to other workers stories:ConductionNL/shillinq#4802
+- 2026-12-29T23:19:44Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:07:44Z bb-6 end ConductionNL/thematiq#3758 two refactoring slices (ConfigBundleChanges, FontService) as PRs #4167 and #4166; openregister#19871 conflict resolved and FIXED; approved planninq#1949, openregister#21572
+- 2026-12-30T00:07:44Z bb-6 run-end 51m reason:other: GitHub core rate limit exhausted 23:33-23:54 UTC (shared PAT); openregister#21767 promotion left red (ratchet modularity baseline) for a worker with time stories:ConductionNL/thematiq#3758
