@@ -1121,3 +1121,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T22:55:38Z ag-1 run-end 40m reason:other: ladder worked, no more buildable item at the end stories:ConductionNL/openregister#22279,ConductionNL/openregister#22278,ConductionNL/keepiq#3151
 2026-12-30T22:58:16Z ag-6 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:09:18Z ag-6 end ConductionNL/pipelinq#5660 PR #6704 up (routes and exports read engine); opencatalogi#4203 promotion approved
+- 2026-12-30T23:09:18Z ag-6 run-end 30m reason:other: queue empty and story continuation done, budget fine but session stopped at natural point stories:ConductionNL/pipelinq#5660
