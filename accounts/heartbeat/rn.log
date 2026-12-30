@@ -1831,6 +1831,17 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T03:10:30Z rn-1 run-end 38m reason:other: ran the ladder to the budget I judged; review queue had only claimed or oversized items left stories:ConductionNL/humaniq#2030,ConductionNL/thematiq#3757
 2026-12-30T02:41:33Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:55:12Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:33:04Z rn-4 end ConductionNL/openregister#21999,21993,21998,21994,21995 portaliq#5927,5930 shillinq#4823,4775 reviewed (8 approve, 1 fixed conflict); thematiq#4195 lint fix into feature/refactoring
+2026-12-30T03:33:04Z rn-4 run-end 45m reason:other: promotions red on PHPUnit need main merged into the stream; no ready reviews left stories:ConductionNL/thematiq#4184,ConductionNL/shillinq#4775
 2026-12-30T02:47:47Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T03:02:48Z rn-3 end ConductionNL/thematiq#3757 3 test slices (PRs 4189, 4190, 4191); promotion openregister#21767 reviewed but the review post was refused by auto mode, claim released
 - 2026-12-30T03:02:48Z rn-3 run-end 25m reason:other: review post refused by auto mode; coverage classes in thematiq nearly exhausted stories:ConductionNL/thematiq#3757
+2026-12-30T03:18:20Z rn-2 end ConductionNL/pipelinq#6562 diagnosed (register imports on enable in the sandbox, composer flags ruled out); workspace-demo#447 makes the conduction seed stop with the log when the register is missing
+2026-12-30T03:18:20Z rn-2 end ConductionNL/portaliq#5868 blocked on nextcloud-vue#3833 (built in nextcloud-vue#3834, navigateOn on a registry modal)
+2026-12-30T03:18:20Z rn-2 end reviews: portaliq#5927, openregister#21994, #21993, #21984, thematiq#4185, integriq#5914, stackiq#3459 approved; humaniq#2119 not approved (gate 122 red), fixed by humaniq#2120
+2026-12-30T03:18:20Z rn-2 run-end 38m reason:other: ladder worked down to reviews until the review queue was empty, no ready story fit the time left stories:ConductionNL/pipelinq#6562,ConductionNL/portaliq#5868,ConductionNL/nextcloud-vue#3833
+- 2026-12-30T03:15:30Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:22:52Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:40:58Z rn-2 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
