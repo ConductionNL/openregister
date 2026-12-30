@@ -1,5 +1,14 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
+ConductionNL/filinq#3472  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/thematiq#4304  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/stackiq#3695  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/larpinq#1689  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/dossiq#11076  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/shillinq#5177  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/portaliq#5984  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/decidiq#3617  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/versioniq#1570  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/openregister#22340  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/openregister#22338  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/opencatalogi#4192  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
