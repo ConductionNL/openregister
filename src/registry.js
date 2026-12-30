@@ -55,6 +55,19 @@ function page(component) {
 	return { kind: 'page', component: defineAsyncComponent(component) }
 }
 
+/**
+ * Wrap an async component loader into a `{ kind: "widget", component }`
+ * registry entry, which a manifest dashboard widget of `type: "custom"`
+ * mounts by its `component` name.
+ *
+ * @param {Function} loader An async component loader `() => import(...)`.
+ *
+ * @return {object} A `{ kind: "widget", component }` registry entry.
+ */
+function widget(loader) {
+	return { kind: 'widget', component: defineAsyncComponent(loader) }
+}
+
 export default {
 	// The view and its library widget chunks (the tasks inbox) load together.
 	Dashboard: page(loadDashboardView),
@@ -98,6 +111,8 @@ export default {
 	TemplatesIndex: page(() => import('./views/templates/TemplatesIndex.vue')),
 	MyAccount: page(() => import('./views/account/MyAccount.vue')),
 	AvgIndex: page(() => import('./views/avg/AvgIndex.vue')),
+	// The DSAR tab of the declared AVG page (src/manifest.d/avg-page.json).
+	AvgDsarWidget: widget(() => import('./views/avg/widgets/AvgDsarWidget.vue')),
 	ReportsIndex: page(() => import('./views/reports/ReportsIndex.vue')),
 	ReportView: page(() => import('./views/reports/ReportView.vue')),
 	FeaturesRoadmapIndex: page(
