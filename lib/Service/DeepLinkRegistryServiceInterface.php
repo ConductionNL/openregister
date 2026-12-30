@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Event\DeepLinkCollectorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkResolverInterface;
 
 /**
  * The deep-link registration and resolution other components call on DeepLinkRegistryService.
