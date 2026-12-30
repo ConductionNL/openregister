@@ -5,3 +5,6 @@ pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
 - 2026-12-29T22:54:07Z bb-14 run-end 65m reason:other: GitHub rate limit spent ~1h, auto mode refused one review post and the hermiq PR; stories:ConductionNL/openregister#20758,ConductionNL/openregister#20759,ConductionNL/openregister#20755
 2026-12-30T00:47:11Z bb-14 budget-stop n/a/98
 - 2026-12-30T00:47:11Z bb-14 run-end 1m reason:other: budget-stop, week 98% (resets Dec 30 6am) stories:none
+2026-12-30T01:47:42Z bb-14 start
+2026-12-30T01:47:42Z bb-14 budget-stop n/a/99
+- 2026-12-30T01:47:42Z bb-14 run-end 1m reason:other: budget-stop, week 99% >= 98% stories:none
