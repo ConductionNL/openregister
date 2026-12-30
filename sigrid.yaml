@@ -3701,6 +3701,7 @@ components:
       - ".*/lib/Controller/Support/SearchTrailPageLinks[.]php"
       - ".*/lib/Controller/Support/SearchTrailQueryParams[.]php"
       - ".*/lib/Controller/Support/SelectielijstControllerServices[.]php"
+      - ".*/lib/Controller/Support/TransferArchivist[.]php"
       - ".*/lib/Controller/Support/TransferControllerServices[.]php"
       - ".*/lib/Controller/Support/TransferDispatch[.]php"
       - ".*/lib/Controller/Support/TransferDueRecords[.]php"
