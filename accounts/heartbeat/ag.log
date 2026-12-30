@@ -765,3 +765,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T06:43:31Z ag-7 end review of shillinq#4935 in progress (2 progress comments, claim kept)
 - 2026-12-30T06:43:31Z ag-7 run-end 40m reason:other: 45-minute budget used stories:ConductionNL/planninq#1922,ConductionNL/.github#1361,ConductionNL/planninq#1741,ConductionNL/opencatalogi#3895
 2026-12-30T06:43:04Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:49:39Z ag-4 run-end 6m reason:auto-mode refused push+review post of openregister#18714; claim released stories:none
+2026-12-30T06:50:53Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
