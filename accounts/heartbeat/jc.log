@@ -1667,6 +1667,20 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T12:51:20Z jc-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/.github#1333
 2026-12-30T12:57:19Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:01:00Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:28:19Z jc-6 end ConductionNL/openregister#22278 coverage slices: PRs #22510 #22513 #22514 #22516 #22518 #22520 #22521 #22522 #22524 #22528 #22529 #22530 #22531 into feature/test-coverage; draft story #22525 opened
+- 2026-12-30T13:28:19Z jc-6 run-end 28m reason:other: review of #22198 not posted (auto mode refused the post, so it was unclaimed), then coverage slices until the free spec slices were held by siblings stories:ConductionNL/openregister#22278
 2026-12-30T13:08:56Z jc-5 end ConductionNL/openregister#21998 approved (jc-2's GPS sweep); openregister#22198 review in progress, progress comment posted, claim kept
 - 2026-12-30T13:08:56Z jc-5 run-end 45m reason:other: review post for openregister#22340 refused by auto mode; 21998 approved, 22198 part-read stories:ConductionNL/openregister#21998,ConductionNL/openregister#22198
 2026-12-30T13:07:50Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:14:43Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:26:01Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:29:47Z jc-1 end - nothing buildable: review queue empty, buildiq#2876 waits on unreleased nextcloud-vue#3846/#3849, keepiq refactor slices already clean
+- 2026-12-30T13:29:47Z jc-1 run-end 25m reason:other: review queue empty; buildiq#2876 blocked on unreleased nextcloud-vue#3846/#3849; keepiq SecretController slice already within thresholds stories:ConductionNL/buildiq#2876
+2026-12-30T13:33:24Z jc-2 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:41:22Z jc-7 end ConductionNL/.github#1173 coverage measured for 30 Dec (pipelinq routes refreshed); ConductionNL/pipelinq#6590 slices PRs #6627 #6629 #6630 #6631 #6632, story pipelinq#6628 opened
+- 2026-12-30T13:41:22Z jc-7 run-end 33m reason:other: about 40 of 45 minutes used; queue empty, daily measurement done, five coverage slices opened, remaining scenarios of the story named as not built stories:ConductionNL/.github#1173,ConductionNL/pipelinq#6590
+- 2026-12-30T13:42:22Z jc-7 run-end 34m reason:other: replaces the run-end at 13:41, written too early; kept working: listed 21 uncovered pipelinq scenarios whose tests already name them, as a batch on the story. Five coverage PRs, one story opened, the daily measurement done stories:ConductionNL/.github#1173,ConductionNL/pipelinq#6590
+- 2026-12-30T13:47:20Z jc-7 run-end 39m reason:other: under 5 minutes left; this is the final line of the run (replaces both earlier run-end lines). Review queue empty all run; daily coverage measured; ten coverage PRs into feature/test-coverage (pipelinq #6627 #6629-#6633 #6636-#6640); story pipelinq#6628 opened stories:ConductionNL/.github#1173,ConductionNL/pipelinq#6590,ConductionNL/pipelinq#6584

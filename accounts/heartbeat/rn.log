@@ -2073,6 +2073,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T12:57:18Z rn-7 end reviews: 23 posted (16 approve, 4 fixed with pushed fixes on openregister#22338 versioniq#1487 portaliq#5691 portaliq#5147, 2 changes), re-reviewing this account's standing change requests
 - 2026-12-30T12:57:18Z rn-7 run-end 40m reason:other: review queue empty; re-reviewed this account's standing change requests whose head moved, the rest are large conflicting PRs left for a fresh run stories:ConductionNL/pipelinq#6615,ConductionNL/filinq#3471,ConductionNL/openregister#22338,ConductionNL/humaniq#2105,ConductionNL/stackiq#3210,ConductionNL/openregister#22086,ConductionNL/larpinq#1552,ConductionNL/nextcloud-vue#3751,ConductionNL/shillinq#4613,ConductionNL/learniq#4280,ConductionNL/buildiq#2897,ConductionNL/versioniq#1487,ConductionNL/openregister#21754,ConductionNL/filinq#3421,ConductionNL/openregister#21293,ConductionNL/shillinq#4561,ConductionNL/portaliq#5691,ConductionNL/portaliq#5147,ConductionNL/integriq#5631,ConductionNL/dossiq#10739,ConductionNL/shillinq#4878,ConductionNL/openregister#20337,ConductionNL/integriq#5561
 2026-12-30T12:56:27Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:25:47Z rn-4 end ConductionNL/openregister#22273 PR 22511 (11 scenarios linked or proven), #22275 PR 22517, #22274 PR 22526; claims released
+- 2026-12-30T13:25:47Z rn-4 run-end 33m reason:other: review queue empty, priority promotions held by other reviewers, hydra#982 red only from billing (hydra#985); coverage slices built stories:ConductionNL/openregister#22273,ConductionNL/openregister#22275,ConductionNL/openregister#22274
 2026-12-30T13:00:34Z rn-8 end ConductionNL/openregister#22330 PR 22494 moment timers (table, search, arming, worker, rule dispatch) ready for review; openregister#22446 import half pushed, claim kept
 - 2026-12-30T13:00:34Z rn-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/openregister#22330,ConductionNL/openregister#22446
 2026-12-30T13:03:27Z rn-5 start
@@ -2082,3 +2084,17 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T13:09:37Z rn-6 start
 2026-12-30T13:09:37Z rn-6 budget-stop 5h n/a/week 98%
 - 2026-12-30T13:09:37Z rn-6 run-end 0m reason:other: budget-stop week 98% stories:none
+- 2026-12-30T13:16Z rn-7 budget-stop n/a/98
+- 2026-12-30T13:16Z rn-7 run-end 1m reason:other: budget stop, week at 98% (resets Jan 2 10am) stories:none
+2026-12-30T13:24Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:24Z rn-8 budget-stop n/a/98
+- 2026-12-30T13:24Z rn-8 run-end 3m reason:other: budget-stop, week at 98% stories:
+2026-12-30T13:35:15Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:35:21Z rn-1 budget-stop n/a/98
+- 2026-12-30T13:35:21Z rn-1 run-end 3m reason:other: budget-stop week 98% stories:none
+2026-12-30T13:42:22Z rn-2 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
+2026-12-30T13:42:22Z rn-2 budget-stop n/a/98
+- 2026-12-30T13:42:22Z rn-2 run-end 1m reason:other: budget-stop week 98% stories:none
+2026-12-30T13:49:00Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:49:00Z rn-3 budget-stop n/a/98
+- 2026-12-30T13:49:00Z rn-3 run-end 1m reason:other: budget-stop week 98% stories:none
