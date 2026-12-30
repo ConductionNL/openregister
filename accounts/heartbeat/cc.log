@@ -1775,3 +1775,20 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T08:24:39Z cc-6 run-end 14m reason:other: auto mode refused review post on openregister#21767 (unclaimed); dossiq#11003 awaits review, no buildable work taken stories:ConductionNL/openregister#21767
 2026-12-30T08:23:00Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:30:32Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:40:17Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:00:11Z cc-1 end ConductionNL/learniq#3614 five test slices opened (#4317-#4321); portaliq#4497 review refused by auto mode, unclaimed
+2026-12-30T09:00:11Z cc-1 run-end 22m reason:other: review post refused by auto mode (portaliq#4497 unclaimed); class-level coverage candidates exhausted, queue empty stories:ConductionNL/learniq#3614
+- 2026-12-30T08:45:31Z cc-5 end ConductionNL/dossiq#10711 slice 3 up as dossiq#11003; learniq#4316 test slice; launchpad#5272-5275 and humaniq#2145 phpmd slices
+- 2026-12-30T08:45:31Z cc-5 run-end 38m reason:other: ladder worked, queue and ready stories exhausted for sonnet; stopped short of 45m stories:ConductionNL/dossiq#10711,ConductionNL/learniq#3614,ConductionNL/launchpad#4810,ConductionNL/humaniq#1749
+2026-12-30T08:48:09Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:01:32Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:02:44Z cc-7 end ConductionNL/openregister#22153 SHACL units split, PR 22184; ratchet fix 22175 for promotion 21767; main merged into 21996 for its tests phpcs; five unit-size slices 22197 22200 22207 22210 22215
+- 2026-12-30T09:02:44Z cc-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#22153,ConductionNL/openregister#16961,ConductionNL/openregister#21767,ConductionNL/openregister#21996
+2026-12-30T09:09:39Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:11:26Z cc-8 end ConductionNL/openregister#16984 three phpmd slices up for review (#22216, #22219, #22225); hotfix openregister#22180 opened for the tests phpcs on main
+- 2026-12-30T09:11:26Z cc-8 run-end 42m reason:other: 45-minute run used stories:ConductionNL/openregister#16984,ConductionNL/openregister#21996
+2026-12-30T09:16:54Z cc-6 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
