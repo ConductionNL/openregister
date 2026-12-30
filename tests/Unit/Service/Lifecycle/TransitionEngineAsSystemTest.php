@@ -384,7 +384,8 @@ class TransitionEngineAsSystemTest extends TestCase {
 	}//end testThePayloadCannotAskForTheSystemPath()
 
 	/**
-	 * No controller reaches the system path: the HTTP API cannot trigger it.
+	 * No controller reaches the system path: the HTTP API cannot trigger it. Inside
+	 * OpenRegister only the lifecycle timer outcome calls it.
 	 *
 	 * Structural, like SystemOperationContextBoundaryTest: adding a call site
 	 * under lib/Controller has to be a deliberate act with a visible diff.
@@ -406,7 +407,15 @@ class TransitionEngineAsSystemTest extends TestCase {
 
 		$controllers = array_values(array_filter($callers, static fn (string $path): bool => preg_match('~(^|/)Controller/~', $path) === 1));
 		$this->assertSame([], $controllers, 'A controller calls transitionAsSystem().');
-		$this->assertSame([], $callers, 'OpenRegister itself has no caller of transitionAsSystem(); it is for apps.');
+
+		// The one caller inside OpenRegister is the timer sweep firing a transition the schema
+		// declared with `firesAt` (scheduled-lifecycle-transition, design D-3): no person and no
+		// request is behind it, so it has no session to check. Any other caller is a deliberate diff here.
+		$this->assertSame(
+			['Service/Flow/Timer/LifecycleTimerOutcome.php'],
+			$callers,
+			'OpenRegister calls transitionAsSystem() only from the lifecycle timer outcome; the rest is for apps.'
+		);
 	}//end testNoControllerCallsTheSystemPath()
 
 	/**
