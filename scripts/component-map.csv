@@ -5232,7 +5232,6 @@ Service/RegisterPayload.php,,Service,,,,,Core
 Service/RegisterResolverServiceInterface.php,,Service,,,,,Core
 Service/RegisterSchemaLinkageRepairServiceInterface.php,,Service,,,,,Core
 Service/RegisterSchemaMappers.php,,Service,,,,,Core
-Service/RegisterSchemaObjectCounter.php,,Service,,,,,Core
 Service/RegisterScopedSchemaResolverInterface.php,,Service,,,,,Core
 Service/RegisterScopedSchemaResolvers.php,,Service,,,,,Core
 Service/RegisterServiceHelpers.php,,Service,,,,,Core
@@ -7499,8 +7498,6 @@ BulkAction/ExportSelectionTarget.php,,BulkAction,,,,,Configuration
 Db/FlowMomentKey.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunWindow.php,,Db,,,,,Processes
 Service/LogServiceInterface.php,,Service,,,,,Compliance
-BackgroundJob/Support/ContextChatEntrySync.php,,BackgroundJob,,,,,Integrations
-BackgroundJob/Support/TaskSubstitutionPages.php,,BackgroundJob,,,,,Processes
 Service/RegisterSchemaObjectCounter.php,,Service,,,,,Core
 Service/Schema/SchemaSlugMove.php,,Service,,,,,Core
 Service/Lifecycle/LifecycleEdgeShape.php,,Service,,,,,Processes
