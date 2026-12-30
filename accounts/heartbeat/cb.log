@@ -1784,3 +1784,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T22:44:56Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:51:48Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:59:22Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:31:01Z cb-4 end ConductionNL/integriq#5159 three slice PRs (#6039, #6040, #6042); reviewed openregister#20311, 5 promotions, shillinq#5228, humaniq#2205, larpinq#1703
+2026-12-30T23:31:01Z cb-4 run-end 48m reason:time stories:ConductionNL/integriq#5159
