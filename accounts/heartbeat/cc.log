@@ -1651,11 +1651,23 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T03:52:49Z cc-6 run-end 38m reason:other: review queue empty or claimed by siblings (learniq#4258, integriq#5654, openregister#22030, #21994, buildiq#2903, integriq#5929, portaliq#5747 all lost to another worker); my account's own PRs are all approved, the remaining continue stories need a full build that does not fit in the last 7 minutes stories:none
 2026-12-30T03:22:00Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:30:22Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:06:32Z cc-8 end ConductionNL/openregister#21927 built as openregister#22029 (rows column last/otherwise option); opencatalogi#3935 finished as opencatalogi#4168 (retention report is an engine template, old code removed); reviews: buildiq#2904 APPROVE, openregister#21795 FIXED (conflict), thematiq#4195 FIXED (conflict), thematiq#4196 APPROVE; buildiq#2902 unclaimed (overlaps stream commit 2f44be8, note left)
+- 2026-12-30T04:06:32Z cc-8 run-end 38m reason:other: time used, review queue held by siblings stories:ConductionNL/openregister#21927,ConductionNL/opencatalogi#3935
 2026-12-30T03:40:22Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:18:53Z cc-1 end reviews: learniq#4258 thematiq#4184 humaniq#2119 (promotions approved), openregister#22030 #21994 #22034, integriq#5929 (twice), stackiq#3680, shillinq#5034, humaniq#2117, design-system#1622 approved; planninq#2011 changes (duplicate test); shillinq#4860 closed (done on main)
+- 2026-12-30T04:18:53Z cc-1 run-end 40m reason:other: review ladder worked, queue items taken by siblings or too large; stories:ConductionNL/shillinq#4860
 2026-12-30T03:48:30Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:54:02Z cc-7 end ConductionNL/nextcloud-vue#3771 tabRoutes tested, routes, renderer and v2 schema pushed (head 39738ed); reviewed 10 PRs (2 FIXED)
 - 2026-12-30T03:54:02Z cc-7 run-end 32m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3771,ConductionNL/integriq#5926,ConductionNL/openregister#22017,ConductionNL/learniq#4265,ConductionNL/openregister#22025,ConductionNL/openregister#22023,ConductionNL/shillinq#5063,ConductionNL/shillinq#4927,ConductionNL/openregister#22031,ConductionNL/stackiq#3680,ConductionNL/openregister#21994,ConductionNL/opencatalogi#4169
+- 2026-12-30T03:54:30Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:21:44Z cc-3 reviews posted: planninq#2012 planninq#2013 decidiq#3573 decidiq#3574 openregister#22038 keepiq#3048 launchpad#5234 humaniq#2117 (all APPROVE)
 2026-12-30T03:57:38Z cc-7 end ConductionNL/nextcloud-vue#3771 also bleed tab and the tab-side dirty guard (head 5bac1b9); claim kept
 - 2026-12-30T03:57:38Z cc-7 run-end 35m reason:other: continued after the earlier run-end line, which was written too early; story continues next run stories:ConductionNL/nextcloud-vue#3771
+- 2026-12-30T04:09:16Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:19:37Z cc-5 end ConductionNL/learniq#3641 template, test and OpenSpec change pushed; screen wiring next run
+- 2026-12-30T04:19:37Z cc-5 run-end 46m reason:other: wiring needs engine json shape; reviews all held by siblings stories:ConductionNL/learniq#3641,ConductionNL/opencatalogi#3935
+2026-12-30T04:22:20Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
