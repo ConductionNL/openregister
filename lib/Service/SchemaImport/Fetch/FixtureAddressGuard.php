@@ -22,54 +22,71 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SchemaImport\Fetch;
 
-use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
+use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
+use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 use Override;
 
 /**
- * OutboundAddressGuard whose lookups come from a FixtureManifest.
+ * The outbound address guard with its name lookups answered by a FixtureManifest.
  *
- * Only the lookup is replaced: classifying an address as internal is the
- * guard's own, so a private address in a fixture is refused as on the network.
+ * Only the lookup is replaced: classifying an address as internal is left to
+ * the app's own guard, so a private address in a fixture is refused as on the network.
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
  */
-final class FixtureAddressGuard extends OutboundAddressGuard {
+final class FixtureAddressGuard implements OutboundAddressesInterface {
+
+	/**
+	 * The app's own guard, which classifies addresses.
+	 *
+	 * @var OutboundAddressesInterface
+	 */
+	private readonly OutboundAddressesInterface $classifier;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param FixtureManifest $manifest The checked-in upstream.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl::addressGuard is the shared address guard factory.
 	 */
 	public function __construct(
 		private readonly FixtureManifest $manifest,
 	) {
+		$this->classifier = SafeFetchUrl::addressGuard();
 	}//end __construct()
 
 	/**
-	 * The addresses the manifest lists for a host.
+	 * The host itself when it is a literal address, else the addresses the manifest lists for it.
 	 *
-	 * @param string $host The host name, without brackets.
+	 * @param string $host The host, with or without IPv6 brackets.
 	 *
 	 * @return array<string> The addresses; empty when the manifest does not list the host.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
 	#[Override]
-	protected function resolve(string $host): array {
-		return $this->manifest->addressesOf(host: $host);
-	}//end resolve()
+	public function addressesOf(string $host): array {
+		$lookupHost = trim(strtolower($host), '[]');
+		if (filter_var($lookupHost, FILTER_VALIDATE_IP) !== false) {
+			return [$lookupHost];
+		}
+
+		return $this->manifest->addressesOf(host: $lookupHost);
+	}//end addressesOf()
 
 	/**
-	 * No wait between retries: a fixture answers the same every time.
+	 * Whether an address is loopback, private or reserved, as the app's own guard decides.
 	 *
-	 * @param int $retry The retry about to be made, from 1.
+	 * @param string $ipAddress The address.
 	 *
-	 * @return void
+	 * @return bool True when the address must not be fetched.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
 	#[Override]
-	protected function pause(int $retry): void {
-	}//end pause()
+	public function isInternal(string $ipAddress): bool {
+		return $this->classifier->isInternal(ipAddress: $ipAddress);
+	}//end isInternal()
 
 }//end class
