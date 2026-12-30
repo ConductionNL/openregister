@@ -1801,6 +1801,10 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T09:36:31Z cc-4 run-end 38m reason:other: no further buildable item fit in the time left stories:ConductionNL/portaliq#5795,ConductionNL/buildiq#2746,ConductionNL/openregister#17037
 2026-12-30T09:23:29Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T09:29:27Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:41:33Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:59:48Z cc-1 end ConductionNL/learniq#3614,ConductionNL/shillinq#4223 five coverage slices opened as PRs
+- 2026-12-30T09:59:48Z cc-1 run-end 28m reason:other: slices done, safety check refused several Bash calls late in the run stories:ConductionNL/learniq#3614,ConductionNL/shillinq#4223
 - 2026-12-30T09:53:40Z cc-8 end ConductionNL/.github#1382 three fixes on the tables fork: broken links stay savable (#125), no hidden page slugs for members (#111), stages take only a selection column and travel by technical name (#154); openregister#21480 main merged in and FIXED; buildiq slice PR #2909
 - 2026-12-30T09:53:40Z cc-8 run-end 24m reason:other: remaining stories need a fresh run (manifest fixes need proto/integration on proto/base first) stories:ConductionNL/.github#1382,ConductionNL/.github#1332,ConductionNL/shillinq#4283,ConductionNL/openregister#21480,ConductionNL/buildiq#2746
 2026-12-30T09:55:22Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
