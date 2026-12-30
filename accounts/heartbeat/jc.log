@@ -1552,9 +1552,16 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T08:48:49Z jc-8 run-end 35m reason:other: slices done, run window used stories:ConductionNL/openregister#16959
 2026-12-30T08:32:15Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:05:42Z jc-2 end ConductionNL/thematiq#3757 five coverage slices (PRs 4238, 4239, 4241, 4242, 4243), one dependabot review (openregister#16792)
+- 2026-12-30T09:05:42Z jc-2 run-end 34m reason:other: ladder worked through, queue empty, coverage slices into feature/test-coverage; larpinq#1663 and nextcloud-vue#3838 wait on unmerged nextcloud-vue#3828 and #3811 stories:ConductionNL/thematiq#3757
 2026-12-30T08:39:35Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:42:38Z jc-7 end ConductionNL/thematiq#4061 error banner PR #4236; openregister#17230 main merged in for red gate 67 (8a415b9145); larpinq#1663 Staff conversion pushed on feature/1663/declarative-pages-own-gap (waits for nextcloud-vue#3828 release, claim released); thematiq#3757 coverage slices PR #4237 (menu-labels) and #4240 (dark-mode)
 - 2026-12-30T08:42:38Z jc-7 run-end 37m reason:other: time used; review queue held by siblings, one red PR fixed, one story slice, one story prepared, two coverage slices stories:ConductionNL/thematiq#4061,ConductionNL/larpinq#1663,ConductionNL/thematiq#3757,ConductionNL/openregister#17230
 2026-12-30T08:47:14Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:50:24Z jc-8 end ConductionNL/openregister#16959 eleventh slice #22194 ImportHandler::storeSeedObject
+- 2026-12-30T08:50:24Z jc-8 run-end 36m reason:other: eleven slices up, next candidates locked by siblings or own PRs stories:ConductionNL/openregister#16959
+2026-12-30T08:56:51Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:07:48Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
