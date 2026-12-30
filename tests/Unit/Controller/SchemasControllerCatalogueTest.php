@@ -206,6 +206,24 @@ final class SchemasControllerCatalogueTest extends TestCase {
 		$this->assertSame('data@voorbeeld.nl', $schema['catalogue']['contact']['email']);
 	}
 
+	public function testASignedInReaderOfASchemaReadsAllSixCatalogueFields(): void {
+		$catalogue = [
+			'maintainer' => 'Team data',
+			'contact' => ['name' => 'Team data', 'email' => 'data@voorbeeld.nl'],
+			'sourceSystem' => 'Meldingen app',
+			'updateFrequency' => 'daily',
+			'documentationUrl' => 'https://voorbeeld.nl/meldingen',
+			'labels' => ['meldingen'],
+		];
+		$schema = new Schema();
+		$schema->hydrate(['id' => 7, 'title' => 'meldingen', 'authorization' => ['read' => ['public']], 'catalogue' => $catalogue]);
+		$this->schemas->method('find')->willReturn($schema);
+
+		$shown = $this->controller()->show(7)->getData();
+
+		$this->assertSame($catalogue, $shown['catalogue']);
+	}
+
 	public function testAnAnonymousReaderSeesNoContactInTheListOrTheDetail(): void {
 		$this->user = null;
 		$this->schemas->method('findAll')->willReturn([self::described()]);
