@@ -2892,22 +2892,21 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		}
 
 		$dialect = ($config[self::PROCESSING_DIALECT_KEY] ?? null);
-		$declared = null;
-		if (is_array($dialect) === true && is_array($dialect['attribution'] ?? null) === true) {
-			$declared = ($dialect['attribution']['default'] ?? null);
-		}
+		$declared = (is_array($dialect) === true) ? ($dialect['attribution']['default'] ?? null) : null;
 
-		if (is_string($declared) === true && $declared !== '') {
-			return $declared;
-		}
-
-		$ref = ($config['x-openregister-processing-activity'] ?? null);
-		if (is_string($ref) === true && $ref !== '') {
-			return $ref;
-		}
-
-		return null;
+		return self::nonEmptyString(value: $declared) ?? self::nonEmptyString(value: ($config['x-openregister-processing-activity'] ?? null));
 	}//end processingActivityAnnotation()
+
+	/**
+	 * The value when it is a non-empty string, else null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The string, or null.
+	 */
+	private static function nonEmptyString(mixed $value): string|null {
+		return (is_string($value) === true && $value !== '') ? $value : null;
+	}//end nonEmptyString()
 
 	/**
 	 * Get the audit trail entries made after a point in an object's history
