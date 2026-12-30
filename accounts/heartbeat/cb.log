@@ -1688,3 +1688,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T18:27:10Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:39:05Z cb-1 start
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:25:47Z cb-1 end reviewed 15 PRs (13 approved, 3 fixed and handed back: openregister#22591, #22651, buildiq#2921)
+- 2026-12-30T19:25:47Z cb-1 run-end 47m reason:other: review queue worked, no story built; learniq#4392 and buildiq#2928 promotions left red (new red PHPUnit) stories:none
