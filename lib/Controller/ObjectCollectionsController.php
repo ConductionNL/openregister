@@ -39,6 +39,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUser;
 use Throwable;
 
 /**
@@ -151,6 +152,32 @@ class ObjectCollectionsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function changeMembership(ObjectRef $ref, int $collectionId, bool $adding): JSONResponse {
+		$checked = $this->checked(ref: $ref, collectionId: $collectionId);
+		if ($checked instanceof JSONResponse) {
+			return $checked;
+		}
+
+		[$actor, $object] = $checked;
+		$outcome          = match ($adding === true) {
+			true => $this->services->membership->add(object: $object, collectionId: $collectionId, actor: $actor),
+			false => $this->services->membership->remove(object: $object, collectionId: $collectionId, actor: $actor),
+		};
+
+		return $this->refusalFor(outcome: $outcome) ?? new JSONResponse(
+			['results' => $this->services->collections->forObject(object: $object, reader: $actor)]
+		);
+	}//end changeMembership()
+
+	/**
+	 * The signed-in actor and the object, or the refusal: 401 without a session,
+	 * 404 for an object the caller may not read, 400 without a collection.
+	 *
+	 * @param ObjectRef $ref          The register, schema and id of the object.
+	 * @param int       $collectionId The collection.
+	 *
+	 * @return JSONResponse|array{0: IUser, 1: ObjectEntity}
+	 */
+	private function checked(ObjectRef $ref, int $collectionId): JSONResponse|array {
 		$actor = $this->services->userSession->getUser();
 		if ($actor === null) {
 			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
@@ -165,11 +192,17 @@ class ObjectCollectionsController extends Controller {
 			return new JSONResponse(['message' => 'A collectionId is required'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$outcome = match ($adding === true) {
-			true => $this->services->membership->add(object: $object, collectionId: $collectionId, actor: $actor),
-			false => $this->services->membership->remove(object: $object, collectionId: $collectionId, actor: $actor),
-		};
+		return [$actor, $object];
+	}//end checked()
 
+	/**
+	 * The refusal for a membership change that did not happen, or null when it did.
+	 *
+	 * @param string $outcome One of the ObjectMembership outcome constants.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function refusalFor(string $outcome): ?JSONResponse {
 		return match ($outcome) {
 			ObjectMembership::NOT_JOINABLE => new JSONResponse(['message' => 'Objects of this schema do not join collections'], Http::STATUS_BAD_REQUEST),
 			ObjectMembership::FORBIDDEN => new JSONResponse(
@@ -177,9 +210,9 @@ class ObjectCollectionsController extends Controller {
 				Http::STATUS_FORBIDDEN
 			),
 			ObjectMembership::NO_COLLECTION => new JSONResponse(['message' => 'Collection not found'], Http::STATUS_NOT_FOUND),
-			default => new JSONResponse(['results' => $this->services->collections->forObject(object: $object, reader: $actor)]),
+			default => null,
 		};
-	}//end changeMembership()
+	}//end refusalFor()
 
 	/**
 	 * The object as the signed-in caller may read it, or null.

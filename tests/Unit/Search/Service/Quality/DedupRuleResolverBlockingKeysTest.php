@@ -27,17 +27,16 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupRun
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupConfig
- * @uses   \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 class DedupRuleResolverBlockingKeysTest extends TestCase {
 
 	private function resolved(mixed $blockingKeys): DedupRun {

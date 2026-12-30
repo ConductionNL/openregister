@@ -24,12 +24,11 @@ use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Closure;
 use OCP\IContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class DirectServiceAliasesTest extends TestCase {
 
 	/**

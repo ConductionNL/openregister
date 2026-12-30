@@ -19,15 +19,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser::class)]
 final class PdfReachableSerialiserEdgesTest extends TestCase {
 
 	/**
@@ -107,6 +106,29 @@ final class PdfReachableSerialiserEdgesTest extends TestCase {
 		$this->assertMatchesRegularExpression('#/ID \[\s*<0123abcd>\s*<0123abcd>\s*\]#', $out);
 		$this->assertStringContainsString('/Size 4 /Root 1 0 R', $out);
 	}//end testSharedObjectIsWrittenOnceAndTheIdIsKept()
+
+	/**
+	 * The startxref offset points at the xref table, every in-use xref entry at
+	 * its own object, and the dropped orphan's id is free.
+	 *
+	 * @return void
+	 */
+	public function testTheCrossReferenceOffsetsPointAtWhatTheyName(): void {
+		$out = (new PdfReachableSerialiser())->serialise(self::document(self::tree()));
+
+		$this->assertSame(1, preg_match('/startxref\n(\d+)\n%%EOF\n$/', $out, $start));
+		$xref = (int) $start[1];
+		$this->assertSame("xref\n0 4\n", substr($out, $xref, 9));
+		$lines = explode("\n", substr($out, ($xref + 9), (20 * 4)));
+		$this->assertSame('0000000000 65535 f ', $lines[0]);
+		foreach ([1, 2, 3] as $oid) {
+			$this->assertStringStartsWith($oid . ' 0 obj', substr($out, (int) substr($lines[$oid], 0, 10)));
+		}
+
+		$reread = PDFDoc::from_string($out);
+		$this->assertNotFalse($reread);
+		$this->assertNotFalse($reread->get_object(3));
+	}//end testTheCrossReferenceOffsetsPointAtWhatTheyName()
 
 	/**
 	 * A version string that does not read as PDF-x.y is written as PDF-1.7.

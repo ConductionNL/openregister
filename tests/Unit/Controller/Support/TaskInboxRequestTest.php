@@ -28,16 +28,17 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\TaskInboxRequest;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Exception\ActionParameterTypeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The task inbox query string becomes a scope plus a list query of filters, paging and one sort.
- *
- * @covers \OCA\OpenRegister\Controller\Support\TaskInboxRequest
- * @uses \OCA\OpenRegister\Controller\Support\ActionParameters
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TaskInboxRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ActionParameters::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaskInboxRequestTest extends TestCase {
 	public function testDefaultsAreTheAssignedScopeSortedByDueDateAscending(): void {
 		$request = TaskInboxRequest::fromParams([]);

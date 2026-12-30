@@ -67,19 +67,14 @@ final class DeletionAttribution {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function deletedMetadata(DeletionTarget $target): array {
-		$user = $this->userSession->getUser();
-		$userId = 'system';
-		if ($user !== null) {
-			$userId = $user->getUID();
-		}
-
+		$user               = $this->userSession->getUser();
 		$activeOrganisation = $this->activeOrganisationOrLog(user: $user);
 
 		(new WritePhaseProbe())->stamp('del.org');
 
 		$deletedAt = new DateTimeImmutable();
 		$deletionData = [
-			'deletedBy' => $userId,
+			'deletedBy' => ($user?->getUID() ?? 'system'),
 			'deletedAt' => $deletedAt->format(DATE_ATOM),
 			'objectId' => $target->object->getUuid(),
 			'organisation' => $activeOrganisation,

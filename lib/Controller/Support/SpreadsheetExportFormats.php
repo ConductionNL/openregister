@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\SpreadsheetExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use PhpOffice\PhpSpreadsheet\Writer\IWriter;
@@ -39,11 +39,11 @@ final class SpreadsheetExportFormats {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectExporterInterface $exporter Builds the workbook.
-	 * @param ObjectExportBookkeeping $books    Records the served export.
+	 * @param SpreadsheetExporterInterface $exporter Builds the workbook.
+	 * @param ObjectExportBookkeeping      $books    Records the served export.
 	 */
 	public function __construct(
-		private readonly ObjectExporterInterface $exporter,
+		private readonly SpreadsheetExporterInterface $exporter,
 		private readonly ObjectExportBookkeeping $books,
 	) {
 	}//end __construct()

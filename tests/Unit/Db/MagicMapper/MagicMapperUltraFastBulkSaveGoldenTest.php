@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
@@ -40,51 +41,52 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * ultraFastBulkSave, recorded per scenario.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableHandler
- * @uses   \OCA\OpenRegister\Service\Query\PropertyReadGuard
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
- * @uses \OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\PropertyReadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EmptyTables::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
 class MagicMapperUltraFastBulkSaveGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/ultra-fast-bulk-save-golden.json';
@@ -116,18 +118,16 @@ class MagicMapperUltraFastBulkSaveGoldenTest extends TestCase {
 		];
 
 		$actual = [];
-		foreach ($scenarios as $name => [$inserts, $updates, $registerId, $schemaId]) {
+		// The legacy update list (second column) is not read; it stays so the golden keeps its scenarios.
+		foreach ($scenarios as $name => [$inserts, , $registerId, $schemaId]) {
 			foreach ([true, false] as $preUpdate) {
 				$this->trace = [];
 				$outcome = [];
 				try {
-					$result = $this->mapper()->ultraFastBulkSave(
-						$inserts,
-						$updates,
-						$registerId === null ? null : $this->register($registerId),
-						$schemaId === null ? null : $this->schema($schemaId),
-						$preUpdate
-					);
+					$group           = new MagicBulkSaveGroup(insertObjects: $inserts, needsPreUpdateState: $preUpdate);
+					$group->register = $registerId === null ? null : $this->register($registerId);
+					$group->schema   = $schemaId === null ? null : $this->schema($schemaId);
+					$result          = $this->mapper()->ultraFastBulkSaveGroup($group);
 					$outcome['result'] = $result;
 				} catch (Exception $e) {
 					$outcome['thrown'] = get_class($e) . ': ' . $e->getMessage();

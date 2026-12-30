@@ -62,74 +62,74 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister
- * @covers \OCA\OpenRegister\Service\Audit\ReadableTrailBatchReader
- * @covers \OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Object\DraftCallerRule
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheck
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker
- * @uses \OCA\OpenRegister\Service\Audit\HistoryEntryRedactor
- * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
- * @uses \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
- * @uses \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses \OCA\OpenRegister\Service\PropertyRbacHandler
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\Audit\ReadableAuditCursor
- * @uses \OCA\OpenRegister\Service\Audit\PurposeGuard
- * @uses \OCA\OpenRegister\Service\Audit\PurposeContext
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailQuery
- * @uses \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
- * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
- * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose
- * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
- * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailPageRequest
- * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailRun
- * @uses \OCA\OpenRegister\Service\Audit\TrailPageOptions
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
- * @uses \OCA\OpenRegister\Service\PropertyRbacRules
- * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
- * @uses   \OCA\OpenRegister\Service\PropertyRevealRecorder
- * @uses \OCA\OpenRegister\Service\ProtectedPropertyRead
- * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
- * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
- * @uses \OCA\OpenRegister\Db\AuditTrail\PurposeRefusal
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Audit\PurposeReadScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailBatch
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadableTrailBatchReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCallerRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\HistoryEntryRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableAuditCursor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\HistoryRedactionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectHistoryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableTrailPageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableTrailRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TrailPageOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRevealRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProtectedPropertyRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\PurposeRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableTrailBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ReadableAuditTrailListerTest extends TestCase {
 
 	use BuildsStateFieldRuleResolver;

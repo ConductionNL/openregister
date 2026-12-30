@@ -24,15 +24,15 @@ use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders;
 use OCA\OpenRegister\Service\TranslationStores;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders
- * @covers \OCA\OpenRegister\Service\TranslationStores
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TranslationStores::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class StaticHoldersNotInstantiableTest extends TestCase {
 
 	/**

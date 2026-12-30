@@ -1,0 +1,32 @@
+{
+    "to": {
+        "mode": [
+            "required"
+        ],
+        "description": "The target folder in the openregister account's home, on the new storage."
+    },
+    "register": {
+        "mode": [
+            "required"
+        ],
+        "description": "Move only this register (its id)."
+    },
+    "dry-run": {
+        "mode": [
+            "none"
+        ],
+        "description": "Report what would be moved and what would stop it; change nothing."
+    },
+    "without-earlier-versions": {
+        "mode": [
+            "none"
+        ],
+        "description": "Move files with earlier versions to a target that keeps none, recording it per file."
+    },
+    "purge-source": {
+        "mode": [
+            "none"
+        ],
+        "description": "Delete the old tree, only when every file in it has a verified copy."
+    }
+}

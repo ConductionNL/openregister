@@ -24,16 +24,16 @@ use OCA\OpenRegister\Notifications\Db\ReferencePatternMapper;
 use OCA\OpenRegister\Notifications\Db\TimelineKindMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\ReferencePatternMapper
- * @covers \OCA\OpenRegister\Notifications\Db\TimelineKindMapper
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationQueryTrait
- * @uses   \OCA\OpenRegister\Notifications\Db\ReferencePattern
- * @uses   \OCA\OpenRegister\Notifications\Db\TimelineKind
- * @uses \OCA\OpenRegister\Notifications\Db\AdministeredDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\ReferencePatternMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\TimelineKindMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ReferencePattern::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineKind::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\AdministeredDeclaration::class)]
 final class SlugLookupMappersTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

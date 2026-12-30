@@ -68,17 +68,27 @@ class ViewScopeApplier {
 	];
 
 	/**
+	 * Collects the property filters of stored views.
+	 *
+	 * @var ViewFilterCollector
+	 */
+	private readonly ViewFilterCollector $filters;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param StoredViewQueriesInterface $viewQueries The stored query of a view.
 	 * @param LoggerInterface            $logger      Logger for debug and failure reporting.
 	 * @param ViewBoundIds|null         $boundIds    Reads the slugs a view names its registers and schemas by as ids.
+	 * @param ViewFilterCollector|null  $filters     Collects the property filters of stored views and bounds a query by them.
 	 */
 	public function __construct(
 		private readonly StoredViewQueriesInterface $viewQueries,
 		private readonly LoggerInterface $logger,
 		private readonly ?ViewBoundIds $boundIds = null,
+		?ViewFilterCollector $filters = null,
 	) {
+		$this->filters = ($filters ?? new ViewFilterCollector());
 	}//end __construct()
 
 	/**
@@ -178,7 +188,7 @@ class ViewScopeApplier {
 			}
 		}
 
-		return $this->boundByFilters(query: $query, viewFilters: $viewFilters);
+		return $this->filters->bound(query: $query, viewFilters: $viewFilters);
 	}//end applyEach()
 
 	/**
@@ -195,7 +205,7 @@ class ViewScopeApplier {
 			return $collected;
 		}
 
-		return $this->collectFilters(collected: $collected, viewQuery: $viewQuery);
+		return $this->filters->collect(collected: $collected, viewQuery: $viewQuery);
 	}//end boundingFilters()
 
 	/**
@@ -218,115 +228,6 @@ class ViewScopeApplier {
 			throw $failure;
 		}
 	}//end failed()
-
-	/**
-	 * Set the collected view filters on the query, replacing what the caller sent.
-	 *
-	 * Where the view is the whole bound (an access link), its property filters
-	 * bound the rows too, and a value the caller sent for the same property
-	 * cannot widen them. Several views on one property are OR'ed.
-	 *
-	 * @param array<string, mixed>             $query       The merged query.
-	 * @param array<string, array<int, mixed>> $viewFilters The filters collected, property => values.
-	 *
-	 * @return array<string, mixed> The query bounded by the filters.
-	 */
-	private function boundByFilters(array $query, array $viewFilters): array {
-		foreach ($viewFilters as $property => $values) {
-			$query[$property] = $values;
-			if (count($values) === 1) {
-				$query[$property] = $values[0];
-			}
-		}
-
-		return $query;
-	}//end boundByFilters()
-
-	/**
-	 * Add one view's stored property filters to those collected so far.
-	 *
-	 * Only plain property filters count: a key starting with `_` or `@` is a
-	 * control parameter a stored view may not set, and the reader keys are the
-	 * search handler's own.
-	 *
-	 * @param array<string, array<int, mixed>> $collected The filters collected so far, property => values.
-	 * @param array<string, mixed>|null        $viewQuery The view's stored query.
-	 *
-	 * @return array<string, array<int, mixed>> The collected filters with this view's added.
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function collectFilters(array $collected, ?array $viewQuery): array {
-		$filters = ($viewQuery['filters'] ?? null);
-		if (is_array($filters) === false) {
-			return $collected;
-		}
-
-		foreach (FilterParams::withoutResolvedReaderKeys(query: $filters) as $property => $value) {
-			$property = (string) $property;
-			if ($this->isPlainFilter(property: $property, value: $value) === false) {
-				continue;
-			}
-
-			$values = self::filterValues(value: $value);
-			$collected[$property] = array_values(array_unique(array_merge(($collected[$property] ?? []), $values), SORT_REGULAR));
-		}
-
-		return $collected;
-	}//end collectFilters()
-
-	/**
-	 * The values one stored filter allows: a list as it is, anything else as one value.
-	 *
-	 * @param mixed $value The filter value.
-	 *
-	 * @return array<int, mixed> The allowed values.
-	 */
-	private static function filterValues(mixed $value): array {
-		if (is_array($value) === true && array_is_list($value) === true) {
-			return $value;
-		}
-
-		return [$value];
-	}//end filterValues()
-
-	/**
-	 * Whether a stored filter is a plain property filter with a value.
-	 *
-	 * @param string $property The filter key.
-	 * @param mixed  $value    The filter value.
-	 *
-	 * @return bool False for a control key (`_x`, `@self`) or an empty value.
-	 */
-	private function isPlainFilter(string $property, mixed $value): bool {
-		if (self::isControlKey(property: $property) === true) {
-			return false;
-		}
-
-		return self::hasValue(value: $value);
-	}//end isPlainFilter()
-
-	/**
-	 * Whether a filter key is empty or a control parameter (`_x`, `@self`).
-	 *
-	 * @param string $property The filter key.
-	 *
-	 * @return bool True for a key a stored view may not filter on.
-	 */
-	private static function isControlKey(string $property): bool {
-		return $property === '' || $property[0] === '_' || $property[0] === '@';
-	}//end isControlKey()
-
-	/**
-	 * Whether a filter value is set: not null, not an empty string, not an empty array.
-	 *
-	 * @param mixed $value The filter value.
-	 *
-	 * @return bool True for a value that filters.
-	 */
-	private static function hasValue(mixed $value): bool {
-		return $value !== null && $value !== '' && $value !== [];
-	}//end hasValue()
 
 	/**
 	 * The stored query of one view.

@@ -27,6 +27,11 @@ use OCA\OpenRegister\Controller\SourcesController;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\SourcesControllerServices;
 use OCA\OpenRegister\Controller\Support\SourcesDomain;
+use OCA\OpenRegister\Controller\Support\SourcesDatabase;
+use OCA\OpenRegister\Controller\Support\SourcesDatabaseReading;
+use OCA\OpenRegister\Controller\Support\SourcesFetching;
+use OCA\OpenRegister\Controller\Support\SourcesHarvesting;
+use OCA\OpenRegister\Controller\Support\SourcesWriting;
 use OCA\OpenRegister\Controller\Support\SourcesMappers;
 use OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface;
 use OCA\OpenRegister\Controller\Support\SourcesPlatform;
@@ -53,28 +58,33 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Controller\SourcesController
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Controller\Support\SourcePayload
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesDomain
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesMappers
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesPlatform
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Db\Source\SourceJson
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Service\Flow\StoredFlowWriter
- * @uses   \OCA\OpenRegister\Service\Sync\SourceRefused
- * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\SourcesController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcePayload::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source\SourceJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\StoredFlowWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SourceRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDatabase::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDatabaseReading::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesFetching::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesHarvesting::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesWriting::class)]
 class SourcesControllerHarvestFlowTest extends TestCase {
 
 	/** @var IRequest&MockObject */
@@ -116,18 +126,28 @@ class SourcesControllerHarvestFlowTest extends TestCase {
 				session: new ControllerSession(userSession: $userSession, groupManager: $groups, logger: new NullLogger()),
 				mappers: new SourcesMappers(sourceMapper: $this->mapper),
 				domain: new SourcesDomain(
-					fetcherRegistry: $this->createMock(SourceFetcherLookupInterface::class),
-					pipeline: $this->pipeline,
-					connectionFactory: $this->createMock(DbalConnectionFactoryInterface::class),
-					introspectionService: $this->createMock(DatabaseIntrospectionServiceInterface::class),
-					queryPreview: $this->createMock(QueryPreviewInterface::class),
-					sourceService: $this->service,
-					flows: new StoredFlowWriter(
+					harvesting: new SourcesHarvesting(
+						fetching: new SourcesFetching(
+							fetcherRegistry: $this->createMock(SourceFetcherLookupInterface::class),
+							pipeline: $this->pipeline
+						),
+						writing: new SourcesWriting(
+							sourceService: $this->service,
+							flows: new StoredFlowWriter(
 						mapper: $this->createMock(FlowMapperInterface::class),
 						versions: $this->createMock(FlowVersionServiceInterface::class),
 						flows: $this->flows,
 						validator: $this->createMock(FlowTriggerValidatorInterface::class)
+					)
+						)
 					),
+					database: new SourcesDatabase(
+						reading: new SourcesDatabaseReading(
+							connectionFactory: $this->createMock(DbalConnectionFactoryInterface::class),
+							introspectionService: $this->createMock(DatabaseIntrospectionServiceInterface::class)
+						),
+						queryPreview: $this->createMock(QueryPreviewInterface::class)
+					)
 				),
 				platform: new SourcesPlatform(
 					config: $this->createMock(IAppConfig::class),

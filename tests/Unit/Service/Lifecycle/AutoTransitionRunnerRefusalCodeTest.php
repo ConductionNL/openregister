@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\Lifecycle\AutoTransitionRunner;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionSelector;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionSubject;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -38,17 +40,16 @@ use Psr\Log\LoggerInterface;
 
 /**
  * A guard refusal that carries no usable code is logged with a null code; queued moves flush through the deferral service.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\AutoTransitionRunner
- * @uses \OCA\OpenRegister\Exception\HookStoppedException
- * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
- * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate
- * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecider
- * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecision
- * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionQueue
- * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionSubject
- * @uses \OCA\OpenRegister\Service\Lifecycle\SchemaReading
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\SchemaReading::class)]
 class AutoTransitionRunnerRefusalCodeTest extends TestCase {
 
 	/**

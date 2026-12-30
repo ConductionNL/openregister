@@ -28,15 +28,15 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\AnonymousEnvelope
- * @covers \OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware
- * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\AnonymousEnvelope::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientReach::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AnonymousConfigurationRowsTest extends TestCase {
 
 	/**

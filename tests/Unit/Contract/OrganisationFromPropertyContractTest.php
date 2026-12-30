@@ -23,6 +23,8 @@ namespace OCA\OpenRegister\Tests\Unit\Contract;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\OrganisationFromPropertyException;
 use OCA\OpenRegister\Service\Organisation\OrganisationAnnotation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,17 +36,15 @@ use PHPUnit\Framework\TestCase;
  * of the refusals. Both are consumer-visible and neither is covered by a
  * behaviour test of the resolver alone, because a behaviour test is free to
  * follow a rename.
- *
- * @covers \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
- * @covers \OCA\OpenRegister\Exception\OrganisationFromPropertyException
- *
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
+#[CoversClass(\OCA\OpenRegister\Service\Organisation\OrganisationAnnotation::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\OrganisationFromPropertyException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
 class OrganisationFromPropertyContractTest extends TestCase {
 
 	/**

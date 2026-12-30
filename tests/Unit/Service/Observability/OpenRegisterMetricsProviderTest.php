@@ -44,26 +44,26 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\TaskGaugeInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\OpenRegisterMetricsProvider
- * @covers \OCA\OpenRegister\Service\Observability\JobMetricSources
- * @covers \OCA\OpenRegister\Service\Observability\TrafficMetricSources
- * @covers \OCA\OpenRegister\Service\Observability\LookupMetricSources
- * @covers \OCA\OpenRegister\Service\Observability\StoreMetricSources
- * @covers \OCA\OpenRegister\Service\Observability\VolumeMetricSources
- * @uses   \OCA\OpenRegister\Service\Observability\WebhookRetryMetricsProvider
- * @uses   \OCA\OpenRegister\Service\Observability\WebhookMetricSources
- * @uses   \OCA\OpenRegister\Service\Observability\RequestMetricSources
- * @uses   \OCA\OpenRegister\Service\Observability\SearchMetricsProvider
- * @uses   \OCA\OpenRegister\Service\Observability\WebhookDurationMetricsProvider
- * @uses   \OCA\OpenRegister\Service\Observability\HistogramPoints
- * @uses   \OCA\OpenRegister\Service\Observability\DatabaseHealthMetricsProvider
- * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\OpenRegisterMetricsProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\JobMetricSources::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\TrafficMetricSources::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\LookupMetricSources::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\StoreMetricSources::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\VolumeMetricSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\WebhookRetryMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\WebhookMetricSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\RequestMetricSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\SearchMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\WebhookDurationMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\HistogramPoints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\DatabaseHealthMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class OpenRegisterMetricsProviderTest extends TestCase {
 
 	/**

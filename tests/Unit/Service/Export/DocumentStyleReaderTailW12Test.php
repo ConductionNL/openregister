@@ -31,15 +31,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Export\DocumentStyleReader
- */
+#[CoversClass(\OCA\OpenRegister\Service\Export\DocumentStyleReader::class)]
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 class DocumentStyleReaderTailW12Test extends TestCase {

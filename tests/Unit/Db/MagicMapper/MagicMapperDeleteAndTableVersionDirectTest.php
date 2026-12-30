@@ -19,6 +19,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use DateTime;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -157,7 +159,7 @@ class MagicMapperDeleteAndTableVersionDirectTest extends TestCase {
 	 *
 	 * @param bool                         $withTimer  Whether a query timer is registered.
 	 * @param IEventDispatcher&MockObject  $dispatcher The event dispatcher.
-	 * @param ObjectEntity                 $deleted    What deleteObjectEntity answers.
+	 * @param ObjectEntity                 $deleted    What deleteObjectIn answers.
 	 *
 	 * @return MagicMapper&MockObject
 	 */
@@ -167,10 +169,13 @@ class MagicMapperDeleteAndTableVersionDirectTest extends TestCase {
 		$schema = new Schema();
 		$schema->setId(7);
 
-		$mapper = $this->mapper(['deleteObjectEntity', 'getTableNameForRegisterSchema']);
+		$mapper = $this->mapper(['deleteObjectIn', 'getTableNameForRegisterSchema']);
 		$mapper->method('getTableNameForRegisterSchema')->with($register, $schema)->willReturn('openregister_table_1_7');
-		$mapper->expects($this->once())->method('deleteObjectEntity')
-			->with($this->isInstanceOf(ObjectEntity::class), $register, $schema, true, true)
+		$mapper->expects($this->once())->method('deleteObjectIn')
+			->with(
+				$this->callback(fn (RegisterSchema $table): bool => $table->register === $register && $table->schema === $schema),
+				$this->callback(fn (MagicObjectDelete $delete): bool => $delete->entity instanceof ObjectEntity && $delete->hardDelete === true && $delete->dispatchEvents === true)
+			)
 			->willReturn($deleted);
 
 		$registers = $this->createMock(RegisterMapperInterface::class);
@@ -230,8 +235,8 @@ class MagicMapperDeleteAndTableVersionDirectTest extends TestCase {
 	}//end testWithoutAQueryTimerTheDeleteStillRuns()
 
 	public function testOnlyAnObjectCanBeDeleted(): void {
-		$mapper = $this->mapper(['deleteObjectEntity']);
-		$mapper->expects($this->never())->method('deleteObjectEntity');
+		$mapper = $this->mapper(['deleteObjectIn']);
+		$mapper->expects($this->never())->method('deleteObjectIn');
 
 		$this->expectException(\Exception::class);
 		$this->expectExceptionMessage('Entity must be an instance of ObjectEntity');
@@ -246,8 +251,8 @@ class MagicMapperDeleteAndTableVersionDirectTest extends TestCase {
 			$this->callback(static fn (array $context): bool => $context['registerId'] === '404' && $context['error'] === 'gone')
 		);
 
-		$mapper = $this->mapper(['deleteObjectEntity'], null, $logger);
-		$mapper->expects($this->never())->method('deleteObjectEntity');
+		$mapper = $this->mapper(['deleteObjectIn'], null, $logger);
+		$mapper->expects($this->never())->method('deleteObjectIn');
 
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('find')->willThrowException(new DoesNotExistException('gone'));

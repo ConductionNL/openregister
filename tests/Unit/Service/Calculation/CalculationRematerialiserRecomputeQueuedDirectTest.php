@@ -23,39 +23,40 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\CalculationRematerialiser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The queued job's argument: register and schema slugs, ids or filters, and a dry-run flag that only a real true sets.
  *
  * Over RecomputeFixture's four cases: a, b and c stale, d current; a and b are type x, c type y.
- *
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationRematerialiser
- * @uses   \OCA\OpenRegister\Service\Calculation\RecomputeSelection
- * @uses   \OCA\OpenRegister\Service\Calculation\RecomputeResult
- * @uses \OCA\OpenRegister\Command\RematerialiseRun
- * @uses \OCA\OpenRegister\Command\Support\RematerialiseEvaluation
- * @uses \OCA\OpenRegister\Command\Support\RematerialiseStorage
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Calculation\CalculationPayload
- * @uses \OCA\OpenRegister\Service\Object\SchemaTypeConverter
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationRematerialiser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\RecomputeSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\RecomputeResult::class)]
+#[UsesClass(\OCA\OpenRegister\Command\RematerialiseRun::class)]
+#[UsesClass(\OCA\OpenRegister\Command\Support\RematerialiseEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Command\Support\RematerialiseStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CalculationRematerialiserRecomputeQueuedDirectTest extends TestCase {
 
 	/**

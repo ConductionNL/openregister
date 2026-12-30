@@ -33,14 +33,22 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Creates the openregister_tenant_keys table.
+ *
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-per-tenant-active-hmac-key-must-be-a-single-most-recent-row
  */
 class Version1Date20260511100000 extends SimpleMigrationStep {
+	/**
+	 * The file that describes the tenant keys table: its columns in order and its tenant and tenant-status indexes.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/tenant-keys-table.json';
+
 	/**
 	 * Change the database schema.
 	 *
@@ -49,75 +57,21 @@ class Version1Date20260511100000 extends SimpleMigrationStep {
 	 * @param array<array-key, mixed> $options Migration options
 	 *
 	 * @return null|ISchemaWrapper
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-per-tenant-active-hmac-key-must-be-a-single-most-recent-row
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		// @var ISchemaWrapper $schema
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable(tableName: 'openregister_tenant_keys') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable(tableName: 'openregister_tenant_keys');
-
-		$table->addColumn(
-			name: 'id',
-			typeName: Types::BIGINT,
-			options: [
-				'autoincrement' => true,
-				'notnull' => true,
-			]
-		);
-
-		$table->addColumn(
-			name: 'tenant_id',
-			typeName: Types::STRING,
-			options: [
-				'notnull' => true,
-				'length' => 255,
-				'comment' => 'Opaque tenant identifier (organisation UUID or similar)',
-			]
-		);
-
-		$table->addColumn(
-			name: 'encrypted_key',
-			typeName: Types::TEXT,
-			options: [
-				'notnull' => true,
-				'comment' => 'ICrypto-encrypted 256-bit HMAC key (AES-256-GCM ciphertext)',
-			]
-		);
-
-		$table->addColumn(
-			name: 'status',
-			typeName: Types::STRING,
-			options: [
-				'notnull' => true,
-				'length' => 16,
-				'default' => 'active',
-				'comment' => '"active" = current key; "retired" = superseded by rotation',
-			]
-		);
-
-		$table->addColumn(
-			name: 'created_at',
-			typeName: Types::STRING,
-			options: [
-				'notnull' => true,
-				'length' => 32,
-				'comment' => 'ISO-8601 key issuance / rotation timestamp',
-			]
-		);
-
-		$table->setPrimaryKey(columnNames: ['id']);
-		$table->addIndex(
-			columnNames: ['tenant_id', 'status'],
-			indexName: 'idx_or_tkeys_tenant_status'
-		);
-		$table->addIndex(
-			columnNames: ['tenant_id'],
-			indexName: 'idx_or_tkeys_tenant_id'
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(
+			schema: $schema,
+			tableName: 'openregister_tenant_keys'
 		);
 
 		return $schema;

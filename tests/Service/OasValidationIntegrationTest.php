@@ -35,12 +35,11 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use OCA\OpenRegister\Service\OasService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class OasValidationIntegrationTest extends TestCase {
 
 	private OasService $oasService;

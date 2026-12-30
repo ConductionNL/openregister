@@ -28,16 +28,16 @@ use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Exception as DbException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationDedupeStateMapper
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationQueryTrait
- * @uses   \OCA\OpenRegister\Notifications\Db\NotificationDedupeState
- * @uses   \OCA\OpenRegister\Notifications\Db\NotificationDedupeKey
- * @uses \OCA\OpenRegister\Notifications\Db\DedupeSighting
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeStateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeState::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeKey::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\DedupeSighting::class)]
 final class NotificationDedupeStateMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

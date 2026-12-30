@@ -11,15 +11,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Confidentiality;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The read rule a confidentiality block derives: clearance or release.
- *
- * @covers \OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule
- * @uses   \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ConfidentialityRuleTest extends TestCase {
 
 	private const PROPERTIES = [

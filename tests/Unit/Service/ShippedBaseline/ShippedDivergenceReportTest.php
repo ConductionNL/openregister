@@ -35,20 +35,21 @@ use OCA\OpenRegister\Service\ShippedBaseline\LocalEditAttribution;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDivergenceReport;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The divergence report.
- *
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\ShippedDivergenceReport
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\LiveDescriptor
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorPath
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\LocalEditAttribution
  */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedDivergenceReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\LiveDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\LocalEditAttribution::class)]
 final class ShippedDivergenceReportTest extends TestCase {
 
 	/**

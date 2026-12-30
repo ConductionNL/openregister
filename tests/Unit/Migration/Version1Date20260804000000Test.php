@@ -14,15 +14,15 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The rename of the `openregister.loop` flow node to `openregister.batch` in stored flows.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260804000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260804000000::class)]
 class Version1Date20260804000000Test extends TestCase {
 	/**
 	 * Updates sent, as [id, nodes, edges].

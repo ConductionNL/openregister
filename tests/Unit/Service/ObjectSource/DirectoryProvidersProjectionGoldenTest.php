@@ -40,25 +40,26 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Golden pins for the directory-backed providers' virtual objects.
- *
- * @covers \OCA\OpenRegister\Service\ObjectSource\GroupObjectSourceProvider
- * @covers \OCA\OpenRegister\Service\ObjectSource\UserDirectoryObjectSourceProvider
- * @covers \OCA\OpenRegister\Service\ObjectSource\ContactsObjectSourceProvider
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
- * @uses \OCA\OpenRegister\Service\ObjectSource\DirectoryPage
- * @uses \OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge
- * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
- * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedTable
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\GroupObjectSourceProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\UserDirectoryObjectSourceProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\ContactsObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DirectoryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
 class DirectoryProvidersProjectionGoldenTest extends TestCase {
 
 	/**

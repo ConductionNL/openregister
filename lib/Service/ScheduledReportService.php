@@ -34,17 +34,18 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Notifications\Db\ScheduledReport;
+use OCP\AppFramework\Db\Entity;
 use OCA\OpenRegister\Notifications\Db\ScheduledReportMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthOptions;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReportCaller;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportUpdate;
 use OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
-use OCA\OpenRegister\Service\Connection\ConnectionReportKind;
 use OCA\OpenRegister\Service\Export\ExportProfileService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\Export\ExportRunContent;
@@ -127,13 +128,6 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	public const MAX_RECIPIENTS = 20;
 
 	/**
-	 * The fields an update may set to null explicitly; any other field keeps its stored value on null.
-	 *
-	 * @var list<string>
-	 */
-	private const NULLABLE_UPDATE_FIELDS = ['schemaId', 'scheduleDayOfWeek', 'scheduleDayOfMonth'];
-
-	/**
 	 * Maximum export size, in bytes, that is attached directly to the
 	 * delivery email. Larger exports fall back to Files delivery plus a
 	 * link in the email body — SMTP servers/relays commonly cap message
@@ -142,17 +136,6 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @var int
 	 */
 	public const MAX_EMAIL_ATTACHMENT_BYTES = 10485760;
-
-	/**
-	 * Elapsed-period thresholds in seconds, keyed by schedule type.
-	 *
-	 * @var array<string,int>
-	 */
-	private const PERIOD_SECONDS = [
-		'daily' => 86400,
-		'weekly' => 604800,
-		'monthly' => 2592000,
-	];
 
 	/**
 	 * Collaborator, assigned from its bundle in the constructor.
@@ -234,9 +217,9 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Runs the connection-health kind; null when it was not wired in.
 	 *
-	 * @var ConnectionReportKind|null
+	 * @var ConnectionHealthReportInterface|null
 	 */
-	private readonly ?ConnectionReportKind $connectionReports;
+	private readonly ?ConnectionHealthReportInterface $connectionReports;
 
 	/**
 	 * Runs the report-template kind; null when it was not wired in.
@@ -287,14 +270,14 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @param int $id The scheduled report id.
 	 *
-	 * @return ScheduledReport
+	 * @return ScheduledReportInterface&Entity
 	 *
 	 * @throws DoesNotExistException When no row matches.
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
 	#[\Override]
-	public function find(int $id): ScheduledReport {
+	public function find(int $id): ScheduledReportInterface&Entity {
 		return $this->mapper->find(id: $id);
 	}//end find()
 
@@ -303,7 +286,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @param string $ownerUid The owning uid.
 	 *
-	 * @return ScheduledReport[]
+	 * @return ScheduledReportInterface[]
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
@@ -315,7 +298,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * List every scheduled report (admin listing).
 	 *
-	 * @return ScheduledReport[]
+	 * @return ScheduledReportInterface[]
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
@@ -330,17 +313,17 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @param array<string,mixed> $data Request payload.
 	 * @param string $ownerUid The owning uid (always the caller — self-service creation).
 	 *
-	 * @return ScheduledReport
+	 * @return ScheduledReportInterface&Entity
 	 *
 	 * @throws InvalidArgumentException When validation fails.
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
 	#[\Override]
-	public function create(array $data, string $ownerUid): ScheduledReport {
+	public function create(array $data, string $ownerUid): ScheduledReportInterface&Entity {
 		$this->validate(data: $data);
 
-		$report = new ScheduledReport();
+		$report = $this->mapper->newReport();
 		$report->setOwner($ownerUid);
 		$this->setSource(report: $report, values: $data);
 		$report->setProfileId($this->coerceNullableInt(value: ($data['profileId'] ?? null)));
@@ -354,12 +337,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Set what a report exports: name, register, schema, filters and format.
 	 *
-	 * @param ScheduledReport     $report The report.
+	 * @param ScheduledReportInterface&Entity     $report The report.
 	 * @param array<string,mixed> $values The validated payload.
 	 *
 	 * @return void
 	 */
-	private function setSource(ScheduledReport $report, array $values): void {
+	private function setSource(ScheduledReportInterface&Entity $report, array $values): void {
 		$report->setName((string)$values['name']);
 		$report->setRegisterId((int)($values['registerId'] ?? 0));
 		$report->setSchemaId($this->coerceNullableInt(value: ($values['schemaId'] ?? null)));
@@ -370,12 +353,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Set when and where a report is delivered: schedule, folder, mode and recipients.
 	 *
-	 * @param ScheduledReport     $report The report.
+	 * @param ScheduledReportInterface&Entity     $report The report.
 	 * @param array<string,mixed> $values The validated payload, every schedule and delivery key present.
 	 *
 	 * @return void
 	 */
-	private function setSchedule(ScheduledReport $report, array $values): void {
+	private function setSchedule(ScheduledReportInterface&Entity $report, array $values): void {
 		$report->setScheduleType((string)$values['scheduleType']);
 		$report->setScheduleHour((int)$values['scheduleHour']);
 		$report->setScheduleDayOfWeek($this->coerceNullableInt(value: $values['scheduleDayOfWeek']));
@@ -409,11 +392,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Stamp a new report: enabled, never run, created and updated now.
 	 *
-	 * @param ScheduledReport $report The new report.
+	 * @param ScheduledReportInterface&Entity $report The new report.
 	 *
 	 * @return void
 	 */
-	private static function markNew(ScheduledReport $report): void {
+	private static function markNew(ScheduledReportInterface&Entity $report): void {
 		$now = new DateTime();
 		$report->setEnabled(true);
 		$report->setLastRunAt(null);
@@ -428,7 +411,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @param ScheduledReportUpdate $update The report id, the fields to update and who asks.
 	 *
-	 * @return ScheduledReport
+	 * @return ScheduledReportInterface&Entity
 	 *
 	 * @throws DoesNotExistException When no row matches.
 	 * @throws RuntimeException When the caller does not own the row and is not an admin.
@@ -438,10 +421,10 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
 	#[\Override]
-	public function applyUpdate(ScheduledReportUpdate $update): ScheduledReport {
+	public function applyUpdate(ScheduledReportUpdate $update): ScheduledReportInterface&Entity {
 		$report = $this->mapper->find(id: $update->id);
 		$this->assertMayAccess(report: $report, caller: $update->caller);
-		$this->assertMayChangeKind(report: $report, data: $update->data, caller: $update->caller);
+		$this->assertMayChangeKind(report: $report, update: $update);
 
 		$this->applyFields(report: $report, data: $update->data);
 		$report->setUpdatedAt(new DateTime());
@@ -452,9 +435,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Refuse a non-administrator a connection report, existing or asked for.
 	 *
-	 * @param ScheduledReport     $report The stored report.
-	 * @param array<string,mixed> $data   The update.
-	 * @param ReportCaller        $caller The caller.
+	 * @param ScheduledReportInterface&Entity       $report The stored report.
+	 * @param ScheduledReportUpdate $update The fields to update and who asks.
 	 *
 	 * @return void
 	 *
@@ -462,13 +444,14 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
-	private function assertMayChangeKind(ScheduledReport $report, array $data, ReportCaller $caller): void {
-		if ($caller->isAdmin === true) {
+	private function assertMayChangeKind(ScheduledReportInterface&Entity $report, ScheduledReportUpdate $update): void {
+		if ($update->caller->isAdmin === true) {
 			return;
 		}
 
-		$asked = ($data['kind'] ?? null);
-		if ($report->getKindOrDefault() === ConnectionReportKind::CONNECTION_HEALTH || $asked === ConnectionReportKind::CONNECTION_HEALTH) {
+		$asked = ($update->data['kind'] ?? null);
+		$health = ScheduledReportInterface::KIND_CONNECTION_HEALTH;
+		if ($report->getKindOrDefault() === $health || $asked === $health) {
 			throw new ConnectionReportForbiddenException();
 		}
 	}//end assertMayChangeKind()
@@ -476,14 +459,14 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Merge the update payload over the stored report, validate it and set the fields.
 	 *
-	 * @param ScheduledReport     $report The stored report.
+	 * @param ScheduledReportInterface&Entity     $report The stored report.
 	 * @param array<string,mixed> $data   The update payload.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When validation fails.
 	 */
-	private function applyFields(ScheduledReport $report, array $data): void {
+	private function applyFields(ScheduledReportInterface&Entity $report, array $data): void {
 		// Merge with existing values so a partial update doesn't blow away
 		// fields the caller didn't send.
 		$merged = $this->mergedPayload(report: $report, data: $data);
@@ -507,12 +490,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * The schema and the two schedule days take an explicit null from the update;
 	 * every other field keeps its stored value when the update sends null or nothing.
 	 *
-	 * @param ScheduledReport     $report The stored report.
+	 * @param ScheduledReportInterface&Entity     $report The stored report.
 	 * @param array<string,mixed> $data   The update payload.
 	 *
 	 * @return array<string,mixed> The merged payload, in the shape create() validates.
 	 */
-	private function mergedPayload(ScheduledReport $report, array $data): array {
+	private function mergedPayload(ScheduledReportInterface&Entity $report, array $data): array {
 		$merged = array_merge(
 			self::storedSource(report: $report),
 			self::storedSchedule(report: $report),
@@ -520,7 +503,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		);
 		foreach (array_keys($merged) as $key) {
 			$sent = array_key_exists($key, $data);
-			if ($sent === true && ($data[$key] !== null || in_array($key, self::NULLABLE_UPDATE_FIELDS, true) === true)) {
+			if ($sent === true && ($data[$key] !== null || in_array($key, self::tables()['nullableUpdateFields'], true) === true)) {
 				$merged[$key] = $data[$key];
 			}
 		}
@@ -531,11 +514,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * The stored report's source fields, in the shape create() validates.
 	 *
-	 * @param ScheduledReport $report The stored report.
+	 * @param ScheduledReportInterface&Entity $report The stored report.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function storedSource(ScheduledReport $report): array {
+	private static function storedSource(ScheduledReportInterface&Entity $report): array {
 		return [
 			'name' => $report->getName(),
 			'registerId' => $report->getRegisterId(),
@@ -548,11 +531,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * The stored report's schedule and delivery fields, in the shape create() validates.
 	 *
-	 * @param ScheduledReport $report The stored report.
+	 * @param ScheduledReportInterface&Entity $report The stored report.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function storedSchedule(ScheduledReport $report): array {
+	private static function storedSchedule(ScheduledReportInterface&Entity $report): array {
 		return [
 			'scheduleType' => $report->getScheduleType(),
 			'scheduleHour' => $report->getScheduleHour(),
@@ -622,12 +605,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @throws InvalidArgumentException When any field is invalid.
 	 */
 	private function validate(array $data): void {
-		$kind = ($data['kind'] ?? ConnectionReportKind::EXPORT);
-		if (in_array($kind, ConnectionReportKind::KINDS, true) === false) {
-			throw new InvalidArgumentException(sprintf('kind must be one of: %s', implode(', ', ConnectionReportKind::KINDS)));
+		$kind = ($data['kind'] ?? ScheduledReportInterface::KIND_EXPORT);
+		if (in_array($kind, ConnectionHealthOptions::KINDS, true) === false) {
+			throw new InvalidArgumentException(sprintf('kind must be one of: %s', implode(', ', ConnectionHealthOptions::KINDS)));
 		}
 
-		if ($kind === ConnectionReportKind::CONNECTION_HEALTH) {
+		if ($kind === ScheduledReportInterface::KIND_CONNECTION_HEALTH) {
 			$this->validateConnectionHealth(data: $data);
 			return;
 		}
@@ -677,7 +660,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is a stateless validator
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionHealthOptions::normalise() is a stateless validator
 	 *     (no static property), and validation must work when the kind itself is not wired in.
 	 */
 	private function validateConnectionHealth(array $data): void {
@@ -696,7 +679,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		}
 
 		$this->validateRecipients(recipients: ($data['recipients'] ?? []));
-		ConnectionReportKind::options(options: ($data['options'] ?? []));
+		ConnectionHealthOptions::normalise(options: ($data['options'] ?? []));
 	}//end validateConnectionHealth()
 
 	/**
@@ -711,7 +694,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @throws InvalidArgumentException When it is not valid.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
-	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionHealthOptions::normalise() is that kind's pure option validator.
 	 */
 	private function validateTemplateReport(array $data): void {
 		if (empty($data['name']) === true) {
@@ -751,23 +734,23 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * Set the kind and its options; a connection-health report has no register,
 	 * schema or profile, is a CSV and goes by e-mail.
 	 *
-	 * @param ScheduledReport     $report The report.
+	 * @param ScheduledReportInterface&Entity     $report The report.
 	 * @param array<string,mixed> $data   The validated payload.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
-	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionHealthOptions::normalise() is that kind's pure option validator.
 	 */
-	private function applyKind(ScheduledReport $report, array $data): void {
-		$kind = (string)($data['kind'] ?? ConnectionReportKind::EXPORT);
+	private function applyKind(ScheduledReportInterface&Entity $report, array $data): void {
+		$kind = (string)($data['kind'] ?? ScheduledReportInterface::KIND_EXPORT);
 		$report->setKind($kind);
 		if ($kind === ScheduledReportInterface::KIND_REPORT_TEMPLATE) {
 			$this->applyTemplateKind(report: $report, data: $data);
 			return;
 		}
 
-		if ($kind === ConnectionReportKind::CONNECTION_HEALTH) {
+		if ($kind === ScheduledReportInterface::KIND_CONNECTION_HEALTH) {
 			self::applyConnectionHealthKind(report: $report, data: $data);
 		}
 	}//end applyKind()
@@ -775,12 +758,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * A report-template report: validated template options, no export source.
 	 *
-	 * @param ScheduledReport     $report The report.
+	 * @param ScheduledReportInterface&Entity     $report The report.
 	 * @param array<string,mixed> $data   The validated payload.
 	 *
 	 * @return void
 	 */
-	private function applyTemplateKind(ScheduledReport $report, array $data): void {
+	private function applyTemplateKind(ScheduledReportInterface&Entity $report, array $data): void {
 		$options = $this->templateOptions(options: ($data['options'] ?? null));
 		self::clearSource(report: $report, format: $options['format']);
 		$report->setOptions(json_encode($options, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
@@ -789,29 +772,29 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * A connection-health report: a CSV with that kind's options, no export source.
 	 *
-	 * @param ScheduledReport     $report The report.
+	 * @param ScheduledReportInterface&Entity     $report The report.
 	 * @param array<string,mixed> $data   The validated payload.
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionHealthOptions::normalise() is that kind's pure option validator.
 	 */
-	private static function applyConnectionHealthKind(ScheduledReport $report, array $data): void {
+	private static function applyConnectionHealthKind(ScheduledReportInterface&Entity $report, array $data): void {
 		self::clearSource(report: $report, format: 'csv');
 		$report->setOptions(
-			json_encode(ConnectionReportKind::options(options: ($data['options'] ?? [])), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+			json_encode(ConnectionHealthOptions::normalise(options: ($data['options'] ?? [])), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
 		);
 	}//end applyConnectionHealthKind()
 
 	/**
 	 * Clear the register, schema and profile of a report that exports no objects, and set its format.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 * @param string          $format The format of what it produces instead.
 	 *
 	 * @return void
 	 */
-	private static function clearSource(ScheduledReport $report, string $format): void {
+	private static function clearSource(ScheduledReportInterface&Entity $report, string $format): void {
 		$report->setRegisterId(null);
 		$report->setSchemaId(null);
 		$report->setProfileId(null);
@@ -826,7 +809,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @return string The delivery mode.
 	 */
 	private function defaultDeliveryMode(array $data): string {
-		if (($data['kind'] ?? ConnectionReportKind::EXPORT) === ConnectionReportKind::CONNECTION_HEALTH) {
+		if (($data['kind'] ?? ScheduledReportInterface::KIND_EXPORT) === ScheduledReportInterface::KIND_CONNECTION_HEALTH) {
 			return 'email';
 		}
 
@@ -1142,7 +1125,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return true;
 		}
 
-		$periodSeconds = (self::PERIOD_SECONDS[$report->getScheduleType()] ?? self::PERIOD_SECONDS['daily']);
+		$periods       = self::tables()['periodSeconds'];
+		$periodSeconds = ($periods[$report->getScheduleType()] ?? $periods['daily']);
 		$elapsed = ($now->getTimestamp() - $lastRunAt->getTimestamp());
 
 		return $elapsed >= $periodSeconds;
@@ -1175,7 +1159,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 */
 	#[\Override]
 	public function runOne(ScheduledReportInterface $report): void {
-		if (($report instanceof ScheduledReport) === false) {
+		if (($report instanceof Entity) === false) {
 			throw new InvalidArgumentException('Only a stored ScheduledReport row can run.');
 		}
 
@@ -1211,11 +1195,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * The report owner's account, or null when it no longer exists: the run is then
 	 * logged and marked failed.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 *
 	 * @return IUser|null The owner, or null.
 	 */
-	private function ownerOrFail(ScheduledReport $report): ?IUser {
+	private function ownerOrFail(ScheduledReportInterface&Entity $report): ?IUser {
 		$ownerUid = $report->getOwner();
 		$owner = null;
 		if ($ownerUid !== null) {
@@ -1245,7 +1229,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$run->export = $this->runExport(report: $report, owner: $run->owner);
 		if (($run->export['quiet'] ?? false) === true) {
 			// A quiet day under onlyWhenAttention: a success with no mail.
-			$this->markSucceeded(report: $report, note: ConnectionReportKind::QUIET_DAY);
+			$this->markSucceeded(report: $report, note: ConnectionHealthOptions::QUIET_DAY);
 			return;
 		}
 
@@ -1299,12 +1283,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Log a failed run, mark the report failed and tell its owner.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 * @param \Throwable      $error  Why it failed; a too-large export is a warning, anything else an error.
 	 *
 	 * @return void
 	 */
-	private function failRun(ScheduledReport $report, \Throwable $error): void {
+	private function failRun(ScheduledReportInterface&Entity $report, \Throwable $error): void {
 		$context = ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'error' => $error->getMessage()];
 		$tooLarge = ($error instanceof ExportTooLargeException);
 		if ($tooLarge === true) {
@@ -1396,15 +1380,15 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * best-effort secondary call swallowed on any error (see
 	 * `bestEffortRowCount()`).
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 * @param \OCP\IUser $owner The impersonated owner (drives RBAC-aware admin-metadata column visibility).
 	 *
 	 * @return array{bytes: string, rowCount: int}
 	 *
 	 * @throws ExportTooLargeException When the pdf row cap is exceeded.
 	 */
-	private function runExport(ScheduledReport $report, \OCP\IUser $owner): array {
-		if ($report->getKindOrDefault() === ConnectionReportKind::CONNECTION_HEALTH) {
+	private function runExport(ScheduledReportInterface&Entity $report, \OCP\IUser $owner): array {
+		if ($report->getKindOrDefault() === ScheduledReportInterface::KIND_CONNECTION_HEALTH) {
 			return $this->runConnectionReport(report: $report);
 		}
 
@@ -1426,12 +1410,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Export the report's register (and schema) with its filters, in its format.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 * @param \OCP\IUser      $owner  The owner the export runs as.
 	 *
 	 * @return array{bytes: string, rowCount: int} The exported bytes and their row count.
 	 */
-	private function runRegisterExport(ScheduledReport $report, \OCP\IUser $owner): array {
+	private function runRegisterExport(ScheduledReportInterface&Entity $report, \OCP\IUser $owner): array {
 		$query = $this->exportQuery(report: $report, owner: $owner);
 		switch ($report->getFormat()) {
 			case 'csv':
@@ -1462,12 +1446,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * The export query of a report: its register, its schema (null for all) and its filters, as its owner.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 * @param \OCP\IUser     $owner  The owner the export runs as.
 	 *
 	 * @return ScheduledReportExportQuery
 	 */
-	private function exportQuery(ScheduledReport $report, \OCP\IUser $owner): ScheduledReportExportQuery {
+	private function exportQuery(ScheduledReportInterface&Entity $report, \OCP\IUser $owner): ScheduledReportExportQuery {
 		$register = $this->registerMapper->find($report->getRegisterId(), _rbac: false, _multitenancy: false);
 		$schema = null;
 		if ($report->getSchemaId() !== null) {
@@ -1480,7 +1464,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Build the connection report, as the owner already in the session.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 *
 	 * @return array<string, mixed> The CSV, its row count, and what the mail says.
 	 *
@@ -1488,7 +1472,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
-	private function runConnectionReport(ScheduledReport $report): array {
+	private function runConnectionReport(ScheduledReportInterface&Entity $report): array {
 		if ($this->connectionReports === null) {
 			throw new RuntimeException('The connection report is not available on this instance.');
 		}
@@ -1509,7 +1493,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * and a schedule that names a profile it cannot run must fail rather than
 	 * quietly export something else.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 * @param \OCP\IUser $owner The impersonated owner.
 	 *
 	 * @return array{bytes: string, rowCount: int} The file and its row count.
@@ -1518,7 +1502,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function runProfileExport(ScheduledReport $report, \OCP\IUser $owner): array {
+	private function runProfileExport(ScheduledReportInterface&Entity $report, \OCP\IUser $owner): array {
 		if ($this->profileService === null) {
 			throw new RuntimeException(
 				'This scheduled report names export profile ' . (string)$report->getProfileId()
@@ -1632,13 +1616,13 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Build the dated delivery filename for a report.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 *
 	 * @return string
-	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionHealthOptions::normalise() is that kind's pure option validator.
 	 */
-	private function buildFilename(ScheduledReport $report): string {
-		if ($report->getKindOrDefault() === ConnectionReportKind::CONNECTION_HEALTH) {
+	private function buildFilename(ScheduledReportInterface&Entity $report): string {
+		if ($report->getKindOrDefault() === ScheduledReportInterface::KIND_CONNECTION_HEALTH) {
 			return 'connection-report-' . (new DateTime())->format('Y-m-d') . '.csv';
 		}
 
@@ -1652,11 +1636,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * The extension of a report's delivered file: the profile's format when it
 	 * runs one, else the template's format, else the report's own format.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 *
 	 * @return string
 	 */
-	private function fileExtension(ScheduledReport $report): string {
+	private function fileExtension(ScheduledReportInterface&Entity $report): string {
 		$extension = match ($report->getFormat()) {
 			'csv' => 'csv',
 			'pdf' => 'pdf',
@@ -1679,11 +1663,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * called .xlsx holding csv bytes is the kind of thing a receiving system
 	 * opens once and never trusts again.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 *
 	 * @return string|null
 	 */
-	private function profileExtension(ScheduledReport $report): ?string {
+	private function profileExtension(ScheduledReportInterface&Entity $report): ?string {
 		if ($report->getProfileId() === null || $this->profileService === null) {
 			return null;
 		}
@@ -1793,13 +1777,13 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * The report's delivery folder path, trimmed of slashes; `Reports` when none is set.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 *
 	 * @return string
 	 *
 	 * @throws RuntimeException When the path traverses.
 	 */
-	private static function deliveryFolderPath(ScheduledReport $report): string {
+	private static function deliveryFolderPath(ScheduledReportInterface&Entity $report): string {
 		$folderPath = trim((string)($report->getDeliveryFolder() ?? 'Reports/'), '/');
 		if ($folderPath === '') {
 			$folderPath = 'Reports';
@@ -1914,13 +1898,13 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * the recorder's default. Read once, at production: the run stores it, so
 	 * a later profile edit does not move this file's deadline.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 *
 	 * @return int|null Seconds, or null to keep the file.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
 	 */
-	private function retentionFor(ScheduledReport $report): ?int {
+	private function retentionFor(ScheduledReportInterface&Entity $report): ?int {
 		if ($report->getProfileId() === null || $this->profileService === null) {
 			return ExportRunRecorder::DEFAULT_RETENTION_SECONDS;
 		}
@@ -2201,20 +2185,15 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Build the delivery email's body text lines: register/schema, period, row count.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 * @param int $rowCount The exported row count.
 	 * @param IL10N|null $l10n The owner's translator; null writes the English source.
 	 *
 	 * @return string[]
 	 */
-	private function buildEmailBodyLines(ScheduledReport $report, int $rowCount, ?IL10N $l10n = null): array {
+	private function buildEmailBodyLines(ScheduledReportInterface&Entity $report, int $rowCount, ?IL10N $l10n = null): array {
 		$lines = [];
-		$lines[] = self::renderedCount(
-			l10n: $l10n,
-			forms: ['Your scheduled report "%s" ran and delivered %n row.', 'Your scheduled report "%s" ran and delivered %n rows.'],
-			count: $rowCount,
-			parameters: [(string)$report->getName()]
-		);
+		$lines[] = self::deliveredLine(l10n: $l10n, rowCount: $rowCount, reportName: (string)$report->getName());
 
 		$lines[] = $this->sourceLine(report: $report, l10n: $l10n);
 		$lines[] = self::rendered(l10n: $l10n, text: 'Schedule: %s.', parameters: [(string)($report->getScheduleType() ?? 'daily')]);
@@ -2225,12 +2204,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * The email's source line: the register and the schema, or all schemas.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 * @param IL10N|null      $l10n   The owner's translator; null writes the English source.
 	 *
 	 * @return string The rendered line.
 	 */
-	private function sourceLine(ScheduledReport $report, ?IL10N $l10n): string {
+	private function sourceLine(ScheduledReportInterface&Entity $report, ?IL10N $l10n): string {
 		$schemaName = $this->schemaName(report: $report);
 		if ($schemaName === null) {
 			$schemaName = self::rendered(l10n: $l10n, text: 'all schemas', parameters: []);
@@ -2246,11 +2225,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * The title of a report's register, or `register <id>` when it has none or cannot be loaded.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 *
 	 * @return string
 	 */
-	private function registerName(ScheduledReport $report): string {
+	private function registerName(ScheduledReportInterface&Entity $report): string {
 		try {
 			$register = $this->registerMapper->find($report->getRegisterId(), _rbac: false, _multitenancy: false);
 			return ($register->getTitle() ?? ('register ' . (string) $report->getRegisterId()));
@@ -2262,11 +2241,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * The title of a report's schema, `schema <id>` when it has none or cannot be loaded, or null for all schemas.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 *
 	 * @return string|null
 	 */
-	private function schemaName(ScheduledReport $report): ?string {
+	private function schemaName(ScheduledReportInterface&Entity $report): ?string {
 		if ($report->getSchemaId() === null) {
 			return null;
 		}
@@ -2324,29 +2303,34 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	}//end rendered()
 
 	/**
-	 * A counted mail string in the translator's language, or the English source without one.
+	 * The mail's line saying how many rows the report delivered, in the translator's language,
+	 * or the English source without one.
 	 *
-	 * @param IL10N|null           $l10n       The translator.
-	 * @param array{0: string, 1: string} $forms The English singular and plural, `%n` for the count.
-	 * @param int                  $count      The count.
-	 * @param array<int, string>   $parameters The other values.
+	 * @param IL10N|null $l10n       The translator.
+	 * @param int        $rowCount   The exported row count.
+	 * @param string     $reportName The report's name.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
 	 */
-	private static function renderedCount(?IL10N $l10n, array $forms, int $count, array $parameters): string {
+	private static function deliveredLine(?IL10N $l10n, int $rowCount, string $reportName): string {
 		if ($l10n !== null) {
-			return (string)$l10n->n($forms[0], $forms[1], $count, $parameters);
+			return (string)$l10n->n(
+				'Your scheduled report "%s" ran and delivered %n row.',
+				'Your scheduled report "%s" ran and delivered %n rows.',
+				$rowCount,
+				[$reportName]
+			);
 		}
 
-		$form = $forms[1];
-		if ($count === 1) {
-			$form = $forms[0];
+		$form = 'Your scheduled report "%s" ran and delivered %n rows.';
+		if ($rowCount === 1) {
+			$form = 'Your scheduled report "%s" ran and delivered %n row.';
 		}
 
-		return vsprintf(str_replace('%n', (string)$count, $form), $parameters);
-	}//end renderedCount()
+		return sprintf(str_replace('%n', (string)$rowCount, $form), $reportName);
+	}//end deliveredLine()
 
 	/**
 	 * Resolve the instance's default outgoing mail sender, mirroring
@@ -2399,12 +2383,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Persist that a run delivered everything it was asked to.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 * @param string|null     $note   What the run record says beside the status, or null.
 	 *
 	 * @return void
 	 */
-	private function markSucceeded(ScheduledReport $report, ?string $note = null): void {
+	private function markSucceeded(ScheduledReportInterface&Entity $report, ?string $note = null): void {
 		$report->setLastStatus('success');
 		$report->setLastError($note);
 		$this->saveOutcome(report: $report);
@@ -2413,12 +2397,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Persist that a run failed: nothing was delivered.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 * @param string|null     $error  The failure reason.
 	 *
 	 * @return void
 	 */
-	private function markFailed(ScheduledReport $report, ?string $error): void {
+	private function markFailed(ScheduledReportInterface&Entity $report, ?string $error): void {
 		$report->setLastStatus('failed');
 		$report->setLastError($error);
 		$this->saveOutcome(report: $report);
@@ -2427,12 +2411,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Persist that the Files leg delivered but the email leg failed.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 * @param string|null     $error  Why the email leg failed.
 	 *
 	 * @return void
 	 */
-	private function markEmailFailed(ScheduledReport $report, ?string $error): void {
+	private function markEmailFailed(ScheduledReportInterface&Entity $report, ?string $error): void {
 		$report->setLastStatus('email_failed');
 		$report->setLastError($error);
 		$this->saveOutcome(report: $report);
@@ -2442,11 +2426,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * Stamp and persist the outcome already set on the report; a failure to
 	 * persist is logged, never thrown.
 	 *
-	 * @param ScheduledReport $report The report, carrying its status and error.
+	 * @param ScheduledReportInterface&Entity $report The report, carrying its status and error.
 	 *
 	 * @return void
 	 */
-	private function saveOutcome(ScheduledReport $report): void {
+	private function saveOutcome(ScheduledReportInterface&Entity $report): void {
 		$report->setLastRunAt(new DateTime());
 		$report->setUpdatedAt(new DateTime());
 
@@ -2463,14 +2447,14 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Notify the report owner that a run failed.
 	 *
-	 * @param ScheduledReport $report The report.
+	 * @param ScheduledReportInterface&Entity $report The report.
 	 * @param string|null     $reason The failure reason.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
-	private function notifyFailed(ScheduledReport $report, ?string $reason): void {
+	private function notifyFailed(ScheduledReportInterface&Entity $report, ?string $reason): void {
 		$this->notifyOwner(
 			report: $report,
 			notice: new ScheduledReportNotice(
@@ -2526,14 +2510,14 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Send the report owner a notification; a failure to notify is logged, never thrown.
 	 *
-	 * @param ScheduledReport       $report The report.
+	 * @param ScheduledReportInterface&Entity       $report The report.
 	 * @param ScheduledReportNotice $notice The notification subject and its parameters.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
-	private function notifyOwner(ScheduledReport $report, ScheduledReportNotice $notice): void {
+	private function notifyOwner(ScheduledReportInterface&Entity $report, ScheduledReportNotice $notice): void {
 		$ownerUid = $report->getOwner();
 		if ($ownerUid === null) {
 			return;
@@ -2552,12 +2536,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Send a notice to the report owner's notifications.
 	 *
-	 * @param ScheduledReport       $report The report, which has an owner.
+	 * @param ScheduledReportInterface&Entity       $report The report, which has an owner.
 	 * @param ScheduledReportNotice $notice The subject and its parameters.
 	 *
 	 * @return void
 	 */
-	private function sendNotice(ScheduledReport $report, ScheduledReportNotice $notice): void {
+	private function sendNotice(ScheduledReportInterface&Entity $report, ScheduledReportNotice $notice): void {
 		$notification = $this->ownerServices->notificationManager->createNotification();
 		$notification->setApp('openregister')
 			->setUser((string)$report->getOwner())
@@ -2567,4 +2551,22 @@ class ScheduledReportService implements ScheduledReportsInterface {
 
 		$this->ownerServices->notificationManager->notify($notification);
 	}//end sendNotice()
+
+	/**
+	 * The fixed tables, read once per process from scheduled-report-tables.json beside this class.
+	 *
+	 * `nullableUpdateFields` are the fields an update may set to null explicitly (any other field
+	 * keeps its stored value on null); `periodSeconds` the elapsed-period threshold in seconds per
+	 * schedule type, `daily` being the fallback.
+	 *
+	 * @return array<string, array<mixed>> The tables, keyed `nullableUpdateFields` and `periodSeconds`.
+	 */
+	private static function tables(): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/scheduled-report-tables.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables;
+	}//end tables()
 }//end class
