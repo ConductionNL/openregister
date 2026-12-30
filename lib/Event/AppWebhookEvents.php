@@ -116,6 +116,8 @@ final class AppWebhookEvents {
 	 *
 	 * @return bool True when the event is declared, false when the declaration was refused.
 	 *
+	 * @deprecated Use declareEvent(IEventDispatcher, WebhookEventDeclaration) instead; this wrapper is removed in the next major version.
+	 *
 	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-an-app-declares-its-own-event-for-webhook-delivery
 	 */
 	public static function declare(
@@ -126,12 +128,36 @@ final class AppWebhookEvents {
 		string $category,
 		string $payload='getPayload',
 	): bool {
+		$entry = new WebhookCatalogueEntry(category: $category, label: new WebhookEventLabel(name: $name, description: $description));
+		$declaration = (new WebhookEventDeclaration(event: $event, entry: $entry))->withPayload(payload: $payload);
+		return self::declareEvent(dispatcher: $dispatcher, declaration: $declaration);
+	}//end declare()
+
+	/**
+	 * Declare an app event as deliverable to webhooks (the typed form of declare()).
+	 *
+	 * Declaring the same class twice in one request keeps the first
+	 * declaration and subscribes the listener once.
+	 *
+	 * @param IEventDispatcher        $dispatcher  The live event dispatcher.
+	 * @param WebhookEventDeclaration $declaration The event class, its catalogue name, description and category, and its payload method.
+	 *
+	 * @return bool True when the event is declared, false when the declaration was refused.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-an-app-declares-its-own-event-for-webhook-delivery
+	 */
+	public static function declareEvent(IEventDispatcher $dispatcher, WebhookEventDeclaration $declaration): bool {
 		self::scopeToRequest();
 
-		$entry = ['class' => $event, 'name' => $name, 'description' => $description, 'category' => $category, 'payload' => $payload];
+		$entry = [
+			'class'       => $declaration->event,
+			'name'        => $declaration->entry->label->name,
+			'description' => $declaration->entry->label->description,
+			'category'    => $declaration->entry->category,
+			'payload'     => $declaration->payload(),
+		];
 		return self::admit(dispatcher: $dispatcher, entry: $entry);
-
-	}//end declare()
+	}//end declareEvent()
 
 	/**
 	 * Record a catalogue entry and subscribe the webhook listener to its event, once per request.

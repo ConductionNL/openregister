@@ -22,14 +22,15 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal;
 use OCA\OpenRegister\Listener\ObjectQuotaListener;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The codes and texts are the ones the quota listener has always sent, and the listener now reads them from here.
- *
- * @covers \OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal
- * @uses   \OCA\OpenRegister\Listener\ObjectQuotaListener
  */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ObjectQuotaListener::class)]
 final class ObjectQuotaRefusalTest extends TestCase {
 
 	/**

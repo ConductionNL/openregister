@@ -41,6 +41,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Event\FlowEmailItem
  * @uses \OCA\OpenRegister\Event\FlowEmailMessage
  * @uses \OCA\OpenRegister\Event\FlowEmailOrigin
+ * @uses \OCA\OpenRegister\Event\FlowEmailContent
+ * @uses \OCA\OpenRegister\Event\FlowEmailRecipient
+ * @uses \OCA\OpenRegister\Event\FlowEmailRunRef
+ * @uses \OCA\OpenRegister\Event\FlowEmailSender
  * @uses \OCA\OpenRegister\Service\Flow\FlowScalarText
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */

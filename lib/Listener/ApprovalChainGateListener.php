@@ -291,9 +291,8 @@ class ApprovalChainGateListener implements IEventListener {
 			chain: $this->sequences->sequenceService->chain(template: $run->template, tierPositions: $run->tierPositions),
 			anchor: $this->sequences->sequenceService->anchorOf(
 				objectUuid: $run->edit->uuid(),
-				requesterId: $this->userSession->getUser()?->getUID(),
-				registerId: $registerId
-			)
+				requesterId: $this->userSession->getUser()?->getUID()
+			)->inRegister(registerId: $registerId)
 		);
 	}//end provision()
 

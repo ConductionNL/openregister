@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * What both walks of FlowEngine do around a step: the same plan, the same advance.
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowHopRouting {
 	/**
@@ -36,7 +36,7 @@ final class FlowHopRouting {
 	 *
 	 * @param FlowEngineServices $services The router, the placement and the mootness hook.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
 		private readonly FlowEngineServices $services,
@@ -51,7 +51,7 @@ final class FlowHopRouting {
 	 *
 	 * @return FlowHopPlan The plan.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function plan(object $transition, FlowWalkPass|FlowStreamPass $pass): FlowHopPlan {
 		return new FlowHopPlan(
@@ -68,7 +68,7 @@ final class FlowHopRouting {
 	 *
 	 * @return FlowHopAdvance The items, the items per place and the exits taken.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function advance(FlowWalkHop|FlowStreamHop $hop): FlowHopAdvance {
 		$pass = $hop->pass;

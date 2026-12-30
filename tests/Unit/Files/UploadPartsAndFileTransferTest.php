@@ -25,15 +25,15 @@ use OCA\OpenRegister\Files\Controller\Support\FileAccessCheck;
 use OCA\OpenRegister\Files\Controller\Support\FileObjectRoute;
 use OCA\OpenRegister\Files\Controller\Support\FileTransfer;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\UploadSession
- * @covers \OCA\OpenRegister\Files\Controller\Support\FileTransfer
- * @covers \OCA\OpenRegister\Files\Controller\Support\FileAccessCheck
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileObjectRoute
- * @uses \OCA\OpenRegister\Exception\FileActionRefusedException
- */
+#[CoversClass(\OCA\OpenRegister\Db\UploadSession::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\FileTransfer::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FileActionRefusedException::class)]
 final class UploadPartsAndFileTransferTest extends TestCase {
 
 	private function session(int $size, int $partSize): UploadSession {

@@ -84,7 +84,7 @@ class StateFieldRuleListenerSchemaOutcomesTest extends TestCase {
 		$resolver = $this->createStub(StateFieldRuleResolverInterface::class);
 		$resolver->method('annotationOf')->willReturn(['field' => 'status', 'states' => []]);
 		$resolver->method('stateOf')->willReturnCallback(static fn (array $annotation, array $data): ?string => ($data['status'] ?? null));
-		$resolver->method('resolveFromAnnotation')->willReturn(new StateFieldRules());
+		$resolver->method('resolveInState')->willReturn(new StateFieldRules());
 		$conditions = $this->createStub(StateConditionEvaluatorInterface::class);
 		$conditions->method('refusal')->willReturn($refusal);
 

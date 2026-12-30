@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
@@ -85,7 +86,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 
 	public function testACountRemembersTheListedTablesAsExisting(): void {
 		$mapper = $this->makeMapper();
-		$handler = (new \ReflectionProperty(MagicMapper::class, 'statisticsHandler'))->getValue($mapper);
+		$handler = MagicMapperFields::get('statisticsHandler', $mapper);
 		$listed = ['openregister_table_1_10', 'openregister_table_2_10'];
 		(new \ReflectionProperty(MagicStatisticsHandler::class, 'magicTablesCache'))->setValue($handler, $listed);
 		$callback = (new \ReflectionProperty(MagicStatisticsHandler::class, 'countCallback'))->getValue($handler);
@@ -107,7 +108,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 
 	public function testNothingListedRemembersNothing(): void {
 		$mapper = $this->makeMapper();
-		$handler = (new \ReflectionProperty(MagicMapper::class, 'statisticsHandler'))->getValue($mapper);
+		$handler = MagicMapperFields::get('statisticsHandler', $mapper);
 		$callback = (new \ReflectionProperty(MagicStatisticsHandler::class, 'countCallback'))->getValue($handler);
 
 		$register = new Register();
@@ -131,7 +132,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 	 */
 	public function testTheListedTablesAreCopiedOncePerChangeOfTheList(): void {
 		$mapper = $this->makeMapper();
-		$handler = (new \ReflectionProperty(MagicMapper::class, 'statisticsHandler'))->getValue($mapper);
+		$handler = MagicMapperFields::get('statisticsHandler', $mapper);
 		$tables = new \ReflectionProperty(MagicStatisticsHandler::class, 'magicTablesCache');
 		$tables->setValue($handler, ['openregister_table_1_10']);
 		$callback = (new \ReflectionProperty(MagicStatisticsHandler::class, 'countCallback'))->getValue($handler);
@@ -209,7 +210,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 				return $qb;
 			}
 		);
-		(new \ReflectionProperty(MagicMapper::class, 'searchHandler'))->setValue($mapper, $handler);
+		MagicMapperFields::set('searchHandler', $mapper, $handler);
 		$sent = [];
 		$result = $this->createMock(\OCP\DB\IResult::class);
 		$result->method('fetchAll')->willReturn([['pair_index' => 0, 'count' => '7']]);

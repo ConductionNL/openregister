@@ -47,6 +47,8 @@ use OCP\IUser;
 use OCP\Search\IFilter;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResultEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
@@ -54,31 +56,30 @@ use RuntimeException;
 
 /**
  * A word inside an attached file is found as a hit of kind `file` that links to its object.
- *
- * @covers \OCA\OpenRegister\Search\FileHitSearch
- * @covers \OCA\OpenRegister\Search\ObjectsProvider
- * @uses   \OCA\OpenRegister\Search\ObjectsProviderOutput
- * @uses   \OCA\OpenRegister\Search\SearchScopes
- * @uses   \OCA\OpenRegister\Search\SearchScopeCatalog
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Search\SearchProviderIdentities
- * @uses \OCA\OpenRegister\Search\SearchScopeTargets
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @covers \OCA\OpenRegister\Search\ObjectsProviderArms
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
+#[CoversClass(\OCA\OpenRegister\Search\FileHitSearch::class)]
+#[CoversClass(\OCA\OpenRegister\Search\ObjectsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Search\ObjectsProviderOutput::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchScopes::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchScopeCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchProviderIdentities::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchScopeTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Search\ObjectsProviderArms::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 final class ContentSearchFileHitsTest extends TestCase {
 
 	/**

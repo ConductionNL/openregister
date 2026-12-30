@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
  * Built by {@see GeneratedIdentifierListener} when an update has an old
  * object; it never leaves that class (ADR-011 Rule 3, modelled on CascadeRun).
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
  */
 final class GeneratedIdentifierFreezeRun {
 

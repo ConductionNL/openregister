@@ -1,7 +1,7 @@
 /**
  * The registered source types a type list appends (newTypeOptions).
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 import { newTypeOptions } from './sourceForm.js'
 

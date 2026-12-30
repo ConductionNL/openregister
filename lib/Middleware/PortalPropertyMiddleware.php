@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+ * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use OCP\IRequest;
 /**
  * The portal rules on objects#index, #show, #create, #update and #patch.
  *
- * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+ * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
  */
 class PortalPropertyMiddleware extends Middleware {
 
@@ -81,7 +81,7 @@ class PortalPropertyMiddleware extends Middleware {
 	 * @param PortalRouteValues             $route   Reads the route's schema, the sent values and the stored object.
 	 * @param PortalPropertyPolicyInterface $policy  The portal rules.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -100,7 +100,7 @@ class PortalPropertyMiddleware extends Middleware {
 	 *
 	 * @throws PortalPropertyRefusedException When the write changes such a property.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	#[\Override]
 	public function beforeController(Controller $controller, string $methodName): void {
@@ -141,7 +141,7 @@ class PortalPropertyMiddleware extends Middleware {
 	 *
 	 * @return Response The answer, filtered for a portal read.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-an-internal-note-stays-off-the-portal
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
@@ -200,7 +200,7 @@ class PortalPropertyMiddleware extends Middleware {
 	 *
 	 * @throws Exception Every other exception, untouched.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
 	#[\Override]

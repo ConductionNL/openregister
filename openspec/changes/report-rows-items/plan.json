@@ -1,0 +1,14 @@
+{
+  "change": "report-rows-items",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 21403,
+  "feature_branch": "feature/21403/report-rows-items",
+  "created": "2026-12-29",
+  "tasks": [
+    {"id": 1, "title": "1. OpenSpec change.", "status": "done"},
+    {"id": 2, "title": "2. The items option on the rows section.", "status": "done"},
+    {"id": 3, "title": "3. Unit tests per scenario.", "status": "done"}
+  ]
+}

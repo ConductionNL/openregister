@@ -14,3 +14,8 @@ docs/
 # prettier own it would make the formatter and the translation sync rewrite the
 # same 37 files in opposite directions on every run.
 l10n/
+
+# The HTML report's stylesheet is read by HtmlReportWriter and written into
+# every report byte for byte; HtmlReportWriterAssetsTest pins its length and
+# hash, so reformatting it changes the report output.
+lib/Search/Service/Reporting/html-report.css

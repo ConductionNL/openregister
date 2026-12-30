@@ -128,7 +128,7 @@ final class SearchTrailFiltersGoldenTest extends TestCase {
 	 */
 	private function extracted(array $query): array {
 		$trail = new SearchTrail();
-		$filler = new SearchTrailFiller($this->createMock(IRequest::class), $this->createMock(IUserSession::class));
+		$filler = new SearchTrailFiller($this->createMock(IRequest::class), $this->createMock(IUserSession::class), new \OCA\OpenRegister\Service\AuditSessionDigest($this->createMock(\OCP\IConfig::class)));
 		$method = new ReflectionMethod(SearchTrailFiller::class, 'searchParameters');
 		try {
 			$method->invoke($filler, $trail, $query);

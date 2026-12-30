@@ -2413,11 +2413,11 @@ class FilePropertyHandlerTest extends TestCase {
 	}
 
 	// =========================================================================
-	// Extension lists — COMMON_FILE_EXTENSIONS
+	// Extension lists — FileTypeTables::commonFileExtensions()
 	// =========================================================================
 
 	public function testGetCommonFileExtensionsContainsExpectedTypes(): void {
-		$result = (new \ReflectionClassConstant(FilePropertyHandler::class, 'COMMON_FILE_EXTENSIONS'))->getValue();
+		$result = \OCA\OpenRegister\Service\Object\SaveObject\FileTypeTables::commonFileExtensions();
 
 		$this->assertContains('pdf', $result);
 		$this->assertContains('jpg', $result);
@@ -2430,11 +2430,11 @@ class FilePropertyHandlerTest extends TestCase {
 	}
 
 	// =========================================================================
-	// Extension lists — DANGEROUS_EXECUTABLE_EXTENSIONS
+	// Extension lists — DangerousFileExtensions::all()
 	// =========================================================================
 
 	public function testGetDangerousExecutableExtensionsContainsExpected(): void {
-		$result = (new \ReflectionClassConstant(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts::class, 'DANGEROUS_EXECUTABLE_EXTENSIONS'))->getValue();
+		$result = \OCA\OpenRegister\Service\File\DangerousFileExtensions::all();
 
 		$this->assertContains('exe', $result);
 		$this->assertContains('bat', $result);

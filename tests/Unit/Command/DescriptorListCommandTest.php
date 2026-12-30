@@ -113,7 +113,7 @@ class DescriptorListCommandTest extends TestCase {
 	 * The real re-import is reported in registers, schemas and replaced
 	 * authorization, and names the path it took. Never in demo objects.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testImportRunsTheRealReimportAndReportsWhatChanged(): void {
 		$this->descriptors->expects($this->never())->method('reimportMock');
@@ -151,7 +151,7 @@ class DescriptorListCommandTest extends TestCase {
 	/**
 	 * When OpenRegister imported the files itself, the operator is told the app's post-import steps did not run.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testTheFallbackPathSaysTheAppsOwnStepsDidNotRun(): void {
 		$this->descriptors->method('reimportShipped')->willReturn(
@@ -180,7 +180,7 @@ class DescriptorListCommandTest extends TestCase {
 	/**
 	 * The help text says which option imports what.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testTheHelpSaysWhichIsTheRealConfigurationAndWhichTheSample(): void {
 		$definition = (new DescriptorListCommand($this->descriptors))->getDefinition();

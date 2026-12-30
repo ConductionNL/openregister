@@ -95,11 +95,12 @@ class EncryptedSetReader {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
 	 */
 	public function decrypt($encrypted, $plain, string $key, EncryptedSetHeader $header): void {
-		$state = $this->openStream(encrypted: $encrypted, key: $key, header: $header);
+		self::assertKeyFits(key: $key, header: $header);
+		$puller = new EncryptedChunkPuller(encrypted: $encrypted, key: $key);
 
 		$additional = $header->bytes;
 		do {
-			[$bytes, $tag] = self::pullChunk(encrypted: $encrypted, state: $state, additional: $additional);
+			[$bytes, $tag] = $puller->pull(additional: $additional);
 			if ($plain !== null && fwrite($plain, $bytes) !== strlen($bytes)) {
 				throw new RuntimeException('The decrypted set could not be written.');
 			}
@@ -108,83 +109,28 @@ class EncryptedSetReader {
 		} while ($tag !== SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL);
 
 		// Nothing may follow the final chunk: bytes after it are not part of the set.
-		if (self::readExactly(stream: $encrypted, length: 1) !== '') {
+		if ($puller->atEnd() === false) {
 			throw new EncryptedSetException();
 		}
 	}//end decrypt()
 
 	/**
-	 * Check the key against the header and start pulling the stream.
+	 * Check the key: 32 bytes, and the one the header names when it names one.
 	 *
-	 * @param resource           $encrypted The encrypted set, positioned after its header.
-	 * @param string             $key       The 32-byte key.
-	 * @param EncryptedSetHeader $header    The header read from it.
+	 * @param string             $key    The 32-byte key.
+	 * @param EncryptedSetHeader $header The header read from the set.
 	 *
-	 * @return string The secretstream pull state.
+	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the key is not 32 bytes.
-	 * @throws EncryptedSetException When the key is not the one the header names, or the stream has no start.
+	 * @throws EncryptedSetException When the key is not the one the header names.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) EncryptedSetHeader's named constructor and key checks are pure functions of their arguments.
 	 */
-	private function openStream($encrypted, string $key, EncryptedSetHeader $header): string {
+	private static function assertKeyFits(string $key, EncryptedSetHeader $header): void {
 		EncryptedSetHeader::assertKey(key: $key);
 		if ($header->usesKey() === true && hash_equals((string)$header->fields['keyFingerprint'], EncryptedSetHeader::fingerprint(key: $key)) === false) {
 			throw new EncryptedSetException();
 		}
-
-		$streamHeader = self::readExactly(stream: $encrypted, length: SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES);
-		if (strlen($streamHeader) !== SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES) {
-			throw new EncryptedSetException();
-		}
-
-		return sodium_crypto_secretstream_xchacha20poly1305_init_pull($streamHeader, $key);
-	}//end openStream()
-
-	/**
-	 * Read and open the next chunk.
-	 *
-	 * @param resource $encrypted  The encrypted set.
-	 * @param string   $state      The pull state, advanced in place.
-	 * @param string   $additional The chunk's additional data.
-	 *
-	 * @return array{0: string, 1: int} The plaintext and the chunk's tag.
-	 *
-	 * @throws EncryptedSetException When the chunk was altered, the key is wrong or the stream ended before the final tag.
-	 */
-	private static function pullChunk($encrypted, string &$state, string $additional): array {
-		$chunk = self::readExactly(stream: $encrypted, length: (EncryptedSetHeader::CHUNK_SIZE + SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES));
-		if (strlen($chunk) < SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES) {
-			throw new EncryptedSetException();
-		}
-
-		$opened = sodium_crypto_secretstream_xchacha20poly1305_pull($state, $chunk, $additional);
-		if ($opened === false) {
-			throw new EncryptedSetException();
-		}
-
-		return $opened;
-	}//end pullChunk()
-
-	/**
-	 * Exactly this many bytes, or fewer only at the end of the stream.
-	 *
-	 * @param resource $stream The stream.
-	 * @param int      $length The number of bytes.
-	 *
-	 * @return string The bytes.
-	 */
-	private static function readExactly($stream, int $length): string {
-		$bytes = '';
-		while (strlen($bytes) < $length && feof($stream) === false) {
-			$read = fread($stream, ($length - strlen($bytes)));
-			if ($read === false || $read === '') {
-				break;
-			}
-
-			$bytes .= $read;
-		}
-
-		return $bytes;
-	}//end readExactly()
+	}//end assertKeyFits()
 }//end class

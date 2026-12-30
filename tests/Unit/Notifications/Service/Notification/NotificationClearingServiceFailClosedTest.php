@@ -34,16 +34,16 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationClearingService
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NoticeSubject
- * @uses   \OCA\OpenRegister\Notifications\Service\PrincipalDirectory
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationClearingService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\PrincipalDirectory::class)]
 final class NotificationClearingServiceFailClosedTest extends TestCase {
 
 	/** @var NotificationHistoryMapper&MockObject */

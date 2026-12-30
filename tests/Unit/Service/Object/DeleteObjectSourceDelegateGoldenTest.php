@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Object\DeletionRequest;
 use OCA\OpenRegister\Service\Object\ReferentialIntegrityService;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
 use OCA\OpenRegister\Service\SettingsService;
@@ -121,7 +122,7 @@ class DeleteObjectSourceDelegateGoldenTest extends TestCase {
 				return new ObjectEntity();
 			}
 
-			public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
+			public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
 				return new ObjectEntity();
 			}
 

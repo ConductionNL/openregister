@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Service\Flow\FlowDocumentEdit;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(FlowNodeRightsGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightRefused::class)]
+#[UsesClass(FlowDocumentEdit::class)]
 final class FlowNodeRightsGuardTailTest extends TestCase {
 
 	/**
@@ -65,7 +67,7 @@ final class FlowNodeRightsGuardTailTest extends TestCase {
 		try {
 			$guard->assertMayAuthor(
 				$this->createMock(IUser::class),
-				['nodes' => [['id' => 'n1', 'type' => 'openregister.send-email', 'config' => 'broken']]]
+				new FlowDocumentEdit(document: ['nodes' => [['id' => 'n1', 'type' => 'openregister.send-email', 'config' => 'broken']]])
 			);
 			$this->fail('the step was not refused');
 		} catch (FlowNodeRightRefused $refused) {
