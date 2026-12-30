@@ -171,4 +171,5 @@ OpenRegister SHALL provide an admin settings panel showing VAPID status, the pub
 
 - **WHEN** a user enables the "Enable browser notifications" toggle
 - **THEN** the client requests push permission (gesture-driven), subscribes, and POSTs the subscription; disabling the toggle DELETEs it
+- @e2e exclude a browser permission prompt and a service worker no Playwright run can grant; asserted by jest:src/services/webPushClient.spec.js::subscribes and POSTs the subscription when the user enables push (permission asked only on the call, subscribe, then POST of endpoint and keys), ::asks for permission only when enablePush is called, not on load, ::subscribes nothing when the permission is not granted and ::unsubscribes and DELETEs the subscription when the user disables push; the toggle's call into the client is asserted by src/components/userSettings/BrowserNotificationsSection.spec.js::calls enablePush only on an explicit enable gesture
 
