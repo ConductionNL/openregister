@@ -226,7 +226,7 @@ class FlowRunWorker extends TimedJob {
 	 *
 	 * @var FlowRunStepMapperInterface|null
 	 */
-	private readonly ?FlowRunStepMapperInterface $steps;
+	private ?FlowRunStepMapperInterface $steps = null;
 
 	/**
 	 * Constructor.
