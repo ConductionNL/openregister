@@ -1805,8 +1805,24 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T18:40:15Z jc-1 end ConductionNL/nextcloud-vue#3858 PR #3860 straight accent bars
 2026-12-30T18:40:15Z jc-1 end ConductionNL/nextcloud-vue#3838 PR #3861 server rank order
 2026-12-30T18:32:34Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:13:37Z jc-2 end ConductionNL/openregister#20852 reviews done: 16 PRs approved, handed back or changed (learniq 4388/4391/4390/4384, humaniq 2198/2151/2184, dossiq 11061/11060, opencatalogi 4187, openregister 20743/20719/22678/22686/20852, integriq 5981/6001, decidiq 3591, launchpad 5306)
+- 2026-12-30T19:13:37Z jc-2 run-end 42m reason:other: review queue emptied except conflicts held by siblings or too large for the time left; launchpad#5292 CHANGES post was refused by the safety check and unclaimed (its review is still owed) stories:none
 2026-12-30T18:39:45Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:09:47Z jc-3 end review round: approved openregister#22639, buildiq#2928, keepiq#3134, opencatalogi#4194, shillinq#5218, shillinq#5198, hermiq#3154, hermiq#3105, learniq#4385; pipelinq#6688 conflict merged (b78be8e3) but FIXED post refused; integriq#5031 and launchpad#5301 reviews refused by the auto-mode check and unclaimed
+- 2026-12-30T19:09:47Z jc-3 run-end 33m reason:other: auto mode refused three review posts (pipelinq#6688 FIXED, integriq#5031 APPROVE, launchpad#5301 APPROVE); remaining time not used stories:none
 2026-12-30T18:47:50Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:25:59Z jc-4 end ConductionNL/thematiq#4332 PR thematiq#4337 opened; reviewed learniq#4392 and openregister#22488 (approved)
+- 2026-12-30T19:25:59Z jc-4 run-end 38m reason:other: budget of the run used, 2 reviews and thematiq#4337 posted stories:ConductionNL/thematiq#4332
 - 2026-12-30T18:58:13Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:01:25Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:26:57Z jc-6 run-end 30m reason:other: reviews posted (openregister#22075 approved, #22085 conflict fixed and handed back); session ending stories:ConductionNL/openregister#22075,ConductionNL/openregister#22085
+- 2026-12-30T19:17:21Z jc-5 end ConductionNL/thematiq#4332 first slice pushed (feature/4332/navigation-collapse), 3 reviews approved earlier, 2 posts/pushes refused by safety check
+- 2026-12-30T19:17:28Z jc-5 run-end 25m reason:other: two reviews and one conflict fix were refused by the safety check; stopped after the first slice of thematiq#4332 because the golden fixture wiring needs a PHP stack stories:ConductionNL/thematiq#4332
+2026-12-30T19:03:28Z jc-1 review learniq#4392 FIXED, keepiq#3134 FIXED, integriq#5031 FIXED, dossiq#11044 APPROVE, dossiq#11045 APPROVE, openregister#22461 APPROVE; PRs learniq#4395 keepiq#3140
+2026-12-30T19:06:00Z jc-1 review keepiq#3075 APPROVE
+- 2026-12-30T19:06:00Z jc-1 run-end 40m reason:other: time used, queue empty after reviews stories:ConductionNL/nextcloud-vue#3858,ConductionNL/nextcloud-vue#3838,ConductionNL/launchpad#5318
+2026-12-30T19:07:55Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:15:56Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:30:50Z jc-6 run-end 45m reason:other: three openregister modularity PRs reviewed (#22075 approved, #22085 and #22113 conflicts fixed and handed back) stories:ConductionNL/openregister#22075,#22085,#22113
