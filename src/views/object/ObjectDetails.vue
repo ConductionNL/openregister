@@ -721,7 +721,7 @@ import {
 // from its folder), so a named import from '@conduction/nextcloud-vue' is
 // undefined and the Tasks tab rendered an empty <cntaskstab> element. Import
 // the component file directly, as App.vue does for CnObjectSidebar.
-// @spec openspec/changes/archive/2026-12-05-record-tasks-tab/tasks.md#task-2.2
+// @spec openspec/specs/flow-tasks/spec.md
 import CnTasksTab from '@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
@@ -1328,7 +1328,7 @@ export default {
 		 * The register and schema the Translate action is judged on, as one key.
 		 *
 		 * @return {string} `<register>-<schema>`, or '' without a record.
-		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @spec openspec/specs/register-i18n/spec.md
 		 */
 		translationKey() {
 			const ctx = this.relationContext
@@ -1364,7 +1364,7 @@ export default {
 		 * with a translatable property in a register with more than one language.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @spec openspec/specs/register-i18n/spec.md
 		 */
 		canTranslateObject() {
 			return (
@@ -1531,7 +1531,7 @@ export default {
 			 * Read the register's languages and the schema's properties when the
 			 * record changes register or schema.
 			 *
-			 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+			 * @spec openspec/specs/register-i18n/spec.md
 			 * @return {void}
 			 */
 			handler() {
@@ -1782,7 +1782,7 @@ export default {
 		 * register's languages and the schema's translatable properties. A
 		 * failed read leaves the action hidden.
 		 *
-		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @spec openspec/specs/register-i18n/spec.md
 		 * @return {Promise<void>}
 		 */
 		async loadTranslationFacts() {
@@ -1818,7 +1818,7 @@ export default {
 		/**
 		 * Open the Translate dialog for this record.
 		 *
-		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @spec openspec/specs/register-i18n/spec.md
 		 * @return {void}
 		 */
 		openTranslate() {
@@ -1839,7 +1839,7 @@ export default {
 		 * contract asks the caller to, and show the saved record.
 		 *
 		 * @param {object} result The bulk-translate answer.
-		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @spec openspec/specs/register-i18n/spec.md
 		 * @return {Promise<void>}
 		 */
 		async saveTranslations(result) {
@@ -1875,7 +1875,7 @@ export default {
 		 * @param {{ctx: object, uuid: string}} target The record.
 		 * @param {object} result The bulk-translate answer.
 		 * @return {Promise<object|null>} The record to save, or null when it cannot be built.
-		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @spec openspec/specs/register-i18n/spec.md
 		 */
 		async translatedRecord(target, result) {
 			const base = withAllLanguages(
@@ -1892,7 +1892,7 @@ export default {
 		 * @param {{type: string, ctx: object}} target The record.
 		 * @param {object} record What to save.
 		 * @return {Promise<object|null>} The saved record, or a falsy value when it was not saved.
-		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @spec openspec/specs/register-i18n/spec.md
 		 */
 		async saveLiveRecord(target, record) {
 			registerLiveType(target)

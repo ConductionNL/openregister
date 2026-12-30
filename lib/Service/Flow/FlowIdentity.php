@@ -96,7 +96,7 @@ class FlowIdentity {
 	 *
 	 * @throws InvalidArgumentException When the uuid is malformed or already held by a flow.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-create-may-name-the-flow-s-uuid
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-create-may-name-the-flows-uuid
 	 */
 	public function requestedUuid(array $data): ?string {
 		$uuid = strtolower(trim((string)($data['uuid'] ?? '')));
@@ -122,7 +122,7 @@ class FlowIdentity {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-create-may-name-the-flow-s-uuid
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-create-may-name-the-flows-uuid
 	 */
 	public function uuidTaken(string $uuid): bool {
 		try {

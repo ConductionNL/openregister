@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\AggregateVisibilities;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\AggregateVisibility;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -40,7 +40,7 @@ final class AggregateVisibilitiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testOverBuildsTheAggregateVisibility(): void {
-		$rbac = $this->createMock(originalClassName: PropertyRbacHandlerInterface::class);
+		$rbac = $this->createMock(type: PropertyRbacHandlerInterface::class);
 
 		self::assertInstanceOf(expected: AggregateVisibility::class, actual: AggregateVisibilities::over(rbac: $rbac));
 	}//end testOverBuildsTheAggregateVisibility()
@@ -54,9 +54,9 @@ final class AggregateVisibilitiesTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties(['secret' => ['type' => 'string', 'authorization' => ['read' => ['auditors']]]]);
 
-		$denies = $this->createMock(originalClassName: PropertyRbacHandlerInterface::class);
+		$denies = $this->createMock(type: PropertyRbacHandlerInterface::class);
 		$denies->expects(self::once())->method('canReadProperty')->willReturn(false);
-		$admits = $this->createMock(originalClassName: PropertyRbacHandlerInterface::class);
+		$admits = $this->createMock(type: PropertyRbacHandlerInterface::class);
 		$admits->expects(self::once())->method('canReadProperty')->willReturn(true);
 
 		self::assertFalse(condition: AggregateVisibilities::over(rbac: $denies)->maySummarise(schema: $schema, property: 'secret'));

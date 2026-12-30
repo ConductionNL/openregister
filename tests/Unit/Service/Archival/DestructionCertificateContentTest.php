@@ -64,8 +64,6 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\RetentionService::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionService::class)]
-#[UsesClass(\OCA\OpenRegister\Service\RetentionService::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\ApprovalChoice::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\ApprovalRequest::class)]

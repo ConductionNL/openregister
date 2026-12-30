@@ -49,6 +49,8 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 namespace OCA\OpenRegister\Service\Integration {
 	interface LeafRegistryInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface {
 	}
+	interface IntegrationCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface {
+	}
 }
 
 namespace OCA\OpenRegister\Service\Integration\Providers {
@@ -63,6 +65,11 @@ namespace OCA\OpenRegister\Service\Notification {
 
 namespace OCA\OpenRegister\Service\Notification {
 	interface RecipientResolverInterface extends \OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
 	}
 }
 

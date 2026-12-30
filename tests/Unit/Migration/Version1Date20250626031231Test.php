@@ -11,15 +11,15 @@ use OCA\OpenRegister\Migration\Version1Date20250626031231;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The source column on registers and schemas becomes nullable with the default `internal`.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250626031231
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250626031231::class)]
 class Version1Date20250626031231Test extends TestCase {
 	use SchemaTableMockTrait;
 

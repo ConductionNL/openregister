@@ -29,13 +29,12 @@ use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\InjectableSecretRead;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCP\Http\Client\IClientService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\InjectableSecretRead
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRead::class)]
 class InjectableSecretReadTest extends TestCase {
 
 	/**
@@ -70,18 +69,18 @@ class InjectableSecretReadTest extends TestCase {
 		if ($fieldStore === true) {
 			$this->store = $this->createMockForIntersectionOfInterfaces(interfaces: [CredentialStore::class, CredentialFieldReader::class]);
 		} else {
-			$this->store = $this->createMock(originalClassName: CredentialStore::class);
+			$this->store = $this->createMock(type: CredentialStore::class);
 		}
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		return new InjectableSecretRead(
 			sources: new CredentialSources(
-				objectService: $this->createMock(originalClassName: ObjectOperationsInterface::class),
+				objectService: $this->createMock(type: ObjectOperationsInterface::class),
 				credentialStore: $this->store,
-				catalogue: $this->createMock(originalClassName: ProviderCatalogue::class),
+				catalogue: $this->createMock(type: ProviderCatalogue::class),
 			),
-			outbound: new CredentialOutbound(clientService: $this->createMock(originalClassName: IClientService::class), logger: $this->logger),
+			outbound: new CredentialOutbound(clientService: $this->createMock(type: IClientService::class), logger: $this->logger),
 		);
 	}//end reader()
 

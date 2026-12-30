@@ -5,7 +5,7 @@
     "OCA\\OpenRegister\\Service\\AuthenticationTokenFetcherInterface": "OCA\\OpenRegister\\Service\\AuthenticationService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AppDeepLinksInterface": "OCA\\OpenRegister\\Service\\DeepLinkRegistryService",
     "OCA\\OpenRegister\\Service\\DeepLinkRegistryServiceInterface": "OCA\\OpenRegister\\Service\\DeepLinkRegistryService",
-    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface": "OCA\\OpenRegister\\Service\\DeepLinkRegistryService",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface": "OCA\\OpenRegister\\Service\\DeepLinkRegistryService",
     "OCA\\OpenRegister\\Notifications\\Service\\Webhook\\CloudEventFormatterInterface": "OCA\\OpenRegister\\Notifications\\Service\\Webhook\\CloudEventFormatter",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\ConnectionStatusReporterInterface": "OCA\\OpenRegister\\Service\\Connection\\ConnectionReporter",
     "OCA\\OpenRegister\\Kernel\\Contracts\\ConnectionStatusReportInterface": "OCA\\OpenRegister\\Service\\Connection\\ConnectionReporter",
@@ -17,7 +17,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\CredentialBrokerHmacInterface": "OCA\\OpenRegister\\Service\\Credential\\CredentialHmacVerifier",
     "OCA\\OpenRegister\\Notifications\\Service\\EmailServiceInterface": "OCA\\OpenRegister\\Notifications\\Service\\EmailService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\OutboundMailLinkRecorderInterface": "OCA\\OpenRegister\\Notifications\\Service\\OutboundMailLinkWriter",
-    "OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface": "OCA\\OpenRegister\\Service\\Integration\\IntegrationRegistry",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\IntegrationCatalogueInterface": "OCA\\OpenRegister\\Service\\Integration\\IntegrationRegistry",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\IntegrationIdIndexInterface": "OCA\\OpenRegister\\Service\\Integration\\IntegrationRegistry",
     "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterLookupInterface": "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterLookup",
     "OCA\\OpenRegister\\Service\\Integration\\Providers\\KvkLookupInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\KvkProvider",
@@ -106,5 +106,6 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectRoleOccupantsInterface": "OCA\\OpenRegister\\Service\\ContactLinkRoleOccupants",
     "OCA\\OpenRegister\\Kernel\\Contracts\\PartyRelationshipRecordsInterface": "OCA\\OpenRegister\\Service\\SearchedPartyRelationshipRecords",
     "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactoryInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactory",
+    "OCA\\OpenRegister\\Service\\WebhookServiceInterface": "OCA\\OpenRegister\\Service\\WebhookService",
     "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
 }

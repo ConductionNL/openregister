@@ -927,6 +927,7 @@ list rendering.
 - **AND** the spooled entries MUST be retained for the next retry
 
 #### Scenario: One request flushes as one batch
+@e2e exclude covered by tests/Unit/Service/Interaction/ReadHistoryServiceTest.php::testOneRequestFlushesTheProcessingLogOnceAfterRendering (phpunit): three reads of one request record three entries and write nothing; the one end-of-request flush writes the batch.
 - **GIVEN** a request that triggers entries for a detail read and two relation reads on opted-in schemas
 - **WHEN** the response has been sent
 - **THEN** the entries MUST be persisted in a single batched flush, not one synchronous insert per entry during rendering

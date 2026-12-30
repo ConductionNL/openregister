@@ -13,13 +13,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\ObjectSource\DbalRead;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A read carries its operation name and builds its statement only when asked.
- *
- * @covers \OCA\OpenRegister\Service\ObjectSource\DbalRead
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\DbalRead::class)]
 final class DbalReadTest extends TestCase
 {
     public function testItCarriesTheOperationAndBuildsTheStatementOnlyWhenCalled(): void
