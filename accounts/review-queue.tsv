@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T20:22:49Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/openregister#22714	b6a6b5e2d4150bd48afc21aeb9b856f3cb6ffe75	-	2026-12-30	feature/test-coverage<-feature/22271/flow-run-wiring-test	test(flow): FlowRunWiring registrations are proven	review
-ConductionNL/openregister#22715	d23ce50ad639955ba2555c139e0ae5bf13f3860c	-	2026-12-30	feature/test-coverage<-feature/22271/flow-step-attempts-test	test(flow): FlowStepAttempts counting is proven	review
-ConductionNL/shillinq#5224	fdd3c55621fb8972c8225bb9fbb6a57c231b2931	-	2026-12-30	feature/test-coverage<-feature/5109/cov-slice-jc5	test(general-ledger): posting a draft with all guards green is proven by a unit 	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T20:53:34Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/opencatalogi#4201	c2586a772547e2ae2489a088bfb0c65be8ff40a6	-	2026-12-30	main<-feature/promote/refactoring-20261230-2010	feat: promote feature/refactoring (snapshot 20261230-2010)	review
+ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
+ConductionNL/openregister#22724	235667f8bc61d1849277fa7d0ca0e03c33cf222f	-	2026-12-30	main<-feature/22703/report-parameter-in-expression	feat(reporting): a number parameter can be used in a metric expression	review
