@@ -10,4 +10,6 @@
 - [x] 2.1 Read flows through one port backed by `flow` objects, behind the existing lookup interfaces (`FlowFromObject`, `FlowObjectLookup`, `FlowLookupSource` bound to `FlowLookupInterface` and used by `FlowLocator`, the setting `flows_read_from_objects`)
 - [x] 2.2 Keep the trigger index and the read cache in step with object writes (`FlowObjectLookup` answers through `FlowReadCache`; `FlowObjectReadsListener` forgets it on every flow-object write and drops a deleted flow's index rows)
 - [x] 2.3 Unit tests for the port and the access check (`FlowFromObjectTest`, `FlowObjectLookupTest`, `FlowObjectReaderTest`, `FlowLookupSourceTest`, `FlowLocatorStoresLookupTest`, `FlowObjectReadsListenerTest`, `FlowServiceSharingTest`)
-- [ ] 2.4 The flow list reads the objects when the setting is on (`FlowService::listFlows` and `findAll`, with their app, application and enabled filters), with a Playwright test for the 404 and the list
+- [x] 2.4 The flow list reads the objects when the setting is on (`FlowService::listFlows` and `findAll`, with their app, application, enabled, slug and configuration filters)
+- [ ] 2.5 `FlowService::count` reads the objects when the setting is on, so the list's total matches its rows
+- [ ] 2.6 A Playwright test: with the setting on, another organisation's flow is not listed and opening it answers 404
