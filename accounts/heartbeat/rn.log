@@ -1999,3 +1999,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T09:46:36Z rn-2 run-end 22m reason:other: own PRs approved/clean (pipelinq#6401, hermiq#3062 awaiting review), review queue empty, continue-stories wait on CI or merges (pipelinq#6502, openregister#21762, hermiq#2940); no slice started stories:ConductionNL/hermiq#2940,ConductionNL/pipelinq#6502
 2026-12-30T09:48:30Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:11:07Z rn-3 end ConductionNL/shillinq#4222,#4223 eight coverage slice PRs (#5117-#5130) fixing scenario markers, two new unit tests
+- 2026-12-30T10:11:07Z rn-3 run-end 24m reason:other: review post refused by auto mode once (thematiq#3939 unclaimed, unread-in-full goldens), vitest not runnable here, stopped after coverage slices stories:ConductionNL/shillinq#4222,ConductionNL/shillinq#4223
