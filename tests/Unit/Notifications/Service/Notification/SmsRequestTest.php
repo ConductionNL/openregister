@@ -39,10 +39,10 @@ class SmsRequestTest extends TestCase {
 	public function testTheNumberIsTrimmedAndTheRestKept(): void {
 		$sms = new SmsRequest(source: 'twilio-sms', phone: ' +31612345678 ', text: ' Calamity ');
 
-		$this->assertSame('twilio-sms', $sms->source);
-		$this->assertSame('+31612345678', $sms->phone);
-		$this->assertSame(' Calamity ', $sms->text);
-		$this->assertFalse($sms->isEmpty());
+		$this->assertSame(expected: 'twilio-sms', actual: $sms->source);
+		$this->assertSame(expected: '+31612345678', actual: $sms->phone);
+		$this->assertSame(expected: ' Calamity ', actual: $sms->text);
+		$this->assertFalse(condition: $sms->isEmpty());
 	}//end testTheNumberIsTrimmedAndTheRestKept()
 
 	/**
@@ -51,7 +51,7 @@ class SmsRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankNumberOrTextIsEmpty(): void {
-		$this->assertTrue((new SmsRequest(source: 'twilio-sms', phone: '  ', text: 'Calamity'))->isEmpty());
-		$this->assertTrue((new SmsRequest(source: 'twilio-sms', phone: '+31612345678', text: ' '))->isEmpty());
+		$this->assertTrue(condition: (new SmsRequest(source: 'twilio-sms', phone: '  ', text: 'Calamity'))->isEmpty());
+		$this->assertTrue(condition: (new SmsRequest(source: 'twilio-sms', phone: '+31612345678', text: ' '))->isEmpty());
 	}//end testABlankNumberOrTextIsEmpty()
 }//end class
