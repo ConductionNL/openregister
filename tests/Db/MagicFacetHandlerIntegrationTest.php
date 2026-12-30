@@ -22,12 +22,11 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class MagicFacetHandlerIntegrationTest extends TestCase {
 	private MagicMapper $mapper;
 	private RegisterMapper $registerMapper;

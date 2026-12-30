@@ -35,22 +35,22 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ApiCallersController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\ApiCallRecord
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersion
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue
- * @uses \OCA\OpenRegister\Controller\Support\ApiCallersControllerServices
- * @uses \OCA\OpenRegister\Db\ApiCall\ApiCallPeriod
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionField
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ApiCallersController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ApiCallersControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCall\ApiCallPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
 class ApiCallersControllerTest extends TestCase {
 
 	/**

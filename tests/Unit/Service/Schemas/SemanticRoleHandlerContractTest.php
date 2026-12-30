@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @coversNothing
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversNothing]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SemanticRoleHandlerContractTest extends TestCase {
 
 	/**

@@ -25,11 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionPeriods;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportSectionPeriods
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionPeriods::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
 class ReportSectionPeriodsTest extends TestCase {
 
 	private static function labels(array $periods): array {

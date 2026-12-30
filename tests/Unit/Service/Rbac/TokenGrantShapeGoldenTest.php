@@ -27,15 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\TokenGrant
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantReach
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantReach
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\TokenGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
 final class TokenGrantShapeGoldenTest extends TestCase {
 
 	/**

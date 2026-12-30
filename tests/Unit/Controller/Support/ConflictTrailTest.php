@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use stdClass;
@@ -31,13 +33,12 @@ use stdClass;
 /**
  * The changes since the caller read are the dated audit records after that
  * moment; anything that is not an audit record, or has no date, is left out.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ConflictTrail
- * @uses \OCA\OpenRegister\Controller\Support\VersionMismatch
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ConflictTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionMismatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ConflictTrailTest extends TestCase {
 
 	/**

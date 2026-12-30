@@ -24,18 +24,19 @@ use OCA\OpenRegister\Db\ImportPreviewRowMapper;
 use OCA\OpenRegister\Db\StateHistoryMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * StateHistoryMapper findObjectUuidsEverAt/deleteForObject/pruneClosedIntervalsBefore; ImportPreviewRowMapper findFailed.
- *
- * @covers \OCA\OpenRegister\Db\ImportPreviewRowMapper
- * @covers \OCA\OpenRegister\Db\StateHistoryMapper
- * @uses   \OCA\OpenRegister\Db\ImportPreviewRow
- * @uses   \OCA\OpenRegister\Db\QueryPage
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\ImportPreviewRowMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\StateHistoryMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreviewRow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class StateHistoryAndImportPreviewRowReadsTest extends TestCase {
 	use RecordsQueries;
 

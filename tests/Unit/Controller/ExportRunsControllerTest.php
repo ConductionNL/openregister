@@ -36,18 +36,18 @@ use OCP\Files\File;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ExportRunsController
- * @uses \OCA\OpenRegister\Db\ExportRun
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Export\ExportRunViewer
- * @uses \OCA\OpenRegister\Service\Export\ExportRunFile
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ExportRunsController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunFile::class)]
 class ExportRunsControllerTest extends TestCase {
 
 	/**

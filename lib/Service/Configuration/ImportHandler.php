@@ -24,7 +24,7 @@
  * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/workflow-in-import/spec.md#requirement-schema-hook-wiring-during-import
+ * @spec openspec/specs/workflow-in-import/spec.md#requirement-an-import-does-not-deploy-workflows
  * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
  */
@@ -1574,7 +1574,7 @@ class ImportHandler {
 	/**
 	 * The generation of the rules an import writes by; raised when they change, so a stored hash does not skip it.
 	 */
-	private const IMPORT_RULES = 'seed-content-3:';
+	private const IMPORT_RULES = 'seed-content-4:';
 
 	/**
 	 * Whether an incoming schema says anything different from the stored one.
@@ -2425,9 +2425,10 @@ class ImportHandler {
 	 * Used by the app-level import fast-skip (#426): the skip fires only when the app
 	 * version is not newer AND this hash matches the last import, so a schema/register
 	 * definition change re-imports even when the app version is unchanged. The hash
-	 * covers `components` (registers, schemas, objects, mappings, …) — the parts whose
-	 * changes should re-trigger the version-gated import — and falls back to the whole
-	 * payload when `components` is absent. Key order is taken from the source config
+	 * covers `components` (registers, schemas, objects, mappings, …) and the
+	 * `x-openregister.seedData` block — the parts whose changes should re-trigger the
+	 * version-gated import, so a seed-only change reaches the seed import too — and
+	 * falls back to the whole payload when `components` is absent. Key order is taken from the source config
 	 * files (deterministic for an unchanged release), so no normalisation is needed; a
 	 * reordering at most triggers one extra import pass. The import's own rules
 	 * (IMPORT_RULES) are part of the hash: when they change, the same content
@@ -2439,6 +2440,11 @@ class ImportHandler {
 	 */
 	private function computeDefinitionHash(array $data): string {
 		$definitional = ($data['components'] ?? $data);
+		$seedData = $data['x-openregister']['seedData'] ?? null;
+		if (isset($data['components']) === true && $seedData !== null) {
+			$definitional = ['components' => $definitional, 'seedData' => $seedData];
+		}
+
 		$encoded = json_encode($definitional);
 		if ($encoded === false) {
 			$encoded = '';

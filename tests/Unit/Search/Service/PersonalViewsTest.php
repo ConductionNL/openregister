@@ -29,15 +29,16 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A user's own views are read by owner as plain values, and a restored one is stored private.
- *
- * @covers \OCA\OpenRegister\Search\Service\PersonalViews
- * @uses   \OCA\OpenRegister\Search\Db\View
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\PersonalViews::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
 final class PersonalViewsTest extends TestCase {
 
 	/**

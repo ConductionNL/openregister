@@ -14,13 +14,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Service\TenantKeyService;
 use OCP\IDBConnection;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\TenantKeyService
- */
+#[CoversClass(\OCA\OpenRegister\Service\TenantKeyService::class)]
 final class TenantKeyServiceDecryptTest extends TestCase {
 
 	/**

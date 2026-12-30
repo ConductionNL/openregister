@@ -17,16 +17,16 @@ use OCA\OpenRegister\Controller\Support\JourneyRunSubject;
 use OCA\OpenRegister\Service\Form\JourneyRunService;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\JourneyRunGuard
- * @covers \OCA\OpenRegister\Controller\Support\JourneyRunServices
- * @covers \OCA\OpenRegister\Controller\Support\JourneyRunSubject
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\JourneyRunGuard::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\JourneyRunServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\JourneyRunSubject::class)]
 class JourneyRunServicesTest extends TestCase {
 
 	/**

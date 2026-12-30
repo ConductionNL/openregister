@@ -29,29 +29,30 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The criteria carry the asked states and scope, the sort with its direction, and the caller's groups.
  *
- * @covers \OCA\OpenRegister\Controller\Support\TaskInboxQuery
- * @uses \OCA\OpenRegister\Controller\Support\TaskInboxCaller
- * @uses \OCA\OpenRegister\Controller\Support\TasksControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\TasksDomain
- * @uses \OCA\OpenRegister\Controller\Support\TasksPlatform
- * @uses \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- *
  * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TaskInboxQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TaskInboxCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TaskInboxQueryTest extends TestCase {
 
 	/**

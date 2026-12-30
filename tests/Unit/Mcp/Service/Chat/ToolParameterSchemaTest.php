@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Mcp\Service\Chat;
 
 use OCA\OpenRegister\Mcp\Service\Chat\ToolParameterSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,9 +29,9 @@ use PHPUnit\Framework\TestCase;
  * they are, objects with nested properties, free-form objects as a JSON
  * string, and arrays by their item type.
  *
- * @covers \OCA\OpenRegister\Mcp\Service\Chat\ToolParameterSchema
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\ToolParameterSchema::class)]
 class ToolParameterSchemaTest extends TestCase {
 
 	/**

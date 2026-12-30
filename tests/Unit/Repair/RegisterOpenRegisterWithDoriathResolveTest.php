@@ -17,6 +17,8 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Security\ICredentialsManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -106,11 +108,10 @@ class RegisterOpenRegisterWithDoriathResolveTest extends TestCase {
 	/**
 	 * A service the server fails to build logs a warning and yields null.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAServiceTheServerCannotBuildIsAWarning(): void {
 		if ((\OC::$server instanceof \OC_FakeServer) === false) {
 			self::markTestSkipped('Needs the unit-test server stub.');

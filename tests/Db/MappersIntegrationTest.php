@@ -38,12 +38,11 @@ use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Files\Folder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class MappersIntegrationTest extends TestCase {
 	private IDBConnection $db;
 	private ChunkMapper $chunkMapper;

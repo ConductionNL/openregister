@@ -21,18 +21,18 @@ use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordServiceInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\TransferControllerServices
- * @covers \OCA\OpenRegister\Controller\Support\TransferDispatch
- * @covers \OCA\OpenRegister\Controller\Support\TransferDueRecords
- * @covers \OCA\OpenRegister\Controller\Support\TransferExecution
- * @covers \OCA\OpenRegister\Controller\Support\TransferLists
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TransferControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TransferDispatch::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TransferDueRecords::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TransferExecution::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TransferLists::class)]
 class TransferControllerServicesTest extends TestCase {
 
 	/**

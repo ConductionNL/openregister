@@ -26,19 +26,21 @@ use OCA\OpenRegister\Tests\Unit\Service\Form\Fakes\MemoryAppData;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Nothing to purge without a folder; a file that is neither record nor bytes is left alone;
  * a record that cannot be read is purged with its bytes.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormUploadStore
- * @uses \OCA\OpenRegister\Service\Form\FormFileStorage
- * @uses \OCA\OpenRegister\Service\Form\FormUploadPurgeRun
- * @uses \OCA\OpenRegister\Service\Form\FormUploadIntake
- * @uses \OCA\OpenRegister\Service\Form\FormUploadPurge
- * @uses \OCA\OpenRegister\Service\Form\FormUploadTokenFiles
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormUploadStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFileStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadPurgeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadPurge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTokenFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
 class FormUploadStorePurgeEdgesTest extends TestCase {
 
 	/**

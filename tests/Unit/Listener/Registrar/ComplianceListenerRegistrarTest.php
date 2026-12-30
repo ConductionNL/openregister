@@ -37,12 +37,11 @@ use OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar;
 use OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener;
 use OCA\OpenRegister\Listener\SchemaAuthorizationAuditListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar::class)]
 final class ComplianceListenerRegistrarTest extends TestCase {
 
 	/**

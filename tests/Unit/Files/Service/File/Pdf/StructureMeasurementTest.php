@@ -20,12 +20,12 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 
 use OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
- * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\StructurePreservation::class)]
 final class StructureMeasurementTest extends TestCase {
 
 	public function testRequestedFollowsTheOptionElseTheInput(): void {

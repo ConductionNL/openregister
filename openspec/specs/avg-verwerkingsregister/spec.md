@@ -793,6 +793,18 @@ fallback for dynamic attribution.
 - **THEN** the existing activity MUST be left unmodified (matched by `code`, no field overwritten, no duplicate created)
 - @e2e exclude a backend import path with no screen of its own; asserted by phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testAnExistingActivityIsKeptAsItIs
 
+#### Scenario: Malformed annotation rejected at save time
+- **GIVEN** a schema annotation whose catalogue entry has `rechtsgrond: "marketing"`, or whose `logReads` is the string `"yes"`
+- **WHEN** the schema is saved
+- **THEN** the save MUST fail with HTTP 422 and a structured error naming the offending block and field
+- @e2e exclude a schema save refusal with no screen of its own; asserted by phpunit:Db\SchemaProcessingAnnotationRefusalTest::testAnUnknownLegalBasisFailsTheSaveAndNamesTheField and Db\SchemaProcessingAnnotationRefusalTest::testALogReadsThatIsNotABooleanFailsTheSave
+
+#### Scenario: Legacy string annotation keeps working
+- **GIVEN** a schema carrying only the legacy `x-openregister-processing-activity: "<uuid>"`
+- **WHEN** the schema is saved
+- **THEN** the save MUST succeed as before
+- @e2e exclude a schema save with no screen of its own; asserted by phpunit:Db\SchemaProcessingAnnotationRefusalTest::testAValidLegacyOrAbsentAnnotationSaves
+
 #### Scenario: Schema attribution stamps write audit entries
 - **GIVEN** a schema whose annotation sets `attribution.default` to a resolvable activity
 - **WHEN** an object in that schema is updated

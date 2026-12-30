@@ -31,15 +31,15 @@ use OCA\OpenRegister\Service\Integration\IntegrationSeamFactories;
 use OCA\OpenRegister\Service\Sync\SourceFetcherRegistry;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationSeamFactories
- * @uses   \OCA\OpenRegister\Service\Integration\IntegrationMailSeams
- * @uses   \OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationSeamFactories::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationMailSeams::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory::class)]
 final class IntegrationSeamFactoriesTest extends TestCase {
 
 	/**

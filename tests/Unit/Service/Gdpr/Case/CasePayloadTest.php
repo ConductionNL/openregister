@@ -24,15 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Case;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Gdpr\Case\CasePayload;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Pins how a loaded case is checked and how a list field is read off case data.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Case\CasePayload
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Case\CasePayload::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class CasePayloadTest extends TestCase {
 
 	/**

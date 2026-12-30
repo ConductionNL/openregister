@@ -31,11 +31,10 @@ namespace OCA\OpenRegister\Tests\Service;
 use OC\CapabilitiesManager;
 use OCA\OpenRegister\Capabilities\UrnCapability;
 use OCA\OpenRegister\Service\UrnService;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class UrnCapabilityIntegrationTest extends TestCase {
 
 	private UrnCapability $capability;

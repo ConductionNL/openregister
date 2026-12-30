@@ -161,6 +161,20 @@ class JsonSchemaImporterTest extends TestCase {
 		$this->assertSame('2026-12-20 abcdef0', $found->upstreamVersion->version);
 	}
 
+	public function testTheDonFoldersCarryTheirPresetDescriptionAndASubFolderFallsBackToItsName(): void {
+		$importer = $this->importer();
+
+		$top = $importer->browse($this->don(), BrowseQuery::fromArray([]));
+		$this->assertSame(
+			['Schemas per version of the API Design Rules', 'Schemas of developer.overheid.nl (Organisation, API, repository)'],
+			array_column($top->items, 'description')
+		);
+
+		$adr = $importer->browse($this->don(), BrowseQuery::fromArray(['path' => 'adr']));
+		$this->assertSame('folder', $adr->items[0]['kind']);
+		$this->assertArrayNotHasKey('description', $adr->items[0]);
+	}
+
 	public function testUpstreamVersionIsTheCommitDateAndSha(): void {
 		$version = $this->importer()->upstreamVersion($this->don());
 
@@ -179,6 +193,21 @@ class JsonSchemaImporterTest extends TestCase {
 	public function testAnUnknownPointerIsAReferenceError(): void {
 		$this->expectException(SchemaImportException::class);
 		$this->importer()->import(new SourceReference($this->don(), 'don/api.json#/$defs/Nope'), ImportOptions::fromArray([]));
+	}
+
+	public function testAFolderReferenceIsRefusedBeforeAnythingIsFetched(): void {
+		$importer = $this->importer();
+		$this->bodies = [];
+
+		try {
+			$importer->import(new SourceReference($this->don(), 'adr'), ImportOptions::fromArray([]));
+			$this->fail('A folder reference must be refused.');
+		} catch (SchemaFetchException $e) {
+			$this->assertSame('not_a_schema', $e->errorCode);
+			$this->assertSame(400, $e->httpStatus);
+			$this->assertSame('This is a folder. Pick a schema inside it.', $e->getMessage());
+			$this->assertSame(['reference' => 'adr'], $e->detail);
+		}
 	}
 
 	public function testAUrlProviderOnlyAnswersItsOwnDocument(): void {

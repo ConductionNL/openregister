@@ -47,41 +47,42 @@ use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\File;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Tests for {@see PortalTaskService}.
- *
- * @covers \OCA\OpenRegister\Service\Portal\PortalTaskService
- * @covers \OCA\OpenRegister\Service\Portal\PortalSubject
- * @covers \OCA\OpenRegister\Service\Task\TaskAuthorizationService
- * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Exception\TaskCompleteViaAppException
- * @uses \OCA\OpenRegister\Db\PortalTaskDelivery
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
- * @uses \OCA\OpenRegister\Service\Task\TaskBlockerGuard
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\File\FileTarget
- * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\Portal\PortalCompletion
- * @uses \OCA\OpenRegister\Service\Portal\PortalSubjectClaims
- * @uses \OCA\OpenRegister\Service\Portal\PortalTaskSources
- * @uses \OCA\OpenRegister\Service\Portal\TaskCompletionCommand
- * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
- * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
- * @uses \OCA\OpenRegister\Service\Task\InboxListing
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswer
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswerPayload
- * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
+#[CoversClass(\OCA\OpenRegister\Service\Portal\PortalTaskService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Portal\PortalSubject::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskAuthorizationService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskInboxService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskCompleteViaAppException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskBlockerGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalCompletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalSubjectClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalTaskSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\TaskCompletionCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\InboxListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswerPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxRowFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxSubjectSources::class)]
 class PortalTaskServiceTest extends TestCase {
 
 	/**

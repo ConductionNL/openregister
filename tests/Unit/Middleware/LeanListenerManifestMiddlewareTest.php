@@ -27,6 +27,8 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -95,11 +97,10 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 	/**
 	 * On the lean entry point itself nothing is read or recorded: its listeners are not the full stack's.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testDoesNothingOnTheLeanEntryPoint(): void {
 		define('OPENREGISTER_LEAN', true);
 		$appConfig = $this->createMock(IAppConfig::class);

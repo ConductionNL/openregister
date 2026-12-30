@@ -32,13 +32,12 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\TimeManagerRows
- */
+#[CoversClass(\OCA\OpenRegister\Service\TimeManagerRows::class)]
 class TimeManagerRowsTest extends TestCase {
 
 	private IDBConnection&MockObject $db;

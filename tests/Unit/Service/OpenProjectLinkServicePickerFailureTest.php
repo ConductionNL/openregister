@@ -20,15 +20,15 @@ use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCA\OpenRegister\Service\OpenProjectLinkService;
 use OCP\App\IAppManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\OpenProjectLinkService
- * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses   \OCA\OpenRegister\Service\Integration\UpstreamRequest
- */
+#[CoversClass(\OCA\OpenRegister\Service\OpenProjectLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
 final class OpenProjectLinkServicePickerFailureTest extends TestCase {
 
 	/**

@@ -20,19 +20,20 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\Export\ExportGateInterface;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\RecordPdfReader
- * @covers \OCA\OpenRegister\Controller\Support\RecordPdfReading
- * @covers \OCA\OpenRegister\Controller\Support\RecordPdfRendering
- * @covers \OCA\OpenRegister\Controller\Support\RecordPdfServices
- * @uses   \OCA\OpenRegister\Controller\Support\RecordPdfRefusals
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RecordPdfReader::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RecordPdfReading::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RecordPdfRendering::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RecordPdfServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfRefusals::class)]
 class RecordPdfServicesTest extends TestCase {
 
 	/**

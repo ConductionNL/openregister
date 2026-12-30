@@ -30,6 +30,8 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,17 +44,16 @@ require_once __DIR__ . '/../../../Support/ShutdownFunctionSpy.php';
  * organisation), every error and warning (message and context without the
  * file/line), and how many shutdown hooks were registered. Compared with
  * fixtures/listener-deferral-service-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Deferral\ListenerDeferralService
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
- * @uses \OCA\OpenRegister\Service\Deferral\DeferralQueueServices
- * @uses \OCA\OpenRegister\Service\Deferral\DeferredChunkPacking
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry
- * @uses \OCA\OpenRegister\Service\Deferral\DeferredListenerContext
- * @uses \OCA\OpenRegister\Service\Deferral\JobArgumentBudget
- * @uses \OCA\OpenRegister\Service\WriteCause
  */
+#[CoversClass(\OCA\OpenRegister\Service\Deferral\ListenerDeferralService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralQueueServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredChunkPacking::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredListenerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\JobArgumentBudget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 class ListenerDeferralServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/listener-deferral-service-golden.json';
 
