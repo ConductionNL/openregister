@@ -2323,6 +2323,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T00:02:47Z bb-13 end ConductionNL/openregister#20941 FIXED conflict; buildiq#2826 FIXED; openregister#20922 CHANGES (class renamed on base)
 - 2026-12-30T00:02:47Z bb-13 run-end 33m reason:tool-limit (auto mode refused repeated Bash calls pushing to the migration slice openregister#20223; review released) stories:none
 - 2026-12-29T23:42:51Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:50:01Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:18:47Z bb-2 end ConductionNL/openregister#20934 fixed conflict (base moved writes to BulkBatchWriter), FIXED posted; pipelinq#6424 approved; learniq#4182 and #4185 CHANGES (duplicate tests already on the stream); openregister#20925 released (large TransitionEngine conflict); filinq#3446 review refused by auto mode, unclaimed
+- 2026-12-30T00:18:47Z bb-2 run-end 33m reason:other: review queue left only claimed or large conflicts; coverage slices found no untested class; one review post refused by auto mode stories:ConductionNL/openregister#20934,ConductionNL/pipelinq#6424,ConductionNL/learniq#4182,ConductionNL/learniq#4185
 2026-12-29T23:54:52Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T00:18:20Z bb-15 end ConductionNL/hermiq#2604 scan only, 74 uncovered scenarios named on the story; reviews posted: openregister#19683 FIXED, launchpad#5220, versioniq#1545 APPROVE; larpinq#1652 closed (empty)
@@ -2332,6 +2335,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T00:10:50Z bb-8 run-end 37m reason:other: review queue empty for this account after four verdicts; account API quota exhausted for the first 20 minutes stories:ConductionNL/openregister#21482,ConductionNL/openregister#21452,ConductionNL/pipelinq#6558,ConductionNL/integriq#5768,ConductionNL/learniq#4175,ConductionNL/openregister#20949
 2026-12-30T00:01:07Z bb-7 end ConductionNL/openregister#21011 conflict resolved (b7ba5464); #21657 (fix for the red-main story #21605) re-run by merging main in (a889c17f)
 - 2026-12-30T00:01:07Z bb-7 run-end 43m reason:other: API limit 23:34-23:53 cost 19m; ran out of time after the red-main fix stories:ConductionNL/openregister#21011,ConductionNL/openregister#21605
+2026-12-30T00:02:26Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:19:21Z bb-16 end ConductionNL/thematiq#4084 review CHANGES posted (duplicate of existing test); thematiq#3758 and larpinq#1453 slices released (all flagged units already taken or tested)
+- 2026-12-30T00:19:21Z bb-16 run-end 31m reason:other: no buildable slice found; the stories my account holds were already covered by open PRs or tests, and promotions were already merged stories:ConductionNL/thematiq#3758,ConductionNL/larpinq#1453
 2026-12-30T00:05:09Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:11:47Z bb-5 start
 2026-12-30T00:11:47Z bb-5 budget-stop n/a/98
@@ -2339,6 +2345,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T00:11:17Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:11:17Z bb-9 budget-stop n/a/98
 - 2026-12-30T00:11:17Z bb-9 run-end 7m reason:other: budget-stop week 98% stories:
+2026-12-30T00:18:57Z bb-6 start
+2026-12-30T00:18:57Z bb-6 budget-stop n/a/98
+- 2026-12-30T00:18:57Z bb-6 run-end 1m reason:other: budget-stop week 98% stories:none
 2026-12-30T00:18:33Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:18:33Z bb-10 budget-stop n/a/98
 - 2026-12-30T00:18:33Z bb-10 run-end 8m reason:other: budget-stop week 98% stories:

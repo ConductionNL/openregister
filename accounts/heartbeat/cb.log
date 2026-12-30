@@ -1227,6 +1227,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T00:03:55Z cb-8 end ConductionNL/openregister#21207 main merged in for the red ratchet; reviews: FIXED buildiq#2845 integriq#5757 openregister#20898 #20896 #20881, APPROVE openregister#20846, CHANGES (duplicates of stream work) opencatalogi#4106 thematiq#4069 integriq#5830 openregister#20906 #20824
 - 2026-12-30T00:03:55Z cb-8 run-end 37m reason:other: review queue worked until the 45 minutes were used stories:ConductionNL/openregister#21207,ConductionNL/buildiq#2845,ConductionNL/integriq#5757,ConductionNL/openregister#20898,ConductionNL/openregister#20896,ConductionNL/openregister#20881,ConductionNL/openregister#20846
 - 2026-12-29T23:38:21Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:51:12Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:11:22Z cb-3 end ConductionNL/shillinq#5049,launchpad#4672 shillinq PR 5050 open; launchpad slice PR 5221; accepted openregister#21207
+- 2026-12-30T00:11:22Z cb-3 run-end 45m reason:other: no further buildable work found in time stories:ConductionNL/shillinq#5049,ConductionNL/launchpad#4672
 2026-12-29T23:45:14Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T00:18:40Z cb-2 end ConductionNL/openregister#19451 PR #21885 (39 schema strings translated in 36 locales, ratchet back at baseline)
 - 2026-12-30T00:18:40Z cb-2 end ConductionNL/openregister#17191 openspec change, conformance rows and port, template and parity test pushed on feature/17191/nl-gov-conformance-template, claim kept
@@ -1236,3 +1239,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:12:42Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T00:20:42Z cb-2 run-end 38m reason:other: every review and conflict in the queue was held by a sibling worker (claims lost), the rest of the ladder was worked; stories:ConductionNL/openregister#19451,ConductionNL/openregister#17191
+2026-12-30T00:19:03Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
