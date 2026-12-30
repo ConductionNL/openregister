@@ -1484,3 +1484,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T10:30:15Z cb-4 run-end 33m reason:other: remaining checked stories need code changes first, no review in queue stories:ConductionNL/pipelinq#6595,ConductionNL/pipelinq#6591,ConductionNL/pipelinq#6588,ConductionNL/openregister#20167
 - 2026-12-30T10:39:05Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:44:50Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
