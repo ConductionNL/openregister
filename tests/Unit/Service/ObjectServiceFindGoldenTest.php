@@ -158,6 +158,7 @@ class ObjectServiceFindGoldenTest extends TestCase {
 			'scoped miss, schema only'         => $this->runScenario(steps: [['id' => self::UUID, 'schema' => 'S11']], answers: [self::UUID . '|11' => 'miss', self::UUID . '|-' => 'obj']),
 			'scoped miss, slug rethrows'       => $this->runScenario(steps: [['id' => 'my-slug', 'register' => 'R1', 'schema' => 'S11']], answers: ['my-slug|11' => 'miss']),
 			'unscoped miss rethrows'           => $this->runScenario(steps: [['id' => self::UUID]], answers: [self::UUID . '|-' => 'miss']),
+			'scoped miss, retry off rethrows'  => $this->runScenario(steps: [['id' => self::UUID, 'register' => 'R1', 'schema' => 'S11', 'retryWithoutSchema' => false]], answers: [self::UUID . '|11' => 'miss', self::UUID . '|-' => 'obj']),
 			'fallback miss rethrows'           => $this->runScenario(steps: [['id' => self::UUID, 'schema' => 'S11']], answers: [self::UUID . '|11' => 'miss', self::UUID . '|-' => 'miss']),
 			'repeat uses the uuid cache'       => $this->runScenario(steps: [['id' => self::UUID, 'register' => 'R1', 'schema' => 'S11'], ['id' => self::UUID, 'register' => 'R2', 'schema' => 'S20']], answers: [self::UUID . '|11' => 'miss', self::UUID . '|-' => 'obj', self::UUID . '|10' => 'obj']),
 			'cached scope that misses'         => $this->runScenario(steps: [['id' => self::UUID], ['id' => self::UUID]], answers: [self::UUID . '|-' => 'obj', self::UUID . '|10' => 'miss'], flipAfterFirst: [self::UUID . '|-' => 'other']),
@@ -282,7 +283,7 @@ class ObjectServiceFindGoldenTest extends TestCase {
 		try {
 			$found = $service->find(
 				id: $step['id'],
-				options: new ObjectFindOptions(register: $resolve($step['register'] ?? null, $this->registers), schema: $resolve($step['schema'] ?? null, $this->schemas), extend: ($step['extend'] ?? []), files: ($step['files'] ?? false), render: ($step['render'] ?? true), audit: ($step['audit'] ?? true)),
+				options: new ObjectFindOptions(register: $resolve($step['register'] ?? null, $this->registers), schema: $resolve($step['schema'] ?? null, $this->schemas), extend: ($step['extend'] ?? []), files: ($step['files'] ?? false), render: ($step['render'] ?? true), audit: ($step['audit'] ?? true), retryWithoutSchema: ($step['retryWithoutSchema'] ?? true)),
 				_rbac: ($step['rbac'] ?? true),
 				_multitenancy: ($step['multitenancy'] ?? true)
 			);

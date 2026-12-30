@@ -42,6 +42,10 @@ class ObjectFindOptions {
 	 * @param bool                              $files    Include file information.
 	 * @param bool                              $render   Render the entity before returning it.
 	 * @param bool                              $audit    Write an audit-trail row for this read.
+	 * @param bool                              $retryWithoutSchema When a uuid misses in the schema, look again in the
+	 *                                                              register's other schemas. A caller that resolves a
+	 *                                                              moved object itself turns this off, so a miss is not
+	 *                                                              searched for twice.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
@@ -52,6 +56,7 @@ class ObjectFindOptions {
 		public readonly bool $files=false,
 		public readonly bool $render=true,
 		public readonly bool $audit=true,
+		public readonly bool $retryWithoutSchema=true,
 	) {
 	}//end __construct()
 }//end class

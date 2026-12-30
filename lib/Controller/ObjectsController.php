@@ -4210,9 +4210,11 @@ class ObjectsController extends Controller implements
 	 */
 	private function foundForShow(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
 		try {
+			// The miss path, missedShow(), finds a moved object with one cross-table search, so the
+			// register-wide retry in find() would only search for a miss twice.
 			$found = $this->objectService->find(
 				id: $show->id,
-				options: new ObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
+				options: new ObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false, retryWithoutSchema: false),
 				_rbac: $read->scoped,
 				_multitenancy: $read->scoped
 			);

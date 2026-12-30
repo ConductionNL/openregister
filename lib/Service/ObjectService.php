@@ -1621,7 +1621,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             files: $options->files,
             rbac: $_rbac,
             multitenancy: $_multitenancy,
-            audit: $options->audit
+            audit: $options->audit,
+            retryWithoutSchema: $options->retryWithoutSchema
         );
         $target    = ObjectFindTarget::fromFindOptions(options: $options);
         if ($options->render === false) {
@@ -1876,7 +1877,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function mayRetryWithoutSchema(ObjectFindRequest $request, ObjectFindScope $scope): bool
     {
-        return (($scope->schema !== null || $scope->register !== null)
+        return ($request->retryWithoutSchema === true
+            && ($scope->schema !== null || $scope->register !== null)
             && is_string($request->id) === true
             && $this->isUuidFormat(value: $request->id) === true);
     }//end mayRetryWithoutSchema()

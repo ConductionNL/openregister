@@ -38,6 +38,7 @@ final class ObjectFindRequest {
 	 * @param bool       $rbac         Whether to apply RBAC checks.
 	 * @param bool       $multitenancy Whether to apply multitenancy filtering.
 	 * @param bool       $audit        Whether this read is worth an audit-trail row.
+	 * @param bool       $retryWithoutSchema Whether a uuid that misses in the schema is looked for in the register.
 	 *
 	 * @spec exclude Value object of the ObjectService::find() facade; read behaviour owned by object-interactions.
 	 */
@@ -48,6 +49,7 @@ final class ObjectFindRequest {
 		public readonly bool $rbac,
 		public readonly bool $multitenancy,
 		public readonly bool $audit,
+		public readonly bool $retryWithoutSchema=true,
 	) {
 	}//end __construct()
 }//end class
