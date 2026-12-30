@@ -2612,3 +2612,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T15:39:03Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:44:22Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:51:44Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:00:26Z bb-7 end ConductionNL/.github#1335 proto/integration re-merged: 3447, 3473-stages, 3444 (with 3427 link widgets), 3463 and 20 already-carried branches; migration fix 767e9920; whole PHP suite 3,715 green and build green at 52524d94
+- 2026-12-30T16:00:26Z bb-7 run-end 37m reason:other: 45-minute window nearly used, 3427-manifest-links needs a longer hand merge, claim kept stories:ConductionNL/.github#1335
