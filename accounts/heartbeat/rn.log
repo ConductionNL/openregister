@@ -1996,3 +1996,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T09:23:20Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T09:34:41Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T09:42:32Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:46:36Z rn-2 run-end 22m reason:other: own PRs approved/clean (pipelinq#6401, hermiq#3062 awaiting review), review queue empty, continue-stories wait on CI or merges (pipelinq#6502, openregister#21762, hermiq#2940); no slice started stories:ConductionNL/hermiq#2940,ConductionNL/pipelinq#6502
