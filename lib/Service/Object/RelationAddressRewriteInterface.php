@@ -35,13 +35,11 @@ interface RelationAddressRewriteInterface {
 	 * rewritten, a row pointing at it its target address. Rows already naming
 	 * the new address are left alone.
 	 *
-	 * @param string $uuid     The object's uuid, which a move does not change.
-	 * @param int    $register The register it now lives in.
-	 * @param int    $schema   The schema it now lives in.
+	 * @param MovedObject $moved The object's uuid, which a move does not change, and the register and schema it now lives in.
 	 *
 	 * @return int The number of rows rewritten.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
-	public function rewrite(string $uuid, int $register, int $schema): int;
+	public function rewrite(MovedObject $moved): int;
 }//end interface

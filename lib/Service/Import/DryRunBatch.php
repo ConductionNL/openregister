@@ -52,4 +52,27 @@ final class DryRunBatch {
 		public readonly array $rows=[],
 	) {
 	}//end __construct()
+
+	/**
+	 * The error entry for a row a dry run would refuse, shaped like a real import's validation error.
+	 *
+	 * @param int    $index   The row's index in the batch.
+	 * @param string $message Why it would be refused.
+	 *
+	 * @return array<string, mixed> The error, with `row` when the source has rows.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#dry-run
+	 */
+	public function errorFor(int $index, string $message): array {
+		$error = [
+			'object' => $this->objects[$index] ?? [],
+			'error'  => $message,
+			'type'   => 'ValidationException',
+		];
+		if (isset($this->rows[$index]) === true) {
+			$error = ['row' => $this->rows[$index]] + $error;
+		}
+
+		return $error;
+	}//end errorFor()
 }//end class

@@ -30,7 +30,7 @@ use Throwable;
 /**
  * Reads the link rows on every call: the occupant is whoever holds the role now.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
  */
 final class ContactLinkRoleOccupants implements ObjectRoleOccupantsInterface {
 
@@ -52,7 +52,7 @@ final class ContactLinkRoleOccupants implements ObjectRoleOccupantsInterface {
 	 *
 	 * @return array<int, string> The roles held, each once.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	#[\Override]
 	public function activeUserRoles(string $objectUuid, string $userId): array {

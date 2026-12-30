@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
@@ -304,7 +305,9 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 	 * @return void
 	 */
 	private function preview(): void {
-		(new ReflectionProperty(SaveObject::class, 'previewing'))->setValue($this->handler, true);
+		$verdict = new SaveVerdict();
+		$verdict->previewing = true;
+		(new ReflectionProperty(SaveObject::class, 'verdict'))->setValue($this->handler, $verdict);
 	}
 
 	/**

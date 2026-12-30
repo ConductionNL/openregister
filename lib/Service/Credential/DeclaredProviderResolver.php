@@ -306,11 +306,10 @@ class DeclaredProviderResolver {
 	 * @param string               $identifier  The identifier.
 	 * @param array<string, mixed> $declaration The discovered declaration, valid or not.
 	 *
-	 * @return array<string, mixed> Identifier, title, origin, status, lane (empty for an invalid declaration) and autoAdmitted.
+	 * @return array<string, mixed> Identifier, title, origin, status, lane and autoAdmitted.
 	 */
 	private function reviewHead(string $identifier, array $declaration): array {
-		$lane = self::laneOf(declaration: $declaration);
-
+		$lane  = self::laneOf(declaration: $declaration);
 		$title = trim(self::stringField(entry: $declaration['entry'], key: 'title'));
 		if ($title === '') {
 			$title = $identifier;
@@ -327,7 +326,7 @@ class DeclaredProviderResolver {
 	}//end reviewHead()
 
 	/**
-	 * The lane of a discovered declaration, or '' for an invalid one.
+	 * The lane of a declaration as a review row shows it: empty for an invalid one.
 	 *
 	 * @param array<string, mixed> $declaration The discovered declaration, valid or not.
 	 *

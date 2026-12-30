@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-draft-must-have-events-of-its-own-on-a-separate-path
+ * @spec openspec/specs/object-events/spec.md#requirement-a-draft-must-have-events-of-its-own-on-a-separate-path
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ namespace OCA\OpenRegister\Event;
 /**
  * The draft counterpart of ObjectDeletedEvent.
  *
- * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-draft-must-have-events-of-its-own-on-a-separate-path
+ * @spec openspec/specs/object-events/spec.md#requirement-a-draft-must-have-events-of-its-own-on-a-separate-path
  */
 class DraftDeletedEvent extends ObjectDeletedEvent {
 }//end class

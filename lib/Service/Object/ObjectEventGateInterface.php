@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * The two draft questions a listener that issues identifiers asks before a
  * write. Dispatching the object events stays on the class.
  *
- * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-generated-identifier-must-be-issued-when-the-object-leaves-draft
+ * @spec openspec/specs/object-events/spec.md#requirement-a-generated-identifier-must-be-issued-when-the-object-leaves-draft
  */
 interface ObjectEventGateInterface {
 
@@ -39,7 +39,7 @@ interface ObjectEventGateInterface {
 	 *
 	 * @return bool True for a draft.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-generated-identifier-must-be-issued-when-the-object-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-a-generated-identifier-must-be-issued-when-the-object-leaves-draft
 	 */
 	public function holdsCreation(ObjectEntity $object): bool;
 
@@ -51,7 +51,7 @@ interface ObjectEventGateInterface {
 	 *
 	 * @return bool True when the stored object is a draft and the new one is not.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-generated-identifier-must-be-issued-when-the-object-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-a-generated-identifier-must-be-issued-when-the-object-leaves-draft
 	 */
 	public function leavesDraft(ObjectEntity $new, ?ObjectEntity $old): bool;
 }//end interface

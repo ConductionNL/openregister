@@ -57,7 +57,7 @@ final class GitLabFileReaderInterfaceTest extends TestCase {
 	}
 
 	public function testBothInterfacesAreBoundToTheHandler(): void {
-		$bindings = (new ReflectionClass(ContractBindings::class))->getConstant('BINDINGS');
+		$bindings = ContractBindings::bindings();
 
 		$this->assertSame(GitLabHandler::class, $bindings[GitLabFileReaderInterface::class]);
 		$this->assertSame(GitLabHandler::class, $bindings[GitLabHandlerInterface::class]);

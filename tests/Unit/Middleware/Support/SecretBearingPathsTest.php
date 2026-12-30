@@ -17,13 +17,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\SecretBearingPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\SecretBearingPaths
- * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\SecretBearingPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
 class SecretBearingPathsTest extends TestCase {
 
 	/**
