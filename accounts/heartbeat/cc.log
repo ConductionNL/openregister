@@ -1974,3 +1974,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T16:56:51Z cc-6 run-end 44m reason:other: review queue worked (17 reviews posted, 1 conflict resolved); no story built stories:none
 2026-12-30T17:02:07Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T17:23:50Z cc-4 end ConductionNL/dossiq#11016 slice PR dossiq#11107; reviewed openregister#22414, shillinq#5212 #5105 #5104 #5102, openregister#22662 (all APPROVE); promotion openregister#22340 left with my earlier change request (ratchet red, PHPUnit running)
+- 2026-12-30T17:23:50Z cc-4 run-end 44m reason:other: time used after 6 reviews and one coverage slice stories:ConductionNL/dossiq#11016
