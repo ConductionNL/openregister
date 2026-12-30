@@ -56,20 +56,38 @@ class PhotoGpsSweep {
 	public function run(): int {
 		$rewritten = 0;
 		$last      = 0;
-		$full      = true;
-		while ($full === true) {
-			$rows = $this->store->rowsAfter(afterFileId: $last, limit: self::BATCH);
-			foreach ($rows as $row) {
-				$last     = $row['fileId'];
-				$stripped = ExifGpsStripper::strip(exif: $row['exif']);
-				if ($stripped !== $row['exif']) {
-					$this->store->replaceExif(fileId: $row['fileId'], exif: $stripped);
-					$rewritten++;
-				}
-			}
-			$full = (count($rows) === self::BATCH);
+		$size      = self::BATCH;
+		while ($size === self::BATCH) {
+			$rows       = $this->store->rowsAfter(afterFileId: $last, limit: self::BATCH);
+			$rewritten += $this->rewriteBatch(rows: $rows);
+			$last       = (end($rows)['fileId'] ?? $last);
+			$size       = count($rows);
 		}
 
 		return $rewritten;
 	}//end run()
+
+	/**
+	 * Rewrite the rows of one batch that still hold GPS data.
+	 *
+	 * @param array<int, array{fileId: int, exif: array<string, mixed>}> $rows The batch.
+	 *
+	 * @return int The number of rows rewritten.
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExifGpsStripper is a stateless helper over its argument; there is nothing to inject.
+	 */
+	private function rewriteBatch(array $rows): int {
+		$rewritten = 0;
+		foreach ($rows as $row) {
+			$stripped = ExifGpsStripper::strip(exif: $row['exif']);
+			if ($stripped !== $row['exif']) {
+				$this->store->replaceExif(fileId: $row['fileId'], exif: $stripped);
+				$rewritten++;
+			}
+		}
+
+		return $rewritten;
+	}//end rewriteBatch()
 }//end class

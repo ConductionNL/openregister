@@ -446,8 +446,8 @@ class ConfigurationSettingsHandler {
 			return;
 		}
 
-		$strip = filter_var($photos['stripGps'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-		if ($strip === null || $photos['stripGps'] === '' || $photos['stripGps'] === null) {
+		$strip = $this->submittedSwitch(value: $photos['stripGps']);
+		if ($strip === null) {
 			return;
 		}
 
@@ -457,6 +457,25 @@ class ConfigurationSettingsHandler {
 			$this->support->jobList?->add(PhotoGpsSweepJob::class);
 		}
 	}//end storePhotoSettings()
+
+	/**
+	 * A submitted switch as a boolean, or null when it is empty or does not read as one.
+	 *
+	 * `filter_var` reads both an empty string and null as false, so they are refused first.
+	 *
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return bool|null The switch, or null to leave it as it is.
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 */
+	private function submittedSwitch(mixed $value): ?bool {
+		if ($value === '' || $value === null) {
+			return null;
+		}
+
+		return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+	}//end submittedSwitch()
 
 	/**
 	 * Store the party query cap. A cap of zero or below is refused rather than

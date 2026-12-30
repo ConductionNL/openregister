@@ -53,6 +53,8 @@ class PhotoGpsSweepJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by the OCP QueuedJob contract.
 	 */
 	#[\Override]
