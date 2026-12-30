@@ -54,7 +54,7 @@ interface NotificationRuleDispatcherInterface {
 	 * descriptive names for distinct lifecycle stages of the same template value; abbreviating would
 	 * obscure the claim-before-send ordering that prevents duplicate dispatches.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function dispatch(ObjectEntity $object, string $trigger, array $context = []): void;
 
@@ -75,7 +75,7 @@ interface NotificationRuleDispatcherInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function dispatchWithSchema(ObjectEntity $object, string $trigger, array $context, Schema $schema): void;
 }//end interface

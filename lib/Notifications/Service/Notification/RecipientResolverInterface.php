@@ -47,7 +47,7 @@ interface RecipientResolverInterface {
 	 *
 	 * @return array<int, string> List of Nextcloud uids.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-11
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function resolve(ObjectEntity $object, array $context): array;
 }//end interface

@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
 /**
  * A stable rule identifier and the recipient a dispatch under that rule goes to.
  *
- * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-8
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class RateLimitSubject {
 	/**
@@ -36,7 +36,7 @@ final class RateLimitSubject {
 	 * @param string $ruleId    Stable rule identifier (annotation key).
 	 * @param string $recipient Recipient ID (uid, group id, webhook URL hash, etc.).
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-8
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		public readonly string $ruleId,
