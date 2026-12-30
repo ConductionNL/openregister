@@ -2169,3 +2169,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-30T01:17:05Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:40:21Z rc-7 end ConductionNL/thematiq#3742 slice PR #4173 (plain nav entries of frankendesk and rijkshuisstijl behind --thematiq-nav-entry-plain); found three vitest tests red on main, filed thematiq#4174 and built it as PR #4175; reviews: APPROVE openregister#21916, FIXED planninq#2008 (phpmd ElseExpression), FIXED humaniq#2053 (baseline conflict)
 - 2026-12-30T01:40:21Z rc-7 run-end 37m reason:other: review queue left only conflicts claimed by siblings or too large for the minutes left (openregister#21555, 2,400 lines) stories:ConductionNL/thematiq#3742,ConductionNL/thematiq#4174,ConductionNL/openregister#21916,ConductionNL/planninq#2008,ConductionNL/humaniq#2053
+- 2026-12-30T01:50:20Z rc-4 start
+pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
