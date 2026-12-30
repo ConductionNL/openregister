@@ -1,13 +1,13 @@
 <?php
 
 /**
- * TablesSchemaReconcilerInterface: what callers outside the Service component use of TablesSchemaSyncService.
+ * Core contract: reconciling the Tables virtual schemas, implemented by TablesSchemaSyncService.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\ObjectSource
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\ObjectSource;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * Reconciles the managed virtual schemas with the Tables tables that exist.

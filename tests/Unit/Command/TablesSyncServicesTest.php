@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\TablesSyncServices;
 use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
-use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**

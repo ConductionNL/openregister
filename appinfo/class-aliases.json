@@ -1920,6 +1920,11 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\ObjectSource\\TablesSchemaReconcilerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesSchemaReconcilerInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

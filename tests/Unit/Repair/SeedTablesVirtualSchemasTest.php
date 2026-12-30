@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\SeedTablesVirtualSchemas;
 use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
-use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;

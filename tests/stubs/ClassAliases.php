@@ -56,6 +56,11 @@ namespace OCA\OpenRegister\Service\Notification {
 	}
 }
 
+namespace OCA\OpenRegister\Service\ObjectSource {
+	interface TablesSchemaReconcilerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Schemas {
 	interface SemanticRoleHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface {
 	}
