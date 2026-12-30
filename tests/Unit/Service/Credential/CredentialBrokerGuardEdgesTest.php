@@ -406,10 +406,10 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 				userSession: $session,
 				organisationService: $this->organisations,
 				groupManager: $groups,
-				userManager: null
+				userManager: null,
+				objectGrants: $grants
 			),
-			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, tokens: new CredentialTokenSources(oauth2: new OAuth2TokenExchanges(clientCredentials: $exchange))),
-			objectGrants: $grants
+			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, tokens: new CredentialTokenSources(oauth2: new OAuth2TokenExchanges(clientCredentials: $exchange)))
 		);
 	}
 }
