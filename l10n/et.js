@@ -22,6 +22,7 @@ OC.L10N.register(
     "0 = unlimited (not applicable for applications)" : "0 = piiramatu (rakendustele ei kehti)",
     "3" : "3",
     "30" : "30",
+    "No longer kept" : "Enam ei säilitata",
     "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?" : "\\u26A0\\uFE0F JÄÄDAVA KUSTUTAMISE HOIATUS \\u26A0\\uFE0F\n\nTe olete kustutamas JÄÄDAVALT KÕIKI skeemi \"{schema}\" objekte:\n\n\\u2022 Aktiivsed objektid: {active}\n\\u2022 Pehmelt kustutatud objektid: {deleted}\n\\u2022 Kokku: {total}\n\nNeed objektid eemaldatakse andmebaasist täielikult ja neid EI SAA taastada.\n\nKas olete täiesti kindel?",
     "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?" : "\\u26A0\\uFE0F JÄÄDAVA KUSTUTAMISE HOIATUS \\u26A0\\uFE0F\n\nTe olete kustutamas JÄÄDAVALT {count} pehmelt kustutatud objekti skeemi \"{schema}\" jaoks.\n\nNeed objektid eemaldatakse andmebaasist täielikult ja neid EI SAA taastada.\n\nKas olete täiesti kindel?",
     "_%n attachment not written_::_%n attachments not written_" : ["%n manus jäi kirjutamata","%n manust jäi kirjutamata"],

@@ -5,7 +5,7 @@
  * @copyright 2026 Conduction B.V.
  */
 
-import { flowRunsOf } from './objectFlowRuns.js'
+import { describeFlowRuns, flowRunsOf } from './objectFlowRuns.js'
 
 describe('flowRunsOf', () => {
 	it('groups rows by run, newest run first, nodes in step order', () => {
@@ -101,5 +101,46 @@ describe('flowRunsOf', () => {
 	it('answers no runs for no rows or rows outside any run', () => {
 		expect(flowRunsOf(undefined)).toEqual([])
 		expect(flowRunsOf([{ flowRun: '' }, { action: 'update' }])).toEqual([])
+	})
+})
+
+describe('describeFlowRuns', () => {
+	const listed = [
+		{ run: 'run-kept', nodes: ['create'], lastAt: '2026-11-02T10:00:00Z', changes: 1 },
+		{ run: 'run-twin', nodes: ['update'], lastAt: '2026-11-01T10:00:00Z', changes: 1 },
+		{ run: 'run-pruned', nodes: ['enrich'], lastAt: '2026-10-01T10:00:00Z', changes: 2 },
+	]
+	const runs = {
+		'run-kept': { uuid: 'run-kept', flowId: '7', status: 'completed' },
+		'run-twin': { uuid: 'run-twin', flowId: '7', status: 'failed' },
+	}
+
+	it('adds the flow name and run status, reading each flow once', async () => {
+		const flow = jest.fn(async () => ({ id: '7', name: 'Jira sync' }))
+		const described = await describeFlowRuns(listed, {
+			run: async (uuid) => runs[uuid] || null,
+			flow,
+		})
+
+		expect(described.map(({ run, kept, status, flowName }) => ({ run, kept, status, flowName }))).toEqual([
+			{ run: 'run-kept', kept: true, status: 'completed', flowName: 'Jira sync' },
+			{ run: 'run-twin', kept: true, status: 'failed', flowName: 'Jira sync' },
+			{ run: 'run-pruned', kept: false, status: '', flowName: '' },
+		])
+		expect(flow).toHaveBeenCalledTimes(1)
+	})
+
+	it('keeps a pruned run with its nodes and time', async () => {
+		const [pruned] = await describeFlowRuns([listed[2]], {
+			run: async () => null,
+			flow: async () => null,
+		})
+
+		expect(pruned).toEqual(expect.objectContaining({
+			run: 'run-pruned',
+			nodes: ['enrich'],
+			lastAt: '2026-10-01T10:00:00Z',
+			kept: false,
+		}))
 	})
 })

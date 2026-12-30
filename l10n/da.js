@@ -22,6 +22,7 @@ OC.L10N.register(
     "0 = unlimited (not applicable for applications)" : "0 = ubegrænset (gælder ikke for applikationer)",
     "3" : "3",
     "30" : "30",
+    "No longer kept" : "Opbevares ikke længere",
     "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?" : "\\u26A0\\uFE0F ADVARSEL OM PERMANENT SLETNING \\u26A0\\uFE0F\n\nDu er ved PERMANENT at slette ALLE objekter for skemaet \"{schema}\":\n\n\\u2022 Aktive objekter: {active}\n\\u2022 Blødt slettede objekter: {deleted}\n\\u2022 I alt: {total}\n\nDisse objekter vil blive fjernet helt fra databasen og KAN IKKE gendannes.\n\nEr du helt sikker?",
     "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?" : "\\u26A0\\uFE0F ADVARSEL OM PERMANENT SLETNING \\u26A0\\uFE0F\n\nDu er ved PERMANENT at slette {count} blødt slettede objekter for skemaet \"{schema}\".\n\nDisse objekter vil blive fjernet helt fra databasen og KAN IKKE gendannes.\n\nEr du helt sikker?",
     "_%n attachment not written_::_%n attachments not written_" : ["%n vedhæftning blev ikke skrevet","%n vedhæftninger blev ikke skrevet"],

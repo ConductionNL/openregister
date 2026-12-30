@@ -105,3 +105,47 @@ export function flowRunsOf(rows) {
 	}
 	return [...runs.values()].map(listed).sort(newestFirst)
 }
+
+/**
+ * A listed run with what its own record says, or marked as no longer kept
+ * when the run cannot be read (retention removed it).
+ *
+ * @param {{run: string, nodes: Array<string>, lastAt: string, changes: number}} entry The listed run.
+ * @param {object|null} record The run record, or null.
+ * @param {object|null} flow The run's flow record, or null.
+ * @return {object} The run with `kept`, `status` and `flowName`.
+ * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md#7-frontend
+ */
+function described(entry, record, flow) {
+	return {
+		...entry,
+		kept: record !== null,
+		status: textOf(record?.status),
+		flowName: textOf(flow?.name),
+	}
+}
+
+/**
+ * Describe the runs flowRunsOf() listed: each run's status and its flow's
+ * name, read once per flow. A run whose record is gone stays listed, marked
+ * as no longer kept.
+ *
+ * @param {Array<{run: string, nodes: Array<string>, lastAt: string, changes: number}>} runs The listed runs.
+ * @param {{run: function(string): Promise<object|null>, flow: function(string): Promise<object|null>}} read Readers for a run and a flow; each answers null when unreadable.
+ * @return {Promise<Array<object>>} The runs in the same order, described.
+ * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md#7-frontend
+ */
+export function describeFlowRuns(runs, read) {
+	const flows = new Map()
+	const flowOf = (id) => {
+		if (!flows.has(id)) {
+			flows.set(id, read.flow(id))
+		}
+		return flows.get(id)
+	}
+	return Promise.all(runs.map(async (entry) => {
+		const record = await read.run(entry.run)
+		const flow = record?.flowId ? await flowOf(String(record.flowId)) : null
+		return described(entry, record || null, flow || null)
+	}))
+}

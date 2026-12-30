@@ -22,6 +22,7 @@ OC.L10N.register(
     "0 = unlimited (not applicable for applications)" : "0 = rajoittamaton (ei koske sovelluksia)",
     "3" : "3",
     "30" : "30",
+    "No longer kept" : "Ei enää säilytetä",
     "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?" : "\\u26A0\\uFE0F PYSYVÄN POISTON VAROITUS \\u26A0\\uFE0F\n\nOlet poistamassa PYSYVÄSTI KAIKKI objektit skeemasta \"{schema}\":\n\n\\u2022 Aktiiviset objektit: {active}\n\\u2022 Pehmeästi poistetut objektit: {deleted}\n\\u2022 Yhteensä: {total}\n\nNämä objektit poistetaan kokonaan tietokannasta, EIKÄ niitä voi palauttaa.\n\nOletko aivan varma?",
     "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?" : "\\u26A0\\uFE0F PYSYVÄN POISTON VAROITUS \\u26A0\\uFE0F\n\nOlet poistamassa PYSYVÄSTI {count} pehmeästi poistettua objektia skeemasta \"{schema}\".\n\nNämä objektit poistetaan kokonaan tietokannasta, EIKÄ niitä voi palauttaa.\n\nOletko aivan varma?",
     "_%n attachment not written_::_%n attachments not written_" : ["%n liite jäi kirjoittamatta","%n liitettä jäi kirjoittamatta"],
