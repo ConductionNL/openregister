@@ -1624,3 +1624,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T16:38:40Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:52:11Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:06:14Z cb-3 progress: reviewed keepiq#3082, thematiq#4285, thematiq#4274 (approve)
+2026-12-30T17:17:49Z cb-3 progress: approved hermiq#3065 #3066 larpinq#1683 decidiq#3600 too
+- 2026-12-30T17:37:06Z cb-3 run-end 45m reason:time stories:reviews keepiq#3082,thematiq#4285,thematiq#4274,thematiq#4280,hermiq#3065,hermiq#3066,hermiq#3119,hermiq#3117,hermiq#3116,larpinq#1683,decidiq#3600
