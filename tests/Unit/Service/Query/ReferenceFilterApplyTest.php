@@ -38,6 +38,8 @@ use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -46,34 +48,33 @@ use RuntimeException;
  * A `_ref` block is read against the queried schema and applied as the forward
  * EXISTS clause a `_referenced` block makes, under the referenced schema's own
  * access predicate; a block that cannot be read is refused, never dropped.
- *
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
- * @uses   \OCA\OpenRegister\Service\Query\ReferenceFilterParser
- * @uses   \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowFilterParser
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowFilter
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowLookups
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowFilterTarget
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowApplyRun
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowSource
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowSqlTarget
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowInnerRow
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowSubquery
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\MagicMapper\AliasedRows
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowBlockField
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowBoundCondition
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowField
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Service\Query\ReferenceRegister
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\ReferenceFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowApplyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowInnerRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubquery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AliasedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBlockField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBoundCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\ReferenceRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 class ReferenceFilterApplyTest extends TestCase {
 
 	/**

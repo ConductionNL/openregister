@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Consumer;
 /**
  * A pinned signing algorithm with the HMAC secret or RSA public key that goes with it.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 final class JwsKey {
 
@@ -35,7 +35,7 @@ final class JwsKey {
 	 * @param string $algorithm The pinned algorithm (HS*, RS* or PS*).
 	 * @param string $material  The HMAC secret, or a PEM public key (or base64 of one).
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function __construct(
 		public readonly string $algorithm,

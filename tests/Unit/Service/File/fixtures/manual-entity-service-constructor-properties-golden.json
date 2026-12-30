@@ -1,7 +1,6 @@
 {
     "chunkFinder.chunkMapper": "chunkMapper",
     "chunkFinder.entityOrganisation": "entityOrganisation",
-    "chunkFinder.matcher": "matcher",
     "fileAccess.logger": "logger",
     "fileAccess.recording.auditTrailMapper": "auditTrailMapper",
     "fileAccess.recording.db": "db",
