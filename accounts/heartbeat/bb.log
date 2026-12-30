@@ -2351,3 +2351,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T00:18:33Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:18:33Z bb-10 budget-stop n/a/98
 - 2026-12-30T00:18:33Z bb-10 run-end 8m reason:other: budget-stop week 98% stories:
+- 2026-12-30T00:21:29Z bb-1 end openregister#17011 redid the schema diff port of #19651 on current main (ff5cd19), 6 reviews approved (openregister#21886, #21888, #21889, #21887, learniq#4250, shillinq#5048, pipelinq#6558); two review posts refused by auto mode (openregister#21885, planninq#2003) and unclaimed
+- 2026-12-30T00:21:29Z bb-1 run-end 39m reason:other: began 11 min late on a GitHub rate limit (reset 23:53), then ran out of claimable queue items; two posts refused by auto mode stories:ConductionNL/openregister#17011
