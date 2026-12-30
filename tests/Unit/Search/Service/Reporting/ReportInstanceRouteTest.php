@@ -22,7 +22,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**

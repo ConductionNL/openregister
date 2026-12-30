@@ -15,7 +15,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportStatisticsResolver;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;

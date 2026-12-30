@@ -36,6 +36,11 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Aggregation {
+	interface AggregationRunnerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}

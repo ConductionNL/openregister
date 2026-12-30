@@ -77,6 +77,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget;
 use OCA\OpenRegister\Support\NumericValue;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 
 /**
  * Runs a named aggregation against a schema.
