@@ -2409,3 +2409,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T01:32:30Z bb-12 run-end 1m reason:other: budget-stop, week at 99% (USAGE row 01:07Z, resets Dec 30 06:00) stories:none
 2026-12-30T01:38:07Z bb-4 end ConductionNL/openregister#20949 review posted (FIXED, merge-conflict fix fbbdaad); also approved openregister#21906,#21912,#21918,#21920,#21923,#21754,#20540; fixed stackiq#3655 missing test
 2026-12-30T01:38:07Z bb-4 run-end 43m reason:time-used review-queue-conflicts-held-by-siblings stories:none
+2026-12-30T01:40:56Z bb-13 start
+2026-12-30T01:40:56Z bb-13 budget-stop n/a/99
+- 2026-12-30T01:40:56Z bb-13 run-end 1m reason:other: budget-stop, week 99% >= 98% stories:none
+2026-12-30T01:43:16Z bb-1 start
+2026-12-30T01:43:16Z bb-1 budget-stop n/a/99
+- 2026-12-30T01:43:16Z bb-1 run-end 1m reason:other: budget-stop, week 99% >= 98% stories:none
+2026-12-30T01:55:30Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
