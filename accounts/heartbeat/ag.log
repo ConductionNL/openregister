@@ -830,3 +830,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T08:49:35Z ag-4 run-end 15m reason:other: opencatalogi#4123 partly built, tool refusals on push, claim kept stories:ConductionNL/opencatalogi#4123
 - 2026-12-30T08:51:59Z ag-8 run-end 40m reason:other: correction of the line above, which gave the wrong reason; 45 minutes used, ApplicationRegisterImport slice locked and planned on the story stories:ConductionNL/planninq#1922,ConductionNL/openregister#21506
+2026-12-30T09:03:54Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

@@ -25,3 +25,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T22:03:24Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:47Z dd-8 end ConductionNL/openregister#18235 #21865 merges main into feature/refactoring (80 conflicts, incl. a duplicate interface method and binding counts) so promotion #21767 can merge; #21578 gate-122 findings fixed for #21575; #21859 archives report-computed-metrics for #17178
 - 2026-12-29T22:47Z dd-8 run-end 45m reason:other: run time used, progress posted stories:ConductionNL/openregister#21575,ConductionNL/openregister#17178,ConductionNL/openregister#18235
+2026-12-30T09:03:13Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
