@@ -385,3 +385,4 @@ pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
 - 2026-12-29T19:15:53Z jc-2 run-end 45m reason:other: review post on openregister#19296 refused by the safety check, slices done in integriq stories-worked:ConductionNL/integriq#5159
 - 2026-12-30T07:42:44Z jc-2 run-end 17m reason:budget-of-slices stories:ConductionNL/thematiq#3757
 2026-12-30T09:32:58Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:44:29Z jc-2 end ConductionNL/thematiq#3757 three coverage slices (PRs 4258, 4261, 4262) into feature/test-coverage
