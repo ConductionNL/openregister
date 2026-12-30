@@ -1670,3 +1670,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:12:06Z cb-5 end ConductionNL/integriq#5159 slice authorization-jwt, PR #6001 (7 scenarios linked)
 - 2026-12-30T18:12:06Z cb-5 run-end 45m reason:other: review queue empty, own PRs approved, one coverage slice PR opened stories:ConductionNL/integriq#5159
+2026-12-30T18:13:05Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
