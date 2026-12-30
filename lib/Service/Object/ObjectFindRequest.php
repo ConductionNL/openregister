@@ -41,6 +41,8 @@ final class ObjectFindRequest {
 	 * @param bool       $retryWithoutSchema Whether a uuid that misses in the schema is looked for in the register.
 	 *
 	 * @spec exclude Value object of the ObjectService::find() facade; read behaviour owned by object-interactions.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Value object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly int|string $id,
