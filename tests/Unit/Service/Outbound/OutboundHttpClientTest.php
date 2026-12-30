@@ -31,16 +31,16 @@ use OCP\Http\Client\IPromise;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Outbound\OutboundHttpClient
- * @covers \OCA\OpenRegister\Service\Outbound\OutboundClientFactory
- * @uses \OCA\OpenRegister\Service\Outbound\ProxySettings
- * @uses \OCA\OpenRegister\Service\Outbound\AppConfigValue
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
- */
+#[CoversClass(\OCA\OpenRegister\Service\Outbound\OutboundHttpClient::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Outbound\OutboundClientFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Outbound\ProxySettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Outbound\AppConfigValue::class)]
 class OutboundHttpClientTest extends TestCase {
 
 	/**

@@ -48,7 +48,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\StructurePreservation::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
 class PdfTextReplacerFailClosedTest extends TestCase {
 
 	/**

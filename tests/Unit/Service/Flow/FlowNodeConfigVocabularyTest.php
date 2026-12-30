@@ -82,48 +82,48 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRegistry
- * @uses \OCA\OpenRegister\Service\Flow\FlowConnectivity
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\EndNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FilterNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LoopNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\MergeNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\RouterNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\SwitchNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\WaitNode
- * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAttempts
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
- * @uses \OCA\OpenRegister\Service\Flow\FlowHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkLimit
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
- * @uses \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowConnectivity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\EndNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FilterNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LoopNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\MergeNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\RouterNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SwitchNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WaitNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPreflightStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEdgeConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepConditionReader::class)]
 class FlowNodeConfigVocabularyTest extends TestCase {
 	use FiltersFlowLevelFindings;
 

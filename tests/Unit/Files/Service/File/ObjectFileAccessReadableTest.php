@@ -28,7 +28,7 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFileAccess::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ObjectFileAccessDeniedException::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 final class ObjectFileAccessReadableTest extends TestCase {
 
 	/**

@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Geo;
 use OCA\OpenRegister\Service\Geo\PdokConnection;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,13 +39,13 @@ use RuntimeException;
  *
  * Runs in separate processes because the CallService stand-in is a real class
  * that must not leak into tests pinning the "not loadable" branch.
- *
- * @covers \OCA\OpenRegister\Service\Geo\PdokGeocoder
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppId
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
  */
+#[CoversClass(\OCA\OpenRegister\Service\Geo\PdokGeocoder::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetAppId::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
 #[RunTestsInSeparateProcesses]
+#[UsesClass(\OCA\OpenRegister\Service\Geo\PdokConnection::class)]
 class PdokGeocoderCallServiceTest extends TestCase {
 
 	/**

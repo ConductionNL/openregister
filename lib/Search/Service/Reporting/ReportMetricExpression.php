@@ -11,6 +11,7 @@
  *   factor   := number | "(" expr ")" | "-" factor | call
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
  *             | (COUNT_DISTINCT | SUM | AVG | MIN | MAX) "(" field ")"
+ *             | (SUM | AVG | MIN | MAX) "(" field "," field ("=" | "!=") string ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
  *             | SUMPRODUCT "(" field "," field ")"
  *             | SUMEXPR "(" object-expression ")"
@@ -31,6 +32,9 @@
  * default), `weeks`, `hours`, `minutes` or `seconds`: the average handling
  * time. An object missing either date does not count. `TODAY` as a date
  * field is the moment of the run, so `DATEDIFF(TODAY, startedAt)` is an age.
+ *
+ * `SUM(total, status!='refunded')` is the sum of the objects that meet the condition, so
+ * `SUM(total, status!='refunded') - SUM(total, status='refunded')` nets refunds against sales, per group too.
  *
  * `MEDIAN(x)` and `P90(x)` (any `P1` to `P99`) are percentiles of a numeric
  * field or of a DATEDIFF over the source's objects, interpolated linearly.
@@ -425,9 +429,15 @@ final class ReportMetricExpression {
 		}
 
 		$field = $this->take(kinds: ['name'], message: sprintf('%s needs a field', strtoupper($name)));
+		$filter = [];
+		if ($this->accept(operator: ',') === true) {
+			// The condition, like COUNT's: `SUM(total, status!='refunded')`.
+			$filter = $this->parseFilterCondition(function: $name);
+		}
+
 		$this->expect(operator: ')');
 
-		return ['metric' => $metric, 'field' => $field, 'filter' => []];
+		return ['metric' => $metric, 'field' => $field, 'filter' => $filter];
 	}//end parseAggregateCall()
 
 	/**
@@ -647,4 +657,30 @@ final class ReportMetricExpression {
 
 		return ['metric' => 'count', 'field' => null, 'filter' => [$field => $filterValue]];
 	}//end parseCountCondition()
+
+	/**
+	 * Parse the `field = 'value'` or `field != 'value'` condition after the comma of a SUM, AVG, MIN or MAX.
+	 *
+	 * @param string $function The function name, for the refusal.
+	 *
+	 * @return array<string, mixed> The filter, `[field => value]` or `[field => ['ne' => value]]`.
+	 *
+	 * @throws InvalidArgumentException When the condition is not one.
+	 */
+	private function parseFilterCondition(string $function): array {
+		$field = $this->take(kinds: ['name'], message: sprintf('%s needs a field to filter on after the comma', strtoupper($function)));
+		$negated = $this->accept(operator: '!=');
+		if ($negated === false) {
+			$this->expect(operator: '=');
+		}
+
+		$value = $this->take(kinds: ['string', 'number'], message: sprintf('%s needs a quoted value after = or !=', strtoupper($function)));
+
+		$filterValue = $value;
+		if ($negated === true) {
+			$filterValue = ['ne' => $value];
+		}
+
+		return [$field => $filterValue];
+	}//end parseFilterCondition()
 }//end class

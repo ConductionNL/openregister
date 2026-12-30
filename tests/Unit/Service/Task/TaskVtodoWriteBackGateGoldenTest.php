@@ -88,9 +88,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\NotificationRules::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\TaskConflictException::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
 final class TaskVtodoWriteBackGateGoldenTest extends TestCase {
 
 	private const UUID = TaskCalendarProjectorTest::PROJECTED_UUID;

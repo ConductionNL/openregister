@@ -25,14 +25,14 @@ use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Dbal\DbalConnectionFactory
- * @uses   \OCA\OpenRegister\Service\Dbal\DbalConnectionException
- * @uses   \OCA\OpenRegister\Db\Source
- */
+#[CoversClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 class DbalConnectionFactoryDriverTest extends TestCase {
 
 	/**

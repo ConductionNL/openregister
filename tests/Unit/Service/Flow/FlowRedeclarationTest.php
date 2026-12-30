@@ -30,12 +30,13 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 use OCA\OpenRegister\Service\Flow\FlowDelegationCheck;
 use OCA\OpenRegister\Service\Flow\FlowRedeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRedeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRedeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 class FlowRedeclarationTest extends TestCase {
 
 	/**
