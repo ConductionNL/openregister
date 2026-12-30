@@ -2419,3 +2419,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T02:07:53Z bb-15 run-end 25m reason:other: auto mode refused the accept (as another worker) and the review post; no build done stories:none
 2026-12-30T01:57:00Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T02:07:11Z bb-3 run-end 12m reason:other: accepted 5 handed-back PRs (versioniq#1492-1494, larpinq#1658, openregister#21878); review queue list empty; stopped early, session slow stories:none
+2026-12-30T02:11:28Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:11:28Z bb-9 budget-stop n/a/99
+- 2026-12-30T02:11:28Z bb-9 run-end 1m reason:other: budget-stop, week 99% >= 98% stories:none
