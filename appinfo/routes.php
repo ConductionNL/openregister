@@ -2540,6 +2540,11 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		['name' => 'gitHubIssues#index', 'url' => '/api/github/issues', 'verb' => 'GET'],
 		['name' => 'gitHubIssues#create', 'url' => '/api/github/issues', 'verb' => 'POST'],
 
+		// Report-a-bug dialog (support-diagnostics): environment summary for any user,
+		// redacted log lines for admins (SupportLogController checks isAdmin itself).
+		['name' => 'supportDiagnostics#diagnostics', 'url' => '/api/support/diagnostics', 'verb' => 'GET'],
+		['name' => 'supportLog#log', 'url' => '/api/support/log', 'verb' => 'GET'],
+
 		// Flow-run tooling (or-flow-tooling): history, inspection, retry.
 		['name' => 'flowRun#index', 'url' => '/api/flow-runs', 'verb' => 'GET'],
 		// Live runs for the caller's organisation (or-flow-active-runs) — the read

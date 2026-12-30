@@ -493,7 +493,7 @@ class ViewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-delete-owner-only/tasks.md#task-1
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-delete-is-access-controlled
 	 */
 	public function testDeleteThrowsForPublicViewOfOtherUser(): void {
@@ -529,7 +529,7 @@ class ViewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-delete-owner-only/tasks.md#task-1
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-delete-is-access-controlled
 	 */
 	public function testDeleteByAdministratorRemovesViewOfOtherUser(): void {

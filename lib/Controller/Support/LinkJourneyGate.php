@@ -79,7 +79,7 @@ class LinkJourneyGate {
 	 *
 	 * @return LinkAct|JSONResponse The link and its object, or the refusal.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public function admit(string $anchor, IRequest $request): LinkAct | JSONResponse {
 		$link = $this->links->resolve(anchor: $anchor);
@@ -132,7 +132,7 @@ class LinkJourneyGate {
 	 *
 	 * @return JSONResponse The 404.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public function rejected(IRequest $request): JSONResponse {
 		$this->rejections->countRejected(address: $request->getRemoteAddress());
@@ -149,7 +149,7 @@ class LinkJourneyGate {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public function record(LinkAct $act, string $action, array $context): void {
 		$address = $context['ipAddress'] ?? null;

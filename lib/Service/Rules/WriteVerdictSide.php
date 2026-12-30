@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Rules;
  * the write it turned on. Holding the write and its document together lets
  * that answer be asked per entry with only the entry and the declarations.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class WriteVerdictSide {
 	/**
@@ -54,7 +54,7 @@ final class WriteVerdictSide {
 	 *
 	 * @return string|null `transition`, `after` or `unchanged`; null when unevaluable.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function of(array $entry, array $declared): ?string {
 		if (($entry['unevaluable'] ?? false) === true) {

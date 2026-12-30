@@ -33,7 +33,7 @@ use Symfony\Component\Yaml\Yaml;
  * lint, so the two can never disagree about which rules Open Register breaks
  * on purpose. The rules main does not pass yet are warnings, never off.
  *
- * @spec openspec/changes/archive/2026-11-30-api-nl-design-rules-conformance/tasks.md#task-6.1
+ * @spec openspec/specs/oas-validation/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
 class SpectralRulesetAgreesWithCatalogueTest extends TestCase {

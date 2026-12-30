@@ -59,7 +59,7 @@ use OCA\OpenRegister\Listener\Support\SurvivorshipResolvers;
  *
  * @template-implements IEventListener<ObjectCreatingEvent|ObjectUpdatingEvent>
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Reuses the survivorship
  *   collaborators (SchemaMapper, ObjectService, SurvivorshipResolver,
@@ -119,8 +119,8 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.2
+	 * @spec openspec/specs/mdm-survivorship/spec.md
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
@@ -137,7 +137,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -154,7 +154,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return ObjectEntity|null The object being created or the new state of the updated one.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private static function savedObjectOf(Event $event): ?ObjectEntity {
 		if ($event instanceof ObjectUpdatingEvent) {
@@ -184,7 +184,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 * @spec openspec/changes/mdm-survivorship-override/tasks.md#1.3
 	 */
 	private function process(ObjectEntity $object): void {
@@ -212,8 +212,8 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.2
+	 * @spec openspec/specs/mdm-survivorship/spec.md
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function recompute(ObjectEntity $object, Schema $schema): void {
 		$run = $this->runFor(object: $object, schema: $schema);
@@ -238,7 +238,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return SurvivorshipRecomputeRun|null The run, or null when the schema has no linked survivorship config.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function runFor(ObjectEntity $object, Schema $schema): ?SurvivorshipRecomputeRun {
 		$config = $this->linkedConfig(schema: $schema);
@@ -262,7 +262,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The annotation, or null when absent or without a source linkage.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.2
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function linkedConfig(Schema $schema): ?array {
 		$config = $this->getSurvivorshipConfig(schema: $schema);
@@ -280,7 +280,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return array<int, array<string, mixed>> The source records.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.2
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function sourcesOf(SurvivorshipRecomputeRun $run): array {
 		return $this->resolvers->sourceRecordResolver->resolveSources(
@@ -297,7 +297,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return array{goldenRecord: array<string, mixed>, attributeProvenance: array<string, mixed>} Resolver output.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 * @spec openspec/changes/mdm-survivorship-override/tasks.md#1.3
 	 */
 	private function resolve(SurvivorshipRecomputeRun $run, array $sourceRecords): array {
@@ -322,7 +322,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return SurvivorshipTrustLookup The trust lookup.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function trustLookup(string $entityType): SurvivorshipTrustLookup {
 		return new SurvivorshipTrustLookup(
@@ -342,7 +342,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function materialise(SurvivorshipRecomputeRun $run, array $resolution): void {
 		$data    = $run->data;
@@ -367,7 +367,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return array<int, array{field: string, value: mixed}> The writes.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private static function fieldWrites(array $config, array $resolution): array {
 		return [
@@ -390,7 +390,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return string The field name.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private static function fieldName(array $config, string $key): string {
 		$default = self::FIELD_DEFAULTS[$key];
@@ -409,7 +409,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return Schema|null Resolved schema, or null on lookup failure.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function loadSchema(ObjectEntity $object): ?Schema {
 		$ref = (string)$object->getSchema();
@@ -430,7 +430,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null Survivorship config, or null when absent.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function getSurvivorshipConfig(Schema $schema): ?array {
 		$value = (($schema->getConfiguration() ?? [])['x-openregister-survivorship'] ?? null);
@@ -449,7 +449,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.2
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function hasSourceLinkage(array $config): bool {
 		if ((string)($config['sourceLinkField'] ?? '') !== '') {
@@ -476,7 +476,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return bool True when the existing golden record must be preserved as-is.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.2
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function shouldPreserveGoldenRecord(SurvivorshipRecomputeRun $run, array $sourceRecords): bool {
 		if (empty($sourceRecords) === false) {
@@ -499,7 +499,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return array<int, array<string, mixed>> Trust-configuration rows.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function loadTrustRows(string $entityType): array {
 		if ($entityType === '') {
@@ -523,7 +523,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @return array<int, array<string, mixed>> The payloads.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private static function payloadsOf(array $objects): array {
 		$entities = array_filter($objects, static fn (mixed $object): bool => $object instanceof ObjectEntity);

@@ -172,7 +172,7 @@ class SubFlowNode extends LogicNodeBase implements
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
-	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	#[\Override]
 	public function configForm(): array {
@@ -231,7 +231,7 @@ class SubFlowNode extends LogicNodeBase implements
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-the-node-form-offers-keepitems-req-sfk-002
+	 * @spec openspec/specs/flow-sub-flow/spec.md#requirement-the-node-form-offers-keepitems-req-sfk-002
 	 */
 	private function keepItemsField(): array {
 		return [

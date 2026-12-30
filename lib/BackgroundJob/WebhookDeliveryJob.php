@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
-use OCA\OpenRegister\Service\WebhookService;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -72,9 +72,9 @@ class WebhookDeliveryJob extends QueuedJob {
 	 *
 	 * Handles webhook delivery logic and HTTP requests.
 	 *
-	 * @var WebhookService Webhook service instance
+	 * @var WebhookServiceInterface Webhook service instance
 	 */
-	private readonly WebhookService $webhookService;
+	private readonly WebhookServiceInterface $webhookService;
 
 	/**
 	 * Logger
@@ -93,7 +93,7 @@ class WebhookDeliveryJob extends QueuedJob {
 	 *
 	 * @param ITimeFactory $time Time factory for job scheduling
 	 * @param WebhookMapperInterface $webhookMapper Webhook mapper for database operations
-	 * @param WebhookService $webhookService Webhook service for delivery logic
+	 * @param WebhookServiceInterface $webhookService Webhook service for delivery logic
 	 * @param LoggerInterface $logger Logger for error tracking
 	 *
 	 * @return void
@@ -101,7 +101,7 @@ class WebhookDeliveryJob extends QueuedJob {
 	public function __construct(
 		ITimeFactory $time,
 		WebhookMapperInterface $webhookMapper,
-		WebhookService $webhookService,
+		WebhookServiceInterface $webhookService,
 		LoggerInterface $logger,
 	) {
 		// Call parent constructor to initialize base job with time factory.

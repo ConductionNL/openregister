@@ -1073,6 +1073,7 @@
   "lib/Service/File/ManagedFileOwnerLookup.php",
   "lib/Service/File/ObjectFolderOptions.php",
   "lib/Service/File/OcrWords.php",
+  "lib/Service/File/PdfTextLineWidths.php",
   "lib/Service/File/UrlFetchRefused.php",
   "lib/Service/Flow/FlowRegistrar.php",
   "lib/Service/Form/JourneyDefinition.php",
@@ -1181,11 +1182,11 @@
   "Core": 3065,
   "Files": 70,
   "Integrations": 717,
-  "Kernel": 13315,
+  "Kernel": 13338,
   "Notifications": 279,
-  "Platform": 213,
-  "Processes": 548,
-  "Search": 194
+  "Platform": 0,
+  "Processes": 184,
+  "Search": 196
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -2039,7 +2040,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16294,
- "total_loc": 631256,
+ "kernel_loc": 16317,
+ "total_loc": 631710,
  "violation_degree": 0.0013
 }

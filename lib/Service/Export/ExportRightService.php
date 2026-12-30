@@ -313,7 +313,7 @@ class ExportRightService implements ExportRightServiceInterface {
 	 * @return ExportRefusedException|null The refusal, or null when allowed.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
-	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	#[\Override]
 	public function refusalForUid(?Schema $schema, string $userId, ?ObjectEntity $object = null): ?ExportRefusedException {
