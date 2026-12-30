@@ -2459,8 +2459,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T08:33:53Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:45:02Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:17:34Z bb-1 end shillinq#4933 maintainability gate fixed (pushed 4b92d411); dossiq#11005 found already built in #11010, labelled in-review; humaniq#1748 slice leave-approval-steps in PR #2146
+- 2026-12-30T09:17:34Z bb-1 run-end 38m reason:other: review queue empty, remaining ready stories need a demo stack or Opus; used the cleanup ladder stories:ConductionNL/shillinq#4699,ConductionNL/dossiq#11005,ConductionNL/humaniq#1748
 2026-12-30T08:51:28Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:09:39Z bb-2 note dossiq#11005 already built in #11010 by a sibling worker; closed my duplicate #11011
+2026-12-30T09:15:42Z bb-2 end dossiq#11005 built by sibling in #11010, my duplicate #11011 closed; stackiq#3432 got a Depends on section (nextcloud-vue#3744)
+- 2026-12-30T09:15:42Z bb-2 run-end 29m reason:other: review queue empty, every class has a test, remaining coverage work is Playwright scenarios that need a running Nextcloud stack stories:ConductionNL/dossiq#11005,ConductionNL/stackiq#3432
 2026-12-30T09:09:06Z bb-8 end ConductionNL/workspace-demo#436 DAWO calendar, mail, files, cases, start page and Euro-Office on branch (head 61de3f8); image run 52717653590 started; dependency PRs dossiq#11010 and launchpad#5278 opened
 - 2026-12-30T09:09:06Z bb-8 run-end 41m reason:other: 45-minute budget nearly used, story continues (claim kept) stories:ConductionNL/workspace-demo#436,ConductionNL/dossiq#11005,ConductionNL/launchpad#5277
 2026-12-30T08:58:45Z bb-3 start
