@@ -202,6 +202,7 @@ export default {
 		 * DSAR result rows from the AVG store.
 		 *
 		 * @return {object}
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		dsarResults() {
 			return avgStore.getDsarResults
@@ -211,6 +212,7 @@ export default {
 		 * DSAR summary from the AVG store.
 		 *
 		 * @return {object}
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		dsarSummary() {
 			return avgStore.getDsarSummary
@@ -220,6 +222,7 @@ export default {
 		 * Whether the AVG store is busy.
 		 *
 		 * @return {boolean}
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		loading() {
 			return avgStore.isLoading
@@ -234,6 +237,7 @@ export default {
 		 * when one is chosen.
 		 *
 		 * @return {{subject: string, type: string|undefined}} The subject
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		subjectQuery() {
 			return {
@@ -246,6 +250,7 @@ export default {
 		 * Run a subject-access request.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		async runAccess() {
 			try {
@@ -259,6 +264,7 @@ export default {
 		 * Preview an erasure without changing anything.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		async runErasureDryRun() {
 			try {
@@ -272,6 +278,7 @@ export default {
 		 * Run the erasure once the user confirms it.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		async confirmErasure() {
 			if (!confirm(erasureQuestion(this.dsarSummary?.matchedCount ?? 0))) {
@@ -288,6 +295,7 @@ export default {
 		 * Run a portability export and download the result as JSON.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		async downloadPortability() {
 			try {

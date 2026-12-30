@@ -253,6 +253,7 @@ export default {
 		 * `row`; null when a new activity is created.
 		 *
 		 * @return {object|null} The activity, or null
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		editedActivity() {
 			return this.activity ?? this.row ?? null

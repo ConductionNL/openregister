@@ -742,6 +742,7 @@ export default {
 		 * Whether the AVG store is busy.
 		 *
 		 * @return {boolean}
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		loading() {
 			return avgStore.isLoading
@@ -751,6 +752,7 @@ export default {
 		 * The AVG store's last error, for the inline note.
 		 *
 		 * @return {string}
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		error() {
 			return avgStore.getError
@@ -902,6 +904,7 @@ export default {
 	 * Load the cases and the active policy pack when the Cases tab opens.
 	 *
 	 * @return {void}
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	mounted() {
 		if (!this.cases.length) {

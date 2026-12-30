@@ -31,6 +31,7 @@
 </template>
 
 <script>
+// The confirm step of the declared AVG page's Archive row action.
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
@@ -63,6 +64,7 @@ export default {
 		 * The activity's id as the archive endpoint takes it.
 		 *
 		 * @return {string|null} The uuid, id or code, or null
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		identifier() {
 			return this.row?.uuid ?? this.row?.id ?? this.row?.code ?? null
@@ -72,6 +74,7 @@ export default {
 		 * The confirmation question.
 		 *
 		 * @return {string} The question
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		question() {
 			return t('openregister', 'Archive this processing activity? Audit-trail rows will keep referring to it.')
