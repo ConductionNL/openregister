@@ -3085,7 +3085,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T08:04:29Z dd-3 end ConductionNL/learniq#4308 new story and PR learniq#4309: stale listViewLoads assertion that is red on main
 - 2026-12-30T08:04:29Z dd-3 end ConductionNL/openregister#20623 conflict resolved, reviewed, FIXED
 - 2026-12-30T08:04:29Z dd-3 end ConductionNL/openregister#20668 conflict resolved, reviewed, FIXED
-- 2026-12-30T08:04:29Z dd-3 run-end 37m reason:other: 45-minute run nearly used after two reviews; stories continued with claims kept stories:ConductionNL/learniq#3641,ConductionNL/learniq#4308,ConductionNL/openregister#22089,ConductionNL/openregister#20623,ConductionNL/openregister#20668
+- 2026-12-30T08:04:29Z dd-3 run-end 37m reason:other: stopped 8 minutes early after two full reviews, too little time left for a full review of the next queue item; claims kept stories:ConductionNL/learniq#3641,ConductionNL/learniq#4308,ConductionNL/openregister#22089,ConductionNL/openregister#20623,ConductionNL/openregister#20668
 - 2026-12-30T07:32:03Z dd-1 end ConductionNL/portaliq#5264 built open-invoice cards in parallel with dd-8 (#5944); dropped mine, gave #5944 the shillinq PDF/UBL field names
 - 2026-12-30T07:32:03Z dd-1 end ConductionNL/portaliq#5772 server side on feature/5772/client-sign-in-link-settings (90a88929): operator-only GET/PUT client-signin, 9 unit tests; screen and Playwright next, claim kept
 - 2026-12-30T07:32:03Z dd-1 run-end 18m reason:other: 45-minute run used, story continued with claim kept stories:ConductionNL/portaliq#5264,ConductionNL/portaliq#5772
