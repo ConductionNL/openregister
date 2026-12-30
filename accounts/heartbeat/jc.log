@@ -1636,5 +1636,22 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T11:31:43Z jc-1 run-end 20m reason:other: remaining coverage scenarios in story are not built or need a stack; one slice PR opened stories:ConductionNL/openregister#22278
 2026-12-30T11:47:15Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:09:31Z jc-4 end ConductionNL/pipelinq#6585 slice PR #6616 (Navi scope test); reviewed 9 promotion PRs (approved 8, released 2 with new red)
+- 2026-12-30T12:09:31Z jc-4 run-end 40m reason:other: review queue emptied (learniq#4349 held by another worker), one coverage slice opened, budget ladder used stories:ConductionNL/pipelinq#6585
 2026-12-30T11:56:43Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:25:57Z jc-5 end ConductionNL/thematiq#3757 eight coverage slices into feature/test-coverage (#4295 #4296 #4298 #4299 #4300 #4301 #4302), reviews: portaliq#5977 and decidiq#3609 approved
+- 2026-12-30T12:25:57Z jc-5 run-end 31m reason:other: review queue empty, coverage slices taken until the linkable scenarios of the specs I read ran out; stopped before 45m stories:ConductionNL/thematiq#3757
+2026-12-30T12:01:41Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:14:59Z jc-6 end ConductionNL/thematiq#3757 slice menu-labels: PR #4297 (5 scenarios linked); review of learniq#4349 approved
+- 2026-12-30T12:14:59Z jc-6 run-end 13m reason:other: tool budget, one coverage slice and one promotion review done stories:ConductionNL/thematiq#3757
+2026-12-30T12:07:22Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:44:35Z jc-7 end ConductionNL/buildiq#2876 manage menu, setup note, unreadable-descriptor badge and server-side GitHub credential on the branch (head 10f47df4); deps nextcloud-vue#3849 and openregister#22484 opened
+2026-12-30T12:44:35Z jc-7 end ConductionNL/openregister#22478 built in PR openregister#22484
+2026-12-30T12:44:35Z jc-7 end ConductionNL/dossiq#11017 slices milestone-tracking (#11064) and my-work (#11065); offline inspection named not built
+2026-12-30T12:44:35Z jc-7 end ConductionNL/pipelinq#6585 slices contactmomenten (#6619) and customer-portal (#6620)
+- 2026-12-30T12:44:35Z jc-7 run-end 40m reason:other: run time used, ladder worked to step 6 stories:ConductionNL/buildiq#2876,ConductionNL/openregister#22478,ConductionNL/dossiq#11017,ConductionNL/pipelinq#6585
+2026-12-30T12:14:14Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:27:51Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T12:43:56Z jc-1 run-end 33m reason:other: review queue empty, own PRs (#22320 etc.) all awaiting review/merge, remaining stories claimed by siblings or out of repo scope (Nextcloud-base), no untested lib class left for a coverage slice stories:ConductionNL/openregister#22313
