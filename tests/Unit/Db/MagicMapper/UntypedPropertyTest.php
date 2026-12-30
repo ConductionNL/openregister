@@ -60,7 +60,7 @@ class UntypedPropertyTest extends TestCase {
 
 	#[DataProvider('definitions')]
 	public function testWhatCountsAsUntyped(mixed $definition, bool $untyped): void {
-		$this->assertSame($untyped, UntypedProperty::is(config: $definition));
+		$this->assertSame($untyped, UntypedProperty::applies(config: $definition));
 	}//end testWhatCountsAsUntyped()
 
 	public function testAnUntypedPropertyGetsANullableJsonColumn(): void {

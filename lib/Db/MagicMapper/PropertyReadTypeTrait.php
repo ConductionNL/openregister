@@ -42,10 +42,10 @@ trait PropertyReadTypeTrait {
 	 *
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty::is is the one test of an untyped property.
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty::applies is the one test of an untyped property.
 	 */
 	private function propertyReadType(mixed $definition): mixed {
-		if (UntypedProperty::is(config: $definition) === true) {
+		if (UntypedProperty::applies(config: $definition) === true) {
 			return SchemaTypeConverterInterface::UNTYPED;
 		}
 

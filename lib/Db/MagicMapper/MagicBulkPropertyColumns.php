@@ -87,7 +87,7 @@ class MagicBulkPropertyColumns {
 	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property, shared with the non-bulk path.
 	 */
 	private function propertyColumn(mixed $value, mixed $config): mixed {
-		if (UntypedProperty::is(config: $config) === true) {
+		if (UntypedProperty::applies(config: $config) === true) {
 			return UntypedProperty::stored(value: match ($value) { '' => null, default => $value });
 		}
 

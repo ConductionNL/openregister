@@ -47,7 +47,7 @@ final class UntypedProperty {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-an-untyped-property-keeps-the-json-type-of-its-values-req-mtc-006
 	 */
-	public static function is(mixed $config): bool {
+	public static function applies(mixed $config): bool {
 		if (is_array($config) === false) {
 			return false;
 		}
@@ -59,7 +59,7 @@ final class UntypedProperty {
 		}
 
 		return true;
-	}//end is()
+	}//end applies()
 
 	/**
 	 * The column value of an untyped property: its JSON text, or null.

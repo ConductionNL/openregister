@@ -266,7 +266,7 @@ final class MagicSchemaColumns {
 	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	private function declaredType(array $propertyConfig): mixed {
-		if (UntypedProperty::is(config: $propertyConfig) === true) {
+		if (UntypedProperty::applies(config: $propertyConfig) === true) {
 			return 'untyped';
 		}
 

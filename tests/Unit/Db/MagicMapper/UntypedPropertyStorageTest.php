@@ -70,8 +70,8 @@ class UntypedPropertyStorageTest extends TestCase {
 
 		$this->assertSame('integer', $columns->forProperty(propertyName: 'n', propertyConfig: ['type' => 'integer'])['type']);
 		$this->assertNotSame('json', $columns->forProperty(propertyName: 'd', propertyConfig: ['format' => 'date'])['type']);
-		$this->assertFalse(UntypedProperty::is(config: ['type' => ['string', 'null']]));
-		$this->assertTrue(UntypedProperty::is(config: self::LTS));
+		$this->assertFalse(UntypedProperty::applies(config: ['type' => ['string', 'null']]));
+		$this->assertTrue(UntypedProperty::applies(config: self::LTS));
 	}//end testTypedAndFormattedPropertiesKeepTheirColumns()
 
 	/**

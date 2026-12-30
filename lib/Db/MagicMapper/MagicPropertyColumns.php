@@ -137,10 +137,10 @@ final class MagicPropertyColumns {
 	 *
 	 * @return mixed
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty::is is the one test of an untyped property.
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty::applies is the one test of an untyped property.
 	 */
 	private function storedValue(array $property, mixed $value): mixed {
-		if (UntypedProperty::is(config: $property['config']) === true) {
+		if (UntypedProperty::applies(config: $property['config']) === true) {
 			return UntypedProperty::stored(value: $value);
 		}
 
