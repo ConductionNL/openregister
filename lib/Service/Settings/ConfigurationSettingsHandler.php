@@ -23,6 +23,7 @@
 namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
+use OCA\OpenRegister\BackgroundJob\PhotoGpsSweepJob;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\IAppConfig;
@@ -429,9 +430,12 @@ class ConfigurationSettingsHandler {
 	}//end storeEngineSections()
 
 	/**
-	 * Store the photo settings: only a submitted `stripGps` changes the GPS switch.
+	 * Store the photo settings: only a submitted `stripGps` that reads as a boolean changes the GPS switch.
 	 *
-	 * @param mixed $photos The submitted photos section; null stores nothing.
+	 * An empty or unreadable value leaves the switch as it is (ADR-102: a privacy switch fails closed).
+	 * Turning it on queues the sweep that strips GPS from every cached row.
+	 *
+	 * @param mixed $photos The submitted photos section.
 	 *
 	 * @return void
 	 *
@@ -442,7 +446,16 @@ class ConfigurationSettingsHandler {
 			return;
 		}
 
-		$this->appConfig->setValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, (bool) $photos['stripGps']);
+		$strip = filter_var($photos['stripGps'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		if ($strip === null || $photos['stripGps'] === '' || $photos['stripGps'] === null) {
+			return;
+		}
+
+		$wasOn = $this->appConfig->getValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, false);
+		$this->appConfig->setValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, $strip);
+		if ($strip === true && $wasOn === false) {
+			$this->support->jobList?->add(PhotoGpsSweepJob::class);
+		}
 	}//end storePhotoSettings()
 
 	/**

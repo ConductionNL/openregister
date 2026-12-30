@@ -18,7 +18,9 @@ use OCA\OpenRegister\Service\Photos\PhotoExifCache;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport;
 use OCA\OpenRegister\Service\Settings\SettingsDirectory;
+use OCA\OpenRegister\BackgroundJob\PhotoGpsSweepJob;
 use OCP\App\IAppManager;
+use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
@@ -62,13 +64,46 @@ final class ConfigurationSettingsHandlerPhotosTest extends TestCase {
 	}//end testASaveStoresTheSwitchOnlyWhenNamed()
 
 	/**
+	 * Turning the switch on queues the sweep once; saving it on again, or off, queues nothing.
+	 *
+	 * @return void
+	 */
+	public function testTurningTheSwitchOnQueuesTheGpsSweep(): void {
+		$jobs = $this->createMock(IJobList::class);
+		$jobs->expects($this->once())->method('add')->with(PhotoGpsSweepJob::class);
+		$this->handler(stored: [], jobs: $jobs)->updateSettings(['photos' => ['stripGps' => true]]);
+
+		$again = $this->createMock(IJobList::class);
+		$again->expects($this->never())->method('add');
+		$this->handler(stored: [PhotoExifCache::STRIP_GPS_KEY => true], jobs: $again)->updateSettings(['photos' => ['stripGps' => true]]);
+		$this->handler(stored: [PhotoExifCache::STRIP_GPS_KEY => true], jobs: $again)->updateSettings(['photos' => ['stripGps' => false]]);
+		$this->assertFalse($this->stored[PhotoExifCache::STRIP_GPS_KEY]);
+	}//end testTurningTheSwitchOnQueuesTheGpsSweep()
+
+	/**
+	 * An empty or unreadable value leaves the switch as it was and queues nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyValueLeavesTheSwitchAlone(): void {
+		$jobs = $this->createMock(IJobList::class);
+		$jobs->expects($this->never())->method('add');
+		foreach (['', 'maybe', null] as $value) {
+			$this->stored = [];
+			$this->handler(stored: [PhotoExifCache::STRIP_GPS_KEY => true], jobs: $jobs)->updateSettings(['photos' => ['stripGps' => $value]]);
+			$this->assertArrayNotHasKey(PhotoExifCache::STRIP_GPS_KEY, $this->stored);
+		}
+	}//end testAnEmptyValueLeavesTheSwitchAlone()
+
+	/**
 	 * The handler over an app config holding some booleans.
 	 *
 	 * @param array<string, bool> $stored The stored booleans.
+	 * @param IJobList|null       $jobs   The job list the switch queues the sweep on.
 	 *
 	 * @return ConfigurationSettingsHandler
 	 */
-	private function handler(array $stored): ConfigurationSettingsHandler {
+	private function handler(array $stored, ?IJobList $jobs = null): ConfigurationSettingsHandler {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => ($default === '' ? '{}' : $default));
 		$appConfig->method('getValueInt')->willReturnCallback(static fn (string $app, string $key, int $default = 0): int => $default);
@@ -89,7 +124,7 @@ final class ConfigurationSettingsHandlerPhotosTest extends TestCase {
 		return new ConfigurationSettingsHandler(
 			$appConfig,
 			new SettingsDirectory($groups, $users, $organisations),
-			new ConfigurationSettingsSupport($this->createMock(LoggerInterface::class), $this->createMock(IAppManager::class))
+			new ConfigurationSettingsSupport($this->createMock(LoggerInterface::class), $this->createMock(IAppManager::class), null, null, $jobs)
 		);
 	}//end handler()
 }//end class
