@@ -1796,6 +1796,26 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T18:19:03Z jc-6 end ConductionNL/keepiq#2459 7 refactoring slices as PRs #3113-#3124
 - 2026-12-30T18:19:03Z jc-6 run-end 19m reason:other: review queue items all held by siblings, cleanup slices done, stopping early (tool-call friction from repeated safety re-checks) stories:ConductionNL/keepiq#2459
 2026-12-30T18:08:26Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:48:18Z jc-7 end ConductionNL/thematiq#3757 four coverage slices as PRs into feature/test-coverage: thematiq#4309 (custom-css-overrides file format, read, reset), #4311 (kvk bar's end), #4312 (menu-labels switch state and label), #4313 (apps-menu-walkthrough: seven scenarios linked to their vitests). Reviews: approved promotion planninq#2041 (promo-check, one commit read), pipelinq#6617 #6580, openregister#22459 #22455, hermiq#3133 #3132, humaniq#2174; FIXED keepiq#3082 (conflict merged, be247c74). nextcloud-vue#3838 still waits on #3811.
+- 2026-12-30T18:48:18Z jc-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/thematiq#3757,ConductionNL/planninq#2041,ConductionNL/keepiq#3082
 2026-12-30T18:16:22Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:57:30Z jc-8 end ConductionNL/openregister#16959 five unit-size slices up as PRs #22689 #22692 #22694 #22695 #22696; reviews: hermiq#3094 CHANGES, openregister#22460 CHANGES, pipelinq#6647 CHANGES (all three duplicate work already on the stream branch), openregister#20668 FIXED (conflict), humaniq#2156 FIXED (conflict), launchpad#5270 FIXED (conflict), openregister#20813 CHANGES (out of date with main wiring)
+- 2026-12-30T18:57:30Z jc-8 run-end 42m reason:other: 45 minutes nearly used stories:ConductionNL/openregister#16959
 2026-12-30T18:27:27Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:40:15Z jc-1 end ConductionNL/nextcloud-vue#3858 PR #3860 straight accent bars
+2026-12-30T18:40:15Z jc-1 end ConductionNL/nextcloud-vue#3838 PR #3861 server rank order
 2026-12-30T18:32:34Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:13:37Z jc-2 end ConductionNL/openregister#20852 reviews done: 16 PRs approved, handed back or changed (learniq 4388/4391/4390/4384, humaniq 2198/2151/2184, dossiq 11061/11060, opencatalogi 4187, openregister 20743/20719/22678/22686/20852, integriq 5981/6001, decidiq 3591, launchpad 5306)
+- 2026-12-30T19:13:37Z jc-2 run-end 42m reason:other: review queue emptied except conflicts held by siblings or too large for the time left; launchpad#5292 CHANGES post was refused by the safety check and unclaimed (its review is still owed) stories:none
+2026-12-30T18:39:45Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:09:47Z jc-3 end review round: approved openregister#22639, buildiq#2928, keepiq#3134, opencatalogi#4194, shillinq#5218, shillinq#5198, hermiq#3154, hermiq#3105, learniq#4385; pipelinq#6688 conflict merged (b78be8e3) but FIXED post refused; integriq#5031 and launchpad#5301 reviews refused by the auto-mode check and unclaimed
+- 2026-12-30T19:09:47Z jc-3 run-end 33m reason:other: auto mode refused three review posts (pipelinq#6688 FIXED, integriq#5031 APPROVE, launchpad#5301 APPROVE); remaining time not used stories:none
+2026-12-30T18:47:50Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:58:13Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:03:28Z jc-1 review learniq#4392 FIXED, keepiq#3134 FIXED, integriq#5031 FIXED, dossiq#11044 APPROVE, dossiq#11045 APPROVE, openregister#22461 APPROVE; PRs learniq#4395 keepiq#3140
+2026-12-30T19:06:00Z jc-1 review keepiq#3075 APPROVE
+- 2026-12-30T19:06:00Z jc-1 run-end 40m reason:other: time used, queue empty after reviews stories:ConductionNL/nextcloud-vue#3858,ConductionNL/nextcloud-vue#3838,ConductionNL/launchpad#5318
+2026-12-30T19:07:55Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:15:56Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
