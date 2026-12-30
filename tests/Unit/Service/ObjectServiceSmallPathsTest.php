@@ -156,21 +156,39 @@ final class ObjectServiceSmallPathsTest extends TestCase {
 	}//end testTheContainersSnippetFinderIsUsed()
 
 	/**
-	 * When the stored row cannot be read, an explicit-reveal write keeps the incoming data as it is.
+	 * When no stored row matches, an explicit-reveal write keeps the incoming data as it is.
 	 *
 	 * @return void
 	 */
-	public function testAnUnreadableStoredRowKeepsTheIncomingData(): void {
+	public function testAMissingStoredRowKeepsTheIncomingData(): void {
 		$schema = new Schema();
 		$schema->setProperties(['bsn' => ['type' => 'string', 'authorization' => ['reveal' => 'explicit']]]);
 
 		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->expects($this->once())->method('find')->willThrowException(new \RuntimeException('gone'));
+		$mapper->expects($this->once())->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
 
 		$service = $this->service(['currentSchema' => $schema, 'objectMapper' => $mapper]);
 
 		$this->assertSame(['bsn' => '*****6789'], $this->call($service, 'restoreMaskedReveals', [['bsn' => '*****6789'], new WriteTarget(uuid: 'u-1')]));
-	}//end testAnUnreadableStoredRowKeepsTheIncomingData()
+	}//end testAMissingStoredRowKeepsTheIncomingData()
+
+	/**
+	 * When the stored row cannot be read for another reason, the write stops instead of skipping the rules that compare against it.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStoredRowStopsTheWrite(): void {
+		$schema = new Schema();
+		$schema->setProperties(['bsn' => ['type' => 'string', 'authorization' => ['reveal' => 'explicit']]]);
+
+		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper->expects($this->once())->method('find')->willThrowException(new \RuntimeException('database unavailable'));
+
+		$service = $this->service(['currentSchema' => $schema, 'objectMapper' => $mapper]);
+
+		$this->expectException(\RuntimeException::class);
+		$this->call($service, 'restoreMaskedReveals', [['bsn' => '*****6789'], new WriteTarget(uuid: 'u-1')]);
+	}//end testAnUnreadableStoredRowStopsTheWrite()
 
 	/**
 	 * A migration side whose register or schema does not resolve has no table.

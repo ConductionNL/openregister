@@ -149,6 +149,7 @@ use OCA\OpenRegister\Service\Object\AccessFlags;
 use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Service\Object\DeleteHandOver;
 use OCP\AppFramework\Db\DoesNotExistException as OcpDoesNotExistException;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException as OcpMultipleObjectsReturnedException;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveAccessRequest;
@@ -4009,7 +4010,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
     /**
      * The row stored under this uuid in the current register and schema, looked up
-     * without RBAC or multitenancy; null when the lookup fails.
+     * without RBAC or multitenancy; null when no single row matches.
+     *
+     * Only a miss (or an ambiguous identifier) answers null. Any other failure
+     * propagates: the read-only, immutable and draft rules compare against this
+     * row, so swallowing a lookup error would let an update skip them.
      *
      * @param string $uuid The object's UUID.
      *
@@ -4025,7 +4030,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 _rbac: false,
                 _multitenancy: false
             );
-        } catch (\Throwable) {
+        } catch (OcpDoesNotExistException | OcpMultipleObjectsReturnedException) {
             return null;
         }
     }//end unguardedRowOrNull()
