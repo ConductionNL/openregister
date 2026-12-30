@@ -2071,3 +2071,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T12:39:46Z rn-1 run-end 41m reason:other: stories 4124 and 6562 continued, claims kept; next steps need nextcloud-vue#3845 merged and OpenRegister 2.2.0-beta.4 in the sandbox stories:ConductionNL/opencatalogi#4124,ConductionNL/pipelinq#6562
 2026-12-30T12:41:19Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T12:56:27Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:25:47Z rn-4 end ConductionNL/openregister#22273 PR 22511 (11 scenarios linked or proven), #22275 PR 22517, #22274 PR 22526; claims released
+- 2026-12-30T13:25:47Z rn-4 run-end 33m reason:other: review queue empty, priority promotions held by other reviewers, hydra#982 red only from billing (hydra#985); coverage slices built stories:ConductionNL/openregister#22273,ConductionNL/openregister#22275,ConductionNL/openregister#22274
