@@ -107,6 +107,13 @@
 					<NcButton @click="search()">
 						{{ t('openregister', 'Search') }}
 					</NcButton>
+					<NcButton
+						v-if="openFolder"
+						variant="tertiary"
+						class="or-import-wizard__up"
+						@click="openParent">
+						{{ t('openregister', 'Back') }}
+					</NcButton>
 					<NcLoadingIcon v-if="importStore.browseLoading" :size="32" />
 					<p
 						v-else-if="
@@ -128,17 +135,21 @@
 							v-for="item in importStore.browseResult.items"
 							:key="itemReference(item)">
 							<button
-								v-if="item.folder"
+								v-if="isFolder(item)"
 								type="button"
-								class="or-import-wizard__row"
+								class="or-import-wizard__row or-import-wizard__row--folder"
 								:aria-expanded="
 									openFolder === itemReference(item)
 										? 'true'
 										: 'false'
 								"
 								@click="openPath(item)">
-								<strong>{{ itemTitle(item) }}</strong>
-								<span>{{ item.path || '' }}</span>
+								<strong>
+									<FolderOutline :size="16" aria-hidden="true" />
+									{{ itemTitle(item) }}
+								</strong>
+								<span>{{ t('openregister', 'Folder') }}</span>
+								<span v-if="item.description">{{ item.description }}</span>
 							</button>
 							<button
 								v-else
@@ -434,6 +445,7 @@ import {
 	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
+import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import {
 	parseErrorText,
 	planKey,
@@ -472,6 +484,7 @@ export default {
 	components: {
 		CnDialog,
 		CnStepper,
+		FolderOutline,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcLoadingIcon,
@@ -998,6 +1011,34 @@ export default {
 		},
 
 		/**
+		 * Whether a browse item is a folder to open rather than a schema to choose: a tree provider marks it
+		 * `kind: 'folder'`, another provider may set `folder: true`.
+		 *
+		 * @param {object} item A browse item.
+		 * @return {boolean}
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		isFolder(item) {
+			return item.kind === 'folder' || item.folder === true
+		},
+
+		/**
+		 * Go back from an open folder to its parent, or to the provider's top level.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		async openParent() {
+			const slash = String(this.openFolder ?? '').lastIndexOf('/')
+			if (slash < 0) {
+				this.openFolder = null
+				await this.search()
+				return
+			}
+
+			await this.openPath({ path: this.openFolder.slice(0, slash) })
+		},
+
+		/**
 		 * Open a folder of a tree provider.
 		 *
 		 * @param {object} item A browse item.
@@ -1198,6 +1239,17 @@ export default {
 
 .or-import-wizard__cards {
 	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+/* The list item stretches to its grid cell; the card fills it, so every card in a row has the same height. */
+.or-import-wizard__card {
+	height: 100%;
+}
+
+.or-import-wizard__row--folder strong {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--default-grid-baseline);
 }
 
 .or-import-wizard__card,

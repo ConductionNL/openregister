@@ -74,6 +74,8 @@ final class PatternEscapes {
 	 * @return array{0: string, 1: int} The PCRE text and the last position read.
 	 *
 	 * @throws UnsupportedPatternException When the escape has no PCRE form.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function escape(array $chars, int $at, array $state): array {
 		$next = ($chars[$at + 1] ?? '');

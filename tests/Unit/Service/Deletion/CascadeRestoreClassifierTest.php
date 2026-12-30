@@ -32,12 +32,11 @@ use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizerInterface;
 use OCA\OpenRegister\Service\Deletion\DeletionRetention;
 use OCA\OpenRegister\Service\Deletion\DeletionWindow;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreClassifier
- */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreClassifier::class)]
 final class CascadeRestoreClassifierTest extends TestCase {
 	private const ROOT_DELETED = '2026-11-20T10:00:00+00:00';
 

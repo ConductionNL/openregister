@@ -64,6 +64,8 @@ final class TargetResolver {
 	 * @param Resource $shape  The shape.
 	 *
 	 * @return array<string, mixed> `class`, `node`, `subjectsOf`, `objectsOf`, `deactivated`, `severity`.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function targets(Graph $shapes, Resource $shape): array {
 		$classes = $this->uris(values: $shapes->all($shape->getUri(), '<'.self::SH.'targetClass>'));
@@ -98,6 +100,8 @@ final class TargetResolver {
 	 * @param array<string, mixed> $targets What targets() returned.
 	 *
 	 * @return array<int, Resource|Literal>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function focusNodes(Graph $data, array $targets): array {
 		if (($targets['deactivated'] ?? false) === true) {

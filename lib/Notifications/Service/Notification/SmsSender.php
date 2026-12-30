@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -58,6 +58,13 @@ class SmsSender {
 	public const OUTCOME_FAILED = NcNotificationSender::OUTCOME_FAILED;
 
 	/**
+	 * Builds the request each SMS source expects.
+	 *
+	 * @var SmsMessage
+	 */
+	private readonly SmsMessage $builder;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MessageDispatcherInterface $dispatcher The messaging dispatch leaf.
@@ -69,6 +76,7 @@ class SmsSender {
 		private readonly MessageDispatcherInterface $dispatcher,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->builder = new SmsMessage();
 	}//end __construct()
 
 	/**
@@ -88,7 +96,7 @@ class SmsSender {
 			return self::OUTCOME_SKIPPED;
 		}
 
-		$message = SmsMessage::build(source: $source, configuration: $this->dispatcher->configurationOf(source: $source), phone: $phone, text: $text);
+		$message = $this->builder->build(source: $source, configuration: $this->dispatcher->configurationOf(source: $source), phone: $phone, text: $text);
 		if ($message === null) {
 			$this->logger->warning(
 				'SmsSender skipped a notification SMS: the source is not an SMS source, or has no smsPath or smsSender, or the text is empty.',

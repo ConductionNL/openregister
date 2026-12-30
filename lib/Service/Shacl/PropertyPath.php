@@ -94,6 +94,8 @@ final class PropertyPath {
 	 * @return array<string, mixed> The compiled path.
 	 *
 	 * @throws InvalidArgumentException When the node is not a well-formed path.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function compile(Graph $shapes, Resource $node, int $depth=0): array {
 		if ($depth > self::NESTING_CAP) {
@@ -218,6 +220,8 @@ final class PropertyPath {
 	 * @return array<int, Resource|Literal>
 	 *
 	 * @throws PathLimitExceededException When a cap of REQ-SHV-015 is reached.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function values(Graph $data, Resource|Literal $focus, array $path): array {
 		$this->visits = 0;

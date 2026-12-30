@@ -1,4 +1,4 @@
-/**
+/*!
  * LoadSheddingConfiguration: shows the thresholds in force with their defaults,
  * refuses a wrong field before sending, and stores the whole form as numbers.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import LoadSheddingConfiguration from './LoadSheddingConfiguration.vue'
