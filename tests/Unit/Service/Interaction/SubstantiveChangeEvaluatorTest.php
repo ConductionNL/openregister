@@ -29,8 +29,6 @@ use Psr\Log\LoggerInterface;
 
 /**
  * The declared case, the undeclared default, and the computed-field exemption.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluator
  */
 class SubstantiveChangeEvaluatorTest extends TestCase {
 

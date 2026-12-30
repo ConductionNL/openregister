@@ -26,14 +26,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use OCA\OpenRegister\Service\Archival\ArchivalAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Archival\ElementMappingValidatorInterface;
 use OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each call builds a fresh validator, typed against its interface.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Archival\ElementMappingValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ElementMappingValidator::class)]
 class ArchivalDeclarationValidatorsTest extends TestCase {
 
 	public function testItBuildsAFreshElementMappingValidator(): void {

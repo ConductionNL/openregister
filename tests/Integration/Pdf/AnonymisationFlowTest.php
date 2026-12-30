@@ -50,6 +50,7 @@ namespace OCA\OpenRegister\Tests\Integration\Pdf;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -65,10 +66,9 @@ use Psr\Log\LoggerInterface;
  *   "must_be_absent": ["Jan Jansen", "Janssen"]
  * }
  * ```
- *
- * @group integration
- * @group pdf-anonymisation
  */
+#[Group('integration')]
+#[Group('pdf-anonymisation')]
 class AnonymisationFlowTest extends TestCase {
 
 	/**

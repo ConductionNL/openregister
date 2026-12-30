@@ -62,6 +62,17 @@ final class ReportTemplatesRegisterTest extends TestCase {
 	}//end testASectionMayCountDistinctValues()
 
 	/**
+	 * A section may add up its expression per object (sumexpr), as the engine runs it.
+	 *
+	 * @return void
+	 */
+	public function testASectionMaySumAnExpression(): void {
+		$metric = $this->schema()['properties']['sections']['items']['properties']['metric'];
+
+		$this->assertContains(\OCA\OpenRegister\Search\Service\Reporting\ReportMetricExpression::SUMEXPR, $metric['enum']);
+	}//end testASectionMaySumAnExpression()
+
+	/**
 	 * The schema stores the parameters the `$param` markers refer to, with the types the binder accepts.
 	 *
 	 * @return void

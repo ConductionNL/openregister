@@ -15,14 +15,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\FileListFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\File\FileListFilter
- *
  * @spec openspec/specs/file-actions/spec.md
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileListFilter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FileFilterParametersGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/file-filter-parameters-golden.json';
 

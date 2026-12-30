@@ -200,6 +200,21 @@ final class ReportStatusHistoryTest extends TestCase {
 		$service->groups(span: self::span(filters: ['zaaktype' => 'melding']), section: ['groupBy' => 'status']);
 	}
 
+	public function testAGroupedSectionIsOrderedAndCutAsItAsks(): void {
+		$groups = $this->service()->groups(
+			span: self::span(),
+			section: ['type' => 'grouped', 'groupBy' => 'transition', 'limit' => 1, 'other' => 'Rest']
+		);
+
+		self::assertSame(
+			[
+				['key' => 'nieuw → in_behandeling', 'value' => 3],
+				['key' => 'Rest', 'value' => 2, 'other' => true],
+			],
+			$groups
+		);
+	}
+
 	/**
 	 * The section's span: the source over the whole of 2026.
 	 *

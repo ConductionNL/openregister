@@ -39,6 +39,8 @@ use OCA\OpenRegister\Service\Flow\FlowTriggerSlugsInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,21 +48,20 @@ use RuntimeException;
 
 /**
  * Guards of the calendar-trigger index.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowCalendarIndex
- * @covers \OCA\OpenRegister\Service\Flow\FlowCalendarDue
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\FlowMoment
- * @uses   \OCA\OpenRegister\Db\FlowMomentKey
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\StoredEntity
- * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
- * @uses   \OCA\OpenRegister\Service\Flow\FlowCalendarPlacement
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowCalendarIndex::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowCalendarDue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowMomentKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowCalendarPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowCalendarIndexGuardsTest extends TestCase {
 
 	/**

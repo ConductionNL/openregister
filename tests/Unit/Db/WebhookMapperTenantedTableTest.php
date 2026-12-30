@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 #[CoversClass(WebhookMapper::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class WebhookMapperTenantedTableTest extends TestCase {
 
 	/**

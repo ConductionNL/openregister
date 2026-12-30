@@ -38,17 +38,17 @@ use OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\TimeEntryCaptureService
- * @uses \OCA\OpenRegister\Service\CapturedTime
- * @uses \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Service\TimeManagerRows
- * @uses \OCA\OpenRegister\Db\TimeTrackerLink
- */
+#[CoversClass(\OCA\OpenRegister\Service\TimeEntryCaptureService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CapturedTime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TimeManagerRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TimeTrackerLink::class)]
 class TimeEntryCaptureServiceTest extends TestCase {
 
 	private TimeTrackerLinkMapperInterface&MockObject $links;

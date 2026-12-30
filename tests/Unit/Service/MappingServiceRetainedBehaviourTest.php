@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Service\MappingService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -41,18 +43,16 @@ foreach (['MappingServiceExecuteMappingGoldenTest', 'MappingServiceCastGoldenTes
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Service\MappingService
- * @uses \OCA\OpenRegister\Service\MappingKeyRewrite
- * @uses \OCA\OpenRegister\Service\MappingRun
- * @uses \OCA\OpenRegister\Service\MappingTwigSandbox
- * @uses \OCA\OpenRegister\Db\ConfigurationValue
- * @uses \OCA\OpenRegister\Db\HydrationKey
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Twig\MappingExtension
- * @uses \OCA\OpenRegister\Twig\MappingRuntimeLoader
- * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
- */
+#[CoversClass(\OCA\OpenRegister\Service\MappingService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingKeyRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingTwigSandbox::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationValue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingRuntimeLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingTwigInstaller::class)]
 class MappingServiceRetainedBehaviourTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/mapping-retained-behaviour.json';

@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -34,10 +36,13 @@ use ReflectionMethod;
 /**
  * MagicFacetHandler takes any MagicFacetQueryInterface, and MagicSearchHandler is one.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- *
  * @spec openspec/specs/zoeken-filteren/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TermsFacetTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException::class)]
 class MagicFacetQueryInterfaceTest extends TestCase {
 
 	/**

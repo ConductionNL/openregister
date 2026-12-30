@@ -33,9 +33,6 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\MigrationController
- */
 class MigrationControllerGoldenTest extends TestCase {
 
 	private MigrationService&MockObject $migrationService;

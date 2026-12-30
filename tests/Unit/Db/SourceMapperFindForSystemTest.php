@@ -35,14 +35,17 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\SourceMapper::findForSystem
- * @uses   \OCA\OpenRegister\Db\SourceMapper
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Db\Tenancy\MapperTenancy
- */
+#[CoversClass(\OCA\OpenRegister\Db\SourceMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SourceMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SourceMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class SourceMapperFindForSystemTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

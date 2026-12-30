@@ -30,24 +30,24 @@ use OCA\OpenRegister\Service\Form\JourneyRepeatingCommit;
 use OCA\OpenRegister\Service\Form\JourneyRunService;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\JourneyRunService
- * @covers \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
- * @covers \OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider
- * @covers \OCA\OpenRegister\AppHost\Routes
- * @covers \OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRunService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingCommit::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Routes::class)]
+#[CoversClass(\OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 final class JourneyAndQueryHelpersTest extends TestCase {
 
 	public function testAnUnmappedWriteKeepsTheAnswersOnly(): void {

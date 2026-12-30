@@ -40,27 +40,27 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionNamedType;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\EntryMentionService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
- * @uses \OCA\OpenRegister\Notifications\Db\Watcher
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\MentionDelivery
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\MentionPrincipals
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\MentionReadCheck
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\MentionRun
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry
- * @uses \OCA\OpenRegister\Service\Interaction\AddressedObject
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\EntryMentionService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\MentionDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\MentionPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\MentionReadCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\MentionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class EntryMentionGoldenTest extends TestCase {
 
 	/**

@@ -18,13 +18,13 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\LeanGate;
 use OCA\OpenRegister\Middleware\Support\LeanRoute;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\LeanGate
- * @uses \OCA\OpenRegister\Middleware\Support\LeanRoute
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanGate::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\LeanRoute::class)]
 class LeanGateTest extends TestCase {
 
 	private const JWT = 'Bearer aaa.bbb.ccc';

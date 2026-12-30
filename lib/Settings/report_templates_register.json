@@ -94,6 +94,12 @@
                 "title": "Schema",
                 "description": "Schema slug, uuid or id. A template parameter as {\"$param\": \"<name>\"} names it at render time."
               },
+              "scope": {
+                "type": "string",
+                "enum": ["instance"],
+                "title": "Scope",
+                "description": "instance: count objects across every register and schema the reader may read, instead of naming a register and a schema. Counts only."
+              },
               "filters": {
                 "type": "object",
                 "title": "Filters",
@@ -169,6 +175,12 @@
                   "title": "Schema",
                   "description": "This section's schema, when not the template's. A template parameter as {\"$param\": \"<name>\"} names it at render time."
                 },
+                "scope": {
+                  "type": "string",
+                  "enum": ["instance"],
+                  "title": "Scope",
+                  "description": "instance: this section counts objects across every register and schema the reader may read. Counts only."
+                },
                 "filters": {
                   "type": "object",
                   "title": "Filters",
@@ -187,14 +199,15 @@
                 "metric": {
                   "type": "string",
                   "title": "Metric",
-                  "description": "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field.",
+                  "description": "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects.",
                   "enum": [
                     "count",
                     "count_distinct",
                     "sum",
                     "avg",
                     "min",
-                    "max"
+                    "max",
+                    "sumexpr"
                   ]
                 },
                 "field": {
@@ -319,10 +332,15 @@
                   "title": "Compare with the previous year",
                   "description": "Add the same section over the period one year earlier."
                 },
+                "missingFromPeriod": {
+                  "type": "boolean",
+                  "title": "Only keys missing from the period",
+                  "description": "With compareWithPreviousPeriod on a grouped section: list only the group keys counted in the previous period and not in the period, each with its previous-period value."
+                },
                 "expression": {
                   "type": "string",
                   "title": "Expression",
-                  "description": "A metric section's calculation over aggregations of the source, e.g. COUNT(status='afgehandeld') / COUNT(*) * 100. Functions: COUNT(*), COUNT(field='value'), COUNT(field!='value'), SUM, AVG, MIN and MAX of a field; numbers, + - * / and brackets."
+                  "description": "With metric sumexpr, the value added up per object, e.g. distanceKm * 2. In a metric section, the calculation over aggregations of the source, e.g. COUNT(status='afgehandeld') / COUNT(*) * 100. Functions: COUNT(*), COUNT(field='value'), COUNT(field!='value'), SUM, AVG, MIN and MAX of a field; numbers, + - * / and brackets."
                 },
                 "decimals": {
                   "type": "integer",

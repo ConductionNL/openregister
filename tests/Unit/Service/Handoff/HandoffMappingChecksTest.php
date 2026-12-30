@@ -23,15 +23,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 use OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry;
 use OCA\OpenRegister\Service\Handoff\HandoffKindContract;
 use OCA\OpenRegister\Service\Handoff\HandoffMappingChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A mapping block is checked against the target kind's contract and the five expression kinds.
- *
- * @covers \OCA\OpenRegister\Service\Handoff\HandoffMappingChecks
- * @uses   \OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry
- * @uses   \OCA\OpenRegister\Service\Handoff\HandoffKindContract
  */
+#[CoversClass(\OCA\OpenRegister\Service\Handoff\HandoffMappingChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffKindContract::class)]
 class HandoffMappingChecksTest extends TestCase {
 
 	/**

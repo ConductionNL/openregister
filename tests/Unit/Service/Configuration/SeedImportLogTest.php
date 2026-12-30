@@ -38,6 +38,8 @@ use Stringable;
  */
 #[CoversClass(SeedImportLog::class)]
 #[UsesClass(SeedImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class SeedImportLogTest extends TestCase
 {
 

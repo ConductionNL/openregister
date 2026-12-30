@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\MailboxPage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A page starts at the first message, a cursor moves it, and one extra row is fetched to tell whether more follow.
- *
- * @covers \OCA\OpenRegister\Service\MailboxPage
  */
+#[CoversClass(\OCA\OpenRegister\Service\MailboxPage::class)]
 class MailboxPageTest extends TestCase {
 
 	/**

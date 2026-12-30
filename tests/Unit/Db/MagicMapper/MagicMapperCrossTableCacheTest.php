@@ -17,16 +17,19 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
  * The registers and schemas a cross-table scan loads share one process cache, and clearing the static caches empties both.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper
- *
  * @spec openspec/specs/magic-table-reads/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class MagicMapperCrossTableCacheTest extends TestCase {
 
 	protected function tearDown(): void {

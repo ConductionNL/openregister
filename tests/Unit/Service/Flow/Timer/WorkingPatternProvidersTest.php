@@ -29,16 +29,15 @@ use OCA\OpenRegister\Service\Flow\Timer\RegisterWorkingPatternProvidersEvent;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingPatternProviderInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingPatternProviders;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingPatternProviders
- * @covers \OCA\OpenRegister\Service\Flow\Timer\RegisterWorkingPatternProvidersEvent
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingPatternProviders::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\RegisterWorkingPatternProvidersEvent::class)]
 class WorkingPatternProvidersTest extends TestCase {
 
 	private IEventDispatcher&MockObject $dispatcher;

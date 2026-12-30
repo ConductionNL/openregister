@@ -14,15 +14,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Dbal;
 
 use Doctrine\DBAL\Types\Types;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The type map SqlTypeMapper reads from sql-type-map.json: keyed by DBAL type
  * names, each mapped to a JSON-Schema type and an optional format.
- *
- * @covers \OCA\OpenRegister\Service\Dbal\SqlTypeMapper
  */
+#[CoversClass(\OCA\OpenRegister\Service\Dbal\SqlTypeMapper::class)]
 class SqlTypeMapFileTest extends TestCase {
 
 	/**

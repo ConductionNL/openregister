@@ -24,13 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Service\Configuration\ImportedSchemaComparison;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\ImportedSchemaComparison
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaComparison::class)]
 class ImportedSchemaComparisonAsStoredTest extends TestCase {
 
 	/**

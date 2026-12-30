@@ -2022,6 +2022,63 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}//end testUpdateInvalidatesCaches()
 
+	/**
+	 * A create with a lifecycle block answers 201 and invalidates the new schema's cache entry.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-create-schema-with-lifecycle-metadata
+	 */
+	public function testCreatingASchemaWithALifecycleBlockAnswers201AndInvalidatesIt(): void {
+		$schema = $this->createRealSchema(7, 'Case');
+		$lifecycle = ['field' => 'status', 'states' => ['open' => [], 'closed' => []]];
+		$this->request->method('getParams')->willReturn(['title' => 'Case', 'x-openregister-lifecycle' => $lifecycle]);
+		$this->schemaMapper->expects($this->once())->method('createFromArray')
+			->with($this->callback(static fn (array $data): bool => ($data['x-openregister-lifecycle'] ?? null) === $lifecycle))
+			->willReturn($schema);
+		$this->schemaCacheService->expects($this->once())->method('invalidate')->with(7);
+
+		$result = $this->controller->create();
+
+		$this->assertSame(201, $result->getStatus());
+		$this->assertSame(7, $result->getData()['id']);
+	}//end testCreatingASchemaWithALifecycleBlockAnswers201AndInvalidatesIt()
+
+	/**
+	 * A PATCH that adds an aggregation block answers 200 and invalidates the schema's cache entry.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-patch-adds-an-aggregation
+	 */
+	public function testPatchAddingAnAggregationAnswers200AndInvalidatesTheSchema(): void {
+		$schema = $this->createRealSchema(3, 'Order');
+		$aggregations = ['total' => ['function' => 'sum', 'field' => 'amount']];
+		$this->request->method('getParams')->willReturn(['x-openregister-aggregations' => $aggregations]);
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->schemaMapper->method('updateFromArray')->willReturn($schema);
+		$this->schemaCacheService->expects($this->atLeastOnce())->method('invalidate')->with(3);
+
+		$result = $this->controller->patch(3);
+
+		$this->assertSame(200, $result->getStatus());
+	}//end testPatchAddingAnAggregationAnswers200AndInvalidatesTheSchema()
+
+	/**
+	 * A PUT that replaces the lifecycle block answers 200, passes the block on, and invalidates the schema's cache entry.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-put-replaces-lifecycle-block
+	 */
+	public function testPutReplacingTheLifecycleBlockAnswers200AndInvalidatesTheSchema(): void {
+		$schema = $this->createRealSchema(5, 'Case');
+		$lifecycle = ['field' => 'status', 'states' => ['new' => [], 'done' => []]];
+		$this->request->method('getParams')->willReturn(['title' => 'Case', 'x-openregister-lifecycle' => $lifecycle]);
+		$this->schemaMapper->expects($this->once())->method('updateFromArray')
+			->with(5, $this->callback(static fn (array $data): bool => ($data['x-openregister-lifecycle'] ?? null) === $lifecycle))
+			->willReturn($schema);
+		$this->schemaCacheService->expects($this->once())->method('invalidate')->with(5);
+
+		$result = $this->controller->update(5);
+
+		$this->assertSame(200, $result->getStatus());
+	}//end testPutReplacingTheLifecycleBlockAnswers200AndInvalidatesTheSchema()
+
 	public function testUpdateReturnsErrorOnDBException(): void {
 		$this->request->method('getParams')->willReturn(['title' => 'Updated']);
 		$this->schemaMapper->method('updateFromArray')
@@ -2224,6 +2281,13 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}//end testUploadExistingSchemaById()
 
+	/**
+	 * An upload to an unknown schema id answers 404 and writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md#scenario-an-upload-to-an-unknown-schema-id-answers-404
+	 */
 	public function testUploadToAnUnknownSchemaIdAnswers404(): void {
 		$this->schemaMapper->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Schema not found'));

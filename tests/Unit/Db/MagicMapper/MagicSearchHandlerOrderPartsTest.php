@@ -28,6 +28,8 @@ use ReflectionClass;
 use ReflectionMethod;
 
 #[CoversClass(MagicSearchHandler::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\SortRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class MagicSearchHandlerOrderPartsTest extends TestCase {
 
 	/**
