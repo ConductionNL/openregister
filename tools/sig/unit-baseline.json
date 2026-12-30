@@ -11374,7 +11374,7 @@
   "lib/Service/Shacl/Constraint/ValueRangeConstraint.php": {"c": [0, 0, 0], "i": [37, 0, 0], "lang": "php", "loc": 84, "s": [18, 0, 0], "sha": "61c13409aa26"},
   "lib/Service/Shacl/ConstraintRegistry.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 56, "s": [0, 0, 0], "sha": "dfba340c9f68"},
   "lib/Service/Shacl/PathLimitExceededException.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "ff1d7882ad4e"},
-  "lib/Service/Shacl/PatternEscapes.php": {"c": [14, 0, 0], "i": [34, 0, 0], "lang": "php", "loc": 66, "s": [23, 0, 0], "sha": "eca189e3ff43"},
+  "lib/Service/Shacl/PatternEscapes.php": {"c": [0, 0, 0], "i": [35, 0, 0], "lang": "php", "loc": 73, "s": [23, 0, 0], "sha": "727680fdaa5f"},
   "lib/Service/Shacl/PatternTranslator.php": {"c": [28, 0, 0], "i": [39, 0, 0], "lang": "php", "loc": 110, "s": [0, 0, 0], "sha": "84e85b8c95f6"},
   "lib/Service/Shacl/PropertyPath.php": {"c": [22, 0, 0], "i": [92, 0, 0], "lang": "php", "loc": 152, "s": [22, 0, 0], "sha": "1fc2dd8d0aca"},
   "lib/Service/Shacl/SchemaClassIri.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 13, "s": [0, 0, 0], "sha": "461b59cfeecb"},
