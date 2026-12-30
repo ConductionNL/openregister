@@ -86,13 +86,7 @@ final class FixtureManifest {
 			throw new InvalidArgumentException('The schema import fixture manifest in ' . $directory . ' is not a JSON object.');
 		}
 
-		return new self(
-			directory: $directory,
-			maps: [
-				'responses' => (array) ($manifest['responses'] ?? []),
-				'hosts'     => self::hostsOf(hosts: (array) ($manifest['hosts'] ?? [])),
-			]
-		);
+		return new self(directory: $directory, maps: self::mapsOf(manifest: $manifest));
 	}//end load()
 
 	/**
@@ -158,6 +152,20 @@ final class FixtureManifest {
 
 		return self::read(path: $this->directory . '/' . $file, missing: 'The schema import fixture file ' . $file . ' cannot be read.');
 	}//end body()
+
+	/**
+	 * The responses and the normalised host map of a decoded manifest.
+	 *
+	 * @param array<mixed> $manifest The decoded manifest.
+	 *
+	 * @return array{responses: array<string, mixed>, hosts: array<string, list<string>>} The two maps.
+	 */
+	private static function mapsOf(array $manifest): array {
+		return [
+			'responses' => (array) ($manifest['responses'] ?? []),
+			'hosts'     => self::hostsOf(hosts: (array) ($manifest['hosts'] ?? [])),
+		];
+	}//end mapsOf()
 
 	/**
 	 * The host map with lower-case names and string addresses.
