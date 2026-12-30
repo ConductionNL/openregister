@@ -1846,8 +1846,14 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T20:52:09Z jc-8 run-end 37m reason:other: 45 minutes used stories:ConductionNL/openregister#22205,ConductionNL/keepiq#3151
 2026-12-30T20:27:07Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:09:39Z jc-1 end reviews: hermiq#3160 buildiq#2918 decidiq#3625 openregister#22698 openregister#22705 hermiq#3161 dossiq#11111(CHANGES,size) openregister#22721 decidiq#3629 humaniq#2199 openregister#22726 openregister#22728 openregister#22723
+- 2026-12-30T21:09:39Z jc-1 run-end 44m reason:other: review queue worked (12 approvals, 1 changes), no story built stories:none
 2026-12-30T20:33:52Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T20:38:17Z jc-2 end ConductionNL/pipelinq#6688 reviewed, approved
 - 2026-12-30T20:38:17Z jc-2 run-end 12m reason:other: partial run, one review done, ended early stories:none
 2026-12-30T20:43:45Z jc-7 end ConductionNL/thematiq#3742 slice PR thematiq#4345 (login title colour as one shared rule behind a flag, verified main vs branch on the stack); reviews: decidiq#3622 APPROVE, keepiq#3081 APPROVE, keepiq#3088 APPROVE, decidiq#3628 APPROVE, keepiq#3149 APPROVE, openregister#22717 APPROVE, keepiq#3150 APPROVE, thematiq#4346 CHANGES
 - 2026-12-30T20:43:45Z jc-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/thematiq#3742
+- 2026-12-30T20:57:30Z jc-5 start
+- pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T21:15:25Z jc-8 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
