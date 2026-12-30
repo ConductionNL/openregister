@@ -316,16 +316,19 @@ final class ReportPeriod {
 
 	/**
 	 * A filter map narrowed to this period on a date property; a condition
-	 * already on that property is kept beside it.
+	 * already on that property is kept beside it. A cumulative source (a
+	 * balance to date) is only capped at the period's end, so the filter's
+	 * own lower bound, or none, stays.
 	 *
-	 * @param array<string, mixed> $filter The filter map.
-	 * @param string               $field  The date property.
+	 * @param array<string, mixed> $filter     The filter map.
+	 * @param string               $field      The date property.
+	 * @param bool                 $cumulative Whether only the upper end is capped.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function narrow(array $filter, string $field): array {
+	public function narrow(array $filter, string $field, bool $cumulative=false): array {
 		$existing = ($filter[$field] ?? []);
 		if (is_array($existing) === false) {
 			$existing = ['eq' => $existing];
@@ -334,6 +337,10 @@ final class ReportPeriod {
 		$bounds = ['gte' => $this->from, 'lt' => $this->exclusiveEnd()];
 		if ($this->isHours() === true) {
 			$bounds = ['gte' => $this->fromMoment, 'lt' => $this->toMoment];
+		}
+
+		if ($cumulative === true) {
+			unset($bounds['gte']);
 		}
 
 		$filter[$field] = array_merge($existing, $bounds);

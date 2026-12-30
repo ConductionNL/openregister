@@ -40,6 +40,17 @@ class ReportSectionSourceTest extends TestCase {
 		$this->assertSame(['status' => 'open', 'type' => 'klacht'], $source->filter);
 	}
 
+	public function testCumulativeComesFromTheSectionTheDataSourceOrTheTemplate(): void {
+		$template = ['dataSource' => ['register' => 'r', 'schema' => 's']];
+
+		$this->assertFalse((new ReportSectionSource($template, []))->cumulative);
+		$this->assertTrue((new ReportSectionSource($template, ['cumulative' => true]))->cumulative);
+		$this->assertTrue((new ReportSectionSource(['dataSource' => ['register' => 'r', 'schema' => 's', 'cumulative' => true]], []))->cumulative);
+		$this->assertTrue((new ReportSectionSource($template + ['cumulative' => true], []))->cumulative);
+		$this->assertFalse((new ReportSectionSource($template + ['cumulative' => true], ['cumulative' => false]))->cumulative);
+		$this->assertFalse((new ReportSectionSource($template, ['cumulative' => 'yes']))->cumulative);
+	}
+
 	public function testASectionNamingItsOwnSchemaDropsTheTemplatesFilters(): void {
 		$source = new ReportSectionSource(
 			template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'filters' => ['status' => 'open']]],

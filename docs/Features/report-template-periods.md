@@ -32,3 +32,19 @@ A fiscal year starts on the first day of the template's `fiscalYearStart` month 
 - `years: 5` shows the section for the same days in five years, oldest first, the requested year last. `years` is a whole number from 1 to 20.
 
 Each period is its own block in the report, labelled with its period, so every format (csv, xlsx, ods, html, pdf and json) shows them. A section limited to another section with `within` cannot use these options.
+
+## Counting everything up to a date
+
+A balance to date, such as a balance sheet, counts every object up to the end of the period, whenever it was stored. Set `cumulative: true` on the template, its data source or one section. The period then caps only the upper end of the date field (`lt` the day after the period's end), and the section's own bounds on that field stay, a lower bound included. A section can switch it off again with `cumulative: false`. Without the key a section is narrowed to the whole period, as above.
+
+```json
+{
+  "dateField": "postingDate",
+  "cumulative": true,
+  "dataSource": { "register": "shillinq", "schema": "GLLine" },
+  "sections": [
+    { "key": "assets", "type": "total" },
+    { "key": "result-running", "type": "total", "filters": { "postingDate": { "gte": { "$param": "yearStart" } } } }
+  ]
+}
+```

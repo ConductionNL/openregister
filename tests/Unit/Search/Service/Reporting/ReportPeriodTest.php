@@ -116,6 +116,23 @@ final class ReportPeriodTest extends TestCase {
 		);
 	}
 
+	public function testACumulativeNarrowCapsOnlyTheUpperEnd(): void {
+		$period = new ReportPeriod('2026-01-01', '2026-09-30');
+
+		$this->assertSame(
+			['postingDate' => ['lt' => '2026-10-01']],
+			$period->narrow(filter: [], field: 'postingDate', cumulative: true)
+		);
+		$this->assertSame(
+			['postingDate' => ['gte' => '2025-01-01', 'lte' => '2026-09-30', 'lt' => '2026-10-01']],
+			$period->narrow(filter: ['postingDate' => ['gte' => '2025-01-01', 'lte' => '2026-09-30']], field: 'postingDate', cumulative: true)
+		);
+		$this->assertSame(
+			['postingDate' => ['gte' => '2026-01-01', 'lt' => '2026-10-01']],
+			$period->narrow(filter: ['postingDate' => ['gte' => '2025-01-01']], field: 'postingDate')
+		);
+	}
+
 	public function testOnlyRealDatesInOrderAreAccepted(): void {
 		$cases = [
 			['2026-02-30', '2026-03-01', '`dateRange.from` MUST be a date (Y-m-d)'],
