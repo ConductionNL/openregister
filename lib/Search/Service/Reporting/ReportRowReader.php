@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * Reads a register/schema's objects page by page with the caller's rights.
@@ -94,36 +95,59 @@ class ReportRowReader {
 		$schema = (new SchemaRefInRegister(schemas: $this->schemas, registers: $this->registers))
 			->find(schemaRef: $schemaRef, register: $register);
 
-		return [$this->holdingRegister(register: $register, schema: $schema), $schema];
+		return [$register, $schema];
 	}//end pair()
 
 	/**
-	 * The register to read a schema's objects in: the given one when it lists the schema, else the first that does.
+	 * The register a relation's schema lives in when the given register does not list it, or null.
 	 *
-	 * A relation path may follow a relation into a schema of another register; its objects live there.
+	 * A relation may point at a schema of another register; its objects are read
+	 * where they live. The first register listing the schema that the caller may
+	 * see is taken; null when the given register lists the schema itself, or when
+	 * the caller may see no register that does.
 	 *
-	 * @param Register $register The register the schema was asked for in.
-	 * @param Schema   $schema   The schema found.
+	 * @param Register $register The source register the schema was resolved in.
+	 * @param Schema   $schema   The related schema.
 	 *
-	 * @return Register
+	 * @return Register|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private function holdingRegister(Register $register, Schema $schema): Register {
+	public function holderElsewhere(Register $register, Schema $schema): ?Register {
+		if (self::lists(register: $register, schema: $schema) === true) {
+			return null;
+		}
+
+		foreach ($this->registers->getAllRegisterIdsWithSchema(schemaId: (int)$schema->getId()) as $holderId) {
+			try {
+				return $this->registers->find($holderId);
+			} catch (DoesNotExistException) {
+				continue;
+			}
+		}
+
+		return null;
+	}//end holderElsewhere()
+
+	/**
+	 * Whether a register lists a schema by id, uuid or slug.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private static function lists(Register $register, Schema $schema): bool {
 		$listed = array_map('strval', $register->getSchemas());
 		$names  = array_filter(
 			[(string)$schema->getId(), (string)$schema->getUuid(), (string)$schema->getSlug()],
 			static fn (string $name): bool => $name !== ''
 		);
-		if ($names === [] || array_intersect($names, $listed) !== []) {
-			return $register;
-		}
 
-		$holder = $this->registers->getFirstRegisterWithSchema(schemaId: (int)$schema->getId());
-		if ($holder === null) {
-			return $register;
-		}
-
-		return $this->registers->find($holder);
-	}//end holdingRegister()
+		return array_intersect($names, $listed) !== [];
+	}//end lists()
 
 	/**
 	 * The id of a register's only schema, for a pair that names none.

@@ -38,8 +38,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * related object. Related objects are read with the caller's rights. An empty
  * relation, a missing related object or one the caller may not read gives
  * null, so no field of an unreadable object reaches the row. A path reads one
- * field of one related object in the source's own register: a nested path, a
- * one-to-many relation are refused; a relation into another register is followed.
+ * field of one related object, in the register that holds the related schema:
+ * a nested path and a one-to-many relation are refused.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
@@ -190,6 +190,8 @@ class ReportRelationPaths {
 	 * @return array<string, array<string, mixed>>
 	 *
 	 * @throws InvalidArgumentException When the relation is not a relation of the schema.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function related(ReportRelationSource $source, array $request): array {
 		if ($request['ids'] === []) {
@@ -217,11 +219,14 @@ class ReportRelationPaths {
 	 *
 	 * @throws InvalidArgumentException When the relation is not a relation of the schema.
 	 * @throws DoesNotExistException    When the caller may not see the related schema, or it does not exist.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function targetPair(ReportRelationSource $source, string $relation): array {
-		$targetRef = self::targetRef(schema: $source->schema, relation: $relation);
+		$targetRef           = self::targetRef(schema: $source->schema, relation: $relation);
+		[$register, $schema] = $this->reader->pair(registerRef: (string)$source->register->getId(), schemaRef: $targetRef);
 
-		return $this->reader->pair(registerRef: (string)$source->register->getId(), schemaRef: $targetRef);
+		return [$this->reader->holderElsewhere(register: $register, schema: $schema) ?? $register, $schema];
 	}//end targetPair()
 
 	/**

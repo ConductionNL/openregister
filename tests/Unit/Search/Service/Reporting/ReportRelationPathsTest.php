@@ -94,9 +94,14 @@ final class ReportRelationPathsTest extends TestCase {
 				return [$this->register, $schema];
 			}
 		);
+		$catalogue = new Register();
+		$catalogue->setId(8);
+		$this->reader->method('holderElsewhere')->willReturnCallback(
+			static fn (Register $register, Schema $schema): ?Register => $schema->getSlug() === 'elsewhere' ? $catalogue : null
+		);
 		$this->reader->method('rows')->willReturnCallback(
 			function (Register $register, Schema $schema, array $filter, array $fields): Generator {
-				$this->reads[] = ['schema' => (string)$schema->getSlug(), 'filter' => $filter, 'fields' => $fields];
+				$this->reads[] = ['schema' => (string)$schema->getSlug(), 'filter' => $filter, 'fields' => $fields, 'register' => $register->getId()];
 				if (in_array((string)$schema->getSlug(), $this->unreadable, true) === true) {
 					throw new NotAuthorizedException(message: 'no');
 				}
@@ -436,12 +441,28 @@ final class ReportRelationPathsTest extends TestCase {
 		self::assertCount(1, $this->reads, 'only the source is read; the hidden schema is never queried');
 	}
 
-	public function testARelatedSchemaInAnotherRegisterIsFollowed(): void {
+	public function testARelatedSchemaInAnotherRegisterIsReadInTheRegisterThatHoldsIt(): void {
 		$this->objects['elsewhere'] = [self::object(uuid: 'o-1', data: ['name' => 'Bo'])];
 
 		$filled = $this->fill(rows: [['owner' => 'o-1']], fields: ['owner.name']);
 
 		self::assertSame('Bo', $filled[0]['owner.name']);
+		self::assertSame([['schema' => 'elsewhere', 'filter' => ['_ids' => ['o-1']], 'fields' => ['name'], 'register' => 8]], $this->reads);
+	}
+
+	public function testAnUnreadableObjectInAnotherRegisterMatchesNoRuleAndLeaksNothing(): void {
+		$this->objects['elsewhere'] = [self::object(uuid: 'o-1', data: ['name' => 'Bo'])];
+		$this->unreadable = ['elsewhere'];
+
+		$filled = $this->fill(rows: [['owner' => 'o-1']], fields: ['owner.name']);
+
+		self::assertSame([['owner' => 'o-1', 'owner.name' => null]], $filled);
+		$named = new ReportCondition("owner.name = 'Bo'");
+		$unnamed = new ReportCondition("owner.name != 'Bo'");
+		$today = new \DateTimeImmutable('2026-12-30');
+		self::assertFalse($named->matches($filled[0], $today));
+		self::assertFalse($unnamed->matches($filled[0], $today), 'neither rule matches an unreadable relation');
+		self::assertSame(8, $this->reads[0]['register']);
 	}
 
 	public function testARelatedSchemaTheRegisterListsIsRead(): void {
