@@ -28,7 +28,6 @@ use OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
 
 /**
  * Finds the live trigger node of a token and checks the call's credential.
@@ -85,21 +84,20 @@ final class FlowWebhookAdmission {
 	/**
 	 * The trigger, its live node and the acting identity, or the refusal.
 	 *
-	 * @param string   $token   The address token.
-	 * @param string   $raw     The raw body.
-	 * @param IRequest $request The call.
+	 * @param string              $token    The address token.
+	 * @param FlowWebhookDelivery $delivery The call as it arrived.
 	 *
 	 * @return JSONResponse|array The refusal, or the admitted target.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
-	public function admitted(string $token, string $raw, IRequest $request): JSONResponse|array {
+	public function admitted(string $token, FlowWebhookDelivery $delivery): JSONResponse|array {
 		$target = $this->live->find(token: $token);
 		if ($target === null) {
 			return self::notFound();
 		}
 
-		$refusal = $this->refusal(target: $target, raw: $raw, request: $request);
+		$refusal = $this->refusal(target: $target, delivery: $delivery);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -137,25 +135,20 @@ final class FlowWebhookAdmission {
 	/**
 	 * The refusal of a call, or null when its credential is good.
 	 *
-	 * @param array    $target  The trigger, node and identity.
-	 * @param string   $raw     The raw body.
-	 * @param IRequest $request The call.
+	 * @param array               $target   The trigger, node and identity.
+	 * @param FlowWebhookDelivery $delivery The call as it arrived.
 	 *
 	 * @return JSONResponse|null
 	 */
-	private function refusal(array $target, string $raw, IRequest $request): ?JSONResponse {
+	private function refusal(array $target, FlowWebhookDelivery $delivery): ?JSONResponse {
 		$secret = $target['trigger']['secret'];
 		$config = (array)($target['node']['config'] ?? []);
 
 		return match (WebhookAuthentication::of(config: $config)) {
 			TriggerWebhookNode::AUTH_NONE => null,
-			TriggerWebhookNode::AUTH_SECRET => self::secretRefusal(secret: $secret, given: (string)$request->getHeader(self::SECRET_HEADER)),
-			TriggerWebhookNode::AUTH_SIGNATURE => self::signatureRefusal(
-				secret: $secret,
-				raw: $raw,
-				header: (string)$request->getHeader(self::SIGNATURE_HEADER)
-			),
-			TriggerWebhookNode::AUTH_PROFILE => $this->profileCallRefusal(target: $target, raw: $raw),
+			TriggerWebhookNode::AUTH_SECRET => self::secretRefusal(secret: $secret, given: $delivery->header(name: self::SECRET_HEADER)),
+			TriggerWebhookNode::AUTH_SIGNATURE => self::signatureRefusal(secret: $secret, delivery: $delivery),
+			TriggerWebhookNode::AUTH_PROFILE => $this->profileCallRefusal(target: $target, raw: $delivery->raw),
 			default => self::notFound(),
 		};
 	}//end refusal()
@@ -195,14 +188,13 @@ final class FlowWebhookAdmission {
 	/**
 	 * Refuse unless the body carries a valid signature.
 	 *
-	 * @param string $secret The shared secret.
-	 * @param string $raw    The raw body.
-	 * @param string $header The signature header.
+	 * @param string              $secret   The shared secret.
+	 * @param FlowWebhookDelivery $delivery The call as it arrived.
 	 *
 	 * @return JSONResponse|null
 	 */
-	private static function signatureRefusal(string $secret, string $raw, string $header): ?JSONResponse {
-		if ($secret !== '' && self::signed(raw: $raw, secret: $secret, header: $header) === true) {
+	private static function signatureRefusal(string $secret, FlowWebhookDelivery $delivery): ?JSONResponse {
+		if ($secret !== '' && $delivery->signedWith(secret: $secret) === true) {
 			return null;
 		}
 
@@ -224,22 +216,4 @@ final class FlowWebhookAdmission {
 
 		return new JSONResponse(['error' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 	}//end secretRefusal()
-
-	/**
-	 * Whether the header is the HMAC-SHA256 of the body.
-	 *
-	 * @param string $raw    The raw body.
-	 * @param string $secret The shared secret.
-	 * @param string $header The signature header.
-	 *
-	 * @return boolean
-	 */
-	private static function signed(string $raw, string $secret, string $header): bool {
-		$given = strtolower(trim($header));
-		if (str_starts_with($given, 'sha256=') === true) {
-			$given = substr($given, 7);
-		}
-
-		return $given !== '' && hash_equals(hash_hmac('sha256', $raw, $secret), $given) === true;
-	}//end signed()
 }//end class

@@ -52,13 +52,6 @@ class TranslationHandler implements TranslationHandlerInterface {
 	private readonly StoredLanguageMapDecoder $mapDecoder;
 
 	/**
-	 * Picks the translated object name.
-	 *
-	 * @var TranslatedNamePicker
-	 */
-	private readonly TranslatedNamePicker $namePicker;
-
-	/**
 	 * Writes one translatable property's value into the language map to save.
 	 *
 	 * @var TranslatedFieldWriter
@@ -78,7 +71,6 @@ class TranslationHandler implements TranslationHandlerInterface {
 		LoggerInterface $logger,
 	) {
 		$this->mapDecoder = new StoredLanguageMapDecoder();
-		$this->namePicker = new TranslatedNamePicker();
 		$this->fieldWriter = new TranslatedFieldWriter(mapDecoder: $this->mapDecoder, logger: $logger);
 	}//end __construct()
 
@@ -127,6 +119,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function resolveTranslationsForRender(array $objectData, TranslationScope $scope): array {
 		$translatableProps = $this->propertiesToResolve(schema: $scope->schema);
 		if (empty($translatableProps) === true) {
@@ -162,6 +155,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function translatedName(array $stored, array $resolved, Schema $schema, ?string $name): ?string {
 		if ((string) $name === '') {
 			return null;
@@ -174,7 +168,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 			texts: array_map(static fn (string $prop): mixed => ($resolved[$prop] ?? null), $keyed)
 		);
 
-		return $this->namePicker->pick(source: $source, schema: $schema, name: $name);
+		return (new TranslatedNamePicker(name: $name))->pick(source: $source, schema: $schema);
 	}//end translatedName()
 
 	/**
@@ -288,8 +282,9 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 * @throws \OCA\OpenRegister\Exception\TranslationTargetConflictException When a full language-keyed body is
 	 *                                            paired with `X-Translation-Target-Language`.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
+	#[\Override]
 	public function normalizeTranslationsForSave(array $objectData, TranslationScope $scope, array $stored=[]): array {
 		$translatableProps = $this->getTranslatableProperties(schema: $scope->schema);
 		if (empty($translatableProps) === true) {
@@ -297,11 +292,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 		}
 
 		$target = $this->fieldWriter->targetFor(scope: $scope, targetLanguage: $this->languageService->getTargetLanguage());
-		$chain  = [];
-		if ($stored !== [] && $target->hasTarget() === false) {
-			$chain = $this->languageChain(register: $scope->register);
-		}
-
+		$chain  = $this->storedReadChain(scope: $scope, needed: ($stored !== [] && $target->hasTarget() === false));
 		$writer = $this->fieldWriter->forSave(target: $target, stored: $stored)->withReadChain(readChain: $chain);
 		foreach ($this->presentProperties(objectData: $objectData, properties: $translatableProps) as $propName) {
 			$objectData[$propName] = $writer->write(property: (string)$propName, value: $objectData[$propName]);
@@ -309,6 +300,24 @@ class TranslationHandler implements TranslationHandlerInterface {
 
 		return $objectData;
 	}//end normalizeTranslationsForSave()
+
+	/**
+	 * The language chain a save compares stored language maps against, when it needs one.
+	 *
+	 * Only an update without a target language compares against what is stored.
+	 *
+	 * @param TranslationScope $scope  The register for language configuration.
+	 * @param bool             $needed Whether the save updates a stored object without a target language.
+	 *
+	 * @return list<string> The language chain, or an empty list when it is not needed.
+	 */
+	private function storedReadChain(TranslationScope $scope, bool $needed): array {
+		if ($needed === false) {
+			return [];
+		}
+
+		return $this->languageChain(register: $scope->register);
+	}//end storedReadChain()
 
 	/**
 	 * The properties the object data carries a non-null value for, in the given order.
@@ -332,7 +341,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *
 	 * @return string|null The target language.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function targetLanguage(): ?string {
 		return $this->languageService->getTargetLanguage();

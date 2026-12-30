@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Rules;
 
 use DateTime;
 use OCA\OpenRegister\Db\RuleRun;
+use OCA\OpenRegister\Db\RuleRunSummary;
 use OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation;
 use OCP\IAppConfig;
 use OCP\IUserSession;
@@ -187,7 +188,7 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 		$this->held = [];
 		$known = $this->knownSummaries(held: $held);
 		foreach ($held as $entry) {
-			$this->recordHeld(run: $entry['run'], trace: $entry['trace'], known: $known);
+			$this->recordHeld(entry: $entry, known: $known);
 		}
 
 		if ($this->detailEnabled() === true) {
@@ -244,35 +245,46 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 *
 	 * Without a batch read (null) it is read and written per rule, as record() does.
 	 *
-	 * @param RuleRun    $run   The run row.
-	 * @param RuleTrace  $trace The verdict.
-	 * @param array|null $known The batch's summaries by rule id, updated as they are written; null when unread.
+	 * @param array{run: RuleRun, trace: RuleTrace} $entry The held evaluation: its run row and its verdict.
+	 * @param array|null                            $known The batch's summaries by rule id, updated as they are written; null when unread.
 	 *
 	 * @return void
 	 */
-	private function recordHeld(RuleRun $run, RuleTrace $trace, ?array &$known): void {
+	private function recordHeld(array $entry, ?array &$known): void {
 		if ($known === null) {
-			$this->recordSummary(run: $run, trace: $trace);
+			$this->recordSummary(run: $entry['run'], trace: $entry['trace']);
 			return;
 		}
 
-		$ruleId = (string)$run->getRuleId();
-		$onto   = ($known[$ruleId] ?? null);
+		$ruleId = (string)$entry['run']->getRuleId();
 		try {
-			$known[$ruleId] = $this->stores->isolated(
-				write: fn () => $this->stores->summaries->recordOnto(
-					known: $onto,
-					run: $run,
-					evaluation: new RuleEvaluation(verdict: $trace->getVerdict(), moment: $run->getCreated(), error: $this->errorOf(trace: $trace))
-				)
-			);
+			$known[$ruleId] = $this->summaryOnto(entry: $entry, onto: ($known[$ruleId] ?? null));
 		} catch (Throwable) {
 			// The stored state is unknown now (another save may have inserted the
 			// summary first): this one and the rest of the batch read per rule.
 			$known = null;
-			$this->recordSummary(run: $run, trace: $trace);
+			$this->recordSummary(run: $entry['run'], trace: $entry['trace']);
 		}
 	}//end recordHeld()
+
+	/**
+	 * Write one held evaluation onto the summary the batch read for its rule.
+	 *
+	 * @param array{run: RuleRun, trace: RuleTrace} $entry The held evaluation: its run row and its verdict.
+	 * @param RuleRunSummary|null                   $onto  The rule's summary as read for the batch; null when it has none yet.
+	 *
+	 * @return RuleRunSummary The summary as written.
+	 */
+	private function summaryOnto(array $entry, ?RuleRunSummary $onto): RuleRunSummary {
+		['run' => $run, 'trace' => $trace] = $entry;
+		return $this->stores->isolated(
+			write: fn () => $this->stores->summaries->recordOnto(
+				known: $onto,
+				run: $run,
+				evaluation: new RuleEvaluation(verdict: $trace->getVerdict(), moment: $run->getCreated(), error: $this->errorOf(trace: $trace))
+			)
+		);
+	}//end summaryOnto()
 
 	/**
 	 * The run row for one evaluation, before its verdict is known.

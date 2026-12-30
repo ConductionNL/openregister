@@ -62,17 +62,23 @@ class SurveyWriteListener implements IEventListener {
 	public const ERROR_CODE = 'survey_rule';
 
 	/**
+	 * The survey rules; they hold no state, so the listener builds its own, as SurveyAnswering does.
+	 *
+	 * @var SurveyRules
+	 */
+	private readonly SurveyRules $rules;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SurveyRecords   $records The survey, its questions and its answers.
-	 * @param SurveyRules     $rules   The survey rules.
 	 * @param LoggerInterface $logger  Reports a guard that could not read.
 	 */
 	public function __construct(
 		private readonly SurveyRecords $records,
-		private readonly SurveyRules $rules,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->rules = new SurveyRules();
 	}//end __construct()
 
 	/**

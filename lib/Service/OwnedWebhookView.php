@@ -105,7 +105,7 @@ class OwnedWebhookView {
 	 *
 	 * @return bool True when they hold `webhook.own`; an unreadable matrix throws, so the caller decides.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	public function holdsTheRight(IUser $user): bool {
 		return $this->actionAuth->can(user: $user, action: self::RIGHT);

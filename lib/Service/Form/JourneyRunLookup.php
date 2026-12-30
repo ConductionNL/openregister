@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Form;
 /**
  * The journey, the run named (or none for the newest) and the anonymous run's resume token.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
  */
 final readonly class JourneyRunLookup {
 	/**

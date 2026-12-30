@@ -39,6 +39,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -46,16 +48,15 @@ use RuntimeException;
 
 require_once __DIR__ . '/../Service/Resilience/FakeMemcache.php';
 
-/**
- * @covers \OCA\OpenRegister\Middleware\LoadSheddingMiddleware
- * @uses   \OCA\OpenRegister\Service\Resilience\DatabasePressureMeter
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses   \OCA\OpenRegister\Service\Resilience\Sheddable
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription
- * @uses   \OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement
- * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\LoadSheddingMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DatabasePressureMeter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\Sheddable::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LoadSheddingSheddableTest extends TestCase {
 
 	private bool $enabled = true;

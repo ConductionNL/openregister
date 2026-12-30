@@ -77,20 +77,18 @@ use OCA\OpenRegister\Service\File\FileBatchHandler;
 use OCA\OpenRegister\Service\File\FileOverwrite;
 use OCA\OpenRegister\Service\File\FileContentHandlers;
 use OCA\OpenRegister\Service\File\FileFormattingHandler;
-use OCA\OpenRegister\Service\File\FolderAccessCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck;
 use OCA\OpenRegister\Service\File\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\FileListOptions;
 use OCA\OpenRegister\Service\File\FileMetadataChange;
 use OCA\OpenRegister\Service\File\FileLifecycleHandlers;
 use OCA\OpenRegister\Service\File\FileLockHandler;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
-use OCA\OpenRegister\Service\File\FilePreviewHandler;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\File\FileServicePlatform;
 use OCA\OpenRegister\Files\Service\File\FileSharingHandlerInterface;
 use OCA\OpenRegister\Service\File\FileStorageHandlers;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
-use OCA\OpenRegister\Service\File\FileVersioningHandler;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
@@ -265,13 +263,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	private FilePublishingHandler $filePublishingHandler;
 
 	/**
-	 * File versioning handler (Single Responsibility: Version listing and restore)
-	 *
-	 * @var FileVersioningHandler
-	 */
-	private FileVersioningHandler $fileVersioningHandler;
-
-	/**
 	 * File lock handler (Single Responsibility: File locking and unlocking)
 	 *
 	 * @var FileLockHandler
@@ -284,13 +275,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @var FileBatchHandler
 	 */
 	private FileBatchHandler $fileBatchHandler;
-
-	/**
-	 * File preview handler (Single Responsibility: Preview and thumbnail generation)
-	 *
-	 * @var FilePreviewHandler
-	 */
-	private FilePreviewHandler $filePreviewHandler;
 
 	/**
 	 * File audit handler (Single Responsibility: Download audit logging)
@@ -402,17 +386,15 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	}//end adoptContent()
 
 	/**
-	 * Take the versioning, lock, batch, preview and audit handlers off the lifecycle bundle.
+	 * Take the lock, batch and audit handlers off the lifecycle bundle.
 	 *
 	 * @param FileLifecycleHandlers $lifecycle The lifecycle bundle
 	 *
 	 * @return void
 	 */
 	private function adoptLifecycle(FileLifecycleHandlers $lifecycle): void {
-		$this->fileVersioningHandler = $lifecycle->history->fileVerHandler;
 		$this->fileLockHandler = $lifecycle->history->fileLockHandler;
 		$this->fileBatchHandler = $lifecycle->fileBatchHandler;
-		$this->filePreviewHandler = $lifecycle->filePreviewHandler;
 		$this->fileAuditHandler = $lifecycle->history->fileAuditHandler;
 	}//end adoptLifecycle()
 
@@ -2173,18 +2155,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	}//end getLastPlaceholderMap()
 
 	/**
-	 * Get the file versioning handler.
-	 *
-	 * @return FileVersioningHandler The versioning handler.
-	 *
-	 * @spec openspec/specs/content-versioning/spec.md
-	 */
-	#[\Override]
-	public function getVersioningHandler(): FileVersioningHandler {
-		return $this->fileVersioningHandler;
-	}//end getVersioningHandler()
-
-	/**
 	 * Get the file lock handler.
 	 *
 	 * @return FileLockHandler The lock handler.
@@ -2193,26 +2163,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	public function getLockHandler(): FileLockHandler {
 		return $this->fileLockHandler;
 	}//end getLockHandler()
-
-	/**
-	 * Get the file batch handler.
-	 *
-	 * @return FileBatchHandler The batch handler.
-	 */
-	#[\Override]
-	public function getBatchHandler(): FileBatchHandler {
-		return $this->fileBatchHandler;
-	}//end getBatchHandler()
-
-	/**
-	 * Get the file preview handler.
-	 *
-	 * @return FilePreviewHandler The preview handler.
-	 */
-	#[\Override]
-	public function getPreviewHandler(): FilePreviewHandler {
-		return $this->filePreviewHandler;
-	}//end getPreviewHandler()
 
 	/**
 	 * Get the file audit handler.
@@ -2351,16 +2301,10 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 */
 	#[\Override]
 	public function copyAttachedFile(FileTransfer $transfer): File {
-		// Target validation: target object MUST have a UUID (closes
-		// file-actions item 45 — cross-register/schema copy with target
-		// validation). Without a UUID, the target's folder cannot be
-		// resolved and the copy would land in the wrong place.
-		if ($transfer->target->getUuid() === null || $transfer->target->getUuid() === '') {
-			throw new Exception('Target object has no UUID; cannot resolve target folder for file copy');
-		}
+		// Target validation: without a UUID the target folder cannot be resolved.
+		$transfer->assertTargetHasUuid();
 
-		// Reject when the source is locked by someone else. Copying through
-		// a lock would let a second user observe a half-written state.
+		// Reject when the source is locked by someone else (no half-written state).
 		$this->fileLockHandler->assertCanModify($transfer->fileId);
 
 		$sourceFile = $this->readFileHandler->getFile(object: $transfer->source, file: $transfer->fileId);
@@ -2368,35 +2312,16 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			throw new FileActionRefusedException(message: 'Source file not found', httpStatus: FileActionRefusedException::NOT_FOUND);
 		}
 
-		$content = $sourceFile->getContent();
-		$fileName = $sourceFile->getName();
-
-		// Resolve the target folder up front so we can detect name
-		// conflicts before delegating to CreateFileHandler.
+		// Resolve the target folder up front so name conflicts get a numeric suffix (file-actions item 44).
 		$targetFolder = $this->folderManagementHandler->getObjectFolder(objectEntity: $transfer->target);
+		$resolvedName = $this->resolveCopyTargetName(folder: $targetFolder, desiredName: $sourceFile->getName());
 
-		// Name-conflict resolution (closes file-actions item 44):
-		// when a node with the same name already exists in the target
-		// folder, append a numeric suffix `(1)`, `(2)`, … before the
-		// file extension until we find a free slot. Caps at 999 to
-		// avoid runaway loops on pathological inputs.
-		$resolvedName = $this->resolveCopyTargetName(
-			folder: $targetFolder,
-			desiredName: $fileName
-		);
-
-		// Use CreateFileHandler to create the file in target object folder.
 		$newFile = $this->createFileHandler->addFile(
 			target: new FileTarget(object: $transfer->target),
-			upload: new FileUpload(fileName: $resolvedName, content: $content, share: false)
+			upload: new FileUpload(fileName: $resolvedName, content: $sourceFile->getContent(), share: false)
 		);
 
-		$sourceUuid = $transfer->source->getUuid();
-		$targetUuid = $transfer->target->getUuid();
-		$this->logger->info(
-			message: "[FileService] Copied file {$transfer->fileId} from object {$sourceUuid} to {$targetUuid} as {$resolvedName}",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
+		$this->logger->info(message: "[FileService] Copied file {$transfer->fileId} to {$transfer->target->getUuid()} as {$resolvedName}");
 
 		return $newFile;
 	}//end copyAttachedFile()

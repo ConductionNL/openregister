@@ -32,24 +32,26 @@ use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Listener\IdentityGuardListener;
 use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An update may not change an identity value, except inside the migration's rewrite scope.
- *
- * @covers \OCA\OpenRegister\Listener\IdentityGuardListener
- * @uses \OCA\OpenRegister\Service\Schemas\IdentityRewriteScope
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Event\ObjectCreatingEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Exception\HookStoppedException
- * @uses \OCA\OpenRegister\Controller\ObjectsController
  */
+#[CoversClass(\OCA\OpenRegister\Listener\IdentityGuardListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\IdentityRewriteScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class IdentityGuardListenerTest extends TestCase {
 
 	private function listener(bool $withIdentity = true): IdentityGuardListener {

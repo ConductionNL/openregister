@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
+use OCA\OpenRegister\Service\Configuration\ImportedMappings;
 use OCA\OpenRegister\Service\Configuration\ImportRun;
 use OCA\OpenRegister\Service\Configuration\SchemaImportSteps;
 use OCA\OpenRegister\Service\ObjectService;
@@ -46,7 +47,6 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 
 class ImportHandlerImportMappingCharacterisationTest extends TestCase {
 
@@ -221,10 +221,22 @@ class ImportHandlerImportMappingCharacterisationTest extends TestCase {
 		$run->force          = $force;
 		$run->slugsAndIdsMap = $map;
 
-		$result = (new ReflectionMethod(ImportHandler::class, 'importMapping'))->invoke($handler, $run, $data);
+		$result = self::importedMappingsOf($handler)->importOne(run: $run, data: $data);
 
 		$actual = $result === null ? null : ['id' => $result->getId(), 'version' => $result->getVersion()];
 		$this->assertSame($expected, $actual);
 		$this->assertSame($calls, $this->calls);
 	}//end testImportMappingIsCharacterised()
+
+	/**
+	 * The mapping importer over the handler's own mapping store and logger.
+	 *
+	 * @param ImportHandler $handler The handler under test.
+	 *
+	 * @return ImportedMappings
+	 */
+	private static function importedMappingsOf(ImportHandler $handler): ImportedMappings {
+		$read = static fn (string $name): mixed => (new \ReflectionProperty(ImportHandler::class, $name))->getValue($handler);
+		return new ImportedMappings(mappings: $read('mappingMapper'), logger: $read('logger'));
+	}//end importedMappingsOf()
 }//end class

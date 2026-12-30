@@ -20,11 +20,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
+use OCA\OpenRegister\Calendar\CalendarSearchCriteria;
+use OCA\OpenRegister\Calendar\CalendarSearchPage;
 use OCA\OpenRegister\Calendar\CalendarSearchQuery;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
 use OCA\OpenRegister\Calendar\ObjectDateCalendar;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarLabel;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarListing;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarScope;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarTarget;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCP\Calendar\Exceptions\CalendarException;
 use OCP\Calendar\ICalendarIsWritable;
@@ -51,9 +55,10 @@ class ObjectDateCalendarTest extends TestCase {
 		$this->source = $this->createMock(DeclaredDateCalendars::class);
 		$this->scope  = new ObjectDateCalendarScope(
 			label: new ObjectDateCalendarLabel(displayName: 'Bezwaren', color: '#123456'),
-			scopeType: CalendarFeedToken::SCOPE_SCHEMA,
-			scopeId: '9',
-			principalUri: 'principals/users/alice'
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: CalendarFeedToken::SCOPE_SCHEMA, scopeId: '9'),
+				principalUri: 'principals/users/alice'
+			)
 		);
 		$this->calendar = new ObjectDateCalendar($this->scope, $this->source);
 	}

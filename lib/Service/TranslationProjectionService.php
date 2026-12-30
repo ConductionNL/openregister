@@ -30,35 +30,36 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
-use OCA\OpenRegister\Db\TranslationSlot;
-use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\PropertySourceLanguage;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
+/**
+ * Projects an object's translatable property values into the translation sidecar.
+ *
+ * Works out which (property, language) slots the object should have and their
+ * source languages; TranslationRows writes and prunes the rows and
+ * TranslationTargets resolves the schema and the register's default language.
+ *
+ * @spec openspec/specs/register-i18n/spec.md
+ */
 class TranslationProjectionService implements TranslationProjectionServiceInterface, SourceLanguagesInterface {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param TranslationMapperInterface $translationMapper The translation sidecar store.
-	 * @param ObjectReaderInterface      $objectReader      Reads an object's translatable properties.
-	 * @param SchemaLookupInterface $lookup      Resolves the register and the schema (the Core lookup port).
-	 * @param IUserSession          $userSession The user session.
-	 * @param LoggerInterface       $logger      The logger.
+	 * @param TranslationRows       $rows         Writes, prunes and purges the object's sidecar rows.
+	 * @param ObjectReaderInterface $objectReader Reads an object's translatable properties.
+	 * @param TranslationTargets    $targets      Resolves the object's schema and its register's default language.
+	 * @param LoggerInterface       $logger       The logger.
 	 */
 	public function __construct(
-		private readonly TranslationMapperInterface $translationMapper,
+		private readonly TranslationRows $rows,
 		private readonly ObjectReaderInterface $objectReader,
-		private readonly SchemaLookupInterface $lookup,
-		private readonly IUserSession $userSession,
+		private readonly TranslationTargets $targets,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -112,7 +113,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	private function projectObject(ObjectEntity $object, string $uuid): void {
-		$schema = $this->loadSchema(object: $object);
+		$schema = $this->targets->schemaOf(object: $object);
 		if ($schema === null) {
 			return;
 		}
@@ -124,10 +125,10 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 		if (count($properties) > 0) {
 			$sources = $this->sourceLanguages(object: $object, target: ['schema' => $schema, 'properties' => $properties]);
 			$slots = $this->desiredSlots(data: (array)($object->getObject()), sources: $sources);
-			$keptKeys = $this->upsertSlots(uuid: $uuid, plan: ['slots' => $slots, 'sources' => $sources]);
+			$keptKeys = $this->rows->upsert(uuid: $uuid, slots: $slots, sources: $sources);
 		}
 
-		$this->deleteRowsNotIn(uuid: $uuid, keptKeys: $keptKeys);
+		$this->rows->deleteRowsNotIn(uuid: $uuid, keptKeys: $keptKeys);
 	}//end projectObject()
 
 	/**
@@ -141,7 +142,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	private function sourceLanguages(ObjectEntity $object, array $target): array {
-		$defaultLanguage = ($this->loadRegister(object: $object)?->getDefaultLanguage() ?? 'nl');
+		$defaultLanguage = $this->targets->defaultLanguageOf(object: $object);
 
 		$sources = [];
 		foreach ($target['properties'] as $property) {
@@ -235,92 +236,6 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	}//end isSlot()
 
 	/**
-	 * Upsert every desired slot, keeping an existing slot's status and defaulting a new one to draft.
-	 *
-	 * @param string                                                                   $uuid The object's uuid.
-	 * @param array{slots: array<string, array<string, string>>, sources: array<string, string>} $plan The slots and source languages.
-	 *
-	 * @return string[] The `property|language` keys written.
-	 *
-	 * @spec openspec/specs/register-i18n/spec.md
-	 */
-	private function upsertSlots(string $uuid, array $plan): array {
-		$context = ['uuid' => $uuid, 'translator' => $this->userSession->getUser()?->getUID()];
-		$keys = [];
-		foreach ($plan['slots'] as $property => $byLanguage) {
-			$slot = array_merge($context, ['property' => $property, 'sourceLanguage' => $plan['sources'][$property]]);
-			$this->upsertProperty(slot: $slot, byLanguage: $byLanguage);
-			foreach (array_keys($byLanguage) as $language) {
-				$keys[] = $property . '|' . $language;
-			}
-		}
-
-		return $keys;
-	}//end upsertSlots()
-
-	/**
-	 * Upsert one property's slots; status null keeps an existing slot's status and drafts a new one.
-	 *
-	 * @param array{uuid: string, translator: ?string, property: string, sourceLanguage: string} $slot       The row identity.
-	 * @param array<string, string>                                                           $byLanguage Value by language.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/register-i18n/spec.md
-	 */
-	private function upsertProperty(array $slot, array $byLanguage): void {
-		foreach ($byLanguage as $language => $stringValue) {
-			$this->translationMapper->upsert(
-				slot: new TranslationSlot(objectUuid: $slot['uuid'], property: $slot['property'], language: $language),
-				edit: new TranslationEdit(value: $stringValue, status: null, translator: $slot['translator'], sourceLanguage: $slot['sourceLanguage'])
-			);
-		}
-	}//end upsertProperty()
-
-	/**
-	 * Delete, best effort, the object's rows whose `property|language` was not just written.
-	 *
-	 * @param string   $uuid     The object's uuid.
-	 * @param string[] $keptKeys The keys to keep.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/register-i18n/spec.md
-	 */
-	private function deleteRowsNotIn(string $uuid, array $keptKeys): void {
-		foreach ($this->translationMapper->findByObject($uuid) as $row) {
-			if (in_array($row->getProperty() . '|' . $row->getLanguage(), $keptKeys, true) === true) {
-				continue;
-			}
-
-			$this->deleteStaleRow(row: $row, uuid: $uuid);
-		}
-	}//end deleteRowsNotIn()
-
-	/**
-	 * Delete one stale translation row, best effort.
-	 *
-	 * @param object $row  The stale translation row.
-	 * @param string      $uuid The object it belongs to.
-	 *
-	 * @return void
-	 */
-	private function deleteStaleRow(object $row, string $uuid): void {
-		try {
-			$this->translationMapper->delete($row);
-		} catch (\Throwable $e) {
-			// Best effort: the row is retried on the next projection of this object.
-			$this->logger->warning(
-				message: '[TranslationProjection] Stale translation row not deleted',
-				context: [
-					'uuid' => $uuid,
-					'exception' => $e->getMessage(),
-				]
-			);
-		}
-	}//end deleteStaleRow()
-
-	/**
 	 * Drop every translation row for the given object.
 	 *
 	 * @param ObjectEntity $object The object to purge translations for.
@@ -336,62 +251,8 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 			return;
 		}
 
-		try {
-			$this->translationMapper->deleteByObject($uuid);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				sprintf('[TranslationProjection] purge failed for object %s: %s', $uuid, $e->getMessage())
-			);
-		}
+		$this->rows->purge(uuid: $uuid);
 	}//end purge()
-
-	/**
-	 * Resolve a schema entity from an object's schema reference.
-	 *
-	 * @param ObjectEntity $object The object whose schema reference should be resolved.
-	 *
-	 * @return Schema|null The resolved schema, or null when not resolvable.
-	 */
-	private function loadSchema(ObjectEntity $object): ?Schema {
-		return $this->findQuietly(
-			ref: $object->getSchema(),
-			finder: fn ($ref) => $this->lookup->resolveSchema(schemaRef: $ref)
-		);
-	}//end loadSchema()
-
-	/**
-	 * Resolve a register entity from an object's register reference.
-	 *
-	 * @param ObjectEntity $object The object whose register reference should be resolved.
-	 *
-	 * @return Register|null The resolved register, or null when not resolvable.
-	 */
-	private function loadRegister(ObjectEntity $object): ?Register {
-		return $this->findQuietly(
-			ref: $object->getRegister(),
-			finder: fn ($ref) => $this->lookup->resolveRegister(registerRef: (string)$ref)
-		);
-	}//end loadRegister()
-
-	/**
-	 * Run a finder for a non-empty reference, turning a missing reference or any failure into null.
-	 *
-	 * @param mixed    $ref    The entity reference.
-	 * @param \Closure $finder Loads the entity for the reference.
-	 *
-	 * @return mixed The entity, or null.
-	 */
-	private function findQuietly(mixed $ref, \Closure $finder): mixed {
-		if ($ref === null || $ref === '') {
-			return null;
-		}
-
-		try {
-			return $finder($ref);
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end findQuietly()
 
 	/**
 	 * Resolve the source language for a single (object, property) tuple.

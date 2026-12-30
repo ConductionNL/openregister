@@ -28,15 +28,16 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleStatesQueryInterface;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleStatesKeeper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleStatesKeeper
- * @uses   \OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope
- *
  * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStatesKeeper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope::class)]
 final class LifecycleStatesKeeperTest extends TestCase {
 
 	public function testTheOperationRunsInsideTheScopeAndItsResultIsReturned(): void {
@@ -75,9 +76,9 @@ final class LifecycleStatesKeeperTest extends TestCase {
 	}
 
 	public function testTheProcessesWiringBindsThePort(): void {
-		self::assertSame(LifecycleStatesKeeper::class, FlowWiring::BINDINGS[LifecycleStatesKeeperInterface::class] ?? null);
+		self::assertSame(LifecycleStatesKeeper::class, FlowWiring::bindings()[LifecycleStatesKeeperInterface::class] ?? null);
 		self::assertTrue(is_subclass_of(LifecycleStatesKeeper::class, LifecycleStatesKeeperInterface::class));
-		self::assertSame(LifecycleStatesKeeper::class, FlowWiring::BINDINGS[LifecycleStatesQueryInterface::class] ?? null);
+		self::assertSame(LifecycleStatesKeeper::class, FlowWiring::bindings()[LifecycleStatesQueryInterface::class] ?? null);
 		self::assertTrue(is_subclass_of(LifecycleStatesKeeper::class, LifecycleStatesQueryInterface::class));
 	}
 

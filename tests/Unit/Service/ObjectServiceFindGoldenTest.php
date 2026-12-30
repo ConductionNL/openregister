@@ -394,8 +394,11 @@ class ObjectServiceFindGoldenTest extends TestCase {
 		);
 
 		$renderHandler = $this->createMock(RenderObject::class);
-		$renderHandler->method('renderEntity')->willReturnCallback(
-			function (ObjectEntity $entity, array|string|null $_extend = [], int $depth = 0, ?array $filter = [], ?array $fields = [], ?array $unset = [], ?array $registers = [], ?array $schemas = [], ?array $objects = [], ?array $visitedIds = [], bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
+		$renderHandler->method('render')->willReturnCallback(
+			function (ObjectEntity $entity, \OCA\OpenRegister\Service\Object\RenderRequest $request, bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
+				$_extend   = $request->selection->extend;
+				$registers = $request->preloads->registers;
+				$schemas   = $request->preloads->schemas;
 				$this->calls[] = ['render' => $entity->getUuid(), 'extend' => $_extend, 'registers' => $registers === null ? null : array_keys($registers), 'schemas' => $schemas === null ? null : array_keys($schemas), 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 				$entity->setObject(['title' => 'x', 'rendered' => true]);
 				return $entity;

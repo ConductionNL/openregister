@@ -17,16 +17,16 @@ use OCA\OpenRegister\Controller\Support\JourneyRunSubject;
 use OCA\OpenRegister\Service\Form\JourneyRunService;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\JourneyRunGuard
- * @covers \OCA\OpenRegister\Controller\Support\JourneyRunServices
- * @covers \OCA\OpenRegister\Controller\Support\JourneyRunSubject
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\JourneyRunGuard::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\JourneyRunServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\JourneyRunSubject::class)]
 class JourneyRunServicesTest extends TestCase {
 
 	/**
@@ -40,21 +40,24 @@ class JourneyRunServicesTest extends TestCase {
 		$throttler = $this->double(IThrottler::class);
 		$logger = $this->double(LoggerInterface::class);
 
+		$guard = new JourneyRunGuard(
+			throttler: $throttler,
+			logger: $logger
+		);
+
 		$services = new JourneyRunServices(
 			run: new JourneyRunSubject(
 				runs: $runs,
 				userSession: $userSession
 			),
-			guard: new JourneyRunGuard(
-				throttler: $throttler,
-				logger: $logger
-			)
+			guard: $guard
 		);
 
 		$this->assertSame($runs, $services->runs);
 		$this->assertSame($userSession, $services->userSession);
-		$this->assertSame($throttler, $services->throttler);
-		$this->assertSame($logger, $services->logger);
+		$this->assertSame($guard, $services->guard);
+		$this->assertSame($throttler, $services->guard->throttler);
+		$this->assertSame($logger, $services->guard->logger);
 	}//end testEveryServiceIsReachableUnderItsName()
 
 	/**

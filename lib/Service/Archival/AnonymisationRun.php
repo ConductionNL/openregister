@@ -200,7 +200,10 @@ class AnonymisationRun {
 			// afterwards be marked anonymised while holding every value it held
 			// before.
 			throw new AnonymisationRefusedException(
-				message: sprintf('Anonymising %s would change nothing: the declared profile touches no property this record carries.', $subject->objectUuid)
+				message: sprintf(
+					'Anonymising %s would change nothing: the declared profile touches no property this record carries.',
+					$subject->record->objectUuid
+				)
 			);
 		}
 
@@ -216,7 +219,8 @@ class AnonymisationRun {
 	 * @return AnonymisationPlan The plan, whether or not it touches anything.
 	 */
 	private function draftPlan(AnonymisationSubject $subject, string $salt): AnonymisationPlan {
-		[$objectUuid, $payload, $annotation, $profileName] = [$subject->objectUuid, $subject->payload, $subject->annotation, $subject->profileName];
+		[$objectUuid, $payload] = [$subject->record->objectUuid, $subject->record->payload];
+		[$annotation, $profileName] = [$subject->profile->annotation, $subject->profile->profileName];
 		$this->planner->assertSound(annotation: $annotation, declaredProperties: array_keys($payload));
 
 		$profile = new SaltedProfile(rules: $this->planner->profileOf(annotation: $annotation), salt: $salt);

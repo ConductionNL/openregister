@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 /**
  * How a transfer runs: its durable records, the job scheduler and the logger.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferExecution {
 	/**
@@ -36,7 +36,7 @@ final class TransferExecution {
 	 * @param TransferDispatch $dispatch The records and the scheduler.
 	 * @param LoggerInterface  $logger   Logger.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	public function __construct(
 		public readonly TransferDispatch $dispatch,

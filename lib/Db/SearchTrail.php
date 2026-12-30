@@ -348,7 +348,7 @@ class SearchTrail extends Entity implements JsonSerializable {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
 	 */
 	public function __construct() {
-		foreach (SearchTrailFieldTypes::TYPES as $fieldName => $type) {
+		foreach (SearchTrailFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

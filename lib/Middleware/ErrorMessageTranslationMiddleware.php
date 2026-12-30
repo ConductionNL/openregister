@@ -475,7 +475,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 */
 	private function rendered(string $template, array $values): string {
 		if (in_array($template, ErrorMessageTemplates::located(), true) === true) {
-			$values = $this->locatedValues(template: $template, values: $values, depth: 0);
+			$values = $this->locatedValues(matched: new MatchedErrorTemplate(template: $template, values: $values), depth: 0);
 		}
 
 		return (string)$this->l10n->t($template, $values);
@@ -501,17 +501,15 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	/**
 	 * The values of a located template with every unquoted one read as a location and translated.
 	 *
-	 * @param string       $template The template the values were taken from.
-	 * @param list<string> $values   The values, in order.
-	 * @param int          $depth    How deep in a nested location this is.
+	 * @param MatchedErrorTemplate $matched The template and the values taken from it.
+	 * @param int                  $depth   How deep in a nested location this is.
 	 *
 	 * @return list<string>
 	 */
-	private function locatedValues(string $template, array $values, int $depth): array {
-		$parts = explode('%s', $template);
+	private function locatedValues(MatchedErrorTemplate $matched, int $depth): array {
+		$values = $matched->values;
 		foreach ($values as $index => $value) {
-			$before = substr($parts[$index], -1);
-			if ($before !== "'" && $before !== '"') {
+			if ($matched->isQuoted(index: $index) === false) {
 				$values[$index] = $this->location(value: $value, depth: $depth);
 			}
 		}
@@ -536,13 +534,26 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			return $value;
 		}
 
+		return $this->templatedLocation(value: $value, depth: $depth);
+	}//end location()
+
+	/**
+	 * A location that matches one of the validator's location templates, translated with its values; anything else as it is.
+	 *
+	 * @param string $value The value.
+	 * @param int    $depth How deep in a nested location this is.
+	 *
+	 * @return string
+	 */
+	private function templatedLocation(string $value, int $depth): string {
 		foreach (self::LOCATIONS as $location) {
 			$values = $this->valuesOf(template: $location, message: $value);
 			if ($values !== null) {
-				return (string)$this->l10n->t($location, $this->locatedValues(template: $location, values: $values, depth: $depth + 1));
+				$matched = new MatchedErrorTemplate(template: $location, values: $values);
+				return (string)$this->l10n->t($location, $this->locatedValues(matched: $matched, depth: $depth + 1));
 			}
 		}
 
 		return $value;
-	}//end location()
+	}//end templatedLocation()
 }//end class

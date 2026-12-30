@@ -111,29 +111,28 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	 */
 	#[\Override]
 	public function sanitize(string $sourcePath, string $destPath): SanitizationReport {
-		return $this->sanitizeMasked(sourcePath: $sourcePath, destPath: $destPath, mask: MetadataMask::none());
+		return $this->sanitizeMasked(paths: new SanitizationPaths(sourcePath: $sourcePath, destPath: $destPath), mask: MetadataMask::none());
 	}//end sanitize()
 
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param string       $sourcePath Path to the source .pptx.
-	 * @param string       $destPath   Path to write the sanitised .pptx.
-	 * @param MetadataMask $mask       The run's substitution map.
+	 * @param SanitizationPaths $paths Where the run reads the document and writes the sanitised copy.
+	 * @param MetadataMask      $mask  The run's substitution map.
 	 *
 	 * @return SanitizationReport Per-category counts.
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	#[\Override]
-	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
-		$package = $this->reader->read(path: $sourcePath);
+	public function sanitizeMasked(SanitizationPaths $paths, MetadataMask $mask): SanitizationReport {
+		$package = $this->reader->read(path: $paths->sourcePath);
 
 		$slides    = $this->stripSlides(package: $package);
 		$customXml = $this->common->removeCustomXml(package: $package);
 		$metadata  = $this->common->scrubMetadata(package: $package, mask: $mask);
 
-		$package->write(path: $destPath);
+		$package->write(path: $paths->destPath);
 
 		return new SanitizationReport(
 			revisions: new SanitizationRevisionCounts(commentsRemoved: $slides['comments']),
@@ -156,9 +155,9 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 		$notes    = 0;
 		$comments = 0;
 		foreach ($this->slideParts(package: $package) as $slide) {
-			$notes    += $this->removeSlideParts(package: $package, slide: $slide, types: ['notesSlide']);
+			$notes    += $this->removeRelated(package: $package, from: new PartRelationTypes(part: $slide, types: ['notesSlide']));
 			$comments += $this->countComments(package: $package, slide: $slide);
-			$this->removeSlideParts(package: $package, slide: $slide, types: ['comments']);
+			$this->removeRelated(package: $package, from: new PartRelationTypes(part: $slide, types: ['comments']));
 		}
 
 		$this->removePresentationParts(package: $package, types: ['commentAuthors', 'authors']);
@@ -300,19 +299,6 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	}//end countComments()
 
 	/**
-	 * Remove a slide's related parts of the given relationship types.
-	 *
-	 * @param OoxmlPackage       $package The package.
-	 * @param string             $slide   The slide part.
-	 * @param array<int, string> $types   Relationship types, by their last path segment.
-	 *
-	 * @return int The number of parts removed.
-	 */
-	private function removeSlideParts(OoxmlPackage $package, string $slide, array $types): int {
-		return $this->removeRelated(package: $package, part: $slide, types: $types);
-	}//end removeSlideParts()
-
-	/**
 	 * Remove the presentation's related parts of the given relationship types.
 	 *
 	 * @param OoxmlPackage       $package The package.
@@ -321,21 +307,20 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	 * @return int The number of parts removed.
 	 */
 	private function removePresentationParts(OoxmlPackage $package, array $types): int {
-		return $this->removeRelated(package: $package, part: self::PRESENTATION, types: $types);
+		return $this->removeRelated(package: $package, from: new PartRelationTypes(part: self::PRESENTATION, types: $types));
 	}//end removePresentationParts()
 
 	/**
 	 * Remove the parts a part points to with the given relationship types, and the relationships.
 	 *
-	 * @param OoxmlPackage       $package The package.
-	 * @param string             $part    The source part.
-	 * @param array<int, string> $types   Relationship types, by their last path segment.
+	 * @param OoxmlPackage      $package The package.
+	 * @param PartRelationTypes $from    The source part and the relationship types to remove.
 	 *
 	 * @return int The number of parts removed.
 	 */
-	private function removeRelated(OoxmlPackage $package, string $part, array $types): int {
-		$related = self::relatedOfTypes(package: $package, part: $part, types: $types);
-		$package->removeRelationships(part: $part, ids: $related['ids']);
+	private function removeRelated(OoxmlPackage $package, PartRelationTypes $from): int {
+		$related = self::relatedOfTypes(package: $package, from: $from);
+		$package->removeRelationships(part: $from->part, ids: $related['ids']);
 
 		return self::removeUnreferenced(package: $package, targets: $related['targets']);
 	}//end removeRelated()
@@ -343,16 +328,15 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	/**
 	 * The relationship ids and target parts of a part's relationships of the given types.
 	 *
-	 * @param OoxmlPackage       $package The package.
-	 * @param string             $part    The source part.
-	 * @param array<int, string> $types   Relationship types, by their last path segment.
+	 * @param OoxmlPackage      $package The package.
+	 * @param PartRelationTypes $from    The source part and the relationship types.
 	 *
 	 * @return array{ids: array<int, string>, targets: array<int, string>}
 	 */
-	private static function relatedOfTypes(OoxmlPackage $package, string $part, array $types): array {
+	private static function relatedOfTypes(OoxmlPackage $package, PartRelationTypes $from): array {
 		$related = ['ids' => [], 'targets' => []];
-		foreach ($package->relationships(part: $part) as $relationship) {
-			if (in_array(basename($relationship['type']), $types, true) === true) {
+		foreach ($package->relationships(part: $from->part) as $relationship) {
+			if ($from->covers(type: $relationship['type']) === true) {
 				$related['ids'][] = $relationship['id'];
 				if ($relationship['target'] !== null) {
 					$related['targets'][] = $relationship['target'];

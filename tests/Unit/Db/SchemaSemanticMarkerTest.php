@@ -19,7 +19,7 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  *   (Requirement: Schemas advertise the canonical types they implement)
  */
 

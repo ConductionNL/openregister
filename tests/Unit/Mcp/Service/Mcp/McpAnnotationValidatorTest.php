@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-mcp-schema-dialect/specs/ai-mcp/spec.md
+ * @spec openspec/specs/ai-mcp/spec.md
  */
 
 declare(strict_types=1);

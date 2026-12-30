@@ -76,6 +76,20 @@ class ConfigurationValueStore {
 	}//end __construct()
 
 	/**
+	 * Read an instance-wide on/off setting, off when it was never set.
+	 *
+	 * @param string $configKey The app configuration key.
+	 *
+	 * @return boolean True when the setting is on.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	public function instanceFlag(string $configKey): bool {
+		return $this->appConfig->getValueBool($this->appName, $configKey, false);
+
+	}//end instanceFlag()
+
+	/**
 	 * Read one address.
 	 *
 	 * @param ConfigurationAddress $address The layer, layer reference and key.
@@ -205,11 +219,7 @@ class ConfigurationValueStore {
 	 * @return ConfigurationValue|null The row, or null.
 	 */
 	private function rowAt(ConfigurationAddress $address): ?ConfigurationValue {
-		return $this->values->findAtAddress(
-			layer: $address->layer,
-			layerRef: $address->layerRef,
-			configKey: $address->configKey
-		);
+		return $this->values->findAtAddress(address: $address);
 
 	}//end rowAt()
 

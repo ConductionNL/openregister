@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+ * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Turns one translatable property's value into the language map to save.
  *
- * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+ * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
  */
 final class TranslatedFieldWriter {
 	/**
@@ -44,7 +44,7 @@ final class TranslatedFieldWriter {
 	 * @param StoredLanguageMapDecoder $mapDecoder Heals stored language maps that earlier saves left JSON-encoded or nested.
 	 * @param LoggerInterface          $logger     Records a language map saved without the default language.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function __construct(
 		private readonly StoredLanguageMapDecoder $mapDecoder,
@@ -81,7 +81,7 @@ final class TranslatedFieldWriter {
 	 *
 	 * @return TranslationSaveTarget
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function targetFor(TranslationScope $scope, ?string $targetLanguage): TranslationSaveTarget {
 		return new TranslationSaveTarget(
@@ -98,7 +98,7 @@ final class TranslatedFieldWriter {
 	 *
 	 * @return self The writer for this save.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function forSave(TranslationSaveTarget $target, array $stored): self {
 		$copy         = clone $this;
@@ -115,7 +115,7 @@ final class TranslatedFieldWriter {
 	 *
 	 * @return self The writer with the chain.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function withReadChain(array $readChain): self {
 		$copy            = clone $this;
@@ -135,7 +135,7 @@ final class TranslatedFieldWriter {
 	 * @throws TranslationTargetConflictException When a changed language-keyed value meets a target language.
 	 * @throws LogicException When the writer was not prepared with forSave().
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function write(string $property, mixed $value): mixed {
 		$target = ($this->target ?? throw new LogicException('TranslatedFieldWriter::write() needs forSave() first.'));
@@ -158,7 +158,7 @@ final class TranslatedFieldWriter {
 	 *
 	 * @throws TranslationTargetConflictException When a language-keyed value meets a target language.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	private function valueForSave(mixed $value, TranslationSaveField $field): mixed {
 		// A stored map can arrive as its JSON text (a partial update merges the raw
@@ -260,7 +260,7 @@ final class TranslatedFieldWriter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	private static function sameLanguageMap(array $left, array $right): bool {
 		ksort($left);
@@ -276,7 +276,7 @@ final class TranslatedFieldWriter {
 	 *
 	 * @return bool True for a language-keyed map.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	private function isLanguageKeyedValue(mixed $value): bool {
 		return is_array($value) === true && (new LanguageKeyedMap(value: $value))->isLanguageKeyed() === true;

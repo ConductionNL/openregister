@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapper;
+use OCA\OpenRegister\Db\TenantedTable;
 use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy;
@@ -37,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class FederatedShareMapperFiltersTailTest extends TestCase {
 
 	public function testEachFilterBecomesABoundEqualityBeforeTheRead(): void {
@@ -61,9 +63,9 @@ final class FederatedShareMapperFiltersTailTest extends TestCase {
 
 		$share = new FederatedShare();
 		$tenancy = new RecordingMapperTenancy();
-		$mapper  = new class($db, $tenancy, $this->createMock(IAppConfig::class), [$share]) extends FederatedShareMapper {
-			public function __construct(IDBConnection $db, MapperTenancyInterface $tenancy, IAppConfig $appConfig, private array $rows) {
-				parent::__construct($db, $tenancy, $appConfig);
+		$mapper  = new class(new TenantedTable($db, $tenancy), $this->createMock(IAppConfig::class), [$share]) extends FederatedShareMapper {
+			public function __construct(TenantedTable $table, IAppConfig $appConfig, private array $rows) {
+				parent::__construct($table, $appConfig);
 			}
 
 			protected function findEntities(IQueryBuilder $query): array {

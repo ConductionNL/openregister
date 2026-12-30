@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ namespace OCA\OpenRegister\Service\Rules;
  * The library is always the schema's, never one an annotation declares inside
  * itself: whatever the annotation carried under the key is replaced.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class NamedConditionScope {
 
@@ -60,7 +60,7 @@ final class NamedConditionScope {
 	 *
 	 * @return array<string, mixed> The annotation, carrying the library.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function withLibrary(array $annotation, mixed $configuration): array {
 		$annotation[self::KEY] = self::libraryFrom(configuration: $configuration);
@@ -75,7 +75,7 @@ final class NamedConditionScope {
 	 *
 	 * @return array<string, array{expression: mixed, description: string}> The library; empty when none is declared.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function libraryFrom(mixed $configuration): array {
 		$declared = null;
@@ -101,7 +101,7 @@ final class NamedConditionScope {
 	 *
 	 * @return array<string, mixed> The library.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function libraryOf(array $annotation): array {
 		$library = ($annotation[self::KEY] ?? []);

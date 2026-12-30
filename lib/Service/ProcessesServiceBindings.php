@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
+use OCA\OpenRegister\Listener\RegisterFlowWriteThroughListener;
 use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeInterface;
 use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
@@ -354,6 +356,8 @@ use OCA\OpenRegister\Service\Rules\RuleRunRecorder;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
 use OCA\OpenRegister\Service\Rules\RuleTrialService;
 use OCA\OpenRegister\Service\Rules\RuleTrialServiceInterface;
+use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
+use OCA\OpenRegister\Service\Task\TaskAuthorizationServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskFormCompletion;
 use OCA\OpenRegister\Service\Task\TaskFormCompletionInterface;
 use OCA\OpenRegister\Service\Task\TaskFormResolver;
@@ -398,6 +402,7 @@ final class ProcessesServiceBindings {
 		AggregateReferenceResolverInterface::class       => AggregateReferenceResolver::class,
 		AppointmentAttendeeServiceInterface::class       => AppointmentAttendeeService::class,
 		FlowRunSubjectsInterface::class                  => FlowRunSubjects::class,
+		RegisterFlowWriteThroughInterface::class         => RegisterFlowWriteThroughListener::class,
 		FlowDryRunServiceInterface::class                => FlowDryRunService::class,
 		FlowPublishedGraphInterface::class               => FlowPublishedGraph::class,
 		WorkingCalendarInterface::class                  => WorkingCalendar::class,
@@ -529,6 +534,7 @@ final class ProcessesServiceBindings {
 		StateConditionEvaluatorInterface::class          => StateConditionEvaluator::class,
 		StateFieldRuleResolverInterface::class           => StateFieldRuleResolver::class,
 		SubstantiveChangeEvaluatorInterface::class       => SubstantiveChangeEvaluator::class,
+		TaskAuthorizationServiceInterface::class         => TaskAuthorizationService::class,
 		TaskFormCompletionInterface::class               => TaskFormCompletion::class,
 		TaskFormResolverInterface::class                 => TaskFormResolver::class,
 		TaskManagerInterface::class                      => \OCA\OpenRegister\Service\Task\TaskService::class,

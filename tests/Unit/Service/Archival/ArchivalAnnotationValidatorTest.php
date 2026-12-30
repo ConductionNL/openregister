@@ -8,7 +8,7 @@
  *
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-2-3
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-archivalannotationvalidator-rejects-malformed-retention-declarations
  */
 
 declare(strict_types=1);

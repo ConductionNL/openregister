@@ -98,18 +98,31 @@ class TablesSyncCommand extends Command {
 			return Command::SUCCESS;
 		}
 
-		$userIds = $this->userIds(input: $input);
-		if (empty($userIds) === true) {
-			$output->writeln('<comment>No user to enumerate Tables for (pass --user=UID).</comment>');
-			return Command::SUCCESS;
-		}
-
-		$tables = $this->tables->reader->collectTableDescriptors(userIds: $userIds);
-		$stats = $this->tables->reconciler->reconcile(tables: $tables);
-		$output->writeln(self::describeReconcile(stats: $stats, tableCount: count($tables)));
+		$this->reconcileUsers(userIds: $this->userIds(input: $input), output: $output);
 
 		return Command::SUCCESS;
 	}//end execute()
+
+	/**
+	 * Reconcile the Tables of the given users, or say there is none to enumerate.
+	 *
+	 * @param array<int, string> $userIds The users whose Tables are enumerated.
+	 * @param OutputInterface    $output  Console output stream.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tables-virtual-register/spec.md
+	 */
+	private function reconcileUsers(array $userIds, OutputInterface $output): void {
+		if (empty($userIds) === true) {
+			$output->writeln('<comment>No user to enumerate Tables for (pass --user=UID).</comment>');
+			return;
+		}
+
+		$tables = $this->tables->reader->collectTableDescriptors(userIds: $userIds);
+		$stats  = $this->tables->reconciler->reconcile(tables: $tables);
+		$output->writeln(self::describeReconcile(stats: $stats, tableCount: count($tables)));
+	}//end reconcileUsers()
 
 	/**
 	 * The users to enumerate tables for: the --user, or else the admin users.

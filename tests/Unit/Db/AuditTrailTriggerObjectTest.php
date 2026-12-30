@@ -51,6 +51,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailContainerReads
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
@@ -117,7 +119,7 @@ class AuditTrailTriggerObjectTest extends TestCase {
 	}
 
 	public function testTheColumnIsOutsideTheSealedFormSoNoHashChanges(): void {
-		$this->assertArrayHasKey('triggerObject', AuditTrailFieldTypes::TYPES);
+		$this->assertArrayHasKey('triggerObject', AuditTrailFieldTypes::types());
 		$this->assertNotContains('triggerObject', AuditTrailFieldTypes::SEALED_FIELDS);
 
 		$row = new AuditTrail();

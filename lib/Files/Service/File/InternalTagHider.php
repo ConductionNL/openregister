@@ -101,10 +101,22 @@ final class InternalTagHider {
 				color: $tag->getColor()
 			);
 		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[TaggingHandler] Could not hide the internal tag ' . $tag->getName() . ': ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->warnNotHidden(tag: $tag, error: $e);
 		}
 	}//end hideTag()
+
+	/**
+	 * Log that an exposed internal tag could not be hidden; the caller goes on with the tag as it is.
+	 *
+	 * @param ISystemTag $tag   The tag that stays exposed.
+	 * @param Exception  $error Why the tag manager refused.
+	 *
+	 * @return void
+	 */
+	private function warnNotHidden(ISystemTag $tag, Exception $error): void {
+		$this->logger->warning(
+			message: '[TaggingHandler] Could not hide the internal tag ' . $tag->getName() . ': ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end warnNotHidden()
 }//end class

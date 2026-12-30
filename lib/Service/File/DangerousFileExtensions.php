@@ -31,73 +31,22 @@ namespace OCA\OpenRegister\Service\File;
 final class DangerousFileExtensions {
 
 	/**
-	 * Dangerous executable extensions to block, lower case, without the dot.
+	 * Dangerous executable extensions to block, lower case, without the dot, read once per
+	 * process from dangerous-file-extensions.json beside this class. The file groups them:
+	 * Windows and Unix executables, scripts and code, containers and packages, macOS, Android
+	 * and other dangerous formats; this list is the groups in that order.
 	 *
-	 * @var list<string>
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public const ALL = [
-		// Windows executables.
-		'exe',
-		'bat',
-		'cmd',
-		'com',
-		'msi',
-		'scr',
-		'vbs',
-		'vbe',
-		'js',
-		'jse',
-		'wsf',
-		'wsh',
-		'ps1',
-		'dll',
-		// Unix/Linux executables.
-		'sh',
-		'bash',
-		'csh',
-		'ksh',
-		'zsh',
-		'run',
-		'bin',
-		'app',
-		'deb',
-		'rpm',
-		// Scripts and code.
-		'php',
-		'phtml',
-		'php3',
-		'php4',
-		'php5',
-		'phps',
-		'phar',
-		'py',
-		'pyc',
-		'pyo',
-		'pyw',
-		'pl',
-		'pm',
-		'cgi',
-		'rb',
-		'rbw',
-		'jar',
-		'war',
-		'ear',
-		'class',
-		// Containers and packages.
-		'appimage',
-		'snap',
-		'flatpak',
-		// MacOS.
-		'dmg',
-		'pkg',
-		'command',
-		// Android.
-		'apk',
-		// Other dangerous.
-		'elf',
-		'out',
-		'o',
-		'so',
-		'dylib',
-	];
+	public static function all(): array {
+		static $all = null;
+		if ($all === null) {
+			$groups = json_decode((string) file_get_contents(__DIR__ . '/dangerous-file-extensions.json'), true, 4, JSON_THROW_ON_ERROR);
+			$all    = array_merge(...array_values($groups));
+		}
+
+		return $all;
+	}//end all()
 }//end class

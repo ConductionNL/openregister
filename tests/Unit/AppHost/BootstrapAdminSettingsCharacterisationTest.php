@@ -19,6 +19,8 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -28,17 +30,16 @@ require_once __DIR__.'/RecordingRegistrationContext.php';
 /**
  * Pins the leaf metadata Bootstrap hands the generic admin settings form and
  * settings section, for default and explicit options.
- *
- * @covers \OCA\OpenRegister\AppHost\Bootstrap
- * @uses \OCA\OpenRegister\AppHost\LeafAdoption
- * @uses \OCA\OpenRegister\AppHost\LeafRegistration
- * @uses \OCA\OpenRegister\AppHost\Settings\GenericAdminSettings
- * @uses \OCA\OpenRegister\AppHost\Settings\GenericSettingsSection
- * @uses \OCA\OpenRegister\AppHost\Settings\AdminFormServices
- * @uses \OCA\OpenRegister\AppHost\Settings\SectionAppearance
- * @uses \OCA\OpenRegister\AppHost\Settings\SettingsPlacement
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Bootstrap::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\LeafAdoption::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\LeafRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Settings\GenericAdminSettings::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Settings\GenericSettingsSection::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Settings\AdminFormServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Settings\SectionAppearance::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Settings\SettingsPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BootstrapAdminSettingsCharacterisationTest extends TestCase
 {
 

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The event listeners of the integration component.
+ * The integration event listener registrations of OpenRegister.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -19,6 +19,7 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
+
 use OCA\OpenRegister\Event\ObjectWriteRequestEvent;
 use OCA\OpenRegister\Listener\MailMessageLinksListener;
 use OCA\OpenRegister\Listener\SourceFetcherRegistrationListener;
@@ -28,12 +29,12 @@ use OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
- * Registers the integration component's event listeners: webhook interception, the
- * harvest fetchers, owned webhooks ending with their owner, and the link listeners.
+ * The event listeners of the integration area: webhook interception, harvest
+ * fetchers, owned webhooks, the session broker nonce, calendar and mail links.
  *
- * IntegrationWiring::register() calls registerListeners() once.
+ * IntegrationWiring::register() builds it with new and calls registerListeners() once.
  *
- * @spec openspec/specs/integration-registry/spec.md
+ * @spec openspec/specs/event-driven-architecture/spec.md
  */
 final class IntegrationListenerWiring {
 
@@ -44,7 +45,7 @@ final class IntegrationListenerWiring {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/integration-registry/spec.md
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function registerListeners(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectWriteRequestEvent::class, WebhookRequestInterceptionListener::class);
@@ -59,7 +60,6 @@ final class IntegrationListenerWiring {
 		$context->registerEventListener(\OCP\User\Events\UserChangedEvent::class, \OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener::class);
 		$this->registerLinkListeners(context: $context);
 	}//end registerListeners()
-
 	/**
 	 * Register the listeners that keep links and sessions current: the session broker nonce, calendar and mail links.
 	 *

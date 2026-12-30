@@ -33,6 +33,8 @@ use OCA\OpenRegister\Db\TimeTrackerLinkMapperInterface;
 use OCA\OpenRegister\Service\CapturedTime;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\TimeEntryCaptureService;
+use OCA\OpenRegister\Service\TimeManagerNewRow;
+use OCA\OpenRegister\Service\TimeManagerOwnedRow;
 use OCA\OpenRegister\Service\TimeManagerRows;
 use OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface;
 use OCP\IDBConnection;
@@ -79,8 +81,11 @@ class TimeEntryCaptureServiceTest extends TestCase {
 		parent::setUp();
 		$this->links       = $this->createMock(TimeTrackerLinkMapperInterface::class);
 		$this->linkService = $this->createMock(TimeTrackerLinkServiceInterface::class);
-		$this->rows        = $this->createMock(TimeManagerRows::class);
 		$this->db          = $this->createMock(IDBConnection::class);
+		$this->rows        = $this->getMockBuilder(TimeManagerRows::class)
+			->setConstructorArgs([$this->db])
+			->onlyMethods(['isLive', 'projectNamed', 'newCommit', 'insert'])
+			->getMock();
 		$this->userSession = $this->createMock(IUserSession::class);
 
 		$user = $this->createMock(IUser::class);
@@ -93,15 +98,15 @@ class TimeEntryCaptureServiceTest extends TestCase {
 			return $link;
 		});
 		$this->rows->method('newCommit')->willReturn('commit-1');
-		$this->rows->method('insert')->willReturnCallback(function (string $table, array $values, array $owner): string {
+		$this->rows->method('insert')->willReturnCallback(function (TimeManagerNewRow $row, array $owner): string {
 			$this->assertSame(['anna', 'commit-1'], $owner);
-			$this->written[] = [$table, $values];
-			return $table . '-uuid';
+			$this->written[] = [$row->table, $row->values];
+			return $row->table . '-uuid';
 		});
 	}
 
 	private function service(): TimeEntryCaptureService {
-		return new TimeEntryCaptureService($this->links, $this->linkService, $this->rows, $this->db, $this->userSession);
+		return new TimeEntryCaptureService($this->links, $this->linkService, $this->rows, $this->userSession);
 	}
 
 	private function target(): LinkTarget {
@@ -133,7 +138,8 @@ class TimeEntryCaptureServiceTest extends TestCase {
 			$this->linked('task', 'task-live'),
 		]);
 		$this->rows->method('isLive')->willReturnCallback(
-			static fn (string $table, string $uuid, string $uid): bool => $table === TimeManagerRows::TASKS && $uuid === 'task-live' && $uid === 'anna'
+			static fn (string $table, TimeManagerOwnedRow $row): bool => $table === TimeManagerRows::TASKS
+				&& $row->uuid === 'task-live' && $row->uid === 'anna'
 		);
 		$this->db->expects($this->once())->method('beginTransaction');
 		$this->db->expects($this->once())->method('commit');
@@ -162,9 +168,9 @@ class TimeEntryCaptureServiceTest extends TestCase {
 	public function testWithoutATaskOneIsCreatedUnderTheClientsExistingProjectAndLinked(): void {
 		$this->links->method('findByObjectUuid')->willReturn([$this->linked('client', 'client-1')]);
 		$this->rows->method('isLive')->willReturnCallback(
-			static fn (string $table, string $uuid): bool => $table === TimeManagerRows::CLIENTS && $uuid === 'client-1'
+			static fn (string $table, TimeManagerOwnedRow $row): bool => $table === TimeManagerRows::CLIENTS && $row->uuid === 'client-1'
 		);
-		$this->rows->expects($this->once())->method('projectNamed')->with('client-1', 'Pipelinq', 'anna')->willReturn('project-1');
+		$this->rows->expects($this->once())->method('projectNamed')->with(new TimeManagerOwnedRow('client-1', 'anna'), 'Pipelinq')->willReturn('project-1');
 
 		$link = $this->service()->capture($this->target(), $this->time(''));
 

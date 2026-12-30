@@ -72,13 +72,25 @@ final class RbacNestedPathSql {
 			return $this->equality(at: new NestedColumnRef(path: $path, column: $column), term: new RbacOperatorTerm(operator: '$eq', operand: $value));
 		}
 
+		return $this->operatorTerms(at: new NestedColumnRef(path: $path, column: $column), value: $value);
+	}//end condition()
+
+	/**
+	 * Every operator of an operator map, each as its own predicate, joined with AND.
+	 *
+	 * @param NestedColumnRef $at    The nested path and the column it lives in.
+	 * @param mixed           $value The operator map as written in the rule.
+	 *
+	 * @return string The joined predicate.
+	 */
+	private function operatorTerms(NestedColumnRef $at, mixed $value): string {
 		$terms = [];
 		foreach ($value as $operator => $operand) {
-			$terms[] = $this->operator(at: new NestedColumnRef(path: $path, column: $column), term: new RbacOperatorTerm(operator: $operator, operand: $operand));
+			$terms[] = $this->operator(at: $at, term: new RbacOperatorTerm(operator: $operator, operand: $operand));
 		}
 
 		return (string)RbacMatchSql::joined(terms: $terms, glue: ' AND ');
-	}//end condition()
+	}//end operatorTerms()
 
 	/**
 	 * One supported operator, mirroring {@see \OCA\OpenRegister\Service\OperatorEvaluator} on find.
@@ -95,8 +107,8 @@ final class RbacNestedPathSql {
 		return match ($term->operator) {
 			'$eq', '$ne' => $this->equality(at: $at, term: $term),
 			'$in', '$nin' => $this->listMembership(at: $at, term: $term),
-			'$contains' => $this->contains(path: $at->path, column: $at->column, operand: $term->operand),
-			'$exists' => $this->exists(path: $at->path, column: $at->column, operand: $term->operand),
+			'$contains' => $this->contains(at: $at, term: $term),
+			'$exists' => $this->exists(at: $at, term: $term),
 			default => RbacMatchSql::IMPOSSIBLE,
 		};
 	}//end operator()
@@ -156,19 +168,18 @@ final class RbacNestedPathSql {
 	/**
 	 * `$contains`: the value at the path is an array holding the resolved value, or any of a resolved list.
 	 *
-	 * @param NestedMatchPath $path    The path.
-	 * @param string          $column  The qualified, quoted column.
-	 * @param mixed           $operand The operand as written.
+	 * @param NestedColumnRef  $at   The path and its column.
+	 * @param RbacOperatorTerm $term `$contains` and the operand as written.
 	 *
 	 * @return string The predicate.
 	 */
-	private function contains(NestedMatchPath $path, string $column, mixed $operand): string {
-		$candidates = $this->containsCandidates(operand: $operand);
+	private function contains(NestedColumnRef $at, RbacOperatorTerm $term): string {
+		$candidates = $this->containsCandidates(operand: $term->operand);
 		if ($candidates === null) {
 			return RbacMatchSql::IMPOSSIBLE;
 		}
 
-		$json = $this->json(path: $path, column: $column);
+		$json = $this->json(path: $at->path, column: $at->column);
 		if ($this->dialect->isPostgres() === true) {
 			$parts = array_map(fn (string $val): string => "{$json} @> to_jsonb(".$this->dialect->quote(value: $val).'::text)', $candidates);
 			return "COALESCE(jsonb_typeof({$json}) = 'array' AND ".RbacMatchSql::joined(terms: $parts, glue: ' OR ').', FALSE)';
@@ -234,18 +245,17 @@ final class RbacNestedPathSql {
 	/**
 	 * `$exists`: the path holds a value other than JSON null, or (false) it does not.
 	 *
-	 * @param NestedMatchPath $path    The path.
-	 * @param string          $column  The qualified, quoted column.
-	 * @param mixed           $operand True for "is set".
+	 * @param NestedColumnRef  $at   The path and its column.
+	 * @param RbacOperatorTerm $term `$exists` and its operand, true for "is set".
 	 *
 	 * @return string The predicate.
 	 */
-	private function exists(NestedMatchPath $path, string $column, mixed $operand): string {
-		if ($operand === true) {
-			return $this->present(path: $path, column: $column);
+	private function exists(NestedColumnRef $at, RbacOperatorTerm $term): string {
+		if ($term->operand === true) {
+			return $this->present(path: $at->path, column: $at->column);
 		}
 
-		return 'NOT '.$this->present(path: $path, column: $column);
+		return 'NOT '.$this->present(path: $at->path, column: $at->column);
 	}//end exists()
 
 	/**

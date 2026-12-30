@@ -53,7 +53,7 @@ final class CatalogPortCallersTest extends TestCase {
 			'AuditQueryService' => [\OCA\OpenRegister\Service\AuditQueryService::class],
 			'SchemaShareableConfigScanner' => [\OCA\OpenRegister\Service\Config\SchemaShareableConfigScanner::class],
 			'PartyService' => [\OCA\OpenRegister\Service\Party\PartyService::class],
-			'ProcessingLogService' => [\OCA\OpenRegister\Service\ProcessingLogService::class],
+			'ProcessingLogLookups' => [\OCA\OpenRegister\Service\ProcessingLogLookups::class],
 			'SurveyRecords' => [\OCA\OpenRegister\Service\Survey\SurveyRecords::class],
 			'TaskSubjectLocator' => [\OCA\OpenRegister\Service\Task\TaskSubjectLocator::class],
 		];
@@ -95,8 +95,8 @@ final class CatalogPortCallersTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePortAndCoresInterfaceShareOneImplementation(): void {
-		$this->assertSame(expected: LazySchemaCatalog::class, actual: DbRegistrar::BINDINGS[RegisterSchemaCatalogInterface::class] ?? null);
-		$this->assertSame(expected: LazySchemaCatalog::class, actual: DbRegistrar::BINDINGS[SchemaCatalogInterface::class] ?? null);
+		$this->assertSame(expected: LazySchemaCatalog::class, actual: DbRegistrar::bindings()[RegisterSchemaCatalogInterface::class] ?? null);
+		$this->assertSame(expected: LazySchemaCatalog::class, actual: DbRegistrar::bindings()[SchemaCatalogInterface::class] ?? null);
 		$this->assertTrue(condition: is_subclass_of(object_or_class: LazySchemaCatalog::class, class: RegisterSchemaCatalogInterface::class));
 	}//end testThePortAndCoresInterfaceShareOneImplementation()
 }//end class

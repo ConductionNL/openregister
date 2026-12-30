@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallKeys;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,9 +29,9 @@ use PHPUnit\Framework\TestCase;
 class ApiCallKeysTest extends TestCase {
 
 	public function testTheKeyCarriesEachField(): void {
-		$key = ApiCallKeys::of(principal: 'leverancier', route: '/api/objects/{id}', method: 'GET', apiVersion: '2');
+		$key = ApiCallKeys::of(principal: 'leverancier', call: new ApiCallRoute('/api/objects/{id}', 'GET'), apiVersion: '2');
 
-		$this->assertEquals(new ApiCallKey('leverancier', '/api/objects/{id}', 'GET', '2'), $key);
+		$this->assertEquals(new ApiCallKey('leverancier', new ApiCallRoute('/api/objects/{id}', 'GET'), '2'), $key);
 		$this->assertSame(['leverancier', '/api/objects/{id}', 'GET', '2'], [$key->principal, $key->route, $key->method, $key->apiVersion]);
 	}//end testTheKeyCarriesEachField()
 }//end class

@@ -43,6 +43,7 @@ use DateTime;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallKeys;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
 use Psr\Log\LoggerInterface;
@@ -197,19 +198,33 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 			return 1;
 		}
 
+		return self::claimWindow(buffer: $this->buffer, id: $id, pending: $pending);
+
+	}//end callsToWrite()
+
+	/**
+	 * Open the flush window for a key and take its pending calls, or 0 when another
+	 * request holds the window or the buffer fails.
+	 *
+	 * @param IMemcache $buffer  The shared call buffer.
+	 * @param string    $id      The buffer id of the key.
+	 * @param int       $pending The calls pending for the key.
+	 *
+	 * @return int The calls to write now.
+	 */
+	private static function claimWindow(IMemcache $buffer, string $id, int $pending): int {
 		try {
-			if ($this->buffer->add('window_' . $id, 1, self::FLUSH_SECONDS) === false) {
+			if ($buffer->add('window_' . $id, 1, self::FLUSH_SECONDS) === false) {
 				return 0;
 			}
 
-			$this->buffer->dec('pending_' . $id, $pending);
+			$buffer->dec('pending_' . $id, $pending);
 		} catch (Throwable) {
 			return 0;
 		}
 
 		return $pending;
-
-	}//end callsToWrite()
+	}//end claimWindow()
 
 	/**
 	 * Count this call in the buffer and return the calls pending for the key, or null when the buffer cannot tell.
@@ -283,8 +298,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	private function callKey(ApiCallObservation $call): ApiCallKey {
 		return ApiCallKeys::of(
 			principal: $this->principal(),
-			route: self::routeOf(path: $call->path),
-			method: strtoupper(substr($call->method, 0, 10)),
+			call: new ApiCallRoute(route: self::routeOf(path: $call->path), method: strtoupper(substr($call->method, 0, 10))),
 			apiVersion: $call->apiVersion,
 			client: ApiClientName::fromUserAgent(userAgent: $call->client),
 		);

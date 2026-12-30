@@ -75,8 +75,8 @@ class RegistrarAndListMappersDirectTest extends TestCase
 
         DbRegistrar::register($context);
 
-        $this->assertNotSame([], DbRegistrar::BINDINGS);
-        $this->assertSame(DbRegistrar::BINDINGS, $aliases);
+        $this->assertNotSame([], DbRegistrar::bindings());
+        $this->assertSame(DbRegistrar::bindings(), $aliases);
     }
 
     public function testFindBySyncEnabled(): void

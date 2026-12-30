@@ -41,8 +41,6 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
  * Every refusal is asserted with `never()` on the follow, against a control
  * (the first test) in which the same fixture DOES follow, so a refusal cannot
  * pass because the listener never got as far as looking.
- *
- * @coversDefaultClass \OCA\OpenRegister\Listener\AssigneeFollowListener
  */
 class AssigneeFollowListenerTest extends TestCase {
 

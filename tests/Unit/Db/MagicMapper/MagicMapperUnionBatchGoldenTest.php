@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
@@ -349,9 +350,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$this->events = [];
 		(new \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator())->forgetRecordedRefusals();
 		foreach (['columnExistsCache', 'columnTypeCache'] as $cache) {
-			$property = new \ReflectionProperty(MagicMapper::class, $cache);
-			$property->setAccessible(true);
-			$property->setValue(null, []);
+			MagicMapperFields::set($cache, null, []);
 		}
 
 		$mapper = $this->makeMapper(platform: $platform);
@@ -455,8 +454,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 	 * @return int|null
 	 */
 	private function unionRowTotal(MagicMapper $mapper): ?int {
-		$property = new \ReflectionProperty(MagicMapper::class, 'unionRowTotal');
-		return $property->getValue($mapper);
+		return (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->unionRowTotal;
 	}//end unionRowTotal()
 
 	private function pair(string $name): array {
@@ -844,8 +842,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 
 		$mapper->searchAcrossMultipleTables(query: ['_limit' => 3, '_offset' => 1500], registerSchemaPairs: $pairs);
 
-		$total = new \ReflectionProperty(MagicMapper::class, 'unionRowTotal');
-		$this->assertSame(2401, $total->getValue($mapper));
+		$this->assertSame(2401, (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->unionRowTotal);
 		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
 		$this->assertSame([], array_values(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, 'SUM(cnt)'))));
 		$this->assertSame(2, count(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, 'COUNT(*) OVER ()'))));
@@ -868,8 +865,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 			registerSchemaPairs: $pairs
 		);
 
-		$total = new \ReflectionProperty(MagicMapper::class, 'unionRowTotal');
-		$this->assertSame(2401, $total->getValue($mapper));
+		$this->assertSame(2401, (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->unionRowTotal);
 		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
 		$this->assertSame([], array_values(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, 'SUM(cnt)'))));
 		$windowed = array_values(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, 'COUNT(*) OVER ()')));
@@ -933,7 +929,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 
 		$method->invoke($mapper, [$this->pair(name: 'a'), $this->pair(name: 'b'), $this->pair(name: 'c')]);
 
-		$memo = (new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->getValue($mapper);
+		$memo = (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists;
 		$this->assertSame(['openregister_table_1_2' => true, 'openregister_table_1_4' => true], $memo);
 		$this->assertCount(1, $this->catalogueReads);
 		$this->assertStringStartsWith('SELECT table_name AS tbl FROM information_schema.tables WHERE table_name IN (?, ?, ?)', $this->catalogueReads[0]);
@@ -950,7 +946,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 	 */
 	public function testColumnsAreReadOnlyForTheTablesThatGetAnArm(): void {
 		foreach (['columnExistsCache', 'columnTypeCache'] as $cache) {
-			(new \ReflectionProperty(MagicMapper::class, $cache))->setValue(null, []);
+			MagicMapperFields::set($cache, null, []);
 		}
 
 		$this->existingTables = ['oc_openregister_table_1_2', 'oc_openregister_table_1_3', 'oc_openregister_table_1_4'];

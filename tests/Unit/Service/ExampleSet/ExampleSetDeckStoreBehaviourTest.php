@@ -179,8 +179,8 @@ class ExampleSetDeckStoreBehaviourTest extends TestCase {
 		$this->answers = ['5', false];
 		$store         = $this->store();
 
-		$this->assertSame(['id' => 5, 'created' => false], $store->label(1, 'Urgent', 'ff0000'));
-		$this->assertSame(['id' => 100, 'created' => true], $store->label(1, 'Nieuw', '00ff00'));
+		$this->assertSame(['id' => 5, 'created' => false], $store->label(1, ['title' => 'Urgent', 'color' => 'ff0000']));
+		$this->assertSame(['id' => 100, 'created' => true], $store->label(1, ['title' => 'Nieuw', 'color' => '00ff00']));
 		$this->assertSame(['title' => 'Nieuw', 'color' => '00ff00', 'board_id' => 1], array_diff_key($this->writes[0][2], ['last_modified' => true]));
 	}
 

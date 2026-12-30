@@ -73,63 +73,11 @@ class IntegrationsToolProvider extends AbstractBuiltInToolProvider {
 	}//end __construct()
 
 	/**
-	 * The tool definitions.
+	 * The tool definitions, in integrations-mcp-tools.json beside this class; its `id` is TOOL_ID.
 	 *
-	 * @var array<int, array<string, mixed>>
+	 * @var string
 	 */
-	protected const TOOLS = [
-		[
-			'id' => self::TOOL_ID,
-			'name' => 'integrations',
-			'description' => 'Discover and query pluggable integrations linked to OpenRegister objects '
-				. '(e.g. files, calendar, contacts, xwiki). Use action "list-integrations" to enumerate '
-				. 'which integrations exist on this instance, then "list"/"get" to read linked things for '
-				. 'a specific object, and "link"/"create" to attach a new linked thing where the '
-				. 'integration supports it.',
-			'inputSchema' => [
-				'type' => 'object',
-				'properties' => [
-					'action' => [
-						'type' => 'string',
-						'enum' => ['list-integrations', 'list', 'get', 'link', 'create'],
-						'description' => 'list-integrations enumerates available integrations; '
-							. 'list/get/link/create operate on linked things for one object.',
-					],
-					'integrationId' => [
-						'type' => 'string',
-						'description' => 'Stable integration id (e.g. "files", "calendar"). '
-							. 'Required for list/get/link/create.',
-					],
-					'register' => [
-						'type' => 'string',
-						'description' => 'Register slug or numeric id (required for list/get/link/create).',
-					],
-					'schema' => [
-						'type' => 'string',
-						'description' => 'Schema slug or numeric id (required for list/get/link/create).',
-					],
-					'objectId' => [
-						'type' => 'string',
-						'description' => 'Object uuid that owns the linked things (required for '
-							. 'list/get/link/create).',
-					],
-					'entityId' => [
-						'type' => 'string',
-						'description' => 'Linked-thing id (required for get).',
-					],
-					'filters' => [
-						'type' => 'object',
-						'description' => 'Optional list filters (_limit, _page, _search).',
-					],
-					'payload' => [
-						'type' => 'object',
-						'description' => 'New linked-thing fields (for link/create).',
-					],
-				],
-				'required' => ['action'],
-			],
-		],
-	];
+	protected const TOOLS_FILE = __DIR__ . '/integrations-mcp-tools.json';
 
 	/**
 	 * Invoke the integrations tool.

@@ -295,20 +295,32 @@ class ExampleSetProfiles {
 		}
 
 		try {
-			$account = $this->profiles->getAccount($user);
-			foreach ($this->propertyValues(profile: $profile) as $name => $value) {
-				if ($value !== '') {
-					$account->setProperty($name, $value, IAccountManager::SCOPE_LOCAL, IAccountManager::NOT_VERIFIED);
-				}
-			}
-
-			$this->profiles->updateAccount($account);
+			$this->storeProperties(user: $user, profile: $profile);
 		} catch (Throwable $e) {
 			return 'profile of '.$user->getUID().': '.$e->getMessage();
 		}
 
 		return '';
 	}//end writeProperties()
+
+	/**
+	 * Set every non-empty headline, role and organisation on the account and save it.
+	 *
+	 * @param IUser                $user    The account.
+	 * @param array<string, mixed> $profile The profile.
+	 *
+	 * @return void
+	 */
+	private function storeProperties(IUser $user, array $profile): void {
+		$account = $this->profiles->getAccount($user);
+		foreach ($this->propertyValues(profile: $profile) as $name => $value) {
+			if ($value !== '') {
+				$account->setProperty($name, $value, IAccountManager::SCOPE_LOCAL, IAccountManager::NOT_VERIFIED);
+			}
+		}
+
+		$this->profiles->updateAccount($account);
+	}//end storeProperties()
 
 	/**
 	 * Write the absence; '' when written or when there is none.
@@ -324,19 +336,31 @@ class ExampleSetProfiles {
 		}
 
 		try {
-			$this->container->get(self::ABSENCE_SERVICE)->createOrUpdateAbsence(
-				$user,
-				$absence['firstDay'],
-				$absence['lastDay'],
-				$absence['status'],
-				$absence['message']
-			);
+			$this->storeAbsence(user: $user, absence: $absence);
 		} catch (Throwable $e) {
 			return 'absence of '.$user->getUID().': '.$e->getMessage();
 		}
 
 		return '';
 	}//end writeAbsence()
+
+	/**
+	 * Create or update the account's absence through the absence service.
+	 *
+	 * @param IUser                 $user    The account.
+	 * @param array<string, string> $absence The absence: firstDay, lastDay, status and message.
+	 *
+	 * @return void
+	 */
+	private function storeAbsence(IUser $user, array $absence): void {
+		$this->container->get(self::ABSENCE_SERVICE)->createOrUpdateAbsence(
+			$user,
+			$absence['firstDay'],
+			$absence['lastDay'],
+			$absence['status'],
+			$absence['message']
+		);
+	}//end storeAbsence()
 
 	/**
 	 * Write the status and its message; '' when written or when there is none.
@@ -353,23 +377,35 @@ class ExampleSetProfiles {
 			return '';
 		}
 
-		$stampedAt = null;
-		if (isset($status['stampedAt']) === true) {
-			$stampedAt = (int) $status['stampedAt'];
-		}
-
 		try {
-			$service = $this->container->get(self::STATUS_SERVICE);
-			$service->setStatus($uid, $status['status'], $stampedAt, true);
-			if ($status['message'] !== '') {
-				$service->setCustomMessage($uid, $this->icon(status: $status), (string) $status['message'], null);
-			}
+			$this->storeStatus(uid: $uid, status: $status);
 		} catch (Throwable $e) {
 			return 'status of '.$uid.': '.$e->getMessage();
 		}
 
 		return '';
 	}//end writeStatus()
+
+	/**
+	 * Set the status, stamped with its `stampedAt` or else now, then its message when it has one.
+	 *
+	 * @param string               $uid    The account.
+	 * @param array<string, mixed> $status The status.
+	 *
+	 * @return void
+	 */
+	private function storeStatus(string $uid, array $status): void {
+		$stampedAt = null;
+		if (isset($status['stampedAt']) === true) {
+			$stampedAt = (int) $status['stampedAt'];
+		}
+
+		$service = $this->container->get(self::STATUS_SERVICE);
+		$service->setStatus($uid, $status['status'], $stampedAt, true);
+		if ($status['message'] !== '') {
+			$service->setCustomMessage($uid, $this->icon(status: $status), (string) $status['message'], null);
+		}
+	}//end storeStatus()
 
 	/**
 	 * The status message's icon, or null when it has none.

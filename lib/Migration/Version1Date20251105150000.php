@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -43,77 +42,10 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20251105150000 extends SimpleMigrationStep {
 	/**
-	 * The columns of openregister_conversations: name => [type, options].
-	 *
-	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 * The JSON file beside this migration that holds the conversations and messages tables (name => {columns, indexes})
+	 * and the agent columns it adds (name => [type, options]).
 	 */
-	private const CONVERSATION_COLUMNS = [
-		'id'           => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
-		'uuid'         => [Types::STRING, ['notnull' => true, 'length' => 36, 'comment' => 'Unique identifier for the conversation']],
-		'title'        => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null, 'comment' => 'Conversation title (auto-generated)']],
-		'user_id'      => [Types::STRING, ['notnull' => true, 'length' => 64, 'comment' => 'User ID who owns the conversation']],
-		'organisation' => [Types::STRING, ['notnull' => false, 'length' => 36, 'default' => null, 'comment' => 'Organisation UUID']],
-		'agent_id'     => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null, 'comment' => 'Agent ID used in this conversation']],
-		'metadata'     => [Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => 'JSON metadata (summary, token_count, etc.)']],
-		'deleted_at'   => [Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Soft delete timestamp']],
-		'created'      => [Types::DATETIME, ['notnull' => true, 'comment' => 'Creation timestamp']],
-		'updated'      => [Types::DATETIME, ['notnull' => true, 'comment' => 'Last update timestamp']],
-	];
-
-	/**
-	 * The indexes of openregister_conversations: name => [columns, unique].
-	 *
-	 * @var array<string, array{0: list<string>, 1: bool}>
-	 */
-	private const CONVERSATION_INDEXES = [
-		'conversations_uuid_index'             => [['uuid'], true],
-		'conversations_user_id_index'          => [['user_id'], false],
-		'conversations_organisation_index'     => [['organisation'], false],
-		'conversations_agent_id_index'         => [['agent_id'], false],
-		'conversations_deleted_at_index'       => [['deleted_at'], false],
-		'conversations_created_index'          => [['created'], false],
-		'conversations_user_org_deleted_index' => [['user_id', 'organisation', 'deleted_at'], false],
-	];
-
-	/**
-	 * The columns of openregister_messages: name => [type, options].
-	 *
-	 * @var array<string, array{0: string, 1: array<string, mixed>}>
-	 */
-	private const MESSAGE_COLUMNS = [
-		'id'              => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
-		'uuid'            => [Types::STRING, ['notnull' => true, 'length' => 36, 'comment' => 'Unique identifier for the message']],
-		'conversation_id' => [Types::BIGINT, ['notnull' => true, 'unsigned' => true, 'comment' => 'Conversation ID']],
-		'role'            => [Types::STRING, ['notnull' => true, 'length' => 20, 'comment' => 'Message role: user or assistant']],
-		'content'         => [Types::TEXT, ['notnull' => true, 'comment' => 'Message content']],
-		'sources'         => [Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => 'JSON array of RAG sources used']],
-		'created'         => [Types::DATETIME, ['notnull' => true, 'comment' => 'Creation timestamp']],
-	];
-
-	/**
-	 * The indexes of openregister_messages: name => [columns, unique].
-	 *
-	 * @var array<string, array{0: list<string>, 1: bool}>
-	 */
-	private const MESSAGE_INDEXES = [
-		'messages_uuid_index'                 => [['uuid'], true],
-		'messages_conversation_id_index'      => [['conversation_id'], false],
-		'messages_conversation_created_index' => [['conversation_id', 'created'], false],
-		'messages_role_index'                 => [['role'], false],
-	];
-
-	/**
-	 * The columns added to the agents table, in the order they are added.
-	 *
-	 * @var array<string, array{0: string, 1: array<string, mixed>}>
-	 */
-	private const AGENT_COLUMNS = [
-		'views'          => [Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => 'JSON array of view UUIDs for data scope']],
-		'search_files'   => [Types::BOOLEAN, ['notnull' => false, 'default' => true, 'comment' => 'Whether agent searches in files']],
-		'search_objects' => [Types::BOOLEAN, ['notnull' => false, 'default' => true, 'comment' => 'Whether agent searches in objects']],
-		'is_private'     => [Types::BOOLEAN, ['notnull' => false, 'default' => true, 'comment' => 'Whether agent is private (not shared with org)']],
-		'invited_users'  => [Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => 'JSON array of user IDs with access to private agent']],
-	];
+	private const TABLES_FILE = __DIR__ . '/conversation-tables.json';
 
 	/**
 	 * Create conversations and messages tables, update agents table
@@ -151,7 +83,8 @@ class Version1Date20251105150000 extends SimpleMigrationStep {
 
 		$output->info(message: '💬 Creating conversations table...');
 
-		(new TableBlueprint(columns: self::CONVERSATION_COLUMNS, indexes: self::CONVERSATION_INDEXES))
+		$definition = (new MigrationData())->read(file: self::TABLES_FILE)['tables']['openregister_conversations'];
+		(new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']))
 			->createIn(schema: $schema, tableName: 'openregister_conversations');
 
 		$output->info(message: '✅ Conversations table created');
@@ -172,7 +105,8 @@ class Version1Date20251105150000 extends SimpleMigrationStep {
 
 		$output->info(message: '💬 Creating messages table...');
 
-		$table = (new TableBlueprint(columns: self::MESSAGE_COLUMNS, indexes: self::MESSAGE_INDEXES))
+		$definition = (new MigrationData())->read(file: self::TABLES_FILE)['tables']['openregister_messages'];
+		$table      = (new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']))
 			->createIn(schema: $schema, tableName: 'openregister_messages');
 		$this->addConversationForeignKey(schema: $schema, table: $table);
 
@@ -214,7 +148,7 @@ class Version1Date20251105150000 extends SimpleMigrationStep {
 
 		$table = $schema->getTable('openregister_agents');
 
-		foreach (self::AGENT_COLUMNS as $name => [$type, $options]) {
+		foreach ((new MigrationData())->read(file: self::TABLES_FILE)['agent_columns'] as $name => [$type, $options]) {
 			if ($table->hasColumn($name) === true) {
 				continue;
 			}

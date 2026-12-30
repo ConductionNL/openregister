@@ -45,7 +45,7 @@ class Y15ConfigurationCorePortsTest extends TestCase {
 	 */
 	public function testTheRowStoreResolvesToTheAuditTrailMapper(): void {
 		self::assertContains(RowStoreInterface::class, class_implements(AuditTrailMapperInterface::class));
-		self::assertSame(AuditTrailMapperInterface::class, DbRegistrar::BINDINGS[RowStoreInterface::class] ?? null);
+		self::assertSame(AuditTrailMapperInterface::class, DbRegistrar::bindings()[RowStoreInterface::class] ?? null);
 		self::assertTrue(method_exists(RowStoreInterface::class, 'insertAuditTrails'));
 	}//end testTheRowStoreResolvesToTheAuditTrailMapper()
 
@@ -56,9 +56,24 @@ class Y15ConfigurationCorePortsTest extends TestCase {
 	 * @return void
 	 */
 	public function testConfigurationBindsTheImportPort(): void {
-		self::assertSame(AppConfigurationImporterInterface::class, ContractBindings::BINDINGS[AppConfigurationImportInterface::class] ?? null);
+		self::assertSame(AppConfigurationImporterInterface::class, ContractBindings::bindings()[AppConfigurationImportInterface::class] ?? null);
 		self::assertArrayNotHasKey(AppConfigurationImportInterface::class, CoreServiceBindings::BINDINGS);
 	}//end testConfigurationBindsTheImportPort()
+
+	/**
+	 * The Kernel import port offers only importApp(AppImport): the forced import
+	 * is a property of the value, not a boolean argument.
+	 *
+	 * @return void
+	 */
+	public function testTheImportPortTakesNoForceFlag(): void {
+		$methods = array_map(
+			callback: static fn (\ReflectionMethod $method): string => $method->getName(),
+			array: (new \ReflectionClass(objectOrClass: AppConfigurationImportInterface::class))->getMethods()
+		);
+
+		self::assertSame(expected: ['importApp'], actual: $methods);
+	}//end testTheImportPortTakesNoForceFlag()
 
 	/**
 	 * The import steps take their shape validator through the Kernel port.

@@ -66,11 +66,7 @@ final class HandoffBindings {
 			uri: $kindUri,
 			consumingRegisterId: $consumingRegisterId
 		);
-		if ($schema === null) {
-			return null;
-		}
-
-		if ($this->hasCompleteBinding(schema: $schema, kindUri: $kindUri) === false) {
+		if ($schema === null || $this->hasCompleteBinding(schema: $schema, kindUri: $kindUri) === false) {
 			return null;
 		}
 

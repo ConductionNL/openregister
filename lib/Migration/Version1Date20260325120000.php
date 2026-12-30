@@ -22,7 +22,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -42,21 +41,14 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20260325120000 extends SimpleMigrationStep {
 
 	/**
-	 * The file action columns, in order: name => [type, options].
-	 *
-	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 * The JSON file beside this migration that holds the file action columns it adds (name => [type, options]).
 	 */
-	private const FILE_ACTION_COLUMNS = [
-		'description' => [Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => 'File description for metadata enrichment']],
-		'category' => [
-			Types::STRING,
-			['notnull' => false, 'length' => 255, 'default' => null, 'comment' => 'File category for classification and filtering'],
-		],
-		'locked_by' => [Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null, 'comment' => 'User ID who locked the file']],
-		'locked_at' => [Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Timestamp when the file lock was acquired']],
-		'lock_expires' => [Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => 'Timestamp when the file lock expires (TTL)']],
-		'download_count' => [Types::INTEGER, ['notnull' => true, 'default' => 0, 'comment' => 'Cached download count for audit and analytics']],
-	];
+	private const DATA_FILE = __DIR__ . '/file-action-columns.json';
+
+	/**
+	 * The table the file action columns are added to.
+	 */
+	private const TABLE = 'openregister_files';
 
 	/**
 	 * Change the database schema.
@@ -70,29 +62,40 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
-		$tableName = 'openregister_files';
+		$tableName = self::TABLE;
 
 		if ($schema->hasTable($tableName) === false) {
 			$output->info("Table {$tableName} does not exist, skipping migration");
 			return $schema;
 		}
 
-		$table   = $schema->getTable($tableName);
-		$changed = false;
-		foreach (self::FILE_ACTION_COLUMNS as $name => [$type, $spec]) {
-			if ($table->hasColumn($name) === true) {
-				continue;
-			}
-
-			$table->addColumn($name, $type, $spec);
-			$output->info("Added '{$name}' column to {$tableName}");
-			$changed = true;
-		}
-
-		if ($changed === false) {
+		if ($this->addMissingColumns(table: $schema->getTable($tableName), output: $output) === false) {
 			$output->info("All file action columns already exist on {$tableName}, skipping");
 		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add each file action column the table lacks.
+	 *
+	 * @param mixed   $table  The files table.
+	 * @param IOutput $output Migration output
+	 *
+	 * @return bool True when at least one column was added.
+	 */
+	private function addMissingColumns($table, IOutput $output): bool {
+		$changed = false;
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['file_action_columns'] as $name => [$type, $spec]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $type, $spec);
+			$output->info("Added '{$name}' column to ".self::TABLE);
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addMissingColumns()
 }//end class

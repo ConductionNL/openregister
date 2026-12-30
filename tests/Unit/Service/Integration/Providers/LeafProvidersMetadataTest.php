@@ -491,9 +491,10 @@ class LeafProvidersMetadataTest extends TestCase {
 		$this->assertSame('openproject', $provider->getOpenConnectorSource());
 		$this->assertTrue($provider->isEnabled());
 
-		$auth = $provider->authRequirements();
-		$this->assertSame('external', $auth['type']);
-		$this->assertSame('openproject', $auth['source']);
+		$this->assertSame(
+			['type' => 'external', 'configuredVia' => 'openconnector', 'source' => 'openproject', 'supports' => ['oauth2', 'api-key']],
+			$provider->authRequirements()
+		);
 		// No provider permission: OpenProject's own ACLs govern per-WP visibility.
 		$this->assertNull($provider->requiresPermission());
 	}//end testOpenProjectProviderMetadata()

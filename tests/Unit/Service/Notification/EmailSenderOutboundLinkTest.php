@@ -34,20 +34,20 @@ use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingMessage;
 use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingSymfonyMessage;
 use OCP\IUserManager;
 use OCP\Mail\IMailer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\EmailSender
- * @covers \OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailAddressee
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailContent
- * @uses \OCA\OpenRegister\Kernel\Contracts\MailObjectBinding
- * @uses \OCA\OpenRegister\Db\EmailLink
- * @uses \OCA\OpenRegister\Db\EmailLink\EmailLinkFieldTypes
- * @uses \OCA\OpenRegister\Db\RfcMessageIdColumn
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\EmailSender::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MailAddressee::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MailContent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MailObjectBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink\EmailLinkFieldTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RfcMessageIdColumn::class)]
 class EmailSenderOutboundLinkTest extends TestCase {
 
 	/** @var EmailLink[] The links stored. */

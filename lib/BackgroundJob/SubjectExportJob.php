@@ -75,9 +75,7 @@ class SubjectExportJob extends QueuedJob {
 	protected function run($argument): void {
 		$uuid = self::exportUuidOf(argument: $argument);
 		if ($uuid === '') {
-			$this->logger->warning(
-				message: '[SubjectExportJob] Queued with no export uuid, so there is nothing to assemble'
-			);
+			$this->logger->warning(message: '[SubjectExportJob] Queued with no export uuid, so there is nothing to assemble');
 			return;
 		}
 

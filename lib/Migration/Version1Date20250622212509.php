@@ -23,7 +23,6 @@ use Closure;
 use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\ITable;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -37,29 +36,23 @@ use OCP\Migration\SimpleMigrationStep;
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @spec openspec/specs/saas-multi-tenant/spec.md
  */
 class Version1Date20250622212509 extends SimpleMigrationStep {
 
 	/**
-	 * The columns each existing table gets when it does not have them yet, in the order they are added.
-	 *
-	 * @var array<string, array<string, array{0: string, 1: array<string, mixed>}>>
+	 * The JSON file beside this migration that holds the columns it adds when they are missing, per table.
 	 */
-	private const MISSING_COLUMNS = [
-		'openregister_objects'   => [
-			'groups'      => [Types::JSON, ['notnull' => false]],
-			'name'        => [Types::STRING, ['notnull' => false, 'length' => 255]],
-			'description' => [Types::TEXT, ['notnull' => false]],
-		],
-		'openregister_schemas'   => [
-			'groups'        => [Types::JSON, ['notnull' => false]],
-			'immutable'     => [Types::BOOLEAN, ['notnull' => true, 'default' => false]],
-			'configuration' => [Types::JSON, ['notnull' => false]],
-		],
-		'openregister_registers' => [
-			'groups' => [Types::JSON, ['notnull' => false]],
-		],
-	];
+	private const DATA_FILE = __DIR__ . '/groups-columns.json';
+
+	/**
+	 * The file that describes the organisations and data access profiles tables.
+	 *
+	 * @var string
+	 */
+	private const TABLES_FILE = __DIR__ . '/organisation-access-tables.json';
+
 	/**
 	 * Change schema for migration
 	 *
@@ -68,6 +61,8 @@ class Version1Date20250622212509 extends SimpleMigrationStep {
 	 * @param array<array-key, mixed> $options Migration options
 	 *
 	 * @return ISchemaWrapper|null Modified schema
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -78,7 +73,7 @@ class Version1Date20250622212509 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		// 1. Add the missing columns to the existing tables, and drop text_representation.
-		foreach (self::MISSING_COLUMNS as $tableName => $columns) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['missing_columns'] as $tableName => $columns) {
 			self::addMissingColumns(table: $schema->getTable($tableName), columns: $columns);
 		}
 
@@ -88,8 +83,7 @@ class Version1Date20250622212509 extends SimpleMigrationStep {
 		}
 
 		// 2 and 3. Create the organisations and data access profiles tables when missing.
-		self::createOrganisations(schema: $schema);
-		self::createDataAccessProfiles(schema: $schema);
+		self::createMissingTables(schema: $schema);
 
 		return $schema;
 	}//end changeSchema()
@@ -112,141 +106,23 @@ class Version1Date20250622212509 extends SimpleMigrationStep {
 	}//end addMissingColumns()
 
 	/**
-	 * Create the openregister_organisations table when it is missing.
+	 * Create the openregister_organisations and openregister_data_access_profiles tables when they are missing.
+	 *
+	 * Both are described in organisation-access-tables.json.
 	 *
 	 * @param ISchemaWrapper $schema The schema.
 	 *
 	 * @return void
 	 */
-	private static function createOrganisations(ISchemaWrapper $schema): void {
-		if ($schema->hasTable('openregister_organisations') === true) {
-			return;
+	private static function createMissingTables(ISchemaWrapper $schema): void {
+		foreach ((new MigrationData())->read(file: self::TABLES_FILE)['tables'] as $tableName => $table) {
+			if ($schema->hasTable($tableName) === true) {
+				continue;
+			}
+
+			(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(schema: $schema, tableName: $tableName);
 		}
-
-		$table = $schema->createTable('openregister_organisations');
-		$table->addColumn(
-			'id',
-			Types::INTEGER,
-			[
-				'autoincrement' => true,
-				'notnull' => true,
-			]
-		);
-		$table->addColumn(
-			'uuid',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 255,
-			]
-		);
-		$table->addColumn(
-			'name',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 255,
-			]
-		);
-		$table->addColumn(
-			'description',
-			Types::TEXT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'created',
-			Types::DATETIME,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'updated',
-			Types::DATETIME,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(
-			['uuid'],
-			'openregister_organisations_uuid_index'
-		);
-	}//end createOrganisations()
-
-	/**
-	 * Create the openregister_data_access_profiles table when it is missing.
-	 *
-	 * @param ISchemaWrapper $schema The schema.
-	 *
-	 * @return void
-	 */
-	private static function createDataAccessProfiles(ISchemaWrapper $schema): void {
-		if ($schema->hasTable('openregister_data_access_profiles') === true) {
-			return;
-		}
-
-		$table = $schema->createTable('openregister_data_access_profiles');
-		$table->addColumn(
-			'id',
-			Types::INTEGER,
-			[
-				'autoincrement' => true,
-				'notnull' => true,
-			]
-		);
-		$table->addColumn(
-			'uuid',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 255,
-			]
-		);
-		$table->addColumn(
-			'name',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 255,
-			]
-		);
-		$table->addColumn(
-			'description',
-			Types::TEXT,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'permissions',
-			Types::JSON,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'created',
-			Types::DATETIME,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			'updated',
-			Types::DATETIME,
-			[
-				'notnull' => false,
-			]
-		);
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(
-			['uuid'],
-			'openregister_dap_uuid_index'
-		);
-	}//end createDataAccessProfiles()
+	}//end createMissingTables()
 
 	/**
 	 * Post schema change hook

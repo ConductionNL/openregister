@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  * is asked of its origin with that token ({@see RemoteGrantObjectReader}), so the
  * origin decides every read and a revoked grant stops answering at once.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
  */
 class RemoteSharedObjects {
 
@@ -92,7 +92,7 @@ class RemoteSharedObjects {
 	 *
 	 * @return list<array<string, mixed>> One row per object: `{ shareId, id, name, remote, owner, permissions, object }`.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
 	 */
 	public function forUser(string $userId): array {
 		$rows = [];
@@ -114,7 +114,7 @@ class RemoteSharedObjects {
 	 *
 	 * @return array<string, mixed>|null The row, or null.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
 	 */
 	public function one(string $userId, int $shareId): ?array {
 		foreach ($this->incomingShares(userId: $userId, shareId: $shareId) as $share) {

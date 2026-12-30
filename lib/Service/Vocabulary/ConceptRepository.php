@@ -240,7 +240,7 @@ class ConceptRepository implements ConceptRepositoryInterface {
 	 *
 	 * @return array<string,mixed>|null The scheme's decoded object data.
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public function scheme(string $schemeUri): ?array {
 		if (array_key_exists($schemeUri, $this->schemeCache) === true) {
@@ -274,7 +274,7 @@ class ConceptRepository implements ConceptRepositoryInterface {
 	 *
 	 * @return array<string,mixed>|null The scheme's decoded object data.
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	private function schemeBySlugOrUuid(string $reference): ?array {
 		$reference = trim($reference);

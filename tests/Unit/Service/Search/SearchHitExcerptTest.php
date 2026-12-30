@@ -75,11 +75,11 @@ final class SearchHitExcerptTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testOwnKeys(): void {
+	public function testOnlyNonMetadataKeysAreOwnKeys(): void {
 		$excerpt = new SearchHitExcerpt();
 
 		$this->assertTrue($excerpt->isOwnKey('name'));
 		$this->assertFalse($excerpt->isOwnKey('@self'));
 		$this->assertFalse($excerpt->isOwnKey('_chunk'));
-	}//end testOwnKeys()
+	}//end testOnlyNonMetadataKeysAreOwnKeys()
 }//end class

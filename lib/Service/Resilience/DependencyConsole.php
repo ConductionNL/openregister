@@ -72,7 +72,23 @@ class DependencyConsole implements DependencyConsoleInterface {
 	 */
 	#[\Override]
 	public function overview(): array {
-		$breaker      = $this->breakers->breaker();
+		$breaker = $this->breakers->breaker();
+
+		return [
+			'dependencies' => $this->statefulDependencies(breaker: $breaker),
+			'pressure' => $this->pressure->state(),
+			'shared' => $breaker->shared,
+		];
+	}//end overview()
+
+	/**
+	 * The state of every breaker that has any, sorted by key.
+	 *
+	 * @param CircuitBreaker $breaker The breaker whose known keys are read.
+	 *
+	 * @return list<array<string, mixed>> A closed breaker with an empty window is left out.
+	 */
+	private function statefulDependencies(CircuitBreaker $breaker): array {
 		$dependencies = [];
 		foreach ($breaker->knownKeys() as $key) {
 			$state = $breaker->state(key: $key);
@@ -85,12 +101,8 @@ class DependencyConsole implements DependencyConsoleInterface {
 
 		usort($dependencies, static fn (array $one, array $other): int => strcmp($one['key'], $other['key']));
 
-		return [
-			'dependencies' => $dependencies,
-			'pressure' => $this->pressure->state(),
-			'shared' => $breaker->shared,
-		];
-	}//end overview()
+		return $dependencies;
+	}//end statefulDependencies()
 
 	/**
 	 * Close a breaker and audit it as `dependency.reset`, naming the administrator.

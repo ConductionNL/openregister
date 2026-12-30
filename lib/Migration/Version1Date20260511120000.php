@@ -38,14 +38,23 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Create the notification dispatch log table for idempotency-key dedup.
+ *
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class Version1Date20260511120000 extends SimpleMigrationStep {
+	/**
+	 * The file that describes the notification dispatch log table: its columns in order, the unique notification
+	 * slug and idempotency key index, and the dispatched-at index.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/notification-dispatch-log-table.json';
+
 	/**
 	 * Add the openregister_notif_dispatch_log table when missing.
 	 *
@@ -54,71 +63,21 @@ class Version1Date20260511120000 extends SimpleMigrationStep {
 	 * @param array<string, mixed> $options Migration options (unused).
 	 *
 	 * @return ISchemaWrapper|null
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable(tableName: 'openregister_notif_dispatch_log') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable(tableName: 'openregister_notif_dispatch_log');
-
-		$table->addColumn(
-			name: 'id',
-			typeName: Types::BIGINT,
-			options: [
-				'autoincrement' => true,
-				'notnull' => true,
-			]
-		);
-
-		$table->addColumn(
-			name: 'notification_slug',
-			typeName: Types::STRING,
-			options: [
-				'notnull' => true,
-				'length' => 255,
-				'comment' => 'Annotation key (per-schema rule identifier)',
-			]
-		);
-
-		$table->addColumn(
-			name: 'idempotency_key',
-			typeName: Types::STRING,
-			options: [
-				'notnull' => true,
-				'length' => 512,
-				'comment' => 'Resolved idempotency key template',
-			]
-		);
-
-		$table->addColumn(
-			name: 'dispatched_at',
-			typeName: Types::DATETIME,
-			options: [
-				'notnull' => true,
-				'comment' => 'Wall-clock timestamp of first dispatch for this key',
-			]
-		);
-
-		$table->setPrimaryKey(columnNames: ['id']);
-
-		// Unique index is the primary dedup lookup (slug, key).
-		$table->addUniqueIndex(
-			columnNames: ['notification_slug', 'idempotency_key'],
-			indexName: 'idx_or_ndl_slug_key'
-		);
-
-		// Secondary index on dispatched_at for the prune DELETE query.
-		$table->addIndex(
-			columnNames: ['dispatched_at'],
-			indexName: 'idx_or_ndl_dispatched_at'
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(
+			schema: $schema,
+			tableName: 'openregister_notif_dispatch_log'
 		);
 
 		return $schema;

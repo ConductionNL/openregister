@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Timeline;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
@@ -395,8 +396,8 @@ class TimelineEntryServiceTest extends TestCase {
 	 */
 	private function auditedService(array &$events): TimelineEntryService {
 		$this->visibility->method('auditTimelineEvent')->willReturnCallback(
-			static function (ObjectEntity $object, string $action, array $context) use (&$events): bool {
-				$events[] = new ObjectAuditEvent(object: $object, action: $action, context: $context);
+			static function (ObjectAuditEntry $event) use (&$events): bool {
+				$events[] = new ObjectAuditEvent(object: $event->object, action: $event->action, context: $event->context);
 				return true;
 			}
 		);

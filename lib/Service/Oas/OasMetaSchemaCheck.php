@@ -81,19 +81,18 @@ class OasMetaSchemaCheck {
 	 */
 	public function errors(OasRequestValidator $validator, array $oas, array $meta): array {
 		$cache = $this->cache();
-		$key = null;
-		if ($cache !== null) {
-			$key = $this->key(oas: $oas, meta: $meta);
-			$known = $this->remembered(cache: $cache, key: $key);
-			if ($known !== null) {
-				return $known;
-			}
+		if ($cache === null) {
+			return $validator->validate(body: $oas, schema: $meta);
+		}
+
+		$key = $this->key(oas: $oas, meta: $meta);
+		$known = $this->remembered(cache: $cache, key: $key);
+		if ($known !== null) {
+			return $known;
 		}
 
 		$errors = $validator->validate(body: $oas, schema: $meta);
-		if ($key !== null) {
-			$this->remember(key: $key, errors: $errors);
-		}
+		$this->remember(key: $key, errors: $errors);
 
 		return $errors;
 	}//end errors()

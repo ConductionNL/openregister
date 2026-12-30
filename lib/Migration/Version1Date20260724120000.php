@@ -7,6 +7,19 @@
  * sub-flow, run history, retry, and executing a flow off the triggering
  * request are all impossible. This is the table that makes those possible.
  *
+ * The columns, in flow-runs-table.json, and why they are shaped as they are:
+ * - `marking`, `items` and `context` are the Petri-net marking, the item list
+ *   and the run-level context: the three things a resume needs. The `log` is
+ *   what a human needs.
+ * - `error` is TEXT rather than STRING: an error is a thrown message and will
+ *   exceed any length we pick, and a truncated error is worse than a long one.
+ * The indexes serve, in order: the queue worker's two hot reads, what is queued
+ * and what is due (`or_flowrun_status_idx` and `or_flowrun_due_idx`, where
+ * `status` leads both so one composite index serves each query); run history
+ * listed per flow, newest first (`or_flowrun_flow_idx`); retention pruning of
+ * terminal runs by age (`or_flowrun_updated_idx`); and a sub-flow's parent, for
+ * assembling a run tree (`or_flowrun_parent_idx`).
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -28,7 +41,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -36,6 +48,11 @@ use OCP\Migration\SimpleMigrationStep;
  * Adds `openregister_flow_runs`.
  */
 class Version1Date20260724120000 extends SimpleMigrationStep {
+	/**
+	 * The openregister_flow_runs table's columns and indexes.
+	 */
+	private const TABLE_FILE = __DIR__ . '/flow-runs-table.json';
+
 	/**
 	 * Create the flow-run table.
 	 *
@@ -60,52 +77,9 @@ class Version1Date20260724120000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_flow_runs');
-
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 20]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('flow_id', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 32]);
-
-		// The Petri-net marking, the item list and the run-level context are
-		// the three things a resume needs; the log is what a human needs.
-		$table->addColumn('marking', Types::JSON, ['notnull' => false, 'default' => null]);
-		$table->addColumn('items', Types::JSON, ['notnull' => false, 'default' => null]);
-		$table->addColumn('context', Types::JSON, ['notnull' => false, 'default' => null]);
-		$table->addColumn('log', Types::JSON, ['notnull' => false, 'default' => null]);
-
-		$table->addColumn('subject_uuid', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-		$table->addColumn('subject_register', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('subject_schema', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('triggered_by', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-		$table->addColumn('trigger', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('organisation', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-
-		// TEXT rather than STRING: an error is a thrown message and will exceed
-		// any length we pick, and a truncated error is worse than a long one.
-		$table->addColumn('error', Types::TEXT, ['notnull' => false, 'default' => null]);
-
-		$table->addColumn('resume_at', Types::DATETIME, ['notnull' => false, 'default' => null]);
-		$table->addColumn('parent_run_uuid', Types::STRING, ['notnull' => false, 'length' => 36, 'default' => null]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => false, 'default' => null]);
-		$table->addColumn('updated', Types::DATETIME, ['notnull' => false, 'default' => null]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'or_flowrun_uuid_idx');
-
-		// The queue worker's two hot reads: what is queued, and what is due.
-		// `status` leads both, so one composite index serves each query.
-		$table->addIndex(['status', 'id'], 'or_flowrun_status_idx');
-		$table->addIndex(['status', 'resume_at'], 'or_flowrun_due_idx');
-
-		// Run history is listed per flow, newest first.
-		$table->addIndex(['flow_id', 'id'], 'or_flowrun_flow_idx');
-
-		// Retention prunes terminal runs by age.
-		$table->addIndex(['updated'], 'or_flowrun_updated_idx');
-
-		// A sub-flow's parent, for assembling a run tree.
-		$table->addIndex(['parent_run_uuid'], 'or_flowrun_parent_idx');
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint = new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_flow_runs');
 
 		$output->info(message: 'Created openregister_flow_runs table');
 

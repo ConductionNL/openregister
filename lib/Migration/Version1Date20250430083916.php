@@ -25,27 +25,14 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
 class Version1Date20250430083916 extends SimpleMigrationStep {
 	/**
-	 * The columns added where missing, per table in order: table => [column => [type, options]].
+	 * The JSON file beside this migration that holds the columns it adds, per table.
 	 */
-	private const ADDED_COLUMNS = [
-		'openregister_schemas'      => [
-			'icon' => [Types::STRING, ['notnull' => false, 'length' => 255]],
-		],
-		'openregister_objects'      => [
-			'size'        => [Types::INTEGER, ['notnull' => false]],
-			'published'   => [Types::DATETIME, ['notnull' => false]],
-			'depublished' => [Types::DATETIME, ['notnull' => false]],
-		],
-		'openregister_audit_trails' => [
-			'size' => [Types::INTEGER, ['notnull' => false]],
-		],
-	];
+	private const DATA_FILE = __DIR__ . '/size-and-publication-columns.json';
 
 	/**
 	 * Change the database schema
@@ -67,7 +54,7 @@ class Version1Date20250430083916 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		foreach (self::ADDED_COLUMNS as $table => $columns) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['added_columns'] as $table => $columns) {
 			$this->addMissing(schema: $schema, table: $table, columns: $columns);
 		}
 

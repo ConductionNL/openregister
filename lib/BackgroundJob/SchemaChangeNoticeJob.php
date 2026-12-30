@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+ * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * Queued after the schema save, never inline in it (hydra ADR-069).
  * Argument: `{changelogId, note}`.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+ * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
  */
 class SchemaChangeNoticeJob extends QueuedJob {
 
@@ -44,7 +44,7 @@ class SchemaChangeNoticeJob extends QueuedJob {
 	 * @param SchemaChangeNoticeService $notices Sends the notice.
 	 * @param LoggerInterface           $logger  The log.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -61,7 +61,7 @@ class SchemaChangeNoticeJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	#[\Override]
 	protected function run($argument): void {
@@ -82,7 +82,7 @@ class SchemaChangeNoticeJob extends QueuedJob {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	private static function changelogIdOf(mixed $argument): int {
 		if (is_array($argument) === false) {
@@ -101,7 +101,7 @@ class SchemaChangeNoticeJob extends QueuedJob {
 	 *
 	 * @throws \InvalidArgumentException When the note is not a text or is too long.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	private static function noteOf(mixed $argument): ?string {
 		if (is_array($argument) === false) {
@@ -119,7 +119,7 @@ class SchemaChangeNoticeJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	private function sendNotice(int $changelogId, ?string $note): void {
 		try {

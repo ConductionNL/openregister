@@ -42,6 +42,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Delegation;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictInterface;
 use RuntimeException;
 
 /**
@@ -56,19 +57,19 @@ class DelegationRefused extends RuntimeException {
 	 *
 	 * @param string            $principal The uid that asked to act.
 	 * @param string            $actingAs  The uid it asked to act as.
-	 * @param DelegationVerdict $verdict   The refusal, with its reason.
+	 * @param DelegationVerdictInterface $verdict   The refusal, with its reason.
 	 */
 	public function __construct(
 		private readonly string $principal,
 		private readonly string $actingAs,
-		private readonly DelegationVerdict $verdict,
+		private readonly DelegationVerdictInterface $verdict,
 	) {
 		parent::__construct(
 			message: sprintf(
 				'Refusing to act as "%s" on behalf of "%s": %s',
 				$actingAs,
 				$principal,
-				$verdict->detail
+				$verdict->detail()
 			)
 		);
 	}//end __construct()
@@ -98,11 +99,11 @@ class DelegationRefused extends RuntimeException {
 	/**
 	 * The verdict, carrying its reason constant.
 	 *
-	 * @return DelegationVerdict The refusal.
+	 * @return DelegationVerdictInterface The refusal.
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
-	public function getVerdict(): DelegationVerdict {
+	public function getVerdict(): DelegationVerdictInterface {
 		return $this->verdict;
 	}//end getVerdict()
 

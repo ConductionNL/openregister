@@ -38,8 +38,9 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Service\ProcessingLogLookups;
 use OCA\OpenRegister\Service\ProcessingLogService;
-use OCA\OpenRegister\Service\ProcessingRead;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -55,7 +56,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\ProcessingRead
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead
  * @uses \OCA\OpenRegister\Service\ReadCaptureRun
  * @uses \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
  * @uses \OCA\OpenRegister\Db\JsonArrayColumn
@@ -122,8 +123,7 @@ class ProcessingLogBsnReadScenarioTest extends TestCase {
 
 		$service = new ProcessingLogService(
 			logMapper: $log,
-			vrwMapper: $activities,
-			catalog: new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)),
+			lookups: new ProcessingLogLookups(catalog: new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)), activities: $activities),
 			userSession: $session,
 			logger: new NullLogger()
 		);

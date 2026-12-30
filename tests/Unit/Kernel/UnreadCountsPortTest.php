@@ -47,7 +47,7 @@ final class UnreadCountsPortTest extends TestCase {
 	}
 
 	public function testTheProcessesMapBindsThePortToTheCounter(): void {
-		$this->assertSame(UnreadCountCalculator::class, FlowWiring::BINDINGS[UnreadCountsInterface::class]);
+		$this->assertSame(UnreadCountCalculator::class, FlowWiring::bindings()[UnreadCountsInterface::class]);
 	}
 
 	public function testTheReadStateHandsTheReadersSeenMomentsToThePort(): void {

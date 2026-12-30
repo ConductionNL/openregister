@@ -106,6 +106,21 @@ final class ReadRuleRequests {
 	}//end admits()
 
 	/**
+	 * Whether the caller reads without a rule: an administrator, or the object's owner.
+	 *
+	 * @return bool True for a bypass; false for a caller who is not signed in.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 */
+	public function bypassesRules(): bool {
+		if ($this->caller->userId === null) {
+			return false;
+		}
+
+		return $this->caller->isAdministrator() === true || $this->object->getOwner() === $this->caller->userId;
+	}//end bypassesRules()
+
+	/**
 	 * The data a `match` clause reads: the entity's own envelope, as the permission check builds it.
 	 *
 	 * @return array<string, mixed>

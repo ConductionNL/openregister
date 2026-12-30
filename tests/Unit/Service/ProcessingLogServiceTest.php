@@ -42,8 +42,9 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Service\ProcessingLogLookups;
 use OCA\OpenRegister\Service\ProcessingLogService;
-use OCA\OpenRegister\Service\ProcessingRead;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -60,7 +61,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Db\ProcessingLogEntry
  * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\ProcessingRead
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead
  * @uses \OCA\OpenRegister\Service\ReadCaptureRun
  * @uses \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
  * @uses \OCA\OpenRegister\Db\JsonArrayColumn
@@ -115,8 +116,7 @@ class ProcessingLogServiceTest extends TestCase {
 
 		$this->service = new ProcessingLogService(
 			logMapper: $this->logMapper,
-			vrwMapper: $this->vrwMapper,
-			catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
+			lookups: new ProcessingLogLookups(catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)), activities: $this->vrwMapper),
 			userSession: $this->userSession,
 			logger: new NullLogger()
 		);

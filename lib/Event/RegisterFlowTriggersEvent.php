@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+ * @spec openspec/specs/flow-triggers/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Collects the flow triggers other apps contribute to the event catalog.
  *
- * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+ * @spec openspec/specs/flow-triggers/spec.md
  */
 class RegisterFlowTriggersEvent extends Event {
 
@@ -56,7 +56,7 @@ class RegisterFlowTriggersEvent extends Event {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
 	public function addTrigger(string $id, string $label, string $group): void {
 		$this->triggers[] = ['id' => $id, 'label' => $label, 'group' => $group];
@@ -67,7 +67,7 @@ class RegisterFlowTriggersEvent extends Event {
 	 *
 	 * @return list<array{id: string, label: string, group: string}>
 	 *
-	 * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
 	public function getTriggers(): array {
 		return $this->triggers;

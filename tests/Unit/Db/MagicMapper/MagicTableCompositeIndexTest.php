@@ -18,11 +18,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicIndexDeclarations;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
@@ -88,7 +90,7 @@ class MagicTableCompositeIndexTest extends TestCase {
 		$db->method('prepare')->willReturn($prepared);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		return new MagicTableIndexer($db, $logger, new MagicPgTrgmProbe($db, $logger));
+		return new MagicTableIndexer(new MagicPostgresIndexes($db, $logger, new MagicPgTrgmProbe($db, $logger)));
 	}//end indexer()
 
 	/**
@@ -203,6 +205,6 @@ class MagicTableCompositeIndexTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAnnotationIsADeclaredKey(): void {
-		$this->assertContains('x-openregister-indexes', Schema::ANNOTATION_VOCABULARY);
+		$this->assertContains('x-openregister-indexes', AnnotationVocabulary::keys());
 	}//end testTheAnnotationIsADeclaredKey()
 }//end class

@@ -35,6 +35,20 @@ use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
  */
 class OutboundAddressGuard implements OutboundAddressesInterface {
 	/**
+	 * How often an empty lookup is asked again before the host counts as unresolved.
+	 *
+	 * @var int
+	 */
+	public const LOOKUP_RETRIES = 2;
+
+	/**
+	 * The wait before the first retry, in microseconds; the second waits twice as long.
+	 *
+	 * @var int
+	 */
+	private const LOOKUP_BACKOFF_MICROSECONDS = 100000;
+
+	/**
 	 * The first 12 bytes of the IPv6 forms whose last 4 bytes are an IPv4 address.
 	 *
 	 * @var array<string>
@@ -46,37 +60,6 @@ class OutboundAddressGuard implements OutboundAddressesInterface {
 		"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
 		// NAT64, 64:ff9b::/96.
 		"\x00\x64\xff\x9b\x00\x00\x00\x00\x00\x00\x00\x00",
-	];
-
-	/**
-	 * Ranges that are not routable on the open internet.
-	 *
-	 * The IPv4 documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24)
-	 * are not listed: nothing internal lives there.
-	 *
-	 * @var array<string>
-	 */
-	private const INTERNAL_RANGES = [
-		'0.0.0.0/8',
-		'10.0.0.0/8',
-		'100.64.0.0/10',
-		'127.0.0.0/8',
-		'169.254.0.0/16',
-		'172.16.0.0/12',
-		'192.0.0.0/24',
-		'192.168.0.0/16',
-		'198.18.0.0/15',
-		'224.0.0.0/4',
-		'240.0.0.0/4',
-		'::/128',
-		'::1/128',
-		'2001:db8::/32',
-		'64:ff9b:1::/48',
-		'100::/64',
-		'fc00::/7',
-		'fe80::/10',
-		'fec0::/10',
-		'ff00::/8',
 	];
 
 	/**
@@ -96,8 +79,29 @@ class OutboundAddressGuard implements OutboundAddressesInterface {
 			return [$lookupHost];
 		}
 
-		return $this->resolve(host: $lookupHost);
+		// A lookup can fail for a moment (a busy resolver); an empty answer is asked again before it counts.
+		$addresses = $this->resolve(host: $lookupHost);
+		for ($retry = 1; $addresses === [] && $retry <= self::LOOKUP_RETRIES; $retry++) {
+			$this->pause(retry: $retry);
+			$addresses = $this->resolve(host: $lookupHost);
+		}
+
+		return $addresses;
 	}//end addressesOf()
+
+
+	/**
+	 * Wait before a lookup is asked again: a little longer on each retry.
+	 *
+	 * @param int $retry The retry about to be made, from 1.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude address classification shared by the outbound URL checks.
+	 */
+	protected function pause(int $retry): void {
+		usleep(microseconds: (self::LOOKUP_BACKOFF_MICROSECONDS * $retry));
+	}//end pause()
 
 
 	/**
@@ -121,7 +125,7 @@ class OutboundAddressGuard implements OutboundAddressesInterface {
 			return true;
 		}
 
-		return $this->inAnyRange(ipAddress: $address, ranges: self::INTERNAL_RANGES);
+		return $this->inAnyRange(ipAddress: $address, ranges: self::internalRanges());
 	}//end isInternal()
 
 
@@ -255,4 +259,20 @@ class OutboundAddressGuard implements OutboundAddressesInterface {
 
 		return $mask;
 	}//end prefixMask()
+
+	/**
+	 * Ranges that are not routable on the open internet, read once per process
+	 * from outbound-internal-ranges.json beside this class.
+	 *
+	 * The IPv4 documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24)
+	 * are not listed: nothing internal lives there.
+	 *
+	 * @return array<string> The ranges, in CIDR notation
+	 */
+	private static function internalRanges(): array {
+		static $ranges = null;
+		$ranges ??= json_decode((string) file_get_contents(__DIR__ . '/outbound-internal-ranges.json'), true, 2, JSON_THROW_ON_ERROR);
+
+		return $ranges;
+	}//end internalRanges()
 }//end class

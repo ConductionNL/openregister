@@ -146,7 +146,7 @@ final class PreviewUrlTemplate {
 	 */
 	private static function checkedSample(string $template): string {
 		self::refuseUnknownPlaceholder(template: $template);
-		$sample = self::fill(template: $template, uuid: 'uuid', version: 'version', token: 'token');
+		$sample = self::fill(template: $template, values: ['uuid' => 'uuid', 'version' => 'version', 'token' => 'token']);
 		if (str_contains($sample, '{') === true || str_contains($sample, '}') === true) {
 			throw new InvalidArgumentException('previewUrl has an unbalanced brace; use ' . self::placeholderList() . '.');
 		}
@@ -176,22 +176,20 @@ final class PreviewUrlTemplate {
 	/**
 	 * The template with its placeholders filled, each value URL-encoded.
 	 *
-	 * @param string $template The template.
-	 * @param string $uuid     The object uuid.
-	 * @param string $version  The draft key.
-	 * @param string $token    The preview link's anchor.
+	 * @param string                                             $template The template.
+	 * @param array{uuid: string, version: string, token: string} $values   The object uuid, the draft key and the preview link's anchor.
 	 *
 	 * @return string The URL.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
-	public static function fill(string $template, string $uuid, string $version, string $token): string {
+	public static function fill(string $template, array $values): string {
 		return strtr(
 			$template,
 			[
-				'{uuid}'    => rawurlencode($uuid),
-				'{version}' => rawurlencode($version),
-				'{token}'   => rawurlencode($token),
+				'{uuid}'    => rawurlencode($values['uuid']),
+				'{version}' => rawurlencode($values['version']),
+				'{token}'   => rawurlencode($values['token']),
 			]
 		);
 	}//end fill()

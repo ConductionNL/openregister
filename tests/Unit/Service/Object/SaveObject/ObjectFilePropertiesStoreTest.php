@@ -237,4 +237,50 @@ class ObjectFilePropertiesStoreTest extends TestCase {
 		$this->properties()->clearImage($object, $this->schema);
 		$this->assertNull($object->getImage());
 	}//end testTheImageIsClearedOnlyForAFileImageField()
+
+	/**
+	 * A file property the handler leaves as the saved object holds it (an empty list) writes the object no second time.
+	 *
+	 * @return void
+	 */
+	public function testAFilePropertyThatHoldsNoFileWritesNothingMore(): void {
+		$files = $this->createMock(FilePropertyHandler::class);
+		$files->method('isFileInSchema')->willReturnCallback(fn (?Schema $schema, ?string $name): bool => $name === 'photo');
+		$files->method('handleFileProperty')->willReturnCallback(static function (ObjectFileWrite $write, string $name): void {
+		});
+		$this->files = $files;
+		$this->schema->setConfiguration([]);
+		$this->objects->expects($this->never())->method('update');
+
+		$write = $this->write(data: ['photo' => [], 'name' => 'Ann']);
+		$write->entity->setObject(['photo' => [], 'name' => 'Ann']);
+		$this->assertSame($write->entity, $this->properties()->storeForCreate($write));
+
+		$updated = new ObjectEntity();
+		$updated->setObject(['photo' => [], 'name' => 'Ann']);
+		$run = new ObjectUpdateRun();
+		$run->schema = $this->schema;
+		$run->data = ['photo' => [], 'name' => 'Ann'];
+		$this->assertSame($updated, $this->properties()->storeForUpdate($run, $updated));
+	}//end testAFilePropertyThatHoldsNoFileWritesNothingMore()
+
+	/**
+	 * Values in step still write the object again when its image has to be cleared for a file image field.
+	 *
+	 * @return void
+	 */
+	public function testAnImageToClearStillWritesTheObject(): void {
+		$files = $this->createMock(FilePropertyHandler::class);
+		$files->method('isFileInSchema')->willReturnCallback(fn (?Schema $schema, ?string $name): bool => $name === 'photo');
+		$files->method('handleFileProperty')->willReturnCallback(static function (ObjectFileWrite $write, string $name): void {
+		});
+		$this->files = $files;
+		$this->objects->expects($this->once())->method('update')->willReturnArgument(0);
+
+		$write = $this->write(data: ['photo' => 7]);
+		$write->entity->setObject(['photo' => 7]);
+		$this->properties()->storeForCreate($write);
+
+		$this->assertNull($write->entity->getImage());
+	}//end testAnImageToClearStillWritesTheObject()
 }//end class

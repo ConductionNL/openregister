@@ -39,20 +39,34 @@ use OCP\IDBConnection;
  */
 final readonly class DsarStores {
 	/**
+	 * Loads found objects.
+	 *
+	 * @var ObjectReaderInterface
+	 */
+	public ObjectReaderInterface $objects;
+
+	/**
+	 * Stores an erased or rectified object.
+	 *
+	 * @var ObjectWriterInterface
+	 */
+	public ObjectWriterInterface $writer;
+
+	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param IDBConnection                        $db           Database connection for the GdprEntity and entity_relations lookup.
-	 * @param ObjectReaderInterface                $objects      Loads found objects.
-	 * @param ObjectWriterInterface                $writer       Stores an erased or rectified object.
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper    Resolves the configured DSAR activity reference.
-	 * @param IAppConfig                           $appConfig    App-config reader.
+	 * @param IDBConnection                        $db        Database connection for the GdprEntity and entity_relations lookup.
+	 * @param DsarObjectAccess                     $access    Loads found objects and stores an erased or rectified one.
+	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper Resolves the configured DSAR activity reference.
+	 * @param IAppConfig                           $appConfig App-config reader.
 	 */
 	public function __construct(
 		public IDBConnection $db,
-		public ObjectReaderInterface $objects,
-		public ObjectWriterInterface $writer,
+		DsarObjectAccess $access,
 		public VerwerkingsactiviteitMapperInterface $vrwMapper,
 		public IAppConfig $appConfig,
 	) {
+		$this->objects = $access->objects;
+		$this->writer  = $access->writer;
 	}//end __construct()
 }//end class

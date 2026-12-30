@@ -204,17 +204,22 @@ class ContactsObjectSourceProvider implements ObjectSourceProvider {
 			return [];
 		}
 
-		return array_values(
-			array_filter(
-				$contacts,
-				static function ($contact) {
-					return is_array($contact) === true
-						&& ($contact['isLocalSystemBook'] ?? false) !== true
-						&& ($contact['UID'] ?? '') !== '';
-				}
-			)
-		);
+		return array_values(array_filter($contacts, self::isListed(...)));
 	}//end readContacts()
+
+	/**
+	 * Whether a search result is a contact this projection lists: an array with
+	 * a UID, not from the system address book (the user directory).
+	 *
+	 * @param mixed $contact One search result.
+	 *
+	 * @return bool True when the contact is listed.
+	 */
+	private static function isListed(mixed $contact): bool {
+		return is_array($contact) === true
+			&& ($contact['isLocalSystemBook'] ?? false) !== true
+			&& ($contact['UID'] ?? '') !== '';
+	}//end isListed()
 
 	/**
 	 * Normalise a vCard EMAIL value (string or array) to a single address.

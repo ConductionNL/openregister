@@ -81,8 +81,8 @@ class ObjectPropertyFields {
 	private function carried(RegisterSchema $schema, array $properties): array {
 		return array_filter(
 			$properties,
-			fn (array $property, int|string $name): bool => $this->typeMapper->mayCarryField(schema: $schema, property: (string)$name),
-			ARRAY_FILTER_USE_BOTH
+			fn (int|string $name): bool => $this->typeMapper->mayCarryField(schema: $schema, property: (string)$name),
+			ARRAY_FILTER_USE_KEY
 		);
 	}//end carried()
 

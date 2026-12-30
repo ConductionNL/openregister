@@ -36,7 +36,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+ * @spec openspec/specs/flow-run-summary/spec.md
  */
 class FlowRunSummaryReaderTest extends TestCase {
 
@@ -98,8 +98,7 @@ class FlowRunSummaryReaderTest extends TestCase {
 		$since = new DateTime('2026-12-07T00:00:00Z');
 		$this->mapper->expects($this->once())->method('countSinceByFlow')
 			->with(
-				['a', 'b'],
-				$this->identicalTo($since),
+				$this->callback(static fn (FlowActivityWindow $w): bool => $w->flowIds === ['a', 'b'] && $w->since === $since),
 				$this->callback(static fn (FlowRunViewer $v): bool => $v->requesterUid === null && $v->ownedFlowIds === [])
 			)
 			->willReturn(['b' => 2]);
@@ -115,7 +114,6 @@ class FlowRunSummaryReaderTest extends TestCase {
 		$this->owner->method('idsOwnedByCaller')->willReturn(['a']);
 		$this->mapper->expects($this->once())->method('countSinceByFlow')
 			->with(
-				$this->anything(),
 				$this->anything(),
 				$this->callback(static fn (FlowRunViewer $v): bool => $v->requesterUid === 'alice' && $v->ownedFlowIds === ['a'])
 			)
@@ -143,7 +141,7 @@ class FlowRunSummaryReaderTest extends TestCase {
 		$this->signIn('admin', true);
 		$ids = array_map(static fn (int $i): string => 'f' . $i, range(1, 250));
 		$this->mapper->expects($this->once())->method('countSinceByFlow')
-			->with($this->callback(static fn (array $flowIds): bool => count($flowIds) === FlowRunSummaryReader::MAX_FLOWS), $this->anything(), $this->anything())
+			->with($this->callback(static fn (FlowActivityWindow $w): bool => count($w->flowIds) === FlowRunSummaryReader::MAX_FLOWS), $this->anything())
 			->willReturn([]);
 		$this->mapper->method('latestRunsByFlow')->willReturn([]);
 

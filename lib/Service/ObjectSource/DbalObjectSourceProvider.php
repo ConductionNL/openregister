@@ -38,9 +38,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
-use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
+use OCA\OpenRegister\Service\Dbal\DbalSourceKeys;
 use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
@@ -177,7 +177,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	#[\Override]
 	public function getId(): string {
-		return DatabaseIntrospectionService::PROVIDER_ID;
+		return DbalSourceKeys::PROVIDER_ID;
 	}//end getId()
 
 	/**
@@ -648,9 +648,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * columns cannot be changed (400). Zero affected rows surfaces as the same
 	 * 404 an absent native object produces.
 	 *
-	 * @param SourcedTable $source The register, the sourced schema and its object-source `config` block.
-	 * @param string $id The object id (external key).
-	 * @param array<string, mixed> $data The validated object data.
+	 * @param SourcedTable        $source The register, the sourced schema and its object-source `config` block.
+	 * @param SourcedObjectUpdate $update The object id (external key) and the validated object data.
 	 *
 	 * @return ObjectEntity The updated virtual object as re-read.
 	 *
@@ -659,8 +658,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	#[\Override]
-	public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
-		return $this->updateObject(ref: $this->ref(source: $source, id: $id), data: $data);
+	public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
+		return $this->updateObject(ref: $this->ref(source: $source, id: $update->id), data: $update->data);
 	}//end update()
 
 	/**
