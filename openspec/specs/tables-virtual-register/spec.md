@@ -26,7 +26,7 @@ public API.
 - **WHEN** `GET /api/objects/{register}/{schema}` is requested
 - **THEN** each Tables row is returned as a virtual object with cells mapped to schema properties by column
 - **AND** no row is written to any OpenRegister magic table.
-- `@e2e exclude` Backend provider contract, covered in part: phpunit:Service\ObjectSource\TablesObjectSourceProviderTest::testFindAllPushesPaginationAndMaps (the bound table's rows are read through the reader with the page pushed down, and each row's cells are mapped to the schema's properties by column). The HTTP route and the absence of a magic-table write are not asserted here.
+- `@e2e exclude` Backend provider contract: phpunit:Service\Object\GetObjectTablesSourceListTest::testEveryRowIsAVirtualObjectWithItsCellsByColumn (GetObject::findAll on a schema bound to table 5 returns each row as a virtual object with its cells mapped to the schema's properties by column, through the real Tables provider, and the magic mapper receives no call, read or write) and ::testAnEmptyTableListsNothingAndLeavesTheMagicTableAlone; phpunit:Service\ObjectSource\TablesObjectSourceProviderTest::testFindAllPushesPaginationAndMaps (the page is pushed down to the reader). The HTTP route itself is not asserted here.
 
 #### Scenario: Single object find by row id
 - **GIVEN** a schema bound to a Tables table holding row `<ROW_ID>`
