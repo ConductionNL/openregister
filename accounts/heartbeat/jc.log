@@ -1604,3 +1604,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T10:32:39Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:47:14Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:28:47Z jc-4 end ConductionNL/openregister#16959 five slice PRs (#22362, #22372, #22381, #22398, #22426), 14 units; blocked temporal stories (6 apps) relabelled blocked
+- 2026-12-30T11:28:47Z jc-4 run-end 39m reason:other: time used, slices pushed stories:ConductionNL/openregister#16959
