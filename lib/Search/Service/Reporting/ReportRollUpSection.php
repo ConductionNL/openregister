@@ -49,7 +49,8 @@ class ReportRollUpSection {
 	 *
 	 * @return array<string, mixed>|null The block, or null when the section does not roll up.
 	 *
-	 * @throws InvalidArgumentException When `rollUp` is not an object, names no `key`, or is combined with `columnBy` or `minGroupSize`.
+	 * @throws InvalidArgumentException When `rollUp` is not an object, names no `key`, has a `sign` other than 1 or -1,
+	 *                                   or is combined with `columnBy` or `minGroupSize`.
 	 *
 	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
 	 */
@@ -63,12 +64,29 @@ class ReportRollUpSection {
 			throw new InvalidArgumentException('A `rollUp` MUST be an object naming the node property `key`');
 		}
 
+		self::assertSign(rollUp: $rollUp);
+
 		if (self::shapesGroups(section: $section) === true) {
 			throw new InvalidArgumentException('A `rollUp` section cannot also have `columnBy` or `minGroupSize`');
 		}
 
 		return $rollUp;
 	}//end config()
+
+	/**
+	 * Refuse a `rollUp.sign` that is not 1 or -1.
+	 *
+	 * @param array<string, mixed> $rollUp The `rollUp` block.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the sign is any other value.
+	 */
+	private static function assertSign(array $rollUp): void {
+		if (in_array(($rollUp['sign'] ?? 1), [1, -1], true) === false) {
+			throw new InvalidArgumentException('A `rollUp` `sign` MUST be 1 or -1');
+		}
+	}//end assertSign()
 
 	/**
 	 * Whether a `rollUp` block is an object that names a non-empty node property `key`.
@@ -113,7 +131,7 @@ class ReportRollUpSection {
 			$amounts[(string)($group['key'] ?? '')] = $group['value'] ?? null;
 		}
 
-		$options = ['signs' => ($rollUp['signs'] ?? []), 'depth' => ($rollUp['depth'] ?? null)];
+		$options = ['sign' => ($rollUp['sign'] ?? 1), 'signs' => ($rollUp['signs'] ?? []), 'depth' => ($rollUp['depth'] ?? null)];
 		if (is_array($options['signs']) === false) {
 			$options['signs'] = [];
 		}
