@@ -83,14 +83,22 @@ final class PatternConstraint implements ConstraintComponent {
 			return $input->values();
 		}
 
-		return array_values(
-			array_filter(
-				$input->values(),
-				static function (Resource|Literal $value) use ($pcre): bool {
-					$text = (new TermText())->of(node: $value);
-					return $text === null || preg_match($pcre, $text) !== 1;
-				}
-			)
-		);
+		return array_values(array_filter($input->values(), static fn (Resource|Literal $value): bool => self::misses(value: $value, pcre: $pcre)));
 	}//end validate()
+
+	/**
+	 * Whether a value node fails the pattern: it has no text, or its text does not match.
+	 *
+	 * @param Resource|Literal $value The value node.
+	 * @param string           $pcre  The pattern as a PCRE expression.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private static function misses(Resource|Literal $value, string $pcre): bool {
+		$text = (new TermText())->of(node: $value);
+
+		return $text === null || preg_match($pcre, $text) !== 1;
+	}//end misses()
 }//end class

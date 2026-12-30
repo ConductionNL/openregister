@@ -85,7 +85,7 @@ final class ClassConstraint implements ConstraintComponent {
 		foreach ($parameters[$this->parameters()[0]] ?? [] as $class) {
 			$accepted = $this->withSubclasses(data: $input->data(), class: (string)$class['value']);
 			foreach ($input->values() as $value) {
-				if ($this->isInstance(data: $input->data(), node: $value, classes: $accepted) === false) {
+				if (array_intersect_key($this->typesOf(data: $input->data(), node: $value), $accepted) === []) {
 					$results[] = $value;
 				}
 			}
@@ -95,53 +95,73 @@ final class ClassConstraint implements ConstraintComponent {
 	}//end validate()
 
 	/**
-	 * Whether a node has a type among the accepted classes.
+	 * The classes a node is declared an instance of, as a set of IRIs; a literal has none.
 	 *
-	 * @param Graph                $data    The data graph.
-	 * @param Resource|Literal     $node    The value node.
-	 * @param array<string, true>  $classes The accepted class IRIs.
+	 * @param Graph            $data The data graph.
+	 * @param Resource|Literal $node The node.
 	 *
-	 * @return bool
+	 * @return array<string, true>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	private function isInstance(Graph $data, Resource|Literal $node, array $classes): bool {
+	private function typesOf(Graph $data, Resource|Literal $node): array {
 		if ($node instanceof Literal) {
-			return false;
+			return [];
 		}
 
+		$types = [];
 		foreach ($data->all($node->getUri(), '<'.self::RDF_TYPE.'>') as $type) {
-			if ($type instanceof Resource && isset($classes[$type->getUri()]) === true) {
-				return true;
+			if ($type instanceof Resource) {
+				$types[$type->getUri()] = true;
 			}
 		}
 
-		return false;
-	}//end isInstance()
+		return $types;
+	}//end typesOf()
 
 	/**
-	 * The class and every class the data graph declares a subclass of it.
+	 * A class and every class below it through rdfs:subClassOf in the data graph, as a set of IRIs.
 	 *
 	 * @param Graph  $data  The data graph.
 	 * @param string $class The class IRI.
 	 *
 	 * @return array<string, true>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	private function withSubclasses(Graph $data, string $class): array {
 		$found    = [$class => true];
 		$frontier = [$class];
 		while ($frontier !== []) {
-			$next = [];
-			foreach ($frontier as $parent) {
-				foreach ($data->all($parent, '^<'.self::SUBCLASS_OF.'>') as $child) {
-					if ($child instanceof Resource && isset($found[$child->getUri()]) === false) {
-						$found[$child->getUri()] = true;
-						$next[] = $child->getUri();
-					}
-				}
+			$frontier = array_values(array_diff($this->childrenOf(data: $data, parents: $frontier), array_keys($found)));
+			foreach ($frontier as $child) {
+				$found[$child] = true;
 			}
-
-			$frontier = $next;
 		}
 
 		return $found;
 	}//end withSubclasses()
+
+	/**
+	 * The direct subclasses of the given classes, as IRIs without repeats.
+	 *
+	 * @param Graph              $data    The data graph.
+	 * @param array<int, string> $parents The class IRIs.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private function childrenOf(Graph $data, array $parents): array {
+		$children = [];
+		foreach ($parents as $parent) {
+			foreach ($data->all($parent, '^<'.self::SUBCLASS_OF.'>') as $child) {
+				if ($child instanceof Resource) {
+					$children[] = $child->getUri();
+				}
+			}
+		}
+
+		return array_values(array_unique($children));
+	}//end childrenOf()
 }//end class
