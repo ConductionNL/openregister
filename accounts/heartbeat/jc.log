@@ -1804,3 +1804,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T18:39:45Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:47:50Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:25:59Z jc-4 end ConductionNL/thematiq#4332 PR thematiq#4337 opened; reviewed learniq#4392 and openregister#22488 (approved)
+- 2026-12-30T19:25:59Z jc-4 run-end 38m reason:other: budget of the run used, 2 reviews and thematiq#4337 posted stories:ConductionNL/thematiq#4332
