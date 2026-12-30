@@ -169,8 +169,8 @@ final class IntegrationProviderCalls {
 	 *
 	 * @param ObjectRef                                                               $ref  The object the linked thing is created on.
 	 * @param array{integrationId: string, payload: array<string, mixed>, key: string} $call The integration, the payload and
-	 *                                                                                        the Idempotency-Key (empty when
-	 *                                                                                        none was sent).
+	 *                                                                                       the Idempotency-Key (empty when
+	 *                                                                                       none was sent).
 	 *
 	 * @return IntegrationCreateRequest The create call.
 	 *
