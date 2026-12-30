@@ -25,12 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\DocumentCopySlot;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\DocumentCopySlot
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentCopySlot::class)]
 class DocumentCopySlotTest extends TestCase {
 
 	/**
