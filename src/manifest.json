@@ -240,6 +240,13 @@
             "label": "View error",
             "show": "extractionError",
             "when": { "extractionStatus": "failed" }
+          },
+          {
+            "id": "share",
+            "label": "Share by link",
+            "dialog": "FileAccessLinksModal",
+            "dialogProp": "file",
+            "whenPresent": ["objectUuid"]
           }
         ]
       }

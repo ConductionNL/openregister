@@ -13,6 +13,7 @@ import { createApp, h } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import customComponents from './customComponents.js'
+import modalEntries from './modalEntries.js'
 import appIcons from './icons.js'
 import { ensureIntegrationRegistry } from './integrations/bootstrap.js'
 import bundledManifest from './manifest.json'
@@ -404,7 +405,7 @@ const router = createRouter({
 // report by e-mail) join the registry as `kind: 'handler'` entries: CnIndexPage
 // resolves a handler name there first, and the legacy `customComponents` prop
 // is deprecated for v2 manifests (ADR-036, a console warning on every load).
-const registryProp = { ...registry, ...handlerEntries(customComponents) }
+const registryProp = { ...registry, ...modalEntries, ...handlerEntries(customComponents) }
 const pageTypesProp = { ...defaultPageTypes }
 
 const app = createApp({

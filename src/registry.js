@@ -81,7 +81,6 @@ export default {
 	),
 	ObjectsIndex: page(() => import('./views/object/ObjectsIndex.vue')),
 	SearchIndex: page(() => import('./views/search/SearchIndex.vue')),
-	FilesIndex: page(() => import('./views/files/FilesIndex.vue')),
 	ConfigurationsIndex: page(
 		() => import('./views/configuration/ConfigurationsIndex.vue'),
 	),
