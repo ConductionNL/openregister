@@ -8605,7 +8605,7 @@
   "lib/Service/Gdpr/Seam/ProviderSet.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 32, "s": [0, 0, 0], "sha": "bc9818765a84"},
   "lib/Service/Gdpr/Seam/SeamStatusSet.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 13, "s": [0, 0, 0], "sha": "f8e7d1818e9f"},
   "lib/Service/Gdpr/Subject/SubjectDeclaredFieldIndex.php": {"c": [0, 0, 0], "i": [33, 0, 0], "lang": "php", "loc": 138, "s": [0, 0, 0], "sha": "c8d8ab901ef3"},
-  "lib/Service/Gdpr/Subject/SubjectDraftTextIndex.php": {"c": [15, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 127, "s": [0, 0, 0], "sha": "bf84818ce174"},
+  "lib/Service/Gdpr/Subject/SubjectDraftTextIndex.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 130, "s": [0, 0, 0], "sha": "7c4e1c3e5b37"},
   "lib/Service/Gdpr/Subject/SubjectEntityIndex.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 81, "s": [0, 0, 0], "sha": "b026784ffd30"},
   "lib/Service/Gdpr/Subject/SubjectObjectLoader.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 40, "s": [21, 0, 0], "sha": "81b47bda5476"},
   "lib/Service/Gdpr/Subject/SubjectObjectWriter.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 37, "s": [0, 0, 0], "sha": "c894a5ba25c5"},
