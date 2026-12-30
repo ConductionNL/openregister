@@ -38,18 +38,20 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `ScopedPropertyGovernance`.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedField
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyCensus
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyCensus::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 class ScopedPropertyGovernanceTest extends TestCase {
 	use AdminFollowsGroups;
 

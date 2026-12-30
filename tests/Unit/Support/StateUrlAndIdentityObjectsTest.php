@@ -59,7 +59,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\StateFieldVersion::class)]
 #[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchProviderClaim::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchProviderDisplay::class)]
 final class StateUrlAndIdentityObjectsTest extends TestCase {

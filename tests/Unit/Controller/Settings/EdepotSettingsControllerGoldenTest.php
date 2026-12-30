@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\Edepot\Transport\SftpTransport;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\EdepotSettingsControllerFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,13 +49,12 @@ use TypeError;
  * the recording with fixtures/edepot-settings-golden.json. A TypeError that
  * escapes an action is recorded by class only.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\Settings\EdepotSettingsController
- * @uses \OCA\OpenRegister\Controller\Support\ConnectionReporting
- * @uses \OCA\OpenRegister\Controller\Support\EdepotSettingsDomain
- * @uses \OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Settings\EdepotSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConnectionReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EdepotSettingsDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EdepotSettingsControllerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/edepot-settings-golden.json';
 

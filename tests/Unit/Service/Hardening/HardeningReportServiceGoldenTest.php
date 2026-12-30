@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
@@ -35,18 +37,16 @@ use OCA\OpenRegister\Service\Hardening\PlatformSecurityReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningReportService
- * @uses   \OCA\OpenRegister\Service\Hardening\HardeningControl
- * @uses   \OCA\OpenRegister\Service\Hardening\HardeningPolicy
- * @uses   \OCA\OpenRegister\Service\Hardening\ThrottledSurfaces
- * @uses \OCA\OpenRegister\Service\Hardening\FloorRule
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningControlLabel
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningPosture
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningReading
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningSettingsStore
- * @uses \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningReportService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\ThrottledSurfaces::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\FloorRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningSettingsStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class)]
 class HardeningReportServiceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/hardening-report-service-golden.json';

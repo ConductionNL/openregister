@@ -36,18 +36,18 @@ use OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransport;
 use OCA\OpenRegister\Service\Edepot\Transport\RestApiTransport;
 use OCA\OpenRegister\Service\Edepot\Transport\SftpTransport;
 use OCA\OpenRegister\Service\Edepot\Transport\TransportResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\Transport\RestApiTransport
- * @covers \OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransport
- * @covers \OCA\OpenRegister\Service\Edepot\Transport\SftpTransport
- * @uses   \OCA\OpenRegister\Service\Edepot\Transport\TransportResult
- * @uses   \OCA\OpenRegister\Service\Edepot\Transport\HttpSipTransport
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\Transport\RestApiTransport::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransport::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\Transport\SftpTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\Transport\TransportResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\Transport\HttpSipTransport::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TransportSendGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/transport-send-golden.json';

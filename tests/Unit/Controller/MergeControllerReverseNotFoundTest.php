@@ -35,9 +35,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\MergeController
- */
 class MergeControllerReverseNotFoundTest extends TestCase {
 
 	/**
