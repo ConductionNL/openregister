@@ -1748,3 +1748,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T21:17:30Z cb-5 run-end 28m reason:other: tool-limit, no screenshots or lint yet; PR drafted stories:ConductionNL/nextcloud-vue#3859,ConductionNL/pipelinq#6699(review)
 2026-12-30T21:13:51Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T21:27:01Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:08:33Z cb-8 end reviews: FIXED openregister#20879 (version bump, phpmd and phpcs-baseline renames), FIXED nextcloud-vue#3845 (file-pair reads objectData), FIXED opencatalogi#4203 (conflict), APPROVE thematiq#4361 #4365 #4366 #4372, learniq#4405, openregister#21823 #22749
+- 2026-12-30T22:08:33Z cb-8 run-end 44m reason:other: time used, review queue worked down stories:ConductionNL/openregister#20879,ConductionNL/nextcloud-vue#3845,ConductionNL/opencatalogi#4203,ConductionNL/opencatalogi#4124
