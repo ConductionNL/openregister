@@ -12,13 +12,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
-use OCA\OpenRegister\Db\MagicMapper\QuotedSqlColumn;
+use OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\QuotedSqlColumn
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\JsonArrayContainment
  * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MagicSearchHandlerArrayContainsTest extends TestCase {
@@ -59,13 +60,13 @@ final class MagicSearchHandlerArrayContainsTest extends TestCase {
 	 */
 	private static function condition(mixed $value, bool $isPostgres): string {
 		$connection = new class {
-			public function quote(string $value): string {
+			public function quote(mixed $value): string {
 				return "'" . $value . "'";
 			}
 		};
 		$handler = (new ReflectionClass(MagicSearchHandler::class))->newInstanceWithoutConstructor();
 		$method  = new \ReflectionMethod(MagicSearchHandler::class, 'buildArrayPropertyConditionSql');
 
-		return $method->invoke($handler, new QuotedSqlColumn(name: 'tags', connection: $connection), $value, $isPostgres);
+		return $method->invoke($handler, new RawObjectFieldFilter(quotedCol: 'tags', propertyType: 'array', connection: $connection, isPostgres: $isPostgres), $value);
 	}//end condition()
 }//end class
