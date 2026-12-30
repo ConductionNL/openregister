@@ -2540,6 +2540,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T12:33:41Z bb-6 run-end 20m reason:context-full stories:ConductionNL/openregister#22271,ConductionNL/integriq#5956
 - 2026-12-30T12:26:48Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T12:34:00Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:52:46Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:16:36Z bb-2 end ConductionNL/hermiq#2604 slices talk-delivery (#3124) and talk sessions/reactions (#3125); reviews dossiq#11054-11056 approved; versioniq#1487 accepted
 2026-12-30T12:45:58Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T13:12:36Z bb-1 end ConductionNL/hermiq#2604 PRs #3121, #3122, #3123 (unit tests); versioniq#1207 PR #1568 (nine scenarios linked); pipelinq#6584 PR #6625 (unblocks promotion #6604); reviewed hermiq#3062 (APPROVE)
 2026-12-30T12:57:42Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
