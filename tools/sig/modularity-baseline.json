@@ -1137,7 +1137,6 @@
   "lib/Service/Rbac/RbacChecks.php",
   "lib/Service/Rbac/RbacRegistrar.php",
   "lib/Service/Rbac/RevealFlusherInterface.php",
-  "lib/Service/Rbac/ShareGrantProbe.php",
   "lib/Service/Rbac/TokenGrantIssue.php",
   "lib/Service/RecordUpdate.php",
   "lib/Service/Reference/ReferenceCardDeclaration.php",
@@ -1190,7 +1189,7 @@
   "Core": 3169,
   "Files": 70,
   "Integrations": 717,
-  "Kernel": 13371,
+  "Kernel": 13412,
   "Notifications": 279,
   "Platform": 0,
   "Processes": 184,
@@ -1387,6 +1386,7 @@
   "lib/Dto/DeletionEffects.php",
   "lib/Event/AbstractAgentEvent.php",
   "lib/Event/AbstractConfigurationEvent.php",
+  "lib/Event/AbstractGeoFenceMoveEvent.php",
   "lib/Event/AbstractObjectEntityEvent.php",
   "lib/Event/AbstractOrganisationEvent.php",
   "lib/Event/AbstractPersonLinkEvent.php",
@@ -1412,6 +1412,8 @@
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
   "lib/Event/ObjectDeletingEvent.php",
+  "lib/Event/ObjectEnteredGeoFenceEvent.php",
+  "lib/Event/ObjectExitedGeoFenceEvent.php",
   "lib/Event/ObjectLockedEvent.php",
   "lib/Event/ObjectNoteAddedEvent.php",
   "lib/Event/ObjectNoteChangedEvent.php",
@@ -2049,7 +2051,7 @@
   "lib/Support/RouteTemplateSource.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16350,
+ "kernel_loc": 16391,
  "total_loc": 633384,
  "violation_degree": 0.0014
 }
