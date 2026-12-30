@@ -98,9 +98,14 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall;
  *   security decision is independently auditable; the aggregate weighted method
  *   count is a by-product of that decomposition, not of tangled logic.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)     Every public method is one operation of
- *   CredentialBrokerInterface (or the field-aware/background sibling of one). rewriteInjectable()
- *   took the count past ten; it must run behind the same private guards as resolveInjectableFor(),
- *   so moving it to another class would mean exposing those guards.
+ *   CredentialBrokerInterface (or the field-aware/background sibling of one), and each is a
+ *   one-line delegation to the per-call collaborators CredentialGuardParts hands out; the
+ *   count follows the contract, not logic held here.
+ *
+ * Exceptions are documented where they are thrown and on the interfaces: a guard refuses
+ * with the static access-denied exception (a 403), an outbound transport failure is the
+ * upstream exception (a 502), a concurrent field update is the field-conflict exception,
+ * and minting and forgetting raise what CredentialMinting and CredentialRecords document.
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
@@ -153,9 +158,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream status, headers, and body.
 	 *
-	 * @throws CredentialAccessDeniedException When any guard fails closed (mapped to a static 403).
-	 * @throws CredentialUpstreamException When the outbound call fails at the transport level (mapped to a static 502).
-	 *
 	 * @deprecated Use send() with a BrokerCaller and a BrokerOutboundCall; request() leaves in the next major release.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
@@ -190,9 +192,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream answer.
 	 *
-	 * @throws CredentialAccessDeniedException When a guard fails closed.
-	 * @throws CredentialUpstreamException When the outbound call fails at the transport level.
-	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	#[\Override]
@@ -216,9 +215,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @param BrokerOutboundCall $call   The method, path, extra headers and body of the outbound call.
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream answer.
-	 *
-	 * @throws CredentialAccessDeniedException When the user is empty or any guard fails closed.
-	 * @throws CredentialUpstreamException When the outbound call fails at the transport level.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
@@ -280,8 +276,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return string|null The raw secret for an inject-only credential, or null when the credential is a proxy credential.
 	 *
-	 * @throws CredentialAccessDeniedException When Guard 1 or 2 fails, or an inject-only credential has no stored secret.
-	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-token-set-is-never-resolved-app-side
 	 */
@@ -303,8 +297,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @param InjectableSecretRequest $request The credential, the calling app and the identities a sessionless caller asserts.
 	 *
 	 * @return string|null The raw secret for an inject-only credential, or null when the credential is a proxy credential.
-	 *
-	 * @throws CredentialAccessDeniedException When Guard 1 or 2 fails, or an inject-only credential has no stored secret.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-token-set-is-never-resolved-app-side
@@ -328,8 +320,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @param string                  $secret  The new secret.
 	 *
 	 * @return void
-	 *
-	 * @throws CredentialAccessDeniedException When a guard refuses, the credential is not a plain inject-only secret, or the write is refused.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
 	 */
@@ -357,9 +347,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return string The version of the new document.
 	 *
-	 * @throws CredentialFieldConflictException When another write holds the lock or the document changed since it was read.
-	 * @throws CredentialAccessDeniedException  When a guard refuses or the credential does not hold a JSON object.
-	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function updateInjectableFields(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
@@ -382,8 +369,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @param InjectableSecretRequest $request The credential, the calling app and the identities a sessionless caller asserts.
 	 *
 	 * @return array<string, array{value: string, secret: bool}>|null The fields by name, or null for a proxy credential.
-	 *
-	 * @throws CredentialAccessDeniedException When Guard 1 or 2 fails, or an inject-only credential has nothing stored.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
 	 */
@@ -454,10 +439,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return ObjectEntity The persisted credential entity (its `getUuid()` is the credential id / credentialRef).
 	 *
-	 * @throws \InvalidArgumentException When the name is empty, an organisation-scoped mint carries no organisation,
-	 *                                   or the supplied instance host is not a safe public https origin.
-	 * @throws \Throwable When the object save or the vault write fails (the orphaned object is removed first).
-	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-per-account-host-is-pinned-at-mint-and-immutable-afterwards
 	 */
@@ -487,8 +468,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @param string $scope        The scope the secret is stored under.
 	 *
 	 * @return void
-	 *
-	 * @throws \RuntimeException When the object or the secret could not be removed.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
