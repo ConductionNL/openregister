@@ -68,6 +68,17 @@ interface MagicTableMappingInterface extends RegisterSchemaPairsInterface {
 	public function listMagicTableNames(): array;
 
 	/**
+	 * Whether a table exists, answered from SQLite's own catalogue; null elsewhere.
+	 *
+	 * @param string $fullTableName The table name with its prefix.
+	 *
+	 * @return bool|null The answer on SQLite, null on other databases.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
+	 */
+	public function sqliteTableExists(string $fullTableName): ?bool;
+
+	/**
 	 * Check if MagicMapper is enabled for a register+schema combination
 	 *
 	 * @param Register $register The register to check

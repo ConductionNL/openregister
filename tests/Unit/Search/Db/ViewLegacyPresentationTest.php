@@ -18,15 +18,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Db;
 
 use OCA\OpenRegister\Search\Db\View;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A view with no stored presentation is read back as `viewType: table` with
  * no other presentation block, so it renders exactly as before.
- *
- * @covers \OCA\OpenRegister\Search\Db\View
- * @covers \OCA\OpenRegister\Search\Db\ViewFormatting
  */
+#[CoversClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
 class ViewLegacyPresentationTest extends TestCase {
 
 	/**

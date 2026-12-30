@@ -55,24 +55,21 @@ class AnonymisationDerivedCopies {
 	/**
 	 * The derived-copy targets of one record.
 	 *
-	 * A record without a database id has no chunks to reach (they are keyed
-	 * on it), so the content index is left out rather than reached under a
-	 * guessed id.
+	 * The content index is reached by the plan's record uuid, so a record
+	 * without a database id still has its chunks dropped.
 	 *
 	 * @param int|null $objectId The record's database id.
 	 *
 	 * @return list<AnonymisationTarget> The targets.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	public function targetsFor(?int $objectId): array {
-		$targets = [new StateHistoryAnonymisationTarget(history: $this->history)];
-		if ($objectId !== null) {
-			$targets[] = new ContentIndexAnonymisationTarget(chunks: $this->chunks, objectId: $objectId);
-		}
-
-		$targets[] = new VectorAnonymisationTarget(db: $this->db, objectId: $objectId);
-
-		return $targets;
+		return [
+			new StateHistoryAnonymisationTarget(history: $this->history),
+			new ContentIndexAnonymisationTarget(chunks: $this->chunks),
+			new VectorAnonymisationTarget(db: $this->db, objectId: $objectId),
+		];
 	}//end targetsFor()
 }//end class

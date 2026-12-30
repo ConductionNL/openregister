@@ -71,7 +71,7 @@ class SchemaChangelogRecorder implements SchemaChangelogRecorderInterface {
 	 *
 	 * @return SchemaChangelog|null
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	#[\Override]
 	public function latestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
