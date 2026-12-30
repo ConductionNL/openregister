@@ -28,15 +28,16 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Service\Connection\ConnectionHealthParts;
 use OCA\OpenRegister\Service\Connection\ConnectionHealthReportWriter;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The subject, lines and CSV of a connection health report.
- *
- * @covers \OCA\OpenRegister\Service\Connection\ConnectionHealthReportWriter
- * @uses   \OCA\OpenRegister\Service\Connection\ConnectionHealthParts
- * @uses   \OCA\OpenRegister\Service\Connection\ConnectionHealthReport
  */
+#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionHealthReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionHealthParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionHealthReport::class)]
 final class ConnectionHealthReportWriterTest extends TestCase {
 
 	/**

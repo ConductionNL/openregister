@@ -1,4 +1,4 @@
-/**
+/*!
  * Helpers for the workflow progress page: durations in hours and days, the
  * run summary, and the task inbox route behind a step's counts.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { getCanonicalLocale } from '@nextcloud/l10n'
 import { formatDuration, statusLabel, statusVariant } from './flowDetail.js'
 
