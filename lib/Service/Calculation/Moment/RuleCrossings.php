@@ -83,7 +83,7 @@ class RuleCrossings {
 			$field = (string) ($trigger['field'] ?? '');
 			$spec  = ($calculations[$field] ?? null);
 			if (is_array($spec) === false || in_array($field, $steps, true) === true
-				|| $this->temporal->anyTemporal(calculations: [$spec]) === false
+				|| $this->temporal->anyTemporal(calculations: [$field => $spec]) === false
 			) {
 				continue;
 			}

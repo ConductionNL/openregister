@@ -119,7 +119,7 @@ class MomentArming {
 		$properties = $schema->getProperties();
 		$steps      = [];
 		foreach ($this->temporal->materialised(schema: $schema) as $name => $spec) {
-			if ($this->temporal->anyTemporal(calculations: [$spec]) === false) {
+			if ($this->temporal->anyTemporal(calculations: [(string) $name => $spec]) === false) {
 				continue;
 			}
 
