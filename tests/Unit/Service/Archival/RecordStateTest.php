@@ -20,46 +20,46 @@ final class RecordStateTest extends TestCase {
 
 	public function testEveryAliasCanonicalisesToAKnownState(): void {
 		foreach (RecordState::CANONICAL as $alias => $state) {
-			$this->assertContains($state, RecordState::ALL, "alias $alias maps outside the known states");
+			$this->assertContains(needle: $state, haystack: RecordState::ALL, message: "alias $alias maps outside the known states");
 		}
 	}
 
 	public function testTheAliasListIsTheCanonicalMapsKeys(): void {
-		$this->assertEqualsCanonicalizing(array_keys(RecordState::CANONICAL), RecordState::ALL_ALIASES);
+		$this->assertEqualsCanonicalizing(expected: array_keys(RecordState::CANONICAL), actual: RecordState::ALL_ALIASES);
 	}
 
 	public function testEveryStateNameIsItsOwnAlias(): void {
 		foreach (RecordState::ALL as $state) {
-			$this->assertSame($state, RecordState::CANONICAL[$state]);
+			$this->assertSame(expected: $state, actual: RecordState::CANONICAL[$state]);
 		}
 	}
 
 	public function testTheDutchWordsMapToTheSameStatesAsTheEnglishOnes(): void {
-		$this->assertSame(RecordState::SEMI_STATIC, RecordState::CANONICAL['gearchiveerd']);
-		$this->assertSame(RecordState::TRANSFERRED, RecordState::CANONICAL['overgebracht']);
-		$this->assertSame(RecordState::DESTROYED, RecordState::CANONICAL['vernietigd']);
-		$this->assertSame(RecordState::ACTIVE, RecordState::CANONICAL['nog_te_archiveren']);
+		$this->assertSame(expected: RecordState::SEMI_STATIC, actual: RecordState::CANONICAL['gearchiveerd']);
+		$this->assertSame(expected: RecordState::TRANSFERRED, actual: RecordState::CANONICAL['overgebracht']);
+		$this->assertSame(expected: RecordState::DESTROYED, actual: RecordState::CANONICAL['vernietigd']);
+		$this->assertSame(expected: RecordState::ACTIVE, actual: RecordState::CANONICAL['nog_te_archiveren']);
 	}
 
 	public function testOnlyATransferredOrDestroyedRecordIsImmutable(): void {
 		foreach (RecordState::IMMUTABLE_ALIASES as $alias) {
-			$this->assertContains(RecordState::CANONICAL[$alias], [RecordState::TRANSFERRED, RecordState::DESTROYED]);
+			$this->assertContains(needle: RecordState::CANONICAL[$alias], haystack: [RecordState::TRANSFERRED, RecordState::DESTROYED]);
 		}
 
 		foreach (RecordState::ALL_ALIASES as $alias) {
 			if (in_array(RecordState::CANONICAL[$alias], [RecordState::TRANSFERRED, RecordState::DESTROYED], true) === true) {
-				$this->assertContains($alias, RecordState::IMMUTABLE_ALIASES);
+				$this->assertContains(needle: $alias, haystack: RecordState::IMMUTABLE_ALIASES);
 			}
 		}
 	}
 
 	public function testTheSemiStaticAndDestroyedAliasListsMatchTheirStates(): void {
 		foreach (RecordState::SEMI_STATIC_ALIASES as $alias) {
-			$this->assertSame(RecordState::SEMI_STATIC, RecordState::CANONICAL[$alias]);
+			$this->assertSame(expected: RecordState::SEMI_STATIC, actual: RecordState::CANONICAL[$alias]);
 		}
 
 		foreach (RecordState::DESTROYED_ALIASES as $alias) {
-			$this->assertSame(RecordState::DESTROYED, RecordState::CANONICAL[$alias]);
+			$this->assertSame(expected: RecordState::DESTROYED, actual: RecordState::CANONICAL[$alias]);
 		}
 	}
 }
