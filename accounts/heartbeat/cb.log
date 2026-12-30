@@ -1499,4 +1499,12 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T10:56:37Z cb-1 run-end 40m reason:other: story PR opened, time used stories:ConductionNL/openregister#22142
 2026-12-30T11:01:38Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:12:47Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:26:39Z cb-6 end ConductionNL/.github#1233 approved 14 of 16 workflow-sync PRs; claim released
+- 2026-12-30T11:26:39Z cb-6 run-end 20m reason:other: review queue empty, own stories waiting on merges or a stack, no slice started; approved 14 workflow-sync PRs stories:ConductionNL/.github#1233
 2026-12-30T11:19:51Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:27:37Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:27:02Z cb-4 end ConductionNL/dossiq#10771 PR dossiq#11036 opens the four spec corrections plus a 10-test vitest; ConductionNL/launchpad#4810 slice PR launchpad#5301 (DemoSeedDashboards coupling)
+- 2026-12-30T11:27:02Z cb-4 run-end 25m reason:other: remaining launchpad phpmd entries are taken or need multi-class splits, coverage stories left unclaimed stories:ConductionNL/dossiq#10771,ConductionNL/launchpad#4810
+- 2026-12-30T11:32:44Z cb-4 run-end 31m reason:other: no further buildable item in reach (launchpad phpmd and decidiq psalm entries taken or false positives, remaining coverage scenarios need spec updates or unbuilt code) stories:ConductionNL/dossiq#10771,ConductionNL/launchpad#4810,ConductionNL/pipelinq#6588,ConductionNL/decidiq#3477
+- 2026-12-30T11:38:54Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
