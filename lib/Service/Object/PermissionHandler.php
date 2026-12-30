@@ -712,7 +712,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool The verdict after elevation; without an elevation port the person's own verdict stands.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function elevated(bool $verdict, PermissionAsk $ask): bool {
 		if ($verdict === true || $ask->register === null || $ask->register === '') {
@@ -3099,7 +3099,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @throws \OCA\OpenRegister\Exception\ObjectStateWriteException When the object is archived or frozen.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	#[\Override]
 	public function assertFileWritable(ObjectEntity $object): void {
