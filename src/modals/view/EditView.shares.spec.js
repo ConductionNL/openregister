@@ -1,4 +1,4 @@
-/**
+/*!
  * The view edit modal sends its user shares where the server reads them: in
  * the one `sharedWith` list as `{ user, mode }`, next to the group shares,
  * and reads them back from that list (openregister#4046).
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditView from './EditView.vue'
 
 jest.mock('../../components/RbacTable.vue', () => ({}))

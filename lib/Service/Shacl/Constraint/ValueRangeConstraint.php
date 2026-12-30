@@ -83,6 +83,8 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -93,6 +95,8 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -108,6 +112,8 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {

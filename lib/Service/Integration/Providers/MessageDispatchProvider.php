@@ -57,6 +57,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 
 /**
  * Outbound-messaging dispatch integration provider — external,

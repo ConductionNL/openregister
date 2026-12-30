@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
@@ -56,23 +58,28 @@ class AuditTrailMapperReadEntryTest extends TestCase {
 	 * @return AuditTrailMapper
 	 */
 	private function mapper(): AuditTrailMapper {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('not registered'));
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getId')->willReturn('req-1');
 		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('clerk-1');
 		$user->method('getDisplayName')->willReturn('Clerk One');
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new AuditTrailMapper(
-			$this->createMock(IDBConnection::class),
-			new AuditTrailMapperServices($container, $this->createMock(LoggerInterface::class), $session, $request)
+			db: $this->createMock(originalClassName: IDBConnection::class),
+			services: new AuditTrailMapperServices(
+				container: $container,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				userSession: $session,
+				request: $request
+			)
 		);
 	}//end mapper()
 
@@ -107,10 +114,10 @@ class AuditTrailMapperReadEntryTest extends TestCase {
 			details: new AuditedChangeDetails()
 		));
 
-		$this->assertSame('read', $entry->getAction());
-		$this->assertSame('clerk-1', $entry->getUser());
-		$this->assertSame('resident-123', $entry->getObjectUuid());
-		$this->assertSame([], $entry->getChanged() ?? [], 'a read carries no changed fields');
+		$this->assertSame(expected: 'read', actual: $entry->getAction());
+		$this->assertSame(expected: 'clerk-1', actual: $entry->getUser());
+		$this->assertSame(expected: 'resident-123', actual: $entry->getObjectUuid());
+		$this->assertSame(expected: [], actual: $entry->getChanged() ?? [], message: 'a read carries no changed fields');
 	}//end testAReadEntryNamesTheReaderAndTheObject()
 
 	/**
@@ -129,7 +136,7 @@ class AuditTrailMapperReadEntryTest extends TestCase {
 
 		$serialised = (string) json_encode($entry->jsonSerialize(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 		foreach (self::PERSONAL as $field => $value) {
-			$this->assertStringNotContainsString($value, $serialised, "the read entry must not hold the object's $field");
+			$this->assertStringNotContainsString(needle: $value, haystack: $serialised, message: "the read entry must not hold the object's $field");
 		}
 	}//end testAReadEntryCarriesNoObjectData()
 }//end class

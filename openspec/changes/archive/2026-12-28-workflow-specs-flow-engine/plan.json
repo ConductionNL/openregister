@@ -1,0 +1,31 @@
+{
+  "change": "workflow-specs-flow-engine",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 20137,
+  "feature_branch": "feature/20137/workflow-specs-flow-engine",
+  "created": "2026-12-28",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Read both specs against lib/; inventory in design.md",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Spec deltas: remove the adapter requirements, rewrite the rest to the flow engine",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Link the remaining scenarios to tests; set the spec status",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Archive the change and sync the specs",
+      "status": "done"
+    }
+  ]
+}

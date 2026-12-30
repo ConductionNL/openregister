@@ -31,7 +31,7 @@ Unlocks: joins between objects, OPTIONAL, UNION, MINUS, FILTER, BIND, VALUES, cr
 
 - [x] C.1 `MagicQueryPlan` nodes (`Scan`, `Join`, `LeftJoin`, `Union`, `Minus`, `Filter`, `Extend`, `Values`, `Project`, `Sort`, `Slice`, `Distinct`) and `MagicMapper::executePlan()` compiling a plan to one SQL statement; every `Scan` carries `rbacRowPredicateSql`, the organisation boundary, `_deleted` and the caller's visible columns (REQ-SEA-003, REQ-SAC-001). 4 pt
 - [ ] C.2 `searchObjects` compiles its flat query into a one-`Scan` plan and runs through the same executor; existing list tests stay green (REQ-SEA-003). 2 pt
-- [ ] C.3 `Join` on relation columns across registers, extending today's `_union_register_id` union (REQ-SEA-003). 1 pt
+- [x] C.3 `Join` on relation columns across registers, extending today's `_union_register_id` union (REQ-SEA-003). 1 pt
 - [ ] C.4 1M-object fixture and timing harness; freeze pattern cap and timeout defaults from measurements. 1 pt
 
 ## Lane D: engine extension X4 and X5, unpivot and nested expansion (7 points)
@@ -47,7 +47,7 @@ Unlocks: `?s ?p ?o`, `SELECT DISTINCT ?p`, patterns into nested objects and arra
 
 Unlocks: property paths `*` and `+`, GROUP BY, HAVING, aggregates, subqueries, EXISTS. Depends on: C.
 
-- [ ] E.1 `Recursive` node over one or more relation columns compiled to `WITH RECURSIVE` per dialect with the depth cap and the truncation marker (REQ-SEA-006). 3 pt
+- [x] E.1 `Recursive` node over one or more relation columns compiled to `WITH RECURSIVE` per dialect with the depth cap and the truncation marker (REQ-SEA-006). 3 pt
 - [ ] E.2 `Group` with arbitrary grouping expressions and the aggregates COUNT, SUM, MIN, MAX, AVG, SAMPLE, GROUP_CONCAT (`STRING_AGG` on PostgreSQL); derived tables; correlated subqueries for EXISTS (REQ-SEA-007). 3 pt
 - [ ] E.3 Tests per dialect. 1 pt
 

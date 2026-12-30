@@ -1,4 +1,4 @@
-/**
+/*!
  * The code-list annotations of a schema property, read into the form and
  * written back: a block is written only when it carries something.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	codedConfigFrom,
 	conceptsAnnotation,
