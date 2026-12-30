@@ -55,12 +55,12 @@ class GeoFenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testItFiresOnlyTheDeclaredEventTypes(): void {
-		$fence = $this->fence(['create', 'exit']);
+		$fence = $this->fence(eventTypes: ['create', 'exit']);
 
-		$this->assertTrue($fence->fires('create'));
-		$this->assertTrue($fence->fires('exit'));
-		$this->assertFalse($fence->fires('enter'));
-		$this->assertFalse($fence->fires('CREATE'));
+		$this->assertTrue(condition: $fence->fires('create'));
+		$this->assertTrue(condition: $fence->fires('exit'));
+		$this->assertFalse(condition: $fence->fires('enter'));
+		$this->assertFalse(condition: $fence->fires('CREATE'));
 	}//end testItFiresOnlyTheDeclaredEventTypes()
 
 	/**
@@ -69,11 +69,11 @@ class GeoFenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testItKeepsItsValues(): void {
-		$fence = $this->fence(['create']);
+		$fence = $this->fence(eventTypes: ['create']);
 
-		$this->assertSame('district-north', $fence->name);
-		$this->assertSame('location', $fence->property);
-		$this->assertSame('north-1', $fence->boundaryId);
-		$this->assertSame(['create'], $fence->eventTypes);
+		$this->assertSame(expected: 'district-north', actual: $fence->name);
+		$this->assertSame(expected: 'location', actual: $fence->property);
+		$this->assertSame(expected: 'north-1', actual: $fence->boundaryId);
+		$this->assertSame(expected: ['create'], actual: $fence->eventTypes);
 	}//end testItKeepsItsValues()
 }//end class

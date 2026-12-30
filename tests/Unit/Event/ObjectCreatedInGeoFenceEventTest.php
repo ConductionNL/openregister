@@ -42,8 +42,8 @@ class ObjectCreatedInGeoFenceEventTest extends TestCase {
 
 		$event = new ObjectCreatedInGeoFenceEvent(object: $object, geoFence: ['name' => 'district-north', 'boundaryId' => 'north-1']);
 
-		$this->assertSame($object, $event->getObject());
-		$this->assertSame('district-north', $event->getGeoFenceName());
-		$this->assertSame('north-1', $event->getBoundaryId());
+		$this->assertSame(expected: $object, actual: $event->getObject());
+		$this->assertSame(expected: 'district-north', actual: $event->getGeoFenceName());
+		$this->assertSame(expected: 'north-1', actual: $event->getBoundaryId());
 	}//end testItCarriesTheObjectTheGeoFenceAndItsBoundary()
 }//end class

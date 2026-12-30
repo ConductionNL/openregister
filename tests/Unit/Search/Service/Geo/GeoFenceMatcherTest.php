@@ -33,11 +33,21 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-multiple-overlapping-geo-fences
  */
 class GeoFenceMatcherTest extends TestCase {
+	/**
+	 * The object under test.
+	 *
+	 * @var GeoFenceMatcher
+	 */
 	private GeoFenceMatcher $matcher;
 
+	/**
+	 * Build the object under test.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		$evaluator = new GeoSpatialEvaluator();
-		$this->matcher = new GeoFenceMatcher($evaluator, new GeoFilterApplier($evaluator));
+		$this->matcher = new GeoFenceMatcher(evaluator: $evaluator, applier: new GeoFilterApplier(evaluator: $evaluator));
 	}
 
 	/**
@@ -79,40 +89,66 @@ class GeoFenceMatcherTest extends TestCase {
 		return ['title' => 'Broken streetlight', 'location' => ['type' => 'Point', 'coordinates' => [$lon, $lat]]];
 	}
 
+	/**
+	 * An object inside a geo-fence matches it.
+	 *
+	 * @return void
+	 */
 	public function testAnObjectInsideAGeoFenceMatchesIt(): void {
-		$north = $this->fence('district-north', 4.88, 52.38, 4.92, 52.40);
+		$north = $this->fence(name: 'district-north', west: 4.88, south: 52.38, east: 4.92, north: 52.40);
 
-		$matches = $this->matcher->matching($this->report(4.90, 52.39), $this->matcher->firing([$north], 'create'));
+		$matches = $this->matcher->matching($this->report(lon: 4.90, lat: 52.39), $this->matcher->firing([$north], 'create'));
 
-		$this->assertSame([$north], $matches);
+		$this->assertSame(expected: [$north], actual: $matches);
 	}
 
+	/**
+	 * An object outside matches nothing.
+	 *
+	 * @return void
+	 */
 	public function testAnObjectOutsideMatchesNothing(): void {
-		$north = $this->fence('district-north', 4.88, 52.38, 4.92, 52.40);
+		$north = $this->fence(name: 'district-north', west: 4.88, south: 52.38, east: 4.92, north: 52.40);
 
-		$this->assertSame([], $this->matcher->matching($this->report(4.90, 52.35), $this->matcher->firing([$north], 'create')));
+		$this->assertSame(expected: [], actual: $this->matcher->matching($this->report(lon: 4.90, lat: 52.35), $this->matcher->firing([$north], 'create')));
 	}
 
+	/**
+	 * Overlapping geo-fences both match in declaration order.
+	 *
+	 * @return void
+	 */
 	public function testOverlappingGeoFencesBothMatchInDeclarationOrder(): void {
-		$centre = $this->fence('district-centre', 4.87, 52.36, 4.91, 52.38);
-		$zone = $this->fence('low-emission-zone', 4.89, 52.37, 4.93, 52.39);
-		$west = $this->fence('district-west', 4.80, 52.36, 4.85, 52.38);
+		$centre = $this->fence(name: 'district-centre', west: 4.87, south: 52.36, east: 4.91, north: 52.38);
+		$zone = $this->fence(name: 'low-emission-zone', west: 4.89, south: 52.37, east: 4.93, north: 52.39);
+		$west = $this->fence(name: 'district-west', west: 4.80, south: 52.36, east: 4.85, north: 52.38);
 
-		$matches = $this->matcher->matching($this->report(4.90, 52.375), $this->matcher->firing([$centre, $west, $zone], 'create'));
+		$matches = $this->matcher->matching($this->report(lon: 4.90, lat: 52.375), $this->matcher->firing([$centre, $west, $zone], 'create'));
 
-		$this->assertSame(['district-centre', 'low-emission-zone'], array_map(static fn (GeoFence $f): string => $f->name, $matches));
+		$this->assertSame(expected: ['district-centre', 'low-emission-zone'], actual: array_map(static fn (GeoFence $f): string => $f->name, $matches));
 	}
 
+	/**
+	 * A geo-fence that does not list the event type is skipped.
+	 *
+	 * @return void
+	 */
 	public function testAGeoFenceThatDoesNotListTheEventTypeIsSkipped(): void {
-		$exitOnly = $this->fence('district-north', 4.88, 52.38, 4.92, 52.40, ['enter', 'exit']);
+		$exitOnly = $this->fence(name: 'district-north', west: 4.88, south: 52.38, east: 4.92, north: 52.40, events: ['enter', 'exit']);
 
-		$this->assertSame([], $this->matcher->matching($this->report(4.90, 52.39), $this->matcher->firing([$exitOnly], 'create')));
+		$firing = $this->matcher->firing([$exitOnly], 'create');
+		$this->assertSame(expected: [], actual: $this->matcher->matching($this->report(lon: 4.90, lat: 52.39), $firing));
 	}
 
+	/**
+	 * An object without a location matches nothing.
+	 *
+	 * @return void
+	 */
 	public function testAnObjectWithoutALocationMatchesNothing(): void {
-		$north = $this->fence('district-north', 4.88, 52.38, 4.92, 52.40);
+		$north = $this->fence(name: 'district-north', west: 4.88, south: 52.38, east: 4.92, north: 52.40);
 
-		$this->assertSame([], $this->matcher->matching(['title' => 'No place'], $this->matcher->firing([$north], 'create')));
-		$this->assertSame([], $this->matcher->matching(['location' => 'Damrak 1'], $this->matcher->firing([$north], 'create')));
+		$this->assertSame(expected: [], actual: $this->matcher->matching(['title' => 'No place'], $this->matcher->firing([$north], 'create')));
+		$this->assertSame(expected: [], actual: $this->matcher->matching(['location' => 'Damrak 1'], $this->matcher->firing([$north], 'create')));
 	}
 }

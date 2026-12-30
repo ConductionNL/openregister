@@ -54,22 +54,22 @@ class GeoFenceCreateListenerTest extends TestCase {
 	 * @return GeoFenceCreateListener
 	 */
 	private function listener(?array $configuration): GeoFenceCreateListener {
-		$schema = $this->createMock(Schema::class);
+		$schema = $this->createMock(originalClassName: Schema::class);
 		$schema->method('getConfiguration')->willReturn($configuration);
-		$mapper = $this->createMock(SchemaMapperInterface::class);
+		$mapper = $this->createMock(originalClassName: SchemaMapperInterface::class);
 		$mapper->method('find')->with('reports')->willReturn($schema);
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$this->dispatched[] = $event;
 		});
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message, array $context): void {
 			$this->warnings[] = $context['message'];
 		});
 
-		return new GeoFenceCreateListener(new GeoFenceLocator($mapper, $logger), $dispatcher);
+		return new GeoFenceCreateListener(locator: new GeoFenceLocator(schemaMapper: $mapper, logger: $logger), dispatcher: $dispatcher);
 	}
 
 	/**
@@ -111,87 +111,132 @@ class GeoFenceCreateListenerTest extends TestCase {
 		return $object;
 	}
 
+	/**
+	 * A report created inside district north fires one event with its data name and boundary.
+	 *
+	 * @return void
+	 */
 	public function testAReportCreatedInsideDistrictNorthFiresOneEventWithItsDataNameAndBoundary(): void {
-		$report = $this->report(4.90, 52.39);
-		$listener = $this->listener(['geoFences' => [$this->entry('district-north', 4.88, 52.38, 4.92, 52.40)]]);
+		$report = $this->report(lon: 4.90, lat: 52.39);
+		$north = $this->entry(name: 'district-north', west: 4.88, south: 52.38, east: 4.92, north: 52.40);
+		$listener = $this->listener(configuration: ['geoFences' => [$north]]);
 
-		$listener->handle(new ObjectCreatedEvent($report));
+		$listener->handle(new ObjectCreatedEvent(object: $report));
 
-		$this->assertCount(1, $this->dispatched);
+		$this->assertCount(expectedCount: 1, haystack: $this->dispatched);
 		$event = $this->dispatched[0];
-		$this->assertInstanceOf(ObjectCreatedInGeoFenceEvent::class, $event);
-		$this->assertSame($report, $event->getObject());
-		$this->assertSame('Broken streetlight', $event->getObject()->getObject()['title']);
-		$this->assertSame('district-north', $event->getGeoFenceName());
-		$this->assertSame('district-north-boundary', $event->getBoundaryId());
+		$this->assertInstanceOf(expected: ObjectCreatedInGeoFenceEvent::class, actual: $event);
+		$this->assertSame(expected: $report, actual: $event->getObject());
+		$this->assertSame(expected: 'Broken streetlight', actual: $event->getObject()->getObject()['title']);
+		$this->assertSame(expected: 'district-north', actual: $event->getGeoFenceName());
+		$this->assertSame(expected: 'district-north-boundary', actual: $event->getBoundaryId());
 	}
 
+	/**
+	 * An object in the overlap fires one event per geo-fence.
+	 *
+	 * @return void
+	 */
 	public function testAnObjectInTheOverlapFiresOneEventPerGeoFence(): void {
-		$listener = $this->listener(['geoFences' => [
-			$this->entry('district-centre', 4.87, 52.36, 4.91, 52.38),
-			$this->entry('low-emission-zone', 4.89, 52.37, 4.93, 52.39),
+		$listener = $this->listener(configuration: ['geoFences' => [
+			$this->entry(name: 'district-centre', west: 4.87, south: 52.36, east: 4.91, north: 52.38),
+			$this->entry(name: 'low-emission-zone', west: 4.89, south: 52.37, east: 4.93, north: 52.39),
 		]]);
 
-		$listener->handle(new ObjectCreatedEvent($this->report(4.90, 52.375)));
+		$listener->handle(new ObjectCreatedEvent(object: $this->report(lon: 4.90, lat: 52.375)));
 
 		$names = array_map(static fn (ObjectCreatedInGeoFenceEvent $e): string => $e->getGeoFenceName(), $this->dispatched);
-		$this->assertSame(['district-centre', 'low-emission-zone'], $names);
+		$this->assertSame(expected: ['district-centre', 'low-emission-zone'], actual: $names);
 	}
 
+	/**
+	 * An object outside every geo-fence fires nothing.
+	 *
+	 * @return void
+	 */
 	public function testAnObjectOutsideEveryGeoFenceFiresNothing(): void {
-		$listener = $this->listener(['geoFences' => [$this->entry('district-north', 4.88, 52.38, 4.92, 52.40)]]);
+		$north = $this->entry(name: 'district-north', west: 4.88, south: 52.38, east: 4.92, north: 52.40);
+		$listener = $this->listener(configuration: ['geoFences' => [$north]]);
 
-		$listener->handle(new ObjectCreatedEvent($this->report(4.90, 52.30)));
+		$listener->handle(new ObjectCreatedEvent(object: $this->report(lon: 4.90, lat: 52.30)));
 
-		$this->assertSame([], $this->dispatched);
+		$this->assertSame(expected: [], actual: $this->dispatched);
 	}
 
+	/**
+	 * An update fires nothing in this change.
+	 *
+	 * @return void
+	 */
 	public function testAnUpdateFiresNothingInThisChange(): void {
-		$listener = $this->listener(['geoFences' => [$this->entry('district-north', 4.88, 52.38, 4.92, 52.40)]]);
-		$report = $this->report(4.90, 52.39);
+		$north = $this->entry(name: 'district-north', west: 4.88, south: 52.38, east: 4.92, north: 52.40);
+		$listener = $this->listener(configuration: ['geoFences' => [$north]]);
+		$report = $this->report(lon: 4.90, lat: 52.39);
 
-		$listener->handle(new ObjectUpdatedEvent($report, $report));
+		$listener->handle(new ObjectUpdatedEvent(newObject: $report, oldObject: $report));
 
-		$this->assertSame([], $this->dispatched);
+		$this->assertSame(expected: [], actual: $this->dispatched);
 	}
 
+	/**
+	 * A schema without geo-fences fires nothing.
+	 *
+	 * @return void
+	 */
 	public function testASchemaWithoutGeoFencesFiresNothing(): void {
-		$this->listener(['other' => true])->handle(new ObjectCreatedEvent($this->report(4.90, 52.39)));
+		$this->listener(configuration: ['other' => true])->handle(new ObjectCreatedEvent(object: $this->report(lon: 4.90, lat: 52.39)));
 
-		$this->assertSame([], $this->dispatched);
+		$this->assertSame(expected: [], actual: $this->dispatched);
 	}
 
+	/**
+	 * An invalid declaration is logged and fires nothing.
+	 *
+	 * @return void
+	 */
 	public function testAnInvalidDeclarationIsLoggedAndFiresNothing(): void {
-		$tiny = $this->entry('kiosk', 4.89, 52.37, 4.89005, 52.37005);
-		$listener = $this->listener(['geoFences' => [$tiny]]);
+		$tiny = $this->entry(name: 'kiosk', west: 4.89, south: 52.37, east: 4.89005, north: 52.37005);
+		$listener = $this->listener(configuration: ['geoFences' => [$tiny]]);
 
-		$listener->handle(new ObjectCreatedEvent($this->report(4.89002, 52.37002)));
+		$listener->handle(new ObjectCreatedEvent(object: $this->report(lon: 4.89002, lat: 52.37002)));
 
-		$this->assertSame([], $this->dispatched);
-		$this->assertCount(1, $this->warnings);
-		$this->assertStringContainsString('Geo-fence "kiosk"', $this->warnings[0]);
+		$this->assertSame(expected: [], actual: $this->dispatched);
+		$this->assertCount(expectedCount: 1, haystack: $this->warnings);
+		$this->assertStringContainsString(needle: 'Geo-fence "kiosk"', haystack: $this->warnings[0]);
 	}
 
+	/**
+	 * A quiet create fires nothing also when dispatched after the scope.
+	 *
+	 * @return void
+	 */
 	public function testAQuietCreateFiresNothingAlsoWhenDispatchedAfterTheScope(): void {
-		$listener = $this->listener(['geoFences' => [$this->entry('district-north', 4.88, 52.38, 4.92, 52.40)]]);
-		$report = $this->report(4.90, 52.39);
-		$event = (new QuietWrites())->during(static fn (): ObjectCreatedEvent => new ObjectCreatedEvent($report));
+		$north = $this->entry(name: 'district-north', west: 4.88, south: 52.38, east: 4.92, north: 52.40);
+		$listener = $this->listener(configuration: ['geoFences' => [$north]]);
+		$report = $this->report(lon: 4.90, lat: 52.39);
+		$event = (new QuietWrites())->during(static fn (): ObjectCreatedEvent => new ObjectCreatedEvent(object: $report));
 
 		$listener->handle($event);
 
-		$this->assertTrue($event->isQuiet());
-		$this->assertSame([], $this->dispatched);
+		$this->assertTrue(condition: $event->isQuiet());
+		$this->assertSame(expected: [], actual: $this->dispatched);
 	}
 
+	/**
+	 * A create inside the quiet scope fires nothing.
+	 *
+	 * @return void
+	 */
 	public function testACreateInsideTheQuietScopeFiresNothing(): void {
-		$listener = $this->listener(['geoFences' => [$this->entry('district-north', 4.88, 52.38, 4.92, 52.40)]]);
-		$report = $this->report(4.90, 52.39);
-		$event = new ObjectCreatedEvent($report);
+		$north = $this->entry(name: 'district-north', west: 4.88, south: 52.38, east: 4.92, north: 52.40);
+		$listener = $this->listener(configuration: ['geoFences' => [$north]]);
+		$report = $this->report(lon: 4.90, lat: 52.39);
+		$event = new ObjectCreatedEvent(object: $report);
 
 		(new QuietWrites())->during(static function () use ($listener, $event): void {
 			$listener->handle($event);
 		});
 
-		$this->assertSame([], $this->dispatched);
+		$this->assertSame(expected: [], actual: $this->dispatched);
 	}
 }
