@@ -33,7 +33,7 @@ The system SHALL expose an admin retention setting `searchTrailRecordingMode` wi
 
 - **WHEN** an administrator sets `searchTrailRecordingMode` to `all` via the retention admin page and saves
 - **THEN** the setting persists and every subsequent paginated search is recorded, not only free-text searches
-- @e2e exclude the admin page only calls the settings endpoint; the stored value is asserted by phpunit:Service\Settings\ObjectRetentionHandlerGoldenTest::testSettingsGolden (updateRetentionSettingsOnly keeps `all`) and the recording it decides by phpunit:Service\Object\SearchQueryHandlerRecordingModeTest::testTheSettingsDecide ('all' records every search)
+- @e2e exclude the admin page only calls the settings endpoint; the stored value is asserted by phpunit:Service\Settings\ObjectRetentionHandlerGoldenTest::testSettingsGolden (updateRetentionSettingsOnly stores a submitted mode normalised, 'None' as `none`, and refuses a non-text mode; a stored 'ALL' reads back as `all`) and the recording it decides by phpunit:Service\Object\SearchQueryHandlerRecordingModeTest::testTheSettingsDecide ('all' records every search)
 
 #### Scenario: Master switch overrides the configured mode
 - @e2e exclude server-side mode resolution with no screen of its own; PHPUnit SearchQueryHandlerRecordingModeTest::testTheSettingsDecide ('disabled wins': searchTrailsEnabled false with mode all resolves to none)
