@@ -19,10 +19,6 @@ use PHPUnit\Framework\TestCase;
  * Built without an evaluator (the schema save path), the declaration checks work
  * and evaluation fails closed: every validation refuses, whatever its severity.
  *
-<<<<<<< HEAD
- *
-=======
->>>>>>> origin/main
  * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Rules\AdministeredValidations::class)]
