@@ -38,6 +38,9 @@ class SchemaOrgImporterTest extends TestCase {
 		$this->importer = new SchemaOrgImporter($snapshot);
 	}
 
+	/**
+	 * @spec openspec/specs/schema-import/spec.md#scenario-import-schemaperson-with-a-property-subset
+	 */
 	public function testImportPersonSubset(): void {
 		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Person'),
 			new ImportOptions(['propertySubset' => ['givenName', 'familyName', 'email', 'birthDate']])
@@ -55,6 +58,9 @@ class SchemaOrgImporterTest extends TestCase {
 		$this->assertSame('Person', $result->title);
 	}
 
+	/**
+	 * @spec openspec/specs/schema-import/spec.md#scenario-import-schemaperson-with-a-property-subset
+	 */
 	public function testJsonLdBlockPreFilled(): void {
 		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Person'), new ImportOptions(['propertySubset' => ['email']]));
 
@@ -114,6 +120,9 @@ class SchemaOrgImporterTest extends TestCase {
 		$this->assertSame(['doesNotExist'], $result->unknownRequested);
 	}
 
+	/**
+	 * @spec openspec/specs/schema-import/spec.md#scenario-unknown-type-fails-clearly
+	 */
 	public function testUnknownTypeThrows404(): void {
 		$this->expectException(SchemaImportException::class);
 		try {
@@ -125,6 +134,9 @@ class SchemaOrgImporterTest extends TestCase {
 		}
 	}
 
+	/**
+	 * @spec openspec/specs/schema-import/spec.md#scenario-provenance-recorded-on-import
+	 */
 	public function testBaselineRecordedInProvenance(): void {
 		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('schemaorg'), 'Person'), new ImportOptions(['propertySubset' => ['email']]));
 
@@ -135,6 +147,9 @@ class SchemaOrgImporterTest extends TestCase {
 		$this->assertNotEmpty($result->importSource['importedAt']);
 	}
 
+	/**
+	 * @spec openspec/specs/schema-import/spec.md#scenario-search-schemaorg-types
+	 */
 	public function testDiscoveryFindsPersonWithParent(): void {
 		$results = $this->importer->discover('person');
 		$names = array_column($results, 'label');
