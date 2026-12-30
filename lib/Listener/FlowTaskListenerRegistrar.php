@@ -149,6 +149,12 @@ final class FlowTaskListenerRegistrar {
 		$context->registerEventListener(ObjectUpdatedEvent::class, RegisterFlowWriteThroughInterface::class);
 		$context->registerEventListener(ObjectDeletedEvent::class, FlowCalendarIndexListener::class);
 
+		// A written or deleted `flow` object starts a new generation of the
+		// flow read cache the object-backed trigger lookup answers from.
+		$context->registerEventListener(ObjectCreatedEvent::class, FlowObjectReadsListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, FlowObjectReadsListener::class);
+		$context->registerEventListener(ObjectDeletedEvent::class, FlowObjectReadsListener::class);
+
 		// Flow preflight — refuse a flow document naming a step type this
 		// instance cannot run. Registered FIRST on both events so an unrunnable
 		// flow is rejected before any other listener does work on the way in.

@@ -22,10 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
+use OCA\OpenRegister\Db\FlowReadCache;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowObjectLookup;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -167,4 +170,70 @@ class FlowObjectLookupTest extends TestCase {
 
 		$this->assertSame([], $this->lookup->findByTrigger(new TriggerLookup(trigger: 'object.created')));
 	}//end testASearchAnsweringACountFindsNothing()
+	/**
+	 * A read cache over an array, as a distributed cache would hold it.
+	 *
+	 * @return FlowReadCache
+	 */
+	private function readCache(): FlowReadCache {
+		$store = [];
+		$cache = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnCallback(static function (string $key) use (&$store) {
+			return ($store[$key] ?? null);
+		});
+		$cache->method('set')->willReturnCallback(static function (string $key, mixed $value) use (&$store): bool {
+			$store[$key] = $value;
+			return true;
+		});
+
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(true);
+		$factory->method('createDistributed')->willReturn($cache);
+
+		return new FlowReadCache(cacheFactory: $factory);
+	}//end readCache()
+
+	public function testATriggerAskedTwiceReadsTheObjectsOnceWithACache(): void {
+		$this->objects->expects(self::once())
+			->method('searchObjects')
+			->willReturn([
+				self::object('mine', ['trigger' => 'object.created', 'enabled' => true, 'nodes' => [['id' => 'n1']]], 'org-1'),
+				self::object('theirs', ['trigger' => 'object.created', 'enabled' => true], 'org-2'),
+			]);
+		$lookup = new FlowObjectLookup(objects: $this->objects, reads: $this->readCache());
+
+		$first  = $lookup->findByTrigger(new TriggerLookup(trigger: 'object.created', organisation: 'org-1'));
+		$second = $lookup->findByTrigger(new TriggerLookup(trigger: 'object.created', organisation: 'org-2'));
+
+		$this->assertSame(['mine'], array_map(static fn ($flow): ?string => $flow->getUuid(), $first));
+		$this->assertSame([['id' => 'n1']], $first[0]->getNodes());
+		$this->assertSame('anna', $first[0]->getOwner());
+		$this->assertSame(['theirs'], array_map(static fn ($flow): ?string => $flow->getUuid(), $second));
+	}//end testATriggerAskedTwiceReadsTheObjectsOnceWithACache()
+
+	public function testAWrittenFlowObjectMakesTheNextTriggerReadTheObjectsAgain(): void {
+		$this->objects->expects(self::exactly(2))
+			->method('searchObjects')
+			->willReturnOnConsecutiveCalls(
+				[self::object('old', ['trigger' => 'object.created', 'enabled' => true])],
+				[self::object('new', ['trigger' => 'object.created', 'enabled' => true])]
+			);
+		$reads  = $this->readCache();
+		$lookup = new FlowObjectLookup(objects: $this->objects, reads: $reads);
+
+		$lookup->findByTrigger(new TriggerLookup(trigger: 'object.created'));
+		$reads->forget();
+		$found = $lookup->findByTrigger(new TriggerLookup(trigger: 'object.created'));
+
+		$this->assertSame(['new'], array_map(static fn ($flow): ?string => $flow->getUuid(), $found));
+	}//end testAWrittenFlowObjectMakesTheNextTriggerReadTheObjectsAgain()
+
+	public function testEachTriggerIsHeldApart(): void {
+		$this->objects->expects(self::exactly(2))->method('searchObjects')->willReturn([]);
+		$lookup = new FlowObjectLookup(objects: $this->objects, reads: $this->readCache());
+
+		$lookup->findByTrigger(new TriggerLookup(trigger: 'object.created'));
+		$lookup->findByTrigger(new TriggerLookup(trigger: 'object.updated'));
+		$lookup->findByTrigger(new TriggerLookup(trigger: 'object.created'));
+	}//end testEachTriggerIsHeldApart()
 }//end class

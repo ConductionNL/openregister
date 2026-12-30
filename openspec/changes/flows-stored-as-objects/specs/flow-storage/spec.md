@@ -29,3 +29,27 @@ it carries, each with an English title and description.
 @e2e exclude a schema declaration; covered by PHPUnit FlowObjectFieldsTest
 - GIVEN the `flow` schema in `lib/Settings/flow_register.json`
 - THEN it declares every field the copy writes, each with an English title and description
+
+### Requirement: The flow engine reads flows from flow objects
+
+The flow engine SHALL be able to read flow definitions from the `flow` objects through the same
+lookup interface it uses for the flow table (`FlowLookupInterface`): by uuid, by declaring schema and
+name, and by trigger. The engine's own read SHALL apply no RBAC and no multitenancy, as the table
+lookup does, because a trigger fires for every organisation; it SHALL match a trigger with the table
+lookup's rules (enabled flows only, an empty register or schema restriction means any, an organisation
+restricts by equality). The flow objects of one trigger SHALL be held in the shared flow read cache,
+and a created, updated or deleted `flow` object SHALL start a new generation of that cache, so
+matching flows on an object write costs no more object-store reads than the table lookup did.
+
+#### Scenario: The runner reads the object
+@e2e exclude an engine read with no screen of its own; covered by PHPUnit FlowObjectLookupTest and FlowFromObjectTest
+- GIVEN a flow copied into a `flow` object
+- WHEN its trigger fires
+- THEN the engine walks the nodes and edges of the object, not of the table row
+
+#### Scenario: Trigger matching stays fast
+@e2e exclude a cache property with no screen; covered by PHPUnit FlowObjectLookupTest and FlowObjectReadsListenerTest
+- GIVEN the flow read cache holds the flow objects of trigger `object.created`
+- WHEN an object is written and the trigger is matched again
+- THEN the flow objects are not read again
+- AND after a `flow` object is created, updated or deleted the next match reads them once

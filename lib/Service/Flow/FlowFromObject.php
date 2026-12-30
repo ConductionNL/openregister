@@ -73,7 +73,32 @@ final class FlowFromObject {
 	 * @spec openspec/changes/flows-stored-as-objects/specs/flow-storage/spec.md
 	 */
 	public function toFlow(ObjectEntity $object): Flow {
-		$data = $object->getObject();
+		return $this->fromParts(
+			data: (array) ($object->getObject() ?? []),
+			uuid: $object->getUuid(),
+			owner: $object->getOwner(),
+			organisation: $object->getOrganisation()
+		);
+	}//end toFlow()
+
+	/**
+	 * The flow a `flow` object stands for, from the object's data and metadata held apart.
+	 *
+	 * The trigger lookup holds these parts in the shared read cache, where an
+	 * object entity cannot be kept.
+	 *
+	 * @param array<string, mixed> $data         The object's data.
+	 * @param string|null          $uuid         The object's uuid.
+	 * @param string|null          $owner        The object's owner.
+	 * @param string|null          $organisation The object's organisation.
+	 *
+	 * @return Flow The flow, not stored: it has no row id.
+	 *
+	 * @throws \InvalidArgumentException When `sharedWith` is not a list of valid entries.
+	 *
+	 * @spec openspec/changes/flows-stored-as-objects/specs/flow-storage/spec.md
+	 */
+	public function fromParts(array $data, ?string $uuid, ?string $owner, ?string $organisation): Flow {
 		$flow = new Flow();
 		foreach (FlowObjectFields::DEFINITION as $field) {
 			if ($field === 'sharedWith' || ($data[$field] ?? null) === null) {
@@ -84,12 +109,12 @@ final class FlowFromObject {
 		}
 
 		$flow->applyShares(FlowShares::normalise(entries: ($data['sharedWith'] ?? [])));
-		$flow->setUuid($object->getUuid());
-		$flow->setOwner($object->getOwner());
-		$flow->setOrganisation($object->getOrganisation());
+		$flow->setUuid($uuid);
+		$flow->setOwner($owner);
+		$flow->setOrganisation($organisation);
 
 		return $flow;
-	}//end toFlow()
+	}//end fromParts()
 
 	/**
 	 * One field's value in the type the flow stores it in.

@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowReadCache;
 use OCA\OpenRegister\Db\Flow\FlowLookupInterface;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -57,10 +58,12 @@ final class FlowObjectLookup implements FlowLookupInterface {
 	 *
 	 * @param ObjectOperationsInterface $objects The object store.
 	 * @param FlowFromObject            $flows   Turns a `flow` object into its flow.
+	 * @param FlowReadCache|null        $reads   The trigger answers shared across requests, null to read every time.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly FlowFromObject $flows = new FlowFromObject(),
+		private readonly ?FlowReadCache $reads = null,
 	) {
 	}//end __construct()
 
@@ -118,6 +121,9 @@ final class FlowObjectLookup implements FlowLookupInterface {
 	 * The enabled flows wired to one trigger.
 	 *
 	 * An empty register or schema restriction on a flow means any, as in the table lookup.
+	 * The flow objects of one trigger are held in the shared read cache, so an
+	 * object write that matches flows asks the object store only when a flow
+	 * object was written since (FlowObjectReadsListener starts a new generation).
 	 *
 	 * @param TriggerLookup $lookup The trigger, the subject's register and schema, and the organisation.
 	 *
@@ -128,8 +134,13 @@ final class FlowObjectLookup implements FlowLookupInterface {
 	#[\Override]
 	public function findByTrigger(TriggerLookup $lookup): array {
 		$found = [];
-		foreach ($this->search(filters: ['trigger' => $lookup->trigger], limit: self::TRIGGER_LIMIT) as $object) {
-			$flow = $this->flows->toFlow(object: $object);
+		foreach ($this->triggerParts(trigger: $lookup->trigger) as $parts) {
+			$flow = $this->flows->fromParts(
+				data: $parts['data'],
+				uuid: $parts['uuid'],
+				owner: $parts['owner'],
+				organisation: $parts['organisation']
+			);
 			if (self::matches(flow: $flow, lookup: $lookup) === true) {
 				$found[] = $flow;
 			}
@@ -137,6 +148,35 @@ final class FlowObjectLookup implements FlowLookupInterface {
 
 		return $found;
 	}//end findByTrigger()
+
+	/**
+	 * The data and metadata of the `flow` objects listening to one trigger, held when a cache is there.
+	 *
+	 * @param string $trigger The catalog trigger id.
+	 *
+	 * @return list<array{data: array<string, mixed>, uuid: string|null, owner: string|null, organisation: string|null}>
+	 */
+	private function triggerParts(string $trigger): array {
+		$read = function () use ($trigger): array {
+			$parts = [];
+			foreach ($this->search(filters: ['trigger' => $trigger], limit: self::TRIGGER_LIMIT) as $object) {
+				$parts[] = [
+					'data'         => (array) ($object->getObject() ?? []),
+					'uuid'         => $object->getUuid(),
+					'owner'        => $object->getOwner(),
+					'organisation' => $object->getOrganisation(),
+				];
+			}
+
+			return $parts;
+		};
+
+		if ($this->reads === null) {
+			return $read();
+		}
+
+		return $this->reads->remember(question: 'flow-objects'."\0".$trigger, read: $read);
+	}//end triggerParts()
 
 	/**
 	 * Whether a flow listening to the trigger answers this lookup.
