@@ -3047,3 +3047,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T06:14:14Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:16:41Z dd-5 end ConductionNL/openregister#17108 PR #22120 (shapes URL, shapesGraph Link header, slice download, round-trip test incomplete until #17109); all tasks ticked; reviews offered were held by siblings; coverage branch has no untested class left
 - 2026-12-30T06:16:41Z dd-5 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#17108,ConductionNL/openregister#17037
+- 2026-12-30T06:21:25Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
