@@ -140,7 +140,7 @@ describe('deletedRowActions', () => {
 	it('keeps the purge date as a column', () => {
 		const page = manifest.pages.find((entry) => entry.id === 'deleted')
 		const keys = page.config.columns.map((column) => column.key)
-		expect(keys).toEqual(expect.arrayContaining(['@self.deleted.deleted', '@self.deleted.destroyableFrom']))
+		expect(keys).toEqual(expect.arrayContaining(['@self.deleted.deletedAt', '@self.deleted.destroyableFrom']))
 	})
 })
 

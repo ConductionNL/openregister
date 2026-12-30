@@ -370,7 +370,7 @@
             "formatter": "deletedSchemaName"
           },
           {
-            "key": "@self.deleted.deleted",
+            "key": "@self.deleted.deletedAt",
             "label": "Deleted date",
             "formatter": "datetime"
           },

@@ -1,8 +1,8 @@
 ## ADDED Requirements
 
-### Requirement: The deleted-items and AVG pages are declared pages
+### Requirement: The deleted-items page is a declared page
 
-The `deleted` and `avg` pages SHALL be declared in `src/manifest.json` as shared page types, and SHALL NOT be `type: "custom"` pages with their own component. Every function either page offered SHALL stay reachable on the same route with the same rights check.
+The `deleted` page SHALL be declared in `src/manifest.json` as a shared page type, and SHALL NOT be a `type: "custom"` page with its own component. Every function the page offered SHALL stay reachable on the same route with the same rights check.
 
 #### Scenario: The deleted page is an index over soft-deleted objects
 - **GIVEN** the page `deleted` on `/deleted`
@@ -21,19 +21,8 @@ The `deleted` and `avg` pages SHALL be declared in `src/manifest.json` as shared
 - **WHEN** the reader chooses Restore with related
 - **THEN** a confirm dialog lists the objects the restore preview returns before anything is restored
 
-#### Scenario: The AVG page shows its five tabs
-- **GIVEN** the page `avg` on `/avg`
-- **WHEN** it loads
-- **THEN** the manifest declares it as a tabbed page with the tabs Activities, Accountability, DSAR, Cases and Compliance, in that order
-- **AND** the Activities tab is an index over the `processingActivities` source with create, edit and delete
-- **AND** the registry has no `AvgIndex` page component
-
-#### Scenario: The AVG downloads stay reachable
-- **GIVEN** the AVG page
-- **WHEN** the reader opens the tab that offers the accountability document or the portability export today
-- **THEN** that download is offered there, through the same endpoint
-
-#### Scenario: A record the reader may not see shows the shared not-found state
-- **GIVEN** a processing activity id that does not exist, or that the reader may not see
-- **WHEN** its detail page loads
-- **THEN** the shared not-found state renders
+#### Scenario: The deleted page filters by register, schema, who deleted and when
+- **GIVEN** the deleted page
+- **WHEN** the reader picks a register, a schema or a user in the page's facets, or a deletion date range in its sidebar
+- **THEN** the page asks `GET /api/deleted` with `register`, `schema`, `deletedBy` or `deletedSince` and `deletedUntil`, and lists only the matching objects
+- **AND** the deletion statistics and the top deleters show in the page's footer

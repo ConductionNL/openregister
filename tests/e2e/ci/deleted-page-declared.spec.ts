@@ -111,6 +111,9 @@ test.describe('deleted-page-declared', () => {
 		await expect(row, 'the deleted object is listed').toBeVisible({ timeout: 60_000 })
 		await expect(row, 'the register column shows its title').toContainText(REGISTER_TITLE)
 		await expect(row, 'the schema column shows its title').toContainText(SCHEMA_TITLE)
+		// The deleted date reads the marker's deletedAt: this year, while the
+		// destroyable-from date lies two years ahead by default.
+		await expect(row, 'the deleted date is shown').toContainText(String(new Date().getFullYear()))
 
 		// The footer carries the statistics and the top deleters.
 		await expect(page.getByText('Total deleted items')).toBeVisible({ timeout: 30_000 })
