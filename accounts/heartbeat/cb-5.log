@@ -323,3 +323,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:28:45Z cb-5 end ConductionNL/pipelinq#6588 slice PR #6672 (settings keys); reviewed openregister#22340 (CHANGES, red CI), read #22291 (no verdict, CI rerun)
 - 2026-12-30T15:28:45Z cb-5 run-end 46m reason:other: reviews and one slice done, session tool refused a progress comment on #22291 stories:ConductionNL/pipelinq#6588
+2026-12-30T20:06:47Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
