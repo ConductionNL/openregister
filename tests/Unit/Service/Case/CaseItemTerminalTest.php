@@ -16,16 +16,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Case;
 
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Service\Case\CaseItemTerminal;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The timer subject and the timer change for a plan item that reached a terminal state.
- *
- * @covers \OCA\OpenRegister\Service\Case\CaseItemTerminal
- * @uses   \OCA\OpenRegister\Db\CaseItem
- * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerChange
- * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseItemTerminal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef::class)]
 class CaseItemTerminalTest extends TestCase {
 
 	private static function item(?string $uuid, ?string $key, ?string $state): CaseItem {
