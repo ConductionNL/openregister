@@ -1,4 +1,4 @@
-/**
+/*!
  * The AVG page (story openregister#21926): declared as a dashboard with five
  * tabs, the activities created, edited and archived through the declared
  * actions, the accountability and compliance tabs reading their endpoints,

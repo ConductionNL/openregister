@@ -1,4 +1,4 @@
-/**
+/*!
  * AvgDsarWidget: the DSAR tab of the declared AVG page (story openregister#21926).
  *
  * Exercises the options object against a synthetic `this`, with the AVG store
