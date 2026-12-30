@@ -105,6 +105,10 @@ final class MiddlewareSurfaceWiring {
 		// read and list responses (schema-breaking-change-notice).
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware::class);
 
+		// Names the schema's SHACL shapes document on its object read and list
+		// responses and on its context (shacl-validation REQ-SHX-002).
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ShapesGraphLinkMiddleware::class);
+
 		// Binds the grant of the personal API token (app password) that opened
 		// the request, and refuses a call over its rate limit (scoped-api-tokens
 		// 1.1c). Global, because a token reaches OpenRegister's objects through

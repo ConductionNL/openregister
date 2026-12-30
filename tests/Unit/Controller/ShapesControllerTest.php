@@ -9,17 +9,20 @@ use EasyRdf\Graph;
 use OCA\OpenRegister\Controller\ShapesController;
 use OCA\OpenRegister\Controller\Support\SchemaDocumentAccess;
 use OCA\OpenRegister\Controller\Support\ShapesControllerServices;
+use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Middleware\ShapesGraphLinkMiddleware;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Shacl\ShapeGenerator;
 use OCA\OpenRegister\Service\Shacl\ShapeUnion;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDisplayResponse;
+use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -40,6 +43,7 @@ use ReflectionProperty;
 #[CoversClass(SchemaDocumentAccess::class)]
 #[UsesClass(ShapesControllerServices::class)]
 #[UsesClass(ShapeUnion::class)]
+#[UsesClass(ShapesGraphLinkMiddleware::class)]
 final class ShapesControllerTest extends TestCase {
 	private const URL = 'https://nc.test/apps/openregister/api/shapes/personen/persoon';
 
@@ -131,6 +135,26 @@ final class ShapesControllerTest extends TestCase {
 		$this->assertStringContainsString('<http://www.w3.org/ns/shacl#NodeShape>', $response->getData());
 		$this->assertStringContainsString('<'.self::URL.'#Shape>', $response->getData());
 	}//end testAPublishedSchemaDereferencesAsTurtleForAnAnonymousCaller()
+
+	public function testLinkHeaderAndDereference(): void {
+		$this->anonymous(published: true);
+		$this->params = ['register' => 'personen', 'schema' => 'persoon'];
+		$urls         = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRoute')->willReturnCallback(
+			static fn (string $route, array $parameters): string => '/index.php/apps/openregister/api/shapes/'.$parameters['register'].'/'.$parameters['schema']
+		);
+		$objectRead = (new ShapesGraphLinkMiddleware(request: $this->request, urls: $urls))
+			->afterController($this->createMock(ObjectsController::class), 'show', new DataResponse(['id' => 'abc']));
+
+		$link = self::headersOf($objectRead)['Link'];
+		$this->assertMatchesRegularExpression('~^<([^>]+)>; rel="http://www\\.w3\\.org/ns/shacl\\#shapesGraph"$~', $link);
+		preg_match('~/api/shapes/([^/>]+)/([^/>]+)>~', $link, $target);
+		$this->params = [];
+		$shapes       = $this->controller()->show($target[1], $target[2]);
+
+		$this->assertSame(Http::STATUS_OK, $shapes->getStatus());
+		$this->assertSame('text/turtle', self::headersOf($shapes)['Content-Type']);
+	}//end testLinkHeaderAndDereference()
 
 	public function testUnpublishedIs404ForAnonymous(): void {
 		$this->anonymous(published: false);
