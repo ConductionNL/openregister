@@ -878,6 +878,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T11:12:24Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T11:23:32Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:29:13Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:08:53Z ag-2 end ConductionNL/hermiq#2871 13 psalm-baseline slices (hermiq#3105-3107, 3109-3120) into feature/refactoring
+- 2026-12-30T12:08:53Z ag-2 run-end 41m reason:other: ladder 4 to 6 worked; reviews empty, assigned stories claimed by siblings, cleanup slices built stories:ConductionNL/hermiq#2871
 - 2026-12-30T11:44:32Z ag-1 end ConductionNL/openregister#22278 one test PR (#22436), five slices proven covered, one draft story (#22440) for specs of removed code; promotion #22291 conflict merged, its review post was refused so the claim was released
 - 2026-12-30T11:44:32Z ag-1 run-end 25m reason:other: ladder worked, slices found already covered; stopped short of 45m stories:ConductionNL/openregister#22278
 2026-12-30T11:43:41Z ag-7 end ConductionNL/portaliq#5242 usage widget columns + licences figure, rendered 1440/390; PR portaliq#5978; claim kept
