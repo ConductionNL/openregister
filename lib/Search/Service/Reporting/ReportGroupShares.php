@@ -45,10 +45,7 @@ final class ReportGroupShares {
 	 */
 	public function apply(array $groups, array $section): array {
 		$share = (($section['share'] ?? false) === true);
-		if ($share === true && (string)($section['metric'] ?? 'count') !== 'count') {
-			throw new InvalidArgumentException(sprintf('Section "%s": share is only given for a count', (string)($section['key'] ?? '')));
-		}
-
+		$this->assertShareable(section: $section, share: $share);
 		if (is_string($section['emptyLabel'] ?? null) === true) {
 			$groups = $this->named(groups: $groups, label: $section['emptyLabel']);
 		}
@@ -57,6 +54,33 @@ final class ReportGroupShares {
 			return $groups;
 		}
 
+		return $this->withShares(groups: $groups);
+	}//end apply()
+
+	/**
+	 * Refuse a share of a metric other than count.
+	 *
+	 * @param array<string, mixed> $section The grouped section.
+	 * @param bool                 $share   Whether the section asks a share.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When `share` is asked of a metric other than count.
+	 */
+	private function assertShareable(array $section, bool $share): void {
+		if ($share === true && (string)($section['metric'] ?? 'count') !== 'count') {
+			throw new InvalidArgumentException(sprintf('Section "%s": share is only given for a count', (string)($section['key'] ?? '')));
+		}
+	}//end assertShareable()
+
+	/**
+	 * The groups, each with its value over the total of all groups.
+	 *
+	 * @param array<int, array<string, mixed>> $groups The groups.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function withShares(array $groups): array {
 		$total = array_sum(array_map(static fn (array $group): float => (float)($group['value'] ?? 0), $groups));
 		foreach ($groups as $index => $group) {
 			$groups[$index]['share'] = 0.0;
@@ -66,7 +90,7 @@ final class ReportGroupShares {
 		}
 
 		return $groups;
-	}//end apply()
+	}//end withShares()
 
 	/**
 	 * The groups with every group without a key merged into one under the label.
@@ -77,22 +101,25 @@ final class ReportGroupShares {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function named(array $groups, string $label): array {
-		$kept = [];
-		$empty = null;
-		foreach ($groups as $group) {
-			$key = ($group['key'] ?? null);
-			if ($key !== null && trim((string)$key) !== '') {
-				$kept[] = $group;
-				continue;
-			}
-
-			$empty = ['key' => $label, 'value' => (($empty['value'] ?? 0) + ($group['value'] ?? 0))];
-		}
-
-		if ($empty !== null) {
-			$kept[] = $empty;
+		$kept = array_values(array_filter($groups, fn (array $group): bool => $this->hasKey(group: $group)));
+		$empty = array_filter($groups, fn (array $group): bool => $this->hasKey(group: $group) === false);
+		if ($empty !== []) {
+			$kept[] = ['key' => $label, 'value' => array_sum(array_map(static fn (array $group): mixed => ($group['value'] ?? 0), $empty))];
 		}
 
 		return $kept;
 	}//end named()
+
+	/**
+	 * Whether a group has a key that is not empty.
+	 *
+	 * @param array<string, mixed> $group The group.
+	 *
+	 * @return bool
+	 */
+	private function hasKey(array $group): bool {
+		$key = ($group['key'] ?? null);
+
+		return $key !== null && trim((string)$key) !== '';
+	}//end hasKey()
 }//end class
