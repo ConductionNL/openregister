@@ -28,18 +28,19 @@ use OCA\OpenRegister\Command\AdoptionRollback;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\OpenRegister\Command\AdoptionRollback
- * @covers \OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
- */
+#[CoversClass(\OCA\OpenRegister\Command\AdoptionRollback::class)]
+#[CoversClass(\OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
+#[UsesClass(\OCA\OpenRegister\Command\LeafOrganisationStores::class)]
 class AdoptionRollbackTest extends TestCase {
 
 	private const A = '11111111-1111-4111-8111-111111111111';

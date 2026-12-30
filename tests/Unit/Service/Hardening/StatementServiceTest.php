@@ -42,15 +42,15 @@ use OCA\OpenRegister\Service\Hardening\StatementService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\StatementService
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningFact
- * @uses \OCA\OpenRegister\Service\Hardening\PlatformConfiguration
- * @uses \OCA\OpenRegister\Service\Hardening\StatementPublication
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\StatementService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningFact::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\PlatformConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\StatementPublication::class)]
 class StatementServiceTest extends TestCase {
 
 	private HardeningAuditWriter&MockObject $audit;

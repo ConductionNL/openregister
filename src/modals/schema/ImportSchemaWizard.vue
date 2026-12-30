@@ -781,6 +781,17 @@ export default {
 		},
 	},
 
+	watch: {
+		/**
+		 * A new pick starts clean: the error of the previous one no longer applies.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		reference() {
+			this.error = ''
+		},
+	},
+
 	/**
 	 * Remember the opener for focus return and load the providers.
 	 *
@@ -1070,11 +1081,11 @@ export default {
 			if (!this.canGoOn) {
 				return
 			}
+			this.error = ''
 			if (this.relinkSchema && this.step === 'find') {
 				this.relink()
 				return
 			}
-			this.error = ''
 			this.busy = true
 			try {
 				if (

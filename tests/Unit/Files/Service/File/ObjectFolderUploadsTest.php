@@ -40,21 +40,22 @@ use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Batch uploads into one object's folder.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\ObjectFolderUploads
- * @uses   \OCA\OpenRegister\Files\Service\File\ObjectFolderBrowser
- * @uses   \OCA\OpenRegister\Files\Service\File\ObjectFolderPath
- * @uses   \OCA\OpenRegister\Files\Service\File\FolderUpload
- * @uses   \OCA\OpenRegister\Service\File\FileTarget
- * @uses   \OCA\OpenRegister\Service\File\FileUpload
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\File\MalwareScanRefusal
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderUploads::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderBrowser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderPath::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FolderUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\MalwareScanRefusal::class)]
 final class ObjectFolderUploadsTest extends TestCase {
 
 	private const ROOT = '/admin/files/Open Registers/obj';

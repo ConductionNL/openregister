@@ -155,6 +155,11 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	/**
 	 * Compare two numeric lexical forms; a malformed one does not compare.
 	 *
+	 * Both are compared as PHP floats, so two decimals that differ only beyond
+	 * double precision (about 15 to 17 significant digits) compare as equal.
+	 * Register data rarely carries such values; an exact decimal comparison
+	 * would need bcmath.
+	 *
 	 * @param string $value The value's lexical form.
 	 * @param string $bound The bound's lexical form.
 	 *

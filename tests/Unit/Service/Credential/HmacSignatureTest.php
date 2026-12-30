@@ -14,11 +14,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature::class)]
 class HmacSignatureTest extends TestCase {
 	public function testKnownSelectors(): void {
 		$this->assertTrue(HmacSignature::isKnownSelector('plain'));

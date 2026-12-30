@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\PollLink;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PollLinkService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -38,8 +39,8 @@ use PHPUnit\Framework\TestCase;
  * PollLinksControllerTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class PollLinksControllerTest extends TestCase {
 	private IRequest&MockObject $request;
 	private PollLinkService&MockObject $service;

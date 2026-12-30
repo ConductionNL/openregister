@@ -28,15 +28,16 @@ use OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor;
 use OCA\OpenRegister\AppHost\Observability\HealthCheckTarget;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * AppStateHealthChecks.
- *
- * @covers \OCA\OpenRegister\AppHost\Observability\AppStateHealthChecks
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthCheckTarget
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\AppStateHealthChecks::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckTarget::class)]
 class AppStateHealthChecksTest extends TestCase {
 
 	private function checks(?IAppManager $appManager = null, ?IAppConfig $appConfig = null): AppStateHealthChecks {
