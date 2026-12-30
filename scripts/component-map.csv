@@ -7123,6 +7123,7 @@ Search/Service/Vectorization/HybridSearchRequest.php,,Search,,,,,Kernel
 Search/Service/Vectorization/SemanticSearchRequest.php,,Search,,,,,Kernel
 Search/Service/Vectorization/Handlers/ChunkVectorSourceInterface.php,,Search,,,,,Kernel
 Service/Lifecycle/TransitionEngineServices.php,,Service,,,,,Processes
+Service/Lifecycle/TransitionEngineModes.php,,Service,,,,,Processes
 Service/Lifecycle/TransitionEngineParts.php,,Service,,,,,Processes
 AppHost/Scheduling/ScheduleCall.php,,AppHost,,,,,Kernel
 AppHost/Scheduling/ScheduleCadence.php,,AppHost,,,,,Kernel
