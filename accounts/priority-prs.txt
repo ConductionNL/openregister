@@ -1,14 +1,17 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
-ConductionNL/openregister#22340  # FIRST (Ruben 30 Dec: land the test-coverage promotion). ClaudiaCode pushed a fix at 93fbb729, which dismissed the approvals: review head 93fbb729 by its parts with promo-check
-ConductionNL/openregister#22639  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/opencatalogi#4194  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/integriq#6009  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/launchpad#5311  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/openregister#22340  # FIRST (Ruben 30 Dec: land the test-coverage promotion). Local agent P36 is fixing the PHPUnit 4-arg call and the ratchet on the snapshot: review its NEW head by its parts with promo-check once pushed
+ConductionNL/openregister#22702  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/thematiq#4338  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/launchpad#5319  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/pipelinq#6691  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/learniq#4392  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/decidiq#3623  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/buildiq#2928  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/keepiq#3134  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/hermiq#3158  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/humaniq#2199  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/planninq#2044  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/filinq#3450  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/filinq#3441  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/openregister#21826  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
@@ -25,7 +28,6 @@ ConductionNL/openregister#16799  # dependabot (Ruben 30 Dec: Dependabot PRs ride
 ConductionNL/pipelinq#5507  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/opencatalogi#3844  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/thematiq#3699  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/integriq#5031  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/stackiq#2929  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/openregister#16610  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/learniq#3533  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
