@@ -138,7 +138,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$this->assertSame(expected: $this->stored, actual: $run->stored);
 		$this->assertSame(expected: $this->stored->getUuid(), actual: $run->uuid);
 
-		$failIfExists = $this->call(method: 'guardWriteTarget', arguments: [$run->uuid, false, $run->stored]);
+		$failIfExists = $this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $run->uuid, stored: $run->stored), false]);
 		$this->call(method: 'ensureObjectFolder', arguments: [$run->uuid, null, $run->stored]);
 
 		$this->assertFalse(condition: $failIfExists);
@@ -156,7 +156,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$run = $this->checkedRun();
 
 		try {
-			$this->call(method: 'guardWriteTarget', arguments: [$run->uuid, false, $run->stored]);
+			$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $run->uuid, stored: $run->stored), false]);
 			$this->fail(message: 'A transferred row must be refused.');
 		} catch (DoesNotExistException $exception) {
 			$this->assertStringStartsWith(prefix: 'OBJECT_TRANSFERRED:', string: $exception->getMessage());
@@ -181,7 +181,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 
 		$this->expectException(exception: AppendOnlyException::class);
 		try {
-			$this->call(method: 'guardWriteTarget', arguments: [$run->uuid, false, $run->stored]);
+			$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $run->uuid, stored: $run->stored), false]);
 		} finally {
 			$this->assertSame(expected: 1, actual: $this->finds);
 		}
@@ -196,7 +196,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	public function testWithoutAFoundRowTheChecksLookItUp(): void {
 		$uuid = $this->stored->getUuid();
 
-		$this->call(method: 'guardWriteTarget', arguments: [$uuid, false, null]);
+		$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $uuid), false]);
 		$this->call(method: 'ensureObjectFolder', arguments: [$uuid, null, null]);
 
 		$this->assertSame(expected: 2, actual: $this->finds);
@@ -212,7 +212,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$other = new ObjectEntity();
 		$other->setUuid('9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d');
 
-		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $other]);
+		$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $this->stored->getUuid(), stored: $other), false]);
 
 		$this->assertSame(expected: 1, actual: $this->finds);
 

@@ -2715,9 +2715,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         (new WritePhaseProbe())->mark('pc:permissions.check');
 
         $run->options['failIfExists'] = $this->guardWriteTarget(
-            uuid: $run->uuid,
-            failIfExists: $run->options['failIfExists'],
-            stored: $run->stored
+            target: new WriteTarget(uuid: $run->uuid, stored: $run->stored),
+            failIfExists: $run->options['failIfExists']
         );
 
         // A null identifier here is what tells a create from a user-provided UUID.
@@ -2890,9 +2889,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * way down so a concurrent insert of the same uuid loses at the `_uuid`
      * unique constraint with a 409 instead of being applied as an update.
      *
-     * @param string|null $uuid         The uuid being written, or null for a create.
+     * @param WriteTarget $target       The uuid being written (null for a create) and the row the permission check of this save found.
      * @param bool        $failIfExists Whether the caller asked for an insert-only write.
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return bool Whether the write must insert only.
      *
@@ -2900,21 +2898,21 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/object-lifecycle/spec.md
      */
-    private function guardWriteTarget(?string $uuid, bool $failIfExists, ?ObjectEntity $stored=null): bool
+    private function guardWriteTarget(WriteTarget $target, bool $failIfExists): bool
     {
-        if ($uuid === null) {
+        if ($target->uuid === null) {
             $this->rejectIfViewBacked(operation: 'create');
             return $failIfExists;
         }
 
         $this->rejectIfViewBacked(operation: 'update');
-        $this->rejectIfTransferred(uuid: $uuid, access: new AccessFlags(rbac: true, multitenancy: true), stored: $stored);
+        $this->rejectIfTransferred(target: $target, access: new AccessFlags(rbac: true, multitenancy: true));
         $appendOnly = $this->appendOnlySchema();
         if ($appendOnly === null) {
             return $failIfExists;
         }
 
-        if ($this->appendOnlyTargetExists(uuid: $uuid, stored: $stored) === true) {
+        if ($this->appendOnlyTargetExists(uuid: $target->uuid, stored: $target->stored) === true) {
             throw new AppendOnlyException(
                 schemaIdentifier: ($appendOnly->getSlug() ?? (string) $appendOnly->getId()),
                 operation: 'update'
@@ -5665,9 +5663,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Objects with archiefstatus 'overgebracht' are read-only. The authoritative
      * copy resides in the e-Depot and this system copy MUST NOT be modified.
      *
-     * @param string      $uuid   The object UUID to check.
+     * @param WriteTarget $target The object UUID to check and the row the permission check of this save found.
      * @param AccessFlags $access Whether RBAC and the tenant scope apply to the lookup.
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return void
      *
@@ -5676,25 +5673,36 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function rejectIfTransferred(string $uuid, AccessFlags $access, ?ObjectEntity $stored=null): void
+    private function rejectIfTransferred(WriteTarget $target, AccessFlags $access): void
     {
         // The row the permission check found is this row: the identifier is unique
         // within the register and schema, deleted or not (openregister#21028).
-        $known = $this->storedRowFor(uuid: $uuid, stored: $stored);
-        if ($known !== null) {
-            if ($this->isTransferred(object: $known) === true) {
-                throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
-            }
-
-            return;
+        $row = $this->storedRowFor(uuid: (string) $target->uuid, stored: $target->stored);
+        $row = ($row ?? $this->transferCheckRow(uuid: (string) $target->uuid, access: $access));
+        if ($row !== null && $this->isTransferred(object: $row) === true) {
+            throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
         }
+    }//end rejectIfTransferred()
 
+    /**
+     * The stored row whose transfer status can block this write; null for a new object.
+     *
+     * Scoped to the register and schema currently in context: the only object
+     * whose transfer status can block this write is the one being written.
+     * Unscoped, this UNION-ed every magic table on the instance, the second
+     * such lookup in the same phase, on the same UUID. Deleted rows count.
+     *
+     * @param string      $uuid   The object UUID to check.
+     * @param AccessFlags $access Whether RBAC and the tenant scope apply to the lookup.
+     *
+     * @return ObjectEntity|null The stored row, or null when there is none.
+     *
+     * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+     */
+    private function transferCheckRow(string $uuid, AccessFlags $access): ?ObjectEntity
+    {
         try {
-            // Scoped to the register and schema currently in context: the only
-            // object whose transfer status can block this write is the one being
-            // written. Unscoped, this UNION-ed every magic table on the instance
-            // — the second such lookup in the same phase, on the same UUID.
-            $object = $this->objectMapper->find(
+            return $this->objectMapper->find(
                 identifier: $uuid,
                 register: $this->currentRegister,
                 schema: $this->currentSchema,
@@ -5702,19 +5710,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 _rbac: $access->rbac,
                 _multitenancy: $access->multitenancy
             );
-
-            if ($this->isTransferred(object: $object) === true) {
-                throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
-            }
         } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-            // Re-throw if it's our transfer exception.
-            if (str_starts_with($e->getMessage(), 'OBJECT_TRANSFERRED:') === true) {
-                throw $e;
-            }
-
-            // Object doesn't exist yet (new object), no check needed.
-        }//end try
-    }//end rejectIfTransferred()
+            return null;
+        }
+    }//end transferCheckRow()
 
     /**
      * Whether an object has been transferred to the e-Depot.

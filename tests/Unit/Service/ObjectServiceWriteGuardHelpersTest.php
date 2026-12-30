@@ -185,8 +185,8 @@ class ObjectServiceWriteGuardHelpersTest extends TestCase {
 		$this->context(null, self::schema(1, appendOnly: true));
 		$this->objectMapper->expects($this->never())->method('find');
 
-		$this->assertFalse($this->call('guardWriteTarget', [null, false]));
-		$this->assertTrue($this->call('guardWriteTarget', [null, true]));
+		$this->assertFalse($this->call('guardWriteTarget', [new WriteTarget(uuid: null), false]));
+		$this->assertTrue($this->call('guardWriteTarget', [new WriteTarget(uuid: null), true]));
 	}//end testACreateOnAnAppendOnlySchemaKeepsTheFlagAndLooksNothingUp()
 
 	public function testAViewBackedSchemaRefusesTheWriteNamingTheOperation(): void {
@@ -194,7 +194,7 @@ class ObjectServiceWriteGuardHelpersTest extends TestCase {
 
 		foreach ([[null, 'create'], ['u-1', 'update']] as [$uuid, $operation]) {
 			try {
-				$this->call('guardWriteTarget', [$uuid, false]);
+				$this->call('guardWriteTarget', [new WriteTarget(uuid: $uuid), false]);
 				$this->fail('A view-backed schema takes no ' . $operation . '.');
 			} catch (ReadOnlyTypeException $refused) {
 				$this->assertStringContainsString($operation, $refused->getMessage());
@@ -206,16 +206,16 @@ class ObjectServiceWriteGuardHelpersTest extends TestCase {
 		$this->context(null, self::schema(1));
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('new'));
 
-		$this->assertFalse($this->call('guardWriteTarget', ['u-1', false]));
+		$this->assertFalse($this->call('guardWriteTarget', [new WriteTarget(uuid: 'u-1'), false]));
 		$this->context(null, null);
-		$this->assertTrue($this->call('guardWriteTarget', ['u-1', true]));
+		$this->assertTrue($this->call('guardWriteTarget', [new WriteTarget(uuid: 'u-1'), true]));
 	}//end testAnUpdateOutsideAppendOnlyKeepsTheFlag()
 
 	public function testAnAppendOnlyUpdateOfANewObjectMustNotExist(): void {
 		$this->context(null, self::schema(1, appendOnly: true));
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('new'));
 
-		$this->assertTrue($this->call('guardWriteTarget', ['u-1', false]));
+		$this->assertTrue($this->call('guardWriteTarget', [new WriteTarget(uuid: 'u-1'), false]));
 	}//end testAnAppendOnlyUpdateOfANewObjectMustNotExist()
 
 	public function testAnAppendOnlyUpdateOfAStoredObjectIsRefused(): void {
@@ -223,8 +223,38 @@ class ObjectServiceWriteGuardHelpersTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn(new ObjectEntity());
 
 		$this->expectException(AppendOnlyException::class);
-		$this->call('guardWriteTarget', ['u-1', false]);
+		$this->call('guardWriteTarget', [new WriteTarget(uuid: 'u-1'), false]);
 	}//end testAnAppendOnlyUpdateOfAStoredObjectIsRefused()
+
+	public function testAnUpdateOfATransferredObjectIsRefused(): void {
+		$this->context(null, self::schema(1));
+		$transferred = new ObjectEntity();
+		$transferred->setRetention(['archiefstatus' => 'overgebracht']);
+		$this->objectMapper->method('find')->willReturn($transferred);
+
+		$this->expectException(DoesNotExistException::class);
+		$this->expectExceptionMessage('OBJECT_TRANSFERRED:');
+		$this->call('guardWriteTarget', [new WriteTarget(uuid: 'u-1'), false]);
+	}//end testAnUpdateOfATransferredObjectIsRefused()
+
+	public function testTheTransferCheckReadsTheRowThePermissionCheckFound(): void {
+		$this->context(null, self::schema(1));
+		$stored = new ObjectEntity();
+		$stored->setUuid('u-1');
+		$stored->setSchema('1');
+		$stored->setRetention(['archiefstatus' => 'overgebracht']);
+		$this->objectMapper->expects($this->never())->method('find');
+
+		$this->expectException(DoesNotExistException::class);
+		$this->call('rejectIfTransferred', [new WriteTarget(uuid: 'u-1', stored: $stored), new \OCA\OpenRegister\Service\Object\AccessFlags(rbac: true, multitenancy: true)]);
+	}//end testTheTransferCheckReadsTheRowThePermissionCheckFound()
+
+	public function testTheTransferCheckRowIsNullForANewObject(): void {
+		$this->context(null, self::schema(1));
+		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('new'));
+
+		$this->assertNull($this->call('transferCheckRow', ['u-1', new \OCA\OpenRegister\Service\Object\AccessFlags(rbac: false, multitenancy: false)]));
+	}//end testTheTransferCheckRowIsNullForANewObject()
 
 	public function testTheUuidComesFromTheArgumentTheEntityOrTheData(): void {
 		$entity = new ObjectEntity();
