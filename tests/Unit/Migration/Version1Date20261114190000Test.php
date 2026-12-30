@@ -23,14 +23,14 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Added once as a nullable integer; left alone when present or when the table is absent.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114190000
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261114190000::class)]
 class Version1Date20261114190000Test extends TestCase {
 	use SchemaTableMockTrait;
 

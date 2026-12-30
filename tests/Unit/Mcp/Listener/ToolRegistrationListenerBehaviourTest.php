@@ -41,17 +41,17 @@ use OCA\OpenRegister\Mcp\Tool\ObjectsTool;
 use OCA\OpenRegister\Mcp\Tool\RegisterTool;
 use OCA\OpenRegister\Mcp\Tool\SchemaTool;
 use OCA\OpenRegister\Mcp\Tool\ToolInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Listener\ToolRegistrationListener
- * @uses   \OCA\OpenRegister\Mcp\Tool\McpProviderBridge
- * @uses   \OCA\OpenRegister\Mcp\Listener\BuiltinDataTools
- * @uses   \OCA\OpenRegister\Mcp\Listener\BuiltinPlatformTools
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Listener\ToolRegistrationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\McpProviderBridge::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\BuiltinDataTools::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\BuiltinPlatformTools::class)]
 class ToolRegistrationListenerBehaviourTest extends TestCase {
 
 	private McpToolsService&MockObject $mcpToolsService;

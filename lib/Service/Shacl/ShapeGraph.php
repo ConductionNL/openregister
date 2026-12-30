@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Shacl;
 
 use EasyRdf\Graph;
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
 use Throwable;
 
 /**
@@ -64,6 +65,8 @@ final class ShapeGraph {
 	 * @return self
 	 *
 	 * @throws InvalidArgumentException When a slice has an unknown format or does not parse.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
 	 */
 	public static function fromSlices(array $slices): self {
 		$graph = new Graph();
@@ -75,7 +78,7 @@ final class ShapeGraph {
 			}
 
 			try {
-				$graph->parse($body, $format);
+				$graph->parse(...self::parsable(body: $body, format: $format));
 			} catch (Throwable $failure) {
 				throw new InvalidArgumentException(message: 'Shapes slice '.$index.' does not parse: '.$failure->getMessage(), previous: $failure);
 			}
@@ -84,6 +87,33 @@ final class ShapeGraph {
 
 		return new self(graph: $graph, fingerprint: self::fingerprintOf(slices: $slices));
 	}//end fromSlices()
+
+	/**
+	 * What to parse into the union graph for one slice, and in which format.
+	 *
+	 * A JSON-LD slice goes through the schema import's RdfDocumentParser, whose
+	 * document loader refuses every remote `@context`: EasyRdf's own JSON-LD
+	 * parser would fetch it, so a slice body could make the server request a
+	 * URL. Its triples come back as N-Triples, whose blank nodes EasyRdf renames
+	 * per parse, so two slices never share a blank node.
+	 *
+	 * @param string $body   The slice body.
+	 * @param string $format turtle or jsonld.
+	 *
+	 * @return array{0: string, 1: string} The data and the EasyRdf format to parse it as.
+	 *
+	 * @throws \Throwable When the slice does not parse or names a remote context.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
+	 */
+	private static function parsable(string $body, string $format): array {
+		if ($format !== 'jsonld') {
+			return [$body, $format];
+		}
+
+		$parsed = (new RdfDocumentParser())->parse(body: $body, options: ['format' => 'jsonld']);
+		return [$parsed->serialise('ntriples'), 'ntriples'];
+	}//end parsable()
 
 	/**
 	 * The sha256 over the slice bodies, in order, without parsing them.

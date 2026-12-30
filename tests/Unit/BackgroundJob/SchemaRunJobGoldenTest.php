@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Schema\SchemaMigrationService;
 use OCA\OpenRegister\Service\Schema\SchemaRevalidationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -38,11 +40,10 @@ use OCA\OpenRegister\BackgroundJob\Support\SchemaRunServices;
 
 /**
  * Pins every call run() makes on the mapper, the engines, the job list and the logger.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\SchemaRunJob
- * @uses \OCA\OpenRegister\BackgroundJob\Support\SchemaRunServices
- * @uses \OCA\OpenRegister\Db\SchemaRun
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\SchemaRunJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\SchemaRunServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaRun::class)]
 class SchemaRunJobGoldenTest extends TestCase {
 
 	/**

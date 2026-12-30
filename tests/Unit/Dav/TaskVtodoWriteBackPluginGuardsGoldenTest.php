@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Dav;
 use OCA\OpenRegister\Dav\TaskVtodoWriteBackPlugin;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGateInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -36,9 +37,8 @@ use Sabre\DAV\Tree;
 
 /**
  * Golden actor and delete guard of the VTODO write-back plugin.
- *
- * @covers \OCA\OpenRegister\Dav\TaskVtodoWriteBackPlugin
  */
+#[CoversClass(\OCA\OpenRegister\Dav\TaskVtodoWriteBackPlugin::class)]
 final class TaskVtodoWriteBackPluginGuardsGoldenTest extends TestCase {
 
 	/**

@@ -33,6 +33,8 @@ use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
 use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -87,13 +89,11 @@ class TruthyActionAuthService {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer
- * @uses   \OCA\OpenRegister\AppHost\Service\StoreDescriptor
- * @uses \OCA\OpenRegister\AppHost\Store\StoreActionCheck
- * @uses \OCA\OpenRegister\AppHost\Service\StoreListing
- * @uses \OCA\OpenRegister\AppHost\Service\StoreSharing
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreActionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreListing::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSharing::class)]
 class StoreActionAuthorizerRefusalGoldenTest extends TestCase {
 	/**
 	 * Messages the logger received at ERROR.

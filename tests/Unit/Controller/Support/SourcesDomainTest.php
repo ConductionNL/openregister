@@ -24,18 +24,18 @@ use OCA\OpenRegister\Kernel\Contracts\StoredFlowWriterInterface;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface;
 use OCA\OpenRegister\Service\Sync\SourceService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\SourcesDatabase
- * @covers \OCA\OpenRegister\Controller\Support\SourcesDatabaseReading
- * @covers \OCA\OpenRegister\Controller\Support\SourcesDomain
- * @covers \OCA\OpenRegister\Controller\Support\SourcesFetching
- * @covers \OCA\OpenRegister\Controller\Support\SourcesHarvesting
- * @covers \OCA\OpenRegister\Controller\Support\SourcesWriting
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SourcesDatabase::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SourcesDatabaseReading::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SourcesDomain::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SourcesFetching::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SourcesHarvesting::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SourcesWriting::class)]
 class SourcesDomainTest extends TestCase {
 
 	/**

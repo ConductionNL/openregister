@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\SipPart;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\SipPart
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\SipPart::class)]
 class SipPartTest extends TestCase {
 
 	public function testOnlyASplitTransferCarriesASuffix(): void {

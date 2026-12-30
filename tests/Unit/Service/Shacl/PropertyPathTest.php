@@ -166,4 +166,31 @@ TTL;
 		$this->expectException(InvalidArgumentException::class);
 		$this->reach('( ex:child )', 'a');
 	}//end testAMalformedPathIsRefused()
+	/**
+	 * A path list longer than the nesting cap, a cyclic list and a list that
+	 * does not end in rdf:nil are refused, never compiled as far as they go.
+	 *
+	 * @return void
+	 */
+	public function testAnOverlongCyclicOrOpenListIsRefused(): void {
+		$members = static fn (int $count): string => '( '.implode(' ', array_map(static fn (int $n): string => 'ex:p'.$n, range(1, $count))).' )';
+		$shapes  = $this->graph(self::PREFIXES.'ex:shape sh:path '.$members(32).' .');
+		$path    = (new PropertyPath())->compile($shapes, $shapes->get('http://example.org/shape', '<http://www.w3.org/ns/shacl#path>'));
+		$this->assertCount(32, $path['sequence'], 'a list of exactly the cap compiles whole');
+
+		$rdf    = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#';
+		$lists  = [
+			'more than 32 members'   => $members(33),
+			'is cyclic'              => '_:l1 . _:l1 <'.$rdf.'first> ex:a ; <'.$rdf.'rest> _:l2 . _:l2 <'.$rdf.'first> ex:b ; <'.$rdf.'rest> _:l1',
+			'does not end in rdf:nil' => '_:l1 . _:l1 <'.$rdf.'first> ex:a ; <'.$rdf.'rest> _:l2 . _:l2 <'.$rdf.'first> ex:b',
+		];
+		foreach ($lists as $reason => $list) {
+			try {
+				$this->reach($list, 'a');
+				$this->fail('A path list that '.$reason.' was compiled.');
+			} catch (InvalidArgumentException $refusal) {
+				$this->assertStringContainsString($reason, $refusal->getMessage());
+			}
+		}
+	}//end testAnOverlongCyclicOrOpenListIsRefused()
 }//end class

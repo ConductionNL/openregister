@@ -26,6 +26,8 @@ use OCA\OpenRegister\AppHost\Observability\ObservabilityProbes;
 use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -33,12 +35,11 @@ use ReflectionMethod;
  * The metrics endpoint renders the calling app's manifest through the engine
  * and returns it verbatim as Prometheus 0.0.4 text, to whoever the access guard
  * admits; everyone else gets the guard's refusal and no metric data.
- *
- * @covers \OCA\OpenRegister\AppHost\Controller\GenericMetricsController
- * @uses   \OCA\OpenRegister\AppHost\Observability\ObservabilityManifest
- * @uses   \OCA\OpenRegister\AppHost\Observability\ObservabilityProbes
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Controller\GenericMetricsController::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityProbes::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GenericMetricsControllerTest extends TestCase {
 	public function testRendersCallingAppManifestAsPrometheusText(): void {

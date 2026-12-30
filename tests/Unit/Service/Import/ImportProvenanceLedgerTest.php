@@ -34,17 +34,18 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The provenance ledger.
- *
- * @covers \OCA\OpenRegister\Service\Import\ImportProvenanceLedger
- * @covers \OCA\OpenRegister\Service\Import\Provenance
- * @uses   \OCA\OpenRegister\Db\ImportPreview
- * @uses   \OCA\OpenRegister\Db\ImportPreviewRow
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\ImportProvenanceLedger::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Import\Provenance::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreview::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreviewRow::class)]
 class ImportProvenanceLedgerTest extends TestCase {
 
 	/**
