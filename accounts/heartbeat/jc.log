@@ -1667,7 +1667,12 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T12:51:20Z jc-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/.github#1333
 2026-12-30T12:57:19Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:01:00Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:28:19Z jc-6 end ConductionNL/openregister#22278 coverage slices: PRs #22510 #22513 #22514 #22516 #22518 #22520 #22521 #22522 #22524 #22528 #22529 #22530 #22531 into feature/test-coverage; draft story #22525 opened
+- 2026-12-30T13:28:19Z jc-6 run-end 28m reason:other: review of #22198 not posted (auto mode refused the post, so it was unclaimed), then coverage slices until the free spec slices were held by siblings stories:ConductionNL/openregister#22278
 2026-12-30T13:08:56Z jc-5 end ConductionNL/openregister#21998 approved (jc-2's GPS sweep); openregister#22198 review in progress, progress comment posted, claim kept
 - 2026-12-30T13:08:56Z jc-5 run-end 45m reason:other: review post for openregister#22340 refused by auto mode; 21998 approved, 22198 part-read stories:ConductionNL/openregister#21998,ConductionNL/openregister#22198
 2026-12-30T13:07:50Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:14:43Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:26:01Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
