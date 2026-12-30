@@ -1154,7 +1154,7 @@ Event/AbstractPreWriteObjectEvent.php,14,Event,Event,Event/AbstractPreWriteObjec
 Event/AbstractReferenceValidationEvent.php,26,Event,Event,Event/AbstractReferenceValidationEvent.php,0,,Core
 Event/ActionEvaluatedEvent.php,41,Event,Event,Event/ActionEvaluatedEvent.php,0,,Core
 Event/AgentCreatedEvent.php,14,Event,Event,Event/AgentCreatedEvent.php,0,,Kernel
-Event/AgentDeletedEvent.php,14,Event,Event,Event/AgentDeletedEvent.php,0,,Kernel
+Event/AgentDeletedEvent.php,14,Event,Event,Event/AgentDeletedEvent.php,0,,Integrations
 Event/AgentRunRequestedEvent.php,71,Event,Event,Event/AgentRunRequestedEvent.php,19,,Processes
 Event/AgentUpdatedEvent.php,22,Event,Event,Event/AgentUpdatedEvent.php,0,,Kernel
 Event/AppWebhookEvents.php,87,Event,Event,Event/AppWebhookEvents.php,0,,Integrations
@@ -4408,7 +4408,7 @@ Db/Schema/PresentationAnnotations.php,,Db,,,,,Kernel
 Db/Schema/PropertyFacetBlock.php,,Db,,,,,Kernel
 Db/Schema/PropertySourceConfigShape.php,,Db,,,,,Kernel
 Db/Schema/SchemaFieldTypes.php,,Db,,,,,Kernel
-Db/Schema/SchemaGrantEvaluator.php,,Db,,,,,Kernel
+Db/Schema/SchemaGrantEvaluator.php,,Db,,,,,Core
 Db/Schema/SchemaHydrateInput.php,,Db,,,,,Kernel
 Db/Schema/SchemaPropertyDocument.php,,Db,,,,,Kernel
 Db/Schema/TopLevelAnnotationFold.php,,Db,,,,,Kernel
