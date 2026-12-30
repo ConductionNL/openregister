@@ -39,26 +39,26 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\SaveAccessRequest;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Service\Object\ObjectSaveRun
- * @uses   \OCA\OpenRegister\Service\Object\ObjectDeleteRequest
- * @uses   \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses   \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Service\Object\SaveAccessRequest
- * @uses   \OCA\OpenRegister\Service\Object\AccessFlags
- * @uses   \OCA\OpenRegister\Service\Object\DeleteRowRules
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\AppendOnlyException
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectDeleteRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AccessFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeleteRowRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AppendOnlyException::class)]
 class ObjectServiceSaveFindsOnceTest extends TestCase {
 
 	/**
