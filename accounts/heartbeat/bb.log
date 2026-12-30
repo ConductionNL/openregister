@@ -2677,6 +2677,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T19:16:48Z bb-8 run-end 44m reason:other: run time used, review queue worked throughout stories:ConductionNL/integriq#5754,ConductionNL/openregister#19984,ConductionNL/integriq#5971,ConductionNL/integriq#6002,ConductionNL/integriq#6000,ConductionNL/integriq#6001,ConductionNL/portaliq#5963,ConductionNL/portaliq#5962,ConductionNL/portaliq#5961,ConductionNL/portaliq#5952
 2026-12-30T18:45:00Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:01:09Z bb-1 end ConductionNL/openregister#17011 rebuilt #20813 as #22697 (Kernel contract move)
+2026-12-30T19:25:06Z bb-1 end ConductionNL/openregister#22697 rebuilt Kernel-contract slice; approved shillinq#5184 #5182 #5183 #5179, keepiq#3113, launchpad#5313, opencatalogi#4197, openregister#22679
+- 2026-12-30T19:25:06Z bb-1 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#17011
 2026-12-30T18:51:00Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T18:59:51Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
