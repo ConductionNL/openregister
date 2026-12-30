@@ -1423,3 +1423,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T03:04:52Z jc-1 end ConductionNL/thematiq#4186,#4187 approved
 - 2026-12-30T03:04:52Z jc-1 run-end 40m reason:other: review queue and ladder worked; the rest was claimed by siblings or not yet green (earlier run-end line of this run said ~48m, the real time was 40m) stories:ConductionNL/learniq#3964,ConductionNL/openregister#21767,ConductionNL/integriq#5588
 - 2026-12-30T03:06:42Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T03:40:26Z jc-7 end ConductionNL/openregister#22015 fix PR #22028 (tests baseline pruned and completed; follow-up #22027 for 64 post-rule files)
+- 2026-12-30T03:40:26Z jc-7 end promotions: gate/phpmd fix PRs humaniq#2121, learniq#4265, keepiq#3042 (TeamFolderQueryService left, plan on keepiq#3040); reviews integriq#5919 #5918 planninq#2010 filinq#3461 approved
+- 2026-12-30T03:40:26Z jc-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#22015,ConductionNL/openregister#22027
