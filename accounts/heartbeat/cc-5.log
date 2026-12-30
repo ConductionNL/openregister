@@ -297,3 +297,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T07:46:38Z cc-5 end ConductionNL/learniq#3614 slice ExampleSetSources test PR #4302; nextcloud-vue#3756 PR #3835 conflict resolved; reviews approved: portaliq#5751, thematiq#4217 #4218 #4219 #4223 #4224, integriq#5946, pipelinq#6570; openregister#22143 relabelled in-review
 - 2026-12-30T07:46:38Z cc-5 run-end 40m reason:other: review queue and cleanup stories all claimed or covered by siblings stories:ConductionNL/learniq#3614,ConductionNL/nextcloud-vue#3756
+2026-12-30T15:09:32Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T15:15:53Z cc-5 run-end 25m reason:other: no ready review or priority work; one coverage slice done stories:ConductionNL/openregister#22279
