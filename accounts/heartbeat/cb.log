@@ -1612,3 +1612,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T15:46:24Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:59:57Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:39:15Z cb-4 end ConductionNL/dossiq#11090 reviewed 15 PRs (all APPROVE: decidiq#3603,#3604; hermiq#3122,#3123,#3124,#3125,#3126,#3128,#3129; dossiq#11059,#11090,#11093,#11094,#11095,#11098,#11099)
+- 2026-12-30T16:39:15Z cb-4 run-end 41m reason:other: review queue worked; siblings took the rest, promotion PRs checked (launchpad#5310 red checks, openregister#22639 has 2 direct commits) stories:none
