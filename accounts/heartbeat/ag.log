@@ -854,3 +854,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T09:58:31Z ag-5 end ConductionNL/pipelinq#5946 phpstan baseline emptied in pipelinq#6592; thematiq#3742 re-read and released with a note
 - 2026-12-30T09:58:31Z ag-5 run-end 46m reason:story-done-next-taken stories:ConductionNL/pipelinq#5946,ConductionNL/thematiq#3742
 2026-12-30T10:04:49Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:42:19Z ag-7 end ConductionNL/portaliq#5242 rendered at 1440/390 nl+en; PR portaliq#5973 (board facts, apps table layout, lede font, longDate); claim kept for the usage cards
+- 2026-12-30T10:42:19Z ag-7 run-end 38m reason:other: story slice done, rest needs a widget card display for the next run stories:ConductionNL/portaliq#5242
