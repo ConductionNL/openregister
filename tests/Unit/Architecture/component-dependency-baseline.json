@@ -341,7 +341,7 @@
   "lib/Service/ScheduledReportService.php -> lib/Notifications/Db/ScheduledReportMapperInterface.php",
   "lib/Service/ScheduledReportStores.php -> lib/Notifications/Db/ScheduledReportMapperInterface.php",
   "lib/Service/SchemaDeletionStores.php -> lib/Db/AuditTrailMapperInterface.php",
-  "lib/Service/SettingsService.php -> lib/Service/SettingsServiceInterface.php",
+  "lib/Service/SettingsService.php -> lib/Kernel/Contracts/Core/SettingsServiceInterface.php",
   "lib/Service/TranslationStores.php -> lib/Db/TranslationMapperInterface.php"
  ],
  "appinfo_naming": [

@@ -205,7 +205,7 @@ final class SaveObjectObjectSourceDelegationTest extends TestCase {
 		$reflection->getProperty('logger')->setValue($service, new NullLogger());
 		$reflection->getProperty('records')->setValue($service, new SaveObjectRecords(
 			auditTrailMapper: $audit,
-			settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+			settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface::class),
 			tmloService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
 		));
 

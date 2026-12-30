@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
 use OCA\OpenRegister\Service\Object\SaveObjects;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;

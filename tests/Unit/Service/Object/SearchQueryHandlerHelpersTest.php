@@ -21,7 +21,7 @@ use OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup;
 use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
 use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 

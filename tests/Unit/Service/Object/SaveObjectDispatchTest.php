@@ -203,7 +203,7 @@ class SaveObjectDispatchTest extends TestCase {
 			'logger' => new NullLogger(),
 			'records' => new SaveObjectRecords(
 				auditTrailMapper: $this->createMock(originalClassName: AuditTrailMapper::class),
-				settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+				settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface::class),
 				tmloService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
 			),
 		] as $property => $value
