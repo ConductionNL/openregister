@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 
 /**
  * Builds the request one SMS source expects from a number and a text.
@@ -71,7 +71,7 @@ final class SmsMessage {
 	 *
 	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
 	 */
-	public static function build(string $source, array $configuration, string $phone, string $text): ?OutboundMessage {
+	public function build(string $source, array $configuration, string $phone, string $text): ?OutboundMessage {
 		$phone  = trim($phone);
 		$path   = self::configured(configuration: $configuration, key: self::PATH_KEY);
 		$sender = self::configured(configuration: $configuration, key: self::SENDER_KEY);

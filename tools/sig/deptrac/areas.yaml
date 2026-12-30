@@ -7220,6 +7220,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SelectielijstControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/TransferArchivist[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/TransferControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TransferDispatch[.]php$'
