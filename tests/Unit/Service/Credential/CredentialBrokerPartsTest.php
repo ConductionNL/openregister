@@ -34,12 +34,19 @@ use OCP\Http\Client\IClientService;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(CredentialGuardParts::class)]
 #[CoversClass(CredentialBrokerParts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
 final class CredentialBrokerPartsTest extends TestCase {
 
 	private const UUID = '00000000-0000-0000-0000-000000000000';

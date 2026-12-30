@@ -45,6 +45,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectReadScope::class)]
 class SubjectDraftTextIndexTest extends TestCase {
 
 	/**

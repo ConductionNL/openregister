@@ -16,9 +16,11 @@ use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
 use OCA\OpenRegister\Service\Quality\QualityAuditPass;
 use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Quality\QualityAuditEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\QualityAuditPass::class)]
 final class QualityAuditEvaluatorHelpersTest extends TestCase {
 
 	/**
