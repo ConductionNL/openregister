@@ -29,19 +29,20 @@ use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Event\AbstractOrganisationEvent
- * @uses \OCA\OpenRegister\Event\FlowRunTerminalEvent
- * @uses \OCA\OpenRegister\Event\OrganisationUpdatedEvent
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractRegisterEvent
- * @uses \OCA\OpenRegister\Event\RegisterUpdatedEvent
- */
+#[CoversClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractOrganisationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowRunTerminalEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractRegisterEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\FlowRunEnding::class)]
 final class EntityEventPublisherDirectTest extends TestCase {
 
 	/**

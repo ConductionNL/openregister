@@ -53,43 +53,44 @@ use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Runs the organisation create path, endpoint to SQL, against the migrated table.
- *
- * @covers \OCA\OpenRegister\Db\OrganisationMapper
- * @covers \OCA\OpenRegister\Service\OrganisationService
- * @covers \OCA\OpenRegister\Controller\OrganisationController
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationMappers
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationDomain
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationAuditing
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @covers \OCA\OpenRegister\Exception\OrganisationSlugConflictException
- * @covers \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Event\OrganisationCreatedEvent
- * @uses   \OCA\OpenRegister\Event\OrganisationUpdatedEvent
- * @uses   \OCA\OpenRegister\Db\Support\ConfigServices
- * @uses   \OCA\OpenRegister\Event\AbstractOrganisationEvent
- * @uses   \OCA\OpenRegister\Service\Organisation\NewOrganisation
- * @uses   \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser
- * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
- * @uses \OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices
- * @uses \OCA\OpenRegister\Service\Organisation\OrganisationUserServices
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationListing
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationProjectionParts
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationWrites
  */
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Service\OrganisationService::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\OrganisationController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationAuditing::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\OrganisationSlugConflictException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\ConfigServices::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractOrganisationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\NewOrganisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationUserServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationProjectionParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationWrites::class)]
 class OrganisationSlugConflictTest extends TestCase {
 
 	private const TABLE = 'openregister_organisations';

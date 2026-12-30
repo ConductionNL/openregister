@@ -32,33 +32,33 @@ use OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerDeadlines
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationLadderService
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationRule
- * @uses \OCA\OpenRegister\Service\Flow\Timer\RungTimeline
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaAddition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- * @uses \OCA\OpenRegister\Db\FlowTimer
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarRoll
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarSpan
- * @uses \OCA\OpenRegister\Service\Flow\Timer\RollRule
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerDeadlines::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationLadderService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\RungTimeline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaAddition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarRoll::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarSpan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\RollRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
 class FlowTimerDeadlinesTest extends TestCase {
 
 	private DateTimeZone $tz;

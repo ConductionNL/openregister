@@ -31,17 +31,18 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluator;
 use OCA\OpenRegister\Service\Interaction\UnreadCountCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden pins for the unread badge counts.
- *
- * @covers \OCA\OpenRegister\Service\Interaction\UnreadCountCalculator
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Interaction\SubResourceWindow
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\UnreadCountCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\SubResourceWindow::class)]
 class UnreadCountCalculatorGoldenTest extends TestCase {
 
 	/**

@@ -35,6 +35,7 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\Calculation\ReferencingSchemaLoader::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 class ReferencingSchemaLoaderTest extends TestCase {
 
 	/**

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ContentScanService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -20,9 +21,8 @@ use Psr\Log\LoggerInterface;
  * Golden test for ContentScanService: the rule table and the reports for a set of
  * samples (one per rule, clean text, metadata and an oversized body) are compared
  * with fixtures/content-scan-golden.json. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\ContentScanService
  */
+#[CoversClass(\OCA\OpenRegister\Service\ContentScanService::class)]
 class ContentScanServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/content-scan-golden.json';
 

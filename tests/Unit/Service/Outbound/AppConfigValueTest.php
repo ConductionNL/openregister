@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Outbound;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use OCA\OpenRegister\Service\Outbound\AppConfigValue;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -30,9 +31,8 @@ use RuntimeException;
 
 /**
  * AppConfigValue.
- *
- * @covers \OCA\OpenRegister\Service\Outbound\AppConfigValue
  */
+#[CoversClass(\OCA\OpenRegister\Service\Outbound\AppConfigValue::class)]
 class AppConfigValueTest extends TestCase {
 
 	private function config(string $value): IAppConfig {

@@ -15,12 +15,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRule;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\TermRule
- */
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\TermRule::class)]
 final class TermRuleFromObjectTest extends TestCase {
 
 	/**

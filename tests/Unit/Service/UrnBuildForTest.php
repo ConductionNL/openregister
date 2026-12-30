@@ -23,13 +23,16 @@ use OCA\OpenRegister\Service\Urn\UrnMoveTrail;
 use OCA\OpenRegister\Service\UrnService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\UrnService
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- */
+#[CoversClass(\OCA\OpenRegister\Service\UrnService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnCatalogLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnInstanceSlug::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnMoveTrail::class)]
 final class UrnBuildForTest extends TestCase {
 
 	/**

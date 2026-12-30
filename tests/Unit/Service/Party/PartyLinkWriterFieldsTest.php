@@ -34,22 +34,23 @@ use OCA\OpenRegister\Service\Party\PartyPropertyNames;
 use OCA\OpenRegister\Service\Party\TrustedPartyReaderInterface;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Display name and e-mail resolution, in their order of preference.
- *
- * @covers \OCA\OpenRegister\Service\Party\PartyLinkWriter
- * @uses \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Party\PartyAddressSelection
- * @uses \OCA\OpenRegister\Service\Party\PartyDefinition
- * @uses \OCA\OpenRegister\Service\Party\PartyLinkRequest
- * @uses \OCA\OpenRegister\Service\Party\PartyLinkTarget
- * @uses \OCA\OpenRegister\Service\Party\PartyMergeRules
- * @uses \OCA\OpenRegister\Service\Party\PartyPropertyNames
- * @uses \OCA\OpenRegister\Service\PersonLinkRef
  */
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyLinkWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyAddressSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyLinkRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyLinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyMergeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkRef::class)]
 class PartyLinkWriterFieldsTest extends TestCase {
 
 	/**

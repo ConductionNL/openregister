@@ -11,7 +11,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use InvalidArgumentException;
 use LogicException;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -157,8 +157,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
- * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions
  * @uses \OCA\OpenRegister\Exception\SharedMasterDataWriteException
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunContext
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedPass

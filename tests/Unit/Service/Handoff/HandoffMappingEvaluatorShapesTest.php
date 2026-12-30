@@ -19,14 +19,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 
 use OCA\OpenRegister\Service\Handoff\HandoffMappingEvaluator;
 use OCA\OpenRegister\Service\Handoff\HandoffMappingSource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A scalar expression, or an object with no known operator, yields no field; known ones still map.
- *
- * @covers \OCA\OpenRegister\Service\Handoff\HandoffMappingEvaluator
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffMappingSource
  */
+#[CoversClass(\OCA\OpenRegister\Service\Handoff\HandoffMappingEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffMappingSource::class)]
 class HandoffMappingEvaluatorShapesTest extends TestCase {
 
 	/**

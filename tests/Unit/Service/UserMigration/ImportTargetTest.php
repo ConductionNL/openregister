@@ -24,15 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\UserMigration;
 
 use OCA\OpenRegister\Service\UserMigration\ImportReport;
 use OCA\OpenRegister\Service\UserMigration\ImportTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Pins ImportTarget::store: stored, refused with a reason, or not stored when the store throws.
- *
- * @covers \OCA\OpenRegister\Service\UserMigration\ImportTarget
- * @uses \OCA\OpenRegister\Service\UserMigration\ImportReport
  */
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\ImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\ImportReport::class)]
 final class ImportTargetTest extends TestCase {
 
 	/**

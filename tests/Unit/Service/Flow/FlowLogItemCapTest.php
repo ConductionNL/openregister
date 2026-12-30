@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowLogItemCap;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FlowLogItemCap.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowLogItemCap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowLogItemCap::class)]
 final class FlowLogItemCapTest extends TestCase {
 	/**
 	 * An item under the cap is kept exactly as it was.

@@ -27,16 +27,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Configuration\FinishedImportJob;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\AppImportJobRecorder
- * @uses \OCA\OpenRegister\Service\Configuration\FinishedImportJob
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\AppImportJobRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\FinishedImportJob::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AppImportJobRecorderTest extends TestCase {
 	/**
 	 * Audit trail mapper double.

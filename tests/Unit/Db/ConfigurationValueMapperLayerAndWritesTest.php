@@ -21,15 +21,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\ConfigurationValue;
 use OCA\OpenRegister\Db\ConfigurationValueMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * findAtLayer(), findAllAtLayer(), createFromArray(), save() and remove(); findAtAddress() has its own test.
- *
- * @covers \OCA\OpenRegister\Db\ConfigurationValueMapper
- * @uses   \OCA\OpenRegister\Db\ConfigurationValue
- * @uses   \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationValueMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationValue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 final class ConfigurationValueMapperLayerAndWritesTest extends TestCase {
 	use RecordsQueries;
 

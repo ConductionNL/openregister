@@ -35,21 +35,19 @@ use OCA\OpenRegister\Files\Service\FileSidebarService;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\FileSidebarService
- * @uses \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Db\GdprEntity
- * @uses \OCA\OpenRegister\Files\Db\Chunk
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker
- * @uses \OCA\OpenRegister\Files\Service\FileSidebarEntityStore
- * @uses \OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup
- * @uses   \OCA\OpenRegister\Files\Service\FileSidebarEntityStore
- * @uses   \OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup
- * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\FileSidebarService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSidebarEntityStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
 final class FileSidebarExtractionStatusGoldenTest extends TestCase {
 
 	/**
