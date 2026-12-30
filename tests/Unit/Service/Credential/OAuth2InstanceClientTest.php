@@ -34,32 +34,32 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceClient;
 use OCA\OpenRegister\Service\Credential\OAuth2RegistrationFailedException;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2InstanceClient
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceHost
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMint
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2FlowClaims
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceClient::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceHost::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2FlowClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class OAuth2InstanceClientTest extends TestCase {
 	/** @var array<int, string> Every URL the service POSTed to. */
 	private array $posts = [];

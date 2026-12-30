@@ -14,8 +14,11 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\FacetHandler;
+use OCA\OpenRegister\Service\Object\FacetPolicies;
 use OCA\OpenRegister\Service\Object\FacetLookups;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -25,26 +28,24 @@ use Psr\Log\LoggerInterface;
  * paging keys dropped from the facet query, the schema lookups each schema filter form makes
  * (plural under @self or _schemas, singular list or id, an id that fails, none), the mapper
  * queries, the transformed facets with their inferred data types and the log lines. Timings are masked. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\FacetHandler
- * @covers \OCA\OpenRegister\Service\Object\FacetCalculation
- * @covers \OCA\OpenRegister\Service\Object\FacetListing
- * @covers \OCA\OpenRegister\Service\Object\FacetEntry
- * @covers \OCA\OpenRegister\Service\Object\FacetableFieldDiscovery
- * @covers \OCA\OpenRegister\Service\Object\FacetRun
- * @covers \OCA\OpenRegister\Service\Object\NonAggregatedFacetKey
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses   \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
- * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Service\Object\FacetLookups
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Service\Object\FacetLookups
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetPolicies::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetCalculation::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetListing::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetableFieldDiscovery::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\NonAggregatedFacetKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PropertySearchProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FacetHandlerEntryPointsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/facet-handler-entry-points-golden.json';
@@ -232,7 +233,7 @@ class FacetHandlerEntryPointsGoldenTest extends TestCase {
 			);
 		}
 
-		return new FacetHandler(new FacetLookups($mapper, $schemas), $cache, $logger, new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile());
+		return new FacetHandler(new FacetLookups($mapper, $schemas), $cache, $logger, new FacetPolicies(new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile()));
 	}//end handler()
 
 	/**

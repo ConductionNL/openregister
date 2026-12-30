@@ -1,0 +1,29 @@
+{
+    "_about": [
+        "OpenRegister's canonical object-reference URL shapes, the single source of truth that ObjectPreviewFormatter's parseReference() and buildCanonicalUrls() both iterate: there is no second, independently maintained list.",
+        "pathTemplate builds a URL (via strtr()); pathPattern is a sprintf() template for the equivalent recognising regex, with %s standing in for the UUID sub-pattern.",
+        "api-v1 is the versioned API path OpenRegister links to since the unversioned paths were deprecated."
+    ],
+    "shapes": [
+        {
+            "name": "hash-routed",
+            "pathTemplate": "/apps/openregister/#/registers/{registerId}/schemas/{schemaId}/objects/{uuid}",
+            "pathPattern": "\\/apps\\/openregister\\/#\\/registers\\/(\\d+)\\/schemas\\/(\\d+)\\/objects\\/(%s)"
+        },
+        {
+            "name": "api",
+            "pathTemplate": "/apps/openregister/api/objects/{registerId}/{schemaId}/{uuid}",
+            "pathPattern": "\\/apps\\/openregister\\/api\\/objects\\/(\\d+)\\/(\\d+)\\/(%s)"
+        },
+        {
+            "name": "api-v1",
+            "pathTemplate": "/apps/openregister/api/v1/objects/{registerId}/{schemaId}/{uuid}",
+            "pathPattern": "\\/apps\\/openregister\\/api\\/v1\\/objects\\/(\\d+)\\/(\\d+)\\/(%s)"
+        },
+        {
+            "name": "direct-route",
+            "pathTemplate": "/apps/openregister/objects/{registerId}/{schemaId}/{uuid}",
+            "pathPattern": "\\/apps\\/openregister\\/objects\\/(\\d+)\\/(\\d+)\\/(%s)"
+        }
+    ]
+}

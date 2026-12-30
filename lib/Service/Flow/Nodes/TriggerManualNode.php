@@ -44,6 +44,8 @@ use UnexpectedValueException;
  * Starts the flow when someone runs it.
  */
 class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerManualNodeInterface, IFlowNodeConfigForm {
+	use FormFieldsTrait;
+
 	/**
 	 * Constructor.
 	 *
@@ -118,7 +120,7 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	#[\Override]
 	public function configKeys(): array {
@@ -138,25 +140,14 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 		// who ran it goes afterwards. Inline options are not part of the field
 		// vocabulary, so the three words are named in the help text.
 		return [
-			[
-				'key' => 'next',
-				'label' => $this->l10n->t('Afterwards, go to'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'"stay" keeps the person on the record, "next" opens the next '
-						. 'record in their list, "list" returns to the list. Empty means "stay".'
-				),
-			],
-			[
-				'key' => 'runAs',
-				'label' => $this->l10n->t('Run as user'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'Only for a flow a case starts without a person, like a stage task. '
-						. 'The account those runs act as. A person who runs the flow always acts as themselves.'
-				),
-				'required' => false,
-			],
+			$this->field(field: new NodeFormField(key: 'next', label: $this->l10n->t('Afterwards, go to'), type: 'text', help: $this->l10n->t(
+				'"stay" keeps the person on the record, "next" opens the next '
+					. 'record in their list, "list" returns to the list. Empty means "stay".'
+			))),
+			$this->field(field: new NodeFormField(key: 'runAs', label: $this->l10n->t('Run as user'), type: 'text', help: $this->l10n->t(
+				'Only for a flow a case starts without a person, like a stage task. '
+					. 'The account those runs act as. A person who runs the flow always acts as themselves.'
+			))) + ['required' => false],
 		];
 	}//end configForm()
 
@@ -175,7 +166,7 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 *
 	 * @throws UnexpectedValueException When `next` is not one of the three words.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
@@ -218,10 +209,23 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 			throw new UnexpectedValueException($this->l10n->t('"runAs" must name a user account.'));
 		}
 
-		if ($this->userManager !== null && $this->userManager->get(trim($runAs)) === null) {
+		$this->refuseUnknownUser(uid: trim($runAs));
+	}//end validateRunAs()
+
+	/**
+	 * Refuse a `runAs` that names no existing account, when the user manager is there to ask.
+	 *
+	 * @param string $uid The trimmed account name.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the account does not exist.
+	 */
+	private function refuseUnknownUser(string $uid): void {
+		if ($this->userManager !== null && $this->userManager->get($uid) === null) {
 			throw new UnexpectedValueException(
-				$this->l10n->t('"runAs" names "%s", which is not an existing user account.', [trim($runAs)])
+				$this->l10n->t('"runAs" names "%s", which is not an existing user account.', [$uid])
 			);
 		}
-	}//end validateRunAs()
+	}//end refuseUnknownUser()
 }//end class

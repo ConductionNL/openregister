@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
@@ -206,7 +206,7 @@ class FlowIdentityTest extends TestCase {
 		$holder = self::flow(uuid: 'a', slug: 'sync-issues');
 		$identity = new FlowIdentity(mapper: $this->mapperWithSlugs(['sync-issues' => [$holder]]));
 
-		$this->assertSame($holder, $identity->findBySlug(organisation: 'org-1', app: 'integriq', slug: 'Sync issues'));
-		$this->assertNull($identity->findBySlug(organisation: 'org-1', app: 'integriq', slug: 'other'));
+		$this->assertSame($holder, $identity->findBySlug(selection: new FlowSelection(app: 'integriq', organisation: 'org-1', slug: 'Sync issues')));
+		$this->assertNull($identity->findBySlug(selection: new FlowSelection(app: 'integriq', organisation: 'org-1', slug: 'other')));
 	}//end testFindBySlug()
 }//end class

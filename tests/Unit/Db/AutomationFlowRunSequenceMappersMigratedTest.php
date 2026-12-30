@@ -47,34 +47,34 @@ use OCA\OpenRegister\Db\Sequence;
 use OCA\OpenRegister\Db\SequenceMapper;
 use OCA\OpenRegister\Service\SequenceScope;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\AutomationRecordMapper
- * @covers \OCA\OpenRegister\Db\FlowDefinitionMapper
- * @covers \OCA\OpenRegister\Db\FlowStateMapper
- * @covers \OCA\OpenRegister\Db\FlowStreamMapper
- * @covers \OCA\OpenRegister\Db\SchemaRunEntryMapper
- * @covers \OCA\OpenRegister\Db\SequenceMapper
- * @uses \OCA\OpenRegister\Db\AutomationRecord
- * @uses \OCA\OpenRegister\Db\AutomationRecordFilter
- * @uses \OCA\OpenRegister\Db\AutomationRecordPage
- * @uses \OCA\OpenRegister\Db\AutomationRecordScope
- * @uses \OCA\OpenRegister\Db\AutomationRecordWindow
- * @uses \OCA\OpenRegister\Db\FlowDefinition
- * @uses \OCA\OpenRegister\Db\FlowState
- * @uses \OCA\OpenRegister\Db\FlowStream
- * @uses \OCA\OpenRegister\Db\OutcomeFilter
- * @uses \OCA\OpenRegister\Db\QueryPage
- * @uses \OCA\OpenRegister\Db\SchemaRunEntry
- * @uses \OCA\OpenRegister\Db\Sequence
- * @uses \OCA\OpenRegister\Service\SequenceScope
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\RunScopedRowsTrait
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowDefinitionMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowStateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowStreamMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaRunEntryMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SequenceMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecordFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecordPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecordScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecordWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowStream::class)]
+#[UsesClass(\OCA\OpenRegister\Db\OutcomeFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaRunEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Sequence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SequenceScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RunScopedRowsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class AutomationFlowRunSequenceMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;

@@ -19,11 +19,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Service\Notification\MailingRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Notification\MailingRequest
- */
+#[CoversClass(\OCA\OpenRegister\Service\Notification\MailingRequest::class)]
 class MailingRequestTest extends TestCase {
 
 	public function testTheRequestCarriesTheRulesDeclarationAndMessage(): void {

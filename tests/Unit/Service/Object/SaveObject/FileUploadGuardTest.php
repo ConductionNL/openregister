@@ -17,18 +17,18 @@ use Exception;
 use OCA\OpenRegister\Service\File\ExecutableContentDetector;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog;
 use OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog
- * @uses   \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses   \OCA\OpenRegister\Service\File\FilePropertyRules
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\UploadCheck
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\UploadedContent
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ExecutableContentDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\UploadCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\UploadedContent::class)]
 final class FileUploadGuardTest extends TestCase {
 
 	private const TEXT = ['content' => 'abc', 'mimeType' => 'text/plain', 'size' => 3];

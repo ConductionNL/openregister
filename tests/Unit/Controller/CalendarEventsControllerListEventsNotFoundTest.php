@@ -36,9 +36,6 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\CalendarEventsController
- */
 class CalendarEventsControllerListEventsNotFoundTest extends TestCase {
 
 	/**

@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\Export\DocumentStyleReader;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Tests\Unit\Service\Export\Odt\OdtFontTest;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,11 +47,9 @@ require_once __DIR__ . '/Stubs/ThematiqFontService.php';
 require_once __DIR__ . '/Odt/OdtFontTest.php';
 require_once __DIR__ . '/Odt/OdtLogoTest.php';
 
-/**
- * @covers \OCA\OpenRegister\Service\Export\DocumentStyleReader
- * @uses   \OCA\OpenRegister\Service\Export\Odt\OdtLogo
- * @uses   \OCA\OpenRegister\Service\Export\Odt\OdtFont
- */
+#[CoversClass(\OCA\OpenRegister\Service\Export\DocumentStyleReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtLogo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtFont::class)]
 class DocumentStyleReaderTest extends TestCase {
 
 	/**

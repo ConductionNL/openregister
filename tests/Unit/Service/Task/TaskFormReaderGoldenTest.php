@@ -30,7 +30,9 @@ use OCA\OpenRegister\Service\Task\TaskFormSources;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
@@ -41,20 +43,19 @@ use UnexpectedValueException;
  * installed and absent. The declaration (or the refusal message) is compared
  * with fixtures/task-form-reader-golden.json. Set UPDATE_GOLDEN=1 to rewrite
  * the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskFormReader
- * @uses   \OCA\OpenRegister\Service\Task\TaskForm
- * @uses   \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses   \OCA\OpenRegister\Service\Form\FormFieldRules
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Task\TaskFormFields
- * @uses   \OCA\OpenRegister\Service\Task\TaskFormSources
- * @uses \OCA\OpenRegister\Service\Task\TaskFormFields
- * @uses \OCA\OpenRegister\Service\Task\TaskFormSources
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
- * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
- * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskFormReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
 class TaskFormReaderGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/task-form-reader-golden.json';
 

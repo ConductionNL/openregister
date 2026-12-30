@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\FirstPassWrites;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Configuration\FirstPassWrites
- *
  * @spec openspec/specs/data-import-export/spec.md#requirement-the-second-schema-pass-must-write-only-what-resolving-references-changed
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\FirstPassWrites::class)]
 class FirstPassWritesTest extends TestCase {
 
 	private const DEFINITION = ['title' => 'Invoice', 'properties' => ['amount' => ['type' => 'number']]];

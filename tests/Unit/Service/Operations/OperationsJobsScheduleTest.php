@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 use DateTime;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Db\JobRunFilter;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\JobRunMapperInterface;
 use OCA\OpenRegister\Exception\JobRunRefusedException;
 use OCA\OpenRegister\Service\Operations\JobAlertService;
@@ -38,6 +39,8 @@ use OCA\OpenRegister\Service\Operations\JobScheduleService;
 use OCA\OpenRegister\Service\Operations\OperationsJobsService;
 use OCA\OpenRegister\Service\Operations\OperationsRunNowServices;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,15 +48,14 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Operations\OperationsJobsService
- * @uses   \OCA\OpenRegister\Service\Operations\OperationsRunNowServices
- * @uses   \OCA\OpenRegister\Service\Operations\JobRunRecorder
- * @uses   \OCA\OpenRegister\Service\Operations\JobScheduleChange
- * @uses   \OCA\OpenRegister\Db\JobRunFilter
- * @uses   \OCA\OpenRegister\Db\JobRun
- * @uses   \OCA\OpenRegister\Exception\JobRunRefusedException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Operations\OperationsJobsService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\OperationsRunNowServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\JobRunRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\JobScheduleChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JobRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JobRun::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\JobRunRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class OperationsJobsScheduleTest extends TestCase {
 
 	private const JOB = 'OCA\\OpenRegister\\BackgroundJob\\SomeTimedJob';
@@ -98,9 +100,9 @@ final class OperationsJobsScheduleTest extends TestCase {
 		$run = new JobRun();
 		$run->setStarted(new DateTime('@1767225600'));
 
-		$this->runs->expects($this->once())->method('findRecent')->with(
+		$this->runs->expects($this->once())->method('findPage')->with(
 			$this->callback(static fn (JobRunFilter $filter): bool => $filter->jobClass === self::JOB),
-			1
+			new ListQuery(limit: 1, offset: 0)
 		)->willReturn([$run]);
 		$this->schedules->expects($this->once())->method('describe')->with(self::JOB, 1767225600)->willReturn(['interval' => 300]);
 
@@ -113,7 +115,7 @@ final class OperationsJobsScheduleTest extends TestCase {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
 	 */
 	public function testAJobThatNeverRanIsDescribedWithZero(): void {
-		$this->runs->method('findRecent')->willReturnOnConsecutiveCalls([], [new JobRun()]);
+		$this->runs->method('findPage')->willReturnOnConsecutiveCalls([], [new JobRun()]);
 		$this->schedules->expects($this->exactly(2))->method('describe')->with(self::JOB, 0)->willReturn([]);
 
 		$this->service()->schedule(self::JOB);
@@ -129,7 +131,7 @@ final class OperationsJobsScheduleTest extends TestCase {
 		$change = new JobScheduleChange(enabled: false, intervalSeconds: 600);
 		$order = [];
 
-		$this->runs->method('findRecent')->willReturn([]);
+		$this->runs->method('findPage')->willReturn([]);
 		$this->schedules->expects($this->once())->method('administer')->with(self::JOB, $this->identicalTo($change))->willReturnCallback(
 			static function () use (&$order): array {
 				$order[] = 'administer';

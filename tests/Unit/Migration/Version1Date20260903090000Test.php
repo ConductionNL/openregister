@@ -13,6 +13,7 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,10 +22,9 @@ use PHPUnit\Framework\TestCase;
  * Only tables named `<prefix>openregister_table_*` that carry `_uuid` (a real object table)
  * and lack `_quality` are changed; the prefix is the instance's own.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260903090000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260903090000::class)]
 class Version1Date20260903090000Test extends TestCase {
 	use SchemaTableMockTrait;
 

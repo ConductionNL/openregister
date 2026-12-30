@@ -27,24 +27,27 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\FederatedShareMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
-use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FederatedShareMapper
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\HydrationKey
- * @uses \OCA\OpenRegister\Db\SchemaMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- */
+#[CoversClass(\OCA\OpenRegister\Db\FederatedShareMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 class FederatedShareMapperTableTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;
@@ -59,26 +62,12 @@ class FederatedShareMapperTableTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'defaultOrganisation' ? 'org-default' : $default)
 		);
 
-		$this->mapper = new class(
-			$this->database->idbConnection(),
-			new TenancyServices($this->createStub(OrganisationMapper::class), $this->createStub(IUserSession::class), $this->createStub(IGroupManager::class)),
-			$appConfig
-		) extends FederatedShareMapper {
-
-			/**
-			 * Pass reads through: the filter itself is pinned in FederatedShareMapperTenancyTest.
-			 *
-			 * @return void
-			 */
-			protected function applyOrganisationFilter(
-				IQueryBuilder $qb,
-				string $columnName = 'organisation',
-				bool $allowNullOrg = false,
-				string $tableAlias = '',
-				bool $multiTenancyEnabled = true,
-			): void {
-			}
-		};
+		// The filter itself is pinned in FederatedShareMapperTenancyTest: reads pass through here,
+		// and organisation stamping runs on Core's real port.
+		$tenancy = new RecordingMapperTenancy(
+			inner: new MapperTenancy($this->database->idbConnection(), $this->createStub(OrganisationMapper::class), $this->createStub(IUserSession::class), $this->createStub(IGroupManager::class))
+		);
+		$this->mapper = new FederatedShareMapper(new \OCA\OpenRegister\Db\TenantedTable($this->database->idbConnection(), $tenancy), $appConfig);
 	}//end setUp()
 
 	/**

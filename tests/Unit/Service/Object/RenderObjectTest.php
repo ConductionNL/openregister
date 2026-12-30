@@ -34,6 +34,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * Unit tests for RenderObject
@@ -194,7 +196,7 @@ class RenderObjectTest extends TestCase {
 	 * @return void
 	 */
 	private function expectNoInverseBatchLoad(): void {
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$this->logger->method('debug')->willReturnCallback(
 			function (string $message): void {
 				$this->assertStringNotContainsString('INVERSE_PRELOAD', $message);
@@ -789,7 +791,7 @@ class RenderObjectTest extends TestCase {
 	/**
 	 * A reference that names no schema is looked up once per render, not once per row.
 	 *
-	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	public function testGetSchemaRemembersAMiss(): void {
 		$this->schemaMapper->expects($this->once())
@@ -805,7 +807,7 @@ class RenderObjectTest extends TestCase {
 	/**
 	 * A remembered miss is forgotten with the rest of the render caches.
 	 *
-	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	public function testClearCacheForgetsARememberedMiss(): void {
 		$schema = $this->createSchema(5);
@@ -4407,7 +4409,7 @@ class RenderObjectTest extends TestCase {
 		// Missing $ref and inversedBy.
 		$propConfig = ['type' => 'array', 'items' => ['type' => 'object']];
 
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$batch = $this->inverseBatch([], ['uuid-1'], 'children');
 
 		$this->invokePrivate('preloadSingleInverseProperty', [$batch, $propConfig]);
@@ -4424,7 +4426,7 @@ class RenderObjectTest extends TestCase {
 			'items' => ['type' => 'object', 'inversedBy' => 'parent', '$ref' => ''],
 		];
 
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$batch = $this->inverseBatch([], ['uuid-1'], 'children');
 
 		$this->invokePrivate('preloadSingleInverseProperty', [$batch, $propConfig]);
@@ -4444,7 +4446,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willThrowException(new Exception('Not found'));
 
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$batch = $this->inverseBatch([], ['uuid-1'], 'children');
 
 		$this->invokePrivate('preloadSingleInverseProperty', [$batch, $propConfig]);
@@ -4935,7 +4937,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('findAll')
 			->willReturn([]);
 
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$batch = $this->inverseBatch([], ['uuid-1'], 'children');
 
 		$this->invokePrivate('preloadSingleInverseProperty', [$batch, $propConfig]);
@@ -6769,13 +6771,14 @@ class RenderObjectTest extends TestCase {
 			}
 		);
 		$extraCalls = [];
-		$this->objectMapper->method('findByRelationBatchInSchema')->willReturnCallback(
+		$this->objectMapper->method('findByRelationBatchIn')->willReturnCallback(
 			function (...$args) use (&$crossTableCalls, &$extraCalls, $extra, $rows): array {
 				if ($crossTableCalls === 0) {
 					throw new Exception('batch preload down');
 				}
 
-				$extraCalls[] = $args;
+				[$ref, $lookup] = $args;
+				$extraCalls[]   = [$lookup->uuids, $ref->schema, $ref->register, $lookup->fieldName, $lookup->additionalFieldNames];
 				return [$extra, $rows[0]];
 			}
 		);

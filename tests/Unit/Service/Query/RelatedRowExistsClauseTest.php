@@ -39,25 +39,28 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Query\RelatedRowClauseBatch;
+use OCA\OpenRegister\Service\Query\RelatedRowColumnSql;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One clause per filter, on each engine.
- *
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowInnerRow
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlTarget
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSubquery
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowBoundCondition
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowClauseBatch
  */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowInnerRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubquery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBoundCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowClauseBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowColumnSql::class)]
 class RelatedRowExistsClauseTest extends TestCase {
 
 	/**
@@ -488,12 +491,12 @@ class RelatedRowExistsClauseTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIdentifierWithATrailingNewlineIsRefused(): void {
-		$method = new \ReflectionMethod(RelatedRowExistsClause::class, 'quoteIdentifier');
+		$sql = new RelatedRowColumnSql();
 
-		$this->assertSame('"case_id"', $method->invoke($this->clause, 'case_id', RelatedRowExistsClause::ENGINE_POSTGRES));
-		$this->assertSame('`case_id`', $method->invoke($this->clause, 'case_id', RelatedRowExistsClause::ENGINE_MARIADB));
+		$this->assertSame('"case_id"', $sql->quoted(name: 'case_id', engine: RelatedRowExistsClause::ENGINE_POSTGRES));
+		$this->assertSame('`case_id`', $sql->quoted(name: 'case_id', engine: RelatedRowExistsClause::ENGINE_MARIADB));
 		$this->expectException(InvalidArgumentException::class);
-		$method->invoke($this->clause, "case_id\n", RelatedRowExistsClause::ENGINE_MARIADB);
+		$sql->quoted(name: "case_id\n", engine: RelatedRowExistsClause::ENGINE_MARIADB);
 	}//end testAnIdentifierWithATrailingNewlineIsRefused()
 
 	/**

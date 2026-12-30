@@ -17,6 +17,7 @@ use OCP\DB\Schema\ITable;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,10 +26,9 @@ use PHPUnit\Framework\TestCase;
  * Pins that the first record of a group keeps its slug, every later one gets the next free
  * numbered slug, a numbered slug already taken is stepped over, and both tables are cleaned.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250829120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250829120000::class)]
 class Version1Date20250829120000Test extends TestCase {
 	/**
 	 * Slug updates sent, as [table, id, new slug].

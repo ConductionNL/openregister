@@ -29,14 +29,14 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\EmailLinkMessageIdBackfill
- * @uses   \OCA\OpenRegister\Db\EmailLink
- * @uses   \OCA\OpenRegister\Service\MailTableQueries
- * @uses \OCA\OpenRegister\Db\RfcMessageIdColumn
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\EmailLinkMessageIdBackfill::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MailTableQueries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RfcMessageIdColumn::class)]
 class EmailLinkMessageIdBackfillTest extends TestCase {
 
 	/** @var array<int, string> The ids recorded, per link id. */

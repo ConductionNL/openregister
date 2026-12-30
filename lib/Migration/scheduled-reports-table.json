@@ -1,0 +1,139 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "owner": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "register_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true
+            }
+        ],
+        "filters": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "format": [
+            "string",
+            {
+                "notnull": true,
+                "length": 16
+            }
+        ],
+        "schedule_type": [
+            "string",
+            {
+                "notnull": true,
+                "length": 16
+            }
+        ],
+        "schedule_hour": [
+            "smallint",
+            {
+                "notnull": true,
+                "default": 0
+            }
+        ],
+        "schedule_day_of_week": [
+            "smallint",
+            {
+                "notnull": false
+            }
+        ],
+        "schedule_day_of_month": [
+            "smallint",
+            {
+                "notnull": false
+            }
+        ],
+        "delivery_folder": [
+            "string",
+            {
+                "notnull": true,
+                "length": 512,
+                "default": "Reports/"
+            }
+        ],
+        "enabled": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": true
+            }
+        ],
+        "last_run_at": [
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        "last_status": [
+            "string",
+            {
+                "notnull": false,
+                "length": 16
+            }
+        ],
+        "last_error": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "created_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        "updated_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "idx_or_sched_report_owner": [
+            [
+                "owner"
+            ],
+            false
+        ],
+        "idx_or_sched_report_enabled": [
+            [
+                "enabled"
+            ],
+            false
+        ]
+    }
+}

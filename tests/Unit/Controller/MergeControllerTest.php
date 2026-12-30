@@ -39,9 +39,6 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\MergeController
- */
 class MergeControllerTest extends TestCase {
 
 	private MergeService&MockObject $mergeService;

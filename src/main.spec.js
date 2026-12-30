@@ -268,7 +268,12 @@ describe('main entry', () => {
 				name: 'flow-progress',
 				props: true,
 			})
-			expect(routerOpts.routes).toHaveLength(7)
+			expect(
+				byPath['/integrations/:register/:schema/:objectId'],
+			).toMatchObject({
+				redirect: expect.any(Function),
+			})
+			expect(routerOpts.routes).toHaveLength(8)
 		})
 
 		it('lazily loads each deep-link view', async () => {

@@ -93,19 +93,30 @@ final class MagicNotSuppliedColumn {
 		$stored = $metadata[self::FIELD];
 		unset($metadata[self::FIELD]);
 
-		if (is_string($stored) === true) {
-			$stored = json_decode($stored, true);
-		}
-
-		$declared = [];
-		if (is_array($stored) === true) {
-			$declared = (new NotSuppliedHandler())->declared(object: [Schema::NOT_SUPPLIED_KEY => $stored]);
-		}
-
+		$declared = self::declaredOf(stored: $stored);
 		if ($declared !== []) {
 			$objectData[Schema::NOT_SUPPLIED_KEY] = $declared;
 		}
 
 		return [$metadata, $objectData];
 	}//end intoBody()
+
+	/**
+	 * The declared not-supplied record in a stored column value, JSON text or decoded.
+	 *
+	 * @param mixed $stored The stored column value.
+	 *
+	 * @return array<string, mixed> The declared record, empty when there is none.
+	 */
+	private static function declaredOf(mixed $stored): array {
+		if (is_string($stored) === true) {
+			$stored = json_decode($stored, true);
+		}
+
+		if (is_array($stored) === false) {
+			return [];
+		}
+
+		return (new NotSuppliedHandler())->declared(object: [Schema::NOT_SUPPLIED_KEY => $stored]);
+	}//end declaredOf()
 }//end class

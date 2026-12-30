@@ -25,14 +25,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\ImportedSchemaShape;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\ImportedSchemaShape
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaShape::class)]
 class ImportHandlerPropertyShapeGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/import-property-shape-golden.json';
 

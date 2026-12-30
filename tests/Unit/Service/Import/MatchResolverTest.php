@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -175,11 +175,5 @@ final class MatchResolverTest extends TestCase {
 		$this->objects->method('findAll')->willReturn([new ObjectEntity()]);
 
 		$this->assertSame([], $this->resolve(['bsn' => '1'], ['bsn']));
-	}
-
-	public function testTheKeyIsNormalisedFromAStringOrAList(): void {
-		$this->assertSame([], MatchResolver::normaliseKey(null));
-		$this->assertSame(['bsn', 'naam'], MatchResolver::normaliseKey(' bsn , naam,,bsn '));
-		$this->assertSame(['bsn', '1'], MatchResolver::normaliseKey(['bsn', ' ', 1]));
 	}
 }

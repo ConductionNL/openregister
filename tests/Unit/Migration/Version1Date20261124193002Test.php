@@ -22,13 +22,13 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The marker is the first id after the existing rows, written once.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261124193002
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261124193002::class)]
 class Version1Date20261124193002Test extends TestCase {
 
 	/**

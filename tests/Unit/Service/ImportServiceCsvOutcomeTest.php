@@ -42,35 +42,36 @@ use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * A CSV import reports how many rows were created and which rows were refused.
- *
- * @covers \OCA\OpenRegister\Service\ImportService
- * @uses   \OCA\OpenRegister\Db\StoredEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Service\Import\ImportServiceStores
- * @uses   \OCA\OpenRegister\Service\Import\ImportServiceCodecs
- * @uses   \OCA\OpenRegister\Service\Import\ImportServiceRuntime
- * @uses   \OCA\OpenRegister\Listener\NotifyPushBatch
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ImportScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ImportOptions
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ImportMapping
- * @uses   \OCA\OpenRegister\Listener\CollectionHint
- * @uses   \OCA\OpenRegister\Listener\NotifyPushListener
- * @uses   \OCA\OpenRegister\Service\Import\ImportValueCaster
- * @uses   \OCA\OpenRegister\Service\Import\MappedSheet
- * @uses   \OCA\OpenRegister\Service\Import\RowImportTarget
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Service\Import\RefusedRowNumbers
  */
+#[CoversClass(\OCA\OpenRegister\Service\ImportService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceCodecs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\NotifyPushBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ImportScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ImportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ImportMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\CollectionHint::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\NotifyPushListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportValueCaster::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\MappedSheet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RowImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RefusedRowNumbers::class)]
 class ImportServiceCsvOutcomeTest extends TestCase {
 
 	/**

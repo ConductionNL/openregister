@@ -19,27 +19,29 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Application;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Db\ApplicationMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * countAll(), createFromArray() and updateFromArray(); the reads have ApplicationMapperReadsGoldenTest.
- *
- * @covers \OCA\OpenRegister\Db\ApplicationMapper
- * @uses   \OCA\OpenRegister\Db\Application
- * @uses   \OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- * @uses   \OCA\OpenRegister\Db\JsonFieldsTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\ApplicationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApplicationMapperServices::class)]
 final class ApplicationMapperCountAllAndArrayWritesTest extends TestCase {
 	use RecordsQueries;
 
@@ -59,15 +61,13 @@ final class ApplicationMapperCountAllAndArrayWritesTest extends TestCase {
 	 * @return ApplicationMapper&MockObject
 	 */
 	private function mapper(bool $refuse=false, ?Application $stored=null): ApplicationMapper&MockObject {
+		$tenancy = $this->createMock(MapperTenancyInterface::class);
+		$tenancy->method('forTable')->willReturnSelf();
 		$mapper = $this->getMockBuilder(ApplicationMapper::class)
-			->setConstructorArgs([
-				$this->recordingDb(),
-				new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
-				$this->createMock(EntityEventsInterface::class),
-			])
-			->onlyMethods(['verifyRbacPermission', 'applyOrganisationFilter', 'insert', 'update', 'find'])
+			->setConstructorArgs([$this->recordingDb(), new \OCA\OpenRegister\Db\ApplicationMapperServices($tenancy, $this->createMock(EntityEventsInterface::class))])
+			->onlyMethods(['insert', 'update', 'find'])
 			->getMock();
-		$mapper->method('verifyRbacPermission')->willReturnCallback(
+		$tenancy->method('verifyRbacPermission')->willReturnCallback(
 			function (string $action, string $entityType) use ($refuse): void {
 				$this->steps[] = 'rbac '.$action.' '.$entityType;
 				if ($refuse === true) {
@@ -75,7 +75,7 @@ final class ApplicationMapperCountAllAndArrayWritesTest extends TestCase {
 				}
 			}
 		);
-		$mapper->method('applyOrganisationFilter')->willReturnCallback(
+		$tenancy->method('applyOrganisationScope')->willReturnCallback(
 			function (): void {
 				$this->steps[] = 'organisation filter';
 			}

@@ -90,7 +90,7 @@ exports[`OperationsConsoleIndex tables shows the jobs, notification outcomes, er
     "rows": [
       [
         "cleanup",
-        "2026-11-01 10:00",
+        "locale(2026-11-01T10:00)",
         "t:Still running",
         "t:Completed",
         "",
@@ -98,7 +98,7 @@ exports[`OperationsConsoleIndex tables shows the jobs, notification outcomes, er
       ],
       [
         "reindex",
-        "2026-11-02 11:00",
+        "locale(2026-11-02T11:00)",
         "t:Still running",
         "t:Failed",
         "Timeout",

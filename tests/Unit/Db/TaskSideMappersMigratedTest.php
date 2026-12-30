@@ -33,21 +33,21 @@ use OCA\OpenRegister\Db\TaskCandidateMapper;
 use OCA\OpenRegister\Db\TaskRelation;
 use OCA\OpenRegister\Db\TaskRelationMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\TaskBlockerMapper
- * @covers \OCA\OpenRegister\Db\TaskRelationMapper
- * @covers \OCA\OpenRegister\Db\TaskCandidateMapper
- * @covers \OCA\OpenRegister\Db\TaskAuditMapper
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskAudit
- * @uses \OCA\OpenRegister\Db\TaskCandidate
- * @uses \OCA\OpenRegister\Db\TaskRelation
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\TaskBlockerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskRelationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskCandidateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskAuditMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskCandidate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaskSideMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;

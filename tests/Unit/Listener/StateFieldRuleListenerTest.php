@@ -38,6 +38,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\StateFieldRuleListener;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluator;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldAudience;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorder;
@@ -50,9 +51,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Listener\Support\StateFieldRulePlatform;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Listener\StateFieldRuleListener
- */
 class StateFieldRuleListenerTest extends TestCase {
 
 	private SchemaMapper&MockObject $schemaMapper;
@@ -98,7 +96,7 @@ class StateFieldRuleListenerTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$dialect = new ConditionDialect(new CalculationEvaluator(new PlaceholderResolver($this->userSession)));
-		$resolver = new StateFieldRuleResolver($this->userSession, $this->groupManager, $dialect);
+		$resolver = new StateFieldRuleResolver(new StateFieldAudience($this->userSession, $this->groupManager), $dialect);
 
 		return new StateFieldRuleListener(
 			new StateFieldRulePlatform($this->schemaMapper, $this->ruleRuns, $this->createMock(LoggerInterface::class)),

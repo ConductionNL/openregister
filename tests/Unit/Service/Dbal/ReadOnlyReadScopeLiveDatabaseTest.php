@@ -43,15 +43,15 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
 /**
  * A slow query is stopped and a data-changing function call is refused, on the database itself.
- *
- * @covers \OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope
  */
+#[CoversClass(\OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope::class)]
 class ReadOnlyReadScopeLiveDatabaseTest extends TestCase {
 
 	/**

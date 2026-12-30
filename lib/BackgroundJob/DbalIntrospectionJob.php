@@ -114,15 +114,29 @@ class DbalIntrospectionJob extends TimedJob {
 				$this->logDrift(source: $source, drift: $result['drift']);
 			}
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf(
-					'[DbalIntrospectionJob] source %s re-introspection failed: %s',
-					self::sourceLabel(source: $source),
-					$e->getMessage()
-				)
-			);
-		}//end try
+			$this->logFailure(source: $source, error: $e);
+		}
 	}//end introspectSource()
+
+	/**
+	 * Warn that a source could not be re-introspected; the next run tries again.
+	 *
+	 * @param SourceInterface $source The source.
+	 * @param Throwable       $error  The failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private function logFailure(SourceInterface $source, Throwable $error): void {
+		$this->logger->warning(
+			sprintf(
+				'[DbalIntrospectionJob] source %s re-introspection failed: %s',
+				self::sourceLabel(source: $source),
+				$error->getMessage()
+			)
+		);
+	}//end logFailure()
 
 	/**
 	 * Log the tables of a source that drifted.

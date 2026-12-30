@@ -271,17 +271,29 @@ class ObjectWatchersController extends Controller {
 			return $this->responses->unexpected(exception: $e, context: 'index');
 		}
 
+		$results = self::listedWatchers(rows: $rows);
+
+		return new JSONResponse(['results' => $results, 'total' => count($results)]);
+	}//end watcherList()
+
+	/**
+	 * Who follows, and since when. Each follower's notification switch is
+	 * their own preference and stays out of the list.
+	 *
+	 * @param array $rows The watcher subscriptions.
+	 *
+	 * @return array<int, array<string, mixed>> The rows as listed, without `notify`.
+	 */
+	private static function listedWatchers(array $rows): array {
 		$results = [];
 		foreach ($rows as $row) {
-			// Who follows, and since when. Each follower's notification
-			// switch is their own preference and stays out of the list.
 			$result = $row->jsonSerialize();
 			unset($result['notify']);
 			$results[] = $result;
 		}
 
-		return new JSONResponse(['results' => $results, 'total' => count($results)]);
-	}//end watcherList()
+		return $results;
+	}//end listedWatchers()
 
 	/**
 	 * Subscribe another user, for a caller who may manage the object.
@@ -335,11 +347,9 @@ class ObjectWatchersController extends Controller {
 			return $this->responses->unknownUser();
 		}
 
+		$target = new AddressedObject(object: $object, register: $watcher['register'], schema: $watcher['schema']);
 		try {
-			$added = $this->watchers->addWatcher(
-				target: new AddressedObject(object: $object, register: $watcher['register'], schema: $watcher['schema']),
-				userId: $watcher['userId']
-			);
+			$added = $this->watchers->addWatcher(target: $target, userId: $watcher['userId']);
 		} catch (NotAuthorizedException $e) {
 			return $this->responses->forbidden(exception: $e);
 		} catch (\Throwable $e) {

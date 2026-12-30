@@ -29,17 +29,17 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\CalendarLinkService
- * @covers \OCA\OpenRegister\Service\CalendarPickerScan
- * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
- */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\CalendarPickerScan::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
 class CalendarLinkServicePickerGoldenTest extends TestCase {
 
 	/**

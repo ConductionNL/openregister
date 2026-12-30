@@ -90,6 +90,34 @@ class Version1Date20260828120000Test extends TestCase {
 		(new Version1Date20260828120000())->changeSchema($this->createMock(IOutput::class), static fn (): ISchemaWrapper => $schema, []);
 	}
 
+	public function testOnlyTheMissingRunIndexIsAddedAndReported(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturn(true);
+		$table->method('hasIndex')->with('idx_audit_flow_run')->willReturn(false);
+		$table->expects($this->never())->method('addColumn');
+		$table->expects($this->once())->method('addIndex')->with(['flow_run'], 'idx_audit_flow_run');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('Added flow_run / flow_node / flow_step and idx_audit_flow_run to openregister_audit_trails');
+
+		$schema = $this->schemaWith($table);
+		$this->assertSame($schema, (new Version1Date20260828120000())->changeSchema($output, static fn (): ISchemaWrapper => $schema, []));
+	}
+
+	public function testAMissingColumnAloneIsReportedWithoutANewIndex(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturnCallback(static fn (string $name): bool => $name !== 'flow_step');
+		$table->method('hasIndex')->willReturn(true);
+		$table->expects($this->once())->method('addColumn')->with('flow_step', Types::INTEGER, ['notnull' => false]);
+		$table->expects($this->never())->method('addIndex');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info');
+
+		$schema = $this->schemaWith($table);
+		$this->assertSame($schema, (new Version1Date20260828120000())->changeSchema($output, static fn (): ISchemaWrapper => $schema, []));
+	}
+
 	public function testARerunChangesNothing(): void {
 		$table = $this->createTableMock();
 		$table->method('hasColumn')->willReturn(true);

@@ -75,16 +75,17 @@ final class AggregateReportEnvelope {
 	 * A metric column is named by its metric (`sum`) when only one entry
 	 * uses that metric, else by the runner's own key (`sum_bedrag`).
 	 *
-	 * @param array<int, array<string, mixed>>                 $groups      The runner's groups.
-	 * @param array<int, string>                               $groupFields The group fields, as the caller wrote them.
-	 * @param array<int, array{metric: string, field: mixed}> $metrics     The metric entries, primary first.
+	 * @param array<int, array<string, mixed>> $groups The runner's groups.
+	 * @param array                            $layout The group fields as written, and the metric entries, primary first.
+	 * @psalm-param array{groupFields: array<int, string>, metrics: array<int, array{metric: string, field: mixed}>} $layout
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
-	public static function rows(array $groups, array $groupFields, array $metrics): array {
-		$names = self::metricNames(metrics: $metrics);
+	public static function rows(array $groups, array $layout): array {
+		$names       = self::metricNames(metrics: $layout['metrics']);
+		$groupFields = $layout['groupFields'];
 		$rows = [];
 		foreach ($groups as $group) {
 			$metricColumns = self::metricColumns(values: self::groupValues(group: $group, names: $names), names: $names);
@@ -230,6 +231,21 @@ final class AggregateReportEnvelope {
 
 		return $names;
 	}//end metricNames()
+
+	/**
+	 * The column name of the first metric entry.
+	 *
+	 * @param array<int, array{metric: string, field: mixed}> $metrics The metric entries.
+	 *
+	 * @return string The column name, '' when there are none.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 */
+	public static function primaryMetricName(array $metrics): string {
+		$names = self::metricNames(metrics: $metrics);
+
+		return (string)reset($names);
+	}//end primaryMetricName()
 
 	/**
 	 * A metric entry's field when it is a string, else null.

@@ -24,21 +24,22 @@
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
-use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema\AuthorizationCheckState;
 use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
 use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
 use OCA\OpenRegister\Db\Schema\InlineComposition;
 use JsonSerializable;
-use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
-use OCA\OpenRegister\Db\Schema\PropertySourceConfigShape;
+use OCA\OpenRegister\Db\Schema\SchemaJson;
+use OCA\OpenRegister\Db\Schema\SchemaPropertyFlags;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 use OCA\OpenRegister\Db\Schema\NotSuppliedReasons;
+use OCA\OpenRegister\Db\Schema\EnabledAnnotation;
+use OCA\OpenRegister\Db\Schema\JsonColumnValue;
 use OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration;
 use OCA\OpenRegister\Db\Schema\PresentationAnnotations;
 use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
@@ -48,6 +49,9 @@ use ReflectionProperty;
 use stdClass;
 use OCA\OpenRegister\Db\Schema\SchemaFieldTypes;
 use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
+use OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold;
+use OCA\OpenRegister\Db\Schema\SchemaHydrateInput;
+use OCA\OpenRegister\Db\Schema\SchemaDocumentMemo;
 
 /**
  * Class Schema
@@ -136,19 +140,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	use ManagedByConfigurationTrait;
 	use LinkedItemsTrait;
 
-	/**
-	 * How many schema documents getSchemaArray() remembers before it starts over.
-	 *
-	 * @var int
-	 */
-	private const SCHEMA_ARRAY_LIMIT = 64;
-
-	/**
-	 * Schema documents rendered by getSchemaArray(), keyed on their fields' fingerprint.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private static array $schemaArrays = [];
 
 
 	/**
@@ -331,7 +322,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @var array|null List of consumer organisation UUIDs
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	protected ?array $sharedWith = null;
 
@@ -498,10 +489,10 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	/**
 	 * Constructor for the Schema class
 	 *
-	 * Sets up field types for all properties, from SchemaFieldTypes::TYPES.
+	 * Sets up field types for all properties, from SchemaFieldTypes::types().
 	 */
 	public function __construct() {
-		foreach (SchemaFieldTypes::TYPES as $fieldName => $type) {
+		foreach (SchemaFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -534,18 +525,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	public function setRequired(array|string|null $required): void {
 		// **DATABASE COMPATIBILITY**: Handle JSON string from database.
 		if (is_string($required) === true) {
-			try {
-				$decoded = json_decode($required, true);
-				// Invalid JSON, set to empty array.
-				$this->required = [];
-				if (json_last_error() === JSON_ERROR_NONE && is_array($decoded) === true) {
-					$this->required = $decoded;
-				}
-			} catch (Exception $e) {
-				// If decoding fails, set to empty array.
-				$this->required = [];
-			}
-
+			// Invalid JSON, or JSON that is not a list, leaves no required fields.
+			$this->required = (new JsonColumnValue())->arrayOrEmpty(json: $required);
 			$this->markFieldUpdated(attribute: 'required');
 			return;
 		}
@@ -630,19 +611,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function hasWriteOnlyProperties(): bool {
-		if (empty($this->properties) === true) {
-			return false;
-		}
-
-		foreach ($this->properties as $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['writeOnly'] ?? null) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
+		return (new SchemaPropertyFlags())->any(properties: $this->properties, flag: SchemaPropertyFlags::WRITE_ONLY);
 	}//end hasWriteOnlyProperties()
 
 	/**
@@ -654,21 +623,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getWriteOnlyProperties(): array {
-		$result = [];
-
-		if (empty($this->properties) === true) {
-			return $result;
-		}
-
-		foreach ($this->properties as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['writeOnly'] ?? null) === true
-			) {
-				$result[] = (string)$propertyName;
-			}
-		}
-
-		return $result;
+		return (new SchemaPropertyFlags())->named(properties: $this->properties, flag: SchemaPropertyFlags::WRITE_ONLY);
 	}//end getWriteOnlyProperties()
 
 	/**
@@ -1012,19 +967,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function hasEncryptedProperties(): bool {
-		if (empty($this->properties) === true) {
-			return false;
-		}
-
-		foreach ($this->properties as $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['x-openregister-encrypted'] ?? null) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
+		return (new SchemaPropertyFlags())->any(properties: $this->properties, flag: SchemaPropertyFlags::ENCRYPTED);
 	}//end hasEncryptedProperties()
 
 	/**
@@ -1039,17 +982,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getPersonalProperties(): array {
-		$result = [];
-
-		foreach (($this->properties ?? []) as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['x-openregister-personal'] ?? null) === true
-			) {
-				$result[] = (string)$propertyName;
-			}
-		}
-
-		return $result;
+		return (new SchemaPropertyFlags())->named(properties: $this->properties, flag: SchemaPropertyFlags::PERSONAL);
 	}//end getPersonalProperties()
 
 	/**
@@ -1061,21 +994,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getEncryptedProperties(): array {
-		$result = [];
-
-		if (empty($this->properties) === true) {
-			return $result;
-		}
-
-		foreach ($this->properties as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['x-openregister-encrypted'] ?? null) === true
-			) {
-				$result[] = (string)$propertyName;
-			}
-		}
-
-		return $result;
+		return (new SchemaPropertyFlags())->named(properties: $this->properties, flag: SchemaPropertyFlags::ENCRYPTED);
 	}//end getEncryptedProperties()
 
 	/**
@@ -1148,14 +1067,12 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	public function hydrate(array $object, ?PropertyValidatorHandlerInterface $validator = null): static {
 		$object = $this->withExactKeysOnly(
-			object: $this->foldTopLevelVocabularies(
-				object: $this->foldTopLevelExportable(
-					object: $this->foldTopLevelAnnotations(object: self::withHydrateDefaults(object: $object))
-				)
+			object: (new TopLevelConfigurationFold(stored: $this->configuration))->folded(
+				object: self::foldTopLevelAnnotations(object: (new SchemaHydrateInput())->withHydrateDefaults(object: $object))
 			)
 		);
 
-		foreach (self::configurationLast(object: $object) as $key => $value) {
+		foreach ((new SchemaHydrateInput())->configurationLast(object: $object) as $key => $value) {
 			$this->hydrateField(field: $key, value: $value);
 		}
 
@@ -1163,36 +1080,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		return $this;
 	}//end hydrate()
-
-	/**
-	 * The input with `configuration` moved to the end, so it is hydrated last.
-	 *
-	 * The configuration is validated against the schema's properties (a
-	 * write-only path must be rooted at one). Hydrated in input order, a body
-	 * that listed `configuration` before `properties` was checked against the
-	 * properties stored before this write: a write-only path to a property the
-	 * same body adds was refused, and the whole configuration became null.
-	 * Last, it is checked against the properties this write leaves, whatever
-	 * order the keys arrive in.
-	 *
-	 * @param array<string, mixed> $object The hydrate input.
-	 *
-	 * @return array<string, mixed> The same entries, `configuration` last.
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
-	 */
-	private static function configurationLast(array $object): array {
-		if (array_key_exists('configuration', $object) === false) {
-			return $object;
-		}
-
-		$configuration = $object['configuration'];
-		unset($object['configuration']);
-		$object['configuration'] = $configuration;
-
-		return $object;
-	}//end configurationLast()
 
 	/**
 	 * Validate the properties and the authorization block the input declared.
@@ -1216,29 +1103,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end validateHydrated()
 
 	/**
-	 * The input with `draft` dropped and the fields every schema hydrates.
-	 *
-	 * A draft is written by the draft routes only: an import, a PUT body or a
-	 * re-imported export carrying `draft` would otherwise set a pending edit
-	 * nobody asked for (modelling-schema-draft). `required` always exists so
-	 * validation works, and `hardValidation` defaults to true so schemas
-	 * validate unless explicitly disabled.
-	 *
-	 * @param array<string, mixed> $object The input.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function withHydrateDefaults(array $object): array {
-		unset($object['draft'], $object['formerSlugs']);
-
-		$object['metadata'] = ($object['metadata'] ?? []);
-		$object['required'] = ($object['required'] ?? []);
-		$object['hardValidation'] = ($object['hardValidation'] ?? true);
-
-		return $object;
-	}//end withHydrateDefaults()
-
-	/**
 	 * Hydrate one field; `required` must always be an array, never NULL.
 	 *
 	 * @param string $field The field name.
@@ -1259,7 +1123,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		match ($field) {
 			'hardValidation' => $this->hydrateHardValidation(value: $value),
 			'configuration' => $this->hydrateConfiguration(value: $value),
-			'created', 'updated', 'deleted' => $this->hydrateBySetter(field: $field, value: self::dateOrNull(value: $value)),
+			'created', 'updated', 'deleted' => $this->hydrateBySetter(field: $field, value: (new SchemaHydrateInput())->dateOrNull(value: $value)),
 			default => $this->hydrateBySetter(field: $field, value: $value),
 		};
 	}//end hydrateField()
@@ -1293,62 +1157,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	private function hydrateConfiguration(mixed $value): void {
-		$this->holdConfiguration(configuration: self::decodedConfiguration(value: $value), check: self::CONFIGURATION_CHECK_LENIENT);
+		$this->holdConfiguration(configuration: (new SchemaHydrateInput())->decodedConfiguration(value: $value), check: self::CONFIGURATION_CHECK_LENIENT);
 	}//end hydrateConfiguration()
-
-	/**
-	 * A configuration given as JSON text decoded, null when the text is invalid.
-	 *
-	 * @param mixed $value The configuration.
-	 *
-	 * @return mixed
-	 */
-	private static function decodedConfiguration(mixed $value): mixed {
-		if (is_string($value) === false) {
-			return $value;
-		}
-
-		$decoded = json_decode($value, true);
-		if (json_last_error() === JSON_ERROR_NONE) {
-			return $decoded;
-		}
-
-		return null;
-	}//end decodedConfiguration()
-
-	/**
-	 * A datetime field's value as a DateTime; anything unusable becomes null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return DateTime|null
-	 */
-	private static function dateOrNull(mixed $value): ?DateTime {
-		if ($value instanceof DateTime) {
-			return $value;
-		}
-
-		if (is_string($value) === false || $value === '') {
-			return null;
-		}
-
-		return self::parsedDate(value: $value);
-	}//end dateOrNull()
-
-	/**
-	 * A date string parsed, or null when it is not a date.
-	 *
-	 * @param string $value The date string.
-	 *
-	 * @return DateTime|null
-	 */
-	private static function parsedDate(string $value): ?DateTime {
-		try {
-			return new DateTime($value);
-		} catch (Exception $e) {
-			return null;
-		}
-	}//end parsedDate()
 
 	/**
 	 * Hydrate a field through its setter, ignoring what the setter refuses.
@@ -1369,185 +1179,14 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end hydrateBySetter()
 
 	/**
-	 * Serializes the schema to an array
+	 * Prepares the schema for JSON serialisation; see SchemaJson.
 	 *
-	 * Converts entity data to a JSON serializable array
-	 *
-	 * @return ((mixed|string[])[]|bool|int|null|string)[] The serialized schema data
-	 *
-	 * @psalm-return array{id: int, uuid: null|string, uri: null|string,
-	 *     slug: null|string, title: null|string, description: null|string,
-	 *     version: null|string, summary: null|string, icon: null|string,
-	 *     required: array, properties: array, archive: array|null,
-	 *     source: null|string, hardValidation: bool, immutable: bool, appendOnly: bool,
-	 *     searchable: bool, smartPickerEnabled: bool, updated: null|string, created: null|string,
-	 *     maxDepth: int, owner: null|string, application: null|string,
-	 *     organisation: null|string,
-	 *     groups: array<string, list<string>>|null, authorization: array|null,
-	 *     deleted: null|string, configuration: array|null|string,
-	 *     allOf: array|null, oneOf: array|null, anyOf: array|null}
+	 * @return array<string, mixed> The serialised schema data
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
-		return array_merge(
-			$this->serialisedIdentity(),
-			$this->serialisedContent(),
-			$this->serialisedOwnership(),
-			$this->serialisedComposition(),
-			$this->serialisedLinks(),
-			$this->serialisedCatalogue()
-		);
+		return (new SchemaJson())->serialise(fields: get_object_vars($this));
 	}//end jsonSerialize()
-
-	/**
-	 * The classification and catalogue block, only when set, so a schema
-	 * without them serialises exactly as before.
-	 *
-	 * @return array<string, mixed> The set fields.
-	 *
-	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
-	 */
-	private function serialisedCatalogue(): array {
-		$fields = [];
-		if ($this->classification !== null) {
-			$fields['classification'] = $this->classification;
-		}
-
-		if ($this->catalogue !== null) {
-			$fields['catalogue'] = $this->catalogue;
-		}
-
-		return $fields;
-	}//end serialisedCatalogue()
-
-	/**
-	 * The identity fields of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedIdentity(): array {
-		return [
-			'id' => $this->id,
-			'uuid' => $this->uuid,
-			'uri' => $this->uri,
-			'slug' => $this->slug,
-			'title' => $this->title,
-			'description' => $this->description,
-			'version' => $this->version,
-			'summary' => $this->summary,
-			'icon' => $this->icon,
-		];
-	}//end serialisedIdentity()
-
-	/**
-	 * The content and behaviour fields of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedContent(): array {
-		return [
-			'required' => $this->requiredWithFlaggedProperties(),
-			'properties' => (new PropertySourceConfigShape())->forOutput(properties: ($this->properties ?? [])),
-			'archive' => $this->archive,
-			'source' => $this->source,
-			'hardValidation' => $this->hardValidation,
-			'immutable' => $this->immutable,
-			'appendOnly' => $this->appendOnly,
-			'searchable' => $this->searchable,
-			'smartPickerEnabled' => $this->smartPickerEnabled,
-		];
-	}//end serialisedContent()
-
-	/**
-	 * The `required` list plus every property flagged `required: true`.
-	 *
-	 * @return array<int, string>
-	 */
-	private function requiredWithFlaggedProperties(): array {
-		$required = ($this->required ?? []);
-		foreach (($this->properties ?? []) as $propertyKey => $property) {
-			if (($property['required'] ?? null) === true && in_array($propertyKey, $required) === false) {
-				$required[] = $propertyKey;
-			}
-		}
-
-		return $required;
-	}//end requiredWithFlaggedProperties()
-
-	/**
-	 * The dates and ownership fields of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedOwnership(): array {
-		return [
-			// @todo: should be refactored to strict.
-			'updated' => $this->updated?->format('c'),
-			'created' => $this->created?->format('c'),
-			'maxDepth' => $this->maxDepth,
-			'owner' => $this->owner,
-			'application' => $this->application,
-			'organisation' => $this->organisation,
-			'groups' => $this->groups,
-			'authorization' => $this->authorization,
-			'sharedWith' => ($this->sharedWith ?? []),
-			'deleted' => $this->deleted?->format('c'),
-		];
-	}//end serialisedOwnership()
-
-	/**
-	 * The configuration and composition fields of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedComposition(): array {
-		return [
-			'configuration' => $this->configuration,
-			// Mirror of `configuration.exportable`, the one place the flag is
-			// stored, served at the top level too because that is where the
-			// index page's Export menu reads it (or#4103).
-			'exportable' => (($this->configuration['exportable'] ?? false) === true),
-			'allOf' => $this->allOf,
-			'oneOf' => $this->oneOf,
-			'anyOf' => $this->anyOf,
-			'facets' => $this->facets,
-			'hooks' => $this->hooks,
-		];
-	}//end serialisedComposition()
-
-	/**
-	 * The linked-entity blocks and the draft of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedLinks(): array {
-		return [
-			'_mail' => $this->mail,
-			'_contacts' => $this->contacts,
-			'_notes' => $this->notes,
-			'_todos' => $this->todos,
-			'_calendar' => $this->calendar,
-			'_talk' => $this->talk,
-			'_deck' => $this->deck,
-			'draft' => $this->draft,
-		] + $this->serialisedFormerSlugs();
-	}//end serialisedLinks()
-
-	/**
-	 * The former slugs, only on a schema that was renamed, so every other
-	 * schema serialises as before.
-	 *
-	 * @return array<string, array<int, string>>
-	 *
-	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
-	 */
-	private function serialisedFormerSlugs(): array {
-		if ($this->formerSlugs === null || $this->formerSlugs === []) {
-			return [];
-		}
-
-		return ['formerSlugs' => $this->formerSlugs];
-	}//end serialisedFormerSlugs()
 
 	/**
 	 * Converts schema to an object representation
@@ -1564,32 +1203,29 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getSchemaObject(IURLGenerator $urlGenerator): stdClass {
-		$schema = new stdClass();
-		$schema->title = $this->title;
-		$schema->description = $this->description;
-		$schema->version = $this->version;
-		$schema->type = 'object';
-		$schema->required = $this->required;
-		$schema->{'$schema'} = 'https://json-schema.org/draft/2020-12/schema';
-		$schema->{'$id'} = $urlGenerator->getBaseUrl() . '/apps/openregister/api/v1/schemas/' . $this->uuid;
-		$schema->properties = (new SchemaPropertyDocument())->render(properties: ($this->properties ?? []));
+		$document = [
+			'title' => $this->title,
+			'description' => $this->description,
+			'version' => $this->version,
+			'type' => 'object',
+			'required' => $this->required,
+			'$schema' => 'https://json-schema.org/draft/2020-12/schema',
+			'$id' => $urlGenerator->getBaseUrl() . '/apps/openregister/api/v1/schemas/' . $this->uuid,
+			'properties' => (new SchemaPropertyDocument())->render(properties: ($this->properties ?? [])),
+		];
 		$composition = (new InlineComposition())->keywords(allOf: $this->allOf, oneOf: $this->oneOf, anyOf: $this->anyOf);
-		foreach ($composition as $keyword => $subschemas) {
-			$schema->{$keyword} = $subschemas;
-		}
 
-		return $schema;
+		// The composition keywords come after the base keys, in the order they had as properties.
+		return (object) array_merge($document, $composition);
 	}//end getSchemaObject()
 
 	/**
 	 * The schema object as an associative array, as `json_decode(json_encode(getSchemaObject()), true)` gives it.
 	 *
-	 * A save reads the schema's properties and required list several times. The
-	 * array is remembered per process under a fingerprint of every field the
-	 * document is rendered from, so a changed schema, however it was changed,
-	 * never reads a stale document. Arrays are copied on write, so a caller that
-	 * changes its copy does not change the remembered one. A subclass may render
-	 * its own document from the same fields, so it is not remembered.
+	 * A save reads the schema's properties and required list several times, so the
+	 * array is remembered per process by SchemaDocumentMemo under a fingerprint of
+	 * every field the document is rendered from. A subclass may render its own
+	 * document from the same fields, so it is not remembered.
 	 *
 	 * @param IURLGenerator $urlGenerator The URL generator for URLs in the schema
 	 *
@@ -1599,65 +1235,19 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getSchemaArray(IURLGenerator $urlGenerator): array {
-		$key = $this->schemaArrayKey(urlGenerator: $urlGenerator);
-		if ($key === null || static::class !== self::class) {
-			return $this->renderedSchemaArray(urlGenerator: $urlGenerator);
+		$render = fn (): array => (array) json_decode(json_encode($this->getSchemaObject($urlGenerator)), associative: true);
+		if (static::class !== self::class) {
+			return $render();
 		}
 
-		if (isset(self::$schemaArrays[$key]) === false) {
-			$this->rememberSchemaArray(key: $key, document: $this->renderedSchemaArray(urlGenerator: $urlGenerator));
-		}
-
-		return self::$schemaArrays[$key];
-	}//end getSchemaArray()
-
-	/**
-	 * The fingerprint of every field the schema document is rendered from.
-	 *
-	 * @param IURLGenerator $urlGenerator The URL generator.
-	 *
-	 * @return string|null The fingerprint, or null when the fields do not encode.
-	 */
-	private function schemaArrayKey(IURLGenerator $urlGenerator): ?string {
-		$fingerprint = json_encode(
-			[
+		return (new SchemaDocumentMemo())->document(
+			fields: [
 				$urlGenerator->getBaseUrl(), $this->uuid, $this->title, $this->description, $this->version,
 				$this->required, $this->properties, $this->allOf, $this->oneOf, $this->anyOf,
-			]
+			],
+			render: $render
 		);
-		if ($fingerprint === false) {
-			return null;
-		}
-
-		return hash('xxh128', $fingerprint);
-	}//end schemaArrayKey()
-
-	/**
-	 * The schema object round-tripped through JSON.
-	 *
-	 * @param IURLGenerator $urlGenerator The URL generator.
-	 *
-	 * @return array<string, mixed> The document.
-	 */
-	private function renderedSchemaArray(IURLGenerator $urlGenerator): array {
-		return (array) json_decode(json_encode($this->getSchemaObject($urlGenerator)), associative: true);
-	}//end renderedSchemaArray()
-
-	/**
-	 * Keep a rendered document, starting over when the memo is full.
-	 *
-	 * @param string               $key      The fingerprint.
-	 * @param array<string, mixed> $document The document.
-	 *
-	 * @return void
-	 */
-	private function rememberSchemaArray(string $key, array $document): void {
-		if (count(self::$schemaArrays) >= self::SCHEMA_ARRAY_LIMIT) {
-			self::$schemaArrays = [];
-		}
-
-		self::$schemaArrays[$key] = $document;
-	}//end rememberSchemaArray()
+	}//end getSchemaArray()
 
 	/**
 	 * Set the slug, ensuring it is always lowercase
@@ -1845,13 +1435,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function isContextChatIndexingEnabled(): bool {
-		$configuration = $this->getConfiguration();
-
-		if ($configuration === null) {
-			return false;
-		}
-
-		return ($configuration['x-openregister-contextchat'] ?? false) === true;
+		return (new EnabledAnnotation())->flagEnabled(configuration: $this->getConfiguration(), key: 'x-openregister-contextchat');
 	}//end isContextChatIndexingEnabled()
 
 	/**
@@ -1994,17 +1578,23 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			return null;
 		}
 
-		return self::decodedConfiguration(value: $configuration);
+		return (new SchemaHydrateInput())->decodedConfiguration(value: $configuration);
 	}//end parseConfigurationInput()
 
 	/**
 	 * Fold top-level annotation blocks into the `configuration` array.
 	 *
+	 * Public so a caller outside this entity (the configuration sync reading a
+	 * schema as a configuration declares it) folds exactly as hydrate does,
+	 * without naming the fold itself.
+	 *
 	 * @param array<string, mixed> $object The hydrate input.
 	 *
 	 * @return array<string, mixed> The input with its annotation blocks folded.
+	 *
+	 * @spec exclude schema plumbing shared with the configuration sync, not a capability of its own
 	 */
-	private function foldTopLevelAnnotations(array $object): array {
+	public static function foldTopLevelAnnotations(array $object): array {
 		return (new TopLevelAnnotationFold())->folded(object: $object);
 	}//end foldTopLevelAnnotations()
 
@@ -2044,99 +1634,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		return (new ReflectionProperty($this, $key))->isPrivate() === false;
 	}//end isHydratableField()
-
-	/**
-	 * Fold a top-level `exportable` into `configuration.exportable`.
-	 *
-	 * The entity has no `exportable` field, so a top-level flag used to fall
-	 * through to a `setExportable()` that does not exist and be swallowed by
-	 * hydrate()'s silent catch (or#4103). It is folded into the configuration
-	 * instead, the same way `x-schema-org` is: an explicit
-	 * `configuration.exportable` wins. A top-level `false` with no
-	 * configuration value is not written, because absent already means not
-	 * exportable and the serialised schema carries the mirror on every read,
-	 * so a read-and-save round trip would otherwise add the key to every
-	 * schema. When the payload carries no configuration the stored one is
-	 * the base, so a partial write of the flag keeps the rest.
-	 *
-	 * @param array $object The hydrate payload.
-	 *
-	 * @return array The payload without a top-level `exportable`.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function foldTopLevelExportable(array $object): array {
-		if (array_key_exists('exportable', $object) === false) {
-			return $object;
-		}
-
-		$exportable = $object['exportable'];
-		unset($object['exportable']);
-
-		$config = $this->foldBaseConfiguration(object: $object);
-
-		if (is_array($config) === false || array_key_exists('exportable', $config) === true || $exportable === false) {
-			return $object;
-		}
-
-		$config['exportable'] = $exportable;
-		$object['configuration'] = $config;
-
-		return $object;
-	}//end foldTopLevelExportable()
-
-	/**
-	 * Fold a top-level `linkRoles` and `partyKinds` into the configuration.
-	 *
-	 * Both are read from `configuration` only, and the entity has no field for
-	 * either, so a schema body declaring them at the top level, as
-	 * docs/Features/parties.md shows, saved with neither and in silence: every
-	 * role was then accepted and no kind was declared. They are folded the way
-	 * `exportable` is; an explicit `configuration` entry wins. The configuration
-	 * validator then checks them as if they had been written there.
-	 *
-	 * @param array<string, mixed> $object The hydrate input.
-	 *
-	 * @return array<string, mixed> The input with the vocabularies in its configuration.
-	 *
-	 * @spec openspec/specs/party-model/spec.md
-	 */
-	private function foldTopLevelVocabularies(array $object): array {
-		$present = array_values(array_filter(['linkRoles', 'partyKinds'], static fn (string $key): bool => array_key_exists($key, $object) === true));
-		if ($present === []) {
-			return $object;
-		}
-
-		$config       = $this->foldBaseConfiguration(object: $object);
-		$vocabularies = [];
-		foreach ($present as $key) {
-			$vocabularies[$key] = $object[$key];
-			unset($object[$key]);
-		}
-
-		// An explicit configuration entry wins: `+` keeps the keys it already has.
-		if (is_array($config) === true) {
-			$object['configuration'] = ($config + $vocabularies);
-		}
-
-		return $object;
-	}//end foldTopLevelVocabularies()
-
-	/**
-	 * The configuration a top-level fold writes into: the payload's, else the stored one, JSON decoded.
-	 *
-	 * @param array<string, mixed> $object The hydrate input.
-	 *
-	 * @return mixed The configuration; not an array when it cannot be folded into.
-	 */
-	private function foldBaseConfiguration(array $object): mixed {
-		$config = ($object['configuration'] ?? $this->configuration ?? []);
-		if (is_string($config) === true) {
-			$config = json_decode($config, true);
-		}
-
-		return $config;
-	}//end foldBaseConfiguration()
 
 	/**
 	 * Dropped `x-openregister-*` annotation keys collected during the most
@@ -2198,19 +1695,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		$this->authorizationCheck ??= new AuthorizationCheckState();
 		return $this->authorizationCheck;
 	}//end getAuthorizationCheck()
-
-	/**
-	 * Declared `x-openregister-*` annotation keys.
-	 *
-	 * Keys outside this set are dropped at save time so a typo
-	 * (e.g. `x-openregister-lifecycl` instead of `…-lifecycle`) is caught
-	 * early. PUBLIC because the import path compares only the keys that can
-	 * persist. The list and the reason for every entry live in
-	 * {@see AnnotationVocabulary::KEYS}; this is the same list.
-	 *
-	 * @var array<int, string>
-	 */
-	public const ANNOTATION_VOCABULARY = AnnotationVocabulary::KEYS;
 
 	/**
 	 * The `x-openregister-party` annotation, [] when the schema is not a party schema.
@@ -2377,18 +1861,11 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @return bool True when the schema declares `x-openregister-archive` with
 	 *              `enabled: true`.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function isArchivingEnabled(): bool {
-		$configuration = ($this->getConfiguration() ?? []);
-		$annotation = ($configuration[self::ARCHIVE_ANNOTATION] ?? null);
-
-		if (is_array($annotation) === false) {
-			return false;
-		}
-
-		return ($annotation['enabled'] ?? false) === true;
+		return (new EnabledAnnotation())->blockEnabled(configuration: $this->getConfiguration(), key: self::ARCHIVE_ANNOTATION);
 	}//end isArchivingEnabled()
 
 	/**
@@ -2409,14 +1886,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function isPreservationEnabled(): bool {
-		$configuration = ($this->getConfiguration() ?? []);
-		$annotation = ($configuration[self::PRESERVE_ANNOTATION] ?? null);
-
-		if (is_array($annotation) === false) {
-			return false;
-		}
-
-		return ($annotation['enabled'] ?? false) === true;
+		return (new EnabledAnnotation())->blockEnabled(configuration: $this->getConfiguration(), key: self::PRESERVE_ANNOTATION);
 	}//end isPreservationEnabled()
 
 	/**
@@ -2481,14 +1951,9 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			return null;
 		}
 
-		// If it's a JSON string, decode it.
+		// If it's a JSON string, decode it; invalid JSON reads as no facets.
 		if (is_string($this->facets) === true) {
-			$decoded = json_decode($this->facets, true);
-			if (json_last_error() === JSON_ERROR_NONE) {
-				return $decoded;
-			}
-
-			return null;
+			return (new JsonColumnValue())->decodedOrNull(json: $this->facets);
 		}
 
 		// Otherwise, it's already an array.
@@ -2513,11 +1978,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	public function setFacets(array|string|null $facets): void {
 		// **DATABASE COMPATIBILITY**: Handle JSON string from database.
 		if (is_string($facets) === true) {
-			// Without JSON_THROW_ON_ERROR json_decode does not throw; invalid JSON leaves null.
-			$this->facets = json_decode($facets, true);
-			if (json_last_error() !== JSON_ERROR_NONE) {
-				$this->facets = null;
-			}
+			// Invalid JSON leaves null.
+			$this->facets = (new JsonColumnValue())->decodedOrNull(json: $facets);
 
 			$this->markFieldUpdated(attribute: 'facets');
 

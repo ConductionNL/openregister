@@ -113,8 +113,8 @@ final class EntityFieldTypesTest extends TestCase {
 		$reflection = new ReflectionClass($entity);
 
 		$this->assertTrue($reflection->isSubclassOf(Entity::class), $entity.' is an entity');
-		$this->assertNotSame([], $table::TYPES);
-		foreach ($table::TYPES as $field => $type) {
+		$this->assertNotSame([], $table::types());
+		foreach ($table::types() as $field => $type) {
 			$this->assertTrue($reflection->hasProperty($field), $entity.' declares '.$field);
 			$this->assertFalse($reflection->getProperty($field)->isStatic(), $field.' is per row');
 			$this->assertContains($type, self::CASTABLE, $entity.'::'.$field.' has a castable type');
@@ -133,7 +133,7 @@ final class EntityFieldTypesTest extends TestCase {
 	public function testAFreshEntityRegistersEveryRow(string $entity, string $table): void {
 		$registered = (new $entity())->getFieldTypes();
 
-		foreach ($table::TYPES as $field => $type) {
+		foreach ($table::types() as $field => $type) {
 			$this->assertArrayHasKey($field, $registered, $entity.' registers '.$field);
 			$this->assertSame($type, $registered[$field], $entity.'::'.$field.' is registered as '.$type);
 		}
@@ -152,7 +152,7 @@ final class EntityFieldTypesTest extends TestCase {
 	public function testATypedPropertyAgreesWithItsColumnType(string $entity, string $table): void {
 		$reflection = new ReflectionClass($entity);
 
-		foreach ($table::TYPES as $field => $type) {
+		foreach ($table::types() as $field => $type) {
 			$declared = $reflection->getProperty($field)->getType();
 			if ($declared === null) {
 				continue;
@@ -200,7 +200,7 @@ final class EntityFieldTypesTest extends TestCase {
 			}
 
 			$own[] = $property->getName();
-			if (array_key_exists($property->getName(), $table::TYPES) === false
+			if (array_key_exists($property->getName(), $table::types()) === false
 				&& in_array($property->getName(), $transient, true) === false
 			) {
 				$missing[] = $property->getName();
@@ -208,7 +208,7 @@ final class EntityFieldTypesTest extends TestCase {
 		}
 
 		$this->assertSame([], $missing, $entity.' properties without a row in '.$table);
-		$this->assertSame([], array_values(array_intersect($transient, array_keys($table::TYPES))), $entity.' lists a column as transient');
+		$this->assertSame([], array_values(array_intersect($transient, array_keys($table::types()))), $entity.' lists a column as transient');
 		$this->assertSame([], array_values(array_diff($transient, $own)), $entity.' no longer declares a field listed as transient');
 	}//end testEveryOwnProtectedPropertyHasARow()
 }//end class

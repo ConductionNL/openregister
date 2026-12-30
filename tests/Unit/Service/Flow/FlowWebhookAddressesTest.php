@@ -18,11 +18,12 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowWebhookAddresses;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowWebhookAddresses
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowWebhookAddresses::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 class FlowWebhookAddressesTest extends TestCase {
 	private const TOKEN_A = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 

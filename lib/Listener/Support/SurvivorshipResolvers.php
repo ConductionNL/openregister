@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Survivorship\TrustTierResolverInterface;
 /**
  * The survivorship, trust-tier and source-record resolvers a master recompute decides each field with.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final readonly class SurvivorshipResolvers {
 	/**
@@ -39,7 +39,7 @@ final readonly class SurvivorshipResolvers {
 	 * @param TrustTierResolverInterface    $trustResolver        Ranks the sources.
 	 * @param SourceRecordResolverInterface $sourceRecordResolver Finds a master's source records.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function __construct(
 		public SurvivorshipResolverInterface $resolver,

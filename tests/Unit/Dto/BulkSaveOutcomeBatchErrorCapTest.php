@@ -23,14 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Dto;
 
 use OCA\OpenRegister\Dto\BulkRowCount;
 use OCA\OpenRegister\Dto\BulkSaveOutcome;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The batch error cap, golden.
- *
- * @covers \OCA\OpenRegister\Dto\BulkSaveOutcome
- * @uses \OCA\OpenRegister\Dto\BulkRowCount
  */
+#[CoversClass(\OCA\OpenRegister\Dto\BulkSaveOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\BulkRowCount::class)]
 final class BulkSaveOutcomeBatchErrorCapTest extends TestCase {
 
 	/**

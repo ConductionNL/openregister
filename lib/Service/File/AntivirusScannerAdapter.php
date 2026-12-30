@@ -101,6 +101,20 @@ class AntivirusScannerAdapter implements AntivirusScannerInterface {
 			return new AntivirusScan(status: AntivirusScan::UNAVAILABLE, finding: self::APP . ' is not installed and enabled');
 		}
 
+		return $this->scanned(name: $name, bytes: $bytes);
+	}//end scan()
+
+	/**
+	 * Scan the bytes with the antivirus app; a failing scanner means the scan is unavailable.
+	 *
+	 * @param string $name  The file's name.
+	 * @param string $bytes The file's content.
+	 *
+	 * @return AntivirusScan
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 */
+	private function scanned(string $name, string $bytes): AntivirusScan {
 		try {
 			$status = $this->scanner(name: $name, size: strlen($bytes))->scanString($bytes);
 
@@ -113,7 +127,7 @@ class AntivirusScannerAdapter implements AntivirusScannerInterface {
 			$this->logger->error('[AntivirusScannerAdapter] ' . self::APP . ' could not scan "' . $name . '": ' . $e->getMessage());
 			return new AntivirusScan(status: AntivirusScan::UNAVAILABLE, finding: $e->getMessage());
 		}
-	}//end scan()
+	}//end scanned()
 
 	/**
 	 * The engine's scanner, from the factory files_antivirus registers.
