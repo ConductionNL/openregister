@@ -2676,3 +2676,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T18:51:00Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T18:59:51Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:06:39Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:44:35Z bb-4 end reviews: integriq#6009, launchpad#5311, learniq#4392 (conflict fixed), opencatalogi#4194, learniq#4341, openregister#22332, openregister#22326
+- 2026-12-30T19:44:35Z bb-4 run-end 39m reason:other: review queue left only claimed or conflicting PRs; the auto-mode check refused my conflict push on integriq#5990 stories:none
