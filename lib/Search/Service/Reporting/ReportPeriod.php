@@ -361,12 +361,15 @@ final class ReportPeriod {
 
 	/**
 	 * A filter map capped at this period's end on a date property; the
-	 * filter's own bounds on that property, a lower bound included, stay.
+	 * filter's own bounds on that property, a lower bound included, stay, and
+	 * an own exclusive end earlier than the period's end is kept.
 	 *
 	 * @param array<string, mixed> $filter The filter map.
 	 * @param string               $field  The date property.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the filter's own `lt` is not a date.
 	 *
 	 * @spec openspec/changes/cumulative-report-period/specs/rapportage-bi-export/spec.md
 	 */
@@ -381,10 +384,35 @@ final class ReportPeriod {
 			$end = $this->toMoment;
 		}
 
-		$filter[$field] = array_merge($existing, ['lt' => $end]);
+		$existing['lt'] = self::earlierEnd(own: ($existing['lt'] ?? null), end: $end);
+		$filter[$field] = $existing;
 
 		return $filter;
 	}//end cap()
+
+	/**
+	 * The earlier of a filter's own exclusive end and the period's end.
+	 *
+	 * @param mixed  $own The filter's own `lt`, null when it has none.
+	 * @param string $end The period's exclusive end.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the own `lt` is not a date.
+	 *
+	 * @spec openspec/changes/cumulative-report-period/specs/rapportage-bi-export/spec.md
+	 */
+	private static function earlierEnd(mixed $own, string $end): string {
+		if ($own === null) {
+			return $end;
+		}
+
+		if (is_string($own) === false || strtotime($own) === false) {
+			throw new InvalidArgumentException('The `lt` of a cumulative section\'s date field MUST be a date');
+		}
+
+		return min($own, $end);
+	}//end earlierEnd()
 
 	/**
 	 * Parse one bound.

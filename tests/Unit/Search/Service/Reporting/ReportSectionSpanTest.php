@@ -44,5 +44,8 @@ final class ReportSectionSpanTest extends TestCase {
 
 		$running = new ReportSectionSpan(new ReportSectionSource($template, ['filters' => ['postingDate' => ['gte' => '2026-04-01']]]), $period);
 		$this->assertSame(['postingDate' => ['gte' => '2026-04-01', 'lt' => '2026-10-01']], $running->narrowedFilter());
+
+		$halfYear = new ReportSectionSpan(new ReportSectionSource($template, ['filters' => ['postingDate' => ['lt' => '2026-07-01']]]), $period);
+		$this->assertSame(['postingDate' => ['lt' => '2026-07-01']], $halfYear->narrowedFilter());
 	}//end testACumulativeSectionKeepsItsOwnStartAndIsCappedAtThePeriodEnd()
 }//end class
