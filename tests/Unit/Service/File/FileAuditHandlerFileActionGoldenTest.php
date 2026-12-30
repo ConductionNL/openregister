@@ -189,6 +189,25 @@ class FileAuditHandlerFileActionGoldenTest extends TestCase {
 	}//end testAnActionWithoutUserOrWebCallerIsAttributedToSystemWithEmptyData()
 
 	/**
+	 * A background job that runs inside a web request (AJAX or webcron mode) has a remote
+	 * address and no session: its file action is System and carries no caller address.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
+	 */
+	public function testABackgroundJobInAWebRequestIsSystemWithoutACallerAddress(): void {
+		$this->handler(user: null)->logFileAction(object: $this->object(), fileId: 7, action: 'file.lock_expired');
+
+		$this->assertCount(1, $this->inserted);
+		$snapshot = self::snapshot($this->inserted[0]);
+		$this->assertSame('System', $snapshot['user']);
+		$this->assertSame('System', $snapshot['userName']);
+		$this->assertNull($this->inserted[0]->getIpAddress());
+		$this->assertSame(['fileId' => 7, 'data' => []], $snapshot['changed']);
+	}//end testABackgroundJobInAWebRequestIsSystemWithoutACallerAddress()
+
+	/**
 	 * A web caller without a session is recorded as anonymous, with its address and user-agent.
 	 *
 	 * @return void
