@@ -26,9 +26,7 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\TimeTrackerLink;
 use OCA\OpenRegister\Db\TimeTrackerLinkMapperInterface;
-use OCP\IDBConnection;
 use OCP\IUserSession;
-use Throwable;
 
 /**
  * Writes a time entry onto the task linked to an object, creating and linking that task when there is none.
@@ -50,15 +48,13 @@ class TimeEntryCaptureService {
 	 *
 	 * @param TimeTrackerLinkMapperInterface  $links       The object's links to TimeManager entries.
 	 * @param TimeTrackerLinkServiceInterface $linkService Whether TimeManager is available.
-	 * @param TimeManagerRows                 $rows        TimeManager's own rows.
-	 * @param IDBConnection                   $db          The transaction the whole capture runs in.
+	 * @param TimeManagerRows                 $rows        TimeManager's own rows, and the transaction the whole capture runs in.
 	 * @param IUserSession                    $userSession The caller.
 	 */
 	public function __construct(
 		private readonly TimeTrackerLinkMapperInterface $links,
 		private readonly TimeTrackerLinkServiceInterface $linkService,
 		private readonly TimeManagerRows $rows,
-		private readonly IDBConnection $db,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -76,23 +72,33 @@ class TimeEntryCaptureService {
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function capture(LinkTarget $target, CapturedTime $time): TimeTrackerLink {
+		$uid = $this->capturingUser();
+
+		return $this->rows->transactional(
+			function () use ($target, $time, $uid): TimeTrackerLink {
+				$capture = new TimeCapture(target: $target, time: $time, owner: [$uid, $this->rows->newCommit(uid: $uid)]);
+				return $this->book(capture: $capture);
+			}
+		);
+	}//end capture()
+
+	/**
+	 * The signed-in caller, once TimeManager is known to be there to book on.
+	 *
+	 * @return string The caller's uid.
+	 *
+	 * @throws Exception 401 without a user, 503 without TimeManager.
+	 *
+	 * @spec openspec/specs/integration-time-tracker/spec.md
+	 */
+	private function capturingUser(): string {
 		$uid = $this->userSession->getUser()?->getUID() ?? throw new Exception('Authentication required', 401);
 		if ($this->linkService->isTimeManagerAvailable() === false) {
 			throw new Exception('NC TimeManager is not available', 503);
 		}
 
-		$this->db->beginTransaction();
-		try {
-			$capture = new TimeCapture(target: $target, time: $time, owner: [$uid, $this->rows->newCommit(uid: $uid)]);
-			$link    = $this->book(capture: $capture);
-			$this->db->commit();
-		} catch (Throwable $e) {
-			$this->db->rollBack();
-			throw $e;
-		}
-
-		return $link;
-	}//end capture()
+		return $uid;
+	}//end capturingUser()
 
 	/**
 	 * The writes of one capture.
@@ -102,8 +108,6 @@ class TimeEntryCaptureService {
 	 * @return TimeTrackerLink The link of the new time entry.
 	 *
 	 * @throws Exception 409 when the object has no task and no client.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TimeManagerRows::stamp is a pure format of a moment.
 	 */
 	private function book(TimeCapture $capture): TimeTrackerLink {
 		$time   = $capture->time;
@@ -111,16 +115,7 @@ class TimeEntryCaptureService {
 
 		$taskUuid = $this->linkedTask(linked: $linked, uid: $capture->uid()) ?? $this->newTask(capture: $capture, linked: $linked);
 
-		$timeUuid = $this->rows->insert(
-			table: TimeManagerRows::TIMES,
-			values: [
-				'start' => TimeManagerRows::stamp(moment: $time->start),
-				'end' => TimeManagerRows::stamp(moment: $time->end()),
-				'task_uuid' => $taskUuid,
-				'note' => $time->note,
-			],
-			owner: $capture->owner
-		);
+		$timeUuid = $this->insertTime(capture: $capture, taskUuid: $taskUuid);
 
 		$name = $time->note;
 		if ($name === '') {
@@ -137,6 +132,33 @@ class TimeEntryCaptureService {
 	}//end book()
 
 	/**
+	 * The TimeManager time row of one capture, booked on the given task.
+	 *
+	 * @param TimeCapture $capture  The object, the work, the caller and the commit.
+	 * @param string      $taskUuid The task the time is booked on.
+	 *
+	 * @return string The time row's uuid.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TimeManagerRows::stamp is a pure format of a moment.
+	 *
+	 * @spec openspec/specs/integration-time-tracker/spec.md
+	 */
+	private function insertTime(TimeCapture $capture, string $taskUuid): string {
+		$time = $capture->time;
+
+		return $this->rows->insert(
+			table: TimeManagerRows::TIMES,
+			values: [
+				'start' => TimeManagerRows::stamp(moment: $time->start),
+				'end' => TimeManagerRows::stamp(moment: $time->end()),
+				'task_uuid' => $taskUuid,
+				'note' => $time->note,
+			],
+			owner: $capture->owner
+		);
+	}//end insertTime()
+
+	/**
 	 * The first task linked to the object that is the caller's and not deleted.
 	 *
 	 * @param TimeTrackerLink[] $linked The object's links.
@@ -144,7 +166,7 @@ class TimeEntryCaptureService {
 	 *
 	 * @return string|null The task's uuid.
 	 */
-	private function linkedTask(array $linked, string $uid): ?string {
+	private function linkedTask(array $linked, string $uid): string|null {
 		foreach ($linked as $link) {
 			$taskUuid = (string)$link->getTaskId();
 			$isTask = $link->getEntryType() === 'task' && $taskUuid !== '';
@@ -167,31 +189,45 @@ class TimeEntryCaptureService {
 	 * @throws Exception 409 when no client the caller owns is linked to the object.
 	 */
 	private function newTask(TimeCapture $capture, array $linked): string {
-		$uid   = $capture->uid();
-		$time  = $capture->time;
-		$owner = $capture->owner;
-		$clientUuid = $this->linkedClient(linked: $linked, uid: $uid)
+		$taskName   = $capture->time->taskName;
+		$clientUuid = $this->linkedClient(linked: $linked, uid: $capture->uid())
 			?? throw new Exception('Link a TimeManager client or task to this object before booking time on it', 409);
 
-		$projectUuid = $this->rows->projectNamed(clientUuid: $clientUuid, name: $time->projectName, uid: $uid)
-			?? $this->rows->insert(
-				table: TimeManagerRows::PROJECTS,
-				values: ['name' => $time->projectName, 'client_uuid' => $clientUuid, 'billable' => true],
-				owner: $owner
-			);
+		$projectUuid = $this->projectFor(capture: $capture, clientUuid: $clientUuid);
 
 		$taskUuid = $this->rows->insert(
 			table: TimeManagerRows::TASKS,
-			values: ['name' => $time->taskName, 'project_uuid' => $projectUuid, 'billable' => true],
-			owner: $owner
+			values: ['name' => $taskName, 'project_uuid' => $projectUuid, 'billable' => true],
+			owner: $capture->owner
 		);
 
-		$link = $capture->newLink(type: 'task', name: $time->taskName);
+		$link = $capture->newLink(type: 'task', name: $taskName);
 		$link->setTaskId($taskUuid);
 		$this->links->insert($link);
 
 		return $taskUuid;
 	}//end newTask()
+
+	/**
+	 * The caller's project of the capture's project name under the client, created when it is not there yet.
+	 *
+	 * @param TimeCapture $capture    The work with the project name, the caller and the commit.
+	 * @param string      $clientUuid The client linked to the object.
+	 *
+	 * @return string The project's uuid.
+	 *
+	 * @spec openspec/specs/integration-time-tracker/spec.md
+	 */
+	private function projectFor(TimeCapture $capture, string $clientUuid): string {
+		$name = $capture->time->projectName;
+
+		return $this->rows->projectNamed(clientUuid: $clientUuid, name: $name, uid: $capture->uid())
+			?? $this->rows->insert(
+				table: TimeManagerRows::PROJECTS,
+				values: ['name' => $name, 'client_uuid' => $clientUuid, 'billable' => true],
+				owner: $capture->owner
+			);
+	}//end projectFor()
 
 	/**
 	 * The first client linked to the object that is the caller's and not deleted.
@@ -201,7 +237,7 @@ class TimeEntryCaptureService {
 	 *
 	 * @return string|null The client's uuid.
 	 */
-	private function linkedClient(array $linked, string $uid): ?string {
+	private function linkedClient(array $linked, string $uid): string|null {
 		foreach ($linked as $link) {
 			$clientUuid = (string)$link->getClientId();
 			$isClient = $link->getEntryType() === 'client' && $clientUuid !== '';

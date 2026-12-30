@@ -48,7 +48,7 @@ final class PartyProfiles {
 	 *
 	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
 	 */
-	public function find(string $name): ?PartyProfile {
+	public function find(string $name): PartyProfile|null {
 		if (preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $name) !== 1) {
 			return null;
 		}

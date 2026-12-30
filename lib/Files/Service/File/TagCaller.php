@@ -77,18 +77,17 @@ class TagCaller {
 	 * Create a tag, as the file account when the caller has no user and the name is allow-listed.
 	 *
 	 * @param string $tagName    Tag name.
-	 * @param bool   $visible    Whether users see it.
-	 * @param bool   $assignable Whether users may assign it.
+	 * @param bool   $userFacing Whether users see it and may assign it.
 	 *
 	 * @return ISystemTag The new tag.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function createTag(string $tagName, bool $visible, bool $assignable): ISystemTag {
+	public function createTag(string $tagName, bool $userFacing): ISystemTag {
 		$create = fn (): ISystemTag => $this->systemTagManager->createTag(
 			tagName: $tagName,
-			userVisible: $visible,
-			userAssignable: $assignable
+			userVisible: $userFacing,
+			userAssignable: $userFacing
 		);
 
 		if ($this->user() !== null || self::isAllowListed(tagName: $tagName) === false) {

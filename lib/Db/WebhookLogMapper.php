@@ -194,26 +194,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 */
 	#[\Override]
 	public function deliveryDurationStats(array $boundsMs): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->selectAlias($qb->createFunction('COUNT(duration_ms)'), 'timed')
-			->selectAlias($qb->createFunction('SUM(duration_ms)'), 'sum_ms');
-
-		foreach ($boundsMs as $bound) {
-			$qb->selectAlias(
-				$qb->createFunction('SUM(CASE WHEN duration_ms <= '.(int) $bound.' THEN 1 ELSE 0 END)'),
-				'le_'.(int) $bound
-			);
-		}
-
-		$qb->from($this->getTableName());
-
-		$result = $qb->executeQuery();
-		$row    = $result->fetch();
-		$result->closeCursor();
-
-		if (is_array($row) === false) {
-			$row = [];
-		}
+		$row = $this->durationRow(boundsMs: $boundsMs);
 
 		$buckets = [];
 		foreach ($boundsMs as $bound) {
@@ -226,6 +207,60 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 			'buckets' => $buckets,
 		];
 	}//end deliveryDurationStats()
+
+	/**
+	 * The one aggregate row of delivery durations: the timed count, their sum and a count per bound.
+	 *
+	 * @param array<int, int> $boundsMs The bucket upper bounds, in milliseconds.
+	 *
+	 * @return array<string, mixed> The row, empty when the query returns none.
+	 */
+	private function durationRow(array $boundsMs): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->selectAlias($qb->createFunction('COUNT(duration_ms)'), 'timed')
+			->selectAlias($qb->createFunction('SUM(duration_ms)'), 'sum_ms');
+
+		$this->selectBucketCounts(qb: $qb, boundsMs: $boundsMs);
+		$qb->from($this->getTableName());
+
+		return $this->firstRow(qb: $qb);
+	}//end durationRow()
+
+	/**
+	 * Select, per bound, how many timed deliveries took at most that long, as `le_<bound>`.
+	 *
+	 * @param IQueryBuilder   $qb       The aggregate query being built.
+	 * @param array<int, int> $boundsMs The bucket upper bounds, in milliseconds.
+	 *
+	 * @return void
+	 */
+	private function selectBucketCounts(IQueryBuilder $qb, array $boundsMs): void {
+		foreach ($boundsMs as $bound) {
+			$qb->selectAlias(
+				$qb->createFunction('SUM(CASE WHEN duration_ms <= '.(int) $bound.' THEN 1 ELSE 0 END)'),
+				'le_'.(int) $bound
+			);
+		}
+	}//end selectBucketCounts()
+
+	/**
+	 * The first row the query returns, empty when it returns none.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function firstRow(IQueryBuilder $qb): array {
+		$result = $qb->executeQuery();
+		$row    = $result->fetch();
+		$result->closeCursor();
+
+		if (is_array($row) === false) {
+			return [];
+		}
+
+		return $row;
+	}//end firstRow()
 
 	/**
 	 * The successful and failed delivery attempts logged since an instant.

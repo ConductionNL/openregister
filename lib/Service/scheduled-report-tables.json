@@ -1,0 +1,13 @@
+{
+    "_about": "ScheduledReportService's fixed tables. `nullableUpdateFields`: the fields an update may set to null explicitly; any other field keeps its stored value on null. `periodSeconds`: the elapsed-period threshold in seconds per schedule type; an unknown type uses `daily`.",
+    "nullableUpdateFields": [
+        "schemaId",
+        "scheduleDayOfWeek",
+        "scheduleDayOfMonth"
+    ],
+    "periodSeconds": {
+        "daily": 86400,
+        "weekly": 604800,
+        "monthly": 2592000
+    }
+}

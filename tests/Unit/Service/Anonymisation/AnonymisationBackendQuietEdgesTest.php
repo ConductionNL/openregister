@@ -44,7 +44,6 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserConnectionReport::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserExAppClient::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform::class)]

@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
@@ -289,8 +291,8 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 				$objectData = $write->objectData;
 				$failIfExists = $write->failIfExists;
 				$liveOnly = null;
-				if (property_exists(MagicMapper::class, 'liveRowOnlyWrites') === true) {
-					$liveOnly = ((new \ReflectionProperty(MagicMapper::class, 'liveRowOnlyWrites'))->getValue($this->liveMapper)[self::UUID] ?? null);
+				if (method_exists(MagicMapper::class, 'writeState') === true) {
+					$liveOnly = ((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($this->liveMapper)->liveRowOnlyWrites[self::UUID] ?? null);
 				}
 
 				if ($liveOnly !== null && ($this->taken === false || $this->deletedNow === true)) {
@@ -393,7 +395,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		$mapper = $this->mapper(taken: true);
 
 		try {
-			$mapper->insertObjectEntity(entity: $this->entity('in-deliberation'), register: $register, schema: $schema, dispatchEvents: true, failIfExists: false);
+			$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('in-deliberation'), dispatchEvents: true, failIfExists: false));
 			$this->fail('The update guard should have refused the write.');
 		} catch (HookStoppedException $e) {
 			$this->assertSame(self::REFUSAL, $e->getMessage());
@@ -407,7 +409,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		[$register, $schema] = $this->target();
 		$mapper = $this->mapper(taken: true);
 
-		$saved = $mapper->insertObjectEntity(entity: $this->entity('closed'), register: $register, schema: $schema, dispatchEvents: true, failIfExists: false);
+		$saved = $mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('closed'), dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame([true, false], $this->writes);
 		$this->assertSame(5, $saved->getId());
@@ -423,7 +425,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 
 		$this->expectException(ObjectExistsException::class);
 		try {
-			$mapper->insertObjectEntity(entity: $this->entity('closed'), register: $register, schema: $schema, failIfExists: true, dispatchEvents: true);
+			$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('closed'), dispatchEvents: true, failIfExists: true));
 		} finally {
 			$this->assertSame([true], $this->writes);
 			$this->assertSame([ObjectCreatingEvent::class], $this->eventClasses());
@@ -434,7 +436,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		[$register, $schema] = $this->target();
 		$mapper = $this->mapper(taken: false);
 
-		$saved = $mapper->insertObjectEntity(entity: $this->entity('in-deliberation'), register: $register, schema: $schema, dispatchEvents: true, failIfExists: false);
+		$saved = $mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('in-deliberation'), dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame([true], $this->writes);
 		$this->assertSame(41, $saved->getId());
@@ -465,7 +467,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 	public function testAnInsertAfterALostOneAnnouncesACreateAgain(): void {
 		[$register, $schema] = $this->target();
 		$mapper = $this->mapper(taken: true);
-		$mapper->insertObjectEntity(entity: $this->entity('closed'), register: $register, schema: $schema, dispatchEvents: true, failIfExists: false);
+		$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('closed'), dispatchEvents: true, failIfExists: false));
 
 		$this->taken      = false;
 		$this->dispatched = [];
@@ -501,7 +503,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 
 		$this->taken      = false;
 		$this->dispatched = [];
-		$mapper->insertObjectEntity(entity: $this->entity('closed'), register: $register, schema: $schema, dispatchEvents: true, failIfExists: false);
+		$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('closed'), dispatchEvents: true, failIfExists: false));
 		$this->dispatched = [];
 		$mapper->insert(entity: $this->entity('closed'), register: $register, schema: $schema);
 
@@ -557,7 +559,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		$mapper = $this->mapper(taken: true);
 
 		try {
-			$mapper->insertObjectEntity(entity: $this->entity('archived'), register: $register, schema: $schema, failIfExists: true, dispatchEvents: true);
+			$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('archived'), dispatchEvents: true, failIfExists: true));
 			$this->fail('The creating refusal should stand.');
 		} catch (HookStoppedException $e) {
 			$this->assertSame(self::NOT_INITIAL, $e->getMessage());
@@ -571,7 +573,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		$mapper = $this->mapper(taken: false);
 		$this->writtenData = [];
 
-		$mapper->insertObjectEntity(entity: $this->entity('numbered'), register: $register, schema: $schema, dispatchEvents: true, failIfExists: false);
+		$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('numbered'), dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame('N-1', ($this->writtenData[0]['number'] ?? $this->writtenData[0]['object']['number'] ?? null));
 	}//end testWhatACreatingHookSetsIsWritten()
@@ -716,7 +718,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		$entity = new ObjectEntity();
 		$entity->setObject(['status' => 'open']);
 
-		$inserted = $this->mapper(taken: false)->insertObjectEntity(entity: $entity, register: $register, schema: $schema, dispatchEvents: true, failIfExists: false);
+		$inserted = $this->mapper(taken: false)->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $entity, dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame('3', $inserted->getRegister());
 		$this->assertSame('7', $inserted->getSchema());
@@ -735,7 +737,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 		$entity->setRegister('30');
 		$entity->setSchema('70');
 
-		$inserted = $this->mapper(taken: false)->insertObjectEntity(entity: $entity, register: $register, schema: $schema, dispatchEvents: true, failIfExists: false);
+		$inserted = $this->mapper(taken: false)->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $entity, dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame(['30', '70', self::UUID], [$inserted->getRegister(), $inserted->getSchema(), $inserted->getUuid()]);
 	}//end testAnInsertKeepsTheRegisterSchemaAndUuidItCarries()
@@ -748,7 +750,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 	public function testAWonInsertTakesTheGeneratedId(): void {
 		[$register, $schema] = $this->target();
 
-		$inserted = $this->mapper(taken: false)->insertObjectEntity(entity: $this->entity('open'), register: $register, schema: $schema, dispatchEvents: true, failIfExists: false);
+		$inserted = $this->mapper(taken: false)->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('open'), dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame(41, $inserted->getId());
 	}//end testAWonInsertTakesTheGeneratedId()
@@ -761,7 +763,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 	public function testALostInsertReadsTheStoredId(): void {
 		[$register, $schema] = $this->target();
 
-		$inserted = $this->mapper(taken: true)->insertObjectEntity(entity: $this->entity('open'), register: $register, schema: $schema, dispatchEvents: true, failIfExists: false);
+		$inserted = $this->mapper(taken: true)->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('open'), dispatchEvents: true, failIfExists: false));
 
 		$this->assertSame(5, $inserted->getId());
 	}//end testALostInsertReadsTheStoredId()
@@ -778,7 +780,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 
 		$this->expectExceptionMessage('is not there afterwards');
 
-		$mapper->insertObjectEntity(entity: $this->entity('open'), register: $register, schema: $schema, dispatchEvents: true, failIfExists: false);
+		$mapper->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('open'), dispatchEvents: true, failIfExists: false));
 	}//end testAWriteThatIsGoneAfterwardsIsRefused()
 
 	/**
@@ -789,7 +791,7 @@ class MagicMapperInsertRaceGuardTest extends TestCase {
 	public function testAnInsertWithoutEventsRunsNoHooks(): void {
 		[$register, $schema] = $this->target();
 
-		$this->mapper(taken: false)->insertObjectEntity(entity: $this->entity('open'), register: $register, schema: $schema, dispatchEvents: false, failIfExists: false);
+		$this->mapper(taken: false)->insertObjectIn(table: new RegisterSchema(register: $register, schema: $schema), insert: new MagicObjectInsert(entity: $this->entity('open'), dispatchEvents: false, failIfExists: false));
 
 		$this->assertSame([], $this->eventClasses());
 	}//end testAnInsertWithoutEventsRunsNoHooks()
