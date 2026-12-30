@@ -1857,3 +1857,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T21:15:25Z jc-8 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:56:11Z jc-8 end ConductionNL/nextcloud-vue#3857 PR nextcloud-vue#3864 (straight status bars on banner, stale warning, detail grid, object card); thematiq#4332 manual check on the stack: fixed the collapsed column covering the page in four apps, four failing vitest tests and Calendar's clipped picker in thematiq#4337 (head 875cbd3e), claim kept for dossiq/Contacts/dark/conduction-new
+- 2026-12-30T21:56:11Z jc-8 run-end 45m reason:other: run time used stories:ConductionNL/nextcloud-vue#3857,ConductionNL/thematiq#4332
