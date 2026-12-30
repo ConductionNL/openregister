@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/credential-broker/spec.md
+ * @spec openspec/specs/credential-broker/spec.md#requirement-credential-scope
  */
 
 declare(strict_types=1);
