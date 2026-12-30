@@ -187,7 +187,7 @@ deptrac:
             - type: directory
               value: 'lib/Dto/DeletionEffects[.]php$'
             - type: directory
-              value: 'lib/Event/(AbstractAgentEvent|AbstractApplicationEvent|AbstractConfigurationEvent|AbstractObjectEntityEvent|AbstractOrganisationEvent|AbstractPersonLinkEvent|AbstractPreWriteObjectEvent|AbstractRegisterEvent|AbstractSchemaEvent|AbstractSourceEvent|AbstractViewEvent|AddedNote|AgentCreatedEvent|AgentUpdatedEvent|ApplicationCreatedEvent|ApplicationDeletedEvent|ApplicationUpdatedEvent|ConfigurationCreatedEvent|ConfigurationDeletedEvent|ConfigurationUpdatedEvent|DeepLinkCollectorInterface|DraftCreatedEvent|DraftDeletedEvent|DraftUpdatedEvent|FlowRunTerminalEvent|FolderAccessDeniedEvent|ObjectCreatedEvent|ObjectCreatingEvent|ObjectDeletedEvent|ObjectDeletingEvent|ObjectLockedEvent|ObjectNoteAddedEvent|ObjectNoteChangedEvent|ObjectRevertedEvent|ObjectTransitionedEvent|ObjectUnlockedEvent|ObjectUpdatedEvent|ObjectUpdatingEvent|ObjectWriteRequestEvent|ObjectsMergedEvent|OrganisationCreatedEvent|OrganisationDeletedEvent|OrganisationUpdatedEvent|PersonLinkUpdatedEvent|PersonLinkedEvent|PersonUnlinkedEvent|QuietAwareEvent|QuietEventTrait|RegisterCreatedEvent|RegisterDeletedEvent|RegisterUpdatedEvent|SchemaCreatedEvent|SchemaDeletedEvent|SchemaUpdatedEvent|SoftDeleteAnnouncements|SourceCreatedEvent|SourceDeletedEvent|SourceUpdatedEvent|ViewAlertCrossedEvent|ViewCreatedEvent|ViewDeletedEvent|ViewUpdatedEvent|WriteVetoState)[.]php$'
+              value: 'lib/Event/(AbstractAgentEvent|AbstractApplicationEvent|AbstractConfigurationEvent|AbstractObjectEntityEvent|AbstractOrganisationEvent|AbstractPersonLinkEvent|AbstractPreWriteObjectEvent|AbstractRegisterEvent|AbstractSchemaEvent|AbstractSourceEvent|AbstractViewEvent|AddedNote|AgentCreatedEvent|AgentUpdatedEvent|ApplicationCreatedEvent|ApplicationDeletedEvent|ApplicationUpdatedEvent|ConfigurationCreatedEvent|ConfigurationDeletedEvent|ConfigurationUpdatedEvent|DeepLinkCollectorInterface|DraftCreatedEvent|DraftDeletedEvent|DraftUpdatedEvent|FlowRunTerminalEvent|FolderAccessDeniedEvent|ObjectCreatedEvent|ObjectCreatedInGeoFenceEvent|ObjectCreatingEvent|ObjectDeletedEvent|ObjectDeletingEvent|ObjectLockedEvent|ObjectNoteAddedEvent|ObjectNoteChangedEvent|ObjectRevertedEvent|ObjectTransitionedEvent|ObjectUnlockedEvent|ObjectUpdatedEvent|ObjectUpdatingEvent|ObjectWriteRequestEvent|ObjectsMergedEvent|OrganisationCreatedEvent|OrganisationDeletedEvent|OrganisationUpdatedEvent|PersonLinkUpdatedEvent|PersonLinkedEvent|PersonUnlinkedEvent|QuietAwareEvent|QuietEventTrait|RegisterCreatedEvent|RegisterDeletedEvent|RegisterUpdatedEvent|SchemaCreatedEvent|SchemaDeletedEvent|SchemaUpdatedEvent|SoftDeleteAnnouncements|SourceCreatedEvent|SourceDeletedEvent|SourceUpdatedEvent|ViewAlertCrossedEvent|ViewCreatedEvent|ViewDeletedEvent|ViewUpdatedEvent|WriteVetoState)[.]php$'
             - type: directory
               value: 'lib/Exception/(AnalyzeRequestRejectedException|AppendOnlyException|ArchivalImmutableException|AuditTrailsDisabledException|AuthenticationException|AuthorizationUnresolvableException|CalendarDateKindException|ConditionGroupException|ConfidenceThresholdOutOfRangeException|CustomValidationException|DatabaseConstraintException|DatabaseConstraintMessages|DatabaseErrorChain|DecisionConflictException|DraftAlreadyLeftException|DuplicateBlockedException|EncryptedFieldFilterException|EntriesClosedException|ExplicitRevealQueryException|ExportTooLargeException|FolderAccessDeniedException|FormSubmitRefusedException|HandoffException|HookStoppedException|InvalidNoteParentException|InvalidViewAlertException|LockedException|MergeDecisionException|MergeNotFullyReadableException|NoVtodoCalendarException|NotAuthorizedException|NoteEditForbiddenException|NoteLockedException|NoteWriteRefusedException|ObjectStateMarker|ObjectStateWriteException|OfficeServerRequiredException|PersonRegisterPurposeMissingException|PropertyAlreadySetException|ReadOnlyQueryException|ReferentialIntegrityException|RegisterNotFoundException|RegistryLensException|RelatedRowFilterNotSupportedException|RuleRefusedException|SchemaImportException|SchemaNotFoundException|SchemaNotInRegisterException|SystemContextUnavailableException|TokenRateLimitExceededException|UniqueHintException|UnknownMaskFormException|UnknownMetadataFieldException|UnknownPatternSetException|UploadPartSizeOutOfRangeException|ValidationException)[.]php$'
             - type: directory
@@ -442,7 +442,7 @@ deptrac:
         - type: directory
           value: 'lib/Kernel/Contracts/Core/.*$'
         - type: directory
-          value: 'lib/BackgroundJob/(ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|CheckSchemaSourcesJob|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|ForwardedJobRunner|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob|TokenGrantLapseSources)[.]php$'
+          value: 'lib/BackgroundJob/(ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|CheckSchemaSourcesJob|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|ForwardedJobRunner|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|ShaclAttachJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob|TokenGrantLapseSources)[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/ActorForwardingServices[.]php$'
         - type: directory
@@ -1422,6 +1422,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/PlanFilterCompiler[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/PlanGroupClauses[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/PlanInlineRows[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PlanJoins[.]php$'
@@ -1596,6 +1598,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/Schema/ConfigurationValueRules[.]php$'
         - type: directory
+          value: 'lib/Db/Schema/DeclarationChecks[.]php$'
+        - type: directory
           value: 'lib/Db/Schema/DeclaredActions[.]php$'
         - type: directory
           value: 'lib/Db/Schema/LinkedTypesRule[.]php$'
@@ -1603,6 +1607,12 @@ deptrac:
           value: 'lib/Db/Schema/PreviewUrlTemplate[.]php$'
         - type: directory
           value: 'lib/Db/Schema/SchemaGrantEvaluator[.]php$'
+        - type: directory
+          value: 'lib/Db/Schema/ShaclConfigurationException[.]php$'
+        - type: directory
+          value: 'lib/Db/Schema/ShaclConfigurationRule[.]php$'
+        - type: directory
+          value: 'lib/Db/Schema/ShaclValuePath[.]php$'
         - type: directory
           value: 'lib/Db/Schema/WriteOnlyPathsDeclaration[.]php$'
         - type: directory
@@ -3769,6 +3779,8 @@ deptrac:
           value: 'lib/Service/Rbac/HierarchyAnnotationValidator[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/HierarchyAnnotationValidatorInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/HierarchyColumnCatalogue[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/HierarchyDescender[.]php$'
         - type: directory
@@ -7205,6 +7217,8 @@ deptrac:
           value: 'lib/Controller/Support/SearchTrailQueryParams[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SelectielijstControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/TransferArchivist[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TransferControllerServices[.]php$'
         - type: directory

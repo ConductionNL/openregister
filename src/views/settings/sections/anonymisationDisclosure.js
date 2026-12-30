@@ -1,4 +1,4 @@
-/**
+/*!
  * What the file configuration page says about each detection backend
  * (anonymisation-discloses-itself): its measured accuracy for the current
  * detector version, or that this version is not measured, and its training

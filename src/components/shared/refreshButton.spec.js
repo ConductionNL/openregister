@@ -1,4 +1,4 @@
-/**
+/*!
  * RefreshButton renders the reload button AvgIndex and ReportsIndex wrote
  * inline: spinner and disabled while loading, "Refresh" unless relabelled.
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of a presentational reload button.
  */
+
 import { mount } from '@vue/test-utils'
 import RefreshButton from './RefreshButton.vue'
 
