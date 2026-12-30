@@ -720,6 +720,35 @@ A template MAY declare `parameters` (`name`, `type` of string, integer, number, 
 - WHEN the schedule stores parameter values
 - THEN each run uses them
 
+### Requirement: A grouped report section MUST support several metrics
+A grouped section MAY list several metrics (`metrics`) and MUST then answer as a table with the groups as rows and one column per metric. A section that lists a metric the engine does not know, a metric without its field, or an empty list MUST be refused before anything is read.
+
+#### Scenario: Several metrics per group
+- GIVEN a grouped section with COUNT, AVG of a duration and SUM of an amount
+- WHEN it renders
+- THEN each group is one row with one column per metric, in the order configured
+
+#### Scenario: A malformed metric list
+- GIVEN a grouped section that lists an unknown metric or a sum without its field
+- WHEN the template is generated
+- THEN it is refused before anything is read
+
+### Requirement: Every report writer renders a pivot section
+
+A grouped section with `groupBy` and `columnBy` MUST render as a cross table in every export format: csv, xlsx, ods, html and pdf. The section answers its pivot as a table with named columns, and every writer renders that table.
+
+#### Scenario: A pivot renders in every writer
+
+- GIVEN a grouped section with `groupBy` and `columnBy`, and its row and column totals
+- WHEN `ReportRenderService` renders csv, xlsx, ods, html and pdf
+- THEN each shows the rows, one column per `columnBy` value and the totals
+
+#### Scenario: A pair without objects
+
+- GIVEN a pivot where one (row, column) pair has no objects
+- WHEN the section renders
+- THEN that cell is 0 for count and sum, and empty for avg, min and max
+
 ### Requirement: Calculated metrics MUST combine aggregations per group and annualise
 A `metric` section MAY name `groupBy`; its expression is then evaluated per value of that field, with every aggregation in it grouped on that field and run once. A group an aggregation has no row for counts as 0, and a division by zero is empty for that group. `ANNUALISE(expr [, period])` multiplies its expression by 12 for `'month'` (the default), 4 for `'quarter'` and 52 for `'week'`. The result rounds to the section's `decimals`. No part of an expression is evaluated as code. A grouped metric returns its figures as the section's ordinary `groups` rows (`key`, `value`), so every writer (csv, xlsx, ods, html, pdf) renders it the way it renders any grouped section, with no writer change.
 
