@@ -17391,7 +17391,7 @@ class MagicMapper extends AbstractObjectMapper implements
 				$candidates = [$schemaValue];
 			}
 
-			foreach (array_filter($candidates, [$this, 'isSchemaIdLike']) as $candidate) {
+			foreach (array_filter($candidates, fn (mixed $candidate): bool => $this->isSchemaIdLike(candidate: $candidate)) as $candidate) {
 				$ids[(int)$candidate] = true;
 			}
 		}
