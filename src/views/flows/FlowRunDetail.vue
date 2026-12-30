@@ -941,10 +941,7 @@ export default {
 				rows.push({
 					key,
 					uuid,
-					where:
-						register && schema
-							? placeLabel({ register, schema }, this.placeNames)
-							: key,
+					where: this.subjectPlace(key, { register, schema }),
 				})
 			}
 			add('subject', {
@@ -1165,39 +1162,56 @@ export default {
 					parentRunUuid: this.uuid,
 					limit: 200,
 				}),
-				this.run?.parentRunUuid
-					? this.quietGet(
-							`/apps/openregister/api/v1/flow-runs/${this.run.parentRunUuid}`,
-						)
-					: null,
+				this.readParentRun(),
 			])
 			this.childRuns = (children?.results || []).filter(
 				(child) => String(child?.parentRunUuid || '') === String(this.uuid),
 			)
-			const flowIds = new Set(
-				this.childRuns.map((child) => child.flowId).filter(Boolean),
-			)
-			if (parent?.flowId) {
-				flowIds.add(parent.flowId)
-			}
-			const names = { ...this.flowNames }
-			if (this.flow?.name && this.run?.flowId) {
-				names[this.run.flowId] = this.flow.name
-			}
-			await Promise.all(
-				[...flowIds]
-					.filter((flowId) => !names[flowId])
-					.map(async (flowId) => {
-						const flow = await this.quietGet(
-							`/apps/openregister/api/v1/flows/${flowId}`,
-						)
-						if (flow?.name) {
-							names[flowId] = flow.name
-						}
-					}),
-			)
+			const flowIds = this.childRuns.map((child) => child.flowId)
+			const names = await this.readFlowNames([...flowIds, parent?.flowId])
 			this.flowNames = names
-			this.parentFlowName = parent?.flowId ? names[parent.flowId] || '' : ''
+			this.parentFlowName = names[parent?.flowId] || ''
+		},
+
+		/**
+		 * The run that started this one, or null for a run nothing started.
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {Promise<object|null>} The parent run.
+		 */
+		readParentRun() {
+			if (!this.run?.parentRunUuid) {
+				return Promise.resolve(null)
+			}
+			return this.quietGet(
+				`/apps/openregister/api/v1/flow-runs/${this.run.parentRunUuid}`,
+			)
+		},
+
+		/**
+		 * The names of these flows, reading each one this page does not know yet.
+		 *
+		 * @param {Array<string|undefined>} flowIds The flows.
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {Promise<Object<string, string>>} Flow id to name.
+		 */
+		async readFlowNames(flowIds) {
+			const names = { ...this.flowNames }
+			if (this.flow?.name) {
+				names[this.run?.flowId] = this.flow.name
+			}
+			const unknown = [...new Set(flowIds.filter(Boolean))].filter(
+				(flowId) => !names[flowId],
+			)
+			await Promise.all(
+				unknown.map(async (flowId) => {
+					const flow = await this.quietGet(
+						`/apps/openregister/api/v1/flows/${flowId}`,
+					)
+					names[flowId] = flow?.name || ''
+				}),
+			)
+			return names
 		},
 
 		/**
@@ -1209,14 +1223,7 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async readPlaceNames() {
-			const rows = [
-				...this.changed.flatMap((group) => group?.objects || []),
-				{
-					register: this.run?.subjectRegister,
-					schema: this.run?.subjectSchema,
-				},
-				...Object.values(this.run?.subjects || {}),
-			]
+			const rows = this.placeRows()
 			const ids = (key) => [
 				...new Set(
 					rows
@@ -1287,6 +1294,38 @@ export default {
 				}),
 			)
 			this.objectTitles = titles
+		},
+
+		/**
+		 * The rows that name a register and schema: the changed objects, the
+		 * trigger subject and the subjects by role.
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {Array<object>} The rows.
+		 */
+		placeRows() {
+			return [
+				...this.changed.flatMap((group) => group?.objects || []),
+				{
+					register: this.run?.subjectRegister,
+					schema: this.run?.subjectSchema,
+				},
+				...Object.values(this.run?.subjects || {}),
+			]
+		},
+
+		/**
+		 * Where a subject lives, or its role when the run did not say.
+		 *
+		 * @param {string} key The subject's role.
+		 * @param {{register: (string|number), schema: (string|number)}} place Its register and schema.
+		 * @return {string} The place or the role.
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
+		subjectPlace(key, place) {
+			return place.register && place.schema
+				? placeLabel(place, this.placeNames)
+				: key
 		},
 
 		/**
