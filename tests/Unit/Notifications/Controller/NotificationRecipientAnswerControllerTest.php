@@ -36,15 +36,16 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\IRequest;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Notifications\Controller\NotificationRecipientAnswerController
  *
  * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\NotificationRecipientAnswerController::class)]
 class NotificationRecipientAnswerControllerTest extends TestCase {
 
 	/**

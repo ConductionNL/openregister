@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
  * Uses ICU transliteration; without the intl extension it degrades to case
  * folding only, rather than failing.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 class TextFolder {
 
@@ -53,7 +53,7 @@ class TextFolder {
 	 *
 	 * @return string The folded value.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function fold(string $value): string {
 		return trim($this->foldPart(value: $value));
@@ -67,7 +67,7 @@ class TextFolder {
 	 *
 	 * @return array<int, array{start: int, length: int, text: string}> Character offsets into the original text.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function occurrences(string $text, string $term): array {
 		$needle = $this->fold(value: $term);
@@ -77,7 +77,7 @@ class TextFolder {
 		foreach (self::offsetsOf(haystack: $folded, needle: $needle) as $offset) {
 			$start = $origin[$offset];
 			$end   = ($origin[$offset + strlen($needle) - 1] + 1);
-			if ($this->isWordAt(chars: $chars, start: $start, end: $end) === true) {
+			if (self::isWordAt(before: ($chars[($start - 1)] ?? ''), after: ($chars[$end] ?? '')) === true) {
 				$found[] = ['start' => $start, 'length' => ($end - $start), 'text' => implode('', array_slice($chars, $start, ($end - $start)))];
 			}
 		}
@@ -128,16 +128,15 @@ class TextFolder {
 	}//end offsetsOf()
 
 	/**
-	 * Whether the characters before start and at end are not letters or digits.
+	 * Whether the characters around an occurrence are not letters or digits.
 	 *
-	 * @param array<int, string> $chars The text's characters.
-	 * @param int                $start The first character of the occurrence.
-	 * @param int                $end   The character after the occurrence.
+	 * @param string $before The character before the occurrence, '' at the start of the text.
+	 * @param string $after  The character after the occurrence, '' at the end of the text.
 	 *
 	 * @return bool
 	 */
-	private function isWordAt(array $chars, int $start, int $end): bool {
-		foreach ([($chars[($start - 1)] ?? ''), ($chars[$end] ?? '')] as $neighbour) {
+	private static function isWordAt(string $before, string $after): bool {
+		foreach ([$before, $after] as $neighbour) {
 			if ($neighbour !== '' && preg_match('/[\p{L}\p{N}]/u', $neighbour) === 1) {
 				return false;
 			}

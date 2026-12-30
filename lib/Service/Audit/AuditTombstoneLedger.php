@@ -292,7 +292,8 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 		do {
 			$rows = $this->ledgerAfter(afterId: $afterId);
 			$windowFull = count($rows) === self::WINDOW;
-			[$walk, $afterId] = $this->walkWindow(walk: $walk, rows: $rows, afterId: $afterId);
+			[$walk, $lastId] = $this->walkWindow(walk: $walk, rows: $rows);
+			$afterId = ($lastId ?? $afterId);
 		} while ($windowFull === true && $walk['brokenAt'] === null);
 
 		return $walk;
@@ -301,23 +302,23 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	/**
 	 * Carry the ledger walk over one window, stopping at the first broken link.
 	 *
-	 * @param array{previousHash: string, seenKeyed: bool, verified: int, unkeyed: int, brokenAt: int|null} $walk    The walk so far.
-	 * @param array<int, array<string, mixed>>                                                           $rows    The window's ledger rows.
-	 * @param int                                                                                        $afterId The last id walked.
+	 * @param array{previousHash: string, seenKeyed: bool, verified: int, unkeyed: int, brokenAt: int|null} $walk The walk so far.
+	 * @param array<int, array<string, mixed>>                                                           $rows The window's ledger rows.
 	 *
-	 * @return array{0: array{previousHash: string, seenKeyed: bool, verified: int, unkeyed: int, brokenAt: int|null}, 1: int}
-	 *     The walk and the last id walked.
+	 * @return array{0: array{previousHash: string, seenKeyed: bool, verified: int, unkeyed: int, brokenAt: int|null}, 1: int|null}
+	 *     The walk and the last id walked in this window, null for an empty window.
 	 */
-	private function walkWindow(array $walk, array $rows, int $afterId): array {
+	private function walkWindow(array $walk, array $rows): array {
+		$lastId = null;
 		foreach ($rows as $row) {
-			$afterId = (int)$row['id'];
+			$lastId = (int)$row['id'];
 			$walk = $this->verifyEntry(walk: $walk, row: $row);
 			if ($walk['brokenAt'] !== null) {
 				break;
 			}
 		}
 
-		return [$walk, $afterId];
+		return [$walk, $lastId];
 	}//end walkWindow()
 
 	/**
@@ -330,7 +331,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 */
 	private function verifyEntry(array $walk, array $row): array {
 		$keyed = $this->links->isKeyed(row: $row);
-		if ($this->breaksChain(walk: $walk, row: $row, keyed: $keyed) === true) {
+		if ($this->breaksChain(walk: $walk, row: $row) === true) {
 			$walk['brokenAt'] = (int)$row['id'];
 			return $walk;
 		}
@@ -349,28 +350,28 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 * Whether a row breaks the chain: a keyed-to-unkeyed downgrade, a keyed row
 	 * this instance cannot check, a wrong back link or a wrong hash.
 	 *
-	 * @param array<string, mixed> $walk  The walk so far.
-	 * @param array<string, mixed> $row   The ledger row.
-	 * @param bool                 $keyed Whether the row is keyed.
+	 * @param array<string, mixed> $walk The walk so far.
+	 * @param array<string, mixed> $row  The ledger row.
 	 *
 	 * @return bool
 	 */
-	private function breaksChain(array $walk, array $row, bool $keyed): bool {
+	private function breaksChain(array $walk, array $row): bool {
+		$keyed = $this->links->isKeyed(row: $row);
 		$downgraded = ($keyed === false && $walk['seenKeyed'] === true);
 		$unverifiable = ($keyed === true && $this->links->canKey() === false);
-		return $downgraded === true || $unverifiable === true || $this->linkBroken(walk: $walk, row: $row, keyed: $keyed) === true;
+		return $downgraded === true || $unverifiable === true || $this->linkBroken(walk: $walk, row: $row) === true;
 	}//end breaksChain()
 
 	/**
 	 * Whether a row's back link or its own hash differs from what the walk computes.
 	 *
-	 * @param array<string, mixed> $walk  The walk so far.
-	 * @param array<string, mixed> $row   The ledger row.
-	 * @param bool                 $keyed Whether the row is keyed.
+	 * @param array<string, mixed> $walk The walk so far.
+	 * @param array<string, mixed> $row  The ledger row.
 	 *
 	 * @return bool True when the back link or the hash is wrong.
 	 */
-	private function linkBroken(array $walk, array $row, bool $keyed): bool {
+	private function linkBroken(array $walk, array $row): bool {
+		$keyed = $this->links->isKeyed(row: $row);
 		return (string)$row['previous_hash'] !== $walk['previousHash']
 			|| $this->links->link(previousHash: $walk['previousHash'], entry: $this->links->entryOf(row: $row), keyed: $keyed) !== (string)$row['hash'];
 	}//end linkBroken()

@@ -325,7 +325,7 @@ final class ObjectWriteSync {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-step-report-keeps-the-reason-of-every-failed-write
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-step-report-keeps-the-reason-of-every-failed-write-req-frls-005
 	 */
 	private function reportFailures(FlowStepReport $handle): void {
 		if ($this->failures !== []) {

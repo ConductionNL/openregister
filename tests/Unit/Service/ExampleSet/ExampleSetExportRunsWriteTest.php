@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use DateTime;
 use OCA\OpenRegister\Db\ExportRun;
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\Export\ExportRunContent;
@@ -102,7 +102,7 @@ final class ExampleSetExportRunsWriteTest extends TestCase {
 			return $run;
 		});
 
-		$mapper = $this->createMock(ExportRunMapper::class);
+		$mapper = $this->createMock(ExportRunMapperInterface::class);
 		$mapper->method('update')->willReturnCallback(function (ExportRun $run): ExportRun {
 			$this->calls[] = 'update';
 			$this->updated[] = [
@@ -123,7 +123,7 @@ final class ExampleSetExportRunsWriteTest extends TestCase {
 			$this->calls[] = 'container ' . substr($id, (int)strrpos($id, '\\') + 1);
 			return match ($id) {
 				IRootFolder::class => $root,
-				ExportRunMapper::class => $mapper,
+				ExportRunMapperInterface::class => $mapper,
 				ExportRunRecorder::class => $recorder,
 			};
 		});
@@ -184,7 +184,7 @@ final class ExampleSetExportRunsWriteTest extends TestCase {
 				'newFile Exports/r.csv bin',
 				'container ExportRunRecorder',
 				'record ["example-set","u1","tsv",4,"reg",null,"r.csv",77,"\/u1\/files\/Exports\/r.csv",3]',
-				'container ExportRunMapper',
+				'container ExportRunMapperInterface',
 				'update',
 			],
 			$this->calls

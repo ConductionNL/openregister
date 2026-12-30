@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -35,6 +34,12 @@ use OCP\Migration\IOutput;
  * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
  */
 class Version1Date20261114180006 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/upload-sessions-table.json';
 
 	/**
 	 * The table.
@@ -54,29 +59,15 @@ class Version1Date20261114180006 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
 		$schema = $schemaClosure();
+
 		if ($schema->hasTable(self::TABLE) === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable(self::TABLE);
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('upload_id', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('name', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('size', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('sha256', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('part_size', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('received', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('expires_at', Types::DATETIME, ['notnull' => true]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => true]);
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['upload_id'], 'or_upload_sess_id_uidx');
-		$table->addIndex(['expires_at'], 'or_upload_sess_exp_idx');
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: self::TABLE);
 		$output->info('Created ' . self::TABLE . ' for uploads in parts.');
 
 		return $schema;

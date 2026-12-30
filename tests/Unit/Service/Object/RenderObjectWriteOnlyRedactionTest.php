@@ -673,16 +673,20 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 		$schema = $this->schemaWithReadRules();
 		$schema->setProperties(array_merge($schema->getProperties(), ['pin' => ['type' => 'string', 'writeOnly' => true]]));
 		$masker = $this->createMock(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker::class);
-		$masker->method('maskObject')->willReturnCallback(
-			static function ($schema, array $object): array {
-				$masked = [];
-				if (array_key_exists('bsn', $object) === true) {
-					$object['bsn'] = '***';
-					$masked = ['bsn'];
-				}
-
-				return [$object, $masked];
+		$maskBsn = static function (array $object): array {
+			$masked = [];
+			if (array_key_exists('bsn', $object) === true) {
+				$object['bsn'] = '***';
+				$masked = ['bsn'];
 			}
+
+			return [$object, $masked];
+		};
+		$masker->method('maskObject')->willReturnCallback(
+			static fn ($schema, array $object): array => $maskBsn($object)
+		);
+		$masker->method('mask')->willReturnCallback(
+			static fn (\OCA\OpenRegister\Service\Rbac\RevealMaskRun $run): array => $maskBsn($run->object)
 		);
 		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
 		$container->method('get')->willReturn($masker);

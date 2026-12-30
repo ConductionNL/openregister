@@ -14,8 +14,7 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-3.4
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-3.5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-delete-on-an-archival-schema-returns-403-schema_archival_immutable
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;

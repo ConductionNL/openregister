@@ -27,14 +27,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Service\Credential\CredentialReferences;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialReferences
- * @uses   \OCA\OpenRegister\Event\CredentialReferencesEvent
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialReferences::class)]
+#[UsesClass(\OCA\OpenRegister\Event\CredentialReferencesEvent::class)]
 class CredentialReferencesConfigFailuresTest extends TestCase {
 
 	private const CREDENTIAL = '6f1c2b8e-0000-4000-8000-000000000001';

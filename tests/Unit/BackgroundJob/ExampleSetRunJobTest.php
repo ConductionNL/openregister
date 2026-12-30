@@ -57,10 +57,10 @@ class ExampleSetRunJobTest extends TestCase {
 
 	public function testShouldDeferAboveAQuarterOfTheLimitOnly(): void {
 		$limit = 512 * 1024 * 1024;
-		$this->assertFalse(ExampleSetRunJob::shouldDefer(used: 100 * 1024 * 1024, limit: $limit, deferrals: 0));
-		$this->assertTrue(ExampleSetRunJob::shouldDefer(used: 200 * 1024 * 1024, limit: $limit, deferrals: 0));
-		$this->assertFalse(ExampleSetRunJob::shouldDefer(used: 200 * 1024 * 1024, limit: -1, deferrals: 0));
-		$this->assertFalse(ExampleSetRunJob::shouldDefer(used: 200 * 1024 * 1024, limit: $limit, deferrals: ExampleSetRunJob::MAX_DEFERRALS));
+		$this->assertFalse(ExampleSetRunJob::shouldDefer(memory: ['used' => 100 * 1024 * 1024, 'limit' => $limit], deferrals: 0));
+		$this->assertTrue(ExampleSetRunJob::shouldDefer(memory: ['used' => 200 * 1024 * 1024, 'limit' => $limit], deferrals: 0));
+		$this->assertFalse(ExampleSetRunJob::shouldDefer(memory: ['used' => 200 * 1024 * 1024, 'limit' => -1], deferrals: 0));
+		$this->assertFalse(ExampleSetRunJob::shouldDefer(memory: ['used' => 200 * 1024 * 1024, 'limit' => $limit], deferrals: ExampleSetRunJob::MAX_DEFERRALS));
 	}
 
 	public function testDeferralsStayWithinTheAbandonedRunThreshold(): void {

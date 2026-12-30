@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices;
 use OCA\OpenRegister\Service\LinkServiceRuntime;
+use OCA\OpenRegister\Service\LinkServiceRuntimeInterface;
 use OCA\OpenRegister\Service\MapLinkService;
 use OCA\OpenRegister\Service\OpenProjectLinkService;
 use OCA\OpenRegister\Service\PhotoLinkService;
@@ -80,7 +81,7 @@ class LinkServiceRuntimeWiringTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($runtime): object {
-				if ($id === LinkServiceRuntime::class) {
+				if ($id === LinkServiceRuntimeInterface::class) {
 					return $runtime;
 				}
 
@@ -111,7 +112,7 @@ class LinkServiceRuntimeWiringTest extends TestCase {
 				$types[] = (string)$parameter->getType();
 			}
 
-			$this->assertNotSame([], array_values(array_intersect($types, [LinkServiceRuntime::class, TalkGateway::class])), $class);
+			$this->assertNotSame([], array_values(array_intersect($types, [LinkServiceRuntimeInterface::class, TalkGateway::class])), $class);
 			$this->assertSame([], array_values(array_intersect($types, [IAppManager::class, IUserSession::class, LoggerInterface::class])), $class);
 			$this->assertLessThanOrEqual(5, count($types), $class);
 		}

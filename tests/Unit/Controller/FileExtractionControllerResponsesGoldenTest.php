@@ -38,22 +38,22 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Controller\FileExtractionController
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionControllerServices
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionDomain
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionMappers
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform
- * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
- * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
- * @uses \OCA\OpenRegister\Files\Db\Chunk
- * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileExtractionController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\PolicyContextParam::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 
 	/**

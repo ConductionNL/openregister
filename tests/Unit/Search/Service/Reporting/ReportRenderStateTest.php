@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderState;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportRenderState
- * @uses   \OCA\OpenRegister\Search\Service\Reporting\ReportSectionKeep
- * @uses   \OCA\OpenRegister\Search\Service\Reporting\ReportSectionWithin
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRenderState::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionKeep::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionWithin::class)]
 class ReportRenderStateTest extends TestCase {
 
 	/**

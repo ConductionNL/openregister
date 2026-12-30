@@ -119,6 +119,7 @@
 		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupePruneListener",
 		"OCA\\OpenRegister\\Listener\\WatcherPruneListener",
 		"OCA\\OpenRegister\\Listener\\ReadStatePruneListener",
+		"OCA\\OpenRegister\\Listener\\ObjectChunksPruneListener",
 		"OCA\\OpenRegister\\Search\\Listener\\AggregationThresholdListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\CredentialSecretPurgeListenerInterface",

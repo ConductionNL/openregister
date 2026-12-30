@@ -1,0 +1,10 @@
+{
+    "change": "report-condition-now-and-missing-keys",
+    "tracking_issue": 21802,
+    "feature_branch": "feature/21802/report-condition-now-and-missing-keys",
+    "tasks": [
+        {"id": 1, "title": "Spec delta in rapportage-bi-export for the NOW operand and the missing-keys option"},
+        {"id": 2, "title": "NOW with an hour offset in ReportCondition, with tests"},
+        {"id": 3, "title": "Missing-keys option on grouped sections with a comparison period, with tests"}
+    ]
+}

@@ -40,11 +40,20 @@ use RuntimeException;
 final class TaskSubjectTransitionRun {
 
 	/**
-	 * The transition path: allowlist, merge and lifecycle flip in one save.
+	 * Constructor.
 	 *
 	 * @param TransitionEngineInterface $engine The one allowlist, and the transition write.
+	 */
+	public function __construct(
+		private readonly TransitionEngineInterface $engine,
+	) {
+	}//end __construct()
+
+	/**
+	 * The transition path: allowlist, merge and lifecycle flip in one save.
+	 *
 	 * @param TaskSubjectTransition $target The subject object and the lifecycle action.
-	 * @param array<string, mixed> $data The submitted values.
+	 * @param array<string, mixed>  $data   The submitted values.
 	 *
 	 * @return void
 	 *
@@ -54,9 +63,9 @@ final class TaskSubjectTransitionRun {
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
 	 */
-	public static function run(TransitionEngineInterface $engine, TaskSubjectTransition $target, array $data): void {
+	public function run(TaskSubjectTransition $target, array $data): void {
 		try {
-			$engine->transition(objectId: $target->objectUuid, action: $target->action, data: $data);
+			$this->engine->transition(objectId: $target->objectUuid, action: $target->action, data: $data);
 		} catch (NotAuthorizedException $denied) {
 			throw new TaskAccessDeniedException(message: $denied->getMessage());
 		} catch (LifecycleSubjectNotFoundException $missing) {
