@@ -25,13 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Aggregation\FallbackRowValues;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Aggregation\FallbackRowValues
  *
  * @spec openspec/specs/aggregation-api/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Aggregation\FallbackRowValues::class)]
 class FallbackRowValuesTest extends TestCase {
 
 	/**
