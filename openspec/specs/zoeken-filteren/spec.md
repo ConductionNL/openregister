@@ -961,6 +961,7 @@ widen to it on its own.
 - **GIVEN** the same objects
 - **WHEN** a caller searches with `isDraft` false, as a boolean or as a string
 - **THEN** the object without `isDraft` is not returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\BooleanFiltersOnARealTableTest::testAPhpFalseFilterReturnsTheTwoFalseRows (the unset row is not among the rows returned, as a boolean or as a string)
 
 #### Scenario: a boolean in an operator bag
 
@@ -1026,6 +1027,7 @@ properties.
 - **GIVEN** the same objects
 - **WHEN** a caller searches with `isFinalStatus[ne]=true`
 - **THEN** only the object holding `false` is returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\BooleanFiltersOnARealTableTest::testABooleanInAnOperatorBagReturnsTheTwoFalseRows (a real table: `ne true` returns the false rows and not the unset one) and phpunit:Db\MagicSearchHandlerOrNullModifierTest::testNeWithoutOrNullKeepsItsMeaning
 
 #### Scenario: orNull on a metadata field
 
