@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicHandlerSlots;
 use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -32,10 +33,9 @@ use ReflectionProperty;
 /**
  * Pins that every slot starts empty, that a mapper keeps one slots object, and that the test
  * helper reaches a slot and a plain mapper field alike.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicHandlerSlots
- * @covers \OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicHandlerSlots::class)]
+#[CoversClass(\OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields::class)]
 class MagicHandlerSlotsTest extends TestCase {
 
 	/**

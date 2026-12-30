@@ -25,12 +25,11 @@ use OCA\OpenRegister\Calendar\PrincipalSavedViews;
 use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Calendar\PrincipalSavedViews
- */
+#[CoversClass(\OCA\OpenRegister\Calendar\PrincipalSavedViews::class)]
 final class PrincipalSavedViewsTest extends TestCase {
 
 	/**

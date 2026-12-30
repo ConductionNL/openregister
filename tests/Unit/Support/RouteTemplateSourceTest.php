@@ -24,11 +24,10 @@ use OCA\OpenRegister\Support\RouteTemplateSource;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Support\RouteTemplateSource
- */
+#[CoversClass(\OCA\OpenRegister\Support\RouteTemplateSource::class)]
 class RouteTemplateSourceTest extends TestCase {
 	/**
 	 * The cache is the distributed cache of the template cache name.

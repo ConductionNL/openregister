@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Controller\Support;
 
 use OCA\OpenRegister\Search\Controller\Support\ViewPaging;
 use OCA\OpenRegister\Search\Db\View;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A `_limit` below 1 never drops views from the end of the list.
- *
- * @covers \OCA\OpenRegister\Search\Controller\Support\ViewPaging
  */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\Support\ViewPaging::class)]
 class ViewPagingTest extends TestCase {
 
 	/**
