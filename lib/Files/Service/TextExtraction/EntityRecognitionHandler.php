@@ -567,7 +567,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-002
 	 */
 	private static function requestRef(array $options): ?string {
 		$context = ($options['policyContext'] ?? ($options['policy_context'] ?? []));
