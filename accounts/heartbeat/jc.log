@@ -1452,8 +1452,25 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T04:05:07Z jc-2 reviews: openregister#22030 APPROVE, shillinq#5064 APPROVE, learniq#4274 APPROVE, portaliq#5930 APPROVE, opencatalogi#4168 FIXED (registry assign), filinq#3463 FIXED (l10n key), buildiq#2902 CHANGES (conflict, superseded on stream)
 - 2026-12-30T04:05:07Z jc-2 run-end 37m reason:other: reviews done, remaining queue held by siblings or promotions not green stories:ConductionNL/portaliq#5796
 2026-12-30T03:39:19Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:20:52Z jc-3 end ConductionNL/keepiq#2459 three refactoring slices (keepiq#3044, #3045, #3048); reviewed learniq#4258, pipelinq#6563 (promotions), openregister#22039, #22050, integriq#5931, pipelinq#6565 (all approved)
+- 2026-12-30T04:20:52Z jc-3 run-end 42m reason:other: used the run on reviews and refactoring slices stories:ConductionNL/keepiq#2459
 - 2026-12-30T03:49:30Z jc-8 run-end 39m reason:other: promotion fixes done, next queue items too large or taken for the minutes left stories:ConductionNL/stackiq#3676
 - 2026-12-30T03:46:10Z jc-4 start
   pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:22:06Z jc-4 end ConductionNL/openregister#16959 slices ReferentialIntegrityService, TokenGrantRateLimiter, RegisterConfigurationLocator, ClassificationFloorCheck, FileService, PdfTextLayerWords (PRs 22042 22046 22047 22049 22051 22054); ConductionNL/keepiq#2459 slices ShareExpiryService, SecretVersionController (PRs 3046 3047); reviews approved buildiq#2904, decidiq#3572, openregister#22037
+- 2026-12-30T04:22:06Z jc-4 run-end 37m reason:other: queue siblings held remaining reviews, 8 refactoring slices opened, run ended with the time used stories:ConductionNL/openregister#16959,ConductionNL/keepiq#2459
 2026-12-30T03:56:25Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:00:30Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:30:49Z jc-6 end ConductionNL/keepiq#3049 phpmd fix for the refactoring promotion (TeamFolderQueryService split); reviewed opencatalogi#4166 (approve), keepiq#3040 (changes)
+- 2026-12-30T04:30:49Z jc-6 run-end 50m reason:other: time used, review plus one fix PR stories:ConductionNL/keepiq#3049
 2026-12-30T04:07:30Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:14:05Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:21:32Z jc-5 end ConductionNL/opencatalogi#3895 reviewed 5 PRs (openregister#21994, #22037, #22036, decidiq#3574, planninq#2013), opened opencatalogi#4170 and #4171 (coverage slices)
+- 2026-12-30T04:21:32Z jc-5 run-end 32m reason:other: review queue emptied by sibling claims, coverage slices opened stories:ConductionNL/opencatalogi#3895
+- 2026-12-30T04:25:32Z jc-1 start
+- pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:34:53Z jc-6 end ConductionNL/portaliq#5934 approved (tests)
+- 2026-12-30T04:34:53Z jc-6 run-end 48m reason:other: reviews done, time used stories:ConductionNL/keepiq#3049
+2026-12-30T04:31:42Z jc-2 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:40:48Z jc-2 run-end 12m reason:other: auto mode refused review post on learniq#4280 (unclaimed); no further GitHub writes attempted stories:ConductionNL/learniq#4280
