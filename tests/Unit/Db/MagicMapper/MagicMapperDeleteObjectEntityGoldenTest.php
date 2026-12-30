@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -235,7 +236,7 @@ class MagicMapperDeleteObjectEntityGoldenTest extends TestCase {
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		foreach (['eventDispatcher' => $dispatcher, 'userSession' => $session, 'db' => $db, 'logger' => new NullLogger()] as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

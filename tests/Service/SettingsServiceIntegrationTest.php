@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\MassValidationRequest;
 use OCA\OpenRegister\Service\SettingsService;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,9 +26,8 @@ use PHPUnit\Framework\TestCase;
  * Tests settings retrieval, formatting utilities, configuration management,
  * rebase operations, cache clearing, field comparison, and handler delegation
  * using the real Nextcloud DI container and database.
- *
- * @group DB
  */
+#[Group('DB')]
 class SettingsServiceIntegrationTest extends TestCase {
 	/**
 	 * The settings service instance

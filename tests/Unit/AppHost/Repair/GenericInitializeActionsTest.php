@@ -39,13 +39,13 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Repair\GenericInitializeActions
- * @uses \OCA\OpenRegister\AppHost\Service\GenericActionAuthService
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Repair\GenericInitializeActions::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\GenericActionAuthService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GenericInitializeActionsTest extends TestCase {
 

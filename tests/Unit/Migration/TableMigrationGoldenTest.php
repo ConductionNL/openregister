@@ -22,6 +22,12 @@ use OCA\OpenRegister\Migration\Version1Date20261113140200;
 use OCA\OpenRegister\Migration\Version1Date20261113120000;
 use OCA\OpenRegister\Migration\Version1Date20261113100000;
 use OCA\OpenRegister\Migration\Version1Date20261112000000;
+use OCA\OpenRegister\Migration\Version1Date20261114100018;
+use OCA\OpenRegister\Migration\Version1Date20261114100300;
+use OCA\OpenRegister\Migration\Version1Date20261114141600;
+use OCA\OpenRegister\Migration\Version1Date20261114170013;
+use OCA\OpenRegister\Migration\Version1Date20261114180006;
+use OCA\OpenRegister\Migration\Version1Date20261114181600;
 use OCA\OpenRegister\Migration\Version1Date20260901180000;
 use OCA\OpenRegister\Migration\Version1Date20260502190000;
 use OCA\OpenRegister\Migration\Version1Date20260502200000;
@@ -82,6 +88,12 @@ class TableMigrationGoldenTest extends TestCase {
 			'automation records'               => [Version1Date20261113120000::class, ['openregister_automation_records']],
 			'file digests'                     => [Version1Date20261113100000::class, ['openregister_file_digests']],
 			'config bindings'                  => [Version1Date20261112000000::class, ['openregister_config_bindings']],
+			'document moves'                   => [Version1Date20261114100018::class, ['openregister_document_moves']],
+			'custody'                          => [Version1Date20261114100300::class, ['openregister_custody']],
+			'foreign ids'                      => [Version1Date20261114141600::class, ['openregister_foreign_ids']],
+			'flow moments'                     => [Version1Date20261114170013::class, ['openregister_flow_moments']],
+			'upload sessions'                  => [Version1Date20261114180006::class, ['openregister_upload_sessions']],
+			'id scheme runs'                   => [Version1Date20261114181600::class, ['openregister_id_scheme_runs']],
 			'task sequences'                   => [Version1Date20260901180000::class, ['openregister_task_sequences']],
 			'configurations'                   => [Version1Date20250410070338::class, ['openregister_configurations']],
 			'notification read state'          => [Version1Date20260502190000::class, ['openregister_notification_readstate']],
