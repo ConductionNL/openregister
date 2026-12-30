@@ -1,4 +1,4 @@
-/**
+/*!
  * The items a run carried, for the run page: an exact count, the sample the
  * API serves, and that sample in pages.
  *

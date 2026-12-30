@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
@@ -366,6 +367,58 @@ class ExportHandlerTest extends TestCase {
 		$result = $this->handler->exportConfig($config);
 
 		$this->assertEmpty($result['components']['mappings']);
+	}
+
+	/**
+	 * A lookup result that is not a mapping is logged and left out of the export.
+	 *
+	 * @return void
+	 */
+	#[Test]
+	public function testExportConfigSkipsALookupResultThatIsNoMapping(): void {
+		$config = new Configuration();
+		$config->setTitle('Config');
+		$config->setDescription('Desc');
+		$config->setVersion('1.0.0');
+		$config->setRegisters([]);
+		$config->setMappings([7, 42]);
+
+		$mapping = new Mapping();
+		$mapping->setSlug('kept-mapping');
+
+		$lookup = $this->createMock(originalClassName: MappingLookupInterface::class);
+		$lookup->method('find')
+			->willReturnCallback(
+				function (int|string $id) use ($mapping): object {
+					if ($id === 42) {
+						return $mapping;
+					}
+
+					return new \stdClass();
+				}
+			);
+
+		// The lookup returns an object that is no mapping: it is logged and skipped.
+		$this->logger->expects($this->once())
+			->method('warning');
+
+		$handler = new ExportHandler(
+			mappers: new ExportHandlerMappers(
+				schemas: $this->schemaMapper,
+				registers: $this->registerMapper,
+				objects: $this->objectEntityMapper,
+				configurations: $this->configurationMapper
+			),
+			linked: new ExportHandlerLinked(
+				mappings: $lookup,
+				flows: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $this->flowMapper, logger: $this->logger)
+			),
+			logger: $this->logger
+		);
+
+		$result = $handler->exportConfig($config);
+
+		$this->assertSame(expected: ['kept-mapping'], actual: array_keys($result['components']['mappings']));
 	}
 
 	// =========================================================================
