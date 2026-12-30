@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ArchiveOnDiskTest extends TestCase {
 

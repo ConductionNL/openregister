@@ -52,6 +52,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class ReviewPolicyResolverTest extends TestCase {
 
 	/**

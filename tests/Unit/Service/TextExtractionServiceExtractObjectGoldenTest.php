@@ -66,6 +66,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Files\Db\ChunkRelationCarryOver::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityExtractionRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionTarget::class)]
 class TextExtractionServiceExtractObjectGoldenTest extends TestCase {
 
 	/**

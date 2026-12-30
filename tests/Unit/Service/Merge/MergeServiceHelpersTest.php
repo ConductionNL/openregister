@@ -65,6 +65,11 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\TrustTierResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Survivorship\SourceSchemaIds::class)]
 final class MergeServiceHelpersTest extends TestCase {
 
 	private ObjectService&MockObject $objectService;

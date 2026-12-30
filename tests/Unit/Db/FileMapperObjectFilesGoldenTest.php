@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Files\Db\FileMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\NameList::class)]
 class FileMapperObjectFilesGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

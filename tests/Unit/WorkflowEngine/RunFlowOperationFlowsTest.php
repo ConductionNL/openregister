@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(FlowRunQueueOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RunFlowOperationFlowsTest extends TestCase {
 	public function testCarriesMapperAndRunner(): void {
 		$flows  = $this->createMock(FlowMapperInterface::class);

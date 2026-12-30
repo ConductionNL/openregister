@@ -101,6 +101,10 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\AutomationRecordDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Party\PartyMessage::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\DuplicateDispatchException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AudienceContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoteReach::class)]
 final class NotificationRunRecordTest extends TestCase {
 
 	/**

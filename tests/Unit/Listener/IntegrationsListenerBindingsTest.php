@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(IntegrationsListenerBindings::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\IntegrationsListenerBindings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class IntegrationsListenerBindingsTest extends TestCase
 {
     public function testEveryBindingTargetImplementsItsContract(): void

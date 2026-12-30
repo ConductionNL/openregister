@@ -83,6 +83,10 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\OpenedSecretMemo::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\WebhookSecretSeal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Db\ChunkKeywordSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\AuditSessionDigest::class)]
 class MapperPagingGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

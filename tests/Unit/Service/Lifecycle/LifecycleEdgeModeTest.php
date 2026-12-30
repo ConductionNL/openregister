@@ -29,6 +29,13 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleDefinitionLookup
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeShape
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionInputs
  */
 final class LifecycleEdgeModeTest extends TestCase {
 	private function session(): IUserSession {

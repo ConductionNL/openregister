@@ -61,6 +61,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoValueReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoValueSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoVerwijzing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MdtoXmlGeneratorPartyRoleTest extends TestCase {
 
 	/**

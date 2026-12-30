@@ -80,6 +80,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
 class SchemasControllerTailW12Test extends TestCase {
 	private IRequest&MockObject $request;
 	private SchemaMapper&MockObject $schemaMapper;

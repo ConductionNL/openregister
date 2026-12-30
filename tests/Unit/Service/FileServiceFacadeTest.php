@@ -119,6 +119,13 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\EntityFolderRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FolderBindActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FolderBindGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FolderPathCreator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ManagedFolderCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ManagedFolderPaths::class)]
 final class FileServiceFacadeTest extends TestCase {
 
 	/**

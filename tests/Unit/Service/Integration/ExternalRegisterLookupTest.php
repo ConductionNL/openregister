@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRecordRef::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRegisterLookupAccess::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRegisterLookupSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 final class ExternalRegisterLookupTest extends TestCase {
 
 	private const CONFIG = ['source' => 'bag', 'find' => '/adressen/{key}'];

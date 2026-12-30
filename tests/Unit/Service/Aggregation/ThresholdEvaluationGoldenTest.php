@@ -47,6 +47,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Aggregation\NamedAggregationRef::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\ThresholdValueReader::class)]
 final class ThresholdEvaluationGoldenTest extends TestCase {
 
 	/**

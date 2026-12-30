@@ -44,6 +44,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\TermRule::class)]
 #[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher::class)]
 #[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\TextFolder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 final class ObjectTermRuleSourceTest extends TestCase {
 
 	private static function entity(string $uuid, array $data, ?string $slug=null): ObjectEntity {
