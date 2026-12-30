@@ -34,15 +34,15 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Credential\OAuth2TokenSet;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2TokenSet
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Issuance
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Tokens
- * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Issuance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Tokens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
 class OAuth2TokenSetTest extends TestCase {
 	public function testRoundTripsThroughTheStoredDocument(): void {
 		$set = OAuth2TokenSet::fromResponse(response: [
@@ -51,7 +51,7 @@ class OAuth2TokenSetTest extends TestCase {
 				'expires_in' => 3600,
 				'token_type' => 'Bearer',
 				'scope' => 'read:accounts write:statuses',
-			], options: new TokenResponseOptions(now: new DateTimeImmutable('2026-09-04T12:00:00+00:00')))->withAccount(id: '42', handle: '@example@mastodon.example', displayName: 'Example');
+			], options: new TokenResponseOptions(now: new DateTimeImmutable('2026-09-04T12:00:00+00:00')))->withAccountOf(account: ['id' => '42', 'handle' => '@example@mastodon.example', 'displayName' => 'Example']);
 
 		$decoded = OAuth2TokenSet::fromStoredJson(stored: $set->toStoredJson());
 

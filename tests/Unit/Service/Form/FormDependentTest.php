@@ -15,12 +15,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\FormDependent;
 use OCA\OpenRegister\Service\Form\PublishedForm;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\FormDependent
- * @uses \OCA\OpenRegister\Service\Form\PublishedForm
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormDependent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\PublishedForm::class)]
 final class FormDependentTest extends TestCase {
 
 	/**
