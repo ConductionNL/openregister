@@ -25,6 +25,8 @@ use DateTime;
 use DateTimeZone;
 use Exception;
 use OCA\OpenRegister\Service\CalendarEvent\VeventCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Sabre\VObject\Reader;
 use OCA\OpenRegister\Service\CalendarEvent\VeventDraft;
@@ -32,12 +34,11 @@ use OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress;
 
 /**
  * All dates are UTC, so the encoded lines do not depend on the machine's timezone.
- *
- * @covers \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
- * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventDraft
- * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarEvent\VeventCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\VeventDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class VeventCodecEdgeTest extends TestCase
 {
     public function testAnUnreadableStartIsRefusedWithTheParserReason(): void

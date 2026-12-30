@@ -33,6 +33,7 @@ use OCA\OpenRegister\Search\Service\OData\ODataReadRules;
 use OCA\OpenRegister\Search\Service\OData\ODataRefusal;
 use OCA\OpenRegister\Search\Service\OData\ODataEntityReads;
 use OCA\OpenRegister\Search\Service\OData\ODataPageSearch;
+use OCA\OpenRegister\Search\Service\OData\ODataReadablePairs;
 use OCA\OpenRegister\Search\Service\OData\ODataService;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
@@ -119,18 +120,19 @@ final class ODataServiceTest extends TestCase {
 	}
 
 	private function service(?ReadPurposeGuardInterface $guard=null): ODataService {
-		return new ODataService(
-			registers: $this->registers,
-			schemas: $this->schemas,
-			pages: new ODataPageSearch(objects: $this->objects),
-			reads: new ODataEntityReads(
-				rules: new ODataReadRules(
-					permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
-					propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac),
-					masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks(),
-					purposeGuard: $guard === null ? null : new \OCA\OpenRegister\Service\Rbac\ReadPurposeCheck($guard)
-				)
+		$reads = new ODataEntityReads(
+			rules: new ODataReadRules(
+				permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
+				propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac),
+				masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks(),
+				purposeGuard: $guard === null ? null : new \OCA\OpenRegister\Service\Rbac\ReadPurposeCheck($guard)
 			)
+		);
+
+		return new ODataService(
+			pairs: new ODataReadablePairs(registers: $this->registers, schemas: $this->schemas, reads: $reads),
+			pages: new ODataPageSearch(objects: $this->objects),
+			reads: $reads
 		);
 	}
 
@@ -185,10 +187,8 @@ final class ODataServiceTest extends TestCase {
 			->willReturn(['results' => [self::object(uuid: 'u-1', data: ['status' => 'nieuw', 'bedrag' => 12.5, 'bsn' => '123456782'])], 'total' => 250]);
 
 		$page = $this->service()->entitySet(
-			registerRef: 'zaken',
-			schemaRef: 'meldingen',
-			params: ['$filter' => "status eq 'nieuw' and created gt 2026-01-01"],
-			serviceRoot: self::ROOT
+			address: ['root' => self::ROOT, 'register' => 'zaken', 'schema' => 'meldingen'],
+			params: ['$filter' => "status eq 'nieuw' and created gt 2026-01-01"]
 		);
 
 		$this->assertSame(self::ROOT.'$metadata#zaken_meldingen', $page['@odata.context']);
@@ -215,7 +215,7 @@ final class ODataServiceTest extends TestCase {
 		$this->objects->method('searchObjectsPaginated')
 			->willReturn(['results' => [self::object(uuid: 'u-1', data: ['status' => 'nieuw', 'bsn' => '123456782'])], 'total' => 1]);
 
-		$page = $this->service()->entitySet(registerRef: 'zaken', schemaRef: 'meldingen', params: ['$select' => 'status,bsn'], serviceRoot: self::ROOT);
+		$page = $this->service()->entitySet(address: ['root' => self::ROOT, 'register' => 'zaken', 'schema' => 'meldingen'], params: ['$select' => 'status,bsn']);
 
 		$this->assertSame([['id' => 'u-1', 'status' => 'nieuw']], $page['value']);
 		$this->assertSame(self::ROOT.'$metadata#zaken_meldingen(status,bsn)', $page['@odata.context']);
@@ -243,7 +243,7 @@ final class ODataServiceTest extends TestCase {
 		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 
 		try {
-			$this->service()->entitySet(registerRef: 'zaken', schemaRef: 'meldingen', params: ['$select' => 'onbekend'], serviceRoot: self::ROOT);
+			$this->service()->entitySet(address: ['root' => self::ROOT, 'register' => 'zaken', 'schema' => 'meldingen'], params: ['$select' => 'onbekend']);
 			$this->fail('expected a refusal');
 		} catch (ODataRefusal $refusal) {
 			$this->assertSame(400, $refusal->status);
@@ -255,7 +255,7 @@ final class ODataServiceTest extends TestCase {
 		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 		foreach ([['zaken', 'geheim'], ['zaken', 'onbekend'], ['elders', 'meldingen']] as [$register, $schema]) {
 			try {
-				$this->service()->entitySet(registerRef: $register, schemaRef: $schema, params: [], serviceRoot: self::ROOT);
+				$this->service()->entitySet(address: ['root' => self::ROOT, 'register' => $register, 'schema' => $schema], params: []);
 				$this->fail('expected a refusal for '.$register.'/'.$schema);
 			} catch (ODataRefusal $refusal) {
 				$this->assertSame(404, $refusal->status);
@@ -269,20 +269,18 @@ final class ODataServiceTest extends TestCase {
 		$this->expectExceptionMessage('"or" is not supported');
 
 		$this->service()->entitySet(
-			registerRef: 'zaken',
-			schemaRef: 'meldingen',
-			params: ['$filter' => "status eq 'a' or status eq 'b'"],
-			serviceRoot: self::ROOT
+			address: ['root' => self::ROOT, 'register' => 'zaken', 'schema' => 'meldingen'],
+			params: ['$filter' => "status eq 'a' or status eq 'b'"]
 		);
 	}
 
 	public function testNextLinkPagesThroughEverythingWithoutTopAndStopsAtTheRequestedTop(): void {
-		$this->assertSame('$skip=200', ODataService::nextLink(options: ['top' => null, 'skip' => 100, 'limit' => 100], total: 250, params: []));
-		$this->assertNull(ODataService::nextLink(options: ['top' => null, 'skip' => 200, 'limit' => 100], total: 250, params: []));
-		$this->assertNull(ODataService::nextLink(options: ['top' => 10, 'skip' => 0, 'limit' => 10], total: 250, params: ['$top' => '10']));
+		$this->assertSame('$skip=200', ODataService::nextLink(options: ['top' => null, 'skip' => 100, 'limit' => 100, 'total' => 250], params: []));
+		$this->assertNull(ODataService::nextLink(options: ['top' => null, 'skip' => 200, 'limit' => 100, 'total' => 250], params: []));
+		$this->assertNull(ODataService::nextLink(options: ['top' => 10, 'skip' => 0, 'limit' => 10, 'total' => 250], params: ['$top' => '10']));
 		$this->assertSame(
 			'$orderby=naam&$top=1500&$skip=1000',
-			ODataService::nextLink(options: ['top' => 2500, 'skip' => 0, 'limit' => 1000], total: 50000, params: ['$orderby' => 'naam', '$top' => '2500'])
+			ODataService::nextLink(options: ['top' => 2500, 'skip' => 0, 'limit' => 1000, 'total' => 50000], params: ['$orderby' => 'naam', '$top' => '2500'])
 		);
 	}
 
@@ -301,7 +299,7 @@ final class ODataServiceTest extends TestCase {
 			'total' => 4,
 		]);
 
-		$page = $this->service()->entitySet(registerRef: 'zaken', schemaRef: 'meldingen', params: [], serviceRoot: self::ROOT);
+		$page = $this->service()->entitySet(address: ['root' => self::ROOT, 'register' => 'zaken', 'schema' => 'meldingen'], params: []);
 
 		$this->assertSame(
 			[
@@ -325,7 +323,7 @@ final class ODataServiceTest extends TestCase {
 		$this->objects->method('searchObjectsPaginated')->willThrowException(new EncryptedFieldFilterException(property: 'bsn'));
 
 		try {
-			$this->service()->entitySet(registerRef: 'zaken', schemaRef: 'meldingen', params: ['$filter' => "bsn eq '1'"], serviceRoot: self::ROOT);
+			$this->service()->entitySet(address: ['root' => self::ROOT, 'register' => 'zaken', 'schema' => 'meldingen'], params: ['$filter' => "bsn eq '1'"]);
 			$this->fail('expected a refusal');
 		} catch (ODataRefusal $refusal) {
 			$this->assertSame(400, $refusal->status);
@@ -341,7 +339,7 @@ final class ODataServiceTest extends TestCase {
 		$guard->method('enforce')->willThrowException($refused);
 
 		try {
-			$this->service(guard: $guard)->entitySet(registerRef: 'zaken', schemaRef: 'meldingen', params: [], serviceRoot: self::ROOT);
+			$this->service(guard: $guard)->entitySet(address: ['root' => self::ROOT, 'register' => 'zaken', 'schema' => 'meldingen'], params: []);
 			$this->fail('expected a refusal');
 		} catch (ODataRefusal $refusal) {
 			$this->assertSame(403, $refusal->status);

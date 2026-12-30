@@ -52,25 +52,8 @@ final class BaseExportDocuments {
 			throw new InvalidArgumentException('The '.$product.' export "'.basename($filePath).'" cannot be read.');
 		}
 
-		$raw = [];
-		$zip = new ZipArchive();
-		$isZip = ($zip->open($filePath, ZipArchive::RDONLY) === true);
-		if ($isZip === false) {
-			$raw[] = (string) file_get_contents($filePath);
-		}
-
-		if ($isZip === true) {
-			for ($index = 0; $index < $zip->numFiles; $index++) {
-				if (str_ends_with(strtolower((string) $zip->getNameIndex($index)), '.json') === true) {
-					$raw[] = (string) $zip->getFromIndex($index);
-				}
-			}
-
-			$zip->close();
-		}
-
 		$documents = [];
-		foreach ($raw as $document) {
+		foreach ($this->rawDocuments(filePath: $filePath) as $document) {
 			$decoded = json_decode($document, true);
 			if (is_array($decoded) === true) {
 				$documents[] = $decoded;
@@ -79,4 +62,29 @@ final class BaseExportDocuments {
 
 		return $documents;
 	}//end read()
+
+	/**
+	 * The raw JSON texts in a file: its own text, or every `.json` entry of a zip.
+	 *
+	 * @param string $filePath The file.
+	 *
+	 * @return array<int, string> The texts.
+	 */
+	private function rawDocuments(string $filePath): array {
+		$zip = new ZipArchive();
+		if ($zip->open($filePath, ZipArchive::RDONLY) !== true) {
+			return [(string) file_get_contents($filePath)];
+		}
+
+		$raw = [];
+		for ($index = 0; $index < $zip->numFiles; $index++) {
+			if (str_ends_with(strtolower((string) $zip->getNameIndex($index)), '.json') === true) {
+				$raw[] = (string) $zip->getFromIndex($index);
+			}
+		}
+
+		$zip->close();
+
+		return $raw;
+	}//end rawDocuments()
 }//end class

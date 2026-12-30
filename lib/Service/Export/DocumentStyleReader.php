@@ -242,20 +242,19 @@ class DocumentStyleReader {
 			return null;
 		}
 
-		return $this->font(role: $role, family: ($entry['family'] ?? null), url: $entry['url']);
+		return $this->font(role: $role, entry: $entry);
 	}//end roleFont()
 
 	/**
 	 * One role's uploaded font, or null when it cannot be read or embedded.
 	 *
-	 * @param string $role   `heading` or `body`.
-	 * @param mixed  $family The profile's family name.
-	 * @param string $url    The profile's font URL.
+	 * @param string                               $role  `heading` or `body`.
+	 * @param array{url: string, family?: mixed} $entry The profile's entry: its font URL and family name.
 	 *
 	 * @return OdtFont|null
 	 */
-	private function font(string $role, mixed $family, string $url): ?OdtFont {
-		$fontId = $this->fontId(url: $url);
+	private function font(string $role, array $entry): ?OdtFont {
+		$fontId = $this->fontId(url: $entry['url']);
 		if ($fontId === null) {
 			return null;
 		}
@@ -265,7 +264,7 @@ class DocumentStyleReader {
 			return null;
 		}
 
-		$font = OdtFont::fromBytes(role: $role, family: $family, bytes: $bytes);
+		$font = OdtFont::fromBytes(role: $role, family: ($entry['family'] ?? null), bytes: $bytes);
 		if ($font === null) {
 			$this->logger->debug(
 				'DocumentStyleReader: the ' . $role . ' font is not a TrueType, OpenType or WOFF font that can be embedded; that role keeps the default font.'

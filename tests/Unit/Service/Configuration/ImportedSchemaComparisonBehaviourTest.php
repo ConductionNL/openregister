@@ -23,16 +23,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Configuration\ImportedSchemaComparison;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The stored schema is a real entity whose configuration getter alone is stubbed,
  * so the configuration validator (not under test) does not run.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ImportedSchemaComparison
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaComparison::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ImportedSchemaComparisonBehaviourTest extends TestCase
 {
     private function stored(?array $configuration = null): Schema

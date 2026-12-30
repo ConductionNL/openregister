@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction\PatternSet;
 
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\DetectionPatternsVersionInterface;
 
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\DetectionPatternsVersionInterfa
  * The backend recognises with {@see NlPatternSet}, so its version and change
  * day are the ones reported.
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
  */
 final class PatternSetVersion implements DetectionPatternsVersionInterface, BasePatternSetInterface {
 
@@ -41,7 +41,7 @@ final class PatternSetVersion implements DetectionPatternsVersionInterface, Base
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	#[\Override]
 	public function patternsVersion(): string {
@@ -53,7 +53,7 @@ final class PatternSetVersion implements DetectionPatternsVersionInterface, Base
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
 	 */
 	#[\Override]
 	public function patternsChangedAt(): string {
@@ -74,8 +74,8 @@ final class PatternSetVersion implements DetectionPatternsVersionInterface, Base
 			'version'     => $this->patternsVersion(),
 			'changedAt'   => $this->patternsChangedAt(),
 			'entityTypes' => [
-				EntityRecognitionHandler::ENTITY_TYPE_SSN,
-				EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE,
+				EntityVocabulary::ENTITY_TYPE_SSN,
+				EntityVocabulary::ENTITY_TYPE_LICENSE_PLATE,
 			],
 		];
 	}//end basePatternSet()

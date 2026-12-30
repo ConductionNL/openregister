@@ -381,12 +381,7 @@ class MigrateStorageCommand extends Command {
 	 * @return int FAILURE when any object failed, SUCCESS otherwise.
 	 */
 	private function writeReport(OutputInterface $output, array $report): int {
-		$output->writeln('<info>Migration Report:</info>');
-		$output->writeln('  Total source objects: <comment>' . $report['total'] . '</comment>');
-		$output->writeln('  Migrated:            <comment>' . $report['migrated'] . '</comment>');
-		$output->writeln('  Skipped (duplicate): <comment>' . $report['skipped'] . '</comment>');
-		$output->writeln('  Failed:              <comment>' . $report['failed'] . '</comment>');
-
+		$this->writeCounts(output: $output, report: $report);
 		$this->writeErrors(output: $output, errors: $report['errors']);
 		$output->writeln('');
 
@@ -398,6 +393,22 @@ class MigrateStorageCommand extends Command {
 		$output->writeln('<info>Migration completed successfully.</info>');
 		return self::SUCCESS;
 	}//end writeReport()
+
+	/**
+	 * Write the totals of the migration report.
+	 *
+	 * @param OutputInterface                                                             $output Output interface.
+	 * @param array{total: int, migrated: int, skipped: int, failed: int, errors: array} $report The migration report.
+	 *
+	 * @return void
+	 */
+	private function writeCounts(OutputInterface $output, array $report): void {
+		$output->writeln('<info>Migration Report:</info>');
+		$output->writeln('  Total source objects: <comment>' . $report['total'] . '</comment>');
+		$output->writeln('  Migrated:            <comment>' . $report['migrated'] . '</comment>');
+		$output->writeln('  Skipped (duplicate): <comment>' . $report['skipped'] . '</comment>');
+		$output->writeln('  Failed:              <comment>' . $report['failed'] . '</comment>');
+	}//end writeCounts()
 
 	/**
 	 * Write the per-object errors, when there are any.

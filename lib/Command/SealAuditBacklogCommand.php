@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use Closure;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -88,22 +89,23 @@ class SealAuditBacklogCommand extends Command {
 			return Command::FAILURE;
 		}
 
-		$result = $this->backlog->drain(
-			maxRows: $limit,
-			maxSeconds: 0,
-			onWindow: static function (array $counters) use ($output): void {
-				$output->writeln(
-					sprintf(
-						'  window %d: %d row(s) sealed so far',
-						$counters['windowsProcessed'],
-						$counters['rowsSealed']
-					)
-				);
-			}
-		);
+		$result = $this->backlog->drain(maxRows: $limit, maxSeconds: 0, onWindow: self::windowPrinter(output: $output));
 
 		return $this->report(output: $output, result: $result);
 	}//end execute()
+
+	/**
+	 * The callback that prints one line per sealed window with the running row count.
+	 *
+	 * @param OutputInterface $output Console output.
+	 *
+	 * @return Closure(array): void
+	 */
+	private static function windowPrinter(OutputInterface $output): Closure {
+		return static function (array $counters) use ($output): void {
+			$output->writeln(sprintf('  window %d: %d row(s) sealed so far', $counters['windowsProcessed'], $counters['rowsSealed']));
+		};
+	}//end windowPrinter()
 
 	/**
 	 * The row limit asked for: all rows without the option, null when it is not a positive number.
@@ -112,7 +114,7 @@ class SealAuditBacklogCommand extends Command {
 	 *
 	 * @return int|null The limit.
 	 */
-	private function limitOf(mixed $value): ?int {
+	private function limitOf(mixed $value): int|null {
 		if ($value === null) {
 			return PHP_INT_MAX;
 		}
@@ -135,24 +137,9 @@ class SealAuditBacklogCommand extends Command {
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
 	private function report(OutputInterface $output, array $result): int {
-		$output->writeln(
-			sprintf(
-				'<info>Sealed %d row(s) in %d window(s); stopped: %s.</info>',
-				$result['rowsSealed'],
-				$result['windowsProcessed'],
-				$result['stoppedBy']
-			)
-		);
-
+		$output->writeln(self::summaryLine(result: $result));
 		if ($result['unsealedBehindChain'] > 0) {
-			$output->writeln(
-				sprintf(
-					'<comment>%d unsealed row(s) lie before the newest sealed row and cannot be sealed in place '
-					. 'without breaking the chain. Rows from before the hash-chain cutover are legacy and do not '
-					. 'fail verification; to seal them anyway run occ openregister:rechain-audit-trail.</comment>',
-					$result['unsealedBehindChain']
-				)
-			);
+			$output->writeln(self::behindChainLine(count: $result['unsealedBehindChain']));
 		}
 
 		if ($result['stoppedBy'] === 'lock') {
@@ -162,4 +149,36 @@ class SealAuditBacklogCommand extends Command {
 
 		return Command::SUCCESS;
 	}//end report()
+
+	/**
+	 * The line naming what the run sealed and why it stopped.
+	 *
+	 * @param array{rowsSealed: int, windowsProcessed: int, windowsAbandoned: int, stoppedBy: string, unsealedBehindChain: int} $result The drain result.
+	 *
+	 * @return string
+	 */
+	private static function summaryLine(array $result): string {
+		return sprintf(
+			'<info>Sealed %d row(s) in %d window(s); stopped: %s.</info>',
+			$result['rowsSealed'],
+			$result['windowsProcessed'],
+			$result['stoppedBy']
+		);
+	}//end summaryLine()
+
+	/**
+	 * The note on unsealed rows behind the newest sealed row, which this command cannot seal in place.
+	 *
+	 * @param int $count How many such rows there are.
+	 *
+	 * @return string
+	 */
+	private static function behindChainLine(int $count): string {
+		return sprintf(
+			'<comment>%d unsealed row(s) lie before the newest sealed row and cannot be sealed in place '
+			. 'without breaking the chain. Rows from before the hash-chain cutover are legacy and do not '
+			. 'fail verification; to seal them anyway run occ openregister:rechain-audit-trail.</comment>',
+			$count
+		);
+	}//end behindChainLine()
 }//end class

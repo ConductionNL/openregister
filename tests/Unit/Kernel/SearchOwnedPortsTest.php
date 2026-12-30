@@ -86,7 +86,7 @@ final class SearchOwnedPortsTest extends TestCase {
 	public function testSearchImplementsAndBindsThePort(string $port, string $service, array $methods): void {
 		unset($methods);
 		$this->assertTrue(is_subclass_of($service, $port), $service . ' must implement ' . $port);
-		$this->assertSame($service, SearchWiring::BINDINGS[$port]);
+		$this->assertSame($service, SearchWiring::bindings()[$port]);
 
 		$context = new RecordingRegistrationContext();
 		SearchWiring::register(context: $context);

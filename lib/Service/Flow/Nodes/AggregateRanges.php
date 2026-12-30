@@ -52,56 +52,103 @@ final class AggregateRanges {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-item-aggregation/spec.md
 	 */
 	public function ranges(array $records, array $reducer): array {
-		$valueField = trim((string)($reducer['valueField'] ?? ''));
-		$gapDays    = (int)($reducer['gapDays'] ?? 0);
-		$ranges     = [];
-		foreach (self::dated(records: $records, dateField: (string)$reducer['dateField'], valueField: $valueField) as [$day, $value]) {
+		$gapDays = (int)($reducer['gapDays'] ?? 0);
+		$ranges  = [];
+		foreach (self::dated(records: $records, reducer: $reducer) as [$day, $value]) {
 			$last = array_key_last($ranges);
 			if ($last !== null && self::daysBetween(from: $ranges[$last]['end'], to: $day) <= $gapDays) {
-				$ranges[$last]['end'] = max($ranges[$last]['end'], $day);
-				$ranges[$last]['count']++;
-				$ranges[$last]['sum'] += $value;
+				$ranges[$last] = self::extended(range: $ranges[$last], dated: [$day, $value]);
 				continue;
 			}
 
 			$ranges[] = ['start' => $day, 'end' => $day, 'count' => 1, 'sum' => $value];
 		}
 
-		return array_map(
-			static fn (array $range): array => self::finish(range: $range, valueField: $valueField, decimals: $reducer['round'] ?? null),
-			$ranges
-		);
+		return self::finished(ranges: $ranges, reducer: $reducer);
 	}//end ranges()
+
+	/**
+	 * Finish every range: its value field gets the sum, rounded as the reducer asks.
+	 *
+	 * @param list<array{start: string, end: string, count: int, sum: float}> $ranges  The merged ranges.
+	 * @param array<string, mixed>                                            $reducer The reducer.
+	 *
+	 * @return list<array{start: string, end: string, count: int, sum?: float}> The finished ranges.
+	 */
+	private static function finished(array $ranges, array $reducer): array {
+		return array_map(static fn (array $range): array => self::finish(range: $range, reducer: $reducer), $ranges);
+	}//end finished()
+
+	/**
+	 * Grow a range by one dated value.
+	 *
+	 * @param array{start: string, end: string, count: int, sum: float} $range The range so far.
+	 * @param array{0: string, 1: float}                                 $dated The day and the value.
+	 *
+	 * @return array{start: string, end: string, count: int, sum: float} The range with the value added.
+	 */
+	private static function extended(array $range, array $dated): array {
+		$range['end'] = max($range['end'], $dated[0]);
+		$range['count']++;
+		$range['sum'] += $dated[1];
+		return $range;
+	}//end extended()
 
 	/**
 	 * The records as [day, value] pairs, sorted by day then value.
 	 *
-	 * @param list<array> $records    The records.
-	 * @param string      $dateField  The date path.
-	 * @param string      $valueField The value path, or empty.
+	 * @param list<array>          $records The records.
+	 * @param array<string, mixed> $reducer The reducer: `dateField` and optional `valueField`.
 	 *
 	 * @return list<array{0: string, 1: float}> The pairs.
 	 */
-	private static function dated(array $records, string $dateField, string $valueField): array {
+	private static function dated(array $records, array $reducer): array {
 		$pairs = [];
 		foreach ($records as $record) {
-			$day = self::day(value: FlowFieldPath::read(json: $record, path: $dateField));
-			if ($day === null) {
-				continue;
+			$pair = self::pair(record: $record, reducer: $reducer);
+			if ($pair !== null) {
+				$pairs[] = $pair;
 			}
-
-			$value = 0.0;
-			if ($valueField !== '' && is_numeric(FlowFieldPath::read(json: $record, path: $valueField)) === true) {
-				$value = (float)FlowFieldPath::read(json: $record, path: $valueField);
-			}
-
-			$pairs[] = [$day, $value];
 		}
 
 		sort($pairs);
 
 		return $pairs;
 	}//end dated()
+
+	/**
+	 * One record as a [day, value] pair; null when it has no date.
+	 *
+	 * @param array                $record  The record.
+	 * @param array<string, mixed> $reducer The reducer: `dateField` and optional `valueField`.
+	 *
+	 * @return array{0: string, 1: float}|null The pair.
+	 */
+	private static function pair(array $record, array $reducer): ?array {
+		$day = self::day(value: FlowFieldPath::read(json: $record, path: (string)$reducer['dateField']));
+		if ($day === null) {
+			return null;
+		}
+
+		$valueField = self::valueField(reducer: $reducer);
+		$value      = 0.0;
+		if ($valueField !== '' && is_numeric(FlowFieldPath::read(json: $record, path: $valueField)) === true) {
+			$value = (float)FlowFieldPath::read(json: $record, path: $valueField);
+		}
+
+		return [$day, $value];
+	}//end pair()
+
+	/**
+	 * The reducer's value path, trimmed; empty when it sums nothing.
+	 *
+	 * @param array<string, mixed> $reducer The reducer.
+	 *
+	 * @return string The value path, or empty.
+	 */
+	private static function valueField(array $reducer): string {
+		return trim((string)($reducer['valueField'] ?? ''));
+	}//end valueField()
 
 	/**
 	 * The day (Y-m-d) of a date value, or null when it is none.
@@ -137,18 +184,18 @@ final class AggregateRanges {
 	/**
 	 * A range as the step emits it: the sum only when a value field is named.
 	 *
-	 * @param array{start: string, end: string, count: int, sum: float} $range      The range.
-	 * @param string                                                         $valueField The value path, or empty.
-	 * @param mixed                                                          $decimals   The decimals to round the sum to, or null.
+	 * @param array{start: string, end: string, count: int, sum: float} $range   The range.
+	 * @param array<string, mixed>                                       $reducer The reducer: its value field and the decimals to round the sum to.
 	 *
 	 * @return array{start: string, end: string, count: int, sum?: float} The range.
 	 */
-	private static function finish(array $range, string $valueField, mixed $decimals): array {
-		if ($valueField === '') {
+	private static function finish(array $range, array $reducer): array {
+		if (self::valueField(reducer: $reducer) === '') {
 			unset($range['sum']);
 			return $range;
 		}
 
+		$decimals = ($reducer['round'] ?? null);
 		if (is_int($decimals) === true) {
 			$range['sum'] = round($range['sum'], $decimals);
 		}

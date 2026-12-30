@@ -38,7 +38,7 @@ use RuntimeException;
  * replay (exception and response, reverse order, transport recorders left
  * out), the problem instance, the rate limit and the middleware list.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+ * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
  */
 final class ObjectReadBatchTest extends TestCase {
 

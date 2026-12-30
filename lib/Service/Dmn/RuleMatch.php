@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Dmn;
 /**
  * What every hit-policy step of {@see DecisionTableEvaluator} reads.
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  */
 final class RuleMatch {
 
@@ -48,7 +48,7 @@ final class RuleMatch {
 	 *
 	 * @return array<int, string> The ids.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function ids(): array {
 		$ids = [];
@@ -66,7 +66,7 @@ final class RuleMatch {
 	 *
 	 * @return array<string, mixed> The outputs, keyed by output name.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function outputsOf(array $rule): array {
 		$outputs = [];

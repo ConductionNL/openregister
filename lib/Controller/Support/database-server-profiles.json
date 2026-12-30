@@ -1,0 +1,30 @@
+{
+    "unknown": {
+        "type": "Unknown",
+        "version": "Unknown",
+        "vectorSupport": false,
+        "recommendedPlugin": null,
+        "performanceNote": null,
+        "extensions": []
+    },
+    "sqlite": {
+        "type": "SQLite",
+        "recommendedPlugin": "sqlite-vss or migrate to PostgreSQL",
+        "performanceNote": "SQLite not recommended for production vector search."
+    },
+    "mysql": {
+        "type": "MySQL/MariaDB",
+        "recommendedPlugin": "pgvector for PostgreSQL",
+        "performanceNote": "Current: Similarity calculated in PHP (slow). Recommended: Migrate to PostgreSQL + pgvector for 10-100x speedup."
+    },
+    "postgres": {
+        "type": "PostgreSQL",
+        "recommendedPlugin": "pgvector (not installed)",
+        "performanceNote": "Install pgvector extension: CREATE EXTENSION vector;"
+    },
+    "pgvector": {
+        "vectorSupport": true,
+        "recommendedPlugin": "pgvector (installed)",
+        "performanceNote": "Optimal: Using database-level vector operations for fast semantic search."
+    }
+}

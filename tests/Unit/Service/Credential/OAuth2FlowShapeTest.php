@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\OAuth2FlowClaims;
 use OCA\OpenRegister\Service\Credential\OAuth2ProviderConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A value of the wrong shape yields nothing rather than a type error.
- *
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2FlowClaims
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2ProviderConfig
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2FlowClaims::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2ProviderConfig::class)]
 final class OAuth2FlowShapeTest extends TestCase {
 
 	/**

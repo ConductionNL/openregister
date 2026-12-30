@@ -243,24 +243,44 @@ class FlowRunAttribution {
 			return ['user' => $caller, 'organisation' => $organisation, 'declaredBy' => null];
 		}
 
-		$declared = $this->declaredByTrigger(flow: $flow, trigger: $query->trigger);
-		$attribution = [
-			'user' => $declared['user'],
-			'organisation' => $organisation,
-			'declaredBy' => $declared['declaredBy'],
-		];
-
-		if ($this->leftItsTenant(flow: $flow, runAs: $declared['user']) === true) {
-			return ['user' => null, 'refusal' => sprintf(self::OUTSIDE_TENANT, (string)$declared['user'])] + $attribution;
-		}
-
-		$gone = $this->scheduleIdentityGone(query: $query, runAs: $declared['user']);
-		if ($gone !== null) {
-			return ['user' => null, 'refusal' => $gone] + $attribution;
-		}
-
-		return $attribution;
+		$declared    = $this->declaredByTrigger(flow: $flow, trigger: $query->trigger);
+		$attribution = ['user' => $declared['user'], 'organisation' => $organisation, 'declaredBy' => $declared['declaredBy']];
+		$refusal     = $this->tenantRefusal(flow: $flow, runAs: $declared['user'])
+			?? $this->scheduleIdentityGone(query: $query, runAs: $declared['user']);
+		return self::refusedWhen(attribution: $attribution, refusal: $refusal);
 	}//end fromFlow()
+
+	/**
+	 * The attribution, or the attribution with no user and the refusal when there is one.
+	 *
+	 * @param array       $attribution The declared attribution.
+	 * @param string|null $refusal     Why the declared identity may not run the flow, or null.
+	 *
+	 * @return array The attribution to use.
+	 */
+	private static function refusedWhen(array $attribution, ?string $refusal): array {
+		if ($refusal === null) {
+			return $attribution;
+		}
+
+		return ['user' => null, 'refusal' => $refusal] + $attribution;
+	}//end refusedWhen()
+
+	/**
+	 * The refusal for a declared identity that has left the flow's tenant.
+	 *
+	 * @param object|null $flow  The flow.
+	 * @param string|null $runAs The declared identity.
+	 *
+	 * @return string|null The refusal, or null when the identity is still in the tenant.
+	 */
+	private function tenantRefusal(?object $flow, ?string $runAs): ?string {
+		if ($this->leftItsTenant(flow: $flow, runAs: $runAs) === true) {
+			return sprintf(self::OUTSIDE_TENANT, (string)$runAs);
+		}
+
+		return null;
+	}//end tenantRefusal()
 
 	/**
 	 * The organisation the flow itself belongs to.
@@ -366,7 +386,7 @@ class FlowRunAttribution {
 	 * @param object|null $flow    The flow entity, or null when unreadable.
 	 * @param string      $trigger What started the run.
 	 *
-	 * @return array The nodes to look for a declaration in.
+	 * @return array<array-key, array> The nodes to look for a declaration in.
 	 */
 	private function nodesDeclaringFor(?object $flow, string $trigger): array {
 		if ($flow === null || array_key_exists($trigger, self::DECLARING_NODE) === false) {
@@ -378,21 +398,20 @@ class FlowRunAttribution {
 			return [];
 		}
 
-		return $nodes;
+		// A node that is not an array declares nothing.
+		return array_filter($nodes, 'is_array');
 	}//end nodesDeclaringFor()
 
 	/**
 	 * The identity one flow node declares, or null when it is no schedule trigger or declares none.
 	 *
-	 * @param mixed  $node One entry of the flow's nodes.
+	 * @param array  $node One entry of the flow's nodes.
 	 * @param string $type The trigger node type that declares the identity for this run's trigger.
 	 *
 	 * @return array{user: string, declaredBy: string|null}|null The declaration, or null.
 	 */
-	private function declaredByNode(mixed $node, string $type): ?array {
-		if (is_array($node) === false
-			|| ($node['type'] ?? null) !== $type
-		) {
+	private function declaredByNode(array $node, string $type): ?array {
+		if (($node['type'] ?? null) !== $type) {
 			return null;
 		}
 

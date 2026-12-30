@@ -34,6 +34,8 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,8 +44,8 @@ use Throwable;
 
 /**
  * Serves a fixed request body on php://input.
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ChatStreamGoldenInput {
 	/** @var string The body php://input returns. */
 	public static string $body = '';
@@ -118,19 +120,18 @@ class GoldenChatStreamController extends ChatStreamController {
  * the collaborator calls, the log lines and the exception that leaves
  * stream(), and compares the recording with
  * fixtures/chat-stream-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Controller\ChatStreamController
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannel
- * @uses \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses \OCA\OpenRegister\Mcp\Db\Agent
- * @uses \OCA\OpenRegister\Controller\Support\ChatStreamChat
- * @uses \OCA\OpenRegister\Controller\Support\ChatStreamControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ChatStreamPlatform
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannels
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NewConversation
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ChatStreamController::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannel::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatStreamChat::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatStreamControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatStreamPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannels::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NewConversation::class)]
 class ChatStreamControllerStreamGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/chat-stream-golden.json';
 

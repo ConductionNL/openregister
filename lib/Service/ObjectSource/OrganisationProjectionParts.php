@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 /**
  * Builds and holds the collaborators of {@see OrganisationObjectSourceProvider}.
  *
- * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
  */
 class OrganisationProjectionParts {
 

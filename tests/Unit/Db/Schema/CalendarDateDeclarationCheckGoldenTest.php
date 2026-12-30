@@ -32,19 +32,20 @@ use OCA\OpenRegister\Exception\CalendarDateKindException;
 use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
 use OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Service\Calendar\DateDeclarationRun
- * @uses \OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration
- * @uses \OCA\OpenRegister\Service\Calendar\ObjectDateLayout
- * @uses \OCA\OpenRegister\Service\Calendar\ObjectDateTerm
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\DateDeclarationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateExtent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateTerm::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CalendarDateDeclarationCheckGoldenTest extends TestCase {
 
 	/**

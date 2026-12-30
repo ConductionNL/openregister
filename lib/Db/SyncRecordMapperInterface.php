@@ -87,7 +87,7 @@ interface SyncRecordMapperInterface {
 	 *
 	 * @return SyncRecordTombstonesInterface
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function tombstones(): SyncRecordTombstonesInterface;
 
@@ -99,7 +99,7 @@ interface SyncRecordMapperInterface {
 	 *
 	 * @return list<SyncRecord> The records.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function findLatestBySource(int $sourceId, ?string $status=null): array;
 
@@ -111,7 +111,7 @@ interface SyncRecordMapperInterface {
 	 *
 	 * @return SyncRecord|null
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function findOfSource(int $sourceId, int $recordId): ?SyncRecord;
 
@@ -122,7 +122,7 @@ interface SyncRecordMapperInterface {
 	 *
 	 * @return SyncRecord
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function save(SyncRecord $record): SyncRecord;
 }//end interface

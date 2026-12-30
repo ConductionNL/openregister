@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -34,14 +36,13 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The per-schema drift pass, end to end over mocks.
- *
- * @covers \OCA\OpenRegister\Command\ReconcileMagicTablesCommand
- * @uses \OCA\OpenRegister\Command\MetadataReconcileRun
- * @uses \OCA\OpenRegister\Command\Support\SchemaColumnDriftPass
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
  */
+#[CoversClass(\OCA\OpenRegister\Command\ReconcileMagicTablesCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MetadataReconcileRun::class)]
+#[UsesClass(\OCA\OpenRegister\Command\Support\SchemaColumnDriftPass::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift::class)]
 class ReconcileMagicTablesCommandGoldenTest extends TestCase {
 
 	private MagicMapperInterface&MockObject $magic;

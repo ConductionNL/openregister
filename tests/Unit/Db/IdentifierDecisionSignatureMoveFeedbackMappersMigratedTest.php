@@ -41,23 +41,23 @@ use OCA\OpenRegister\Db\TextSignature;
 use OCA\OpenRegister\Db\TextSignatureMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ForeignIdentifierMapper
- * @covers \OCA\OpenRegister\Db\IdentifierSchemeRunMapper
- * @covers \OCA\OpenRegister\Db\DecisionMapper
- * @covers \OCA\OpenRegister\Db\TextSignatureMapper
- * @covers \OCA\OpenRegister\Db\DocumentMoveMapper
- * @covers \OCA\OpenRegister\Db\FeedbackMapper
- * @uses \OCA\OpenRegister\Db\ForeignIdentifier
- * @uses \OCA\OpenRegister\Db\IdentifierSchemeRun
- * @uses \OCA\OpenRegister\Db\Decision
- * @uses \OCA\OpenRegister\Db\TextSignature
- * @uses \OCA\OpenRegister\Db\DocumentMove
- * @uses \OCA\OpenRegister\Db\Feedback
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\ForeignIdentifierMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\IdentifierSchemeRunMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\DecisionMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TextSignatureMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\DocumentMoveMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FeedbackMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ForeignIdentifier::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdentifierSchemeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DocumentMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Feedback::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class IdentifierDecisionSignatureMoveFeedbackMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;

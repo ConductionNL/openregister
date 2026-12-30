@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\JobRunProgressInterface;
+use OCA\OpenRegister\Service\Operations\ReindexRun;
 use OCA\OpenRegister\Service\Operations\ReindexSelectionServiceInterface;
 
 /**
@@ -69,20 +70,8 @@ class ReindexSelectionJob extends RecordedQueuedJob {
 	 */
 	#[\Override]
 	protected function runRecorded(mixed $argument): void {
-		$runKey = null;
-		$actor  = null;
-		if (is_array($argument) === true) {
-			$runKey = ($argument['run'] ?? null);
-			$actor  = ($argument['actor'] ?? null);
-		}
-
-		if (is_string($runKey) === false || $runKey === '' || is_string($actor) === false || $actor === '') {
-			throw new InvalidArgumentException('A reindex run names its run key and the administrator who started it.');
-		}
-
 		$this->reindex->run(
-			runKey: $runKey,
-			actor: $actor,
+			run: new ReindexRun(argument: $argument),
 			onProgress: function (array $details): void {
 				$this->reportProgress(details: $details);
 			}

@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsListInterface;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -40,11 +40,11 @@ class InitializeFlowNodeRights implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowNodeRightsGuardInterface  $nodeRights The rights the registered steps declare.
+	 * @param FlowNodeRightsListInterface  $nodeRights The rights the registered steps declare.
 	 * @param OpenRegisterActionAuthService $actionAuth The action matrix.
 	 */
 	public function __construct(
-		private readonly FlowNodeRightsGuardInterface $nodeRights,
+		private readonly FlowNodeRightsListInterface $nodeRights,
 		private readonly OpenRegisterActionAuthService $actionAuth,
 	) {
 	}//end __construct()

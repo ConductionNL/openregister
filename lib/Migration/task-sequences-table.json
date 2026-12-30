@@ -1,0 +1,145 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "template_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "template_version": [
+            "integer",
+            {
+                "notnull": false
+            }
+        ],
+        "template_snapshot": [
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        "anchor_object_uuid": [
+            "string",
+            {
+                "notnull": false,
+                "length": 36
+            }
+        ],
+        "register_id": [
+            "bigint",
+            {
+                "notnull": false
+            }
+        ],
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": false
+            }
+        ],
+        "chain_key": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        "requester_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "resolved_tier": [
+            "json",
+            {
+                "notnull": false
+            }
+        ],
+        "position_cursor": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 1
+            }
+        ],
+        "status": [
+            "string",
+            {
+                "notnull": true,
+                "length": 20
+            }
+        ],
+        "outcome": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "run_uuid": [
+            "string",
+            {
+                "notnull": false,
+                "length": 36
+            }
+        ],
+        "node_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        "opened_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        "closed_at": [
+            "datetime",
+            {
+                "notnull": false
+            }
+        ]
+    },
+    "indexes": {
+        "or_taskseq_uuid": [
+            [
+                "uuid"
+            ],
+            true
+        ],
+        "or_taskseq_anchor": [
+            [
+                "anchor_object_uuid",
+                "template_id"
+            ],
+            false
+        ],
+        "or_taskseq_status": [
+            [
+                "status",
+                "template_id"
+            ],
+            false
+        ]
+    }
+}

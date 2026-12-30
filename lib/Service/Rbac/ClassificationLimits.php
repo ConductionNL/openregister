@@ -40,7 +40,7 @@ final class ClassificationLimits {
 	 * @param array{property: string, sourceRelation?: string}|null $floor    Where the least restrictive allowed level is read.
 	 */
 	public function __construct(
-		private readonly ClassificationScale $scale,
+		public readonly ClassificationScale $scale,
 		private readonly array $ceilings=[],
 		private readonly ?array $floor=null,
 	) {

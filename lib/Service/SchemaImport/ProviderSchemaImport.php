@@ -86,7 +86,8 @@ class ProviderSchemaImport {
 			$this->assertSlugFree(slug: (string) $schema['slug']);
 		}
 
-		$draft['properties'] = array_merge($draft['properties'], $placed['properties']);
+		$draft['properties'] = array_merge(array_diff_key($draft['properties'], array_flip($placed['inherited'])), $placed['properties']);
+		$draft['allOf']      = $placed['allOf'];
 		$draft['skipped']    = $placed['skipped'];
 		$draft['referenced'] = $placed['schemas'];
 		$draft['importedBy'] = $userId;
@@ -200,6 +201,7 @@ class ProviderSchemaImport {
 		$provenance   = new ProvenanceBlock();
 		$importSource = $provenance->build(provider: $request->source->provider, facts: $this->facts(draft: $draft, request: $request));
 		$schema       = array_intersect_key($draft, array_flip(['title', 'description', 'slug', 'properties', 'required']));
+		$schema      += array_filter(['allOf' => (array) ($draft['allOf'] ?? [])]);
 		$schema['configuration'] = array_filter(['jsonld' => $draft['jsonld']]) + ['importSource' => $importSource];
 
 		return $schema + array_filter(['source' => $provenance->sourceUrl(importSource: $importSource)]);

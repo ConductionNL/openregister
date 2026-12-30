@@ -1,0 +1,105 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "engine_type": [
+            "string",
+            {
+                "notnull": true,
+                "length": 50
+            }
+        ],
+        "base_url": [
+            "string",
+            {
+                "notnull": true,
+                "length": 512
+            }
+        ],
+        "auth_type": [
+            "string",
+            {
+                "notnull": false,
+                "length": 50,
+                "default": "none"
+            }
+        ],
+        "auth_config": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "enabled": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": true
+            }
+        ],
+        "default_timeout": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 30
+            }
+        ],
+        "health_status": [
+            "boolean",
+            {
+                "notnull": false
+            }
+        ],
+        "last_health_check": [
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        "updated": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "openreg_wfengine_uuid_idx": [
+            [
+                "uuid"
+            ],
+            false
+        ],
+        "openreg_wfengine_type_idx": [
+            [
+                "engine_type"
+            ],
+            false
+        ]
+    }
+}

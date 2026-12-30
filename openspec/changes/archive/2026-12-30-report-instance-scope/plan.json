@@ -1,0 +1,15 @@
+{
+  "change": "report-instance-scope",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 21178,
+  "feature_branch": "feature/21178/report-instance-scope",
+  "created": "2026-12-29",
+  "tasks": [
+    { "id": 1, "title": "Write the OpenSpec change", "status": "done" },
+    { "id": 2, "title": "Accept and validate scope: instance in ReportSectionSource and the template schema", "status": "done" },
+    { "id": 3, "title": "Count across every register and schema the reader may read, with filters and periods", "status": "done" },
+    { "id": 4, "title": "Unit tests for every scenario", "status": "done" }
+  ]
+}

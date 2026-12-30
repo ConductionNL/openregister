@@ -273,7 +273,7 @@ question there is only how narrow. "Lower" callers may not name Processes at all
 | Action rights | Core `ActionRightsController` | `FlowNodeRightsGuardInterface::adminMap`, `::setAdminMap`, `IFlowNodeRequiresRight::RIGHT_PREFIX` |
 | Task events and tasks | Kernel `Event/Task*Event`; Core `AbstractTaskEvent`, `EntityEventPublisher`; Search `Db/View` | the `Task` entity as a type |
 | Task notifications | Notifications `TaskNotificationCandidates`, `TaskScheduledNotificationJob`, `TaskTransitionNotifier`, `TaskObjectAdapter(s)`, `AnnotationNotificationDispatcher` | `TaskMapper`, `TaskInboxServiceInterface::inbox`/`enrich` with the seven `TaskInbox*` values, `Task` getters, `TaskStateRules::isRejectingOutcome` |
-| Automation ledger | Notifications `AnnotationNotificationDispatcher`, `DeliveryLedger` | `AutomationRecordWriter::draft`, `AutomationRecord::KIND_NOTIFICATION` |
+| Automation ledger | Notifications `AnnotationNotificationDispatcher`, `DeliveryLedger` | `AutomationRecordDraft::of`, `AutomationRecord::KIND_NOTIFICATION` |
 | Party addresses | Notifications `PartyNotificationService`, `PartyReachGates` | `PartyServiceInterface::find`, `definitionFor`, `addresses`, `addressesOfKind(PartyAddressSelection)`; `PartySendRefusalInterface` |
 | Reminder units | Notifications `NotificationReminderValidator` | `SlaCalculatorInterface::UNITS` |
 | Task search | Search `FlowTasksProvider` | `TaskInboxServiceInterface::inbox` with the `TaskInbox*` values and `TaskInboxPage` |
