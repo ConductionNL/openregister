@@ -44,7 +44,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;

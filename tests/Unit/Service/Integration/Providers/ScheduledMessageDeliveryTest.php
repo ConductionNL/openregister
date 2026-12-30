@@ -20,8 +20,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessageDeliveryInterface;
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use OCA\OpenRegister\Service\Integration\Providers\ScheduledMessageDelivery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\ScheduledMessageDelivery::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\OutboundMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage::class)]
 class ScheduledMessageDeliveryTest extends TestCase {
 
 	public function testItAnswersTheNotificationsPort(): void {

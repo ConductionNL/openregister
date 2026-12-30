@@ -1,4 +1,4 @@
-/**
+/*!
  * Sharing a file row by link: the file subject the modal names, and the row
  * action that opens it only for a file an object carries.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import FilesIndex from '../../views/files/FilesIndex.vue'
 import FileAccessLinksModal from './FileAccessLinksModal.vue'
 

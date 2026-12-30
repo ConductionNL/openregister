@@ -1,4 +1,4 @@
-/**
+/*!
  * The view-source modal: it lists the registers of the selected source,
  * loads them on mount and navigates to edit, delete or a register while
  * closing itself. Hooks and methods run against a plain `this` with stub
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ViewSource from './ViewSource.vue'
 
 jest.mock('@nextcloud/vue', () => ({}))

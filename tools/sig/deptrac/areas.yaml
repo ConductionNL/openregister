@@ -1422,6 +1422,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/PlanFilterCompiler[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/PlanGroupClauses[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/PlanInlineRows[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PlanJoins[.]php$'
@@ -7217,6 +7219,8 @@ deptrac:
           value: 'lib/Controller/Support/SearchTrailQueryParams[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SelectielijstControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/TransferArchivist[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TransferControllerServices[.]php$'
         - type: directory
