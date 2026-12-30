@@ -311,3 +311,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T22:58:49Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:36:21Z cb-4 end reviews posted: learniq#4246, openregister#20378, integriq#5903, decidiq#3565, shillinq#5047, larpinq#1674 (APPROVE); portaliq#5727 promotion conflict fixed (FIXED, needs second reviewer)
 - 2026-12-29T23:36:21Z cb-4 run-end 40m reason:other: review queue worked until siblings held every remaining PR, filinq#3444 review post refused by the safety check and unclaimed stories:none
+2026-12-30T11:59:21Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
