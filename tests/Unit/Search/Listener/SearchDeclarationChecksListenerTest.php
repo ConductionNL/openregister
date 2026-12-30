@@ -31,22 +31,24 @@ use OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener;
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator;
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidatorInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Search contributes the widgets check in the WIDGETS slot, and the check
  * refuses a malformed block exactly as the mapper's own check did.
- *
- * @covers \OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener
- * @uses   \OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
 final class SearchDeclarationChecksListenerTest extends TestCase {
 
 	/**

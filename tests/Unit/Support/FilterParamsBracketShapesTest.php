@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Support\FilterParams;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Bracket shapes that are not lifted, golden.
- *
- * @covers \OCA\OpenRegister\Support\FilterParams
  */
+#[CoversClass(\OCA\OpenRegister\Support\FilterParams::class)]
 final class FilterParamsBracketShapesTest extends TestCase {
 
 	/**

@@ -33,15 +33,15 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
 use OCP\Capabilities\IPublicCapability;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Capabilities\PlatformCapability
- * @uses   \OCA\OpenRegister\Capabilities\PlatformIntegrations
- * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
- */
+#[CoversClass(\OCA\OpenRegister\Capabilities\PlatformCapability::class)]
+#[UsesClass(\OCA\OpenRegister\Capabilities\PlatformIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PlatformCapabilityTest extends TestCase {
 

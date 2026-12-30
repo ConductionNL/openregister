@@ -35,6 +35,8 @@ use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,14 +45,13 @@ use OCA\OpenRegister\Search\Service\Search\SearchIndexPass;
 
 /**
  * Registers and schemas are real entities: getId() is a magic Entity method a double cannot answer.
- *
- * @covers \OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance
- * @uses   \OCA\OpenRegister\Search\Service\Search\SearchIndexStores
- * @uses   \OCA\OpenRegister\Search\Service\Search\SearchIndexRowCounts
- * @uses   \OCA\OpenRegister\Search\Service\Search\SearchIndexPass
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexStores::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexRowCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexPass::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class SearchIndexMaintenanceBehaviourTest extends TestCase
 {
     /** @var IDBConnection&MockObject */

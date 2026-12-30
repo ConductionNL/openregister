@@ -137,6 +137,9 @@ class FlowPreflightStep {
 	 * wrong dialect is wrong once — listing its four stray keys as four
 	 * separate refusals reads like four separate mistakes.
 	 *
+	 * A trigger step also accepts `suppressEvents`, a run option the engine
+	 * reads ({@see FlowRunEvents}), not the trigger node's own config.
+	 *
 	 * @param array<int, string> $known The node's declared vocabulary.
 	 *
 	 * @return array{blocking: array<int, array<string, string>>, warnings: array<int, array<string, string>>}
@@ -144,6 +147,11 @@ class FlowPreflightStep {
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
 	public function dialectFindings(array $known): array {
+		// A trigger step declares whether the flow's runs suppress events; the engine reads it, not the node.
+		if (str_starts_with($this->type, FlowRunEvents::TRIGGER_PREFIX) === true) {
+			$known[] = FlowRunEvents::KEY;
+		}
+
 		$strays = $this->strayKeys(config: $this->config(), known: $known);
 		$report = $this->onErrorReport(misplaced: $strays['onError']);
 		if ($strays['unknown'] !== []) {

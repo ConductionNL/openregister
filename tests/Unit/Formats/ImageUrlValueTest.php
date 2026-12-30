@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Formats;
 
 use OCA\OpenRegister\Formats\ImageUrlValue;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Formats\ImageUrlValue
- */
+#[CoversClass(\OCA\OpenRegister\Formats\ImageUrlValue::class)]
 class ImageUrlValueTest extends TestCase {
 
 	public function testABareUrlIsNormalisedToTheObjectForm(): void {
