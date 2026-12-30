@@ -245,9 +245,10 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMapArgumentThatIsNotAnArrowFunctionIsRefused(): void {
+		$expression = "{{ _ref_list.lines|map('amount')|reduce((c, v) => c + v, 0) }}";
 		$properties = [
 			'lines' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
-			'total' => ['type' => 'integer', 'computed' => ['expression' => "{{ _ref_list.lines|map('amount')|reduce((c, v) => c + v, 0) }}", 'evaluateOn' => 'save']],
+			'total' => ['type' => 'integer', 'computed' => ['expression' => $expression, 'evaluateOn' => 'save']],
 		];
 
 		$stored = $this->pass(
