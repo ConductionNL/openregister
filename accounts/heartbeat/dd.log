@@ -3134,3 +3134,11 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T08:56:31Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T09:14:18Z dd-1 budget-stop n/a/98
 - 2026-12-30T09:14:18Z dd-1 run-end 2m reason:other: budget-stop, week at 98% (USAGE 09:07Z) stories:
+2026-12-30T09:24:50Z dd-5 end openregister#21996,#20609,#22207,#22204,#22203,#22201,#22199,#22213,#22209,#22215,#22216,#22210,#22214,#22218,#22212,#22211,#22217,#22224,#22228 reviewed (18 APPROVE, 1 FIXED after merging main into #20609), #22198 CHANGES (archive row action lost its confirm); #22202 and #22230 posts refused by auto mode, unclaimed
+- 2026-12-30T09:24:50Z dd-5 run-end 42m reason:other: 45-minute run used on reviews stories:ConductionNL/openregister#21996,ConductionNL/openregister#20609,ConductionNL/openregister#22198
+2026-12-30T09:21:12Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:21:12Z dd-2 budget-stop n/a/98
+- 2026-12-30T09:21:12Z dd-2 run-end 1m reason:other: budget-stop, week at 98% (USAGE 09:07Z) stories:
+2026-12-30T09:28:25Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:28:25Z dd-3 budget-stop n/a/98
+- 2026-12-30T09:28:25Z dd-3 run-end 1m reason:other: budget-stop, week at 98% (USAGE 09:07Z) stories:
