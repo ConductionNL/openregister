@@ -83,11 +83,8 @@ final class WebhookOwnedTest extends TestCase {
 	protected function setUp(): void {
 		$this->mapper    = $this->createMock(WebhookMapperInterface::class);
 		$this->validator = $this->createMock(OwnedWebhookValidator::class);
-		$this->validator->method('checkCreate')->willReturnCallback(
-			fn (array $data, string $owner): array => $this->check(data: $data, owner: $owner, creating: true)
-		);
-		$this->validator->method('checkUpdate')->willReturnCallback(
-			fn (array $data, string $owner): array => $this->check(data: $data, owner: $owner, creating: false)
+		$this->validator->method('check')->willReturnCallback(
+			fn (array $data, string $owner, bool $creating): array => $this->check(data: $data, owner: $owner, creating: $creating)
 		);
 	}//end setUp()
 
