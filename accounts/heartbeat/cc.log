@@ -1902,3 +1902,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:26:54Z cc-6 end ConductionNL/shillinq#4283 progress comment only (review post of openregister#22340 refused by auto mode, claim released)
 - 2026-12-30T13:26:54Z cc-6 run-end 36m reason:other: auto mode refused review-queue post on openregister#22340; story shillinq#4283 needed a spec decision, notes posted stories:ConductionNL/shillinq#4283
+2026-12-30T13:22:58Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
