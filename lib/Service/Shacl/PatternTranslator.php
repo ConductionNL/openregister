@@ -180,7 +180,7 @@ final class PatternTranslator {
 	 */
 	private function classToken(array $chars, int $at, array $state): array {
 		$char = $chars[$at];
-		if ($char === '-' && ($chars[$at + 1] ?? '') === '[') {
+		if ($this->opensSubtraction(chars: $chars, at: $at) === true) {
 			throw new UnsupportedPatternException(pattern: $state['pattern'], reason: 'character class subtraction has no PCRE form');
 		}
 
@@ -213,7 +213,7 @@ final class PatternTranslator {
 			return ['', $at, $state];
 		}
 
-		if ($char === '(' && ($chars[$at + 1] ?? '') === '?' && ($chars[$at + 2] ?? '') !== ':') {
+		if ($this->opensUnsupportedGroup(chars: $chars, at: $at) === true) {
 			throw new UnsupportedPatternException(pattern: $state['pattern'], reason: 'XPath has no "(?" group other than "(?:"');
 		}
 
@@ -224,6 +224,30 @@ final class PatternTranslator {
 
 		return [$this->plainChar(char: $char, dotAll: $state['dotAll']), $at, $state];
 	}//end plainToken()
+
+	/**
+	 * Whether the position starts a character class subtraction, `-[` inside a class.
+	 *
+	 * @param array<int, string> $chars The pattern's characters.
+	 * @param int                $at    The position.
+	 *
+	 * @return bool
+	 */
+	private function opensSubtraction(array $chars, int $at): bool {
+		return $chars[$at] === '-' && ($chars[$at + 1] ?? '') === '[';
+	}//end opensSubtraction()
+
+	/**
+	 * Whether the position starts a `(?` group other than the non-capturing `(?:`.
+	 *
+	 * @param array<int, string> $chars The pattern's characters.
+	 * @param int                $at    The position.
+	 *
+	 * @return bool
+	 */
+	private function opensUnsupportedGroup(array $chars, int $at): bool {
+		return $chars[$at] === '(' && ($chars[$at + 1] ?? '') === '?' && ($chars[$at + 2] ?? '') !== ':';
+	}//end opensUnsupportedGroup()
 
 	/**
 	 * The opening of a class: `[`, or `[^` for a negated class.

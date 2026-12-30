@@ -487,6 +487,7 @@ Controller/Support/AuditTrailReaders.php,12,Controller,Compliance,Compliance/Con
 Controller/Support/BulkControllerServices.php,10,Controller,Access,Access/Controller/Support/BulkControllerServices.php,0,,Core
 Controller/Support/BulkBatchWriter.php,,Controller,,,,,Core
 Controller/Support/BulkRefusals.php,,Controller,,,,,Core
+Controller/Support/BulkSchemaGate.php,,Controller,,,,,Core
 Controller/Support/BulkSaveResponses.php,,Controller,,,,,Core
 Controller/Support/BulkSaveSummaries.php,,Controller,,,,,Core
 Controller/Support/BulkJobsControllerServices.php,10,Controller,Flows,Flows/Controller/Support/BulkJobsControllerServices.php,0,,Processes
@@ -2965,6 +2966,7 @@ Service/Flow/FlowDelegationCheck.php,106,Service,Flows,Flows/Service/Flow/FlowDe
 Service/Flow/FlowDryRunDocument.php,46,Service,Flows,Flows/Service/Flow/FlowDryRunDocument.php,0,,Processes
 Service/Flow/FlowDryRunService.php,92,Service,Flows,Flows/Service/Flow/FlowDryRunService.php,0,,Processes
 Service/Flow/FlowEmailAnnouncer.php,58,Service,Flows,Flows/Service/Flow/FlowEmailAnnouncer.php,0,,Processes
+Service/Flow/FlowEmailSentEventComposer.php,34,Service,Flows,Flows/Service/Flow/FlowEmailSentEventComposer.php,0,,Processes
 Service/Flow/FlowEngine.php,466,Service,Flows,Flows/Service/Flow/FlowEngine.php,3,,Processes
 Service/Flow/FlowExpression.php,125,Service,Flows,Flows/Service/Flow/FlowExpression.php,1,226,Processes
 Service/Flow/FlowFieldPath.php,22,Service,Flows,Flows/Service/Flow/FlowFieldPath.php,0,,Processes
@@ -2985,6 +2987,7 @@ Service/Flow/FlowNextHint.php,42,Service,Flows,Flows/Service/Flow/FlowNextHint.p
 Service/Flow/FlowNodePreflight.php,378,Service,Flows,Flows/Service/Flow/FlowNodePreflight.php,1,,Processes
 Service/Flow/FlowNodeRegistry.php,205,Service,Flows,Flows/Service/Flow/FlowNodeRegistry.php,39,121,Processes
 Service/Flow/FlowNodeResumeState.php,41,Service,Flows,Flows/Service/Flow/FlowNodeResumeState.php,38,,Processes
+Service/Flow/FlowNodeRunner.php,33,Service,Flows,Flows/Service/Flow/FlowNodeRunner.php,0,,Processes
 Service/Flow/FlowNodeTaxonomyResolver.php,68,Service,Flows,Flows/Service/Flow/FlowNodeTaxonomyResolver.php,0,,Processes
 Service/Flow/FlowOversightRegistry.php,50,Service,Flows,Flows/Service/Flow/FlowOversightRegistry.php,2,383,Processes
 Service/Flow/FlowPendingCommit.php,12,Service,Flows,Flows/Service/Flow/FlowPendingCommit.php,0,,Processes
@@ -4321,6 +4324,7 @@ Service/WebhookDeliveryAttempt.php,12,Service,Service,Service/WebhookDeliveryAtt
 Service/WebhookDeliveryRecorder.php,204,Service,Service,Service/WebhookDeliveryRecorder.php,0,,Integrations
 Service/WebhookRequestOptions.php,56,Service,Service,Service/WebhookRequestOptions.php,0,,Integrations
 Service/WebhookService.php,611,Service,Service,Service/WebhookService.php,40,27,Integrations
+Service/WebhookServiceInterface.php,,Service,,,,,Integrations
 Service/WebhookSubscriptions.php,39,Service,Integrations,Integrations/Service/WebhookSubscriptions.php,0,,Integrations
 Service/WellKnown/SecurityTxtBuilder.php,88,Service,Integrations,Integrations/Service/WellKnown/SecurityTxtBuilder.php,0,,Integrations
 Service/WriteCause.php,64,Service,Service,Service/WriteCause.php,0,361,Kernel
