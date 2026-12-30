@@ -3117,3 +3117,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T08:35:43Z dd-7 end ConductionNL/.github#1340 timeline of tables#3473 built (draft PR ConductionNL/tables#159, screenshots, insight); tables#3478 row-tags slice built (draft PR ConductionNL/tables#160, API live-checked with owner and reader, screenshots, insight partial); reviews: APPROVE openregister#22176, #22175, #22174
 - 2026-12-30T08:35:43Z dd-7 run-end 40m reason:other: 45-minute run nearly used; claim on .github#1340 kept for the next slices of tables#3478 stories:ConductionNL/.github#1340,ConductionNL/openregister#22176,ConductionNL/openregister#22175,ConductionNL/openregister#22174
 2026-12-30T08:35:07Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:06:57Z dd-3 end ConductionNL/openregister#22177 approved
+- 2026-12-30T09:06:57Z dd-3 end ConductionNL/openregister#22170 approved
+- 2026-12-30T09:06:57Z dd-3 end ConductionNL/openregister#21505 full unit run of feature/refactoring at ad564ec0: nothing new red beyond #22173/#22158 and local-only cases; Flow ObjectWriteConfigGoldenTest grid and Architecture dir unfinished (claim kept)
+- 2026-12-30T09:06:57Z dd-3 run-end 42m reason:other: run time used after two reviews and the #21505 suite run; claim kept stories:ConductionNL/openregister#22177,ConductionNL/openregister#22170,ConductionNL/openregister#21505
