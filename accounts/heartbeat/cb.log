@@ -1640,3 +1640,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T17:18:14Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:19:42Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:01:43Z cb-7 end reviews: 11 APPROVE (learniq#4327,#4333 thematiq#4261 hermiq#3088 decidiq#3596 humaniq#2144 dossiq#11043 openregister#22371,#22373,#22372,#22390,#22393), 3 FIXED (openregister#20777 conflict, #22358 duplicate spec tag, #22391 stale task title)
+- 2026-12-30T18:01:43Z cb-7 run-end 43m reason:other: 45-minute run used, review queue worked down stories:none
