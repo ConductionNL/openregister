@@ -26,10 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use DateTimeImmutable;
 use OCA\OpenRegister\Service\Quality\QualityListingRequest;
 use OCA\OpenRegister\Service\Quality\QualityListingWindow;
 use OCA\OpenRegister\Controller\QualityController;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Quality\QualityStatisticsReport;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -45,6 +47,8 @@ class QualityControllerTest extends TestCase {
 
 	private QualityStatisticsService&MockObject $statistics;
 
+	private QualityStatisticsReport&MockObject $report;
+
 	/**
 	 * @var IRequest&MockObject
 	 */
@@ -55,9 +59,11 @@ class QualityControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
 		$this->statistics = $this->createMock(QualityStatisticsService::class);
+		$this->report = $this->createMock(QualityStatisticsReport::class);
 		$this->controller = new QualityController(
 			$this->request,
-			$this->statistics
+			$this->statistics,
+			$this->report
 		);
 	}//end setUp()
 
@@ -81,10 +87,15 @@ class QualityControllerTest extends TestCase {
 		}
 	}//end testStatsAndIndexCarryAuthAnnotations()
 
-	public function testStatsDelegatesToServiceWithRegisterAndSchema(): void {
-		$this->statistics->expects($this->once())
+	public function testStatsRendersTheEngineReportForRegisterSchemaAndToday(): void {
+		$this->statistics->expects($this->never())->method('statisticsFor');
+		$this->report->expects($this->once())
 			->method('statisticsFor')
-			->with('reg', 'sch')
+			->with(
+				'reg',
+				'sch',
+				$this->callback(static fn (DateTimeImmutable $today): bool => $today->format('Y-m-d H:i:s') === (new DateTimeImmutable('today'))->format('Y-m-d H:i:s'))
+			)
 			->willReturn(
 				[
 					'average' => 0.7,
@@ -98,10 +109,11 @@ class QualityControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(3, $response->getData()['total']);
-	}//end testStatsDelegatesToServiceWithRegisterAndSchema()
+		$this->assertSame(['good' => 1, 'fair' => 1, 'poor' => 1], $response->getData()['buckets']);
+	}//end testStatsRendersTheEngineReportForRegisterSchemaAndToday()
 
 	public function testStatsMapsNotAuthorizedToForbidden(): void {
-		$this->statistics->method('statisticsFor')->willThrowException(
+		$this->report->method('statisticsFor')->willThrowException(
 			new NotAuthorizedException(message: 'nope')
 		);
 
@@ -112,7 +124,7 @@ class QualityControllerTest extends TestCase {
 	}//end testStatsMapsNotAuthorizedToForbidden()
 
 	public function testStatsMapsRuntimeExceptionToNotFound(): void {
-		$this->statistics->method('statisticsFor')->willThrowException(new RuntimeException('missing'));
+		$this->report->method('statisticsFor')->willThrowException(new RuntimeException('missing'));
 
 		$response = $this->controller->stats('reg', 'sch');
 
