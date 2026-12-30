@@ -27,26 +27,26 @@ final class BrpPersonFactsTest extends TestCase {
 	}
 
 	public function testTheCitizenServiceNumberIsTrimmedAndEmptyWhenAbsent(): void {
-		$this->assertSame('123456782', $this->facts->bsnOf(person: ['burgerservicenummer' => ' 123456782 ']));
-		$this->assertSame('', $this->facts->bsnOf(person: []));
+		$this->assertSame(expected: '123456782', actual: $this->facts->bsnOf(person: ['burgerservicenummer' => ' 123456782 ']));
+		$this->assertSame(expected: '', actual: $this->facts->bsnOf(person: []));
 	}
 
 	public function testTheAddressObjectComesFromTheResidenceOrItsAddress(): void {
 		$direct = ['verblijfplaats' => ['adresseerbaarObjectIdentificatie' => ' 0363010000000001 ']];
 		$nested = ['verblijfplaats' => ['verblijfadres' => ['adresseerbaarObjectIdentificatie' => '0363010000000002']]];
 
-		$this->assertSame('0363010000000001', $this->facts->addressObjectOf(person: $direct));
-		$this->assertSame('0363010000000002', $this->facts->addressObjectOf(person: $nested));
-		$this->assertSame('', $this->facts->addressObjectOf(person: ['verblijfplaats' => 'onbekend']));
-		$this->assertSame('', $this->facts->addressObjectOf(person: []));
+		$this->assertSame(expected: '0363010000000001', actual: $this->facts->addressObjectOf(person: $direct));
+		$this->assertSame(expected: '0363010000000002', actual: $this->facts->addressObjectOf(person: $nested));
+		$this->assertSame(expected: '', actual: $this->facts->addressObjectOf(person: ['verblijfplaats' => 'onbekend']));
+		$this->assertSame(expected: '', actual: $this->facts->addressObjectOf(person: []));
 	}
 
 	public function testAPersonLivesAtTheAddressObjectThatMatchesAndNeverAtAnEmptyOne(): void {
 		$person = ['verblijfplaats' => ['adresseerbaarObjectIdentificatie' => '0363010000000001']];
 
-		$this->assertTrue($this->facts->livesAt(person: $person, address: '0363010000000001'));
-		$this->assertFalse($this->facts->livesAt(person: $person, address: '0363010000000002'));
-		$this->assertFalse($this->facts->livesAt(person: [], address: ''));
+		$this->assertTrue(condition: $this->facts->livesAt(person: $person, address: '0363010000000001'));
+		$this->assertFalse(condition: $this->facts->livesAt(person: $person, address: '0363010000000002'));
+		$this->assertFalse(condition: $this->facts->livesAt(person: [], address: ''));
 	}
 
 	/**
@@ -67,7 +67,7 @@ final class BrpPersonFactsTest extends TestCase {
 	 */
 	#[DataProvider('names')]
 	public function testTheDisplayNameIsTheFullNameOrBuiltFromItsParts(array $person, string $expected): void {
-		$this->assertSame($expected, $this->facts->displayName(person: $person));
+		$this->assertSame(expected: $expected, actual: $this->facts->displayName(person: $person));
 	}
 
 	/**
@@ -90,6 +90,6 @@ final class BrpPersonFactsTest extends TestCase {
 	 */
 	#[DataProvider('births')]
 	public function testTheBirthYearIsReadFromAPlainOrPartialDate(array $person, ?int $expected): void {
-		$this->assertSame($expected, $this->facts->birthYearOf(person: $person));
+		$this->assertSame(expected: $expected, actual: $this->facts->birthYearOf(person: $person));
 	}
 }
