@@ -161,6 +161,20 @@ class JsonSchemaImporterTest extends TestCase {
 		$this->assertSame('2026-12-20 abcdef0', $found->upstreamVersion->version);
 	}
 
+	public function testTheDonFoldersCarryTheirPresetDescriptionAndASubFolderFallsBackToItsName(): void {
+		$importer = $this->importer();
+
+		$top = $importer->browse($this->don(), BrowseQuery::fromArray([]));
+		$this->assertSame(
+			['Schemas per version of the API Design Rules', 'Schemas of developer.overheid.nl (Organisation, API, repository)'],
+			array_column($top->items, 'description')
+		);
+
+		$adr = $importer->browse($this->don(), BrowseQuery::fromArray(['path' => 'adr']));
+		$this->assertSame('folder', $adr->items[0]['kind']);
+		$this->assertArrayNotHasKey('description', $adr->items[0]);
+	}
+
 	public function testUpstreamVersionIsTheCommitDateAndSha(): void {
 		$version = $this->importer()->upstreamVersion($this->don());
 

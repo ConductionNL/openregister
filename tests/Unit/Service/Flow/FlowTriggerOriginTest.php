@@ -215,7 +215,7 @@ final class FlowTriggerOriginTest extends TestCase {
 	public function testARestrictedNotesTextStaysOutOfTheRunContext(string $visibility, array $audienceGroups): void {
 		$fired = [];
 
-		$this->listener($fired, $this->origin(noteObject: self::object()))->handle(new ObjectNoteAddedEvent('obj-1', '12', 'users', 'anna', $visibility, $audienceGroups, 'Salary of the applicant'));
+		$this->listener($fired, $this->origin(noteObject: self::object()))->handle(new ObjectNoteAddedEvent('obj-1', new AddedNote('12', $visibility, $audienceGroups, 'Salary of the applicant'), 'users', 'anna'));
 
 		$this->assertCount(1, $fired);
 		$this->assertSame(
