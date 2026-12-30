@@ -125,10 +125,6 @@ jest.mock('./views/avg/AvgIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'AvgIndex' },
 }))
-jest.mock('./views/reports/ReportsIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'ReportsIndex' },
-}))
 jest.mock('./views/reports/ReportView.vue', () => ({
 	__esModule: true,
 	default: { name: 'ReportView' },
@@ -196,7 +192,6 @@ const EXPECTED = [
 	['TemplatesIndex', 'TemplatesIndex'],
 	['MyAccount', 'MyAccount'],
 	['AvgIndex', 'AvgIndex'],
-	['ReportsIndex', 'ReportsIndex'],
 	['ReportView', 'ReportView'],
 	['FeaturesRoadmapIndex', 'FeaturesRoadmapIndex'],
 	['IntegrationsView', 'IntegrationsView'],

@@ -187,9 +187,8 @@ test.describe('feature-pages — real UI render + actions', () => {
 		])
 		await gotoPage(page, ReportsIndex)
 		await expectHeading(page, /^Reports$/)
-		await expectButton(page, /Refresh/i)
 		const surface = page.locator(
-			'table:visible, .empty-content:visible, '
+			'.cn-reports-page:visible, table:visible, .empty-content:visible, '
 				+ '[class*="empty-content"]:visible, .list:visible, .pageContent:visible, '
 				+ '.viewContainer:visible',
 		)

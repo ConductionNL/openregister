@@ -474,10 +474,19 @@
     {
       "id": "reports",
       "route": "/reports",
-      "type": "custom",
+      "type": "reports",
       "title": "Reports",
-      "component": "ReportsIndex",
-      "_note": "Non-widget report layout; not expressible as a built-in dashboard."
+      "config": {
+        "description": "Operator-defined dashboards and scheduled reports. Each dashboard is a first-class object in the `reports` register; widgets are declared in the dashboard's `widgets` array and rendered live from aggregations / GraphQL.",
+        "emptyLabel": "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data.",
+        "cardSource": {
+          "url": "/apps/openregister/api/objects/reports/dashboard",
+          "responsePath": "results",
+          "fields": { "label": "title", "description": "description", "category": "category", "count": "widgets" },
+          "route": "reportView",
+          "countLabel": "{count} widgets"
+        }
+      }
     },
     {
       "id": "reportView",

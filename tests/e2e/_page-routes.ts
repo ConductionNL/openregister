@@ -88,7 +88,7 @@ export const FilesIndex = '/files'
 /** `src/views/avg/AvgIndex.vue` — AVG / GDPR surface. */
 export const AvgIndex = '/avg'
 
-/** `src/views/reports/ReportsIndex.vue` — report/dashboard list. */
+/** The shared `type: "reports"` page — report dashboards as cards. */
 export const ReportsIndex = '/reports'
 
 /** `src/views/account/MyAccount.vue` — the signed-in user's own account page. */
