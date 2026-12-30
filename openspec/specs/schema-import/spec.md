@@ -242,6 +242,21 @@ A schema property that an imported descriptor declares without a `type` SHALL be
 - **THEN** its type is kept exactly as declared
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Configuration\ImportedSchemaShapeTest::testAPropertyLeavesInItsExpectedShape
 
+#### Scenario: values of any shape of an untyped property round-trip with their own type
+
+- **GIVEN** a stored schema whose `lts` property has no `type` and no `format`
+- **WHEN** objects are saved with `lts: false`, `lts: true` and `lts: "2024-11-01"`
+- **THEN** all three are stored, in a JSON column, and a read returns the JSON type that was written (`false`, not `0` or `""`; `"1"` stays a string)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\UntypedPropertyStorageTest::testAValueRoundTripsWithItsOwnType
+
+#### Scenario: a column stored before keeps its values when it becomes JSON
+
+- **GIVEN** an untyped property whose magic-table column was created as text, holding `"5"` and `"Hello"`
+- **WHEN** the table is synced on PostgreSQL
+- **THEN** the column becomes JSON with every old value stored as a JSON string, so `"5"` still reads as the string `"5"`
+- AND a schema stored before this change with the defaulted `type: string` is left as it is: a stored `string` cannot be told apart from a declared one
+- @e2e exclude a DDL step with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicColumnRetyperTest::testAnUntypedTextColumnBecomesJsonKeepingItsValues
+
 ### Requirement: A schema retired from a descriptor MUST be removable from the instance
 
 Removing a schema from an app's register descriptor does not remove it from the
