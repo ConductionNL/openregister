@@ -2541,3 +2541,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T12:15:43Z bb-8 run-end 43m reason:story-done-next-taken (corrects the line above: ended at 43m with an empty review queue and the story's next step recorded, not at 45m) stories:ConductionNL/openregister#21666
 2026-12-30T12:19:04Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T12:26:48Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
