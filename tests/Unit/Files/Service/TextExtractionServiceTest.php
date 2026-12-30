@@ -935,6 +935,53 @@ class TextExtractionServiceTest extends TestCase {
 		$this->service->extractFile(1, new FileExtractionOptions(forceReExtract: true));
 	}
 
+	/**
+	 * An EML file stored before EML extraction existed has up-to-date but empty chunks; a forced
+	 * re-extraction parses it and stores its flattened headers and body.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-eml/spec.md
+	 */
+	public function testAForcedReExtractionOfAnEarlierEmlStoresItsText(): void {
+		$this->fileMapper->method('getFile')->willReturn([
+			'mtime' => 100,
+			'path' => '/files/permit.eml',
+			'name' => 'permit.eml',
+			'mimetype' => 'message/rfc822',
+			'size' => 900,
+			'owner' => 'admin',
+		]);
+		// The earlier run left chunks newer than the file, so only the force reaches the parser.
+		$this->chunkMapper->method('getLatestUpdatedTimestamp')->willReturn(200);
+
+		$file = $this->createMock(originalClassName: File::class);
+		$this->rootFolder->method('getById')->willReturn([$file]);
+		$structure = new \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure(
+			headers: ['Subject' => 'Permit 42'],
+			body: new \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody(plainText: 'The permit is granted.', html: null),
+			attachments: []
+		);
+		$this->emlParser->expects($this->once())->method('parse')->with($file)->willReturn($structure);
+		$flat = "Subject: Permit 42\n\n".str_repeat('The permit is granted. ', 10);
+		$this->emlParser->method('flatten')->willReturn($flat);
+
+		$stored = [];
+		$this->chunkMapper->method('insert')->willReturnCallback(
+			static function ($chunk) use (&$stored) {
+				$stored[] = $chunk;
+				return $chunk;
+			}
+		);
+		$this->settingsService->method('getFileSettingsOnly')->willReturn(['entityRecognitionEnabled' => false]);
+
+		$this->service->extractFile(1, new FileExtractionOptions(forceReExtract: true));
+
+		$text = implode("\n", array_map(static fn ($chunk) => (string)$chunk->getTextContent(), $stored));
+		$this->assertStringContainsString(needle: 'Subject: Permit 42', haystack: $text);
+		$this->assertStringContainsString(needle: 'The permit is granted.', haystack: $text);
+	}//end testAForcedReExtractionOfAnEarlierEmlStoresItsText()
+
 	public function testExtractFileWithEntityRecognitionEnabled(): void {
 		$this->fileMapper->method('getFile')->willReturn([
 			'mtime' => 300,
