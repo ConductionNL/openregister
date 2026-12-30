@@ -3041,3 +3041,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T05:55:50Z dd-4 run-end 46m reason:other: 45-minute window used, story continued with claim kept stories:ConductionNL/openregister#21505
 2026-12-30T05:49:07Z dd-6 start pat-check dd as=DannyDeployConduction pat=present verdict=NO-GRAPHQL
 2026-12-30T05:56:16Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:25:57Z dd-2 end ConductionNL/openregister#22148 hotfix for red main: WiringFactoriesBuildTest (SchemaMapper declaration checks); phpcs no-JSON failures on #22113 #22115 #22118 explained (main, #22139)
