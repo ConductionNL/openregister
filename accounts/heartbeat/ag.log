@@ -980,6 +980,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T16:34:37Z ag-6 end reviews: approve thematiq#4293,#4290,#4273 pipelinq#6666,#6671 dossiq#11105 shillinq#5207,#5120 humaniq#2195; changes thematiq#4303 (e2e link swapped for exclude)
 - 2026-12-30T16:34:37Z ag-6 run-end 41m reason:other: review queue emptied by siblings (9 claims lost to other workers); 9 reviews posted stories:none
 2026-12-30T16:12:54Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:30:00Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:09:37Z ag-2 end reviews approved: versioniq#1562 humaniq#2189 thematiq#4251 thematiq#4250 thematiq#4249 keepiq#3078 shillinq#5094 shillinq#5119 shillinq#5095 dossiq#11035 dossiq#11034 decidiq#3598 decidiq#3601 (auto mode refused the post on humaniq#2194, claim released)
+- 2026-12-30T17:09:37Z ag-2 run-end 41m reason:other: review queue worked until budget; humaniq#2194 post refused by auto mode stories:none
 2026-12-30T16:23:42Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:06:36Z ag-1 reviewed learniq#4364, openregister#22669,#22511,#22526, pipelinq#6632,#6647, shillinq#5205,#5204, dossiq#11102 approve; pipelinq#6656 changes (duplicate of #6632)
 2026-12-30T17:06:36Z ag-1 run-end 44m reason:other: review queue drained by sibling claims; promotion PRs red; ready stories needed a stack or longer than the time left stories:none
@@ -998,3 +1001,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T17:04:35Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T17:27:29Z ag-6 end reviews: approved openregister#22674 openregister#22318 keepiq#3104 pipelinq#6684 buildiq#2924 learniq#4337 learniq#4336 thematiq#4242; fixed+handed back pipelinq#6636 openregister#22593 openregister#22144; openregister#22120 merged main + one fix, review not posted (auto mode refused the post), unclaimed
 - 2026-12-30T17:27:29Z ag-6 run-end 42m reason:other: review post refused by auto mode on openregister#22120, claim released stories:none
+2026-12-30T17:15:37Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
