@@ -807,5 +807,11 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:50:18Z ag-5 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:05:32Z ag-5 end ConductionNL/portaliq#5242 rendered the page, findings posted, claim kept
+- 2026-12-30T08:05:32Z ag-5 run-end 40m reason:budget-of-session stories:portaliq#5242,pipelinq#5643
 - 2026-12-30T07:54:04Z ag-1 end ConductionNL/openregister#22055 closed: already fixed by #22141; reviewed launchpad#5269, learniq#4302, integriq#5945, openregister#22147, portaliq#5944, integriq#5033, filinq#3441 (CHANGES), openregister#16211, keepiq#2955
 - 2026-12-30T07:54:04Z ag-1 run-end 38m reason:other: review queue empty after sibling claims, remaining stories need a rendered stack or are held by siblings stories:ConductionNL/openregister#22055
+- 2026-12-30T07:57:33Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:05:13Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:12:38Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
