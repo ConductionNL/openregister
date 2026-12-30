@@ -245,27 +245,30 @@ class ReportRelationGroups {
 	 *
 	 * @param ReportSectionSource                                              $source Where the section counts.
 	 * @param array<string, mixed> $read The grouped fields (`paths`), the metric's own `field` and the `filter`; with
-	 *                                   `rows` (ReportRelationRowFilter) and `period`, the rows are also filtered and
-	 *                                   dated through their relation paths.
+	 *                                   `rows` and `period`, the rows are also filtered and dated through their relation paths.
+	 *
+	 * @psalm-param array{paths: list<string>, field: ?string, filter: array<string, mixed>, rows?: ReportRelationRowFilter, period?: ReportPeriod} $read
 	 *
 	 * @return list<array<string, mixed>>
 	 */
 	public function filledRows(ReportSectionSource $source, array $read): array {
 		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+		$rowFilter = ($read['rows'] ?? null);
 		$filterPaths = [];
-		if (isset($read['rows']) === true) {
-			$filterPaths = $read['rows']->readPaths();
+		if ($rowFilter instanceof ReportRelationRowFilter) {
+			$filterPaths = $rowFilter->readPaths();
 		}
 
-		$paths = array_values(array_unique([...$read['paths'], ...$filterPaths]));
+		$paths = array_values(array_unique(array_merge($read['paths'], $filterPaths)));
 		$fields = $this->paths->sourceFields(fields: array_values(array_filter([...$paths, $read['field']], 'is_string')));
 		$rows = iterator_to_array($this->reader->rows(register: $register, schema: $schema, filter: $read['filter'], fields: $fields), false);
 		$filled = $this->paths->fill(source: (new ReportRelationSource(register: $register, schema: $schema))->reading(fields: $paths), rows: $rows);
-		if (isset($read['rows'], $read['period']) === false) {
+		$period = ($read['period'] ?? null);
+		if ($rowFilter instanceof ReportRelationRowFilter === false || $period instanceof ReportPeriod === false) {
 			return $filled;
 		}
 
-		return $read['rows']->kept(rows: $filled, period: $read['period']);
+		return $rowFilter->kept(rows: $filled, period: $period);
 	}//end filledRows()
 
 }//end class
