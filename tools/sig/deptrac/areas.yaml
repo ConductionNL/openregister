@@ -4702,6 +4702,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Sparql/Parser/[^/]*$'
         - type: directory
+          value: 'lib/Service/Sparql/Planner/[^/]*$'
+        - type: directory
           value: 'lib/Service/Survivorship/[^/]*$'
         - type: directory
           value: 'lib/Service/Urn/[^/]*$'
