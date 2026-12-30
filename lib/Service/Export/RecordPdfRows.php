@@ -82,16 +82,15 @@ final class RecordPdfRows {
 	/**
 	 * The table of one record.
 	 *
-	 * @param string                              $title      The heading: the record's name or id.
-	 * @param string|null                         $uuid       The record's id, the first row.
+	 * @param RecordPdfHeading                    $heading    The record's name and id: the title and the first row.
 	 * @param array<string, array<string, mixed>> $properties The schema's properties, in order.
 	 *
 	 * @return RowsTable The rows, one per readable field.
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 	 */
-	public function table(string $title, ?string $uuid, array $properties): RowsTable {
-		$rows = self::idRows(uuid: $uuid);
+	public function table(RecordPdfHeading $heading, array $properties): RowsTable {
+		$rows = self::idRows(uuid: $heading->uuid);
 		foreach ($properties as $name => $property) {
 			$name = (string) $name;
 			if ($this->isShown(name: $name, property: $property) === false || ($this->readable)($name) !== true) {
@@ -101,7 +100,7 @@ final class RecordPdfRows {
 			$rows[] = ['field' => $this->label(name: $name, property: $property), 'value' => ($this->value)($name)];
 		}
 
-		return new RowsTable(title: $title, columns: self::COLUMNS, rows: $rows);
+		return new RowsTable(title: $heading->title(), columns: self::COLUMNS, rows: $rows);
 	}//end table()
 
 	/**

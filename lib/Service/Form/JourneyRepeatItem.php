@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Form;
 /**
  * One item of a repeating write: the write, its name, the list item and the ids the step's first commit wrote.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
  */
 final readonly class JourneyRepeatItem {
 	/**

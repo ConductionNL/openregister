@@ -182,6 +182,68 @@ class JsonSchemaImporterTest extends TestCase {
 		$this->assertArrayNotHasKey('required', $servers['items']);
 	}
 
+	/**
+	 * The preview endpoint's path: importer, mapper and cleaner, then the guard. A nested `required` list of the live
+	 * document must reach the draft as flags on the named children.
+	 */
+	public function testALiveDocumentsNestedRequiredListSurvivesTheGuard(): void {
+		$importer = $this->importer();
+		$this->bodies[self::STATIC . 'don/Api.json'] = $this->fixture('don/live/api.json');
+		$this->bodies[self::STATIC . 'don/Organisation.json'] = $this->fixture('don/live/organisation.json');
+
+		$result  = $importer->import(new SourceReference($this->don(), 'don/Api.json'), ImportOptions::fromArray([]));
+		$mapper  = new OpenRegisterMapper();
+		$guarded = $mapper->guard($result->properties, $mapper->requiredNames($result->properties));
+
+		$contact = $guarded->properties['contact']['properties'];
+		foreach (['email', 'name', 'url'] as $name) {
+			$this->assertTrue($contact[$name]['required'] ?? false, 'contact.' . $name);
+		}
+
+		$this->assertContains('contact', $guarded->required);
+		$this->assertArrayNotHasKey('required', $guarded->properties['contact']);
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: string, 2: array<int, string>, 3: array<int, string>}> The live document,
+	 *     its file, the path to a nested object's properties and the names its `required` list holds.
+	 */
+	public static function liveNestedRequiredLists(): array {
+		return [
+			'Api.servers.items'     => ['api', 'don/Api.json', ['servers', 'items', 'properties'], ['url', 'description']],
+			'Repository.publiccode' => ['repository', 'don/Repository.json', ['publiccode', 'properties'], ['publiccodeYmlVersion', 'name', 'url', 'platforms', 'developmentStatus', 'softwareType', 'description', 'legal', 'maintenance', 'localisation']],
+		];
+	}
+
+	/**
+	 * The other nested `required` lists of the live documents reach the guarded draft as flags on the named children too.
+	 *
+	 * @param string             $fixture The live fixture.
+	 * @param string             $file    The file it is listed under.
+	 * @param array<int, string> $path    The path to the nested object's properties.
+	 * @param array<int, string> $names   The names its `required` list holds.
+	 */
+	#[DataProvider('liveNestedRequiredLists')]
+	public function testALiveDocumentsOtherNestedRequiredListsSurviveTheGuard(string $fixture, string $file, array $path, array $names): void {
+		$importer = $this->importer();
+		$this->bodies[self::STATIC . $file] = $this->fixture('don/live/' . $fixture . '.json');
+		$this->bodies[self::STATIC . 'don/Organisation.json'] = $this->fixture('don/live/organisation.json');
+		$this->bodies[self::STATIC . 'don/ApiLifecycle.json'] = $this->fixture('don/live/apilifecycle.json');
+
+		$result  = $importer->import(new SourceReference($this->don(), $file), ImportOptions::fromArray([]));
+		$mapper  = new OpenRegisterMapper();
+		$guarded = $mapper->guard($result->properties, $mapper->requiredNames($result->properties));
+
+		$children = $guarded->properties;
+		foreach ($path as $step) {
+			$children = $children[$step];
+		}
+
+		foreach ($names as $name) {
+			$this->assertTrue($children[$name]['required'] ?? false, implode('.', $path) . '.' . $name);
+		}
+	}
+
 	public function testEveryDroppedKeywordIsListedWithItsPath(): void {
 		$importer = $this->importer();
 		$this->bodies[self::STATIC . 'don/dropped.json'] = (string) json_encode([

@@ -21,8 +21,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRepeatItemTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyListItem::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatItem::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyListItem::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatItem::class)]
 final class JourneyRepeatItemTargetTest extends TestCase {
 
 	/**

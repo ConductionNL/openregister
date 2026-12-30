@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Integration\Providers\CompanySearch;
 use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
 use OCA\OpenRegister\Service\Integration\Providers\KvkMockRegister;
 use OCA\OpenRegister\Service\Integration\Providers\KvkProvider;
+use OCA\OpenRegister\Service\Integration\Providers\MockRegisterPage;
 use OCP\App\IAppManager;
 use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -103,7 +104,7 @@ class KvkProviderMockRegisterTest extends TestCase {
 	public function testWithoutAConnectorTheMockRegisterAnswersASearch(): void {
 		$this->noConnector();
 		$this->register->method('isInstalled')->willReturn(true);
-		$this->register->expects($this->once())->method('search')->with('Groenwerk', 10, 2)
+		$this->register->expects($this->once())->method('search')->with('Groenwerk', new MockRegisterPage(10, 2))
 			->willReturn([['kvkNummer' => '90733105', 'naam' => 'Groenwerk Van Dijk B.V.']]);
 
 		$result = $this->provider->searchCompanies(new CompanySearch(query: 'Groenwerk', limit: 10, page: 2));
@@ -159,7 +160,7 @@ class KvkProviderMockRegisterTest extends TestCase {
 	public function testTheLeafListIsAnsweredFromTheMockRegister(): void {
 		$this->noConnector();
 		$this->register->method('isInstalled')->willReturn(true);
-		$this->register->expects($this->once())->method('search')->with('Groenwerk', 5, 3)
+		$this->register->expects($this->once())->method('search')->with('Groenwerk', new MockRegisterPage(5, 3))
 			->willReturn([['kvkNummer' => '90733105']]);
 		$this->router->expects($this->never())->method('call');
 
@@ -174,7 +175,7 @@ class KvkProviderMockRegisterTest extends TestCase {
 	public function testTheLeafListWithoutFiltersAsksTheMockForTheFirstPage(): void {
 		$this->noConnector();
 		$this->register->method('isInstalled')->willReturn(true);
-		$this->register->expects($this->once())->method('search')->with('', 25, 1)->willReturn([]);
+		$this->register->expects($this->once())->method('search')->with('', new MockRegisterPage(25, 1))->willReturn([]);
 
 		$ref = new ObjectRef(register: 'r', schema: 's', id: 'o');
 		$this->assertSame([], $this->provider->list($ref));

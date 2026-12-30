@@ -221,6 +221,29 @@ class ComputedFieldEvaluationGoldenTest extends TestCase {
 	}//end testAFailingFieldDoesNotAffectAValidOne()
 
 	/**
+	 * A computed field that references computed fields declared after it is evaluated after them,
+	 * along the whole chain, and the object keeps its declared key order.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-valid-dependency-chain-is-not-flagged
+	 *
+	 * @return void
+	 */
+	public function testAFieldIsEvaluatedAfterTheComputedFieldsItReferences(): void {
+		$schema = new Schema();
+		$schema->setProperties([
+			'total' => ['computed' => ['expression' => '{{ net + tax }}']],
+			'tax' => ['computed' => ['expression' => '{{ net / 4 }}']],
+			'net' => ['computed' => ['expression' => '{{ bedrag * 2 }}']],
+			'label' => ['computed' => ['expression' => '{{ bedrag }}-x']],
+		]);
+
+		$result = $this->handler()->evaluateComputedFields(['bedrag' => 4], new ComputedPass(schema: $schema));
+
+		$this->assertSame(['bedrag' => 4, 'total' => 10, 'tax' => 2, 'net' => 8, 'label' => '4-x'], $result);
+		$this->assertSame(['bedrag', 'total', 'tax', 'net', 'label'], array_keys($result));
+	}//end testAFieldIsEvaluatedAfterTheComputedFieldsItReferences()
+
+	/**
 	 * The default filter supplies a missing source property and the expression evaluates without error.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#scenario-missing-source-property-defaults-to-null

@@ -231,7 +231,7 @@ class SubFlowNode extends LogicNodeBase implements
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-the-node-form-offers-keepitems-req-sfk-002
+	 * @spec openspec/specs/flow-sub-flow/spec.md#requirement-the-node-form-offers-keepitems-req-sfk-002
 	 */
 	private function keepItemsField(): array {
 		return [

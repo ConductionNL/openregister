@@ -100,6 +100,26 @@ final class OrganisationControllerFieldHelpersTest extends TestCase {
 	}//end testNestedQuotasRespectFlatKeysAndIgnoreJunk()
 
 	/**
+	 * The nested limits alone: they set only the quotas that have no flat key and a usable value, and leave the schema.
+	 *
+	 * @return void
+	 */
+	public function testNestedQuotaFieldsSkipFlatKeysAndLeaveTheSchema(): void {
+		$organisation = new Organisation();
+		$organisation->setStorageQuota(5);
+		$organisation->setObjectQuotaSchema('old');
+
+		$this->call('applyNestedQuotaFields', [
+			'organisation' => $organisation,
+			'data' => ['storageQuota' => 99, 'quota' => ['storage' => 1, 'bandwidth' => '7', 'objectsSchema' => 'new']],
+		]);
+
+		$this->assertSame(5, $organisation->getStorageQuota());
+		$this->assertSame(7, $organisation->getBandwidthQuota());
+		$this->assertSame('old', $organisation->getObjectQuotaSchema());
+	}//end testNestedQuotaFieldsSkipFlatKeysAndLeaveTheSchema()
+
+	/**
 	 * The nested object-quota schema: blank clears, a non-string is ignored, a flat key wins.
 	 *
 	 * @return void

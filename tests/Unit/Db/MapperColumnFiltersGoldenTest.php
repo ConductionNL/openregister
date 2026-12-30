@@ -75,7 +75,7 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterListing::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\ConsumerRowsByName::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\OpenedSecretMemo::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

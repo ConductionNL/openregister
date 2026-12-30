@@ -180,7 +180,7 @@ final class RequiredWhenDeclaration {
 	public function holds(array $data): bool {
 		foreach ($this->conditions as $condition) {
 			$actual = self::read(data: $data, field: $condition['field']);
-			if (self::compare(actual: $actual, operator: $condition['op'], expected: $condition['value']) === false) {
+			if (self::compare(actual: $actual, condition: $condition) === false) {
 				return false;
 			}
 		}
@@ -330,13 +330,14 @@ final class RequiredWhenDeclaration {
 	/**
 	 * Compare a value with a condition's operand, as nextcloud-vue's `compareVisibleWhen()` does.
 	 *
-	 * @param mixed  $actual   The object's value.
-	 * @param string $operator The operator.
-	 * @param mixed  $expected The condition's value.
+	 * @param mixed                                        $actual    The object's value.
+	 * @param array{field: string, op: string, value: mixed} $condition The condition: its operator and its value.
 	 *
 	 * @return bool Whether the condition holds.
 	 */
-	private static function compare(mixed $actual, string $operator, mixed $expected): bool {
+	private static function compare(mixed $actual, array $condition): bool {
+		$operator = $condition['op'];
+		$expected = $condition['value'];
 		if (in_array($operator, self::VALUELESS, true) === true) {
 			return self::isEmpty(value: $actual) === ($operator === 'empty');
 		}

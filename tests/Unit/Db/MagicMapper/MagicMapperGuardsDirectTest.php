@@ -51,6 +51,7 @@ use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -95,7 +96,22 @@ class MagicMapperGuardsDirectTest extends TestCase {
 
 	private function mapper(): MagicMapper {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(fn (string $id) => $this->createMock($id));
+		// The query timer runs what it measures, as the real one does; every other service is a mock.
+		$timer = new class implements QueryTimerInterface {
+			/**
+			 * Run the query unmeasured.
+			 *
+			 * @param string        $operation The operation.
+			 * @param callable      $run       The query.
+			 * @param callable|null $table     The table name, not read.
+			 *
+			 * @return mixed What the query returns.
+			 */
+			public function measure(string $operation, callable $run, ?callable $table=null): mixed {
+				return $run();
+			}
+		};
+		$container->method('get')->willReturnCallback(fn (string $id) => ($id === QueryTimerInterface::class ? $timer : $this->createMock($id)));
 
 		return new MagicMapper(
 			$this->db,
@@ -215,7 +231,7 @@ class MagicMapperGuardsDirectTest extends TestCase {
 			// The refusal is expected; what matters is the flag afterwards.
 		}
 
-		$pending = (new \ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'deferNextAnnouncement'))->getValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper));
+		$pending = (new \ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'holdNextInsert'))->getValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper));
 		$this->assertFalse($pending, 'the deferral must not survive the refused insert');
 	}//end testARefusedInsertDoesNotLeaveItsDeferralForTheNextInsert()
 

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCP\IUserManager;
 /**
  * Bundles the caller record, the followers and the checks a recipient must pass.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 final class SchemaNoticeAudience {
 
@@ -42,7 +42,7 @@ final class SchemaNoticeAudience {
 	 * @param IUserManager             $users       Whether a user exists.
 	 * @param PermissionCheckInterface $permissions Whether a user may read a schema.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function __construct(
 		public readonly RouteCallersInterface $callers,

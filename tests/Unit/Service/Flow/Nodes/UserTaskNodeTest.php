@@ -152,7 +152,7 @@ class UserTaskNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-user-task-arms-its-own-deadline
 	 */
@@ -247,7 +247,7 @@ class UserTaskNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-user-task-arms-its-own-deadline
 	 */
@@ -274,7 +274,7 @@ class UserTaskNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function testAnUnarmableSlaFailsRatherThanSilentlyLosingTheDeadline(): void {
 		$this->bridge->method('createTask')->willReturn($this->task(state: Task::STATE_ACTIVE));

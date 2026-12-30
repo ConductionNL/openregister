@@ -43,16 +43,37 @@ final class SearchTrailRecorder
      *
      * @param SearchQueryHandler $searchQueryHandler Decides the mode and buffers the entry.
      * @param LoggerInterface    $logger             Logs a failed recording.
-     * @param float              $startTime          The microtime(true) captured at search entry.
      *
      * @spec openspec/specs/search-trail-recording/spec.md
      */
     public function __construct(
         private readonly SearchQueryHandler $searchQueryHandler,
         private readonly LoggerInterface $logger,
-        private readonly float $startTime,
     ) {
     }//end __construct()
+
+    /**
+     * The microtime(true) captured at search entry; the response time is measured from it.
+     *
+     * @var float
+     */
+    private float $startTime = 0.0;
+
+    /**
+     * A copy of this recorder that measures the response time from the given start.
+     *
+     * @param float $startTime The microtime(true) captured at search entry.
+     *
+     * @return self
+     *
+     * @spec openspec/specs/search-trail-recording/spec.md
+     */
+    public function startedAt(float $startTime): self
+    {
+        $copy            = clone $this;
+        $copy->startTime = $startTime;
+        return $copy;
+    }//end startedAt()
 
     /**
      * Record the search. Never throws: a recording failure must not affect the search response.

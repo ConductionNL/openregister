@@ -160,7 +160,7 @@ class DestructionService implements DestructionServiceInterface {
 	 * handlePartialApproval(), which REPLACES `objects`.
 	 *
 	 * @param array<string, mixed> $destructionList The destruction list data.
-	 * @param ApprovalRequest      $request         The choice (from {@see approvalChoice()}), whether two-step
+	 * @param ApprovalRequest      $request         The choice (an {@see ApprovalChoice}), whether two-step
 	 *                                              approval is required, and the persisted list's uuid the
 	 *                                              execution job reloads.
 	 *
@@ -169,7 +169,7 @@ class DestructionService implements DestructionServiceInterface {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	#[\Override]
 	public function approveList(array $destructionList, ApprovalRequest $request): array {
@@ -235,7 +235,7 @@ class DestructionService implements DestructionServiceInterface {
 	 *
 	 * @return int The number of entries.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	private static function destroyedOverConflict(array $destructionList): int {
 		$history = ($destructionList['decisions'] ?? []);
@@ -268,22 +268,6 @@ class DestructionService implements DestructionServiceInterface {
 		$overridden = ($decision['overriddenConflicts'] ?? []);
 		return is_array($overridden) === true && $overridden !== [];
 	}//end overridesConflict()
-
-	/**
-	 * The choice an archivist makes when approving a list.
-	 *
-	 * @param string                $action           The approval action: 'approve_all' or 'approve_partial'.
-	 * @param array<int, string>    $excludedIds      UUIDs of objects to exclude (for partial approval).
-	 * @param array<string, string> $exclusionReasons Reasons per excluded object UUID.
-	 *
-	 * @return ApprovalChoice The choice, to hand to {@see approveList()}.
-	 *
-	 * @spec openspec/specs/archival-destruction-workflow/spec.md
-	 */
-	#[\Override]
-	public function approvalChoice(string $action, array $excludedIds, array $exclusionReasons): ApprovalChoice {
-		return new ApprovalChoice(action: $action, excludedIds: $excludedIds, exclusionReasons: $exclusionReasons);
-	}//end approvalChoice()
 
 	/**
 	 * A dual sign-off that is not complete yet, or null when it is.

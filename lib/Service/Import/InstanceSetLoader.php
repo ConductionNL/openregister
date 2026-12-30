@@ -159,7 +159,7 @@ class InstanceSetLoader {
 
 		$rows  = array_merge([['kind' => 'register', 'item' => $name, 'status' => 'loaded']], self::schemaRows(result: $result));
 		$saved = ($this->unlisted?->save(export: $export, result: $result, name: $name, registerId: self::firstRegisterId(result: $result)) ?? []);
-		$rows  = array_merge($rows, self::objectRows(export: $export, result: $result, saved: $saved));
+		$rows  = array_merge($rows, self::objectRows(export: $export, written: self::writtenUuids(result: $result, saved: $saved)));
 
 		return array_merge($rows, $this->loadFiles(files: $files, registerId: self::firstRegisterId(result: $result)));
 	}//end loadRegister()
@@ -213,20 +213,31 @@ class InstanceSetLoader {
 	}//end schemaRows()
 
 	/**
-	 * One row per object in the export: loaded when the import or the loader wrote it, failed with its error, else skipped.
+	 * Per uuid, whether the import or the loader wrote the object: true, or the loader's save error.
 	 *
-	 * @param array<string, mixed>       $export The register's configuration export.
 	 * @param array<string, mixed>       $result The configuration import's result.
 	 * @param array<string, true|string> $saved  The loader's own saves by uuid: true, or the error.
 	 *
-	 * @return list<array<string, mixed>>
+	 * @return array<string, true|string> The written objects by uuid.
 	 */
-	private static function objectRows(array $export, array $result, array $saved=[]): array {
+	private static function writtenUuids(array $result, array $saved): array {
 		$written = $saved;
 		foreach ((array)($result['objects'] ?? []) as $object) {
 			$written[(string)$object->getUuid()] = true;
 		}
 
+		return $written;
+	}//end writtenUuids()
+
+	/**
+	 * One row per object in the export: loaded when the import or the loader wrote it, failed with its error, else skipped.
+	 *
+	 * @param array<string, mixed>       $export  The register's configuration export.
+	 * @param array<string, true|string> $written Per uuid, true when written or the save error.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function objectRows(array $export, array $written): array {
 		$rows = [];
 		foreach ((array)($export['components']['objects'] ?? []) as $object) {
 			$rows[] = self::objectRow(object: $object, written: $written);

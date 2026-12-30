@@ -49,6 +49,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngine::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveForms::class)]
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphBlock::class)]
@@ -82,6 +83,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveForms::class)]
 class TransitionEngineGraphMovesTest extends TestCase {
 	private const PARENT = '00000000-0000-0000-0000-000000000000';
 

@@ -43,6 +43,7 @@ interface FormLinkMapperInterface extends LinkedFormLookupInterface {
 	 *
 	 * @spec openspec/specs/integration-forms/spec.md
 	 */
+	#[\Override]
 	public function findFormLink(string $objectUuid, int $formId): ?FormLink;
 
 	/**

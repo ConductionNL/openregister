@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use InvalidArgumentException;
  * field the schema points at. A schedule must be a cron expression, and a scheduled source needs a
  * runAs that names an existing, enabled account.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 final class SourceWriteChecks {
 
@@ -54,7 +54,7 @@ final class SourceWriteChecks {
 	 * @param string $type   The source type.
 	 * @param mixed  $config The config.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 *
 	 * @return void
 	 *
@@ -144,7 +144,7 @@ final class SourceWriteChecks {
 	 * @param mixed $schedule The cron expression.
 	 * @param mixed $runAs    The user id the harvest runs as.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 *
 	 * @return void
 	 *

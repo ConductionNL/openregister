@@ -198,28 +198,28 @@ final class BaseImportPass {
 			return $value;
 		}
 
-		return $this->linked(target: (string) $column->linkTable, ids: (array) $value, multiple: $column->multiple);
+		return $this->linked(column: $column, value: $value);
 	}//end cellValue()
 
 	/**
 	 * The uuids a link cell's source ids became; one, or null, for a single link.
 	 *
-	 * @param string            $target   The linked table.
-	 * @param array<int, mixed> $ids      The source row ids.
-	 * @param bool              $multiple Whether the link holds several rows.
+	 * @param BaseColumn $column The link column: its linked table and whether it holds several rows.
+	 * @param mixed      $value  The source cell: one source row id or a list of them.
 	 *
 	 * @return list<string>|string|null
 	 */
-	private function linked(string $target, array $ids, bool $multiple): array|string|null {
-		$uuids = [];
-		foreach ($ids as $id) {
+	private function linked(BaseColumn $column, mixed $value): array|string|null {
+		$target = (string) $column->linkTable;
+		$uuids  = [];
+		foreach ((array) $value as $id) {
 			$uuid = ($this->uuids[$target][(string) $id] ?? null);
 			if ($uuid !== null) {
 				$uuids[] = $uuid;
 			}
 		}
 
-		if ($multiple === true) {
+		if ($column->multiple === true) {
 			return $uuids;
 		}
 

@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Portal\PortalSubject;
 use OCA\OpenRegister\Service\Portal\PortalSubjectAssertion;
 use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
 use OCA\OpenRegister\Service\Portal\PortalTaskService;
+use OCA\OpenRegister\Service\Portal\TaskCompletionCommand;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\PortalTaskControllerFactory;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
@@ -342,14 +343,16 @@ class PortalTaskControllerA24GoldenTest extends TestCase {
 		$task = new Task();
 		$this->portal->expects($this->once())->method('complete')
 			->with(
-				$subject,
-				't-1',
 				$this->equalTo(
-					new PortalCompletion(
-						answers: $expected,
-						comment: 'c',
-						files: [['name' => 'b.txt', 'type' => 'text/plain', 'size' => 3, 'tmp_name' => '/tmp/b', 'error' => 0]],
-						outcome: 'approve'
+					new TaskCompletionCommand(
+						subject: $subject,
+						uuid: 't-1',
+						completion: new PortalCompletion(
+							answers: $expected,
+							comment: 'c',
+							files: [['name' => 'b.txt', 'type' => 'text/plain', 'size' => 3, 'tmp_name' => '/tmp/b', 'error' => 0]],
+							outcome: 'approve'
+						)
 					)
 				)
 			)
@@ -382,15 +385,15 @@ class PortalTaskControllerA24GoldenTest extends TestCase {
 		);
 		$this->portal->expects($this->once())->method('complete')
 			->with(
-				$this->anything(),
-				't-1',
-				$this->equalTo(
-					new PortalCompletion(
-						answers: [],
-						comment: null,
-						files: [['name' => 'a.pdf', 'type' => 'p', 'size' => 1, 'tmp_name' => '/a', 'error' => 0]],
-						outcome: PortalTaskService::DEFAULT_OUTCOME
-					)
+				$this->callback(
+					fn (TaskCompletionCommand $command): bool => $command->uuid === 't-1'
+						&& $command->viaApp === ''
+						&& $command->completion == new PortalCompletion(
+							answers: [],
+							comment: null,
+							files: [['name' => 'a.pdf', 'type' => 'p', 'size' => 1, 'tmp_name' => '/a', 'error' => 0]],
+							outcome: PortalTaskService::DEFAULT_OUTCOME
+						)
 				)
 			)
 			->willReturn(new Task());

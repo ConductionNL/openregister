@@ -66,7 +66,7 @@ class DeckCardService implements DeckCardServiceInterface {
 	 * Constructor.
 	 *
 	 * @param DeckLinkMapperInterface $deckLinkMapper Deck link mapper
-	 * @param LinkServiceRuntime      $runtime        Whether the app is enabled, the current user, and the logger
+	 * @param LinkServiceRuntimeInterface      $runtime        Whether the app is enabled, the current user, and the logger
 	 * @param IURLGenerator           $urlGenerator   URL generator (webroot-aware deep links)
 	 * @param DeckPlatform            $deck           User manager for assignee display names and the container Deck's services are resolved from
 	 *
@@ -74,7 +74,7 @@ class DeckCardService implements DeckCardServiceInterface {
 	 */
 	public function __construct(
 		private readonly DeckLinkMapperInterface $deckLinkMapper,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly DeckPlatform $deck,
 	) {

@@ -59,7 +59,7 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
 class CredentialBrokerFieldUpdateTest extends TestCase {
 
 	/**
@@ -377,6 +377,26 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 			$this->fail('a plain secret was overwritten');
 		} catch (CredentialAccessDeniedException) {
 			$this->assertSame(['alice|cred-1' => 'plain-api-key'], $this->vault);
+		}
+	}
+
+	/**
+	 * Valid JSON that is not an object (a list, a string, a number) is refused just like a plain secret.
+	 */
+	public function testJsonThatIsNotAnObjectIsNotTurnedIntoADocument(): void {
+		foreach (['["a","b"]', '"just-a-string"', '42'] as $stored) {
+			$this->vault = ['alice|cred-1' => $stored];
+
+			try {
+				$this->broker('alice', self::injectOnly())->updateInjectableFields(
+					new InjectableSecretRequest('cred-1', 'integriq'),
+					new CredentialFieldChanges(set: ['a' => 1])
+				);
+				$this->fail('the stored JSON ' . $stored . ' was overwritten');
+			} catch (CredentialAccessDeniedException $refused) {
+				$this->assertSame('The credential does not hold a JSON object, so its fields cannot be updated.', $refused->getMessage());
+				$this->assertSame(['alice|cred-1' => $stored], $this->vault);
+			}
 		}
 	}
 
