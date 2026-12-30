@@ -5056,7 +5056,7 @@
   "lib/Notifications/Service/Notification/NoticeContent.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "2cda81222f5d"},
   "lib/Notifications/Service/Notification/NoticeRule.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "95058866c3a0"},
   "lib/Notifications/Service/Notification/NoticeSubject.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "e9188b991f59"},
-  "lib/Notifications/Service/Notification/NotificationAnnotationValidator.php": {"c": [13, 0, 0], "i": [13, 0, 0], "lang": "php", "loc": 263, "s": [0, 0, 0], "sha": "5444b70a6c1e"},
+  "lib/Notifications/Service/Notification/NotificationAnnotationValidator.php": {"c": [0, 0, 0], "i": [13, 0, 0], "lang": "php", "loc": 266, "s": [0, 0, 0], "sha": "6b413fbde1ec"},
   "lib/Notifications/Service/Notification/NotificationAnnotationValidatorInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "c22248f645a0"},
   "lib/Notifications/Service/Notification/NotificationAnnotationValidators.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 3, "s": [0, 0, 0], "sha": "7c37d1cd0ca9"},
   "lib/Notifications/Service/Notification/NotificationBroadcastService.php": {"c": [0, 0, 0], "i": [9, 0, 0], "lang": "php", "loc": 62, "s": [0, 0, 0], "sha": "570931a8cdcf"},
