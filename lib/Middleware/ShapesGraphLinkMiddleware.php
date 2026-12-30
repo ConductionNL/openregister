@@ -69,23 +69,15 @@ class ShapesGraphLinkMiddleware extends Middleware {
 	 */
 	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
-		if (self::advertises(controller: $controller, methodName: (string) $methodName) === false
-			|| $response->getStatus() >= 300
-		) {
+		if (self::advertises(controller: $controller, methodName: (string) $methodName) === false || $response->getStatus() >= 300) {
 			return $response;
 		}
 
-		$register = $this->request->getParam('register');
-		$schema   = $this->request->getParam('schema');
-		if (is_string($register) === false || $register === '' || is_string($schema) === false || $schema === '') {
+		$link = $this->shapesLink();
+		if ($link === null) {
 			return $response;
 		}
 
-		$link = sprintf(
-			'<%s>; rel="%s"',
-			$this->urls->linkToRoute('openregister.shapes.show', ['register' => $register, 'schema' => $schema]),
-			self::REL
-		);
 		$existing = self::existingLink(response: $response);
 		if ($existing !== '') {
 			$link = $existing.', '.$link;
@@ -95,6 +87,23 @@ class ShapesGraphLinkMiddleware extends Middleware {
 
 		return $response;
 	}//end afterController()
+
+	/**
+	 * The shapes link for the request's register and schema, or null when either is missing.
+	 *
+	 * @return string|null The Link header value.
+	 */
+	private function shapesLink(): ?string {
+		$register = $this->request->getParam('register');
+		$schema   = $this->request->getParam('schema');
+		if (is_string($register) === false || $register === '' || is_string($schema) === false || $schema === '') {
+			return null;
+		}
+
+		$url = $this->urls->linkToRoute('openregister.shapes.show', ['register' => $register, 'schema' => $schema]);
+
+		return sprintf('<%s>; rel="%s"', $url, self::REL);
+	}//end shapesLink()
 
 	/**
 	 * Whether the action is one that names the schema's shapes.

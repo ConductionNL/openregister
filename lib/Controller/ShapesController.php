@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\SchemaDocumentAccess;
 use OCA\OpenRegister\Controller\Support\ShapesControllerServices;
 use EasyRdf\Graph;
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -104,6 +105,38 @@ class ShapesController extends Controller {
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show(string $register, string $schema): Response {
+		$found = $this->visibleSchema(register: $register, schema: $schema);
+		if ($found instanceof DataResponse) {
+			return $found;
+		}
+
+		[$registerEntity, $schemaEntity] = $found;
+		$mediaType    = $this->mediaType();
+		$cacheControl = $this->access->cacheControl();
+		$etag         = $this->access->etag(register: $registerEntity, schemas: [$schemaEntity], variant: $mediaType);
+		if (SchemaDocumentAccess::matches(ifNoneMatch: $this->request->getHeader('If-None-Match'), etag: $etag) === true) {
+			$notModified = SchemaDocumentAccess::notModified(etag: $etag, cacheControl: $cacheControl);
+			$notModified->addHeader('Vary', 'Accept');
+			return $notModified;
+		}
+
+		$document = $this->shapesDocument(register: $registerEntity, schema: $schemaEntity, urlRefs: [$register, $schema]);
+		$headers  = ['ETag' => $etag, 'Cache-Control' => $cacheControl, 'Access-Control-Allow-Origin' => '*'];
+
+		$body     = (string) $document->serialise(format: self::formatOf(mediaType: $mediaType));
+
+		return self::rdfResponse(body: $body, mediaType: $mediaType, headers: $headers);
+	}//end show()
+
+	/**
+	 * The register and the schema it holds that the caller may see, or the 404 to answer instead.
+	 *
+	 * @param string $register The register slug or identifier.
+	 * @param string $schema   The schema slug or identifier.
+	 *
+	 * @return array{0: Register, 1: Schema}|DataResponse The pair, or a 404 response.
+	 */
+	private function visibleSchema(string $register, string $schema): array|DataResponse {
 		$registerEntity = $this->access->register(register: $register);
 		if ($registerEntity === null) {
 			return new DataResponse(['error' => 'Register not found'], Http::STATUS_NOT_FOUND);
@@ -114,39 +147,27 @@ class ShapesController extends Controller {
 			return $schemaEntity;
 		}
 
-		$mediaType    = $this->mediaType();
-		$cacheControl = $this->access->cacheControl();
-		$etag         = $this->access->etag(register: $registerEntity, schemas: [$schemaEntity], variant: $mediaType);
-		if (SchemaDocumentAccess::matches(ifNoneMatch: $this->request->getHeader('If-None-Match'), etag: $etag) === true) {
-			$notModified = SchemaDocumentAccess::notModified(etag: $etag, cacheControl: $cacheControl);
-			$notModified->addHeader('Vary', 'Accept');
-			return $notModified;
-		}
+		return [$registerEntity, $schemaEntity];
+	}//end visibleSchema()
 
+	/**
+	 * The generated shape unioned with the attached slices.
+	 *
+	 * @param Register             $register The register.
+	 * @param Schema               $schema   The schema.
+	 * @param array{string,string} $urlRefs  The register and schema as named in the URL.
+	 *
+	 * @return Graph The document.
+	 */
+	private function shapesDocument(Register $register, Schema $schema, array $urlRefs): Graph {
 		$shapeUrl = $this->services->urlGenerator->linkToRouteAbsolute(
 			'openregister.shapes.show',
-			['register' => $register, 'schema' => $schema]
+			['register' => $urlRefs[0], 'schema' => $urlRefs[1]]
 		);
-		$generated = $this->services->generator->forSchema(schema: $schemaEntity, register: $registerEntity, shapeUrl: $shapeUrl);
-		$document  = $this->services->union->serve(generated: $generated, schema: $schemaEntity);
+		$generated = $this->services->generator->forSchema(schema: $schema, register: $register, shapeUrl: $shapeUrl);
 
-		$format = 'turtle';
-		if ($mediaType === self::JSON_LD) {
-			$format = 'jsonld';
-		}
-
-		return new DataDisplayResponse(
-			data: (string) $document->serialise(format: $format),
-			statusCode: Http::STATUS_OK,
-			headers: [
-				'Content-Type'                => $mediaType,
-				'ETag'                        => $etag,
-				'Cache-Control'               => $cacheControl,
-				'Vary'                        => 'Accept',
-				'Access-Control-Allow-Origin' => '*',
-			]
-		);
-	}//end show()
+		return $this->services->union->serve(generated: $generated, schema: $schema);
+	}//end shapesDocument()
 
 	/**
 	 * Download one slice attached to a schema, as Turtle or JSON-LD.
@@ -173,44 +194,82 @@ class ShapesController extends Controller {
 			return new DataResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		if ($this->mayRead(schema: $schema) === false) {
-			return new DataResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
+		$slice = null;
+		if ($this->mayRead(schema: $schema) === true) {
+			$slice = self::sliceOf(schema: $schema, uuid: $shape);
 		}
 
-		$slice = self::sliceOf(schema: $schema, uuid: $shape);
 		if ($slice === null) {
 			return new DataResponse(['error' => 'Shape not found'], Http::STATUS_NOT_FOUND);
 		}
 
 		$mediaType = $this->mediaType();
-		$format    = 'turtle';
+		$response  = self::rdfResponse(
+			body: self::sliceBody(slice: $slice, format: self::formatOf(mediaType: $mediaType)),
+			mediaType: $mediaType,
+			headers: ['Cache-Control' => 'private, max-age=0']
+		);
+		// DataDisplayResponse sets an inline disposition of its own after the given headers.
 		$extension = 'ttl';
 		if ($mediaType === self::JSON_LD) {
-			$format    = 'jsonld';
 			$extension = 'jsonld';
 		}
 
-		$body = $slice['body'];
-		if ($slice['format'] !== $format) {
-			$graph = new Graph();
-			$graph->parse(data: $slice['body'], format: $slice['format']);
-			$body = (string) $graph->serialise(format: $format);
-		}
-
-		$response = new DataDisplayResponse(
-			data: $body,
-			statusCode: Http::STATUS_OK,
-			headers: [
-				'Content-Type'  => $mediaType,
-				'Cache-Control' => 'private, max-age=0',
-				'Vary'          => 'Accept',
-			]
-		);
-		// DataDisplayResponse sets an inline disposition of its own after the given headers.
 		$response->addHeader('Content-Disposition', 'attachment; filename="'.rawurlencode($shape).'.'.$extension.'"');
 
 		return $response;
 	}//end slice()
+
+	/**
+	 * A slice's body in the requested format: as stored, or parsed and rewritten.
+	 *
+	 * @param array{body: string, format: string} $slice  The slice.
+	 * @param string                              $format `turtle` or `jsonld`.
+	 *
+	 * @return string The body.
+	 */
+	private static function sliceBody(array $slice, string $format): string {
+		if ($slice['format'] === $format) {
+			return $slice['body'];
+		}
+
+		$graph = new Graph();
+		$graph->parse(data: $slice['body'], format: $slice['format']);
+
+		return (string) $graph->serialise(format: $format);
+	}//end sliceBody()
+
+	/**
+	 * An RDF document response with its media type and `Vary: Accept`.
+	 *
+	 * @param string                $body      The serialised document.
+	 * @param string                $mediaType The media type.
+	 * @param array<string, string> $headers   Further headers.
+	 *
+	 * @return DataDisplayResponse The response.
+	 */
+	private static function rdfResponse(string $body, string $mediaType, array $headers): DataDisplayResponse {
+		return new DataDisplayResponse(
+			data: $body,
+			statusCode: Http::STATUS_OK,
+			headers: (['Content-Type' => $mediaType, 'Vary' => 'Accept'] + $headers)
+		);
+	}//end rdfResponse()
+
+	/**
+	 * The EasyRdf format name of a media type.
+	 *
+	 * @param string $mediaType The media type.
+	 *
+	 * @return string `jsonld` or `turtle`.
+	 */
+	private static function formatOf(string $mediaType): string {
+		if ($mediaType === self::JSON_LD) {
+			return 'jsonld';
+		}
+
+		return 'turtle';
+	}//end formatOf()
 
 	/**
 	 * Whether the caller holds the read right on the schema; a check that fails refuses.
