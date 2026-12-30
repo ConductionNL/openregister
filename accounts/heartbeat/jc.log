@@ -1771,3 +1771,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:02:04Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:44:01Z jc-6 end reviews: hermiq#3069 learniq#4329 launchpad#5294 thematiq#4303 keepiq#3069 shillinq#5093,5092,5091,5174 portaliq#5956,5957,5958 openregister#22556,22554,22561 approved; FIXED shillinq#5095 integriq#5982
+- 2026-12-30T17:44:01Z jc-6 run-end 43m reason:other: review queue worked down to the claims held by siblings; one auto-mode refusal on the openregister#22340 promotion approval (unclaimed) stories:none
