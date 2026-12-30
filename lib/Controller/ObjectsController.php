@@ -414,17 +414,8 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function deletedRefusal(ObjectShow $show, array $context): ?array {
-		if ($this->governance->windowService === null) {
-			return null;
-		}
-
-		$deleted = ($context['object'] ?? null);
-		if (($deleted instanceof ObjectEntity) === false || $deleted->isSoftDeleted() === false) {
-			return null;
-		}
-
-		if (self::outsideUrlRegister(show: $show, object: $deleted) === true) {
-			// The register in the URL bounds the answer: a trashed object of another register stays a plain miss.
+		$deleted = $this->trashedInUrlRegister(show: $show, context: $context);
+		if ($this->governance->windowService === null || $deleted === null) {
 			return null;
 		}
 
@@ -457,6 +448,29 @@ class ObjectsController extends Controller implements
 			return [];
 		}
 	}//end trashedContext()
+
+	/**
+	 * The soft-deleted object of the lookup, when it lives in the register named in the URL.
+	 *
+	 * A trashed object of another register stays a plain miss: the URL register bounds the answer.
+	 *
+	 * @param ObjectShow           $show    The identifier and the register named in the URL.
+	 * @param array<string, mixed> $context The lookup of {@see self::trashedContext()}.
+	 *
+	 * @return ObjectEntity|null The trashed object, or null.
+	 */
+	private function trashedInUrlRegister(ObjectShow $show, array $context): ?ObjectEntity {
+		$deleted = ($context['object'] ?? null);
+		if (($deleted instanceof ObjectEntity) === false || $deleted->isSoftDeleted() === false) {
+			return null;
+		}
+
+		if (self::outsideUrlRegister(show: $show, object: $deleted) === true) {
+			return null;
+		}
+
+		return $deleted;
+	}//end trashedInUrlRegister()
 
 	/**
 	 * Whether the object lives in another register than the numeric one named in the URL.
