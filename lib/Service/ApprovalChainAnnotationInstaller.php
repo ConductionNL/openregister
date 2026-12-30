@@ -217,12 +217,13 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 			return null;
 		}
 
-		$body = $this->templateBody(spec: $spec, chainKey: $chainKey, schemaId: (int)$schema->getId());
+		$head = $this->templateHead(schemaId: (int)$schema->getId(), chainKey: $chainKey);
+		$body = $this->templateBody(spec: $spec, head: $head);
 		if ($body === null) {
 			return null;
 		}
 
-		$template = $this->templateHead(schemaId: (int)$schema->getId(), chainKey: $chainKey) + $body;
+		$template = $head + $body;
 		$template['templateVersion'] = self::templateVersionOf(positions: $body['positions']);
 
 		return $this->withApprovingOutcomes(template: $template, spec: $spec);
@@ -253,40 +254,43 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	/**
 	 * The rules and positions of a chain's template.
 	 *
-	 * @param array<string, mixed> $spec     The declared chain.
-	 * @param string               $chainKey The declarative chain key.
-	 * @param int                  $schemaId The owning schema id, the subject of a position's form.
+	 * @param array<string, mixed> $spec The declared chain.
+	 * @param array<string, mixed> $head The template's identity (templateHead()): its `name` is the chain key,
+	 *                                   its `schemaId` the owning schema, the subject of a position's form.
 	 *
-	 * @return array<string, mixed>|null The rules and positions, or null when the chain has no usable approver or an unknown tiers mode.
+	 * @return array<string, mixed>|null The rules and positions, or null when the chain has no usable approver,
+	 *                                   an unknown tiers mode or an unusable change gate.
 	 */
-	private function templateBody(array $spec, string $chainKey, int $schemaId): ?array {
-		$positions = (new ApprovalChainPositions())->compile(approvers: (array)($spec['approvers'] ?? []), schemaId: $schemaId);
+	private function templateBody(array $spec, array $head): ?array {
+		$positions = (new ApprovalChainPositions())->compile(approvers: (array)($spec['approvers'] ?? []), schemaId: $head['schemaId']);
 		if ($positions === []) {
 			return null;
 		}
 
-		$tiers = $this->tiersMode(spec: $spec, chainKey: $chainKey);
+		$tiers = $this->tiersMode(spec: $spec, chainKey: $head['name']);
 		if ($tiers === null) {
 			return null;
 		}
 
-		$body = $this->templateRules(spec: $spec, tiers: $tiers) + ['positions' => $positions];
+		$gate = $this->changeGateEntry(spec: $spec, chainKey: $head['name']);
+		if ($gate === null) {
+			return null;
+		}
 
-		return $this->withChangeGate(body: $body, spec: $spec, chainKey: $chainKey);
+		return $this->templateRules(spec: $spec, tiers: $tiers) + ['positions' => $positions] + $gate;
 	}//end templateBody()
 
 	/**
-	 * A template body with the chain's change gate, when it declares one.
+	 * The change gate entry of a template body: none when the chain declares no gate.
 	 *
-	 * @param array<string, mixed> $body     The rules and positions.
 	 * @param array<string, mixed> $spec     The declared chain.
 	 * @param string               $chainKey The declarative chain key.
 	 *
-	 * @return array<string, mixed>|null The body, or null when the declared change gate is unusable.
+	 * @return array<string, mixed>|null `['changeGate' => ...]`, `[]` when none is declared, or null when the declared change gate is unusable.
 	 */
-	private function withChangeGate(array $body, array $spec, string $chainKey): ?array {
+	private function changeGateEntry(array $spec, string $chainKey): ?array {
 		if (ChangeGateDeclaration::declaredIn(chain: $spec) === false) {
-			return $body;
+			return [];
 		}
 
 		$changeGate = $this->changeGate(spec: $spec, chainKey: $chainKey);
@@ -294,10 +298,8 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 			return null;
 		}
 
-		$body['changeGate'] = $changeGate->toArray();
-
-		return $body;
-	}//end withChangeGate()
+		return ['changeGate' => $changeGate->toArray()];
+	}//end changeGateEntry()
 
 	/**
 	 * The change gate a chain declares, when it is usable.
@@ -311,7 +313,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	 *
 	 * @return ChangeGateDeclaration|null The gate, or null when it is malformed or combined with a transition (logged).
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	private function changeGate(array $spec, string $chainKey): ?ChangeGateDeclaration {
 		if ((string)($spec['transition'] ?? '') !== '') {

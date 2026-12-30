@@ -56,6 +56,22 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 	private const SHARE_BIT_VERBS = ['read', 'update', 'create', 'delete'];
 
 	/**
+	 * The fields of a row that start empty, after the identity fields.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const EMPTY_FIELDS = [
+		'level' => 'object',
+		'role' => null,
+		'matchedOn' => [],
+		'relative' => false,
+		'sharedBy' => null,
+		'inheritedFrom' => null,
+		'expiresAt' => null,
+		'sharedAt' => null,
+	];
+
+	/**
 	 * The owning group; stateless, so it is built in place.
 	 *
 	 * @var ObjectScopeResolver
@@ -236,16 +252,29 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 					continue;
 				}
 
-				[$type, $principalId] = $this->sources->rules->principalOf(principal: (string)$rule['principal'], entry: $rule['rule']);
-				$row = $this->row(origin: self::ORIGIN_RULE, holder: new GrantHolder(type: $type, principalId: $principalId, verbs: [(string)$rule['action']]));
-				$row['level'] = (string)$rule['level'];
-				$row['role'] = $rule['role'];
-				$row['matchedOn'] = $fit['matchedOn'];
-				$row['relative'] = $fit['relative'];
-				$rows->fold(row: $row);
+				$rows->fold(row: $this->ruleRow(rule: $rule, fit: $fit));
 			}
 		}
 	}//end ruleRows()
+
+	/**
+	 * The row of one rule that fits the record.
+	 *
+	 * @param array<string, mixed> $rule The rule the holder carries.
+	 * @param array<string, mixed> $fit  What the rule matched on, and whether it is relative.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function ruleRow(array $rule, array $fit): array {
+		[$type, $principalId] = $this->sources->rules->principalOf(principal: (string)$rule['principal'], entry: $rule['rule']);
+		$row = $this->row(origin: self::ORIGIN_RULE, holder: new GrantHolder(type: $type, principalId: $principalId, verbs: [(string)$rule['action']]));
+		$row['level'] = (string)$rule['level'];
+		$row['role'] = $rule['role'];
+		$row['matchedOn'] = $fit['matchedOn'];
+		$row['relative'] = $fit['relative'];
+
+		return $row;
+	}//end ruleRow()
 
 	/**
 	 * Take the verbs an enforcing deny removes out of the rows, and drop rows left empty.
@@ -348,15 +377,7 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 			'principal' => ['type' => $type, 'id' => $principalId, 'displayName' => null],
 			'verbs' => $holder->verbs,
 			'origin' => $origin,
-			'level' => 'object',
-			'role' => null,
-			'matchedOn' => [],
-			'relative' => false,
-			'sharedBy' => null,
-			'inheritedFrom' => null,
-			'expiresAt' => null,
-			'sharedAt' => null,
-		];
+		] + self::EMPTY_FIELDS;
 	}//end row()
 
 

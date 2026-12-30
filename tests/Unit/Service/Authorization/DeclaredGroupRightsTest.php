@@ -37,35 +37,35 @@ use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Authorization\DeclaredGroupRights
- * @uses \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
- * @uses \OCA\OpenRegister\Service\Configuration\AppConfigurationRecord
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords
- * @uses \OCA\OpenRegister\Service\Configuration\ImportDuplicates
- * @uses \OCA\OpenRegister\Service\Configuration\ImportHandler
- * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaShape
- * @uses \OCA\OpenRegister\Service\Configuration\RejectedSchemaReport
- * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
- * @uses \OCA\OpenRegister\Service\Configuration\SeedRelatedItems
- * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
- * @uses \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\DeclaredGroupRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\AppConfigurationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportDuplicates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RejectedSchemaReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedRelatedItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class DeclaredGroupRightsTest extends TestCase {
 
 	private const DOCUMENT = [
@@ -132,6 +132,25 @@ class DeclaredGroupRightsTest extends TestCase {
 		$this->assertSame([], $rights->fromBlock(null));
 		$this->assertNull($rights->groupOf('public'));
 		$this->assertSame('woo-beheer', $rights->groupOf(['group' => 'woo-beheer']));
+	}
+
+	public function testEachOwnerIsListedBySlugAndADefinitionThatIsNoObjectIsSkipped(): void {
+		$rights = new DeclaredGroupRights(new RbacGroupCollector());
+
+		$declared = $rights->fromDocument([
+			'components' => [
+				'schemas'   => [
+					'Case'  => ['slug' => 'Zaak', 'authorization' => ['read' => [['group' => 'kcc']]]],
+					'Note'  => [],
+					'Loose' => 'not a definition',
+					'Blank' => ['slug' => ''],
+				],
+				'registers' => 'not a map',
+			],
+		]);
+
+		$this->assertSame(['zaak' => ['read' => [['group' => 'kcc']]], 'note' => []], $declared['schemas']);
+		$this->assertSame([], $declared['registers']);
 	}
 
 	private function importHandler(IAppConfig $config): ImportHandler {

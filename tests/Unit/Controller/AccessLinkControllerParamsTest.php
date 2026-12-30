@@ -33,19 +33,19 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Controller\AccessLinkController
- * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkDomain
- * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkPlatform
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\AccessLinkController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AccessLinkControllerParamsTest extends TestCase {
 
 	private IRequest&MockObject $request;

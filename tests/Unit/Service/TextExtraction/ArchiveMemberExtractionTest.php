@@ -44,6 +44,7 @@ use OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup;
 use OCA\OpenRegister\Files\Service\FileSidebarService;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader;
+use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
@@ -62,6 +63,8 @@ use OCP\Files\IMimeTypeDetector;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ZipArchive;
@@ -69,66 +72,67 @@ use ZipArchive;
 /**
  * Archive members extracted and reported (REQ-AMS-002, REQ-AMS-003), through
  * TextExtractionService::extractFile(), the path the background job takes.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers
- * @covers \OCA\OpenRegister\Files\Service\TextExtractionService
- * @covers \OCA\OpenRegister\Files\Service\FileSidebarService
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker
- * @uses   \OCA\OpenRegister\Service\File\ArchiveMemberEnumerator
- * @uses   \OCA\OpenRegister\Service\File\ArchiveListing
- * @uses   \OCA\OpenRegister\Service\File\ArchiveWalk
- * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SourceText
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource
- * @uses   \OCA\OpenRegister\Files\Service\ExtractionSource
- * @uses   \OCA\OpenRegister\Files\Db\Chunk
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Files\Service\ChunkSizing
- * @uses   \OCA\OpenRegister\Files\Service\ChunkingPlan
- * @uses   \OCA\OpenRegister\Files\Service\FileExtractionOptions
- * @uses   \OCA\OpenRegister\Files\Service\FileSidebarEntityStore
- * @uses   \OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup
- * @uses   \OCA\OpenRegister\Files\Service\SourceStamp
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlFlattener
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
- * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun
- * @uses \OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource
- * @uses \OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends
- * @uses \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Db\GdprEntity
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
- * @uses \OCA\OpenRegister\Files\Db\EntityMention
- * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\File\ArchiveLevel
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveReading
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtractionService::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\FileSidebarService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveMemberEnumerator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SourceText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ExtractionSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkSizing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkingPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSidebarEntityStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\SourceStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlFlattener::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\ChunkRelationCarryOver::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\EntityMention::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveReading::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveMemberReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveOnDisk::class)]
 class ArchiveMemberExtractionTest extends TestCase {
 
 	/**
@@ -296,7 +300,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function testDetectionRunsPerMember(): void {
 		$this->extract(
@@ -491,7 +495,7 @@ class ArchiveMemberExtractionTest extends TestCase {
 	public function testRefusedUnsupportedAndOverBoundMembersAreListed(): void {
 		$path = $this->zip(['../../config/config.php' => '<?php', 'programma.bin' => "\x00\x01", 'a.txt' => 'A.', 'b.txt' => 'B.']);
 
-		$extraction = $this->extractor()->extractPath(path: $path, bounds: new ArchiveBounds(maxMembers: 3));
+		$extraction = $this->extractor()->extractPath(archive: new ArchiveOnDisk(path: $path), bounds: new ArchiveBounds(maxMembers: 3));
 
 		$this->assertSame([['path' => 'a.txt', 'text' => 'A.']], $extraction->texts());
 		$this->assertSame(

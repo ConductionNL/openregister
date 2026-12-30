@@ -16,17 +16,17 @@ use OCA\OpenRegister\Controller\Support\ObjectExportLookups;
 use OCA\OpenRegister\Controller\Support\ObjectExportServices;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ObjectExportCaller
- * @covers \OCA\OpenRegister\Controller\Support\ObjectExportLookups
- * @covers \OCA\OpenRegister\Controller\Support\ObjectExportServices
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportCaller::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportLookups::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportServices::class)]
 class ObjectExportServicesTest extends TestCase {
 
 	/**

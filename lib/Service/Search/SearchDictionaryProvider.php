@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Reads the synonym and stopword concepts an administrator maintains.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class SearchDictionaryProvider {
 
@@ -155,7 +155,7 @@ class SearchDictionaryProvider {
 	 *
 	 * @return SearchDictionary The dictionary, empty when there is none.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function forLanguage(string $language = 'nl'): SearchDictionary {
 		if (isset($this->memo[$language]) === true) {
@@ -219,7 +219,7 @@ class SearchDictionaryProvider {
 	 *
 	 * @return int The cap.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function perGroupCap(): int {
 		return max(0, $this->appConfig->getValueInt('openregister', 'searchDictionaryPerGroup', self::DEFAULT_PER_GROUP));
@@ -230,7 +230,7 @@ class SearchDictionaryProvider {
 	 *
 	 * @return int The cap.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function perQueryCap(): int {
 		return max(0, $this->appConfig->getValueInt('openregister', 'searchDictionaryPerQuery', self::DEFAULT_PER_QUERY));
@@ -370,7 +370,7 @@ class SearchDictionaryProvider {
 	 *
 	 * @return array<int, array<string, mixed>> The concepts.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function conceptRows(array $ids, string $schemeUuid): array {
 		$concepts = new RegisterSchemaRef(register: $ids[0], schema: $ids[1]);

@@ -24,21 +24,22 @@ use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCA\OpenRegister\Service\OperatorEvaluator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * An underscore-prefixed condition reads the record's `@self`, never a body key, once `@self` is there.
- *
- * @covers \OCA\OpenRegister\Service\ConditionMatcher
- * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
- * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
- * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
- * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
 class ConditionMatcherRecordMetadataTest extends TestCase {
 
 	/**

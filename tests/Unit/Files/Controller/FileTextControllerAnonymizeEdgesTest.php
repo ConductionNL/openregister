@@ -73,6 +73,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
 #[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier::class)]
 #[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessScopes::class)]
 class FileTextControllerAnonymizeEdgesTest extends TestCase {
 
 	/**

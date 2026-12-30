@@ -1,9 +1,11 @@
 <?php
 
 /**
- * Derives what a record's nomination should be: category, rule, appraisal and disposal date.
+ * Derives an object's archival nomination: appraisal, retention period, disposal date and the rule that decided.
  *
- * Split out of ArchivalNominationService.
+ * The selectielijst row for the effective category decides first, the schema's default
+ * when there is no row, and a local override takes the period. Split out of
+ * ArchivalNominationService, which writes what this derives onto the record.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -14,6 +16,8 @@
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
  *
  * @link https://OpenRegister.app
  *
@@ -30,12 +34,11 @@ use OCA\OpenRegister\Service\RetentionClock;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 
 /**
- * Works out the nomination a record gets, without writing anything.
+ * Derives the nomination of one record from its category, its schema and the selectielijst.
  *
  * @spec openspec/specs/retention-management/spec.md
  */
 class NominationDerivation {
-
 	/**
 	 * A derivation the selectielijst contributed nothing to.
 	 *
@@ -53,8 +56,6 @@ class NominationDerivation {
 	 * Constructor.
 	 *
 	 * @param RetentionServiceInterface $retentionService Owns the selectielijst lookup and the date arithmetic.
-	 *
-	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		private readonly RetentionServiceInterface $retentionService,
@@ -108,32 +109,13 @@ class NominationDerivation {
 	}//end categoryOf()
 
 	/**
-	 * Refuse a category that matches no selectielijst row.
-	 *
-	 * @param string|null $classification The category to assign, or null to clear the assignment.
-	 *
-	 * @return void
-	 *
-	 * @throws ValidationException When the category matches no selectielijst row.
-	 *
-	 * @spec openspec/specs/retention-management/spec.md
-	 */
-	public function assertKnownCategory(string|null $classification): void {
-		if ($classification !== null && $this->entryFor(classification: $classification) === null) {
-			throw new ValidationException(
-				message: 'The selectielijst category "' . $classification . '" matches no selectielijst row.'
-			);
-		}
-	}//end assertKnownCategory()
-
-	/**
 	 * What the selectielijst row for this category decides, if there is one.
 	 *
 	 * @param string|null $classification The effective category.
 	 *
 	 * @return array<string, string|null> The appraisal, period, rule, row and source; all null without a row.
 	 */
-	private function fromSelectionList(string|null $classification): array {
+	private function fromSelectionList(?string $classification): array {
 		$entry = $this->entryFor(classification: $classification);
 		if ($entry === null) {
 			return self::NOTHING_FOUND;
@@ -157,7 +139,7 @@ class NominationDerivation {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function entryFor(string|null $classification): array|null {
+	public function entryFor(?string $classification): ?array {
 		if ($classification === null) {
 			return null;
 		}
@@ -219,37 +201,21 @@ class NominationDerivation {
 	 */
 	private function dated(NominationRun $run, array $found): array {
 		$period = $found['period'];
-		$disposalDate = $this->disposalDateOf(run: $run, period: $period);
+		$disposalDate = null;
+		if ($period !== null) {
+			$disposalDate = $this->retentionService->calculateArchiveActionDate(
+				clock: new RetentionClock(object: $run->object, schema: $run->schema, retentionPeriod: $period)
+			);
+		}
 
 		if ($this->cannotBeCounted(found: $found, disposalDate: $disposalDate) === true) {
 			return $this->unnominatable(reason: 'the retention period ' . $period . ' could not be counted from any date on this record');
 		}
 
-		$nominated = [
-			'status' => ArchivalNominationService::STATUS_NOMINATED,
-			'disposalDate' => $disposalDate,
-			'classification' => $run->classification,
-		];
-		return $nominated + $found;
+		$dated = ['status' => ArchivalNominationService::STATUS_NOMINATED, 'disposalDate' => $disposalDate, 'classification' => $run->classification];
+
+		return $dated + $found;
 	}//end dated()
-
-	/**
-	 * The disposal date a period gives this record, or null without a period.
-	 *
-	 * @param NominationRun $run    The record and its schema.
-	 * @param string|null   $period The retention period.
-	 *
-	 * @return string|null The date, when it could be counted.
-	 */
-	private function disposalDateOf(NominationRun $run, string|null $period): string|null {
-		if ($period === null) {
-			return null;
-		}
-
-		return $this->retentionService->calculateArchiveActionDate(
-			clock: new RetentionClock(object: $run->object, schema: $run->schema, retentionPeriod: $period)
-		);
-	}//end disposalDateOf()
 
 	/**
 	 * Whether a period was declared but no disposal date could be counted for a record that is not kept forever.
@@ -259,7 +225,7 @@ class NominationDerivation {
 	 *
 	 * @return bool True when the record cannot be nominated for it.
 	 */
-	private function cannotBeCounted(array $found, string|null $disposalDate): bool {
+	private function cannotBeCounted(array $found, ?string $disposalDate): bool {
 		return $found['period'] !== null
 			&& $disposalDate === null
 			&& in_array($found['appraisal'], Appraisal::RETAIN_PERMANENTLY_ALIASES, true) === false;
@@ -288,7 +254,7 @@ class NominationDerivation {
 	 *
 	 * @return string The reason.
 	 */
-	private function missingSourceReason(string|null $classification): string {
+	private function missingSourceReason(?string $classification): string {
 		$where = ', and neither the schema\'s `archive` block nor its '
 			. '`x-openregister-archival` retention block names a default nomination';
 
@@ -300,15 +266,34 @@ class NominationDerivation {
 	}//end missingSourceReason()
 
 	/**
+	 * Refuse a category that matches no selectielijst row.
+	 *
+	 * A null category is always accepted: it removes a record's own assignment.
+	 *
+	 * @param string|null $classification The category to assign, or null.
+	 *
+	 * @return void
+	 *
+	 * @throws ValidationException When the category matches no selectielijst row.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
+	 */
+	public function assertKnownCategory(?string $classification): void {
+		if ($classification !== null && $this->entryFor(classification: $classification) === null) {
+			throw new ValidationException(
+				message: 'The selectielijst category "' . $classification . '" matches no selectielijst row.'
+			);
+		}
+	}//end assertKnownCategory()
+
+	/**
 	 * The schema's `final` declaration: an explicit one, else the graph block's.
 	 *
 	 * @param Schema $schema The object's schema.
 	 *
 	 * @return array<mixed>|null The declaration, or null when the schema declares no end.
-	 *
-	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function finalDeclaration(Schema $schema): array|null {
+	public function finalDeclaration(Schema $schema): ?array {
 		$configuration = ($schema->getConfiguration() ?? []);
 		$annotation = ($configuration['x-openregister-lifecycle'] ?? null);
 		if (is_array($annotation) === false) {
@@ -338,7 +323,7 @@ class NominationDerivation {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function graphFinal(array $annotation): array|null {
+	private function graphFinal(array $annotation): ?array {
 		$graph = ($annotation['graph'] ?? null);
 		if (is_array($graph) === false) {
 			return null;

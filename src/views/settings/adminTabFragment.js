@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,7 +9,7 @@
  * such an address into the tab that holds the section before the page mounts,
  * and bring the section into view once its tab has drawn.
  *
- * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 
 /** The tab ids of the admin page, in strip order (the fragment; never renamed). */
@@ -54,7 +54,7 @@ export const SECTION_TABS = Object.freeze({
  *
  * @param {Window} win The window whose address is read and replaced.
  * @return {string} The section id the old address pointed at, or '' when nothing changed.
- * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 export function moveSectionAnchorToTab(win = globalThis.window) {
 	if (!win?.location || !win.history?.replaceState) {
@@ -77,7 +77,7 @@ export function moveSectionAnchorToTab(win = globalThis.window) {
  *
  * @param {Location} location The address.
  * @return {string} The anchor.
- * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 function addressAnchor(location) {
 	return (
@@ -92,7 +92,7 @@ function addressAnchor(location) {
  *
  * @param {string} anchor The anchor.
  * @return {string|null} The tab id.
- * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 function sectionTab(anchor) {
 	if (
@@ -144,7 +144,7 @@ export function linkedSectionAnchor(href) {
  * @param {number} options.frames How many frames to look before giving up.
  * @param {number} options.settle How many frames to keep the element in place after it is found.
  * @return {void}
- * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 export function scrollToWhenDrawn(id, options = {}) {
 	const { doc, nextFrame, frames, settle } = withScrollDefaults(options)
@@ -160,7 +160,7 @@ export function scrollToWhenDrawn(id, options = {}) {
  *
  * @param {object} options The options given.
  * @return {{doc: Document, nextFrame: (callback: () => void) => void, frames: number, settle: number}} The options to use.
- * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 function withScrollDefaults(options) {
 	const defaults = {
@@ -188,7 +188,7 @@ function withScrollDefaults(options) {
  * @param {number} search.settle How many frames to keep the element in place after it is found.
  * @param {number} left How many more frames to look.
  * @return {void}
- * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 function lookFor(search, left) {
 	const element = search.doc.getElementById(search.id)
@@ -214,7 +214,7 @@ const READER_EVENTS = Object.freeze(['wheel', 'touchstart', 'keydown', 'mousedow
  * @param {(callback: () => void) => void} options.nextFrame Schedules a callback for the next frame.
  * @param {number} options.settle How many frames to keep the element in place.
  * @return {void}
- * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 function keepInView(element, { doc, nextFrame, settle }) {
 	element.scrollIntoView({ block: 'start' })
@@ -239,7 +239,7 @@ function keepInView(element, { doc, nextFrame, settle }) {
  *
  * @param {Document} doc The document.
  * @return {{moved: boolean, stop: () => void}} `moved` turns true on the first move; `stop` removes the listeners.
- * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 function watchReader(doc) {
 	const reader = { moved: false }
@@ -260,7 +260,7 @@ function watchReader(doc) {
  * @param {Element} element The element.
  * @param {number} target The top it was found at.
  * @return {void}
- * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 function scrollBackIfMoved(element, target) {
 	const now = element.getBoundingClientRect?.().top ?? target

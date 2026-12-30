@@ -23,38 +23,38 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectAction;
 
 use OCA\OpenRegister\Service\Flow\FlowRunCommit;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunCommit
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamClosure
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRef
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRelease
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamHalt
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamEntries
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowState
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunService
- * @uses \OCA\OpenRegister\Service\Flow\FlowStateBinding
- * @uses \OCA\OpenRegister\Service\Flow\FlowStateHandle
- * @uses \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepHistory
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAttempts
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
- * @uses \OCA\OpenRegister\Service\Flow\FlowHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkLimit
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStores
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
- * @uses \OCA\OpenRegister\Service\ObjectAction\SecretCopies
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamClosure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamRelease::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamHalt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateHandle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStreamStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunWalkServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\SecretCopies::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
 class ObjectActionSecretsTest extends TestCase {
 
 	private const UUID = '2026aaaa-1111-4111-8111-000000002026';

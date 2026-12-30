@@ -24,14 +24,17 @@ use OCA\OpenRegister\Controller\Support\CeilingGrants;
 use OCA\OpenRegister\Controller\Support\RoleGain;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The grants a register edit adds, and one role's gain, as the grant ceiling judges them.
- *
- * @covers \OCA\OpenRegister\Controller\Support\CeilingGrants
- * @covers \OCA\OpenRegister\Controller\Support\RoleGain
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\CeilingGrants::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RoleGain::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class CeilingGrantsTest extends TestCase {
 
 	/**

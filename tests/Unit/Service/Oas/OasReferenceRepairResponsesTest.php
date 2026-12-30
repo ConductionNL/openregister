@@ -21,14 +21,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\OasReferenceRepair;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A dangling $ref in a response schema is substituted in the document, the same way as in a component,
  * so the document says what the report says was done.
- *
- * @covers \OCA\OpenRegister\Service\Oas\OasReferenceRepair
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
 class OasReferenceRepairResponsesTest extends TestCase {

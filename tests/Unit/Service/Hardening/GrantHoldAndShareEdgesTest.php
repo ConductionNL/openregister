@@ -33,17 +33,17 @@ use OCA\OpenRegister\Service\Hardening\GrantHold;
 use OCA\OpenRegister\Service\Hardening\GrantShare;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\GrantHold
- * @covers \OCA\OpenRegister\Service\Hardening\GrantShare
- * @uses   \OCA\OpenRegister\Service\Authorization\AddedGrants
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\GrantHold::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\GrantShare::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AddedGrants::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class GrantHoldAndShareEdgesTest extends TestCase {
 
 	/**

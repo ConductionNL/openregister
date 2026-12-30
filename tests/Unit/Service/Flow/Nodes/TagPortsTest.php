@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TagPorts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TagPorts
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TagPorts::class)]
 final class TagPortsTest extends TestCase {
 
 	public function testThePortsHandBackTheObjectPathAndTheRightsCheckTheyWereGiven(): void {

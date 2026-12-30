@@ -31,6 +31,7 @@ The section first sums `amount` per `account`, as any grouped section does. `rol
 | `label` | The node property shown as the row's caption. Default: the key. |
 | `register`, `schema` | Where the nodes live. Default: the section's own. |
 | `filters` | Narrow the nodes read, in the object-collection filter vocabulary. A `{"$param": "<name>"}` value takes the template's parameter, as a section filter does. |
+| `sign` | `1` (default) or `-1`: the sign every node starts with, so a whole section can read debit positive. A node in `signs` still wins for itself and everything below it. Any other value is refused before anything is read. |
 | `signs` | A node key mapped to `1` or `-1`. The sign applies to that node and every node below it, unless a deeper node sets its own. |
 | `depth` | The number of levels shown. An amount below that level is counted in its ancestor at the last level shown. |
 

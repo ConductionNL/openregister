@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
+use OCA\OpenRegister\Service\Federation\RecipientAct;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\Federation\ShareCrosses;
 use OCA\OpenRegister\Service\Federation\ShareFields;
@@ -149,7 +150,7 @@ final class FederatedShareVisibility {
 
 		// The recipient is a principal: a deny that takes `read` from it
 		// keeps the object at home (REQ-PCF-001, design D-1).
-		if ($this->remoteRecipients->refuses(share: $share, object: $object, verb: 'read') === true) {
+		if ($this->remoteRecipients->refuses(share: $share, act: new RecipientAct(object: $object, verb: 'read')) === true) {
 			return null;
 		}
 

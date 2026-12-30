@@ -22,19 +22,19 @@ use OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
- * @uses \OCA\OpenRegister\Service\FlowLinkPlatform
- * @uses \OCA\OpenRegister\Service\FlowLinkService
- * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
- * @uses \OCA\OpenRegister\Service\Flow\FlowWiring
- * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
- * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
- * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationListenerWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FlowLinkPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FlowLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class IntegrationWiringFlowLinkTest extends TestCase {
 
 	/**

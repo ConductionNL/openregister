@@ -23,15 +23,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\EntityChangeDetector;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\EntityChangeDetector
- *
  * @spec openspec/specs/activity-provider/spec.md#requirement-a-register-save-that-changes-nothing-publishes-nothing
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\EntityChangeDetector::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EntityChangeDetectorGoldenTest extends TestCase {
 	/**
 	 * An entity that serialises to the given payload.

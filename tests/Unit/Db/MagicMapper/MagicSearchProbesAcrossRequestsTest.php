@@ -28,13 +28,12 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\ICache;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
 class MagicSearchProbesAcrossRequestsTest extends TestCase {
 
 	private function memory(): ICache {

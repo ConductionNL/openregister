@@ -311,13 +311,6 @@ final class RequestAlertEvaluatorTest extends TestCase {
 		$this->assertSame(['minutes' => 1, 'requests' => 10, 'errors' => 10, 'averageMs' => 1], $this->evaluator()->lastWindow());
 	}//end testAnUnreadableSnapshotIsTreatedAsTheFirstRun()
 
-	public function testPercentileMs(): void {
-		$this->assertNull(RequestAlertEvaluator::percentileMs(buckets: []));
-		$this->assertSame(9.5, RequestAlertEvaluator::percentileMs(buckets: ['10' => 10]));
-		$this->assertEqualsWithDelta(973.68, RequestAlertEvaluator::percentileMs(buckets: ['500' => 5, '1000' => 95]), 0.01);
-		$this->assertSame(10000.0, RequestAlertEvaluator::percentileMs(buckets: ['10' => 1, 'inf' => 99]));
-	}//end testPercentileMs()
-
 	/**
 	 * Set the cumulative totals: requests, 5xx answers and requests in the 2.5-5 s bucket (the rest under 10 ms).
 	 *

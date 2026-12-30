@@ -37,6 +37,7 @@ A `metric` section of a report template computes one figure from aggregations of
 
 - **Per group.** With `groupBy`, the expression is evaluated once for every value of that field. Each aggregation in it runs once, grouped. A group an aggregation has no row for counts as 0 there, and a division by zero leaves that group's value empty.
 - **To the cent.** The result is rounded to `decimals` (0 to 6, default 1), so `decimals: 2` gives an amount to the cent.
+- **A condition on a sum.** `SUM`, `AVG`, `MIN` and `MAX` take a condition after a comma, as `COUNT` does: `SUM(total, status!='refunded')` sums only the objects that meet it. `SUM(total, status!='refunded') - SUM(total, status='refunded')` is net sales, also per group in a grouped section's calculated columns.
 - **Annualise.** `ANNUALISE(expr)` multiplies a monthly figure by 12. A second argument scales from another period: `'quarter'` (4) or `'week'` (52).
 - `DATEDIFF`, `SUMEXPR`, `MEDIAN`, `P<n>`, `WITHIN` and `GROUPS` have no grouped form; a section that combines one of them with `groupBy` is refused. `SUMPRODUCT` is grouped only inside a grouped section's calculated columns (below).
 

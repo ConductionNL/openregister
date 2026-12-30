@@ -1,4 +1,4 @@
-/**
+/*!
  * The Connections page, its declaration, and the formatters it renders with.
  *
  * Everything asserted here fails SILENTLY in the browser. A menu entry without

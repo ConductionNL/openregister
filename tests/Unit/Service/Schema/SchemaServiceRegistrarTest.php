@@ -24,14 +24,16 @@ use OCA\OpenRegister\Service\Schema\SchemaRevalidationService;
 use OCA\OpenRegister\Service\Schema\SchemaServiceRegistrar;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Core registers the schema run services itself, and each factory builds its service.
- *
- * @covers \OCA\OpenRegister\Service\Schema\SchemaServiceRegistrar
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaServiceRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner::class)]
 final class SchemaServiceRegistrarTest extends TestCase {
 
 	public function testEverySchemaRunServiceIsRegisteredAndBuilds(): void {

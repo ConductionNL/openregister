@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Task;
  * updates only. A declaration that cannot be read is malformed rather than
  * silently narrowed, so the chain that carries it fails closed.
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
  */
 final class ChangeGateDeclaration {
 
@@ -70,7 +70,7 @@ final class ChangeGateDeclaration {
 	 *
 	 * @return bool True when `gate.change` is present, well-formed or not.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	public static function declaredIn(array $chain): bool {
 		$gate = ($chain['gate'] ?? null);
@@ -86,7 +86,7 @@ final class ChangeGateDeclaration {
 	 *
 	 * @return self|null The gate, or null when none is declared or it is malformed.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	public static function fromChain(array $chain): ?self {
 		$change = self::declaredChange(chain: $chain);
@@ -167,7 +167,7 @@ final class ChangeGateDeclaration {
 	 *
 	 * @return bool True when that operation is gated.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
 	 */
 	public function gates(string $operation): bool {
 		return in_array($operation, $this->operations, true);
@@ -181,7 +181,7 @@ final class ChangeGateDeclaration {
 	 *
 	 * @return bool True when the property is listed, or when no property is listed.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	public function coversProperty(string $property): bool {
 		return $this->properties === [] || in_array($property, $this->properties, true);
@@ -195,7 +195,7 @@ final class ChangeGateDeclaration {
 	 *
 	 * @return bool True when one of them is declared exempt.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	public function isExempt(array $groups): bool {
 		return array_intersect($this->exemptGroups, $groups) !== [];
@@ -207,7 +207,7 @@ final class ChangeGateDeclaration {
 	 *
 	 * @return array{properties: array<int, string>, on: array<int, string>, exempt: array<int, string>}
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	public function toArray(): array {
 		return [

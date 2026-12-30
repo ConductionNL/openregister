@@ -24,13 +24,14 @@ use OCA\OpenRegister\Service\Flow\WebhookProfileVerifier;
 use OCA\OpenRegister\Service\Flow\WebhookVerificationProfile;
 use OCA\OpenRegister\Tests\Unit\Service\Credential\HmacBrokerFixture;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\WebhookProfileVerifier
- * @covers \OCA\OpenRegister\Service\Flow\WebhookVerificationProfile
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\WebhookProfileVerifier::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\WebhookVerificationProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\WebhookCall::class)]
 class WebhookProfileVerifierTest extends TestCase {
 	private const BODY = '{"event":"synthetic","id":42}';
 
@@ -280,7 +281,7 @@ class WebhookProfileVerifierTest extends TestCase {
 	}//end askedApp()
 
 	/**
-	 * The verifier over the fixture's real broker, at NOW.
+	 * The verifier over the fixture's real broker and HMAC verifier, at NOW.
 	 *
 	 * @return WebhookProfileVerifier
 	 */
@@ -288,7 +289,7 @@ class WebhookProfileVerifierTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 
-		return new WebhookProfileVerifier(broker: $this->fixture->broker(test: $this), time: $time);
+		return new WebhookProfileVerifier(broker: $this->fixture->verifier(test: $this), time: $time);
 	}//end verifier()
 
 	/**

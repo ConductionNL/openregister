@@ -44,16 +44,14 @@ namespace OCA\OpenRegister\Service\Archival;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleFinalStatesInterface;
-use OCA\OpenRegister\Service\RetentionServiceInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Derives, writes and recomputes an object's archival nomination.
  *
  * @psalm-suppress UnusedClass
- *
- * @spec openspec/specs/retention-management/spec.md
  */
 class ArchivalNominationService implements ArchivalNominationServiceInterface, ArchivalNominationTriggerInterface {
 
@@ -93,37 +91,27 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 		. 'happens to its records when their business use ends';
 
 	/**
-	 * What a record's nomination should be.
-	 *
-	 * @var NominationDerivation
-	 */
-	private readonly NominationDerivation $derivation;
-
-	/**
 	 * Writes the nomination onto the record.
 	 *
-	 * @var NominationRecord
+	 * @var NominationRecordWriter
 	 */
-	private readonly NominationRecord $record;
+	private readonly NominationRecordWriter $writer;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param RetentionServiceInterface     $retentionService Owns the selectielijst lookup and the date arithmetic.
+	 * @param NominationDerivation          $derivation       Derives the appraisal, the period and the disposal date.
 	 * @param LoggerInterface               $logger           Where an unnominatable record is reported.
 	 * @param LifecycleFinalStatesInterface $finalStates      Answers whether a declared `final` ends at a state.
 	 * @param ArchivalDeclarationReader     $declarations     Reads both places a schema can declare archiving.
-	 *
-	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
-		RetentionServiceInterface $retentionService,
+		private readonly NominationDerivation $derivation,
 		private readonly LoggerInterface $logger,
 		private readonly LifecycleFinalStatesInterface $finalStates,
 		private readonly ArchivalDeclarationReader $declarations,
 	) {
-		$this->derivation = new NominationDerivation(retentionService: $retentionService);
-		$this->record     = new NominationRecord();
+		$this->writer = new NominationRecordWriter();
 	}//end __construct()
 
 	/**
@@ -216,15 +204,14 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 *
 	 * @return array<string, mixed> The nomination block that was written.
 	 *
-	 * Refuses with a ValidationException when the category matches no selectielijst row.
+	 * @throws ValidationException When the category matches no selectielijst row.
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	#[\Override]
 	public function reclassify(NominationRecompute $request, string|null $classification): array {
 		$this->derivation->assertKnownCategory(classification: $classification);
-
-		$this->record->assignClassification(request: $request, classification: $classification);
+		$this->writer->assignClassification(request: $request, classification: $classification);
 
 		$cause = new NominationCause(trigger: 'reclassify', actor: $request->actor, reason: $request->reason);
 		return $this->nominateFor(run: new NominationRun(object: $request->object, schema: $request->schema), cause: $cause);
@@ -257,15 +244,15 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 */
 	private function nominateDeclared(NominationRun $run, NominationCause $cause): array {
 		$derived = $this->derivation->derive(run: $run);
-		$block = $this->record->openBlock(status: $derived['status'], cause: $cause);
+		$block = $this->writer->openBlock(status: $derived['status'], cause: $cause);
 		if ($derived['status'] === self::STATUS_UNNOMINATABLE) {
 			$block['unnominatableReason'] = $derived['reason'];
 			return $this->recordUnnominatable(run: $run, block: $block);
 		}
 
 		$run->derived = $derived;
-		$block = $this->record->withRule(block: $block, derived: $derived);
-		$this->record->write(run: $run, block: $block);
+		$block = $this->writer->withRule(block: $block, derived: $derived);
+		$this->writer->write(run: $run, block: $block);
 
 		return $block;
 	}//end nominateDeclared()
@@ -284,8 +271,9 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 			. ' reached a terminal state and cannot be nominated: ' . $block['unnominatableReason']
 		);
 
-		$this->record->write(run: $run, block: $block);
+		$this->writer->write(run: $run, block: $block);
 
 		return $block;
 	}//end recordUnnominatable()
+
 }//end class

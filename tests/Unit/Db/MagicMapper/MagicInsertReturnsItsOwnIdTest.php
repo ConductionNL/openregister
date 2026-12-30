@@ -15,9 +15,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -28,9 +30,8 @@ use ReflectionClass;
  * reported the index row's id and queued its text extraction under an id that
  * belongs to another object (seen live on NC 34 + PostgreSQL 16: returned 354,
  * stored `_id` 305).
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
 class MagicInsertReturnsItsOwnIdTest extends TestCase {
 
 	public function testTheIdIsReadBeforeTheObjectIndexInserts(): void {
@@ -68,7 +69,6 @@ class MagicInsertReturnsItsOwnIdTest extends TestCase {
 	}//end testTheIdIsReadBeforeTheObjectIndexInserts()
 
 	private function setPrivate(object $object, string $name, mixed $value): void {
-		$property = new \ReflectionProperty(MagicMapper::class, $name);
-		$property->setValue($object, $value);
+		MagicMapperFields::set($name, $object, $value);
 	}//end setPrivate()
 }//end class

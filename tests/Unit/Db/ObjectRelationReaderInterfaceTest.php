@@ -27,14 +27,14 @@ use OCA\OpenRegister\Db\ObjectRelationMapper;
 use OCA\OpenRegister\Db\ObjectRelationMapperInterface;
 use OCA\OpenRegister\Db\ObjectRelationReaderInterface;
 use OCA\OpenRegister\Service\Relation\RelationGraphSources;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * An interface is no coverage target; these tests check its shape.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class ObjectRelationReaderInterfaceTest extends TestCase {
 
 	/**

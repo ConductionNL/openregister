@@ -57,6 +57,14 @@ class Version1Date20260901180000 extends SimpleMigrationStep {
 	private const TABLE_SEQUENCES = 'openregister_task_sequences';
 
 	/**
+	 * The file that describes the task sequences table: its columns in order, the unique uuid index and the
+	 * anchor and status indexes.
+	 *
+	 * @var string
+	 */
+	private const SEQUENCES_FILE = __DIR__ . '/task-sequences-table.json';
+
+	/**
 	 * The task table.
 	 */
 	private const TABLE_TASKS = 'openregister_tasks';
@@ -118,30 +126,11 @@ class Version1Date20260901180000 extends SimpleMigrationStep {
 			return;
 		}
 
-		$table = $schema->createTable(tableName: self::TABLE_SEQUENCES);
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('template_id', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('template_version', Types::INTEGER, ['notnull' => false]);
-		$table->addColumn('template_snapshot', Types::JSON, ['notnull' => false]);
-		$table->addColumn('anchor_object_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => false]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false]);
-		$table->addColumn('chain_key', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('requester_id', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('resolved_tier', Types::JSON, ['notnull' => false]);
-		$table->addColumn('position_cursor', Types::INTEGER, ['notnull' => true, 'default' => 1]);
-		$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 20]);
-		$table->addColumn('outcome', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('run_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('node_id', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('opened_at', Types::DATETIME_MUTABLE, ['notnull' => true]);
-		$table->addColumn('closed_at', Types::DATETIME_MUTABLE, ['notnull' => false]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'or_taskseq_uuid');
-		$table->addIndex(['anchor_object_uuid', 'template_id'], 'or_taskseq_anchor');
-		$table->addIndex(['status', 'template_id'], 'or_taskseq_status');
+		$table = (new MigrationData())->read(file: self::SEQUENCES_FILE);
+		(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(
+			schema: $schema,
+			tableName: self::TABLE_SEQUENCES
+		);
 	}//end createSequenceTable()
 
 	/**

@@ -54,14 +54,6 @@ final class NotificationTriggerValidator {
 	private const APP_EVENT_PATTERN = '/^[a-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)+$/D';
 
 	/**
-	 * The fault tables, read once from notification-trigger-faults.json: fault => [error code, sprintf format].
-	 * `faults` are formatted with the rule key first; `appEventFaults` with the rule key and the event (twice).
-	 *
-	 * @var array<string, array<string, array{0: string, 1: string}>>|null
-	 */
-	private static ?array $faultTables = null;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ScheduledFilterParser $filterParser Parser for scheduled filters; the sole authority on what one may say.
@@ -96,13 +88,13 @@ final class NotificationTriggerValidator {
 	/**
 	 * One code-and-message error.
 	 *
-	 * @param string            $fault A key of the `faults` table.
+	 * @param string            $fault A key of the `trigger` table in notification-faults.json.
 	 * @param array<int, mixed> $args  The values its format interpolates.
 	 *
 	 * @return array{code: string, message: string}
 	 */
 	private function fault(string $fault, array $args): array {
-		[$code, $format] = self::faultTable(name: 'faults')[$fault];
+		[$code, $format] = NotificationFaults::describe(table: 'trigger', fault: $fault);
 
 		return ['code' => $code, 'message' => sprintf($format, ...$args)];
 	}//end fault()
@@ -195,7 +187,7 @@ final class NotificationTriggerValidator {
 			return null;
 		}
 
-		[$code, $format] = self::faultTable(name: 'appEventFaults')[$fault];
+		[$code, $format] = NotificationFaults::describe(table: 'triggerAppEvent', fault: $fault);
 
 		return [
 			'code' => $code,
@@ -207,7 +199,7 @@ final class NotificationTriggerValidator {
 	}//end appEventError()
 
 	/**
-	 * What is wrong with an app event name, as a key of the `appEventFaults` table; null when nothing.
+	 * What is wrong with an app event name, as a key of the `triggerAppEvent` table in notification-faults.json; null when nothing.
 	 *
 	 * @param mixed $event The declared event name.
 	 *
@@ -226,7 +218,7 @@ final class NotificationTriggerValidator {
 	 *
 	 * @param string $event The declared event name.
 	 *
-	 * @return string|null A key of the `appEventFaults` table, or null.
+	 * @return string|null A key of the `triggerAppEvent` table in notification-faults.json, or null.
 	 */
 	private function appEventNameFault(string $event): ?string {
 		if (in_array($event, self::VALID_TRIGGERS, true) === true) {
@@ -446,22 +438,4 @@ final class NotificationTriggerValidator {
 
 		return $errors;
 	}//end clauseOperatorErrors()
-
-	/**
-	 * One of the validator's fault tables.
-	 *
-	 * @param string $name The table: faults or appEventFaults.
-	 *
-	 * @return array<string, array{0: string, 1: string}> The table.
-	 *
-	 * @spec exclude reader of the fault tables moved out of this class, no capability of its own
-	 */
-	private static function faultTable(string $name): array {
-		if (self::$faultTables === null) {
-			$json = (string) file_get_contents(__DIR__.'/notification-trigger-faults.json');
-			self::$faultTables = json_decode($json, true, 4, JSON_THROW_ON_ERROR);
-		}
-
-		return self::$faultTables[$name];
-	}//end faultTable()
 }//end class
