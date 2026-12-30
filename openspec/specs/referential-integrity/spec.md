@@ -304,6 +304,7 @@ Each integrity action MUST produce an audit trail entry via `ReferentialIntegrit
   - 1 for the person deletion with `action_type: referential_integrity.root_delete` and cascade counts
   - 3 for the order deletions with `action: referential_integrity.cascade_delete`
 - **AND** each cascade entry MUST include `triggeredBy: referential_integrity`, `triggerObject`, `triggerSchema`, and `property` in the `changed` metadata
+- @e2e exclude covered in part by tests/Unit/Service/Object/ObjectSoftRemovalTest.php::testACascadeDeleteIsAuditedWithItsActionAndContext (phpunit): a cascade delete writes one audit entry with action `referential_integrity.cascade_delete` and the cascade context it was given; the root entry with the cascade counts and the `triggeredBy`, `triggerObject`, `triggerSchema` and `property` fields are not asserted there
 
 #### Scenario: Audit RESTRICT block
 - **GIVEN** person deletion is blocked by RESTRICT
