@@ -5,7 +5,7 @@
  * @copyright 2026 Conduction B.V.
  */
 
-import { describeFlowRuns, flowRunsOf } from './objectFlowRuns.js'
+import { describeFlowRuns, flowRunsOf, objectAddress } from './objectFlowRuns.js'
 
 describe('flowRunsOf', () => {
 	it('groups rows by run, newest run first, nodes in step order', () => {
@@ -142,5 +142,13 @@ describe('describeFlowRuns', () => {
 			lastAt: '2026-10-01T10:00:00Z',
 			kept: false,
 		}))
+	})
+})
+
+describe('objectAddress', () => {
+	it('reads the section context, falling back on the object\'s @self', () => {
+		expect(objectAddress({ objectId: 'o', register: 'r', schema: 's' })).toEqual({ objectId: 'o', register: 'r', schema: 's' })
+		expect(objectAddress({ object: { '@self': { id: 'o', register: 5, schema: 7 } } })).toEqual({ objectId: 'o', register: '5', schema: '7' })
+		expect(objectAddress(null)).toEqual({ objectId: '', register: '', schema: '' })
 	})
 })

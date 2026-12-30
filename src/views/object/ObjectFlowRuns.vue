@@ -55,7 +55,7 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { unref } from 'vue'
 import { formatDateTime, shortUuid, statusLabel, statusVariant } from '../flows/flowDetail.js'
-import { describeFlowRuns, flowRunsOf } from './objectFlowRuns.js'
+import { describeFlowRuns, flowRunsOf, objectAddress } from './objectFlowRuns.js'
 
 /**
  * GET an OpenRegister API path; null when it does not answer.
@@ -94,13 +94,7 @@ export default {
 		 * @return {{objectId: string, register: string, schema: string}} The address.
 		 */
 		target() {
-			const context = unref(this.cnSectionContext) || {}
-			const self = context.object?.['@self'] || {}
-			return {
-				objectId: String(context.objectId || self.id || ''),
-				register: String(context.register || self.register || ''),
-				schema: String(context.schema || self.schema || ''),
-			}
+			return objectAddress(unref(this.cnSectionContext))
 		},
 
 		/**

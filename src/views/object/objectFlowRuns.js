@@ -111,12 +111,11 @@ export function flowRunsOf(rows) {
  * when the run cannot be read (retention removed it).
  *
  * @param {{run: string, nodes: Array<string>, lastAt: string, changes: number}} entry The listed run.
- * @param {object|null} record The run record, or null.
- * @param {object|null} flow The run's flow record, or null.
+ * @param {{record: object|null, flow: object|null}} read The run record and its flow record, each null when unreadable.
  * @return {object} The run with `kept`, `status` and `flowName`.
  * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md#7-frontend
  */
-function described(entry, record, flow) {
+function described(entry, { record, flow }) {
 	return {
 		...entry,
 		kept: record !== null,
@@ -146,6 +145,34 @@ export function describeFlowRuns(runs, read) {
 	return Promise.all(runs.map(async (entry) => {
 		const record = await read.run(entry.run)
 		const flow = record?.flowId ? await flowOf(String(record.flowId)) : null
-		return described(entry, record || null, flow || null)
+		return described(entry, { record: record || null, flow: flow || null })
 	}))
+}
+
+/**
+ * The first value that is set, as text.
+ *
+ * @param {...unknown} values Candidates, most preferred first.
+ * @return {string} The value, or the empty string.
+ * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md#7-frontend
+ */
+function firstSet(...values) {
+	return String(values.find(Boolean) || '')
+}
+
+/**
+ * Where an object lives, from a detail page's section context: its id,
+ * register and schema, falling back on the object's own `@self`.
+ *
+ * @param {object|null} context The section context.
+ * @return {{objectId: string, register: string, schema: string}} The address.
+ * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md#7-frontend
+ */
+export function objectAddress(context) {
+	const self = context?.object?.['@self'] || {}
+	return {
+		objectId: firstSet(context?.objectId, self.id),
+		register: firstSet(context?.register, self.register),
+		schema: firstSet(context?.schema, self.schema),
+	}
 }
