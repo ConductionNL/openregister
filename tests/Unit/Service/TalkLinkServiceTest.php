@@ -347,7 +347,7 @@ class TalkLinkServiceTest extends TestCase {
 		$this->talkAvailable(manager: $manager, participantService: $participantService);
 
 		try {
-			$this->service->invite(new ExternalInvitation('learner-record-7', 'room-xyz', 'guardian@example.test'));
+			$this->service->invite(new ExternalInvitation(new LinkedRoom('learner-record-7', 'room-xyz'), new TalkInvitee('guardian@example.test')));
 			$this->fail('an invite into an unlinked room must be refused');
 		} catch (Exception $e) {
 			$this->assertSame(404, $e->getCode());

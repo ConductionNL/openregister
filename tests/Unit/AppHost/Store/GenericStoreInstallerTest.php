@@ -601,7 +601,7 @@ class GenericStoreInstallerTest extends TestCase {
 			->method('setValueString')
 			->with('integriq', 'opencatalogi.registryUrl', 'https://registry.invalid');
 
-		$report = $this->installer->install($store, [
+		$report = $this->installer->install(self::plan($store), [
 			'components' => [
 				['op' => 'setAppConfig', 'app' => 'opencatalogi', 'key' => 'opencatalogi.registryUrl', 'value' => 'https://registry.invalid'],
 			],
