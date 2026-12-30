@@ -353,6 +353,7 @@ release:
 keep:
 - api-test-coverage.yml
 - backport.yml
+- component-files.yml
 - container-image.yml
 - dark-suites.yml
 - documentation.yml

@@ -94,6 +94,7 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
+	#[\Override]
 	public function push(FlowRunFrame $frame): void {
 		if ($frame->runUuid === null || trim($frame->runUuid) === '') {
 			$this->frames[] = null;
@@ -119,6 +120,7 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
+	#[\Override]
 	public function pop(): void {
 		array_pop($this->frames);
 	}//end pop()

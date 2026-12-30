@@ -46,14 +46,14 @@ final class PhotoAlbumReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container    Container for late-bound Photos classes.
-	 * @param IURLGenerator      $urlGenerator URL generator for deep links.
-	 * @param LinkServiceRuntime $runtime      Whether the app is enabled, the current user, and the logger.
+	 * @param ContainerInterface            $container    Container for late-bound Photos classes.
+	 * @param IURLGenerator                 $urlGenerator URL generator for deep links.
+	 * @param LinkServiceRuntimeInterface   $runtime      Whether the app is enabled, the current user, and the logger.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly IURLGenerator $urlGenerator,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 
@@ -124,22 +124,15 @@ final class PhotoAlbumReader {
 	public function albumInfo(AlbumLinkRun $run, string|null $requiredOwner = null): array|null {
 		$mapper = $this->albumMapper();
 		$album  = $this->findAlbum(mapper: $mapper, albumId: $run->albumId);
-		if ($album === null) {
+		if ($album === null || $this->ownedBy(album: $album, requiredOwner: $requiredOwner) === false) {
 			return null;
 		}
-
-		if ($requiredOwner !== null && $this->albumOwner(album: $album) !== $requiredOwner) {
-			return null;
-		}
-
-		$lastEdited = $this->lastEdited(album: $album);
-		$photoCount = $this->countPhotos(mapper: $mapper, run: $run);
 
 		return [
 			'name' => (string)$album->getTitle(),
 			'coverPhotoUrl' => $this->deepLink(albumName: (string)$album->getTitle()),
-			'photoCount' => $photoCount,
-			'lastEdited' => $lastEdited,
+			'photoCount' => $this->countPhotos(mapper: $mapper, run: $run),
+			'lastEdited' => $this->lastEdited(album: $album),
 		];
 	}//end albumInfo()
 
@@ -161,13 +154,23 @@ final class PhotoAlbumReader {
 			return [];
 		}
 
-		$needle = null;
-		if ($search !== null && $search !== '') {
-			$needle = mb_strtolower($search);
-		}
+		return $this->pickerRows(
+			albums: $this->albumsForUser(mapper: $mapper, uid: $uid),
+			needle: $this->searchNeedle(search: $search)
+		);
+	}//end pickerAlbums()
 
+	/**
+	 * Picker rows for the albums that are readable and pass the name filter.
+	 *
+	 * @param iterable<object> $albums NC Photos `AlbumInfo` instances.
+	 * @param string|null      $needle Lower-cased name-substring filter, or null.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function pickerRows(iterable $albums, ?string $needle): array {
 		$out = [];
-		foreach ($this->albumsForUser(mapper: $mapper, uid: $uid) as $album) {
+		foreach ($albums as $album) {
 			$row = $this->pickerRow(album: $album, needle: $needle);
 			if ($row !== null) {
 				$out[] = $row;
@@ -175,7 +178,7 @@ final class PhotoAlbumReader {
 		}
 
 		return $out;
-	}//end pickerAlbums()
+	}//end pickerRows()
 
 	/**
 	 * Build the NC Photos deep link for an album.
@@ -223,25 +226,65 @@ final class PhotoAlbumReader {
 	 *                                  album is unreadable or filtered out.
 	 */
 	private function pickerRow(object $album, ?string $needle): ?array {
+		$identity = $this->albumIdentity(album: $album);
+		if ($identity === null || $this->matchesNeedle(name: $identity['name'], needle: $needle) === false) {
+			return null;
+		}
+
+		$link = $this->deepLink(albumName: $identity['name']);
+		return [
+			'id' => $identity['id'],
+			'name' => $identity['name'],
+			'coverPhotoUrl' => $link,
+			'photoCount' => null,
+			'url' => $link,
+		];
+	}//end pickerRow()
+
+	/**
+	 * The lower-cased name filter for a picker search, or null when there is none.
+	 *
+	 * @param string|null $search The search text as typed.
+	 *
+	 * @return string|null
+	 */
+	private function searchNeedle(?string $search): ?string {
+		if ($search === null || $search === '') {
+			return null;
+		}
+
+		return mb_strtolower($search);
+	}//end searchNeedle()
+
+	/**
+	 * An album's id and name, or null when Photos cannot read them.
+	 *
+	 * @param object $album An NC Photos `AlbumInfo` instance.
+	 *
+	 * @return array{id:int,name:string}|null
+	 */
+	private function albumIdentity(object $album): ?array {
 		try {
-			$name = (string)$album->getTitle();
-			$id   = (int)$album->getId();
+			return [
+				'id' => (int)$album->getId(),
+				'name' => (string)$album->getTitle(),
+			];
 		} catch (Throwable $e) {
 			return null;
 		}
+	}//end albumIdentity()
 
-		if ($needle !== null && str_contains(mb_strtolower($name), $needle) === false) {
-			return null;
-		}
-
-		return [
-			'id' => $id,
-			'name' => $name,
-			'coverPhotoUrl' => $this->deepLink(albumName: $name),
-			'photoCount' => null,
-			'url' => $this->deepLink(albumName: $name),
-		];
-	}//end pickerRow()
+	/**
+	 * Whether an album name passes the picker's name filter.
+	 *
+	 * @param string      $name   The album name.
+	 * @param string|null $needle Lower-cased name-substring filter, or null for no filter.
+	 *
+	 * @return bool
+	 */
+	private function matchesNeedle(string $name, ?string $needle): bool {
+		return $needle === null || str_contains(mb_strtolower($name), $needle) === true;
+	}//end matchesNeedle()
 
 	/**
 	 * The uid of the album's owner, or null when Photos does not say.
@@ -257,6 +300,18 @@ final class PhotoAlbumReader {
 			return null;
 		}
 	}//end albumOwner()
+
+	/**
+	 * Whether the album belongs to the required owner; any album passes when no owner is required.
+	 *
+	 * @param object      $album         The Photos AlbumInfo.
+	 * @param string|null $requiredOwner The uid that must own the album, or null for any owner.
+	 *
+	 * @return bool
+	 */
+	private function ownedBy(object $album, ?string $requiredOwner): bool {
+		return $requiredOwner === null || $this->albumOwner(album: $album) === $requiredOwner;
+	}//end ownedBy()
 
 	/**
 	 * Look an album up in NC Photos, or null when it is missing or the lookup fails.

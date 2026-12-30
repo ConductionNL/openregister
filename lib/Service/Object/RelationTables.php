@@ -66,7 +66,7 @@ final class RelationTables {
 	 *
 	 * @return array<int, array{registerId: int, schemaId: int, uuids: array<int, string>}> One entry per table.
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/linked-entity-types/spec.md#requirement-related-objects-must-be-found-without-scanning-every-schema
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-related-objects-must-be-found-without-scanning-every-schema
 	 */
 	public function groups(array $objects): array {
 		$tables = [];
@@ -91,7 +91,7 @@ final class RelationTables {
 	 *
 	 * @return array{register: Register, schema: Schema}|null The pair, or null when either cannot be loaded.
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/linked-entity-types/spec.md#requirement-related-objects-must-be-found-without-scanning-every-schema
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-related-objects-must-be-found-without-scanning-every-schema
 	 */
 	public function pair(int $registerId, int $schemaId): ?array {
 		$key = $registerId.'_'.$schemaId;
@@ -233,7 +233,7 @@ final class RelationTables {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/linked-entity-types/spec.md#requirement-related-objects-must-be-found-without-scanning-every-schema
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-related-objects-must-be-found-without-scanning-every-schema
 	 */
 	private static function tableKey(ObjectEntity $object): ?string {
 		$registerId = $object->getRegister();

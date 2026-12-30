@@ -124,7 +124,7 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	private function announce(Response $response, SchemaChangelogEntryInterface $entry): void {
 		$response->addHeader(
