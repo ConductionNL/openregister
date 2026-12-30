@@ -29,7 +29,7 @@ use Psr\Log\NullLogger;
 /**
  * The store keeps what it is given and reads source files with a reader of its own.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 #[CoversClass(ImportPreviewStore::class)]
 class ImportPreviewStoreTest extends TestCase {

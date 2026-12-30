@@ -72,7 +72,7 @@ interface FileMetadataWriterInterface {
 	 *
 	 * @return File The updated entity.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-file-publication-window/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
 	 */
 	public function setPublicationWindowForFile(int $fileId, PublicationWindow $window): File;
 

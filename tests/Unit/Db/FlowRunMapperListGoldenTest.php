@@ -49,6 +49,17 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunActivitySummary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunFairShares::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunFlowCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunRetentionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunStoredColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunTableParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
 final class FlowRunMapperListGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

@@ -204,20 +204,19 @@ class NotificationDedupeStateMapper extends QBMapper {
 	 * The fingerprint holds the anchor value the reminder is armed from; the
 	 * sent count and the stop reason ride alongside it.
 	 *
-	 * @param NotificationDedupeKey $key        The (schema, rule, object) triple.
-	 * @param ReminderProgress      $progress   The progress to store.
-	 * @param DateTime              $now        The evaluation moment (UTC).
-	 * @param bool                  $dispatched True when this evaluation sent a reminder.
+	 * @param NotificationDedupeKey $key      The (schema, rule, object) triple.
+	 * @param ReminderSighting      $sighting The progress to store, and the sighting: the fingerprint,
+	 *                                        the evaluation moment (UTC) and whether it sent a reminder.
 	 *
 	 * @return NotificationDedupeState The stored row.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	public function recordReminder(NotificationDedupeKey $key, ReminderProgress $progress, DateTime $now, bool $dispatched): NotificationDedupeState {
-		$sighting = new DedupeSighting(fingerprint: $progress->fingerprint, now: $now, dispatched: $dispatched);
+	public function recordReminder(NotificationDedupeKey $key, ReminderSighting $sighting): NotificationDedupeState {
+		$progress = $sighting->progress;
 		$existing = $this->findByKey(key: $key);
-		$entity   = ($existing ?? $this->newState(key: $key, sighting: $sighting));
-		self::applySighting(entity: $entity, sighting: $sighting);
+		$entity   = ($existing ?? $this->newState(key: $key, sighting: $sighting->seen));
+		self::applySighting(entity: $entity, sighting: $sighting->seen);
 		$entity->setReminderSent($progress->sent);
 		$entity->setReminderStopped($progress->stopped);
 		if ($existing === null) {

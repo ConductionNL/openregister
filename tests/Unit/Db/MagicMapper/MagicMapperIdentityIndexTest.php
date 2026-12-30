@@ -25,6 +25,7 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
@@ -51,6 +52,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes::class)]
 class MagicMapperIdentityIndexTest extends TestCase {
 
 	/**
@@ -104,7 +106,7 @@ class MagicMapperIdentityIndexTest extends TestCase {
 		$this->db->method('prepare')->willReturn($prepared);
 
 		$this->logger = $this->createMock(LoggerInterface::class);
-		return new MagicTableIndexer($this->db, $this->logger, new MagicPgTrgmProbe($this->db, $this->logger));
+		return new MagicTableIndexer(new MagicPostgresIndexes($this->db, $this->logger, new MagicPgTrgmProbe($this->db, $this->logger)));
 	}//end indexer()
 
 	/**

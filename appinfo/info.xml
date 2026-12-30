@@ -544,6 +544,9 @@ Vrij en open source onder de EUPL-licentie.
 			     schema provider, upstream release and licence (REQ-SIE-009). Idempotent: a migrated
 			     block names its provider and is skipped. -->
 			<step>OCA\OpenRegister\Repair\MigrateImportSourceSnapshots</step>
+			<!-- Moves the stored maxFileSizeMB into textExtraction.maxBytes (REQ-LFH-001).
+			     Idempotent: settings without the legacy key are not written. -->
+			<step>OCA\OpenRegister\Repair\MigrateTextExtractionCeiling</step>
 		</post-migration>
 		<install>
 			<!-- FIRST, before any step writes an audit row: a fresh install runs the

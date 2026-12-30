@@ -260,8 +260,8 @@ class AppLinkServicesGoldenTest extends TestCase {
 		$mapper->method('findByObject')->willReturnCallback(
 			function (string $uuid, ListQuery $query) use ($rows) {
 				$limit  = $query->limit;
-				$offset = ($query->offset ?? 0);
-				$this->record('findByObjectUuid(' . $uuid . ', ' . $limit . ', ' . $offset . ')');
+				$offset = (int)$query->offset;
+				$this->record('findByObject(' . $uuid . ', ' . $limit . ', ' . $offset . ')');
 				$links = [];
 				for ($i = $offset; $i < min($rows, $offset + $limit); $i++) {
 					$link = new EmailLink();

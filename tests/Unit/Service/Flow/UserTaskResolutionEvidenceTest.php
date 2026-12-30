@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-typed-principals/tasks.md
+ * @spec openspec/specs/flow-typed-principals/spec.md#requirement-authorisation-to-answer-is-resolver-backed
  */
 
 declare(strict_types=1);

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Integration;
  * and render modes, and a provider for a data-provider leaf. Each refusal names the leaf and
  * what is wrong with it, so LeafRegistry can log it and skip the leaf.
  *
- * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md
  */
 final class LeafRefusal {
 
@@ -43,7 +43,7 @@ final class LeafRefusal {
 	 *
 	 * @return string|null The warning to log, or null when the leaf is sound.
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public function forLeaf(LeafDescriptor $descriptor, ?IntegrationProvider $provider): ?string {
 		return $this->identityRefusal(descriptor: $descriptor)

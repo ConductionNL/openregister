@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Query\PropertyReadGuard;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Rbac\RevealMaskRun;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\RevealRecording;
@@ -153,7 +154,7 @@ class ExplicitRevealReReviewTest extends TestCase {
 		$reveal->grantFor(objectId: '42', reveal: 'citizenServiceNumber');
 		$masker = new ExplicitRevealMasker($reveal, $properties, $this->createMock(IUserSession::class), new RevealRecording($this->createMock(LoggerInterface::class)));
 
-		[$byId] = $masker->maskObject(schema: $this->schema(), object: ['id' => '42', 'citizenServiceNumber' => self::BSN], objectIds: ['42']);
+		[$byId] = $masker->mask(run: new RevealMaskRun(schema: $this->schema(), object: ['id' => '42', 'citizenServiceNumber' => self::BSN], objectIds: ['42']));
 		$this->assertSame('*****7609', $byId['citizenServiceNumber']);
 
 		$reveal->grantFor(objectId: self::UUID, reveal: 'citizenServiceNumber');

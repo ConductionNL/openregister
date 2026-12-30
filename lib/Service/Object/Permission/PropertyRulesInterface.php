@@ -26,7 +26,7 @@ use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
 /**
  * The property rules of a schema: its read-only properties, its property authorisations and its state-field rules.
  *
- * A role of {@see \OCA\OpenRegister\Service\PropertyRbacHandlerInterface}, which extends it.
+ * A role of {@see \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface}, which extends it.
  */
 interface PropertyRulesInterface {
 

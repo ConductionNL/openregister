@@ -24,11 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowFiringOrigin;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
+use OCA\OpenRegister\Service\Flow\FlowTrigger;
 use OCA\OpenRegister\Service\Flow\FlowTriggerFilter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
 final class FlowTriggerFilterTest extends TestCase {
 
 	private FlowTriggerFilter $filter;
@@ -61,10 +64,10 @@ final class FlowTriggerFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFlowWithoutAMatchingTriggerIsAccepted(): void {
-		$this->assertTrue($this->filter->accepts(graph: null, event: 'object.updated', context: []));
-		$this->assertTrue($this->filter->accepts(graph: ['nodes' => [], 'edges' => []], event: 'object.updated', context: []));
+		$this->assertTrue($this->filter->accepts(graph: null, trigger: new FlowTrigger(event: 'object.updated', context: [])));
+		$this->assertTrue($this->filter->accepts(graph: ['nodes' => [], 'edges' => []], trigger: new FlowTrigger(event: 'object.updated', context: [])));
 		$this->assertTrue(
-			$this->filter->accepts(graph: $this->graph(['event' => 'object.created', 'changedFields' => ['a']]), event: 'object.updated', context: ['changedFields' => []])
+			$this->filter->accepts(graph: $this->graph(['event' => 'object.created', 'changedFields' => ['a']]), trigger: new FlowTrigger(event: 'object.updated', context: ['changedFields' => []]))
 		);
 	}//end testAFlowWithoutAMatchingTriggerIsAccepted()
 
@@ -76,11 +79,11 @@ final class FlowTriggerFilterTest extends TestCase {
 	public function testTheVisibilityFilterMatchesOnlyListedVisibilities(): void {
 		$graph = $this->graph(['event' => 'object.updated', 'visibility' => ['public']]);
 
-		$this->assertTrue($this->filter->accepts(graph: $graph, event: 'object.updated', context: ['visibility' => 'public']));
-		$this->assertFalse($this->filter->accepts(graph: $graph, event: 'object.updated', context: ['visibility' => 'internal']));
-		$this->assertFalse($this->filter->accepts(graph: $graph, event: 'object.updated', context: []));
+		$this->assertTrue($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: ['visibility' => 'public'])));
+		$this->assertFalse($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: ['visibility' => 'internal'])));
+		$this->assertFalse($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: [])));
 		$this->assertTrue(
-			$this->filter->accepts(graph: $this->graph(['event' => 'object.updated']), event: 'object.updated', context: ['visibility' => 'internal'])
+			$this->filter->accepts(graph: $this->graph(['event' => 'object.updated']), trigger: new FlowTrigger(event: 'object.updated', context: ['visibility' => 'internal']))
 		);
 	}//end testTheVisibilityFilterMatchesOnlyListedVisibilities()
 
@@ -94,15 +97,15 @@ final class FlowTriggerFilterTest extends TestCase {
 		$reopening = ['action' => 'reopen', 'from' => 'closed', 'to' => 'open'];
 
 		$toClosed = $this->graph(['event' => 'object.transitioned', 'transition' => ['to' => ['closed']]]);
-		$this->assertTrue($this->filter->accepts(graph: $toClosed, event: 'object.transitioned', context: $closing));
-		$this->assertFalse($this->filter->accepts(graph: $toClosed, event: 'object.transitioned', context: $reopening));
+		$this->assertTrue($this->filter->accepts(graph: $toClosed, trigger: new FlowTrigger(event: 'object.transitioned', context: $closing)));
+		$this->assertFalse($this->filter->accepts(graph: $toClosed, trigger: new FlowTrigger(event: 'object.transitioned', context: $reopening)));
 
 		$all = $this->graph(['event' => 'object.transitioned', 'transition' => ['actions' => ['close'], 'from' => ['open'], 'to' => ['closed', 'rejected']]]);
-		$this->assertTrue($this->filter->accepts(graph: $all, event: 'object.transitioned', context: $closing));
-		$this->assertFalse($this->filter->accepts(graph: $all, event: 'object.transitioned', context: ['from' => 'draft'] + $closing));
+		$this->assertTrue($this->filter->accepts(graph: $all, trigger: new FlowTrigger(event: 'object.transitioned', context: $closing)));
+		$this->assertFalse($this->filter->accepts(graph: $all, trigger: new FlowTrigger(event: 'object.transitioned', context: ['from' => 'draft'] + $closing)));
 
 		$any = $this->graph(['event' => 'object.transitioned', 'transition' => []]);
-		$this->assertTrue($this->filter->accepts(graph: $any, event: 'object.transitioned', context: $reopening));
+		$this->assertTrue($this->filter->accepts(graph: $any, trigger: new FlowTrigger(event: 'object.transitioned', context: $reopening)));
 	}//end testTheTransitionFilterMatchesEveryListItHolds()
 
 	/**
@@ -112,11 +115,11 @@ final class FlowTriggerFilterTest extends TestCase {
 	 */
 	public function testChangedFieldsNeedsAWatchedFieldToHaveChanged(): void {
 		$watching = $this->graph(['event' => 'object.updated', 'changedFields' => ['omschrijving']]);
-		$this->assertTrue($this->filter->accepts(graph: $watching, event: 'object.updated', context: ['changedFields' => ['status', 'omschrijving']]));
-		$this->assertFalse($this->filter->accepts(graph: $watching, event: 'object.updated', context: ['changedFields' => ['categorie']]));
-		$this->assertFalse($this->filter->accepts(graph: $watching, event: 'object.updated', context: ['changedFields' => []]));
-		$this->assertFalse($this->filter->accepts(graph: $watching, event: 'object.updated', context: []));
-		$this->assertFalse($this->filter->accepts(graph: $watching, event: 'object.updated', context: ['changedFields' => 'omschrijving']));
+		$this->assertTrue($this->filter->accepts(graph: $watching, trigger: new FlowTrigger(event: 'object.updated', context: ['changedFields' => ['status', 'omschrijving']])));
+		$this->assertFalse($this->filter->accepts(graph: $watching, trigger: new FlowTrigger(event: 'object.updated', context: ['changedFields' => ['categorie']])));
+		$this->assertFalse($this->filter->accepts(graph: $watching, trigger: new FlowTrigger(event: 'object.updated', context: ['changedFields' => []])));
+		$this->assertFalse($this->filter->accepts(graph: $watching, trigger: new FlowTrigger(event: 'object.updated', context: [])));
+		$this->assertFalse($this->filter->accepts(graph: $watching, trigger: new FlowTrigger(event: 'object.updated', context: ['changedFields' => 'omschrijving'])));
 	}//end testChangedFieldsNeedsAWatchedFieldToHaveChanged()
 
 	/**
@@ -125,7 +128,7 @@ final class FlowTriggerFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnfilteredTriggerAcceptsEverything(): void {
-		$this->assertTrue($this->filter->accepts(graph: $this->graph(['event' => 'object.updated']), event: 'object.updated', context: []));
+		$this->assertTrue($this->filter->accepts(graph: $this->graph(['event' => 'object.updated']), trigger: new FlowTrigger(event: 'object.updated', context: [])));
 	}//end testAnUnfilteredTriggerAcceptsEverything()
 
 	/**
@@ -137,8 +140,8 @@ final class FlowTriggerFilterTest extends TestCase {
 		$graph = $this->graph(['event' => 'object.updated', 'changedFields' => ['a']]);
 		$graph['nodes'][] = ['id' => 't2', 'type' => 'openregister.trigger-object', 'config' => ['event' => 'object.updated', 'changedFields' => ['b']]];
 
-		$this->assertTrue($this->filter->accepts(graph: $graph, event: 'object.updated', context: ['changedFields' => ['b']]));
-		$this->assertFalse($this->filter->accepts(graph: $graph, event: 'object.updated', context: ['changedFields' => ['c']]));
+		$this->assertTrue($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: ['changedFields' => ['b']])));
+		$this->assertFalse($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: ['changedFields' => ['c']])));
 	}//end testOneAcceptingTriggerOfSeveralIsEnough()
 
 	/**
@@ -150,9 +153,9 @@ final class FlowTriggerFilterTest extends TestCase {
 		$writer = 'aaaaaaaa-1111-4111-8111-111111111111';
 		$graph = $this->graph(['event' => 'object.created', 'ignoreWritesFrom' => [strtoupper($writer)]]);
 
-		$this->assertFalse($this->filter->accepts(graph: $graph, event: 'object.created', context: [FlowFiringOrigin::FLOW => $writer]));
-		$this->assertTrue($this->filter->accepts(graph: $graph, event: 'object.created', context: [FlowFiringOrigin::FLOW => 'bbbbbbbb-2222-4222-8222-222222222222']));
-		$this->assertTrue($this->filter->accepts(graph: $graph, event: 'object.created', context: []));
+		$this->assertFalse($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.created', context: [FlowFiringOrigin::FLOW => $writer])));
+		$this->assertTrue($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.created', context: [FlowFiringOrigin::FLOW => 'bbbbbbbb-2222-4222-8222-222222222222'])));
+		$this->assertTrue($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.created', context: [])));
 	}//end testIgnoreWritesFromMatchesTheWriterByUuid()
 
 	/**
@@ -170,12 +173,35 @@ final class FlowTriggerFilterTest extends TestCase {
 		$graph  = $this->graph(['event' => 'object.updated', 'ignoreWritesFrom' => ['issue-sync']]);
 
 		$fromHolder = [FlowFiringOrigin::FLOW => $writer, FlowTriggerFilter::HOLDER => 'holder-flow'];
-		$this->assertFalse($filter->accepts(graph: $graph, event: 'object.updated', context: $fromHolder));
-		$this->assertTrue($filter->accepts(graph: $graph, event: 'object.updated', context: [FlowFiringOrigin::FLOW => $writer, FlowTriggerFilter::HOLDER => 'other-flow']));
-		$this->assertTrue($filter->accepts(graph: $graph, event: 'object.updated', context: [FlowFiringOrigin::FLOW => $writer]));
-		$this->assertTrue($this->filter->accepts(graph: $graph, event: 'object.updated', context: $fromHolder));
+		$this->assertFalse($filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: $fromHolder)));
+		$this->assertTrue($filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: [FlowFiringOrigin::FLOW => $writer, FlowTriggerFilter::HOLDER => 'other-flow'])));
+		$this->assertTrue($filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: [FlowFiringOrigin::FLOW => $writer])));
+		$this->assertTrue($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: $fromHolder)));
 	}//end testIgnoreWritesFromResolvesASlugFromTheHolderFlow()
 
+	/**
+	 * A malformed node is skipped, a trigger for another event is not consulted, and an empty `ignoreWritesFrom` entry names no writer.
+	 *
+	 * @return void
+	 */
+	public function testMalformedNodesAndOtherEventsAreSkippedAndAnEmptyEntryNamesNoWriter(): void {
+		$graph             = $this->graph(['event' => 'object.updated', 'visibility' => ['public']]);
+		$graph['nodes'][]  = 'not-a-node';
+		$graph['nodes'][]  = ['type' => 'openregister.trigger-object', 'config' => ['event' => 'object.created', 'visibility' => ['never']]];
+		$context           = ['visibility' => 'public'];
+
+		$this->assertTrue($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: $context)));
+		$this->assertFalse($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: ['visibility' => 'private'])));
+
+		$ignoring = $this->graph(['event' => 'object.updated', 'ignoreWritesFrom' => ['']]);
+		$this->assertTrue($this->filter->accepts(graph: $ignoring, trigger: new FlowTrigger(event: 'object.updated', context: [FlowFiringOrigin::FLOW => ''])));
+	}//end testMalformedNodesAndOtherEventsAreSkippedAndAnEmptyEntryNamesNoWriter()
+
+	/**
+	 * Only a filtered event, or a change a flow run wrote, needs the graph.
+	 *
+	 * @return void
+	 */
 	public function testOnlyAFilteredEventOrAFlowWrittenChangeNeedsTheGraph(): void {
 		$this->assertTrue($this->filter->needsGraph(event: 'object.updated', context: []));
 		$this->assertTrue($this->filter->needsGraph(event: 'object.noteAdded', context: []));

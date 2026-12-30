@@ -61,11 +61,7 @@ final class AggregateReducers {
 		$groups = [];
 		foreach (array_values($items) as $index => $item) {
 			$json = (array)($item[FlowItems::JSON] ?? []);
-			$key  = [];
-			foreach ($groupBy as $path) {
-				$key[$path] = FlowFieldPath::read(json: $json, path: $path);
-			}
-
+			$key  = self::groupKey(json: $json, groupBy: $groupBy);
 			$hash = json_encode($key);
 			$groups[$hash] ??= ['key' => $key, 'records' => [], 'first' => $index];
 			$groups[$hash]['records'][] = $json;
@@ -73,6 +69,25 @@ final class AggregateReducers {
 
 		return array_values($groups);
 	}//end groups()
+
+	/**
+	 * The group fields of one item's json, by path.
+	 *
+	 * @param array             $json    The item's json.
+	 * @param array<int,string> $groupBy The group field paths.
+	 *
+	 * @return array<string, mixed> The values at the group paths.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-item-aggregation/spec.md
+	 */
+	private static function groupKey(array $json, array $groupBy): array {
+		$key = [];
+		foreach ($groupBy as $path) {
+			$key[$path] = FlowFieldPath::read(json: $json, path: $path);
+		}
+
+		return $key;
+	}//end groupKey()
 
 	/**
 	 * One group reduced to one record: the group fields at their paths plus every reducer's output.
@@ -236,16 +251,12 @@ final class AggregateReducers {
 			return $values;
 		}
 
-		$seen = [];
-		$out  = [];
+		// Keyed by encoding, so the first of each repeat keeps its place; wrapped, so a null value counts as seen.
+		$out = [];
 		foreach ($values as $value) {
-			$hash = json_encode($value);
-			if (isset($seen[$hash]) === false) {
-				$seen[$hash] = true;
-				$out[]       = $value;
-			}
+			$out[json_encode($value)] ??= [$value];
 		}
 
-		return $out;
+		return array_column(array_values($out), 0);
 	}//end collect()
 }//end class

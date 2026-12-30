@@ -44,26 +44,26 @@ class DeferredObjectEventJobQuietTest extends TestCase {
 	 */
 	private function dispatched(array $argument): array {
 		$seen = [];
-		$events = $this->createMock(IEventDispatcher::class);
+		$events = $this->createMock(originalClassName: IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(static function (object $event) use (&$seen): void {
 			$seen[] = $event;
 		});
 
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
 		$objects->method('find')->willReturn(new ObjectEntity());
 
 		$job = new DeferredObjectEventJob(
-			$this->createMock(ITimeFactory::class),
-			new DeferredObjectEventLookup(
+			time: $this->createMock(originalClassName: ITimeFactory::class),
+			lookup: new DeferredObjectEventLookup(
 				catalog: new SchemaCatalog(
-					registers: $this->createMock(RegisterMapperInterface::class),
-					schemas: $this->createMock(SchemaMapperInterface::class),
+					registers: $this->createMock(originalClassName: RegisterMapperInterface::class),
+					schemas: $this->createMock(originalClassName: SchemaMapperInterface::class),
 					tables: $objects
 				),
-				snapshots: $this->createMock(DeferredEventSnapshots::class)
+				snapshots: $this->createMock(originalClassName: DeferredEventSnapshots::class)
 			),
-			new DeferredObjectEventActor($this->createMock(IUserSession::class), $this->createMock(IUserManager::class)),
-			new DeferredObjectEventPlatform($events, new NullLogger())
+			actor: new DeferredObjectEventActor(userSession: $this->createMock(originalClassName: IUserSession::class), userManager: $this->createMock(originalClassName: IUserManager::class)),
+			platform: new DeferredObjectEventPlatform(eventDispatcher: $events, logger: new NullLogger())
 		);
 
 		$method = new \ReflectionMethod(DeferredObjectEventJob::class, 'run');
@@ -74,18 +74,18 @@ class DeferredObjectEventJobQuietTest extends TestCase {
 	}//end dispatched()
 
 	public function testAQuietWritesDeferredEventIsQuiet(): void {
-		$seen = $this->dispatched(['uuid' => 'u-1', 'action' => 'created', 'quiet' => true]);
+		$seen = $this->dispatched(argument: ['uuid' => 'u-1', 'action' => 'created', 'quiet' => true]);
 
-		$this->assertCount(1, $seen);
-		$this->assertInstanceOf(ObjectCreatedEvent::class, $seen[0]);
-		$this->assertTrue($seen[0]->isQuiet());
-		$this->assertFalse((new QuietWrites())->active(), 'the job closes the scope after the dispatch');
+		$this->assertCount(expectedCount: 1, haystack: $seen);
+		$this->assertInstanceOf(expected: ObjectCreatedEvent::class, actual: $seen[0]);
+		$this->assertTrue(condition: $seen[0]->isQuiet());
+		$this->assertFalse(condition: (new QuietWrites())->active(), message: 'the job closes the scope after the dispatch');
 	}
 
 	public function testAnOrdinaryDeferredEventIsNotQuiet(): void {
-		$seen = $this->dispatched(['uuid' => 'u-1', 'action' => 'created']);
+		$seen = $this->dispatched(argument: ['uuid' => 'u-1', 'action' => 'created']);
 
-		$this->assertCount(1, $seen);
-		$this->assertFalse($seen[0]->isQuiet());
+		$this->assertCount(expectedCount: 1, haystack: $seen);
+		$this->assertFalse(condition: $seen[0]->isQuiet());
 	}
 }

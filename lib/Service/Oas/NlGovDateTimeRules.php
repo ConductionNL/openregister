@@ -159,7 +159,7 @@ final class NlGovDateTimeRules {
 		$this->checkStringType(schema: $schema, path: $path);
 		foreach (['example', 'default'] as $key) {
 			if (is_string($schema[$key] ?? null) === true) {
-				$this->checkValue(format: $format, value: $schema[$key], path: $path.'.'.$key);
+				$this->checkValue(format: $format, at: ['path' => $path.'.'.$key, 'value' => $schema[$key]]);
 			}
 		}
 	}//end checkFormat()
@@ -204,13 +204,13 @@ final class NlGovDateTimeRules {
 	/**
 	 * Check one example or default against its RFC 3339 format.
 	 *
-	 * @param string $format The format.
-	 * @param string $value  The value.
-	 * @param string $path   Where it is in the document.
+	 * @param string                              $format The format.
+	 * @param array{path: string, value: string}  $at     The value, and where it is in the document.
 	 *
 	 * @return void
 	 */
-	private function checkValue(string $format, string $value, string $path): void {
+	private function checkValue(string $format, array $at): void {
+		['path' => $path, 'value' => $value] = $at;
 		if (preg_match(self::RFC_FORMATS[$format], $value) === 1) {
 			return;
 		}

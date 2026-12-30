@@ -151,6 +151,26 @@ async function mounted(state) {
 }
 
 describe('OperationsConsoleIndex tables', () => {
+	let localeSpy
+
+	beforeEach(() => {
+		// The reader's locale differs per machine; pin it so the snapshot does not.
+		localeSpy = jest.spyOn(Date.prototype, 'toLocaleString').mockImplementation(function () {
+			return `locale(${this.toISOString().slice(0, 16)})`
+		})
+	})
+
+	afterEach(() => {
+		localeSpy.mockRestore()
+	})
+
+	it('shows a run start in the reader locale, and an unreadable start as given', async () => {
+		const wrapper = await mounted({ runs: [{ id: 1, name: 'a', started: '2026-11-01T10:00:00Z' }, { id: 2, name: 'b', started: 'not a date' }] })
+		const rows = tableText(wrapper)[0].rows
+		expect(rows[0][1]).toBe('locale(2026-11-01T10:00)')
+		expect(rows[1][1]).toBe('not a date')
+	})
+
 	it('shows the jobs, notification outcomes, erroring rules and runs', async () => {
 		const wrapper = await mounted(FILLED)
 		expect(tableText(wrapper)).toMatchSnapshot()

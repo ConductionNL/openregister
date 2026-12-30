@@ -65,8 +65,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Party\PartyDefinition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Party\PartyMergeRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyNames::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectDeletingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletingEvent::class)]
 final class A29DeleteGuardsGoldenTest extends TestCase {
 
 	/**

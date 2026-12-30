@@ -32,7 +32,7 @@ use Opis\JsonSchema\ValidationContext;
  * with stopAtFirstError off every branch is validated and every failing one
  * is a sub-error, as Ajv reports with `allErrors`.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
  */
 final class AllErrorsAllOfKeyword extends AllOfKeyword {
 
@@ -41,7 +41,7 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 	 *
 	 * @param AllOfKeyword $keyword The keyword Opis parsed.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	public function __construct(AllOfKeyword $keyword) {
 		parent::__construct(value: $keyword->value);
@@ -55,7 +55,7 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 	 *
 	 * @return ValidationError|null The error, or null when every branch holds.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	#[\Override]
 	public function validate(ValidationContext $context, Schema $schema): ?ValidationError {
@@ -87,7 +87,7 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 	 *
 	 * @return array<int, ValidationError> The errors, by branch index.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	private function falseBranchErrors(ValidationContext $context, Schema $schema): array {
 		$errors = [];
@@ -113,7 +113,7 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 	 *
 	 * @return array<int, ValidationError> The failing branches' errors, by branch index.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	private function schemaBranchErrors(ValidationContext $context): array {
 		$object = $this->createArrayObject(context: $context);
@@ -142,7 +142,7 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 	 *
 	 * @return mixed The branch, a Schema once loaded.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	private function loadedBranch(ValidationContext $context, int $index): mixed {
 		$value = $this->value[$index];

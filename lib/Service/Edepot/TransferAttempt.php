@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\Edepot\Transport\TransportInterface;
  * the transfer list as the attempt changes it and the objects the attempt
  * (re)sends, so the steps of the attempt take the run instead of both.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferAttempt {
 
@@ -84,7 +84,7 @@ final class TransferAttempt {
 	 *
 	 * @return array<string,mixed> The transfer list with the appended attempt.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 *   (Requirement: Append-only attempt records)
 	 */
 	public function recordOutcome(string $outcome, ?string $error): array {

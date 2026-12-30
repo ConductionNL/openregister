@@ -134,6 +134,25 @@ class DeclaredGroupRightsTest extends TestCase {
 		$this->assertSame('woo-beheer', $rights->groupOf(['group' => 'woo-beheer']));
 	}
 
+	public function testEachOwnerIsListedBySlugAndADefinitionThatIsNoObjectIsSkipped(): void {
+		$rights = new DeclaredGroupRights(new RbacGroupCollector());
+
+		$declared = $rights->fromDocument([
+			'components' => [
+				'schemas'   => [
+					'Case'  => ['slug' => 'Zaak', 'authorization' => ['read' => [['group' => 'kcc']]]],
+					'Note'  => [],
+					'Loose' => 'not a definition',
+					'Blank' => ['slug' => ''],
+				],
+				'registers' => 'not a map',
+			],
+		]);
+
+		$this->assertSame(['zaak' => ['read' => [['group' => 'kcc']]], 'note' => []], $declared['schemas']);
+		$this->assertSame([], $declared['registers']);
+	}
+
 	private function importHandler(IAppConfig $config): ImportHandler {
 		return new ImportHandler(
 			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(

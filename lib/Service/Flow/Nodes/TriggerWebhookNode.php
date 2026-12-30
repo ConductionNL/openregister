@@ -314,7 +314,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 * @throws InvalidArgumentException When it names no existing acting identity, an unknown authentication method, or a
 	 *                                  malformed response, verification profile, delivery-id rule or challenge.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {

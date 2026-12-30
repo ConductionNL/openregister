@@ -37,7 +37,7 @@ use ReflectionClassConstant;
 /**
  * Every descriptor of OpenRegister that imports under an id of its own, and the repair step that imports it.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Configuration\DescriptorConfigIds::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

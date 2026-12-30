@@ -720,6 +720,35 @@ A template MAY declare `parameters` (`name`, `type` of string, integer, number, 
 - WHEN the schedule stores parameter values
 - THEN each run uses them
 
+### Requirement: A grouped report section MUST support several metrics
+A grouped section MAY list several metrics (`metrics`) and MUST then answer as a table with the groups as rows and one column per metric. A section that lists a metric the engine does not know, a metric without its field, or an empty list MUST be refused before anything is read.
+
+#### Scenario: Several metrics per group
+- GIVEN a grouped section with COUNT, AVG of a duration and SUM of an amount
+- WHEN it renders
+- THEN each group is one row with one column per metric, in the order configured
+
+#### Scenario: A malformed metric list
+- GIVEN a grouped section that lists an unknown metric or a sum without its field
+- WHEN the template is generated
+- THEN it is refused before anything is read
+
+### Requirement: Every report writer renders a pivot section
+
+A grouped section with `groupBy` and `columnBy` MUST render as a cross table in every export format: csv, xlsx, ods, html and pdf. The section answers its pivot as a table with named columns, and every writer renders that table.
+
+#### Scenario: A pivot renders in every writer
+
+- GIVEN a grouped section with `groupBy` and `columnBy`, and its row and column totals
+- WHEN `ReportRenderService` renders csv, xlsx, ods, html and pdf
+- THEN each shows the rows, one column per `columnBy` value and the totals
+
+#### Scenario: A pair without objects
+
+- GIVEN a pivot where one (row, column) pair has no objects
+- WHEN the section renders
+- THEN that cell is 0 for count and sum, and empty for avg, min and max
+
 ### Requirement: Calculated metrics MUST combine aggregations per group and annualise
 A `metric` section MAY name `groupBy`; its expression is then evaluated per value of that field, with every aggregation in it grouped on that field and run once. A group an aggregation has no row for counts as 0, and a division by zero is empty for that group. `ANNUALISE(expr [, period])` multiplies its expression by 12 for `'month'` (the default), 4 for `'quarter'` and 52 for `'week'`. The result rounds to the section's `decimals`. No part of an expression is evaluated as code. A grouped metric returns its figures as the section's ordinary `groups` rows (`key`, `value`), so every writer (csv, xlsx, ods, html, pdf) renders it the way it renders any grouped section, with no writer change.
 
@@ -772,6 +801,17 @@ A report section of source `objects` MAY declare `scope: instance`, on the secti
 - **WHEN** the section is read for a report
 - **THEN** it is refused with the existing message
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportSectionSourceTest::testASectionWithoutAScopeIsStillRefused
+
+### Requirement: A template keeps its run-time parameters through an import
+
+The `report-templates` schema MUST declare `parameters` so that a template shipped as a seed object keeps the parameters its filters name with `{"$param": "<name>"}`, and a render can bind them.
+
+#### Scenario: A shipped template keeps its parameters
+- **GIVEN** a template seed object with `parameters: [{name: administrationId, type: string, required: true}]` and a filter `{"$param": "administrationId"}`
+- **WHEN** the register is imported and the object is read back
+- **THEN** `parameters` is still on the object
+- **AND** `POST /api/reports/generate` with `parameters: {administrationId: ...}` binds it
+- @e2e exclude an HTTP contract with no screen of its own; asserted end to end by newman:tests/integration/openregister-report-template-parameters.postman_collection.json (import, read back, render bound and refused) and by phpunit:Search\Service\Reporting\ReportTemplatesRegisterTest::testTheSchemaDeclaresRunTimeParameters
 
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.

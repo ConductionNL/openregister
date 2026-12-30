@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleTransientInputsInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCP\IL10N;
@@ -142,11 +143,7 @@ final class ObjectWriteLifecycleImport {
 			return;
 		}
 
-		if ($this->services->move === null) {
-			throw new RuntimeException($this->l10n->t('This object-write step imports lifecycle states, and this OpenRegister cannot.'));
-		}
-
-		$this->services->move->moveOffTheEdgesWith(
+		$this->offEdgeMove()->moveOffTheEdgesWith(
 			objectId: (string)$item->matched->getUuid(),
 			move: [
 				'toState' => $target,
@@ -156,6 +153,21 @@ final class ObjectWriteLifecycleImport {
 			]
 		);
 	}//end beforeUpdate()
+
+	/**
+	 * The off-edge move, which a lifecycle import needs.
+	 *
+	 * @return LifecycleOffEdgeMoveInterface The move.
+	 *
+	 * @throws RuntimeException When this OpenRegister has no off-edge move.
+	 */
+	private function offEdgeMove(): LifecycleOffEdgeMoveInterface {
+		if ($this->services->move === null) {
+			throw new RuntimeException($this->l10n->t('This object-write step imports lifecycle states, and this OpenRegister cannot.'));
+		}
+
+		return $this->services->move;
+	}//end offEdgeMove()
 
 	/**
 	 * The fields of the incoming payload that pick the object's lifecycle edges: the properties
