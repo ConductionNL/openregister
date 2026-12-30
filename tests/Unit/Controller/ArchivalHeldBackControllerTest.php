@@ -42,6 +42,9 @@ use PHPUnit\Framework\TestCase;
  */
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ArchivalHeldBackController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalHeldBackCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalHeldBackRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalHeldBackServices::class)]
 class ArchivalHeldBackControllerTest extends TestCase {
 
 	/**

@@ -39,46 +39,47 @@ use OCA\OpenRegister\Service\Case\CaseSentryEvaluator;
 use OCA\OpenRegister\Service\Case\CaseTransitionEffects;
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Coverage of CasePlanCascade over the real machine, evaluator and tree.
- *
- * @covers \OCA\OpenRegister\Service\Case\CasePlanCascade
- * @covers \OCA\OpenRegister\Service\Case\CasePlanStateMachine
- * @covers \OCA\OpenRegister\Exception\CaseCascadeBoundException
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\CaseItemAudit
- * @uses \OCA\OpenRegister\Db\CaseItemAuditMapper
- * @uses \OCA\OpenRegister\Db\CaseItemMapper
- * @uses \OCA\OpenRegister\Event\CaseItemTransitionedEvent
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTransitions
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTree
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryEvaluator
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryOnPart
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryMoment
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Service\Case\CaseAnchor
- * @uses \OCA\OpenRegister\Service\Case\CaseCascadeReaders
- * @uses \OCA\OpenRegister\Service\Case\CaseCascadeRun
- * @uses \OCA\OpenRegister\Service\Case\CaseCascadeStep
- * @uses \OCA\OpenRegister\Service\Case\CasePassState
- * @uses \OCA\OpenRegister\Service\Case\CasePlanMove
- * @uses \OCA\OpenRegister\Service\Case\CasePlanStore
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTrigger
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryOccasion
- * @uses \OCA\OpenRegister\Service\Case\CaseStateChange
- * @uses \OCA\OpenRegister\Service\Case\CaseStepCause
- * @uses \OCA\OpenRegister\Service\Case\CaseTransitionCause
- * @uses \OCA\OpenRegister\Service\Case\CaseTransitionEffects
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- * @uses \OCA\OpenRegister\Service\Flow\EventCatalogService
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionOperators
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanCascade::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanStateMachine::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\CaseCascadeBoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemAuditMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Event\CaseItemTransitionedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTransitions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryOnPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCascadeReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCascadeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCascadeStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePassState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryOccasion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseStateChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseStepCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseTransitionCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseTransitionEffects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EventCatalogService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionOperators::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CasePlanCascadeTest extends TestCase {
 
 	/**

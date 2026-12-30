@@ -22,18 +22,21 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierFormatRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unknown placeholders, a missing {seq} and a yearly reset without {year} are refused; a renderable format passes.
  *
- * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierFormatRules
- * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
- * @uses   \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierFormatRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
 final class GeneratedIdentifierFormatRulesTest extends TestCase {
 
 	/**
@@ -55,10 +58,9 @@ final class GeneratedIdentifierFormatRulesTest extends TestCase {
 	 * @param string $format  The format.
 	 * @param string $resetOn The reset period.
 	 *
-	 * @dataProvider renderableFormats
-	 *
 	 * @return void
 	 */
+	#[DataProvider('renderableFormats')]
 	public function testRenderableFormatPasses(string $format, string $resetOn): void {
 		GeneratedIdentifierFormatRules::assertRenderable(format: $format, resetOn: $resetOn, path: 'p');
 
@@ -86,10 +88,9 @@ final class GeneratedIdentifierFormatRulesTest extends TestCase {
 	 * @param string $resetOn  The reset period.
 	 * @param string $fragment A fragment of the refusal.
 	 *
-	 * @dataProvider collidingFormats
-	 *
 	 * @return void
 	 */
+	#[DataProvider('collidingFormats')]
 	public function testCollidingFormatIsRefused(string $format, string $resetOn, string $fragment): void {
 		try {
 			GeneratedIdentifierFormatRules::assertRenderable(format: $format, resetOn: $resetOn, path: 'caseNumber');

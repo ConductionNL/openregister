@@ -28,6 +28,8 @@ use OCA\OpenRegister\Listener\ConceptDeleteGuardListener;
 use OCA\OpenRegister\Service\Vocabulary\ConceptDeleteGuardInterface;
 use OCA\OpenRegister\Service\Vocabulary\ConceptRepositoryInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,15 +37,14 @@ use RuntimeException;
 
 /**
  * A system-defined or held value refuses its delete with a 409; everything else passes.
- *
- * @covers \OCA\OpenRegister\Listener\ConceptDeleteGuardListener
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Event\ObjectDeletingEvent
- * @uses \OCA\OpenRegister\Event\WriteVetoState
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Listener\ConceptDeleteGuardListener::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ConceptDeleteGuardListenerDeletingTest extends TestCase {
 
 	private const SCHEME = 'https://example.org/scheme';

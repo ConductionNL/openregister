@@ -22,25 +22,26 @@ use OCA\OpenRegister\Service\Rules\ConditionRefusedException;
 use OCA\OpenRegister\Service\Rules\RelativeTimeCondition;
 use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation
- * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaAddition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
- * @uses \OCA\OpenRegister\Service\Rules\ConditionRefusedException
- * @uses \OCA\OpenRegister\Service\Rules\RelativeTimeCondition
- * @uses \OCA\OpenRegister\Service\Rules\RelativeTimeMoment
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaAddition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RelativeTimeCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RelativeTimeMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FlowTimerValidationException::class)]
 final class RelativeTimeComparisonForTest extends TestCase {
 
 	/**

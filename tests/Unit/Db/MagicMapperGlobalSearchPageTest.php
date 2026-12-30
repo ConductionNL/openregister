@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Runs the private globalSearchPage() on a mapper whose two table queries are stubbed.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class MagicMapperGlobalSearchPageTest extends TestCase {
 
 	/**

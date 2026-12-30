@@ -24,18 +24,19 @@ use OCA\OpenRegister\Db\FlowMomentKey;
 use OCA\OpenRegister\Db\FlowMomentMapper;
 use OCA\OpenRegister\Db\UploadSessionMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Neither mapper had a test that built it: the services that use them mock them.
- *
- * @covers \OCA\OpenRegister\Db\FlowMomentMapper
- * @covers \OCA\OpenRegister\Db\UploadSessionMapper
- * @uses   \OCA\OpenRegister\Db\FlowMoment
- * @uses   \OCA\OpenRegister\Db\FlowMomentKey
- * @uses   \OCA\OpenRegister\Db\UploadSession
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowMomentMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\UploadSessionMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowMomentKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\UploadSession::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowMomentAndUploadSessionMappersTest extends TestCase {
 	use RecordsQueries;
 

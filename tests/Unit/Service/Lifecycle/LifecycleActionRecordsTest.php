@@ -37,6 +37,8 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleActionRecorder;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionRegistry;
 use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,23 +47,22 @@ use RuntimeException;
 /**
  * Succeeded, skipped, failed and rolled back: one record per action reached,
  * written only once the save resolved, never `succeeded` for a transition that failed.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionRecorder
- * @covers \OCA\OpenRegister\Service\AutomationRecordWriter
- * @covers \OCA\OpenRegister\Listener\LifecycleActionRecordListener
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionPayload
- * @uses   \OCA\OpenRegister\Db\AutomationRecord
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses   \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses   \OCA\OpenRegister\Lifecycle\Action\SetFieldsAction
- * @uses   \OCA\OpenRegister\Lifecycle\LifecycleActionContext
- * @uses \OCA\OpenRegister\Kernel\Compat\ImplementationForm
- * @uses \OCA\OpenRegister\Lifecycle\LifecycleActionInvoker
- * @uses \OCA\OpenRegister\Service\AutomationRecordDraft
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionRecorder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\AutomationRecordWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleActionRecordListener::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\Action\SetFieldsAction::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\ImplementationForm::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\LifecycleActionInvoker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AutomationRecordDraft::class)]
 final class LifecycleActionRecordsTest extends TestCase {
 
 	/**

@@ -27,11 +27,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
 use OCA\OpenRegister\Service\Rules\RuleVocabularyTable;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\RuleVocabularyTable
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\RuleVocabularyTable::class)]
 class RuleVocabularyTableTest extends TestCase {
 
 	public function testKindsAreListedWithTheirDescriptorAndTheKindFirst(): void {

@@ -35,16 +35,17 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
 use OCP\User\Events\PostLoginEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for {@see ServiceAccountLoginListener}.
- *
- * @covers \OCA\OpenRegister\Listener\ServiceAccountLoginListener
- * @uses   \OCA\OpenRegister\Service\Authorization\MachineCredentialService
  */
+#[CoversClass(\OCA\OpenRegister\Listener\ServiceAccountLoginListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\MachineCredentialService::class)]
 class ServiceAccountLoginTest extends TestCase {
 
 	private IUserSession&MockObject $session;

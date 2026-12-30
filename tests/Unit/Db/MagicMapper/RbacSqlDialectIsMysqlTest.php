@@ -16,14 +16,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect::class)]
 final class RbacSqlDialectIsMysqlTest extends TestCase {
 
 	/**

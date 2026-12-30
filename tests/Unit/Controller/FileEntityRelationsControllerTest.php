@@ -52,6 +52,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(DecisionVisibilityPlatform::class)]
 #[UsesClass(ReviewPolicy::class)]
 #[UsesClass(Decision::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\FileEntityRelationsCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\FileEntityRelationsServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\FileEntityRelationsStore::class)]
 final class FileEntityRelationsControllerTest extends TestCase {
 	/**
 	 * The controller, with `jan` signed in, whose folder holds the given files.

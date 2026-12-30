@@ -33,6 +33,8 @@ use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\Calculation\ReferenceTenantGuard;
 use OCA\OpenRegister\Service\DeclaredPair;
 use OCA\OpenRegister\Service\SharedMasterDataService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,11 +42,10 @@ use RuntimeException;
 
 /**
  * Every branch of admits() and firstAdmitted(), pinned.
- *
- * @covers \OCA\OpenRegister\Service\Calculation\ReferenceTenantGuard
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\DeclaredPair
  */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\ReferenceTenantGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeclaredPair::class)]
 final class ReferenceTenantGuardGoldenTest extends TestCase {
 
 	/**

@@ -68,7 +68,7 @@ interface ChunkSourceReaderInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	public function findByObjectUuid(string $objectUuid): array;
 }//end interface

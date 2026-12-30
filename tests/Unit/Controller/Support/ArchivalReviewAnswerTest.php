@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/retention-management/spec.md
  */
 #[CoversClass(ArchivalReviewAnswer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Archival\ReviewerAnswer::class)]
 final class ArchivalReviewAnswerTest extends TestCase {
 	/**
 	 * The review service validates every part of the answer and its result is returned as is.

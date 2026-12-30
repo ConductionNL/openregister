@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\Vocabulary\CodedFilterExpander;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,32 +38,28 @@ use Psr\Log\LoggerInterface;
  * filter expansion, the `_ids` handling and the lenses. Set OR_GOLDEN_RECORD=1 to rewrite the
  * fixture.
  *
- * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Support\FilterParams
- * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses   \OCA\OpenRegister\Exception\SchemaNotFoundException
- * @uses   \OCA\OpenRegister\Service\Object\DottedParamTree
- * @uses   \OCA\OpenRegister\Service\Object\SearchQueryParts
- * @uses \OCA\OpenRegister\Service\Object\SearchScopeFilters
- * @uses \OCA\OpenRegister\Service\Object\SearchLenses
- * @uses \OCA\OpenRegister\Service\Object\SearchReferenceText
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- *
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryHandlerServices
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryLensServices
- * @uses \OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryTermServices
- * @uses \OCA\OpenRegister\Service\Object\SearchTrailServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchQueryHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DottedParamTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchScopeFilters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchLenses::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryLensServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryTermServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchTrailServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SearchQueryHandlerBuildSearchQueryGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/search-query-handler-build-search-query-golden.json';

@@ -20,6 +20,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(HeldGrantChangeLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\AuthorizationChange::class)]
 final class HeldGrantChangeLogTest extends TestCase {
 
 	/**

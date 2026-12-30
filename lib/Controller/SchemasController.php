@@ -90,7 +90,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaCatalogue;
 use OCA\OpenRegister\Service\Schemas\ReferenceFilterException;
 use OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\SemanticRoleHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
 use OCA\OpenRegister\Service\SemanticTypeResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
@@ -2485,6 +2485,10 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	/**
 	 * The update with the next version, unless the caller pinned one or nothing changed.
 	 *
+	 * A body that sends back the version it read (the stored one) pins
+	 * nothing: a client that PUTs the whole schema it fetched would otherwise
+	 * keep a breaking change at its old version (openregister#17060).
+	 *
 	 * @param Schema               $existing The stored schema
 	 * @param array<string, mixed> $update   The gated update, carrying its changeSet
 	 *
@@ -2492,7 +2496,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 */
 	private function versioned(Schema $existing, array $update): array {
 		$changeSet = $update['changeSet'];
-		if (isset($update['data']['version']) === false && $changeSet->hasChanges() === true) {
+		$pinned    = (isset($update['data']['version']) === true && $update['data']['version'] !== $existing->getVersion());
+		if ($pinned === false && $changeSet->hasChanges() === true) {
 			$update['data']['version'] = $this->schemaVersioning->nextVersion(existing: $existing, changeSet: $changeSet);
 		}
 
@@ -3232,6 +3237,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 				'schemaId' => $removal->schema->getId(),
 				'schemaSlug' => $removal->schema->getSlug(),
 				'objectCount' => $removal->objectCount,
+				'actor' => ($this->container->get(IUserSession::class)?->getUser()?->getUID() ?? ''),
 			]
 		);
 	}//end logForcedDelete()
@@ -3456,18 +3462,15 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @param int|null $id The ID of the schema to update, or null for a new schema.
 	 *
-	 * @return Schema|JSONResponse The schema, or the 403 of {@see uploadPermissionError()}.
-	 *
-	 * @throws DoesNotExistException When an update names a schema id that does not exist.
+	 * @return Schema|JSONResponse The schema, the 404 for an unknown id, or the 403 of {@see uploadPermissionError()}.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)  Uuid::v4 is a named constructor.
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
 	 */
 	private function authorizedUploadTarget(?int $id): Schema|JSONResponse {
-		$schema = new Schema();
-		$schema->setUuid(Uuid::v4()->toRfc4122());
-		if ($id !== null) {
-			$schema = $this->schemaMapper->find($id);
+		$schema = $this->uploadTarget(id: $id);
+		if ($schema instanceof JSONResponse) {
+			return $schema;
 		}
 
 		$denied = $this->uploadPermissionError(schema: $schema, id: $id);
@@ -3477,6 +3480,27 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		return $schema;
 	}//end authorizedUploadTarget()
+
+	/**
+	 * The schema an upload writes: the stored one for an id, a new one with a fresh uuid without.
+	 *
+	 * @param int|null $id The schema id, or null for a new schema.
+	 *
+	 * @return Schema|JSONResponse The schema, or a 404 when the id names no schema.
+	 */
+	private function uploadTarget(?int $id): Schema|JSONResponse {
+		if ($id === null) {
+			$schema = new Schema();
+			$schema->setUuid(Uuid::v4()->toRfc4122());
+			return $schema;
+		}
+
+		try {
+			return $this->schemaMapper->find($id);
+		} catch (DoesNotExistException $e) {
+			return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: 404);
+		}
+	}//end uploadTarget()
 
 	/**
 	 * The uploaded document, mapped from its dialect and with authorization as stored, unless it is refused.
@@ -3972,7 +3996,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<int, Schema> The referenced schemas, once each.
 	 *
-	 * @throws DoesNotExistException When the schema does not exist.
+	 * @throws DoesNotExistException When there is no schema with that id; related() answers it with a 404.
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
 	 */
@@ -4150,7 +4174,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<int, array{register: int, indexes: mixed}> One entry per register.
 	 *
-	 * @throws DoesNotExistException When a register that lists the schema is gone before it is read.
+	 * @throws DoesNotExistException When a register that lists the schema is gone; indexes() answers it with a 404.
 	 */
 	private function indexesPerRegister(Schema $schema): array {
 		$results = [];

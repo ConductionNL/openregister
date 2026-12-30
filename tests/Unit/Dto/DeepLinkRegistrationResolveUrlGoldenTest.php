@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Dto;
 
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden URLs of a deep link registration.
- *
- * @covers \OCA\OpenRegister\Dto\DeepLinkRegistration
  */
+#[CoversClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
 final class DeepLinkRegistrationResolveUrlGoldenTest extends TestCase {
 
 	/**

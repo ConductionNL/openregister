@@ -42,30 +42,31 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Refusal statuses of the flow CRUD and run endpoints.
- *
- * @covers \OCA\OpenRegister\Controller\FlowController
- * @uses \OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait
- * @uses \OCA\OpenRegister\Exception\FlowEditRefused
- * @uses \OCA\OpenRegister\Service\Flow\FlowAccess
- * @uses \OCA\OpenRegister\Service\Flow\FlowDeadEnd
- * @uses \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused
- * @uses \OCA\OpenRegister\Controller\Support\FlowCatalogue
- * @uses \OCA\OpenRegister\Controller\Support\FlowControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\FlowDefinitions
- * @uses \OCA\OpenRegister\Controller\Support\FlowNodeTypes
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
- * @uses \OCA\OpenRegister\Exception\BpmnImportRefused
- * @uses \OCA\OpenRegister\Exception\BpmnSchemaInvalid
- * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FlowController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FlowEditRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEnd::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLifecycleRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowNodeTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BpmnImportRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BpmnSchemaInvalid::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowControllerCrudRefusalsTest extends TestCase {
 
 	/**

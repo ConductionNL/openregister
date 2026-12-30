@@ -29,12 +29,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use GuzzleHttp\Promise\Promise;
 use OCA\OpenRegister\Service\Flow\FlowConcurrency;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowConcurrency
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowConcurrency::class)]
 class FlowConcurrencyTest extends TestCase {
 
 	private FlowConcurrency $concurrency;

@@ -25,6 +25,7 @@ use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,8 +33,8 @@ use RuntimeException;
 /**
  * The share ObjectFolderShares prepares on an object's folder.
  *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectFolderShares
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectFolderShares::class)]
 final class ObjectFolderSharesTest extends TestCase {
 
 	/**

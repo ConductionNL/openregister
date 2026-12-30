@@ -35,13 +35,13 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Controller\NotificationRuleReachController
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\NotificationRuleReachController::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger::class)]
 class NotificationRuleReachControllerTest extends TestCase {
 
 	public function testTheReportComesFromTheLedger(): void {

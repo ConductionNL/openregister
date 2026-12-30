@@ -30,18 +30,18 @@ use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
 use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeItem;
 use OCA\OpenRegister\Service\Organisation\PromotionService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
- * @covers \OCA\OpenRegister\Service\Organisation\PromotionService
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
- * @covers \OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportRowFields
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Organisation\PromotionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeItem::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowFields::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException::class)]
 final class ShapeAndOrderHelpersTest extends TestCase {
 
 	public function testCanonicaliseFilterSortsKeysOneLevelDeep(): void {

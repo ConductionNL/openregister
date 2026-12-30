@@ -27,15 +27,15 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Counting a rejected share-link attempt against the caller's address.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle::class)]
 class ObjectShareLinkThrottleTest extends TestCase {
 	public function testARejectionIsRegisteredUnderTheAction(): void {
 		$throttler = $this->createMock(IThrottler::class);

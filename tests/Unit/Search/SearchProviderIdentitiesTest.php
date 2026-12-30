@@ -20,17 +20,18 @@ use OCA\OpenRegister\Search\SearchProviderIdentity;
 use OCA\OpenRegister\Search\SearchScopeCatalog;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The identity of a pair is read from its deep link claim, and an unclaimed pair is OpenRegister's.
- *
- * @covers \OCA\OpenRegister\Search\SearchProviderIdentities
- * @covers \OCA\OpenRegister\Search\SearchProviderIdentity
- * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
- * @uses   \OCA\OpenRegister\Search\SearchScopeCatalog
  */
+#[CoversClass(\OCA\OpenRegister\Search\SearchProviderIdentities::class)]
+#[CoversClass(\OCA\OpenRegister\Search\SearchProviderIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchScopeCatalog::class)]
 class SearchProviderIdentitiesTest extends TestCase {
 
 	/**
