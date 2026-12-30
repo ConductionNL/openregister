@@ -3377,16 +3377,25 @@ class SaveObject implements SaveObjectInterface {
 			throw $call->storedMiss;
 		}
 
-		$known = self::knownStoredObject(call: $call);
-		if ($known !== null) {
-			$call->storedRow = $known;
-			return $known;
-		}
+		$call->storedRow = (self::knownStoredObject(call: $call) ?? $this->lookUpStoredObject(call: $call));
+		return $call->storedRow;
+	}//end findStoredObject()
 
-		// Always disable RBAC and multitenancy for internal object lookup
-		// to avoid permission errors when validating existing objects.
+	/**
+	 * Look the save call's object up in the mapper, past RBAC and multitenancy; a miss is kept on the call.
+	 *
+	 * RBAC and multitenancy are always off for this internal lookup, to avoid
+	 * permission errors when validating an existing object.
+	 *
+	 * @param ObjectSaveCall $call The save call: the object UUID, register and schema.
+	 *
+	 * @return ObjectEntity The stored object.
+	 *
+	 * @throws DoesNotExistException When no object matches.
+	 */
+	private function lookUpStoredObject(ObjectSaveCall $call): ObjectEntity {
 		try {
-			$call->storedRow = $this->objectEntityMapper->find(
+			return $this->objectEntityMapper->find(
 				identifier: (string)$call->uuid,
 				register: $call->register,
 				schema: $call->schema,
@@ -3398,9 +3407,7 @@ class SaveObject implements SaveObjectInterface {
 			$call->storedMiss = $e;
 			throw $e;
 		}
-
-		return $call->storedRow;
-	}//end findStoredObject()
+	}//end lookUpStoredObject()
 
 	/**
 	 * A copy of the row the caller already found, when it is the row this save's lookup would find.
