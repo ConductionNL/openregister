@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 
 /**
  * Property-level RBAC handler for fine-grained access control

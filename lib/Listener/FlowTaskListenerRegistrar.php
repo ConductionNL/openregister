@@ -130,6 +130,7 @@ final class FlowTaskListenerRegistrar {
 		// dispatches ObjectUpdatedEvent, so leaving the source state cancels too.
 		$context->registerEventListener(ObjectCreatedEvent::class, LifecycleScheduleListener::class);
 		$context->registerEventListener(ObjectUpdatedEvent::class, LifecycleScheduleListener::class);
+		$context->registerEventListener(ObjectDeletedEvent::class, LifecycleScheduleListener::class);
 	}//end registerLifecycleListeners()
 
 	/**

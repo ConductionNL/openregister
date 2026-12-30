@@ -29,13 +29,12 @@ use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\InjectableSecretRead;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCP\Http\Client\IClientService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\InjectableSecretRead
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRead::class)]
 class InjectableSecretReadTest extends TestCase {
 
 	/**

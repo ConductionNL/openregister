@@ -317,11 +317,11 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 	}//end testColumnSetFromSqliteAndOnFailure()
 
 	/**
-	 * Priming table existence skips SQLite and survives a failing catalogue read.
+	 * Priming table existence reads SQLite's own catalogue once, and survives a failing catalogue read on either platform.
 	 *
 	 * @return void
 	 */
-	public function testPrimingTableExistenceSkipsSqliteAndSurvivesFailure(): void {
+	public function testPrimingTableExistenceReadsSqliteOnceAndSurvivesFailure(): void {
 		[$register, $schemaA] = self::pair(1, 2);
 		[, $schemaB] = self::pair(1, 3);
 		$pairs = [['register' => $register, 'schema' => $schemaA], ['register' => $register, 'schema' => $schemaB]];
@@ -329,18 +329,19 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 
 		$sqlite = $this->createMock(IDBConnection::class);
 		$sqlite->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
-		$sqlite->expects($this->never())->method('prepare');
+		$sqlite->expects($this->once())->method('prepare')->willThrowException(new Exception('no sqlite_master'));
 		$mapper = $this->mapper($sqlite, ['getTableNameForRegisterSchema']);
 		$mapper->method('getTableNameForRegisterSchema')->willReturnCallback($names);
 		$this->call($mapper, 'primeTableExistenceForPairs', ['registerSchemaPairs' => $pairs]);
+		$this->assertSame('[MagicMapper] Batched table existence read failed, probing tables one by one', $this->logs[0][1]);
 		$this->assertSame([], (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists);
 
 		$mapper = $this->mapper($this->failingDb(new MariaDBPlatform()), ['getTableNameForRegisterSchema']);
 		$mapper->method('getTableNameForRegisterSchema')->willReturnCallback($names);
 		$this->call($mapper, 'primeTableExistenceForPairs', ['registerSchemaPairs' => $pairs]);
-		$this->assertSame('[MagicMapper] Batched table existence read failed, probing tables one by one', $this->logs[0][1]);
+		$this->assertSame('[MagicMapper] Batched table existence read failed, probing tables one by one', $this->logs[1][1]);
 		$this->assertSame([], (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists);
-	}//end testPrimingTableExistenceSkipsSqliteAndSurvivesFailure()
+	}//end testPrimingTableExistenceReadsSqliteOnceAndSurvivesFailure()
 
 	/**
 	 * A union row carries its search score over as a relevance percentage.

@@ -38,6 +38,9 @@ use RuntimeException;
 
 /**
  * Same arguments in, same result or failure out; a hand-built finder refuses instead of guessing.
+ *
+ * @covers \OCA\OpenRegister\Service\Object\DraftFinder
+ * @covers \OCA\OpenRegister\Service\Object\DraftFinderLifecycle
  */
 final class DraftFinderDraftVersionsTest extends TestCase {
 

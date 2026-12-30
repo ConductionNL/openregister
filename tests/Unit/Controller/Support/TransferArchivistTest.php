@@ -43,10 +43,10 @@ class TransferArchivistTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function sessionOf(?string $uid): IUserSession {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createMock(originalClassName: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -61,8 +61,8 @@ class TransferArchivistTest extends TestCase {
 	 * @return void
 	 */
 	public function testUidNamesTheSignedInUser(): void {
-		$this->assertSame('archivist-1', (new TransferArchivist(userSession: $this->sessionOf('archivist-1')))->uid());
-		$this->assertNull((new TransferArchivist(userSession: $this->sessionOf(null)))->uid());
+		$this->assertSame(expected: 'archivist-1', actual: (new TransferArchivist(userSession: $this->sessionOf(uid: 'archivist-1')))->uid());
+		$this->assertNull(actual: (new TransferArchivist(userSession: $this->sessionOf(uid: null)))->uid());
 	}//end testUidNamesTheSignedInUser()
 
 	/**
@@ -71,14 +71,14 @@ class TransferArchivistTest extends TestCase {
 	 * @return void
 	 */
 	public function testArchivistMayApprove(): void {
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(fn (string $uid, string $group): bool => $uid === 'a' && $group === 'archivaris');
 		$groups->method('isAdmin')->willReturn(false);
 
-		$archivist = new TransferArchivist(userSession: $this->sessionOf('a'), groupManager: $groups);
+		$archivist = new TransferArchivist(userSession: $this->sessionOf(uid: 'a'), groupManager: $groups);
 
-		$this->assertTrue($archivist->mayApprove(uid: 'a'));
-		$this->assertFalse($archivist->mayApprove(uid: 'b'));
+		$this->assertTrue(condition: $archivist->mayApprove(uid: 'a'));
+		$this->assertFalse(condition: $archivist->mayApprove(uid: 'b'));
 	}//end testArchivistMayApprove()
 
 	/**
@@ -87,14 +87,14 @@ class TransferArchivistTest extends TestCase {
 	 * @return void
 	 */
 	public function testAdministratorMayApprove(): void {
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isInGroup')->willReturn(false);
 		$groups->method('isAdmin')->willReturnCallback(fn (string $uid): bool => $uid === 'admin');
 
-		$archivist = new TransferArchivist(userSession: $this->sessionOf('admin'), groupManager: $groups);
+		$archivist = new TransferArchivist(userSession: $this->sessionOf(uid: 'admin'), groupManager: $groups);
 
-		$this->assertTrue($archivist->mayApprove(uid: 'admin'));
-		$this->assertFalse($archivist->mayApprove(uid: 'clerk'));
+		$this->assertTrue(condition: $archivist->mayApprove(uid: 'admin'));
+		$this->assertFalse(condition: $archivist->mayApprove(uid: 'clerk'));
 	}//end testAdministratorMayApprove()
 
 	/**
@@ -103,6 +103,6 @@ class TransferArchivistTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAGroupManagerNobodyMayApprove(): void {
-		$this->assertFalse((new TransferArchivist(userSession: $this->sessionOf('admin')))->mayApprove(uid: 'admin'));
+		$this->assertFalse(condition: (new TransferArchivist(userSession: $this->sessionOf(uid: 'admin')))->mayApprove(uid: 'admin'));
 	}//end testWithoutAGroupManagerNobodyMayApprove()
 }//end class

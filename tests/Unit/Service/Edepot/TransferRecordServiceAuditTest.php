@@ -44,8 +44,8 @@ class TransferRecordServiceAuditTest extends TestCase {
 	private EventRecorderInterface&MockObject $recorder;
 
 	protected function setUp(): void {
-		$this->objectService = $this->createMock(ObjectService::class);
-		$this->recorder = $this->createMock(EventRecorderInterface::class);
+		$this->objectService = $this->createMock(originalClassName: ObjectService::class);
+		$this->recorder = $this->createMock(originalClassName: EventRecorderInterface::class);
 	}//end setUp()
 
 	/**
@@ -66,13 +66,13 @@ class TransferRecordServiceAuditTest extends TestCase {
 			}
 		);
 
-		$service = new TransferRecordService(objectService: $this->objectService, logger: $this->createMock(LoggerInterface::class), auditRecorder: $this->recorder);
+		$service = new TransferRecordService(objectService: $this->objectService, logger: $this->createMock(originalClassName: LoggerInterface::class), auditRecorder: $this->recorder);
 		$written = $service->recordApproval(uuid: 'tl-8', context: ['approvedBy' => 'archivist-1']);
 
-		$this->assertTrue($written);
-		$this->assertSame($list, $recorded->object);
-		$this->assertSame('archival.transfer_approved', $recorded->action);
-		$this->assertSame(['approvedBy' => 'archivist-1'], $recorded->context);
+		$this->assertTrue(condition: $written);
+		$this->assertSame(expected: $list, actual: $recorded->object);
+		$this->assertSame(expected: 'archival.transfer_approved', actual: $recorded->action);
+		$this->assertSame(expected: ['approvedBy' => 'archivist-1'], actual: $recorded->context);
 	}//end testEntryIsWrittenOnTheStoredList()
 
 	/**
@@ -84,9 +84,9 @@ class TransferRecordServiceAuditTest extends TestCase {
 		$this->objectService->method('find')->willThrowException(new \RuntimeException('not found'));
 		$this->recorder->expects($this->never())->method('recordObjectEvent');
 
-		$service = new TransferRecordService(objectService: $this->objectService, logger: $this->createMock(LoggerInterface::class), auditRecorder: $this->recorder);
+		$service = new TransferRecordService(objectService: $this->objectService, logger: $this->createMock(originalClassName: LoggerInterface::class), auditRecorder: $this->recorder);
 
-		$this->assertFalse($service->recordApproval(uuid: 'missing', context: []));
+		$this->assertFalse(condition: $service->recordApproval(uuid: 'missing', context: []));
 	}//end testUnknownListWritesNoEntry()
 
 	/**
@@ -99,8 +99,8 @@ class TransferRecordServiceAuditTest extends TestCase {
 		$list->setUuid('tl-8');
 		$this->objectService->method('find')->willReturn($list);
 
-		$service = new TransferRecordService(objectService: $this->objectService, logger: $this->createMock(LoggerInterface::class));
+		$service = new TransferRecordService(objectService: $this->objectService, logger: $this->createMock(originalClassName: LoggerInterface::class));
 
-		$this->assertFalse($service->recordApproval(uuid: 'tl-8', context: []));
+		$this->assertFalse(condition: $service->recordApproval(uuid: 'tl-8', context: []));
 	}//end testMissingRecorderWritesNoEntry()
 }//end class

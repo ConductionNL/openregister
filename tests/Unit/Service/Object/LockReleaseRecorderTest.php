@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Object\AdvisoryLockStore;
 use OCA\OpenRegister\Service\Object\LockReleaseRecorder;
 use OCA\OpenRegister\Service\Object\LockStores;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use Psr\Log\LoggerInterface;
 /**
  * A release is recorded in order: the displaced run is forgotten, a break is
  * written under its own action, and the unlock row and log always follow.
- *
- * @covers \OCA\OpenRegister\Service\Object\LockReleaseRecorder
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\LockReleaseRecorder::class)]
 class LockReleaseRecorderTest extends TestCase {
 	/** @var AuditTrailMapperInterface&MockObject */
 	private AuditTrailMapperInterface $audit;

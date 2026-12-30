@@ -23,11 +23,10 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionRequest;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSave;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionSave
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSave::class)]
 final class TransitionSaveTest extends TestCase {
 	private function request(bool $asSystem): TransitionRequest {
 		$object = new ObjectEntity();

@@ -20,12 +20,11 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup::class)]
 final class TransitionSubjectLookupTest extends TestCase {
 	public function testAVisibleObjectIsFoundUnderTheCallersFilters(): void {
 		$object = new ObjectEntity();
