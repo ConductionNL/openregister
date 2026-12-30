@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Photos;
 use OCA\OpenRegister\Db\PhotoLinkMapperInterface;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use OCP\IURLGenerator;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -77,6 +78,92 @@ class AlbumPhotoFile {
 	}//end find()
 
 	/**
+	 * The photos in an album linked to the object, in the album's order; null when the album is not linked to it.
+	 *
+	 * Each photo is `{ fileId, name, mimetype, previewUrl }`. An album Photos cannot read lists no photos.
+	 *
+	 * @param string $objectUuid The object the album is linked to.
+	 * @param int    $albumId    The album id.
+	 *
+	 * @return list<array{fileId:int,name:string,mimetype:string,previewUrl:string}>|null
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
+	 */
+	public function listIn(string $objectUuid, int $albumId): ?array {
+		$owner = (string) ($this->links->findByObjectAndAlbum(objectUuid: $objectUuid, albumId: $albumId)?->getLinkedBy() ?? '');
+		if ($owner === '') {
+			return null;
+		}
+
+		$photos = [];
+		foreach ($this->albumFiles(albumId: $albumId, owner: $owner) as $file) {
+			if (is_object($file) === false || method_exists($file, 'getFileId') === false) {
+				continue;
+			}
+
+			$fileId   = (int) $file->getFileId();
+			$photos[] = [
+				'fileId'     => $fileId,
+				'name'       => self::text(file: $file, getter: 'getName'),
+				'mimetype'   => self::text(file: $file, getter: 'getMimeType'),
+				'previewUrl' => $this->previewUrl(fileId: $fileId),
+			];
+		}
+
+		return $photos;
+	}//end listIn()
+
+	/**
+	 * The album's files as Photos lists them; none when Photos cannot read the album.
+	 *
+	 * @param int    $albumId The album id.
+	 * @param string $owner   The album's owner.
+	 *
+	 * @return iterable<mixed>
+	 */
+	private function albumFiles(int $albumId, string $owner): iterable {
+		try {
+			return $this->container->get(self::ALBUM_MAPPER)->getForAlbumIdAndUserWithFiles($albumId, $owner, []);
+		} catch (Throwable) {
+			return [];
+		}
+	}//end albumFiles()
+
+	/**
+	 * A text field of a Photos album file, or an empty string when it has none.
+	 *
+	 * @param object $file   Photos' album file.
+	 * @param string $getter The getter to read.
+	 *
+	 * @return string
+	 */
+	private static function text(object $file, string $getter): string {
+		if (method_exists($file, $getter) === false) {
+			return '';
+		}
+
+		return (string) $file->{$getter}();
+	}//end text()
+
+	/**
+	 * The core preview URL of a file, or an empty string when it cannot be built.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return string
+	 */
+	private function previewUrl(int $fileId): string {
+		try {
+			return $this->container->get(IURLGenerator::class)->linkToRoute(
+				'core.Preview.getPreviewByFileId',
+				['fileId' => $fileId, 'x' => 256, 'y' => 256, 'a' => 1]
+			);
+		} catch (Throwable) {
+			return '';
+		}
+	}//end previewUrl()
+
+	/**
 	 * Whether the album holds the file; false when Photos cannot say.
 	 *
 	 * @param PhotoRef $ref   The album and the file id.
@@ -85,13 +172,7 @@ class AlbumPhotoFile {
 	 * @return bool
 	 */
 	private function inAlbum(PhotoRef $ref, string $owner): bool {
-		try {
-			$files = $this->container->get(self::ALBUM_MAPPER)->getForAlbumIdAndUserWithFiles($ref->albumId, $owner, []);
-		} catch (Throwable) {
-			return false;
-		}
-
-		return self::holds(files: $files, fileId: $ref->fileId);
+		return self::holds(files: $this->albumFiles(albumId: $ref->albumId, owner: $owner), fileId: $ref->fileId);
 	}//end inAlbum()
 
 	/**
