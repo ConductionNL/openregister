@@ -3955,6 +3955,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $known;
         }
 
+        return $this->unguardedRowOrNull(uuid: $uuid);
+    }//end storedInContextOrNull()
+
+    /**
+     * The row stored under this uuid in the current register and schema, looked up
+     * without RBAC or multitenancy; null when the lookup fails.
+     *
+     * @param string $uuid The object's UUID.
+     *
+     * @return ObjectEntity|null The stored object.
+     */
+    private function unguardedRowOrNull(string $uuid): ?ObjectEntity
+    {
         try {
             return $this->objectMapper->find(
                 $uuid,
@@ -3966,7 +3979,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         } catch (\Throwable) {
             return null;
         }
-    }//end storedInContextOrNull()
+    }//end unguardedRowOrNull()
 
     /**
      * Put stored explicit-reveal values back where an update sends their mask.
