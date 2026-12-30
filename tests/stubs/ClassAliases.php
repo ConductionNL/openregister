@@ -71,6 +71,11 @@ namespace OCA\OpenRegister\Service\TextExtraction {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface TranslationStatusServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Tool {
 	interface ToolInterface extends \OCA\OpenRegister\Mcp\Tool\ToolInterface {
 	}

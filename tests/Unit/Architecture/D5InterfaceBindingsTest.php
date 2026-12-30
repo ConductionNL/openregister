@@ -75,7 +75,7 @@ final class D5InterfaceBindingsTest extends TestCase {
 			CoreServiceBindings::class,
 		],
 		'OCA\OpenRegister\Service\TranslationStatusService' => [
-			'OCA\OpenRegister\Service\TranslationStatusServiceInterface',
+			'OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface',
 			CoreServiceBindings::class,
 		],
 		'OCA\OpenRegister\Service\XwikiLinkService' => ['OCA\OpenRegister\Service\XwikiLinkServiceInterface', IntegrationWiring::class],
