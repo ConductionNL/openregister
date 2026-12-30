@@ -289,6 +289,7 @@ count or search MUST include it until approval.
 - **WHEN** an applicant's intake form submits a new aanvraag and the reviewer rejects it with a reason
 - **THEN** no subsidieaanvraag object with that uuid exists
 - **AND** the audit trail records the submission, the rejection and the reason
+- @e2e exclude covered in part by tests/Unit/Listener/ChangeGateListenerRejectedCreateTest.php::testARejectedSubmissionOnACreateGateIsNeverStored (phpunit): a create on a gated schema is held under its reserved uuid, and the rejection discards it without any object ever being written; the audit rows of the submission and the rejection are not asserted there
 
 ### Requirement: The submitter cannot approve their own change
 
