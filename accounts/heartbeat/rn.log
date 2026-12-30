@@ -1856,3 +1856,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:02:38Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:09:14Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:57:44Z rn-6 end ConductionNL/humaniq#2030 fixed CloseDayDiscards null return (+4 tests); reviews: humaniq#2119, learniq#4277, openregister#22047, #22057, #19871, larpinq#1678, integriq#5654, keepiq#3040 approved; shillinq#4823 conflict fixed and handed back
+- 2026-12-30T04:57:44Z rn-6 run-end 47m reason:other: review queue emptied for what siblings had not claimed; stories without a safe slice left (thematiq/larpinq/planninq have a test for every class) stories:ConductionNL/humaniq#2030
