@@ -414,7 +414,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$relations->expects($this->once())->method('pivot')
 			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['section']['columnBy'] === 'side' && $call['filter'] === ['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']]))
 			->willReturn($pivot);
-		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations)));
 
 		$section = ['type' => 'grouped', 'groupBy' => 'accountRef.taskField', 'columnBy' => 'side', 'metric' => 'sum', 'field' => 'amount'];
 		$data = $query->data(self::source(), $section, self::period());
@@ -434,4 +434,29 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->query(['groups' => []])->data(self::source(), ['type' => 'grouped', 'groupBy' => '@self.owner'], self::period());
 		$this->assertCount(1, $this->sent);
 	}//end testAMetadataGroupingIsNotARelationPath()
+	public function testASectionFilteredThroughARelationRoutesToTheRelationReaderWithoutTheRelationKeys(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method($this->anything());
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->once())->method('groups')
+			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['filter'] === ['side' => 'credit'] && $call['rows']->datePath === 'transaction.settledAt'))
+			->willReturn([['key' => 'Sales', 'value' => 100]]);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['side' => 'credit', 'transaction.status' => 'settled']], 'dateField' => 'transaction.settledAt'], []);
+
+		$section = ['type' => 'grouped', 'groupBy' => 'person.department', 'metric' => 'sum', 'field' => 'amount'];
+
+		$this->assertSame([['key' => 'Sales', 'value' => 100]], $query->data($source, $section, self::period())['groups']);
+	}
+
+	public function testASectionFilteredThroughARelationThatIsNotGroupedByARelationIsRefused(): void {
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)));
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']]], []);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('supported in a grouped section whose groupBy is a relation path');
+
+		$query->data($source, ['type' => 'total', 'title' => 'Lines'], self::period());
+	}
 }//end class
