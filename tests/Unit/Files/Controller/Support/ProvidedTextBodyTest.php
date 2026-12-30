@@ -35,7 +35,6 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\ProvidedTextRequest::class)]
-#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody::class)]
 class ProvidedTextBodyTest extends TestCase {
 
 	/**
