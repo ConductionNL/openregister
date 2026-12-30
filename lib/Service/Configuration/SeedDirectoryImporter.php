@@ -123,6 +123,23 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	}//end lastReport()
 
 	/**
+	 * The seed directory config.php names, or null when it names none.
+	 *
+	 * @return string|null The configured directory.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
+	 */
+	public function configuredDirectory(): ?string {
+		$directory = trim($this->config->getSystemValueString(self::CONFIG_KEY, ''));
+
+		if ($directory === '') {
+			return null;
+		}
+
+		return $directory;
+	}//end configuredDirectory()
+
+	/**
 	 * Run the seed.
 	 *
 	 * @param bool $onlyWhenChanged Skip when the digest equals the last run's.
@@ -130,8 +147,8 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 * @return SeedReport|null
 	 */
 	private function run(bool $onlyWhenChanged): ?SeedReport {
-		$directory = trim($this->config->getSystemValueString(self::CONFIG_KEY, ''));
-		if ($directory === '') {
+		$directory = $this->configuredDirectory();
+		if ($directory === null) {
 			return null;
 		}
 

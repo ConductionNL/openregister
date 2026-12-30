@@ -1,6 +1,7 @@
 <!--
   The last run of the operator's seed directory, on the operations console.
-  Reads GET /api/settings/seed (administrator only).
+  Reads GET /api/settings/seed (administrator only). Without a configured
+  directory the job never writes a report, so the card says it is not configured.
 
   @spec openspec/specs/data-import-export/spec.md
   SPDX-License-Identifier: EUPL-1.2
@@ -12,6 +13,11 @@
 
 		<p v-if="error" class="seedReportError" role="alert">
 			{{ t('openregister', 'Could not read the seed report') }}
+		</p>
+		<p
+			v-else-if="loaded && report === null && !configured"
+			class="seedReportEmpty">
+			{{ t('openregister', 'Not configured') }}
 		</p>
 		<p v-else-if="loaded && report === null" class="seedReportEmpty">
 			{{ t('openregister', 'No seed has run yet') }}
@@ -96,6 +102,7 @@ export default {
 	data() {
 		return {
 			report: null,
+			configured: true,
 			loaded: false,
 			error: false,
 		}
@@ -185,6 +192,8 @@ export default {
 					generateUrl('/apps/openregister/api/v1/settings/seed'),
 				)
 				this.report = reportOf(response.data)
+				// An older server sends no directory key; only an explicit null means none is set.
+				this.configured = response.data?.directory !== null
 			} catch {
 				this.report = null
 				this.error = true
