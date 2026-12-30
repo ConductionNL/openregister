@@ -49,6 +49,7 @@ When Talk (the `spreed` app) is not installed, or the specific participant-invit
 - **AND** the `spreed` app is not installed
 - **WHEN** an invite is submitted
 - **THEN** the system MUST return `{invited: false, unavailable: true, cause: "talk-not-available"}` and MUST NOT raise an exception
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\TalkLinkServiceTest::testInviteExternalParticipantDegradesWhenTalkUnavailable (with `spreed` disabled the invite returns the unavailable descriptor with cause `talk-not-available` and raises nothing; seen red with the cause renamed in TalkInviter)
 
 ### Requirement: Existing staff and learner participation is unaffected
 Adding the external-participant invite path MUST NOT change how an ordinary Nextcloud account joins a Talk room — through Talk's own UI, or through the existing room link/create flow's own participant invite.
