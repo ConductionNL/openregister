@@ -20,9 +20,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Integration;
+namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Service\Integration\IntegrationProvider;
 
 /**
  * Lists and looks up the integration providers registered on this instance.
