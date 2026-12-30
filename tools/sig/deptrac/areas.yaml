@@ -508,6 +508,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/BulkSaveSummary[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/BulkSchemaGate[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/BulkStore[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkTableDeletion[.]php$'

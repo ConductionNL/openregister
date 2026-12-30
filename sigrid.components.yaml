@@ -260,6 +260,7 @@ components:
       - ".*/lib/Controller/Support/BulkSaveResponses[.]php"
       - ".*/lib/Controller/Support/BulkSaveSummaries[.]php"
       - ".*/lib/Controller/Support/BulkSaveSummary[.]php"
+      - ".*/lib/Controller/Support/BulkSchemaGate[.]php"
       - ".*/lib/Controller/Support/BulkStore[.]php"
       - ".*/lib/Controller/Support/BulkTableDeletion[.]php"
       - ".*/lib/Controller/Support/BulkTableIds[.]php"
