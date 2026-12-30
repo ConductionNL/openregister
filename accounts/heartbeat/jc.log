@@ -1435,3 +1435,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T03:13:34Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:24:35Z jc-4 end ConductionNL/keepiq#2459 slice gradeOnTeamFolder PR #3041; conflicts fixed on learniq#4258, portaliq#5926, integriq#5915 (FIXED); phpcs fix opencatalogi#4167; approved thematiq#4192 #4194, dossiq#10998, portaliq#5929, humaniq#2120, integriq#5921
 - 2026-12-30T03:24:35Z jc-4 run-end 37m reason:other: review queue drained or held by siblings; promotions red on gate 122/psalm/phpmd need refactor stories stories:ConductionNL/keepiq#2459,ConductionNL/opencatalogi#4166,ConductionNL/learniq#4258,ConductionNL/portaliq#5926,ConductionNL/integriq#5915
+2026-12-30T03:25:31Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
