@@ -2135,6 +2135,8 @@ class SaveObject implements SaveObjectInterface {
 	 *         strongly matches a stored object, and the caller may not override.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OwnIdProperty::split is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	#[\Override]
 	public function saveObject(array $data, ObjectSaveOptions $options, ObjectSaveGuards $guards = new ObjectSaveGuards()): ObjectEntity {
