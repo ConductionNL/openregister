@@ -46,6 +46,11 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Integration {
+	interface IntegrationCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Notification {
 	interface OutboundTransportInterface extends \OCA\OpenRegister\Notifications\Service\Notification\OutboundTransportInterface {
 	}

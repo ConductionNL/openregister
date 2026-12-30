@@ -98,7 +98,7 @@ final class CapabilityRegistrar {
 	 */
 	private static function integrationsCapability(ContainerInterface $container): IntegrationsCapability {
 		return new IntegrationsCapability(
-			registry: $container->get(\OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface::class),
+			registry: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface::class),
 			userSession: $container->get('OCP\IUserSession'),
 			groupManager: $container->get('OCP\IGroupManager'),
 			services: new IntegrationsCapabilityServices(
