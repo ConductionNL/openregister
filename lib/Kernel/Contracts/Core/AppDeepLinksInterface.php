@@ -65,7 +65,7 @@ interface AppDeepLinksInterface extends DeepLinkResolverInterface {
 	 *
 	 * @return array<int,\OCA\OpenRegister\Dto\DeepLinkRegistration> One entry per claimed register/schema pair, oldest first.
 	 *
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.1
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function registrations(): array;
 

@@ -63,7 +63,7 @@ interface SchemaFeatureFlagsInterface extends SchemaRetentionFlagsInterface {
 	 * @return bool True if a schema-scoped Smart Picker provider for this
 	 *              schema should be functionally active
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2a
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function isSmartPickerEnabled(): bool;
 
@@ -76,7 +76,7 @@ interface SchemaFeatureFlagsInterface extends SchemaRetentionFlagsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2a
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function setSmartPickerEnabled(bool $smartPickerEnabled): void;
 
