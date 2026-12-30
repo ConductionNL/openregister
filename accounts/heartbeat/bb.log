@@ -2529,3 +2529,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T12:11:38Z bb-8 end ConductionNL/openregister#22291 FIXED (phpstan DeckCardBackLink), larpinq#1688 APPROVE, openregister#21666 spec change + nextcloud-vue#3848 + stacked filters/View error + files manifest entry
 - 2026-12-30T12:11:38Z bb-8 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/openregister#21666,ConductionNL/openregister#22291,ConductionNL/larpinq#1688,ConductionNL/nextcloud-vue#3848
+- 2026-12-30T12:15:43Z bb-8 run-end 43m reason:story-done-next-taken (corrects the line above: ended at 43m with an empty review queue and the story's next step recorded, not at 45m) stories:ConductionNL/openregister#21666
