@@ -23,7 +23,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+ * @spec openspec/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Records the platform administrators and keeps group admin to them.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+ * @spec openspec/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
  */
 class ExampleSetHardening {
 	/**
@@ -87,7 +87,7 @@ class ExampleSetHardening {
 	 *
 	 * @return array<int, string> The recorded administrators.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+	 * @spec openspec/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
 	 */
 	public function recordPlatformAdmins(): array {
 		$recorded = $this->platformAdmins();
@@ -112,7 +112,7 @@ class ExampleSetHardening {
 	 *
 	 * @return array<int, string> The accounts removed now.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+	 * @spec openspec/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
 	 */
 	public function harden(string $set): array {
 		$keep  = $this->platformAdmins();
@@ -137,7 +137,7 @@ class ExampleSetHardening {
 	 *
 	 * @return array<int, string> The accounts put back.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+	 * @spec openspec/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
 	 */
 	public function restore(string $set): array {
 		$all   = $this->removedBySet();

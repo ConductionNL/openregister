@@ -95,7 +95,7 @@ class BreakingSchemaChangeException extends Exception {
 	 *
 	 * @return self This exception.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	public function withReach(array $reach): self {
 		$this->reach = $reach;

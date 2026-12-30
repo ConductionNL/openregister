@@ -37,18 +37,19 @@ use OCA\OpenRegister\Service\Credential\OAuth2RefreshService;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\OpenRegister\BackgroundJob\Support\OAuth2TokenRefreshServices;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\OAuth2TokenRefreshJob
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\BackgroundJob\JobRuntime
- * @uses \OCA\OpenRegister\BackgroundJob\Support\OAuth2TokenRefreshServices
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\OAuth2TokenRefreshJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\JobRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\OAuth2TokenRefreshServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialRelinkRequiredException::class)]
 class OAuth2TokenRefreshJobTest extends TestCase {
 	/** @var array<int, string> Credential ids the sweep actually asked to refresh. */
 	private array $swept = [];

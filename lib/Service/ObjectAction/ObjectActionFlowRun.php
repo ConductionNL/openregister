@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * Starting the flow (holding the writeOnly inputs, finding the stored flow)
  * is ObjectActionFlowStarter's; this answers the started run and records it.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 class ObjectActionFlowRun {
 
@@ -76,7 +76,7 @@ class ObjectActionFlowRun {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The answer.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function run(ObjectActionTarget $target, ObjectActionInvocation $invocation): array {
 		$definition          = $invocation->definition;

@@ -51,6 +51,7 @@ use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class)]
 class AnonymisationProfileSaveTest extends TestCase {
 
 	/**

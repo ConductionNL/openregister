@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdTrigger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reading a threshold trigger from configuration and comparing a value to it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\ThresholdTrigger
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\ThresholdTrigger::class)]
 class ThresholdTriggerTest extends TestCase {
 
 	/**

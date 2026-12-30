@@ -56,14 +56,7 @@ class Version1Date20261106140000 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table->addColumn(
-			'flows',
-			Types::TEXT,
-			[
-				'notnull' => false,
-				'default' => null,
-			]
-		);
+		$table->addColumn('flows', Types::TEXT, ['notnull' => false, 'default' => null]);
 
 		return $schema;
 	}//end changeTargetedSchema()

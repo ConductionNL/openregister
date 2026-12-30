@@ -1,0 +1,6 @@
+{
+  "$id": "https://schemas.developer.overheid.nl/schemas/don/organisation",
+  "title": "Organisation",
+  "type": "object",
+  "properties": {"label": {"type": "string"}, "uri": {"type": "string", "format": "uri"}}
+}

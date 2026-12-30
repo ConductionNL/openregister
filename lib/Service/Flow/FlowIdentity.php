@@ -259,17 +259,21 @@ class FlowIdentity {
 	/**
 	 * The flow of an organisation and app with this slug, or null.
 	 *
-	 * @param string $organisation The organisation uuid.
-	 * @param string $app          The owning app id.
-	 * @param string $slug         The slug.
+	 * The selection's slug is normalised first; its app and organisation scope the lookup.
+	 *
+	 * @param FlowSelection $selection The organisation uuid, the owning app id and the slug.
 	 *
 	 * @return Flow|null
 	 *
 	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
 	 */
-	public function findBySlug(string $organisation, string $app, string $slug): ?Flow {
+	public function findBySlug(FlowSelection $selection): ?Flow {
 		$found = $this->mapper->findAllFlows(
-			selection: new FlowSelection(app: $app, organisation: $organisation, slug: self::slugify(text: $slug)),
+			selection: new FlowSelection(
+				app: $selection->app,
+				organisation: $selection->organisation,
+				slug: self::slugify(text: (string)$selection->slug)
+			),
 			query: new ListQuery(limit: 1, offset: 0)
 		);
 

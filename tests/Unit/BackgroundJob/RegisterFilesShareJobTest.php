@@ -21,6 +21,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Share\IManager as IShareManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -29,13 +31,13 @@ use RuntimeException;
 
 /**
  * The daily job re-checks only registers that ask for a share, and logs one that fails.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\RegisterFilesShareJob
- * @uses   \OCA\OpenRegister\Service\File\RegisterFilesShare
- * @uses   \OCA\OpenRegister\Service\File\RegisterFilesSharePolicy
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\RegisterFilesShareJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShare::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesSharePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShareRefusals::class)]
 class RegisterFilesShareJobTest extends TestCase {
 
 	/**
