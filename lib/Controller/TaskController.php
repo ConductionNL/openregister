@@ -227,10 +227,7 @@ class TaskController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param TaskControllerServices $services The task controller services.
 	 */
-	public function __construct(
-		IRequest $request,
-		TaskControllerServices $services,
-	) {
+	public function __construct(IRequest $request, TaskControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->tasks = $services->work->tasks;
 		$this->inbox = $services->work->inbox;
