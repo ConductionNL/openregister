@@ -1525,3 +1525,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:59:19Z jc-8 end ConductionNL/openregister#21926 Cases widget, activity modal, AvgIndex deleted, detail page, main merged; reviews: keepiq#3040 planninq#2021 openregister#22110 humaniq#2117 thematiq#4102 approved, portaliq#5756 conflict fixed
 - 2026-12-30T06:59:19Z jc-8 run-end 45m reason:other: time used stories:ConductionNL/openregister#21926
+2026-12-30T07:02:37Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:36:14Z jc-6 end reviews: portaliq#5940 humaniq#2135 humaniq#2139 humaniq#2138 shillinq#4933 openregister#19871 openregister#22149 approved; shillinq#5071 changes (duplicate of merged #5070)
+- 2026-12-30T07:36:14Z jc-6 run-end 42m reason:other: review queue empty after 7 approvals and 1 change request; coverage stories in thematiq had no uncovered class left stories:none
