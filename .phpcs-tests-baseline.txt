@@ -502,7 +502,6 @@ tests/Unit/BackgroundJob/ConsistencyCheckJobTest.php
 tests/Unit/BackgroundJob/ContextChatSubmissionJobTest.php
 tests/Unit/BackgroundJob/CronFileTextExtractionOutcomeGoldenTest.php
 tests/Unit/BackgroundJob/DbalIntrospectionJobTest.php
-tests/Unit/BackgroundJob/DeferredObjectEventJobQuietTest.php
 tests/Unit/BackgroundJob/DeferredObjectEventJobSessionTest.php
 tests/Unit/BackgroundJob/DestructionCheckJobIntervalTest.php
 tests/Unit/BackgroundJob/DestructionCheckJobListCreationTest.php
@@ -6864,7 +6863,6 @@ tests/Unit/Service/SettingsServiceMassValidateGoldenTest.php
 tests/Unit/Service/SettingsServiceTest.php
 tests/Unit/Service/Shacl/ShapeAttachmentTest.php
 tests/Unit/Service/Shacl/ShapeSlicerTest.php
-tests/Unit/Service/Shacl/ShapesAttachRequestTest.php
 tests/Unit/Service/Shacl/ShapesParserTest.php
 tests/Unit/Service/Shacl/ShapesSourceTest.php
 tests/Unit/Service/ShareLinkServiceAccessGoldenTest.php
@@ -7026,7 +7024,6 @@ tests/Unit/Service/Task/TaskSequenceLifecycleVerbsTest.php
 tests/Unit/Service/Task/TaskSequenceServiceTest.php
 tests/Unit/Service/Task/TaskServiceDelegationMandateTest.php
 tests/Unit/Service/Task/TaskServiceGuardsTest.php
-tests/Unit/Service/Task/TaskServiceLateAnswerTest.php
 tests/Unit/Service/Task/TaskServiceNoOpPathsTest.php
 tests/Unit/Service/Task/TaskServicePortalWindowsTest.php
 tests/Unit/Service/Task/TaskServiceSubstitutionHelpersTest.php

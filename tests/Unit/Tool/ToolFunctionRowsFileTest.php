@@ -19,6 +19,7 @@ use OCA\OpenRegister\Mcp\Tool\ObjectsTool;
 use OCA\OpenRegister\Mcp\Tool\RegisterTool;
 use OCA\OpenRegister\Mcp\Tool\SchemaTool;
 use OCA\OpenRegister\Tests\Unit\Tool\Fixtures\SchemaTool as OutsideSchemaTool;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -26,9 +27,8 @@ use ReflectionMethod;
  * The function rows AbstractTool reads from tool-functions.json: one entry per
  * built-in tool, five functions each with unique names, and a tool that is not
  * in the file still answers its own FUNCTIONS constant.
- *
- * @covers \OCA\OpenRegister\Mcp\Tool\AbstractTool
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\AbstractTool::class)]
 class ToolFunctionRowsFileTest extends TestCase {
 
 	private const TOOLS = [
