@@ -50,6 +50,13 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	private const RUNS_TABLE = 'openregister_flow_runs';
 
 	/**
+	 * The most delete statements one orphan sweep runs.
+	 *
+	 * @var int
+	 */
+	private const ORPHAN_MAX_BATCHES = 20;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db The database connection.
@@ -175,6 +182,80 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 
 		return (int)$qb->executeStatement();
 	}//end deleteOlderThan()
+
+	/**
+	 * Delete steps recorded before a moment whose run row is already gone, in bounded batches.
+	 *
+	 * Each batch reads at most `$batchSize` step ids and deletes them by id, so
+	 * no statement holds a long lock; one call runs at most ORPHAN_MAX_BATCHES batches.
+	 *
+	 * @param DateTimeInterface $before    Only steps created before this moment are removed.
+	 * @param int               $batchSize The most rows one statement removes.
+	 *
+	 * @return integer The number of rows removed.
+	 *
+	 * @spec openspec/specs/flow-runs/spec.md
+	 */
+	#[\Override]
+	public function deleteOrphansBefore(DateTimeInterface $before, int $batchSize=10000): int {
+		$batchSize = max(1, $batchSize);
+		$removed   = 0;
+
+		for ($batch = 0; $batch < self::ORPHAN_MAX_BATCHES; $batch++) {
+			$ids      = $this->orphanIdsBefore(before: $before, limit: $batchSize);
+			$removed += $this->deleteIds(ids: $ids);
+			if (count($ids) < $batchSize) {
+				break;
+			}
+		}
+
+		return $removed;
+	}//end deleteOrphansBefore()
+
+	/**
+	 * Delete the steps with these ids in one statement.
+	 *
+	 * @param array<int, int> $ids The step ids.
+	 *
+	 * @return integer The number of rows removed.
+	 */
+	private function deleteIds(array $ids): int {
+		if ($ids === []) {
+			return 0;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete($this->getTableName())
+			->where($qb->expr()->in('id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)));
+
+		return (int)$qb->executeStatement();
+	}//end deleteIds()
+
+	/**
+	 * The ids of steps older than a moment whose run row no longer exists.
+	 *
+	 * @param DateTimeInterface $before Only steps created before this moment.
+	 * @param int               $limit  The most ids returned.
+	 *
+	 * @return array<int, int> The step ids.
+	 */
+	private function orphanIdsBefore(DateTimeInterface $before, int $limit): array {
+		$runs = $this->db->getQueryBuilder();
+		$runs->select('uuid')->from(self::RUNS_TABLE);
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from($this->getTableName())
+			->where($qb->expr()->lt('created', $qb->createNamedParameter($before, IQueryBuilder::PARAM_DATE)))
+			->andWhere($qb->createFunction('run_uuid NOT IN ('.$runs->getSQL().')'))
+			->setMaxResults($limit);
+
+		$result = $qb->executeQuery();
+		$ids    = array_map(static fn (array $row): int => (int)$row['id'], $result->fetchAll());
+		$result->closeCursor();
+
+		return $ids;
+	}//end orphanIdsBefore()
 
 	/**
 	 * Per node of one flow: executions, failures and the average duration of
