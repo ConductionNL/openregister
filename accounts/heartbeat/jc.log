@@ -1784,7 +1784,11 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T17:17:00Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:32:55Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T17:55:47Z jc-8 end ConductionNL/opencatalogi#4195 story opened, fix up as opencatalogi#4196 (completeness webhook test follows OR's WebhookPayloadFilter); reviewed 13 PRs (12 approve incl. 4 promotions, 1 FIXED on pipelinq#6686 promotion: UsesClass for WorkRequestCheck); opened decidiq#3620 (draft)
+- 2026-12-30T17:55:47Z jc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/opencatalogi#4195,ConductionNL/decidiq#3620
 2026-12-30T17:50:54Z jc-2 end reviews: pipelinq#6600 pipelinq#6597 dossiq#11046 openregister#22463 approved; openregister#16642 conflict merged and pushed (73afed8b), FIXED post refused by safety check, claim released
 - 2026-12-30T17:50:54Z jc-2 run-end 32m reason:other: auto mode refused the review post on openregister#16642 stories:none
 2026-12-30T17:47:23Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:00:11Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
