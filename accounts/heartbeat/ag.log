@@ -880,3 +880,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:38:32Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:43:18Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:12:52Z ag-4 end ConductionNL/hermiq#2871 PRs hermiq#3112, hermiq#3116 and decidiq#3613 drop about 290 psalm baseline file blocks with @psalm-api; promotion openregister#22340 approved; openregister#22002 review released after a refused post (diff only partly read)
+- 2026-12-30T12:12:52Z ag-4 run-end 31m reason:other: no further buildable slice found in the time left (remaining psalm findings are real dead code or taint decisions) stories:ConductionNL/hermiq#2871,ConductionNL/decidiq#3477,ConductionNL/pipelinq#5946,ConductionNL/integriq#5609
