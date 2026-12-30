@@ -1599,3 +1599,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T14:59:49Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:20:50Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:56:35Z cb-7 end ConductionNL/portaliq#5264 PRs #5986 (card pdf/UBL from released files) and #5987 (table column gap) open; rendered 1440/390; openregister#22340 main merged in and FIXED
+- 2026-12-30T15:56:35Z cb-7 run-end 37m reason:other: wrapping up near the 45-minute mark, story claim kept stories:ConductionNL/openregister#22340,ConductionNL/portaliq#5264
