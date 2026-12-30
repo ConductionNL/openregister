@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Builds the effective notification preference list for one reader.
@@ -74,6 +76,27 @@ final class EffectivePreferenceListing {
 
 		return $this->onePerSlug(schemas: array_merge($schemas, $this->memberOrganisationSchemas()), activeIds: $activeIds);
 	}//end schemas()
+
+	/**
+	 * The schemas to list, or none when they cannot be read; the failure is logged.
+	 *
+	 * A notification overview that cannot enumerate schemas shows nothing
+	 * rather than failing the page.
+	 *
+	 * @param LoggerInterface $logger Where a failed enumeration is logged.
+	 *
+	 * @return array<int, Schema> The schemas, or an empty list.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
+	 */
+	public function schemasOrNone(LoggerInterface $logger): array {
+		try {
+			return $this->schemas();
+		} catch (Throwable $e) {
+			$logger->warning('[NotificationPreferenceService] schema enumeration failed: ' . $e->getMessage());
+			return [];
+		}
+	}//end schemasOrNone()
 
 	/**
 	 * One entry per (schema, notification) pair the given schemas declare.
