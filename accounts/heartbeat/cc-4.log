@@ -332,3 +332,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T04:17:47Z cc-4 run-end 25m reason:other: review queue held by siblings except integriq#5654 (approved); two learniq coverage slices (PRs 4277, 4278), stopped when the run context was spent stories:ConductionNL/learniq#3614
 2026-12-30T05:01:27Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:42:52Z cc-4 run-end 42m reason:other: review queue emptied of reviewable PRs (approved 10: launchpad#5237, #5244, openregister#20152, #22002, #22096, #22097, #22107, pipelinq#6565, filinq#3466, stackiq#3691); remaining are promotions with red checks and conflicts held by siblings; no time left for a build slice stories:none
