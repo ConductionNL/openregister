@@ -455,7 +455,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function maySummarise(?Schema $schema, string $property): bool {
-		return RbacRuleChecks::aggregateVisibility(rbac: $this, logger: $this->logger)->maySummarise(schema: $schema, property: $property);
+		return $this->caller->aggregateVisibility(rbac: $this, logger: $this->logger)->maySummarise(schema: $schema, property: $property);
 	}//end maySummarise()
 
 	/**
@@ -470,6 +470,6 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function mayReadOnSomeRow(Schema $schema, string $property): bool {
-		return RbacRuleChecks::aggregateVisibility(rbac: $this, logger: $this->logger)->mayReadOnSomeRow(schema: $schema, property: $property);
+		return $this->caller->aggregateVisibility(rbac: $this, logger: $this->logger)->mayReadOnSomeRow(schema: $schema, property: $property);
 	}//end mayReadOnSomeRow()
 }//end class
