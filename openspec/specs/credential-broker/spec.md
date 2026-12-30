@@ -166,6 +166,7 @@ property.
 - **WHEN** a `credential` object is inspected via list, export, audit, or GraphQL
 - **THEN** no secret or token value is present in the object
 - **AND** only the metadata handle (`name`, `provider`, `owner`, `allowedApps`, `createdAt`) is returned
+- @e2e exclude {a property of the shipped schema with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Settings\BrokeredCredentialMetadataTest (the handle properties exist and no property could hold a secret value; seen red with a `secret` property added to the schema)}
 
 #### Scenario: Secret custody is store-resolved, never object-resident
 
