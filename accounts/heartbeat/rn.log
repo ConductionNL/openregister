@@ -1798,3 +1798,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T01:34:29Z rn-4 run-end 39m reason:other: review queue emptied of claimable PRs (rest held by siblings); hydra#982 red is hydra#985 billing stories:ConductionNL/openregister#21925,ConductionNL/stackiq#3671,ConductionNL/pipelinq#6424,ConductionNL/openregister#21353
 2026-12-30T01:35:31Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:59:13Z rn-8 end ConductionNL/nextcloud-vue#3782 all tasks built (reorder saved on records, inline edit in bucketed rows, computed quick filters, inlineCreate from the manifest, v1/v2 schema, validator, types, docs); PR nextcloud-vue#3830 ready for review (replaces draft #3829); reviews: openregister#19649 FIXED (conflict), openregister#21935 APPROVE, openregister#21936 APPROVE
+- 2026-12-30T01:59:13Z rn-8 run-end 37m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3782,ConductionNL/openregister#19649,ConductionNL/openregister#21935,ConductionNL/openregister#21936
