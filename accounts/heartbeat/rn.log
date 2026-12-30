@@ -1889,3 +1889,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T05:22:51Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:34:25Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:41:08Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:23:29Z rn-2 end ConductionNL/pipelinq#6562 progress comment (sandbox enable imports register; demo-specific cause still open); reviewed and approved launchpad#5251, #5250, hermiq#3047, planninq#2018 (two heads), versioniq#1547
+- 2026-12-30T06:23:29Z rn-2 run-end 43m reason:other: github rest limit hit once, one review post refused by auto mode (openregister#21767 promotion, unclaimed) stories:ConductionNL/pipelinq#6562
