@@ -42,7 +42,7 @@ class VersionClaimTest extends TestCase {
 	 * @return VersionClaim
 	 */
 	private function claim(?string $expected, string $ifMatch): VersionClaim {
-		$request = $this->createStub(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key): ?string => match ($key) { '_expectedUpdated' => $expected, default => null }
 		);
