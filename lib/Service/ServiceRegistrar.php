@@ -66,6 +66,7 @@ use LogicException;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A registrar names every service it wires.
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)  Factory closures list every constructor argument.
+ * @SuppressWarnings(PHPMD.StaticAccess)           register() hands each area to its own static registrar.
  */
 final class ServiceRegistrar {
 

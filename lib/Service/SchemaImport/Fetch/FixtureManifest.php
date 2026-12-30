@@ -64,7 +64,12 @@ final class FixtureManifest {
 	 */
 	public static function load(string $directory): self {
 		$directory = rtrim($directory, '/');
-		$raw       = @file_get_contents($directory . '/manifest.json');
+		$path      = $directory . '/manifest.json';
+		$raw       = false;
+		if (is_file($path) === true && is_readable($path) === true) {
+			$raw = file_get_contents($path);
+		}
+
 		if ($raw === false) {
 			throw new InvalidArgumentException('No manifest.json in the schema import fixture directory ' . $directory . '.');
 		}
@@ -143,7 +148,12 @@ final class FixtureManifest {
 			throw new InvalidArgumentException('A schema import fixture file must be inside the fixture directory: ' . $file . '.');
 		}
 
-		$contents = @file_get_contents($this->directory . '/' . $file);
+		$path     = $this->directory . '/' . $file;
+		$contents = false;
+		if (is_file($path) === true && is_readable($path) === true) {
+			$contents = file_get_contents($path);
+		}
+
 		if ($contents === false) {
 			throw new InvalidArgumentException('The schema import fixture file ' . $file . ' cannot be read.');
 		}

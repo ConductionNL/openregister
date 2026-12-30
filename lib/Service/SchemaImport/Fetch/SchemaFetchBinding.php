@@ -72,6 +72,8 @@ final class SchemaFetchBinding {
 	 *
 	 * @return FixtureManifest|null The manifest.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FixtureManifest::load is the manifest's named constructor.
+	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
 	public static function manifest(): ?FixtureManifest {
