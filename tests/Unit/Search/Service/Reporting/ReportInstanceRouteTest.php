@@ -22,7 +22,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 final class ReportInstanceRouteTest extends TestCase {
 
 	private function runner(): ReportInstanceObjects {
-		return new ReportInstanceObjects($this->createMock(RegisterSchemaPairsInterface::class), $this->createMock(AggregationRunnerInterface::class));
+		return new ReportInstanceObjects($this->createMock(RegisterSchemaPairsInterface::class), $this->createMock(AdhocAggregationInterface::class));
 	}//end runner()
 
 	public function testAnInstanceWideSectionGoesToTheInstanceRunner(): void {
