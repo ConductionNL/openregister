@@ -1117,7 +1117,7 @@
   "lib/Service/Integration/IntegrationAdminView.php",
   "lib/Service/Integration/IntegrationCatalogueInterface.php",
   "lib/Service/Integration/IntegrationProvider.php",
-  "lib/Service/Integration/IntegrationRegistrar.php",
+  "lib/Service/Integration/IntegrationsBootstrap.php",
   "lib/Service/Integration/LeafRegistryInterface.php",
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Interaction/ReadStateServiceInterface.php",
