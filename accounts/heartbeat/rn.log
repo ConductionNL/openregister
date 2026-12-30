@@ -1798,7 +1798,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T01:34:29Z rn-4 run-end 39m reason:other: review queue emptied of claimable PRs (rest held by siblings); hydra#982 red is hydra#985 billing stories:ConductionNL/openregister#21925,ConductionNL/stackiq#3671,ConductionNL/pipelinq#6424,ConductionNL/openregister#21353
 2026-12-30T01:35:31Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:56:02Z rn-1 end ConductionNL/openregister#21914 parser for conditional SUM in PR 21938; resolved 5 PR conflicts, 1 approval
+- 2026-12-30T01:56:02Z rn-1 run-end 27m reason:time-used stories:ConductionNL/openregister#21914
 2026-12-30T01:41:40Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:49:17Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:55:22Z rn-7 note: the run-end at 01:28 was written early by mistake; the run went on reviewing
+2026-12-30T01:55:22Z rn-7 end reviews: approved openregister#21921; FIXED openregister#19697, openregister#20265, pipelinq#6476, pipelinq#6489, pipelinq#6492, pipelinq#6495, pipelinq#6475; CHANGES buildiq#2843 (already on stream)
+- 2026-12-30T01:55:22Z rn-7 run-end 44m reason:other: time used, review queue list stalled at the end stories:ConductionNL/openregister#21921,ConductionNL/openregister#19697,ConductionNL/openregister#20265,ConductionNL/pipelinq#6476,ConductionNL/pipelinq#6489,ConductionNL/pipelinq#6492,ConductionNL/pipelinq#6495,ConductionNL/pipelinq#6475,ConductionNL/buildiq#2843
+2026-12-30T01:55:10Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
