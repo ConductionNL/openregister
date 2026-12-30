@@ -2627,5 +2627,14 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T16:35:30Z bb-2 end reviews: openregister#22379 #22376 #22375 #22374 #22632, hermiq#3143, integriq#5989 #5988, pipelinq#6620 #6618 #6645, shillinq#5197 #5196, thematiq#4299 #4297 all APPROVE
 - 2026-12-30T16:35:30Z bb-2 run-end 45m reason:other: review queue slow after 15 approvals; learniq#3997 waits on nextcloud-vue#3713 stories:none
 2026-12-30T16:12:52Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:20:32Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:02:19Z bb-6 end review-queue 10 PRs approved (thematiq#4295, pipelinq#6605 #6606 #6638 #6658 #6636, launchpad#5305 #5291, integriq#5951, openregister#22267, buildiq#2909)
+- 2026-12-30T17:02:19Z bb-6 run-end 42m reason:other: review queue emptied for what I could claim, siblings held the rest stories:none
+2026-12-30T16:53:06Z bb-5 end ConductionNL/openregister#22527 reviewed 10 PRs (8 approved, 2 conflicts fixed and handed back; #22532 review post refused by auto mode, claim released)
+- 2026-12-30T16:53:06Z bb-5 run-end 41m reason:other: time used; learniq#3997 stays on hold for nextcloud-vue#3713, one review post refused by auto mode stories:none
 2026-12-30T16:27:27Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:35:02Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:51:31Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:58:31Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:05:34Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
