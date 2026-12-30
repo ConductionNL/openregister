@@ -161,7 +161,7 @@ class ArchivalAnswerChecksTest extends TestCase
     {
         $conflicts = [['uuid' => 'linked-1']];
         $this->reviews->expects(self::once())->method('assertConflictsAcknowledged')
-            ->with('entry-3', 'destroy', true)->willReturn($conflicts);
+            ->with('entry-3', ['answer' => 'destroy', 'acknowledged' => true])->willReturn($conflicts);
 
         self::assertSame($conflicts, $this->checks->acknowledgedConflicts($this->target(), $this->asked('destroy', true)));
     }
@@ -169,7 +169,7 @@ class ArchivalAnswerChecksTest extends TestCase
     public function testUnacknowledgedConflictsAreA422ListingThem(): void
     {
         $this->reviews->expects(self::once())->method('assertConflictsAcknowledged')
-            ->with('entry-3', 'destroy', false)
+            ->with('entry-3', ['answer' => 'destroy', 'acknowledged' => false])
             ->willThrowException(new LinkConflictsNotAcknowledgedException(conflicts: [['uuid' => 'linked-1']], truncated: true));
 
         $response = $this->checks->acknowledgedConflicts($this->target(), $this->asked('destroy', false));

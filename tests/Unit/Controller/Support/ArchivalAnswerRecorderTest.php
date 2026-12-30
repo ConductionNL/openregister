@@ -232,7 +232,7 @@ final class ArchivalAnswerRecorderTest extends TestCase {
 	public function testDestroyIsSavedAuditedAndAnswered(): void {
 		$overridden = [['uuid' => 'z-1'], ['uuid' => 'z-2']];
 		$this->reviews->expects($this->once())->method('assertConflictsAcknowledged')
-			->with('e-1', 'destroy', true)->willReturn($overridden);
+			->with('e-1', ['answer' => 'destroy', 'acknowledged' => true])->willReturn($overridden);
 		$after = ['decisions' => [['answer' => 'first'], ['answer' => 'destroy', 'by' => 'anna']]];
 		$this->reviews->expects($this->once())->method('recordAnswer')->with(
 			['objects' => [['uuid' => 'e-1']]],
