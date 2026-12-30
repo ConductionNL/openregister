@@ -111,9 +111,10 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 
 	/**
 	 * The channels a person can switch per notification. Webhook and Talk are
-	 * broadcast once per rule, so nobody can opt in or out of them.
+	 * broadcast once per rule, so nobody can opt in or out of them. `sms` is
+	 * per recipient and opt-in: it goes only to a person who switched it on.
 	 */
-	public const PER_RECIPIENT_CHANNELS = ['nc-notification', 'email', 'activity', 'web-push'];
+	public const PER_RECIPIENT_CHANNELS = ['nc-notification', 'email', 'activity', 'web-push', 'sms'];
 
 	/**
 	 * The opt-in channels a rule declares: delivered only to someone who
@@ -727,7 +728,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		$kept = [];
 		foreach ($schemas as $schema) {
 			$key = self::slugKeyOf(schema: $schema);
-			if (isset($kept[$key]) === false || $this->outranks(schema: $schema, than: $kept[$key], activeIds: $activeIds) === true) {
+			if (isset($kept[$key]) === false || $this->outranks(rows: ['schema' => $schema, 'than' => $kept[$key]], activeIds: $activeIds) === true) {
 				$kept[$key] = $schema;
 			}
 		}
@@ -741,20 +742,19 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 * A row the active organisation reads wins over one only another of the
 	 * reader's organisations holds; between equals, the later version wins.
 	 *
-	 * @param Schema           $schema    The candidate.
-	 * @param Schema           $than      The row kept so far.
-	 * @param array<int, bool> $activeIds Ids of the rows the active organisation reads.
+	 * @param array{schema: Schema, than: Schema} $rows      The candidate and the row kept so far.
+	 * @param array<int, bool>                    $activeIds Ids of the rows the active organisation reads.
 	 *
 	 * @return bool
 	 */
-	private function outranks(Schema $schema, Schema $than, array $activeIds): bool {
-		$candidateActive = isset($activeIds[(int)$schema->getId()]);
-		$keptActive = isset($activeIds[(int)$than->getId()]);
+	private function outranks(array $rows, array $activeIds): bool {
+		$candidateActive = isset($activeIds[(int)$rows['schema']->getId()]);
+		$keptActive = isset($activeIds[(int)$rows['than']->getId()]);
 		if ($candidateActive !== $keptActive) {
 			return $candidateActive;
 		}
 
-		return $this->isNewer(schema: $schema, than: $than);
+		return $this->isNewer(schema: $rows['schema'], than: $rows['than']);
 	}//end outranks()
 
 	/**

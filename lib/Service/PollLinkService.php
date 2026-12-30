@@ -320,21 +320,22 @@ class PollLinkService implements PollLinkServiceInterface {
 			return ['options' => [], 'totals' => ['yes' => 0, 'no' => 0, 'maybe' => 0]];
 		}
 
-		return self::tallyRows(options: $options, votes: $votes, uid: $uid);
+		return self::tallyRows(rows: ['options' => $options, 'votes' => $votes], uid: $uid);
 	}//end optionTally()
 
 	/**
 	 * Count answers per option text; an answer other than yes/no/maybe is ignored.
 	 *
-	 * @param array<int,array<string,mixed>> $options `polls_options` rows (id, poll_option_text).
-	 * @param array<int,array<string,mixed>> $votes   `polls_votes` rows (vote_option_text, vote_answer, user_id).
-	 * @param string                         $uid     The reader, whose own answer is marked.
+	 * @param array{options:array<int,array<string,mixed>>,votes:array<int,array<string,mixed>>} $rows The
+	 *        `polls_options` rows (id, poll_option_text) and the `polls_votes` rows (vote_option_text, vote_answer, user_id).
+	 * @param string $uid The reader, whose own answer is marked.
 	 *
 	 * @return array{options:array<int,array<string,mixed>>,totals:array{yes:int,no:int,maybe:int}}
 	 *
 	 * @spec openspec/specs/integration-polls/spec.md#requirement-poll-lifecycle-display
 	 */
-	public static function tallyRows(array $options, array $votes, string $uid): array {
+	public static function tallyRows(array $rows, string $uid): array {
+		['options' => $options, 'votes' => $votes] = $rows;
 		$byText = self::emptyOptionRows(options: $options);
 		$totals = ['yes' => 0, 'no' => 0, 'maybe' => 0];
 		foreach ($votes as $vote) {

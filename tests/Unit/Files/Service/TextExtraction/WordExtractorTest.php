@@ -16,6 +16,8 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\OpenRegister\Files\Service\File\Office\ConversionManagerConverter;
 use PHPUnit\Framework\TestCase;
@@ -29,11 +31,10 @@ use ReflectionMethod;
  * path a malformed real document takes. The MIME/extension to reader mapping
  * is checked through reflection. Real documents are covered by
  * {@see WordExtractorGoldenTest}.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]
 class WordExtractorTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */

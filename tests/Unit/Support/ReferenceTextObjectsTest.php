@@ -25,15 +25,15 @@ use OCA\OpenRegister\Service\Object\ReferrerPage;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceText;
 use OCA\OpenRegister\Service\Object\SearchReferenceText;
 use OCA\OpenRegister\Service\Schema\PropertyDefinitionPair;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ReferrerPage
- * @covers \OCA\OpenRegister\Service\Object\SearchReferenceText
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @covers \OCA\OpenRegister\Service\Schema\PropertyDefinitionPair
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ReferrerPage::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchReferenceText::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\PropertyDefinitionPair::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
 final class ReferenceTextObjectsTest extends TestCase {
 
 	public function testReferrerPageDefaults(): void {

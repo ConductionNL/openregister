@@ -30,15 +30,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Rbac\ConstraintPoint;
 use OCA\OpenRegister\Service\Rbac\GrantConstraints;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tasks 8.2 and 8.4: the end on a grant, and the area it is confined to.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses \OCA\OpenRegister\Service\Rbac\ConstraintPoint
- * @uses   \OCA\OpenRegister\Service\Rbac\ConstraintPoint
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ConstraintPoint::class)]
 class GrantConstraintsTest extends TestCase {
 
 	/**

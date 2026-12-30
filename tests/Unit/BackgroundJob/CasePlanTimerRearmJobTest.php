@@ -16,16 +16,16 @@ use DateTime;
 use OCA\OpenRegister\BackgroundJob\CasePlanTimerRearmJob;
 use OCA\OpenRegister\Service\Case\CasePlanTimerRearm;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\CasePlanTimerRearmJob
- * @uses \OCA\OpenRegister\BackgroundJob\JobRuntime
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\CasePlanTimerRearmJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\JobRuntime::class)]
 class CasePlanTimerRearmJobTest extends TestCase {
 
 	private CasePlanTimerRearm&MockObject $rearm;

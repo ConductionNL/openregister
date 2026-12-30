@@ -18,14 +18,15 @@ use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipServiceInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * GrantServices hands ObjectGrants the definition rights and the permission catalogue through one bundle.
  *
- * @covers \OCA\OpenRegister\Service\Rbac\GrantRightsServices
- * @covers \OCA\OpenRegister\Service\Rbac\GrantServices
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantRightsServices::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantServices::class)]
 class GrantRightsServicesTest extends TestCase {
 
 	/**

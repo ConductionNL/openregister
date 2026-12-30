@@ -37,9 +37,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\ManifestController
- */
 class ManifestControllerGoldenTest extends TestCase {
 
 	private ManifestService&MockObject $manifestService;

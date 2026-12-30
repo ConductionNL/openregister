@@ -26,16 +26,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each refusal and each accepted spelling, with its exact outcome.
- *
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowFilterParser
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowBlockField
  */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBlockField::class)]
 class RelatedRowFilterParserMessagesTest extends TestCase {
 
 	/**

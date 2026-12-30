@@ -126,6 +126,7 @@ use Psr\Log\NullLogger;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoteReach::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue::class)]
 class AnnotationNotificationDispatcherRuleReachTest extends TestCase {
 
 	/**

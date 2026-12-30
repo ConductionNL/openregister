@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * A person-value query carries its property and its person match as given.
  */
 #[CoversClass(PersonValueQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\PersonMatch::class)]
 final class PersonValueQueryTest extends TestCase {
 
 	public function testItCarriesThePropertyAndTheMatchAsGiven(): void {

@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\Configuration\GitLabHandler;
+use OCA\OpenRegister\Service\Configuration\ConfigurationJsonImport;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\PreviewHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
@@ -200,12 +201,13 @@ class SelectiveImportTest extends TestCase {
 				return array_splice($this->keptLocal, 0);
 			}
 		);
-		$importHandler->method('importFromJson')->willReturnCallback(
-			function (array $data, mixed $configuration = null, ?string $owner = null, ?string $appId = null, ?string $version = null) {
+		$importHandler->method('importConfiguration')->willReturnCallback(
+			function (ConfigurationJsonImport $import) {
+				$data = $import->data;
 				$this->steps[] = 'import';
 				($this->onImport)();
 				$this->imported[] = $data;
-				$this->importedVersions[] = $version;
+				$this->importedVersions[] = $import->version();
 				$result = ['registers' => [], 'schemas' => [], 'objects' => [], 'endpoints' => [], 'sources' => [],
 					'mappings' => [], 'jobs' => [], 'synchronizations' => [], 'rules' => []];
 				$id = 10;

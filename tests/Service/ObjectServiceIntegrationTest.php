@@ -26,6 +26,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
@@ -41,9 +42,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
  * Tests object CRUD operations, context management, search functionality,
  * bulk operations, validation, and rendering using the real Nextcloud DI
  * container and database.
- *
- * @group DB
  */
+#[Group('DB')]
 class ObjectServiceIntegrationTest extends TestCase {
 	/**
 	 * The object service instance

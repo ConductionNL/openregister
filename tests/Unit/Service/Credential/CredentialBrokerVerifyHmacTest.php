@@ -16,12 +16,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacCheck;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialHmacVerifier
- * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService
- */
+#[CoversMethod(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class, 'verifyHmac')]
 class CredentialBrokerVerifyHmacTest extends TestCase {
 	private const MESSAGE = '{"action":"opened","id":42}';
 
@@ -59,9 +57,9 @@ class CredentialBrokerVerifyHmacTest extends TestCase {
 	}//end testAWrongSignatureIsInvalid()
 
 	public function testNoStoredSecretMatchesNothing(): void {
-		$broker = $this->fixture->broker(test: $this);
+		$verifier = $this->fixture->verifier(test: $this);
 
-		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::UNSTORED)));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::UNSTORED)));
 		$this->assertStringContainsString('"result":"invalid"', $this->auditLines()[0]);
 	}//end testNoStoredSecretMatchesNothing()
 
