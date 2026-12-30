@@ -7349,6 +7349,8 @@ Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
 Service/Shacl/Constraint/ConstraintInput.php,,Service,,,,,Core
 Service/Shacl/Constraint/ValueNodes.php,,Service,,,,,Core
+Service/Shacl/PathCompiler.php,,Service,,,,,Core
+Service/Shacl/PathWalker.php,,Service,,,,,Core
 Search/Service/Reporting/ReportGroupShares.php,,Search,,,,,Search
 Controller/SupportDiagnosticsController.php,,Controller,,,,,Platform
 Controller/SupportLogController.php,,Controller,,,,,Platform

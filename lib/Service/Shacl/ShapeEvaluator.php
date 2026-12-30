@@ -100,16 +100,21 @@ final class ShapeEvaluator {
 	private Graph $data;
 
 	/**
+	 * The path walker over the data graph of the current `validate()`.
+	 *
+	 * @var PathWalker
+	 */
+	private PathWalker $walker;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConstraintRegistry $registry The constraint components.
 	 * @param TargetResolver     $targets  The focus node finder.
-	 * @param PropertyPath       $paths    The path evaluator.
 	 */
 	public function __construct(
 		private readonly ConstraintRegistry $registry=new ConstraintRegistry(),
 		private readonly TargetResolver $targets=new TargetResolver(),
-		private readonly PropertyPath $paths=new PropertyPath(),
 	) {
 	}//end __construct()
 
@@ -130,6 +135,7 @@ final class ShapeEvaluator {
 		$this->depth       = 0;
 		$this->compiled    = $compiled;
 		$this->data        = $data;
+		$this->walker      = (new PropertyPath())->over(data: $data);
 		$results           = [];
 		foreach ($compiled['shapes'] as $shape) {
 			foreach ($this->targets->focusNodes(data: $data, targets: $shape['targets']) as $focus) {
@@ -175,14 +181,33 @@ final class ShapeEvaluator {
 
 		$values = [$focus];
 		if ($shape['path'] !== null) {
-			$values = $this->paths->values(data: $this->data, focus: $focus, path: $shape['path']);
+			$values = $this->walker->values(focus: $focus, path: $shape['path']);
 		}
 
+		$results = $this->violations(shape: $shape, input: $this->input(focus: $focus, values: $values));
+		foreach ($shape['properties'] as $property) {
+			$results = array_merge($results, $this->nested(property: $property, values: $values));
+		}
+
+		return $results;
+	}//end evaluate()
+
+	/**
+	 * One result per value that a constraint of the shape rejects.
+	 *
+	 * @param array<string, mixed> $shape The shape.
+	 * @param ConstraintInput      $input The focus node and its value nodes.
+	 *
+	 * @return array<int, ShaclResult>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
+	 */
+	private function violations(array $shape, ConstraintInput $input): array {
 		$results = [];
 		foreach ($shape['constraints'] as [$iri, $parameters]) {
-			foreach ($this->registry->component(iri: $iri)->validate($this->input(focus: $focus, values: $values), $parameters) as $value) {
+			foreach ($this->registry->component(iri: $iri)->validate($input, $parameters) as $value) {
 				$results[] = new ShaclResult(
-					focusNode: $focus->toRdfPhp(),
+					focusNode: $input->focus()->toRdfPhp(),
 					component: $iri,
 					shape: $shape['id'],
 					severity: $shape['targets']['severity'],
@@ -192,12 +217,8 @@ final class ShapeEvaluator {
 			}
 		}
 
-		foreach ($shape['properties'] as $property) {
-			$results = array_merge($results, $this->nested(property: $property, values: $values));
-		}
-
 		return $results;
-	}//end evaluate()
+	}//end violations()
 
 	/**
 	 * The results of one `sh:property` shape on each value node, one level deeper.

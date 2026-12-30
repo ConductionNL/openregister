@@ -70,16 +70,9 @@ final class MinLengthConstraint implements ConstraintComponent {
 	 */
 	#[\Override]
 	public function validate(ConstraintInput $input, array $parameters): array {
-		$bound = (int)($parameters[$this->parameters()[0]][0]['value'] ?? 0);
+		$minimum = (int)($parameters[$this->parameters()[0]][0]['value'] ?? 0);
+		$text    = new TermText();
 
-		return array_values(
-			array_filter(
-				$input->values(),
-				static function (Resource|Literal $value) use ($bound): bool {
-					$text = (new TermText())->of(node: $value);
-					return $text === null || mb_strlen($text) < $bound;
-				}
-			)
-		);
+		return array_values(array_filter($input->values(), static fn (Resource|Literal $value): bool => ($text->length(node: $value) ?? -INF) < $minimum));
 	}//end validate()
 }//end class
