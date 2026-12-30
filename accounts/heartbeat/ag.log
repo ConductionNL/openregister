@@ -758,6 +758,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T06:15:30Z ag-7 end ConductionNL/planninq#1922 profiled a task delete: Basic-auth password hashing is most of the budget overrun; PR planninq#2021 (silent project read), story .github#1361 (Newman app password); approved planninq#2020
 - 2026-12-30T06:15:30Z ag-7 run-end 12m reason:other: 45-minute budget used stories:ConductionNL/planninq#1922,ConductionNL/.github#1361
 - 2026-12-30T06:11:41Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:22:20Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:01:03Z ag-1 end ConductionNL/keepiq#2458 four coverage slices (PRs #3050-#3053 into feature/test-coverage), launchpad#4672 slice PR #5264; reviews approved: launchpad#5263, openregister#22133, #22136, #20152, integriq#5941, opencatalogi#4178
+- 2026-12-30T07:01:03Z ag-1 run-end 40m reason:other: review queue emptied by siblings and claims lost; used the rest on coverage slices stories:ConductionNL/keepiq#2458,ConductionNL/launchpad#4672
 - 2026-12-30T06:38:43Z ag-7 end the earlier ag-7 run-end at 12m was premature; this replaces it. Also: FIXED launchpad#5261 (conflict, kept the stream's test), PR .github#1362 (Newman cheap test hash, refs .github#1361), closed planninq#1741 (hydra checker: 0 of 699 scenarios uncovered on main 830cf97), PR planninq#2022, opencatalogi#4176 and #4177 (living-spec anchors, slices of #3895)
 - 2026-12-30T06:38:43Z ag-7 run-end 35m reason:other: 45-minute budget used stories:ConductionNL/planninq#1922,ConductionNL/.github#1361,ConductionNL/planninq#1741,ConductionNL/opencatalogi#3895
 - 2026-12-30T06:25:03Z ag-6 end ConductionNL/openregister#21506 six StaticAccess slices (PRs #22124 #22125 #22126 #22128 #22130 #22131); approved pipelinq#6567 promotion and launchpad#5263
@@ -772,3 +775,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T06:53:27Z ag-8 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/.github#1361
 - 2026-12-30T06:56:29Z ag-6 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:04:16Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

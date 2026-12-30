@@ -2508,3 +2508,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T06:58:01Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:07:52Z bb-13 end ConductionNL/versioniq#1207 slice PR #1549 (six value-object classes tested); REST quota empty until 06:58, then reviews all claimed by siblings
 - 2026-12-30T07:07:52Z bb-13 run-end 34m reason:other: bb REST limit blocked 16 min, review claims lost to siblings, no further buildable slice stories:ConductionNL/versioniq#1207
+- 2026-12-30T07:03:07Z bb-16 run-end 0m reason:other: temporary worker past its end stories:
