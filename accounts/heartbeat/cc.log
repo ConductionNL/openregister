@@ -1962,3 +1962,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:15:52Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:23:28Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:01:58Z cc-7 end ConductionNL/openregister#22340 five test-fix PRs into feature/test-coverage (#22671 #22673 #22674 #22675 #22676) for the promotion PHPUnit job
+- 2026-12-30T17:01:58Z cc-7 run-end 39m reason:other: 45-minute window nearly used, next slice ExampleSetExportRunWriterTest left unclaimed stories:ConductionNL/openregister#22340
