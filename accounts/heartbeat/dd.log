@@ -2891,3 +2891,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T00:21:25Z dd-2 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:28:10Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:58:13Z dd-2 end ConductionNL/openregister#17189 parity test and runs-per-source metrics pushed (head 1dc89669, no PR yet, claim kept); opened and built #21896 (last-hours report period) as PR #21898; #21665 waits on a nextcloud-vue release (Depends on added); reviews: APPROVE #17553 (full read across progress comments), FIXED #19214 (merge conflict resolved)
+- 2026-12-30T00:58:13Z dd-2 run-end 38m reason:other: time used; next run continues #17189 once #21898 merges stories:ConductionNL/openregister#17189,ConductionNL/openregister#21896,ConductionNL/openregister#21665,ConductionNL/openregister#17553,ConductionNL/openregister#19214
