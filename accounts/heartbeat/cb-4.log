@@ -313,3 +313,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T23:36:21Z cb-4 run-end 40m reason:other: review queue worked until siblings held every remaining PR, filinq#3444 review post refused by the safety check and unclaimed stories:none
 2026-12-30T11:59:21Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:18:39Z cb-4 end launchpad#5305 and integriq#5965 opened (coverage slices, Refs #4672 and #5159); thematiq#3939 review approved in full but the post was refused by the safety check and unclaimed
+- 2026-12-30T12:18:39Z cb-4 run-end 25m reason:other: review post refused by the safety check (thematiq#3939 unclaimed), then ladder worked down to coverage slices where the rest needs build stories stories:ConductionNL/launchpad#4672,ConductionNL/integriq#5159

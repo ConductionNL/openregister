@@ -878,6 +878,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T11:12:24Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T11:23:32Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:29:13Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:08:53Z ag-2 end ConductionNL/hermiq#2871 13 psalm-baseline slices (hermiq#3105-3107, 3109-3120) into feature/refactoring
+- 2026-12-30T12:08:53Z ag-2 run-end 41m reason:other: ladder 4 to 6 worked; reviews empty, assigned stories claimed by siblings, cleanup slices built stories:ConductionNL/hermiq#2871
 - 2026-12-30T11:44:32Z ag-1 end ConductionNL/openregister#22278 one test PR (#22436), five slices proven covered, one draft story (#22440) for specs of removed code; promotion #22291 conflict merged, its review post was refused so the claim was released
 - 2026-12-30T11:44:32Z ag-1 run-end 25m reason:other: ladder worked, slices found already covered; stopped short of 45m stories:ConductionNL/openregister#22278
 2026-12-30T11:43:41Z ag-7 end ConductionNL/portaliq#5242 usage widget columns + licences figure, rendered 1440/390; PR portaliq#5978; claim kept
@@ -887,8 +890,15 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T11:50:39Z ag-3 end promo reviews approved: opencatalogi#4192 stackiq#3694 pipelinq#6603 shillinq#5140 portaliq#5975
 - 2026-12-30T11:50:43Z ag-3 run-end 22m reason:other: approved 5 green promotion PRs (promo-check clean); remaining promotions have red required checks, left for the next run stories:none
 2026-12-30T11:43:18Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:12:52Z ag-4 end ConductionNL/hermiq#2871 PRs hermiq#3112, hermiq#3116 and decidiq#3613 drop about 290 psalm baseline file blocks with @psalm-api; promotion openregister#22340 approved; openregister#22002 review released after a refused post (diff only partly read)
+- 2026-12-30T12:12:52Z ag-4 run-end 31m reason:other: no further buildable slice found in the time left (remaining psalm findings are real dead code or taint decisions) stories:ConductionNL/hermiq#2871,ConductionNL/decidiq#3477,ConductionNL/pipelinq#5946,ConductionNL/integriq#5609
 2026-12-30T11:47:02Z ag-8 end ConductionNL/openregister#22329 translator, SQL writer and virtual-calculation filters pushed on feature/22329/temporal-query-filters (ea47b79d), list-query wiring next; .github#1361 launchpad already uses app passwords
 - 2026-12-30T11:47:02Z ag-8 run-end 40m reason:other: 45 minutes nearly used, story claim kept with progress comment stories:ConductionNL/openregister#22329,ConductionNL/.github#1361
 2026-12-30T11:50:35Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:57:50Z ag-6 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:06:51Z ag-6 end ConductionNL/openregister#22448,#22450,#22449 PRs #22458 #22459 #22463
+2026-12-30T12:04:06Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:12:14Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:12:33Z ag-7 end ConductionNL/filinq#3432 version rows carry their action facts + DocumentFinalActions widget on feature/3432/declarative-pages-own-gap (5b1465b5); claim kept
+- 2026-12-30T12:12:33Z ag-7 run-end 41m reason:other: 45 minutes nearly used, claim kept with progress comment stories:ConductionNL/filinq#3432
