@@ -64,18 +64,42 @@ final class ReportLastItem {
 			return null;
 		}
 
-		$field = $column['last'];
-		if (is_string($field) === false || $field === '') {
+		return new self(field: self::fieldOf(last: $column['last']), otherwise: self::otherwiseOf(otherwise: ($column['otherwise'] ?? null)));
+	}//end of()
+
+	/**
+	 * The `last` field name, checked.
+	 *
+	 * @param mixed $last The configured value.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When it is not a non-empty string.
+	 */
+	private static function fieldOf(mixed $last): string {
+		if (is_string($last) === false || $last === '') {
 			throw new InvalidArgumentException('`last` of a rows column names a field of the list entries');
 		}
 
-		$otherwise = ($column['otherwise'] ?? null);
+		return $last;
+	}//end fieldOf()
+
+	/**
+	 * The `otherwise` value, checked.
+	 *
+	 * @param mixed $otherwise The configured value, or null.
+	 *
+	 * @return int|float|string|bool|null
+	 *
+	 * @throws InvalidArgumentException When it is not a single value.
+	 */
+	private static function otherwiseOf(mixed $otherwise): int|float|string|bool|null {
 		if ($otherwise !== null && is_scalar($otherwise) === false) {
 			throw new InvalidArgumentException('`otherwise` of a rows column is a single value');
 		}
 
-		return new self(field: $field, otherwise: $otherwise);
-	}//end of()
+		return $otherwise;
+	}//end otherwiseOf()
 
 	/**
 	 * The value the column shows for a list.

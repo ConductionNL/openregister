@@ -175,13 +175,9 @@ final class ReportRowList {
 			return null;
 		}
 
-		return [
-			'title' => (string) $title,
-			'field' => $field,
-			'classifier' => null,
-			'object' => is_array($column) && isset($column['object']),
-			'last' => ReportLastItem::of(column: $column),
-		];
+		$object = is_array($column) && isset($column['object']);
+
+		return ['title' => (string) $title, 'field' => $field, 'classifier' => null, 'object' => $object, 'last' => ReportLastItem::of(column: $column)];
 	}//end fieldColumn()
 
 	/**
