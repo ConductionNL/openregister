@@ -824,6 +824,7 @@ fallback for dynamic attribution.
 - **GIVEN** a schema annotation whose catalogue entry has `rechtsgrond: "marketing"` or whose `logReads` is the string `"yes"`
 - **WHEN** the schema is saved
 - **THEN** the save MUST fail with HTTP 422 and a structured error naming the offending block and field
+- @e2e exclude covered in part by tests/Unit/Db/SchemaProcessingAnnotationRefusalTest.php::testAnUnknownLegalBasisFailsTheSaveAndNamesTheField and ::testALogReadsThatIsNotABooleanFailsTheSave (phpunit): both malformed shapes refuse the save and name the block and field; the HTTP 422 status is not asserted there
 
 #### Scenario: Legacy string annotation keeps working
 - **GIVEN** a schema carrying only the legacy `x-openregister-processing-activity: "<uuid>"`
