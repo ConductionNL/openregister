@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchBinding;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
+use OCA\OpenRegister\Service\SchemaImport\JsonSchema\GithubTreeListing;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderStore;
 use OCP\ICache;
@@ -340,5 +341,25 @@ class SchemaImportFixturesTest extends TestCase {
 
 		$this->assertSame('provider_unreachable', $this->refusalOf('https://schemas.example.org/missing.json')->errorCode);
 	}//end testTheRealGuardAndFetcherRefuseAsOnTheNetwork()
+
+	/**
+	 * The DON preset lists, versions and fetches its schemas from the fixtures.
+	 *
+	 * @return void
+	 */
+	public function testTheDonPresetReadsItsFixtures(): void {
+		$presets  = json_decode((string) file_get_contents(__DIR__ . '/../../../../../lib/Service/SchemaImport/Provider/schema-provider-presets.json'), true);
+		$don      = new SchemaProvider($presets['don'] + ['hasSecret' => false]);
+		$listing  = new GithubTreeListing($this->fetcher());
+
+		$files = $listing->files($don);
+		$this->assertSame(['don/api.json', 'don/apilifecycle.json', 'don/contact.json', 'don/link.json', 'don/organisation.json', 'don/problem.json', 'don/repository.json'], $files);
+		$this->assertSame('9b2c4e1f0a6d3b8c7e5f4a2d1c0b9e8f7a6d5c4b', $listing->version($don)->commit);
+
+		foreach ($files as $file) {
+			$document = $this->fetcher()->get($don, $listing->urlOf($don, $file));
+			$this->assertSame('object', json_decode($document->body, true)['type'], $file);
+		}
+	}//end testTheDonPresetReadsItsFixtures()
 
 }//end class
