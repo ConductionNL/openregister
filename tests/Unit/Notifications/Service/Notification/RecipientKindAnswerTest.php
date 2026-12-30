@@ -38,24 +38,26 @@ use OCA\OpenRegister\Notifications\Service\Notification\ForcedChannelPolicy;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceServiceInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientKindAnswer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\RecipientKindAnswer
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ForcedChannelPolicy
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\KindPreference
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RecipientAudience
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  *
  * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientKindAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ForcedChannelPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\KindPreference::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 class RecipientKindAnswerTest extends TestCase {
 
 	/**
@@ -166,7 +168,7 @@ class RecipientKindAnswerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('[RecipientKindAnswer] schema enumeration failed: database gone');
 
-		$service = new RecipientKindAnswer(schemaMapper: $mapper, preferences: $this->preferences, policy: new ForcedChannelPolicy(), logger: $logger);
+		$service = new RecipientKindAnswer(schemaMapper: $mapper, preferences: $this->preferences, logger: $logger);
 
 		$this->assertNull($service->answer(question: ['user' => 'u', 'schema' => 'zaak', 'notification' => 'assigned']));
 	}//end testASchemaReadThatFailsIsLoggedAndHasNoAnswer()
@@ -218,7 +220,6 @@ class RecipientKindAnswerTest extends TestCase {
 		return new RecipientKindAnswer(
 			schemaMapper: $mapper,
 			preferences: $this->preferences,
-			policy: new ForcedChannelPolicy(),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()

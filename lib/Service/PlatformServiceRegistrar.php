@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\DbRegistrar;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Listener\PlatformListenerBindings;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
@@ -64,7 +64,7 @@ final class PlatformServiceRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		DbRegistrar::bind(context: $context, bindings: PlatformServiceBindings::BINDINGS);
-		DbRegistrar::bind(context: $context, bindings: PlatformListenerBindings::BINDINGS);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: PlatformServiceBindings::BINDINGS);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: PlatformListenerBindings::BINDINGS);
 	}//end register()
 }//end class

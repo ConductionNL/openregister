@@ -29,19 +29,19 @@ use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Service\StoreListing;
 use OCA\OpenRegister\AppHost\Service\StoreSharing;
 use OCA\OpenRegister\AppHost\Store\StorePublishRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\AppHost\Store\StorePublishRules
- *
  * The body rules read the descriptor's field list, so these cases execute
  * StoreDescriptor; declared with `@uses` so they are not risky under
  * `beStrictAboutCoverageMetadata`.
- *
- * @uses \OCA\OpenRegister\AppHost\Service\StoreDescriptor
- * @uses \OCA\OpenRegister\AppHost\Service\StoreListing
- * @uses \OCA\OpenRegister\AppHost\Service\StoreSharing
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Store\StorePublishRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreListing::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSharing::class)]
 class StorePublishRulesTest extends TestCase {
 	/**
 	 * A descriptor allowing the given fields.

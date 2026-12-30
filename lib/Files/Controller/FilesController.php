@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Files\Controller;
 
 use DateTimeImmutable;
 use Exception;
+use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\File\DocumentStoreMoving;
 use OCA\OpenRegister\Service\File\FileBatchRequest;
@@ -64,6 +65,7 @@ use OCA\OpenRegister\Files\Service\Integration\TalkChatExporter;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\PublishedFileChangedException;
+use OCA\OpenRegister\Service\FileActionHandlersInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FetchedFile;
 use OCA\OpenRegister\Service\File\MalwareScanRefusal;
@@ -208,6 +210,23 @@ class FilesController extends Controller {
 		$this->officeSessionService = $services->editing->officeSessionService;
 		$this->attachNodeHandler = $services->editing->attachNodeHandler;
 	}//end __construct()
+
+	/**
+	 * The batch, preview and versioning handlers.
+	 *
+	 * @return FileActionHandlersInterface The handlers.
+	 *
+	 * @throws RuntimeException When the controller was built without them.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private function actionHandlers(): FileActionHandlersInterface {
+		if ($this->store->handlers === null) {
+			throw new RuntimeException('The file action handlers are not available.');
+		}
+
+		return $this->store->handlers;
+	}//end actionHandlers()
 
 	/**
 	 * Check whether the current request comes from an unauthenticated (anonymous) caller.
@@ -419,6 +438,8 @@ class FilesController extends Controller {
 	 * @param FileObjectRoute $route The register, schema and object id.
 	 *
 	 * @return mixed What the object service finds.
+	 *
+	 * @throws \Exception When the object service cannot read the object, as ObjectService::find() documents.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
@@ -862,16 +883,26 @@ class FilesController extends Controller {
 	/**
 	 * Write the download's audit row. Best-effort: a failure never blocks the download.
 	 *
+	 * The row names the file and states its size and type, so the trail says
+	 * which document was seen.
+	 *
 	 * @param File         $file   The file.
 	 * @param ObjectEntity $object The object.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
 	 */
 	private function auditDownload(File $file, ObjectEntity $object): void {
 		$fileId = (int)$file->getId();
-		$row = ['fileId' => $fileId, 'fileName' => (string)$file->getName()];
 
 		try {
+			$row = [
+				'fileId' => $fileId,
+				'fileName' => (string)$file->getName(),
+				'fileSize' => (int)$file->getSize(),
+				'mimeType' => (string)$file->getMimeType(),
+			];
 			$this->guards->access->fileAuditHandler?->logFileAction(object: $object, fileId: $fileId, action: 'file.downloaded', data: $row);
 		} catch (\Throwable) {
 			// Same best-effort policy as the counter.
@@ -2932,7 +2963,7 @@ class FilesController extends Controller {
 			$this->ensureObjectAccess(check: (new FileAccessCheck(route: $route))->forReading()->onFile(fileId: $fileId));
 			$file = $this->routedFile(object: $this->routedObject(id: $id), fileId: $fileId);
 
-			return new JSONResponse(data: $this->store->fileService->getVersioningHandler()->listVersions($file));
+			return new JSONResponse(data: $this->actionHandlers()->getVersioningHandler()->listVersions($file));
 		} catch (NotAuthorizedException | FileActionRefusal $e) {
 			return $this->actionFailed(e: $e);
 		} catch (Exception $e) {
@@ -2982,7 +3013,7 @@ class FilesController extends Controller {
 	 */
 	private function restoreTarget(FileActionTarget $target, string $versionId): JSONResponse {
 		$file = $this->routedFile(object: $target->object, fileId: $target->fileId);
-		$this->store->fileService->getVersioningHandler()->restoreVersion($file, $versionId);
+		$this->actionHandlers()->getVersioningHandler()->restoreVersion($file, $versionId);
 		$version = ['versionId' => $versionId];
 
 		// Audit trail entry (best-effort -- handler swallows failures).
@@ -3196,7 +3227,7 @@ class FilesController extends Controller {
 		$fileIds = $data['fileIds'] ?? [];
 		$this->refuseRestrictedFiles(fileIds: (array)$fileIds);
 
-		$handler = $this->store->fileService->getBatchHandler();
+		$handler = $this->actionHandlers()->getBatchHandler();
 		$result = $handler->runBatch(
 			request: new FileBatchRequest(object: $object, action: $data['action'] ?? '', params: $data),
 			fileIds: $fileIds
@@ -3287,7 +3318,7 @@ class FilesController extends Controller {
 			width: (int)($this->request->getParam('width') ?? 256),
 			height: (int)($this->request->getParam('height') ?? 256)
 		);
-		$preview = $this->store->fileService->getPreviewHandler()->getPreview(file: $file, size: $size);
+		$preview = $this->actionHandlers()->getPreviewHandler()->getPreview(file: $file, size: $size);
 
 		$response = new StreamResponse($preview->read());
 		$response->addHeader('Content-Type', $preview->getMimeType());

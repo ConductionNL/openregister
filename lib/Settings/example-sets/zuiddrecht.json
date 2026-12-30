@@ -2782,5 +2782,47 @@
 		"displayName": "Demo visitors",
 		"emailVerification": true,
 		"adminApproval": false
-	}
+	},
+	"appConfig": [
+		{
+			"$comment": "Nextcloud's first-run wizard stays closed: the demo opens on the start page. Replaces the `occ app:disable firstrunwizard` step of workspace-demo's zuiddrecht seed. Removing the set puts the old value back.",
+			"app": "firstrunwizard",
+			"key": "wizard_enabled",
+			"value": false,
+			"type": "bool"
+		}
+	],
+	"userPreferences": [
+		{
+			"$comment": "Everyone in the set reads the weather of Zuiddrecht on the start page (weather_status mode 2 is a manual location). Replaces the weather step of workspace-demo's base/workday.php.",
+			"app": "weather_status",
+			"key": "mode",
+			"value": "2",
+			"everyone": true
+		},
+		{
+			"app": "weather_status",
+			"key": "address",
+			"value": "Zuiddrecht",
+			"everyone": true
+		},
+		{
+			"app": "weather_status",
+			"key": "lat",
+			"value": "51.8133",
+			"everyone": true
+		},
+		{
+			"app": "weather_status",
+			"key": "lon",
+			"value": "4.6901",
+			"everyone": true
+		},
+		{
+			"app": "weather_status",
+			"key": "altitude",
+			"value": "2",
+			"everyone": true
+		}
+	]
 }
