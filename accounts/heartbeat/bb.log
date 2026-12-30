@@ -2484,3 +2484,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T06:20:32Z bb-5 run-end 28m reason:other: review queue held by siblings, one coverage slice PR opened; session ended by operator limits stories:ConductionNL/versioniq#1207
 - 2026-12-30T06:12:04Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:17:49Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:30:04Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:30:04Z bb-11 run-end 1m reason:other: temporary pool bb-9..bb-16 ended at the 30 Dec 06:00 reset (ROSTER row bb), so this extra worker does no work stories:none
