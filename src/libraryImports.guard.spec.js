@@ -1,4 +1,4 @@
-/**
+/*!
  * Every named import the app takes from '@conduction/nextcloud-vue' is a name
  * the library's entry actually exports.
  *
@@ -17,6 +17,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 const fs = require('fs')
 const path = require('path')
 

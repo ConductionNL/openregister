@@ -1,4 +1,4 @@
-/**
+/*!
  * The client-side paging mixin starts where the list pages started and moves
  * the way their own handlers did.
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of client-side paging plumbing.
  */
+
 import { mount } from '@vue/test-utils'
 import { localPagination } from './localPagination.js'
 

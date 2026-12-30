@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  * SELF-CLEANING. The register, the schema and every object are created under a
  * per-run slug and removed in afterAll, deleted rows purged.
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 

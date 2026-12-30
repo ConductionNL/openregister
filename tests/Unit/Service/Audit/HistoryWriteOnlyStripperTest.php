@@ -29,12 +29,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Service\Audit\HistoryWriteOnlyStripper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\HistoryWriteOnlyStripper
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\HistoryWriteOnlyStripper::class)]
 final class HistoryWriteOnlyStripperTest extends TestCase {
 	/**
 	 * The property rules.
