@@ -35,7 +35,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+ * @spec openspec/specs/i18n-source-of-truth/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Db\TranslationMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Translation::class)]

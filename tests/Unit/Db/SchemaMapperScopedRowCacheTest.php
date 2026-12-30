@@ -169,7 +169,7 @@ class SchemaMapperScopedRowCacheTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-schema-bulk-read-caches-the-entity/tasks.md#task-2
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 *
 	 * @return void
 	 */

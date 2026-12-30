@@ -21,11 +21,7 @@
  * @link https://www.OpenRegister.app
  *
  * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/workflow-in-import/spec.md#requirement-an-import-does-not-deploy-workflows
- * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
  */
 
@@ -4766,7 +4762,7 @@ class ImportHandler {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/archive/2026-11-30-a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
+	 * @spec openspec/specs/configuration-import/spec.md
 	 */
 	private function storeSeedObject(SeedImport $seed, SeedDataObject $object): void {
 		$object->identifier = ($object->data['uuid']
@@ -4901,7 +4897,7 @@ class ImportHandler {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/archive/2026-11-30-a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
+	 * @spec openspec/specs/configuration-import/spec.md
 	 */
 	private function insertSeedObject(SeedImport $seed, SeedDataObject $object): void {
 		$createdObject = ($this->routingMapper ?? $this->objectEntityMapper)->insert($this->newSeedEntity(object: $object));

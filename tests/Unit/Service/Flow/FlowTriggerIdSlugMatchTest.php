@@ -91,6 +91,9 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFilter::class)]
 class FlowTriggerIdSlugMatchTest extends TestCase {
 
 	/**

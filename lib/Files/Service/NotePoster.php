@@ -73,7 +73,7 @@ final readonly class NotePoster {
 	 * @return IComment The stored comment.
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function post(NoteDraft $draft, NoteAuthor $author): IComment {

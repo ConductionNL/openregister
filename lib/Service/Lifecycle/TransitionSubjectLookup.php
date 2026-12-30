@@ -85,11 +85,7 @@ final class TransitionSubjectLookup {
 		$notFound = sprintf('Object "%s" not found.', $objectId);
 
 		try {
-			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $objectId,
-				_rbac: ($asSystem === false),
-				_multitenancy: ($asSystem === false)
-			));
+			$object = $this->lookup(objectId: $objectId, scoped: ($asSystem === false));
 		} catch (DoesNotExistException | NotAuthorizedException $e) {
 			throw new LifecycleSubjectNotFoundException(message: $notFound, previous: $e);
 		}
@@ -104,4 +100,28 @@ final class TransitionSubjectLookup {
 
 		return $object;
 	}//end find()
+
+	/**
+	 * Read the object in the ambient lookup frame, with or without the caller's access checks.
+	 *
+	 * @param string $objectId The object's id or uuid.
+	 * @param bool   $scoped   Whether RBAC and multitenancy apply; false only on the system path.
+	 *
+	 * @return ObjectEntity|null The object, or null when the read returns none.
+	 *
+	 * @throws DoesNotExistException When the object does not exist.
+	 * @throws NotAuthorizedException When the caller may not read it.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Set only on the system path, see transitionAsSystem().
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function lookup(string $objectId, bool $scoped): ?ObjectEntity {
+		return (new WriteCause())->asLookup(fn () => $this->objectService->find(
+			id: $objectId,
+			_rbac: $scoped,
+			_multitenancy: $scoped
+		));
+	}//end lookup()
 }//end class

@@ -135,7 +135,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 *
 	 * @see self::getSystemUserId()
 	 */
-	public const CONFIG_SYSTEM_USER_ID = 'systemUserId';
+	public const CONFIG_SYSTEM_USER_ID = SystemUserId::CONFIG_KEY;
 
 	/**
 	 * Configuration key for the comma-separated list of Nextcloud groups that

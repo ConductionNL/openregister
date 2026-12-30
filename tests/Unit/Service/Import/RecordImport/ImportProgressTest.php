@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);

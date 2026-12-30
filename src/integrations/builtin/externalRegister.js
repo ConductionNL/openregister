@@ -12,7 +12,7 @@
  * page too. Idempotent like the bookmarks registration.
  *
  * @see ADR-019 — Pluggable Integration Registry
- * @spec openspec/changes/external-register-view-leaf/tasks.md#2-leaf
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 import { lazyLoader } from '@conduction/nextcloud-vue/dist/esm/utils/lazyLoader.js'
 import { t } from '@nextcloud/l10n'
@@ -90,7 +90,7 @@ function registerProp(register) {
  * blank cell. The element is the hand-off (ADR-066), so the card renders in
  * any app's page.
  *
- * @spec openspec/changes/external-register-view-leaf/tasks.md#3-tests
+ * @spec openspec/specs/object-source-providers/spec.md
  * @param {Element} el The host's element.
  * @param {object} props The host's mount props.
  * @return {Promise<void>} Settles once the card is mounted (or dropped).
@@ -111,7 +111,7 @@ export async function mountExternalRegisterCard(el, props) {
 /**
  * Unmount the card's app from the host's element.
  *
- * @spec openspec/changes/external-register-view-leaf/tasks.md#3-tests
+ * @spec openspec/specs/object-source-providers/spec.md
  * @param {Element} el The host's element.
  * @return {void}
  */
@@ -139,7 +139,7 @@ const MOUNT_MODE = {
 /**
  * The descriptor.
  *
- * @spec openspec/changes/external-register-view-leaf/tasks.md#3-tests
+ * @spec openspec/specs/object-source-providers/spec.md
  * @param {object} library The @conduction/nextcloud-vue exports.
  * @param {object} [library.CnExternalRegisterCard] The library card, when it ships one.
  * @return {object} The descriptor.
@@ -183,7 +183,7 @@ function baseDescriptor(card) {
  * `CnExternalRegisterCard`; when one does, pass it to
  * {@link externalRegisterDescriptor} from a bundle that already holds the library.
  *
- * @spec openspec/changes/external-register-view-leaf/tasks.md#2-leaf
+ * @spec openspec/specs/object-source-providers/spec.md
  * @param {object} registry The shared integration registry.
  * @return {void}
  */

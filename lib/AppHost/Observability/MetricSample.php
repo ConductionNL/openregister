@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
  *
  * @psalm-immutable
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class MetricSample {
 	/**
@@ -63,7 +63,7 @@ final class MetricSample {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public static function single(string $name, string $type, string $help, float|int $value, array $labels = []): self {
 		return new self(

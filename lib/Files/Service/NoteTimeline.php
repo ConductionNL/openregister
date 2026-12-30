@@ -93,7 +93,7 @@ final class NoteTimeline {
 	 *
 	 * @return AddedNote The note for the event.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private static function addedNote(IComment $comment, NoteDraft $draft, NoteMetadata $metadata): AddedNote {
 		return new AddedNote(
