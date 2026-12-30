@@ -3237,6 +3237,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 				'schemaId' => $removal->schema->getId(),
 				'schemaSlug' => $removal->schema->getSlug(),
 				'objectCount' => $removal->objectCount,
+				'actor' => ($this->container->get(IUserSession::class)?->getUser()?->getUID() ?? ''),
 			]
 		);
 	}//end logForcedDelete()

@@ -23,11 +23,10 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute::class)]
 final class ReportInstanceRouteTest extends TestCase {
 
 	private function runner(): ReportInstanceObjects {

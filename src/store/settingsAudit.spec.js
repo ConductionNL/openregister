@@ -1,4 +1,4 @@
-/**
+/*!
  * The settings store's read entry visibility actions: read the stored groups
  * with the groups to pick from, and store a new list under `audit`.
  *
@@ -6,6 +6,7 @@
  * @copyright 2026 Conduction B.V.
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { createPinia, setActivePinia } from 'pinia'

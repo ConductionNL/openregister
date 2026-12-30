@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the dashboard and register sidebars' and the register
  * import modal's pickers, and of the import modal's file, submit and
  * completeness steps.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ImportRegister from '../../modals/register/ImportRegister.vue'
 import StatisticsScopeFilter from '../StatisticsScopeFilter.vue'
 import RegistersSideBar from './RegistersSideBar.vue'

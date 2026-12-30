@@ -3,6 +3,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -->
 <template>
+	<!-- eslint-disable @nextcloud/no-deprecated-library-props -- NcRadioGroup migration is a separate change -->
 	<CnDialog
 		:name="t('openregister', 'Resolve conflicts')"
 		size="large"

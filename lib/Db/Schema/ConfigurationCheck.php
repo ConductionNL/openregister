@@ -24,6 +24,7 @@ use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 
 /**
@@ -52,11 +53,15 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 	 *                                                                  dates, contributed by Processes (bound in its
 	 *                                                                  registrar); null checks only the block's
 	 *                                                                  required fields.
+	 * @param ShaclShapesBodyCheckInterface|null         $shapesBodies  The check that a shacl slice body parses (the
+	 *                                                                  schema import's RDF parser); null checks the
+	 *                                                                  slices' shape only.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	public function __construct(
-		private readonly ?CalendarDateDeclarationCheckInterface $calendarDates = null
+		private readonly ?CalendarDateDeclarationCheckInterface $calendarDates = null,
+		private readonly ?ShaclShapesBodyCheckInterface $shapesBodies = null
 	) {
 	}//end __construct()
 
@@ -78,7 +83,8 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 			return null;
 		}
 
-		$validated = (new ConfigurationValidator(properties: $properties, calendarDates: $this->calendarDates))->validate(configuration: $configuration);
+		$validator = new ConfigurationValidator(properties: $properties, checks: $this->checks());
+		$validated = $validator->validate(configuration: $configuration);
 
 		return self::nullWhenEmpty(validated: $validated);
 	}//end checked()
@@ -159,7 +165,10 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 	 * @return void
 	 */
 	private function settleValidated(Schema $schema, array $unchecked): void {
-		$validator = new ConfigurationValidator(properties: $schema->getProperties(), calendarDates: $this->calendarDates);
+		$validator = new ConfigurationValidator(
+			properties: $schema->getProperties(),
+			checks: $this->checks()
+		);
 		try {
 			$validated = $validator->validate(configuration: $unchecked['configuration']);
 		} catch (ObjectSourceQueryRefusedException|Exception $refusal) {
@@ -185,7 +194,10 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 	private function settleRefusal(Schema $schema, array $unchecked, array $refusal): void {
 		$error   = $refusal['error'];
 		$dropped = $refusal['validator']->droppedKeys();
-		if (($error instanceof ObjectSourceQueryRefusedException) === false && $unchecked['check'] === Schema::CONFIGURATION_CHECK_LENIENT) {
+		// A refused shacl block is thrown on a hydrated configuration too: nulled, the schema would
+		// lose its whole configuration and its shapes with a 200 (shacl-validation design 3.3).
+		$thrown = ($error instanceof ObjectSourceQueryRefusedException) || ($error instanceof ShaclConfigurationException);
+		if ($thrown === false && $unchecked['check'] === Schema::CONFIGURATION_CHECK_LENIENT) {
 			$schema->acceptCheckedConfiguration(configuration: null, droppedKeys: $dropped);
 			return;
 		}
@@ -208,4 +220,13 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 
 		return $validated;
 	}//end nullWhenEmpty()
+
+	/**
+	 * The calendar date and shacl slice body checks this check was given, as one bundle.
+	 *
+	 * @return DeclarationChecks The checks.
+	 */
+	private function checks(): DeclarationChecks {
+		return new DeclarationChecks(calendarDates: $this->calendarDates, shapesBodies: $this->shapesBodies);
+	}//end checks()
 }//end class
