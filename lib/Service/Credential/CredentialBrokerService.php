@@ -73,7 +73,6 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IUserSession;
-use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall;
 
@@ -225,7 +224,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	public function requestForBackgroundUser(BrokerCaller $caller, BrokerOutboundCall $call): array {
 		if (trim((string) $caller->actingUserId) === '') {
-			$this->deny(reason: 'a background call must name the user it acts for', credentialId: $caller->credentialId);
+			$this->guards()->refuse(reason: 'a background call must name the user it acts for', credentialId: $caller->credentialId);
 		}
 
 		$previous = $this->ignoreSession;
@@ -413,38 +412,11 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		$previous = $this->ignoreSession;
 		$this->ignoreSession = true;
 		try {
-			return $this->injectOnlyMatch(credentialId: $credentialId, appId: $appId, actingUserId: $actingUserId, matches: $matches);
-		} catch (Throwable $e) {
-			return 'refused: ' . get_class($e);
+			return $this->guards()->matchInjectOnly(credentialId: $credentialId, appId: $appId, actingUserId: $actingUserId, matches: $matches);
 		} finally {
 			$this->ignoreSession = $previous;
 		}
 	}//end matchInjectOnlySecret()
-
-	/**
-	 * The outcome of one secret match behind the access and allowed-app guards.
-	 *
-	 * @param string   $credentialId The credential uuid or name.
-	 * @param string   $appId        The calling app id.
-	 * @param string   $actingUserId The identity the guards evaluate.
-	 * @param callable $matches      Called once with the stored secret: (string): bool.
-	 *
-	 * @return string `valid`, `invalid` or the refusal.
-	 *
-	 * @throws CredentialAccessDeniedException When a guard refuses.
-	 */
-	private function injectOnlyMatch(string $credentialId, string $appId, string $actingUserId, callable $matches): string {
-		if (trim($actingUserId) === '') {
-			$this->deny(reason: 'an HMAC check must name the identity it acts as', credentialId: $credentialId);
-		}
-
-		return $this->guards()->parts()->injectablePath()->match(
-			credentialId: $credentialId,
-			appId: $appId,
-			actingUserId: $actingUserId,
-			matches: $matches
-		);
-	}//end injectOnlyMatch()
 
 	/**
 	 * Mint a credential: persist its metadata object and store its secret to the vault.
@@ -484,7 +456,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @throws \InvalidArgumentException When the name is empty, an organisation-scoped mint carries no organisation,
 	 *                                   or the supplied instance host is not a safe public https origin.
-	 * @throws Throwable When the object save or the vault write fails (the orphaned object is removed first).
+	 * @throws \Throwable When the object save or the vault write fails (the orphaned object is removed first).
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-per-account-host-is-pinned-at-mint-and-immutable-afterwards
@@ -493,21 +465,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	public function mintCredential(CredentialMint $mint, #[\SensitiveParameter] CredentialMintOptions $options): ObjectEntity {
 		return $this->guards()->parts()->minting(register: self::REGISTER, schema: self::SCHEMA)->mint(mint: $mint, options: $options);
 	}//end mintCredential()
-
-	/**
-	 * Reduce caller-supplied connection metadata to the properties a mint may set.
-	 *
-	 * @param array<string, mixed> $metadata The caller's proposed metadata.
-	 *
-	 * @return array<string, mixed> The accepted subset.
-	 *
-	 * @throws InvalidArgumentException When `instanceBaseUrl` is not a safe public https origin.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-per-account-host-is-pinned-at-mint-and-immutable-afterwards
-	 */
-	public static function connectionMetadata(array $metadata): array {
-		return CredentialMinting::connectionMetadata(metadata: $metadata);
-	}//end connectionMetadata()
 
 	/**
 	 * The provider of a credential, or null when there is no such credential or it cannot be read.
@@ -554,24 +511,4 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			ignoreSession: $this->ignoreSession
 		);
 	}//end guards()
-
-	/**
-	 * Log a secret-free reason and throw the static access-denied exception.
-	 *
-	 * @param string $reason The real, secret-free reason (server-side only).
-	 * @param string $credentialId The credential UUID (for correlation), or empty.
-	 *
-	 * @return never
-	 *
-	 * @throws CredentialAccessDeniedException Always.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function deny(string $reason, string $credentialId): never {
-		$this->outbound->logger->warning(
-			'[CredentialBrokerService] request denied: ' . $reason,
-			['credential' => $credentialId]
-		);
-		throw new CredentialAccessDeniedException(message: 'Request not permitted');
-	}//end deny()
 }//end class

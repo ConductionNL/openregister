@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use Throwable;
+
 /**
  * Guard 1 (admission), Guard 2 (the provider guard) and the secret reader for one
  * broker call, wired from the broker's own dependencies.
@@ -58,6 +60,55 @@ final class CredentialGuardParts {
 	public function parts(): CredentialBrokerParts {
 		return new CredentialBrokerParts(guards: $this, sources: $this->sources, principals: $this->principals, outbound: $this->outbound);
 	}//end parts()
+
+	/**
+	 * Whether a candidate matches a stored inject-only secret, answered without throwing.
+	 *
+	 * An empty acting identity is refused; any refusal or failure becomes
+	 * `refused: <exception class>`, so an HMAC check never leaks why it failed.
+	 *
+	 * @param string   $credentialId The credential, by uuid or by name.
+	 * @param string   $appId        The calling app.
+	 * @param string   $actingUserId The identity the check acts as.
+	 * @param callable $matches      Gets the stored secret, answers whether it matches.
+	 *
+	 * @return string `valid`, `invalid` or `refused: <reason>`.
+	 *
+	 * @spec openspec/changes/credential-broker-webhook-verification/specs/credential-broker/spec.md#requirement-the-broker-verifies-an-inbound-hmac-without-the-secret-leaving-openregister
+	 */
+	public function matchInjectOnly(string $credentialId, string $appId, string $actingUserId, callable $matches): string {
+		try {
+			if (trim($actingUserId) === '') {
+				$this->refuse(reason: 'an HMAC check must name the identity it acts as', credentialId: $credentialId);
+			}
+
+			return $this->parts()->injectablePath()->match(
+				credentialId: $credentialId,
+				appId: $appId,
+				actingUserId: $actingUserId,
+				matches: $matches
+			);
+		} catch (Throwable $e) {
+			return 'refused: ' . get_class($e);
+		}
+	}//end matchInjectOnly()
+
+	/**
+	 * Logs a refusal with its real reason and throws the static access-denied answer.
+	 *
+	 * @param string $reason       The real reason, logged server-side only.
+	 * @param string $credentialId The credential the refusal is about.
+	 *
+	 * @return never
+	 *
+	 * @throws CredentialAccessDeniedException Always.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function refuse(string $reason, string $credentialId): never {
+		$this->outbound->logger->warning(CredentialAccessDeniedException::LOG_PREFIX . $reason, ['credential' => $credentialId]);
+		throw new CredentialAccessDeniedException(message: 'Request not permitted');
+	}//end refuse()
 
 	/**
 	 * Guard 1, bound to the session user this call may see.
