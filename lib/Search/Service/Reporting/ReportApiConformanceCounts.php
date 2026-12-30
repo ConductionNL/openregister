@@ -132,7 +132,9 @@ class ReportApiConformanceCounts {
 	private function grouped(ReportSectionRun $run, array $rows): array {
 		$field = (string)($run->section['groupBy'] ?? '');
 		if ($run->type() !== 'grouped' || in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true) === false) {
-			throw new InvalidArgumentException(sprintf('A conformance section MUST be total, entries or grouped by one of: %s', implode(', ', self::GROUP_FIELDS)));
+			throw new InvalidArgumentException(
+				sprintf('A conformance section MUST be total, entries or grouped by one of: %s', implode(', ', self::GROUP_FIELDS))
+			);
 		}
 
 		$counts = [];
@@ -166,7 +168,9 @@ class ReportApiConformanceCounts {
 	private function filtered(array $rows, array $filters): array {
 		$unknown = array_diff(array_map('strval', array_keys($filters)), self::FILTER_FIELDS);
 		if ($unknown !== []) {
-			throw new InvalidArgumentException(sprintf('A conformance source can filter on %s, not on: %s', implode(', ', self::FILTER_FIELDS), implode(', ', $unknown)));
+			throw new InvalidArgumentException(
+				sprintf('A conformance source can filter on %s, not on: %s', implode(', ', self::FILTER_FIELDS), implode(', ', $unknown))
+			);
 		}
 
 		$columns = ['register' => 'registerId', 'result' => 'result', 'level' => 'level'];

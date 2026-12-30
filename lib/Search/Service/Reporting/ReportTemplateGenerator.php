@@ -93,7 +93,8 @@ class ReportTemplateGenerator {
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
 	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
-	 * @param ReportApiConformanceCounts|null $apiConformance Counts a template whose data source is the NL GOV rule results; without it such a template is refused.
+	 * @param ReportApiConformanceCounts|null $apiConformance Counts a template whose data source is the NL GOV rule results;
+	 *                                                        without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportRowSections $sectionQuery,
@@ -375,7 +376,8 @@ class ReportTemplateGenerator {
 	 */
 	private function sectionData(ReportSectionRun $run, array $sets): array {
 		if ($run->source->type === 'apiConformance') {
-			return ($this->apiConformance?->data(run: $run) ?? throw new InvalidArgumentException('The API conformance results are not available as a report data source here'));
+			return ($this->apiConformance?->data(run: $run)
+				?? throw new InvalidArgumentException('The API conformance results are not available as a report data source here'));
 		}
 
 		if ($run->source->type !== 'auditTrail') {
