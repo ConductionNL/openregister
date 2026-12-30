@@ -1474,3 +1474,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T10:25:08Z cb-5 run-end 19m reason:other: auto mode refused the bulk approval of 16 workflow-sync PRs; four coverage slices done, then ended early stories:ConductionNL/pipelinq#6593,ConductionNL/openregister#22274
 - 2026-12-30T10:15:52Z cb-5 run-end 30m reason:other: auto mode refused the bulk approval of 16 workflow-sync PRs; no further buildable slice fit stories:ConductionNL/pipelinq#6593
 2026-12-30T10:19:44Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:26:35Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
