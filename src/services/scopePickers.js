@@ -5,14 +5,14 @@ import { registerSelect, schemaSelect, scopeOption } from './scopeSelect.js'
  * A mixin with the register and schema pickers of a list sidebar, read from
  * the stores.
  *
- * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 export const scopePickers = {
 	computed: {
 		/**
 		 * Build the register dropdown options.
 		 *
-		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
+		 * @spec openspec/specs/zoeken-filteren/spec.md
 		 * @return {object} NcSelect options bag for registers
 		 */
 		registerOptions() {
@@ -22,7 +22,7 @@ export const scopePickers = {
 		/**
 		 * Build the schema dropdown options scoped to the selected register.
 		 *
-		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
+		 * @spec openspec/specs/zoeken-filteren/spec.md
 		 * @return {object} NcSelect options bag for schemas
 		 */
 		schemaOptions() {
@@ -32,7 +32,7 @@ export const scopePickers = {
 		/**
 		 * Resolve the currently-selected register into NcSelect value shape.
 		 *
-		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
+		 * @spec openspec/specs/zoeken-filteren/spec.md
 		 * @return {object|null} Selected register option, or null
 		 */
 		selectedRegisterValue() {
@@ -42,7 +42,7 @@ export const scopePickers = {
 		/**
 		 * Resolve the currently-selected schema into NcSelect value shape.
 		 *
-		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
+		 * @spec openspec/specs/zoeken-filteren/spec.md
 		 * @return {object|null} Selected schema option, or null
 		 */
 		selectedSchemaValue() {

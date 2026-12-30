@@ -50,7 +50,7 @@ export function trailSidebar(trailList) {
 			/**
 			 * The users that occur in the loaded trail list, as picker options.
 			 *
-			 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
+			 * @spec openspec/specs/zoeken-filteren/spec.md
 			 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 			 * @return {Array<object>} The options
 			 */

@@ -115,7 +115,7 @@ export default {
 		/**
 		 * Get system totals from dashboardStore
 		 *
-		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
+		 * @spec openspec/specs/zoeken-filteren/spec.md
 		 * @return {object | null}
 		 */
 		systemTotals() {
@@ -125,7 +125,7 @@ export default {
 		/**
 		 * Get orphaned items from dashboardStore
 		 *
-		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-11
+		 * @spec openspec/specs/zoeken-filteren/spec.md
 		 * @return {object | null}
 		 */
 		orphanedItems() {
@@ -208,7 +208,7 @@ export default {
 		/**
 		 * Re-run the object search for the current register/schema with the search term.
 		 *
-		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
+		 * @spec openspec/specs/zoeken-filteren/spec.md
 		 * @return {void}
 		 */
 		handleSearch() {

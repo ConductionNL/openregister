@@ -6,7 +6,7 @@ import { schemaStore } from '../../store/store.js'
  * properties: which parents it finds, by id, uuid or a string id, that own
  * properties win, and the key order.
  *
- * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 jest.mock('@nextcloud/dialogs', () => ({
