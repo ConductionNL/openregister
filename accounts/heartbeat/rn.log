@@ -1792,3 +1792,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T01:28:57Z rn-7 run-end 17m reason:other: time used, review of openregister#19697 continues next run stories:ConductionNL/openregister#19697,ConductionNL/openregister#21921,ConductionNL/buildiq#2843
 2026-12-30T01:22:50Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T01:34:29Z rn-4 run-end 39m reason:other: review queue emptied of claimable PRs (rest held by siblings); hydra#982 red is hydra#985 billing stories:ConductionNL/openregister#21925,ConductionNL/stackiq#3671,ConductionNL/pipelinq#6424,ConductionNL/openregister#21353
+2026-12-30T01:35:31Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
