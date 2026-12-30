@@ -17,5 +17,6 @@
   - [x] 1.4d Register and schema names instead of ids, and the title fallback the old page had, as column formatters (`src/deletedCellFormatters.js`, passed to CnAppRoot as `formatters`).
 - [ ] 1.5 `avg`: declare as the tabbed page; cut the Accountability, DSAR, Cases and Compliance content that is not an index into registered widgets.
 - [ ] 1.6 Delete `DeletedIndex`, `AvgIndex` and their CSS, or reduce them to the widgets a tab mounts; update registry entries and specs.
+  - Open for `deleted`: delete `DeletedSideBar` and its app-bus filter channel. Its scenarios in `tests/e2e/spec-coverage/files-sidebar-tabs.spec.ts` (register and schema pickers, filters written to the URL) still drive it on `/deleted`, where it is no longer mounted, so they need a spec delta and a rewrite against the declared page's facets first; also its entries in the routeSidebars and trailQuery goldens.
   - Done for `deleted`: `src/views/deleted/` (DeletedIndex and its three specs) is gone, with its registry entry and its cases in the storePaging and listActions goldens. `DeletedSideBar` stays until its statistics have a home on the declared page (1.4c).
 - [ ] 1.7 Tests: manifest assertions for both pages, unit tests for the new widgets, a Playwright check per page; screenshots in the PR.
