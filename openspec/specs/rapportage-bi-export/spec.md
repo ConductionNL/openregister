@@ -741,36 +741,6 @@ A `metric` section MAY name `groupBy`; its expression is then evaluated per valu
 - THEN the value is twelve times the monthly figure
 - @e2e exclude a report computation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportComputedMetricsTest::testAnnualiseIsTwelveTimesTheMonthlyFigure
 
-## Implementation
-- **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.
-- **Cross-register reporting**: GraphQL API ([`lib/Service/GraphQL/`](../../../lib/Service/GraphQL/)) auto-generates a schema spanning every register, supports cross-register queries with filter operators (`gte`, `lte`, `eq`, `in`), pagination, RBAC, and multi-tenancy.
-- **Computed metrics**: schema properties carry the `computed` annotation (computed-fields spec) — operators define metrics as Twig expressions on the schema.
-- **Declarative dashboards**: operator-imported `reports` register + `dashboard` schema (see [`lib/Resources/RapportageSchemas/report-bundle.json`](../../../lib/Resources/RapportageSchemas/report-bundle.json)). Dashboards are first-class objects: each carries a `widgets[]` array; the Vue [`ReportView`](../../../src/views/reports/ReportView.vue) maps widget `type` to `CnChartWidget` / `CnTableWidget` / `CnKpiGrid` / etc.
-- **Widget shape validation**: [`WidgetAnnotationValidator`](../../../lib/Service/Aggregation/WidgetAnnotationValidator.php) runs at schema-save time on the optional `x-openregister-widgets` configuration annotation.
-- **Server-side rendering**: [`ReportRenderService`](../../../lib/Service/Reporting/ReportRenderService.php) composes a dashboard into rendered bytes by resolving every widget's data via `AggregationRunner` / `GraphQLService`, then dispatching to the chosen format writer:
-  - [`SpreadsheetReportWriter`](../../../lib/Service/Reporting/SpreadsheetReportWriter.php) — XLSX / ODS / CSV via PhpSpreadsheet (one sheet per widget + cover sheet).
-  - [`HtmlReportWriter`](../../../lib/Service/Reporting/HtmlReportWriter.php) — print-friendly HTML.
-  - [`PdfReportWriter`](../../../lib/Service/Reporting/PdfReportWriter.php): the HTML output written as an A4 portrait ODT and converted by the office server through `IConversionManager`.
-  - HTTP entry point: `POST /api/reports/{id}/render?format=…`.
-- **Scheduled rendering**: [`ReportRenderJob`](../../../lib/BackgroundJob/ReportRenderJob.php) daily TimedJob walks every dashboard, evaluates `schedule.active` + `schedule.intervalSec` against `lastRenderedAt`, renders to the configured `delivery.format`, and writes to the dashboard's Files folder via `IRootFolder`. Operator kill switch: `rapportage_scheduled_renders_enabled` app-config flag.
-- **Phase 3 templates**: [`lib/Resources/RapportageSchemas/templates/woo.json`](../../../lib/Resources/RapportageSchemas/templates/woo.json) (Woo transparency) and [`lib/Resources/RapportageSchemas/templates/audit-trail.json`](../../../lib/Resources/RapportageSchemas/templates/audit-trail.json) (per-register/per-schema audit summary) are object-only configuration bundles operators import via `POST /api/configurations/import`.
-- **OData v4**: [`ODataController`](../../../lib/Search/Controller/ODataController.php) over [`ODataService`](../../../lib/Search/Service/OData/ODataService.php) and [`ODataQueryTranslator`](../../../lib/Search/Service/OData/ODataQueryTranslator.php): `GET /api/odata` (service document), `/api/odata/$metadata` (CSDL) and `/api/odata/{register}/{schema}` (`$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$count`, `@odata.nextLink`), read through `searchObjectsPaginated()` with RBAC, multi-tenancy, property rules and doelbinding. GraphQL stays available beside it.
-- **Sync and BI options on the object list**: [`ListingSyncParams`](../../../lib/Controller/Support/ListingSyncParams.php): `_cursor` / `_nextCursor` keyset paging by UUID, the `If-Modified-Since` header, and `_format=jsonl` (`application/x-ndjson`, streamed 500 rows at a time).
-- **Calculated metrics**: report template sections of type `metric` evaluate [`ReportMetricExpression`](../../../lib/Search/Service/Reporting/ReportMetricExpression.php); `DATEDIFF` is answered by [`ReportDateDifference`](../../../lib/Search/Service/Reporting/ReportDateDifference.php) over rows read by [`ReportRowReader`](../../../lib/Search/Service/Reporting/ReportRowReader.php).
-- **Woo transparency**: [`TransparencyReportController`](../../../lib/Search/Controller/TransparencyReportController.php) over [`TransparencyComplianceReport`](../../../lib/Search/Service/Reporting/TransparencyComplianceReport.php): `GET /api/reports/woo-compliance` (figures per TOOI category, the annual report through the report writers, and the publication package).
-
-## Standards & References
-- **ISO 32000 (PDF specification)** — for PDF report generation
-- **ECMA-376 / ISO/IEC 29500 (Office Open XML)** — for XLSX format
-- **ISO/IEC 26300 (Open Document Format)** — for ODS format
-- **RFC 4180** — for CSV format
-- **RFC 7464** — for JSON Lines / NDJSON streaming format
-- **PhpSpreadsheet** (https://phpspreadsheet.readthedocs.io/) — XLSX / ODS / CSV writer
-- **`OCP\Files\Conversion\IConversionManager`**: Nextcloud's file conversion API, served by Collabora or Euro-Office
-- **GraphQL** (https://graphql.org/) — primary BI-tool integration surface
-- **WOO (Wet Open Overheid)** — Dutch transparency law requiring publication of government documents
-- **WCAG 2.1 AA** — accessibility for generated PDF reports
-
 ### Requirement: An objects section can count across the whole instance
 
 A report section of source `objects` MAY declare `scope: instance`, on the section or on the template's `dataSource`, instead of a register and a schema. The engine SHALL then run the section's count on every register and schema of the instance with the reader's rights, leave out every pair the reader may not read, and add up the counts, per group key for a grouped section. Filters and the period SHALL apply to every pair exactly as they do on a register-and-schema section. An instance-wide section SHALL only count; any other metric, a series, a status history, `currentValue` and the per-object metrics SHALL be refused. A section of source `objects` with neither a register and a schema nor `scope: instance` SHALL be refused with the existing message when it is read for a report.
@@ -802,6 +772,36 @@ A report section of source `objects` MAY declare `scope: instance`, on the secti
 - **WHEN** the section is read for a report
 - **THEN** it is refused with the existing message
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportSectionSourceTest::testASectionWithoutAScopeIsStillRefused
+
+## Implementation
+- **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.
+- **Cross-register reporting**: GraphQL API ([`lib/Service/GraphQL/`](../../../lib/Service/GraphQL/)) auto-generates a schema spanning every register, supports cross-register queries with filter operators (`gte`, `lte`, `eq`, `in`), pagination, RBAC, and multi-tenancy.
+- **Computed metrics**: schema properties carry the `computed` annotation (computed-fields spec) — operators define metrics as Twig expressions on the schema.
+- **Declarative dashboards**: operator-imported `reports` register + `dashboard` schema (see [`lib/Resources/RapportageSchemas/report-bundle.json`](../../../lib/Resources/RapportageSchemas/report-bundle.json)). Dashboards are first-class objects: each carries a `widgets[]` array; the Vue [`ReportView`](../../../src/views/reports/ReportView.vue) maps widget `type` to `CnChartWidget` / `CnTableWidget` / `CnKpiGrid` / etc.
+- **Widget shape validation**: [`WidgetAnnotationValidator`](../../../lib/Service/Aggregation/WidgetAnnotationValidator.php) runs at schema-save time on the optional `x-openregister-widgets` configuration annotation.
+- **Server-side rendering**: [`ReportRenderService`](../../../lib/Service/Reporting/ReportRenderService.php) composes a dashboard into rendered bytes by resolving every widget's data via `AggregationRunner` / `GraphQLService`, then dispatching to the chosen format writer:
+  - [`SpreadsheetReportWriter`](../../../lib/Service/Reporting/SpreadsheetReportWriter.php) — XLSX / ODS / CSV via PhpSpreadsheet (one sheet per widget + cover sheet).
+  - [`HtmlReportWriter`](../../../lib/Service/Reporting/HtmlReportWriter.php) — print-friendly HTML.
+  - [`PdfReportWriter`](../../../lib/Service/Reporting/PdfReportWriter.php): the HTML output written as an A4 portrait ODT and converted by the office server through `IConversionManager`.
+  - HTTP entry point: `POST /api/reports/{id}/render?format=…`.
+- **Scheduled rendering**: [`ReportRenderJob`](../../../lib/BackgroundJob/ReportRenderJob.php) daily TimedJob walks every dashboard, evaluates `schedule.active` + `schedule.intervalSec` against `lastRenderedAt`, renders to the configured `delivery.format`, and writes to the dashboard's Files folder via `IRootFolder`. Operator kill switch: `rapportage_scheduled_renders_enabled` app-config flag.
+- **Phase 3 templates**: [`lib/Resources/RapportageSchemas/templates/woo.json`](../../../lib/Resources/RapportageSchemas/templates/woo.json) (Woo transparency) and [`lib/Resources/RapportageSchemas/templates/audit-trail.json`](../../../lib/Resources/RapportageSchemas/templates/audit-trail.json) (per-register/per-schema audit summary) are object-only configuration bundles operators import via `POST /api/configurations/import`.
+- **OData v4**: [`ODataController`](../../../lib/Search/Controller/ODataController.php) over [`ODataService`](../../../lib/Search/Service/OData/ODataService.php) and [`ODataQueryTranslator`](../../../lib/Search/Service/OData/ODataQueryTranslator.php): `GET /api/odata` (service document), `/api/odata/$metadata` (CSDL) and `/api/odata/{register}/{schema}` (`$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$count`, `@odata.nextLink`), read through `searchObjectsPaginated()` with RBAC, multi-tenancy, property rules and doelbinding. GraphQL stays available beside it.
+- **Sync and BI options on the object list**: [`ListingSyncParams`](../../../lib/Controller/Support/ListingSyncParams.php): `_cursor` / `_nextCursor` keyset paging by UUID, the `If-Modified-Since` header, and `_format=jsonl` (`application/x-ndjson`, streamed 500 rows at a time).
+- **Calculated metrics**: report template sections of type `metric` evaluate [`ReportMetricExpression`](../../../lib/Search/Service/Reporting/ReportMetricExpression.php); `DATEDIFF` is answered by [`ReportDateDifference`](../../../lib/Search/Service/Reporting/ReportDateDifference.php) over rows read by [`ReportRowReader`](../../../lib/Search/Service/Reporting/ReportRowReader.php).
+- **Woo transparency**: [`TransparencyReportController`](../../../lib/Search/Controller/TransparencyReportController.php) over [`TransparencyComplianceReport`](../../../lib/Search/Service/Reporting/TransparencyComplianceReport.php): `GET /api/reports/woo-compliance` (figures per TOOI category, the annual report through the report writers, and the publication package).
+
+## Standards & References
+- **ISO 32000 (PDF specification)** — for PDF report generation
+- **ECMA-376 / ISO/IEC 29500 (Office Open XML)** — for XLSX format
+- **ISO/IEC 26300 (Open Document Format)** — for ODS format
+- **RFC 4180** — for CSV format
+- **RFC 7464** — for JSON Lines / NDJSON streaming format
+- **PhpSpreadsheet** (https://phpspreadsheet.readthedocs.io/) — XLSX / ODS / CSV writer
+- **`OCP\Files\Conversion\IConversionManager`**: Nextcloud's file conversion API, served by Collabora or Euro-Office
+- **GraphQL** (https://graphql.org/) — primary BI-tool integration surface
+- **WOO (Wet Open Overheid)** — Dutch transparency law requiring publication of government documents
+- **WCAG 2.1 AA** — accessibility for generated PDF reports
 
 ## Cross-References
 - **built-in-dashboards** — Phase 1 dashboard renderer composes the widget primitives defined here.
