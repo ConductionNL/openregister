@@ -3111,20 +3111,48 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         return $this->saveHandler->saveObject(
             data: $object,
-            options: new ObjectSaveOptions(
-                target: new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema),
-                uuid: $options['uuid'],
-                uploadedFiles: $options['uploadedFiles'],
-                policy: self::savePolicyOf(options: $options),
-                actor: self::saveActorOf(options: $options)
-            ),
-            guards: new ObjectSaveGuards(
-                rbac: $options['_rbac'],
-                multitenancy: $options['_multitenancy'],
-                stored: ($options['stored'] ?? null)
-            )
+            options: $this->saveOptionsOf(options: $options),
+            guards: self::saveGuardsOf(options: $options)
         );
     }//end persistObject()
+
+    /**
+     * The handler's save options for a resolved save-options array, in the current register and schema.
+     *
+     * @param array<string, mixed> $options The resolved save options.
+     *
+     * @return ObjectSaveOptions The options.
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md
+     */
+    private function saveOptionsOf(array $options): ObjectSaveOptions
+    {
+        return new ObjectSaveOptions(
+            target: new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema),
+            uuid: $options['uuid'],
+            uploadedFiles: $options['uploadedFiles'],
+            policy: self::savePolicyOf(options: $options),
+            actor: self::saveActorOf(options: $options)
+        );
+    }//end saveOptionsOf()
+
+    /**
+     * The RBAC, multitenancy and stored-row guards carried in a resolved save-options array.
+     *
+     * @param array<string, mixed> $options The resolved save options.
+     *
+     * @return ObjectSaveGuards The guards.
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md
+     */
+    private static function saveGuardsOf(array $options): ObjectSaveGuards
+    {
+        return new ObjectSaveGuards(
+            rbac: $options['_rbac'],
+            multitenancy: $options['_multitenancy'],
+            stored: ($options['stored'] ?? null)
+        );
+    }//end saveGuardsOf()
 
     /**
      * The save policy carried in a resolved save-options array.
