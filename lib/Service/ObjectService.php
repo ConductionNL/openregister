@@ -5222,14 +5222,44 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function findDeleteTarget(ObjectDeleteRequest $request): ObjectEntity
     {
-        // A scoped delete looks in the register and schema in context, as the
-        // transfer and draft checks did: reuse their row (openregister#21028).
-        $known = null;
+        $objectToDelete = $this->knownDeleteRow(request: $request) ?? $this->lookUpDeleteRow(request: $request);
+
+        $this->adoptDeleteRowScope(request: $request, row: $objectToDelete);
+
+        return $objectToDelete;
+    }//end findDeleteTarget()
+
+    /**
+     * The row the transfer and draft checks of this delete already found, when it is still valid.
+     *
+     * A scoped delete looks in the register and schema in context, as the
+     * transfer and draft checks did: reuse their row (openregister#21028).
+     *
+     * @param ObjectDeleteRequest $request The delete call.
+     *
+     * @return ObjectEntity|null The row, or null when the delete must look it up.
+     */
+    private function knownDeleteRow(ObjectDeleteRequest $request): ?ObjectEntity
+    {
         if ($request->scoped === true && $request->rowScope === $this->deleteRowScope()) {
-            $known = $request->row;
+            return $request->row;
         }
 
-        $objectToDelete = $known ?? $this->objectMapper->find(
+        return null;
+    }//end knownDeleteRow()
+
+    /**
+     * Look up the row to delete, deleted rows included, under the delete's own guards.
+     *
+     * @param ObjectDeleteRequest $request The delete call.
+     *
+     * @return ObjectEntity The object.
+     *
+     * @throws \OCP\AppFramework\Db\DoesNotExistException When the lookup misses.
+     */
+    private function lookUpDeleteRow(ObjectDeleteRequest $request): ObjectEntity
+    {
+        return $this->objectMapper->find(
             identifier: $request->uuid,
             register: $this->scopedDeleteRegister(request: $request),
             schema: $this->scopedDeleteSchema(request: $request),
@@ -5237,11 +5267,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
         );
-
-        $this->adoptDeleteRowScope(request: $request, row: $objectToDelete);
-
-        return $objectToDelete;
-    }//end findDeleteTarget()
+    }//end lookUpDeleteRow()
 
     /**
      * Settle the scope from the row found: its schema when none was provided, then its register.
