@@ -109,12 +109,6 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall;
  */
 class CredentialBrokerService implements CredentialBrokerInterface {
 
-	/**
-	 * The organisation (membership-scoped) credential scope.
-	 *
-	 * @var string
-	 */
-	private const SCOPE_ORGANISATION = CredentialAdmission::SCOPE_ORGANISATION;
 
 	/**
 	 * True only inside {@see requestForBackgroundUser()}: the guards then see no session.
@@ -210,12 +204,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function send(BrokerCaller $caller, BrokerOutboundCall $call): array {
-		$dispatch = new BrokerCallDispatch(secrets: $this->secrets(), principals: $this->principals, outbound: $this->outbound);
-
-		$guard    = new BrokerCallGuard(logger: $this->outbound->logger);
-
-		return (new BrokerCallPath(admission: $this->admission(), providers: $this->providers(), dispatch: $dispatch, guard: $guard))
-			->send(caller: $caller, call: $call);
+		return $this->parts()->callPath()->send(caller: $caller, call: $call);
 	}//end send()
 
 	/**
@@ -253,31 +242,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			$this->ignoreSession = $previous;
 		}
 	}//end requestForBackgroundUser()
-
-	/**
-	 * Guard 1 for the session user the guards see now.
-	 *
-	 * @return CredentialAdmission The admission, bound to the current session user.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function admission(): CredentialAdmission {
-		// The session user the guards see: none inside requestForBackgroundUser().
-		$sessionUser = null;
-		if ($this->ignoreSession === false) {
-			$sessionUser = $this->principals->userSession->getUser();
-		}
-
-		$shares = new CredentialShareAdmission(
-			principals: $this->principals,
-			sessionUser: $sessionUser,
-			sharePrincipals: $this->sharePrincipals,
-			objectGrants: $this->objectGrants,
-		);
-		$lookup = new CredentialLookup(objectService: $this->sources->objectService, logger: $this->outbound->logger);
-
-		return new CredentialAdmission(lookup: $lookup, shares: $shares);
-	}//end admission()
 
 	/**
 	 * Resolve the raw secret for an INJECT-ONLY credential, for same-instance app-side injection.
@@ -354,7 +318,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function resolveInjectableFor(InjectableSecretRequest $request): ?string {
-		return $this->injectablePath()->secret(request: $request);
+		return $this->parts()->injectablePath()->secret(request: $request);
 	}//end resolveInjectableFor()
 
 	/**
@@ -378,7 +342,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function rewriteInjectable(InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void {
-		$this->injectablePath()->rewrite(request: $request, secret: $secret);
+		$this->parts()->injectablePath()->rewrite(request: $request, secret: $secret);
 	}//end rewriteInjectable()
 
 	/**
@@ -406,7 +370,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function updateInjectableFields(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
-		return $this->injectablePath()->updateFields(request: $request, changes: $changes);
+		return $this->parts()->injectablePath()->updateFields(request: $request, changes: $changes);
 	}//end updateInjectableFields()
 
 	/**
@@ -431,7 +395,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
 	 */
 	public function resolveInjectableFields(InjectableSecretRequest $request): ?array {
-		return $this->injectablePath()->fields(request: $request);
+		return $this->parts()->injectablePath()->fields(request: $request);
 	}//end resolveInjectableFields()
 
 	/**
@@ -476,7 +440,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @throws CredentialAccessDeniedException When a guard refuses.
 	 */
 	private function injectOnlyMatch(string $credentialId, string $appId, string $actingUserId, callable $matches): string {
-		return $this->injectablePath()->match(credentialId: $credentialId, appId: $appId, actingUserId: $actingUserId, matches: $matches);
+		return $this->parts()->injectablePath()->match(credentialId: $credentialId, appId: $appId, actingUserId: $actingUserId, matches: $matches);
 	}//end injectOnlyMatch()
 
 	/**
@@ -524,7 +488,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function mintCredential(CredentialMint $mint, #[\SensitiveParameter] CredentialMintOptions $options): ObjectEntity {
-		return $this->minting()->mint(mint: $mint, options: $options);
+		return $this->parts()->minting(register: self::REGISTER, schema: self::SCHEMA)->mint(mint: $mint, options: $options);
 	}//end mintCredential()
 
 	/**
@@ -543,20 +507,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	}//end connectionMetadata()
 
 	/**
-	 * The mint path, which saves the credential object and stores its secret.
-	 *
-	 * @return CredentialMinting
-	 */
-	private function minting(): CredentialMinting {
-		return new CredentialMinting(
-			sources: $this->sources,
-			outbound: $this->outbound,
-			register: self::REGISTER,
-			schema: self::SCHEMA
-		);
-	}//end minting()
-
-	/**
 	 * The provider of a credential, or null when there is no such credential or it cannot be read.
 	 *
 	 * @param string $credentialId The credential object UUID.
@@ -567,7 +517,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function providerOf(string $credentialId): ?string {
-		return $this->records()->providerOf(credentialId: $credentialId);
+		return $this->parts()->records()->providerOf(credentialId: $credentialId);
 	}//end providerOf()
 
 	/**
@@ -584,55 +534,27 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function forget(string $credentialId, string $scope): void {
-		$this->records()->forget(credentialId: $credentialId, scope: $scope);
+		$this->parts()->records()->forget(credentialId: $credentialId, scope: $scope);
 	}//end forget()
 
 	/**
-	 * The record operations over this broker's object service and secret store.
+	 * The collaborators for this call, the guards seeing the session user unless a
+	 * background call or an HMAC match is running.
 	 *
-	 * @return CredentialRecords
+	 * @return CredentialBrokerParts The parts.
 	 */
-	private function records(): CredentialRecords {
-		return new CredentialRecords(objectService: $this->sources->objectService, store: $this->sources->credentialStore);
-	}//end records()
-
-	/**
-	 * The inject-only paths, with the admission bound to the session user this call may see.
-	 *
-	 * @return InjectableSecretPath The paths for this call.
-	 */
-	private function injectablePath(): InjectableSecretPath {
-		return new InjectableSecretPath(
-			admission: $this->admission(),
-			providers: $this->providers(),
-			secrets: $this->secrets(),
-			injectables: new InjectableSecretRead(sources: $this->sources, outbound: $this->outbound),
-			writes: new InjectableSecretWrites(writer: $this->outbound->tokens->secretWriter, logger: $this->outbound->logger),
-			logger: $this->outbound->logger
+	private function parts(): CredentialBrokerParts {
+		$guards = new CredentialGuardParts(
+			sources: $this->sources,
+			principals: $this->principals,
+			outbound: $this->outbound,
+			objectGrants: $this->objectGrants,
+			sharePrincipals: $this->sharePrincipals,
+			ignoreSession: $this->ignoreSession
 		);
-	}//end injectablePath()
 
-	/**
-	 * Guards 2 and 3: the allowed app and the credential's provider.
-	 *
-	 * @return CredentialProviderGuard
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function providers(): CredentialProviderGuard {
-		return new CredentialProviderGuard(sources: $this->sources, outbound: $this->outbound);
-	}//end providers()
-
-	/**
-	 * The reader for a credential's stored secret and fields.
-	 *
-	 * @return CredentialSecretReader The reader.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function secrets(): CredentialSecretReader {
-		return new CredentialSecretReader(sources: $this->sources, outbound: $this->outbound);
-	}//end secrets()
+		return new CredentialBrokerParts(guards: $guards, sources: $this->sources, principals: $this->principals, outbound: $this->outbound);
+	}//end parts()
 
 	/**
 	 * Log a secret-free reason and throw the static access-denied exception.
