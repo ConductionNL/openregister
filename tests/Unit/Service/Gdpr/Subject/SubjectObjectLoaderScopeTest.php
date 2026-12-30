@@ -132,4 +132,18 @@ final class SubjectObjectLoaderScopeTest extends TestCase {
 
 		$this->assertNull($this->loader->loadEntry(entry: ['object_uuid' => 'u-7', 'object_id' => 7], rbac: true, multitenancy: true));
 	}//end testAnUnauthorisedEntryIsNullAndLogged()
+
+	/**
+	 * An entry with both a uuid and an id is loaded by its uuid with the requested scope.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryIsLoadedByItsUuidWithTheGivenScoping(): void {
+		$object = new ObjectEntity();
+		$this->mapper->expects($this->once())->method('find')
+			->with('uuid-1', $this->anything(), $this->anything(), $this->anything(), false, true)
+			->willReturn($object);
+
+		$this->assertSame($object, $this->loader->loadEntry(entry: ['object_uuid' => 'uuid-1', 'object_id' => 5], rbac: false, multitenancy: true));
+	}//end testAnEntryIsLoadedByItsUuidWithTheGivenScoping()
 }//end class
