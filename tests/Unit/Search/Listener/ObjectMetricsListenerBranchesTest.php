@@ -33,18 +33,20 @@ use OCA\OpenRegister\Search\Service\MetricRecord;
 use OCA\OpenRegister\Search\Service\MetricsService;
 use OCP\EventDispatcher\Event;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\Listener\ObjectMetricsListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses \OCA\OpenRegister\Search\Service\MetricOutcome
- * @uses \OCA\OpenRegister\Search\Service\MetricRecord
- * @uses \OCA\OpenRegister\Search\Service\MetricSubject
- */
+#[CoversClass(\OCA\OpenRegister\Search\Listener\ObjectMetricsListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\MetricOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\MetricRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\MetricSubject::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
 final class ObjectMetricsListenerBranchesTest extends TestCase {
 
 	private function object(): ObjectEntity {

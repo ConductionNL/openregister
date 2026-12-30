@@ -1,4 +1,4 @@
-/**
+/*!
  * The Monitoring tab shows what /api/health and /api/monitoring answer: the checks,
  * the last request window with the alert thresholds, the totals and the metrics access.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import MonitoringOverview, {
 	fulfilledData,

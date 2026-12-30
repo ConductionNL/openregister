@@ -42,29 +42,29 @@ use OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionNotifier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Registry\RegistryUpdateTargetGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
-/**
- * @covers \OCA\OpenRegister\Service\Registry\RegistrySubscriptionService
- * @covers \OCA\OpenRegister\Service\Registry\RegistryIdentities
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\RegistrySubscription
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch
- * @uses \OCA\OpenRegister\Service\Registry\InboundUpdate
- * @uses \OCA\OpenRegister\Service\Registry\InboundUpdateRun
- * @uses \OCA\OpenRegister\Service\Registry\RegistryIdentity
- * @uses \OCA\OpenRegister\Service\Registry\RegistryInboundServices
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectPatch
- */
+#[CoversClass(\OCA\OpenRegister\Service\Registry\RegistrySubscriptionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registry\RegistryIdentities::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegistrySubscription::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\InboundUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\InboundUpdateRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryInboundServices::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectPatch::class)]
 class RegistrySubscriptionStateTest extends TestCase {
 
 	private RegistrySubscriptionMapperInterface&MockObject $mapper;

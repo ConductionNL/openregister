@@ -11,9 +11,11 @@
  *   factor   := number | "(" expr ")" | "-" factor | call
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
  *             | (COUNT_DISTINCT | SUM | AVG | MIN | MAX) "(" field ")"
+ *             | (SUM | AVG | MIN | MAX) "(" field "," field ("=" | "!=") string ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
  *             | SUMPRODUCT "(" field "," field ")"
  *             | SUMEXPR "(" object-expression ")"
+ *             | ANNUALISE "(" expr ["," period] ")"
  *             | (MEDIAN | P<n>) "(" field | DATEDIFF(...) ")"
  *             | (WITHIN | GROUPS) "(" section key ")"
  *   field    := a property name or `@self.<name>`
@@ -31,6 +33,9 @@
  * time. An object missing either date does not count. `TODAY` as a date
  * field is the moment of the run, so `DATEDIFF(TODAY, startedAt)` is an age.
  *
+ * `SUM(total, status!='refunded')` is the sum of the objects that meet the condition, so
+ * `SUM(total, status!='refunded') - SUM(total, status='refunded')` nets refunds against sales, per group too.
+ *
  * `MEDIAN(x)` and `P90(x)` (any `P1` to `P99`) are percentiles of a numeric
  * field or of a DATEDIFF over the source's objects, interpolated linearly.
  *
@@ -43,6 +48,11 @@
  * is the sum, over the source's objects, of an arithmetic expression over each
  * object's own fields (see ReportObjectExpression). An object whose value is
  * empty adds nothing.
+ *
+ * `ANNUALISE(SUM(monthlyAmount))` is a recurring amount per year: the inner
+ * value times 12 for a `'month'` (the default), 4 for a `'quarter'` and 52
+ * for a `'week'`. `SUM(hours) * AVG(rate)` is an amount times a rate; the
+ * section rounds the result to its decimals, so `decimals: 2` is to the cent.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -127,6 +137,13 @@ final class ReportMetricExpression {
 	public const DATEDIFF_UNITS = ['seconds' => 1, 'minutes' => 60, 'hours' => 3600, 'days' => 86400, 'weeks' => 604800];
 
 	/**
+	 * The periods ANNUALISE scales from, by how many fit in a year.
+	 *
+	 * @var array<string, int>
+	 */
+	public const ANNUALISE_PERIODS = ['month' => 12, 'quarter' => 4, 'week' => 52];
+
+	/**
 	 * The parsed expression.
 	 *
 	 * @var array<string, mixed>
@@ -187,6 +204,23 @@ final class ReportMetricExpression {
 	}//end evaluate()
 
 	/**
+	 * The value per group of `groupBy`, each aggregation run once, grouped.
+	 *
+	 * @param callable             $run     `fn(string $metric, ?string $field, array $extraFilter, string $groupBy): array`, a grouped run's groups.
+	 * @param array<string, mixed> $section The section, for `groupBy` and `decimals`.
+	 *
+	 * @return array<int, array{key: string, value: float|null}>
+	 *
+	 * @throws InvalidArgumentException When the expression uses DATEDIFF, SUMPRODUCT, SUMEXPR, WITHIN or GROUPS.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function groupedValues(callable $run, array $section): array {
+		$groups = new ReportMetricGroups(run: $run(...), groupBy: (string)($section['groupBy'] ?? ''));
+		return $groups->values(expression: $this, decimals: max(0, min(6, (int)($section['decimals'] ?? 1))));
+	}//end groupedValues()
+
+	/**
 	 * The next token, or null at the end.
 	 *
 	 * @return array{0: string, 1: string}|null
@@ -220,7 +254,7 @@ final class ReportMetricExpression {
 	 */
 	private function acceptKind(array $kinds): ?string {
 		$next = $this->peek();
-		if ($next === null || in_array($next[0], $kinds, true) === false) {
+		if (in_array(($next[0] ?? null), $kinds, true) === false) {
 			return null;
 		}
 
@@ -359,7 +393,7 @@ final class ReportMetricExpression {
 	}//end parseCall()
 
 	/**
-	 * Parse a call that is not an aggregate: DATEDIFF, SUMPRODUCT, SUMEXPR, WITHIN, GROUPS, MEDIAN or P<n>.
+	 * Parse a call that is not an aggregate: DATEDIFF, SUMPRODUCT, SUMEXPR, ANNUALISE, WITHIN, GROUPS, MEDIAN or P<n>.
 	 *
 	 * @param string $name The function name.
 	 *
@@ -372,6 +406,7 @@ final class ReportMetricExpression {
 			'DATEDIFF' => $this->parseDateDiff(),
 			'SUMPRODUCT' => $this->parseSumProduct(),
 			'SUMEXPR' => $this->parseSumExpression(),
+			'ANNUALISE' => $this->parseAnnualise(),
 			'WITHIN', 'GROUPS' => $this->parseSectionCall(name: $name),
 			default => $this->parsePercentile(name: $name),
 		};
@@ -394,9 +429,15 @@ final class ReportMetricExpression {
 		}
 
 		$field = $this->take(kinds: ['name'], message: sprintf('%s needs a field', strtoupper($name)));
+		$filter = [];
+		if ($this->accept(operator: ',') === true) {
+			// The condition, like COUNT's: `SUM(total, status!='refunded')`.
+			$filter = $this->parseFilterCondition(function: $name);
+		}
+
 		$this->expect(operator: ')');
 
-		return ['metric' => $metric, 'field' => $field, 'filter' => []];
+		return ['metric' => $metric, 'field' => $field, 'filter' => $filter];
 	}//end parseAggregateCall()
 
 	/**
@@ -411,7 +452,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT, SUMEXPR, MEDIAN, P<n>, WITHIN, GROUPS',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT, SUMEXPR, ANNUALISE, MEDIAN, P<n>, WITHIN, GROUPS',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -534,14 +575,35 @@ final class ReportMetricExpression {
 			$unit = strtolower($this->take(kinds: ['string'], message: 'DATEDIFF takes its unit quoted, as \'days\''));
 		}
 
-		if (array_key_exists($unit, self::DATEDIFF_UNITS) === false) {
-			throw new InvalidArgumentException(
-				sprintf('DATEDIFF counts in %s, not "%s"', implode(', ', array_keys(self::DATEDIFF_UNITS)), $unit)
-			);
-		}
+		self::DATEDIFF_UNITS[$unit] ?? throw new InvalidArgumentException(
+			sprintf('DATEDIFF counts in %s, not "%s"', implode(', ', array_keys(self::DATEDIFF_UNITS)), $unit)
+		);
 
 		return $unit;
 	}//end parseDateDiffUnit()
+
+	/**
+	 * The arguments of ANNUALISE: an expression and an optional quoted period.
+	 *
+	 * @return array{op: string, left: array<string, mixed>, right: array{number: float}}
+	 *
+	 * @throws InvalidArgumentException When the period is bare or unknown.
+	 */
+	private function parseAnnualise(): array {
+		$this->expect(operator: '(');
+		$inner = $this->parseExpression();
+		$period = 'month';
+		if ($this->accept(operator: ',') === true) {
+			$period = strtolower($this->take(kinds: ['string'], message: 'ANNUALISE takes its period quoted, as \'month\''));
+		}
+
+		$this->expect(operator: ')');
+		$factor = self::ANNUALISE_PERIODS[$period] ?? throw new InvalidArgumentException(
+			sprintf('ANNUALISE scales from %s, not "%s"', implode(', ', array_keys(self::ANNUALISE_PERIODS)), $period)
+		);
+
+		return ['op' => '*', 'left' => $inner, 'right' => ['number' => (float)$factor]];
+	}//end parseAnnualise()
 
 	/**
 	 * The argument of MEDIAN or P<n>: a field, or a DATEDIFF; null for any other name.
@@ -595,4 +657,30 @@ final class ReportMetricExpression {
 
 		return ['metric' => 'count', 'field' => null, 'filter' => [$field => $filterValue]];
 	}//end parseCountCondition()
+
+	/**
+	 * Parse the `field = 'value'` or `field != 'value'` condition after the comma of a SUM, AVG, MIN or MAX.
+	 *
+	 * @param string $function The function name, for the refusal.
+	 *
+	 * @return array<string, mixed> The filter, `[field => value]` or `[field => ['ne' => value]]`.
+	 *
+	 * @throws InvalidArgumentException When the condition is not one.
+	 */
+	private function parseFilterCondition(string $function): array {
+		$field = $this->take(kinds: ['name'], message: sprintf('%s needs a field to filter on after the comma', strtoupper($function)));
+		$negated = $this->accept(operator: '!=');
+		if ($negated === false) {
+			$this->expect(operator: '=');
+		}
+
+		$value = $this->take(kinds: ['string', 'number'], message: sprintf('%s needs a quoted value after = or !=', strtoupper($function)));
+
+		$filterValue = $value;
+		if ($negated === true) {
+			$filterValue = ['ne' => $value];
+		}
+
+		return [$field => $filterValue];
+	}//end parseFilterCondition()
 }//end class

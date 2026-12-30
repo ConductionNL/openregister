@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
 use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\Object\SearchTrailRecorder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SearchTrailRecorder
- * @uses \OCA\OpenRegister\Service\SearchMeasurement
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchTrailRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchMeasurement::class)]
 class SearchTrailRecorderTest extends TestCase
 {
     /**

@@ -33,34 +33,35 @@ use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Service\Object\ReadScope;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Where a list read goes (an object source or the magic table), with what, and what comes back.
  * Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\GetObject
- * @uses \OCA\OpenRegister\Service\Object\GetObjectReadAudit
- * @uses \OCA\OpenRegister\Service\Object\GetObjectSourceReads
- * @uses \OCA\OpenRegister\Service\Object\GetObjectTableListing
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicListRequest
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedTable
- * @uses \OCA\OpenRegister\Service\Object\GetObjectSources
- * @uses \OCA\OpenRegister\Service\Object\ObjectListRequest
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Service\Object\ObjectSourceBinding
- * @uses \OCA\OpenRegister\Service\Object\ReadScope
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\GetObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectReadAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectSourceReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectTableListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicListRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectListRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSourceBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GetObjectFindAllGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/get-object-find-all-golden.json';

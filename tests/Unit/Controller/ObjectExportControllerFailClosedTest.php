@@ -42,6 +42,8 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -51,32 +53,34 @@ use OCA\OpenRegister\Service\Export\ExportCompletion;
 
 /**
  * Fail-closed rights and fail-open bookkeeping of ObjectExportController::export().
- *
- * @covers \OCA\OpenRegister\Controller\ObjectExportController
- * @covers \OCA\OpenRegister\Controller\Support\ExportServiceLookup
- * @covers \OCA\OpenRegister\Controller\Support\ExportCall
- * @covers \OCA\OpenRegister\Controller\Support\ExportRowCount
- * @covers \OCA\OpenRegister\Controller\Support\ExportRunLog
- * @covers \OCA\OpenRegister\Controller\Support\ObjectExportBookkeeping
- * @covers \OCA\OpenRegister\Controller\Support\SpreadsheetExportFormats
- * @covers \OCA\OpenRegister\Controller\Support\ObjectExportFormats
- * @covers \OCA\OpenRegister\Controller\Support\PublicObjectExport
- * @covers \OCA\OpenRegister\Controller\Support\ObjectExportGate
- * @covers \OCA\OpenRegister\Controller\Support\ObjectExportDesk
- * @uses \OCA\OpenRegister\Controller\Support\ObjectExport
- * @uses \OCA\OpenRegister\Controller\Support\ServedExport
- * @uses \OCA\OpenRegister\Service\Export\ExportRefusedException
- * @uses \OCA\OpenRegister\Exception\RuleRefusedException
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Export\ExportRunContent
- * @uses \OCA\OpenRegister\Service\Export\ExportRunFile
- * @uses \OCA\OpenRegister\Service\Export\ExportRunOrigin
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectExportController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportServiceLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportCall::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportRowCount::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportRunLog::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportBookkeeping::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SpreadsheetExportFormats::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportFormats::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PublicObjectExport::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportGate::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportDesk::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExport::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ServedExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RuleRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportServices::class)]
 class ObjectExportControllerFailClosedTest extends TestCase {
 
 	/**

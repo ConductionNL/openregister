@@ -24,7 +24,7 @@
  * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/workflow-in-import/spec.md#requirement-schema-hook-wiring-during-import
+ * @spec openspec/specs/workflow-in-import/spec.md#requirement-an-import-does-not-deploy-workflows
  * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
  */
@@ -1574,7 +1574,7 @@ class ImportHandler {
 	/**
 	 * The generation of the rules an import writes by; raised when they change, so a stored hash does not skip it.
 	 */
-	private const IMPORT_RULES = 'seed-content-3:';
+	private const IMPORT_RULES = 'seed-content-4:';
 
 	/**
 	 * Whether an incoming schema says anything different from the stored one.
@@ -2425,9 +2425,10 @@ class ImportHandler {
 	 * Used by the app-level import fast-skip (#426): the skip fires only when the app
 	 * version is not newer AND this hash matches the last import, so a schema/register
 	 * definition change re-imports even when the app version is unchanged. The hash
-	 * covers `components` (registers, schemas, objects, mappings, …) — the parts whose
-	 * changes should re-trigger the version-gated import — and falls back to the whole
-	 * payload when `components` is absent. Key order is taken from the source config
+	 * covers `components` (registers, schemas, objects, mappings, …) and the
+	 * `x-openregister.seedData` block — the parts whose changes should re-trigger the
+	 * version-gated import, so a seed-only change reaches the seed import too — and
+	 * falls back to the whole payload when `components` is absent. Key order is taken from the source config
 	 * files (deterministic for an unchanged release), so no normalisation is needed; a
 	 * reordering at most triggers one extra import pass. The import's own rules
 	 * (IMPORT_RULES) are part of the hash: when they change, the same content
@@ -2439,6 +2440,11 @@ class ImportHandler {
 	 */
 	private function computeDefinitionHash(array $data): string {
 		$definitional = ($data['components'] ?? $data);
+		$seedData = $data['x-openregister']['seedData'] ?? null;
+		if (isset($data['components']) === true && $seedData !== null) {
+			$definitional = ['components' => $definitional, 'seedData' => $seedData];
+		}
+
 		$encoded = json_encode($definitional);
 		if ($encoded === false) {
 			$encoded = '';
@@ -4965,7 +4971,9 @@ class ImportHandler {
 		$seedData = $seed->configData['x-openregister']['seedData'] ?? null;
 		$this->seedObjectUuids = [];
 		$this->startSeedImport(seed: $seed);
-		$this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration);
+		if ($this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration) === false) {
+			return;
+		}
 
 		$this->seedImportLog()->logSeedDataImportStart(seed: $seed, seedData: $seedData);
 
@@ -5015,28 +5023,76 @@ class ImportHandler {
 	 * returns, so reading it here gave "register 0" and every seed object
 	 * failed. The configuration's recorded registers are the fallback, for the
 	 * re-import where the map is empty but the configuration is populated.
+	 * Each recorded id is tried in order, so a stale id (a register deleted
+	 * since the configuration was recorded) is skipped with a warning instead
+	 * of dropping every seed object.
 	 *
 	 * @param SeedImport    $seed          The seed pass.
 	 * @param Configuration $configuration The configuration entity.
 	 *
-	 * @return void
+	 * @return boolean False when recorded registers exist but none still resolves, so no seed object is written.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function resolveSeedTargetRegister(SeedImport $seed, Configuration $configuration): void {
+	private function resolveSeedTargetRegister(SeedImport $seed, Configuration $configuration): bool {
 		$freshRegisters = array_values($this->registersMap);
 		$seed->targetRegister = ($freshRegisters[0] ?? null);
 		$registerIds = [];
 		if ($seed->targetRegister === null) {
 			$registerIds = $configuration->getRegisters();
+			$seed->targetRegister = $this->firstExistingRegister(seed: $seed, registerIds: $registerIds);
 		}
 
-		if (empty($registerIds) === false) {
-			$seed->targetRegister = $this->registerMapper->find($registerIds[0], _multitenancy: false, _rbac: false);
+		if ($seed->targetRegister === null && empty($registerIds) === false) {
+			$this->warnNoSeedRegister(seed: $seed);
+			return false;
 		}
 
 		$this->seedImportLog()->logSeedTargetRegister(seed: $seed);
+		return true;
 	}//end resolveSeedTargetRegister()
+
+	/**
+	 * The first recorded register that still exists; a stale id is skipped with a warning.
+	 *
+	 * @param SeedImport            $seed        The seed pass.
+	 * @param array<int,int|string> $registerIds The register ids the configuration records.
+	 *
+	 * @return Register|null
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function firstExistingRegister(SeedImport $seed, array $registerIds): ?Register {
+		foreach ($registerIds as $registerId) {
+			try {
+				return $this->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
+			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+				$this->logger->warning(
+					message: '[ImportHandler] Recorded register no longer exists, skipped for seedData',
+					context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'register_id' => $registerId]
+				);
+			}
+		}
+
+		return null;
+	}//end firstExistingRegister()
+
+	/**
+	 * Warn that none of the recorded registers resolves, so no seed object is written.
+	 *
+	 * @param SeedImport $seed The seed pass.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function warnNoSeedRegister(SeedImport $seed): void {
+		$seed->targetRegisterId = 0;
+		$this->logger->warning(
+			message: '[ImportHandler] No register found for seedData - no seed object is written',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'config_title' => $seed->configData['info']['title'] ?? 'unknown']
+		);
+	}//end warnNoSeedRegister()
 
 	/**
 	 * Import the seed objects of one schema.

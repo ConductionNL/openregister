@@ -26,13 +26,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\SearchTrailPageLinks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The next and previous links of a search-trail page.
- *
- * @covers \OCA\OpenRegister\Controller\Support\SearchTrailPageLinks
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SearchTrailPageLinks::class)]
 class SearchTrailPageLinksTest extends TestCase {
 	public function testAMiddlePageLinksBothWaysByRewritingThePageParameter(): void {
 		$links = (new SearchTrailPageLinks('https://x/api/search-trails?_limit=20&_page=3'))->around(3, 5);

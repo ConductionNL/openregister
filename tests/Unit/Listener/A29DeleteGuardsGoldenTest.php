@@ -41,6 +41,8 @@ use OCA\OpenRegister\Service\Vocabulary\ConceptDeleteGuardInterface;
 use OCA\OpenRegister\Service\Vocabulary\ConceptRepositoryInterface;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -50,20 +52,21 @@ use RuntimeException;
  *
  * Written against the code before its refactor, so a refactor that changes an
  * outcome fails here.
- *
- * @covers \OCA\OpenRegister\Listener\ConceptDeleteGuardListener
- * @covers \OCA\OpenRegister\Listener\FrozenObjectDeleteGuardListener
- * @covers \OCA\OpenRegister\Listener\PartyTreeGuardListener
- * @covers \OCA\OpenRegister\Listener\WorkingCalendarDeleteGuardListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\WriteVetoState
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Service\Party\PartyDefinition
- * @uses \OCA\OpenRegister\Service\Party\PartyMergeRules
- * @uses \OCA\OpenRegister\Service\Party\PartyPropertyNames
  */
+#[CoversClass(\OCA\OpenRegister\Listener\ConceptDeleteGuardListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\FrozenObjectDeleteGuardListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\PartyTreeGuardListener::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\WorkingCalendarDeleteGuardListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyMergeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectDeletingEvent::class)]
 final class A29DeleteGuardsGoldenTest extends TestCase {
 
 	/**

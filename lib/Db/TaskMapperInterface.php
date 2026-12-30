@@ -246,6 +246,20 @@ interface TaskMapperInterface {
 	public function findOpenByKind(string $kind, int $limit): array;
 
 	/**
+	 * Reopen a task whose outcome is expired, only when it still is.
+	 *
+	 * The reopening of a late answer: the conditional update lets exactly one
+	 * caller reopen it, and refuses a row that is open or ended otherwise.
+	 *
+	 * @param Task $task The task, with its reopened state already applied.
+	 *
+	 * @return boolean True when the expired row was reopened.
+	 *
+	 * @spec openspec/changes/late-answer-reopens-expired-task/specs/task-expiry-and-outcomes/spec.md
+	 */
+	public function reopenIfExpired(Task $task): bool;
+
+	/**
 	 * One page of a person's open tasks, in id order after a watermark.
 	 *
 	 * Reads the `(assignee, is_terminal, due_at)` index; the substitution job

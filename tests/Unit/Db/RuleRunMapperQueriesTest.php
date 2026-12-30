@@ -36,17 +36,17 @@ use OCA\OpenRegister\Db\RuleRunMapper;
 use OCA\OpenRegister\Db\RuleRunSelection;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\RuleRunMapper
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\QueryPage
- * @uses   \OCA\OpenRegister\Db\RuleRun
- * @uses   \OCA\OpenRegister\Db\RuleRunFilter
- * @uses   \OCA\OpenRegister\Db\RuleRunSelection
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Db\RuleRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRunSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class RuleRunMapperQueriesTest extends TestCase {
 
 	private const TABLE = 'openregister_rule_runs';

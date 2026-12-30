@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SchemaMigrationController;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -31,9 +32,8 @@ use ReflectionProperty;
 
 /**
  * Two request readers, driven on a controller holding only its request.
- *
- * @covers \OCA\OpenRegister\Controller\SchemaMigrationController
  */
+#[CoversClass(\OCA\OpenRegister\Controller\SchemaMigrationController::class)]
 class SchemaMigrationControllerParamsTest extends TestCase {
 
 	/**

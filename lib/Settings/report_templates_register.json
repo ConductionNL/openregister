@@ -3,7 +3,7 @@
   "info": {
     "title": "Report templates",
     "description": "Report templates: what a generated report counts and how it is laid out. A template names its data source (register, schema, filters), the date property a period narrows, and its sections. POST /api/reports/generate renders one over a period as PDF, ODS, XLSX, CSV or HTML, counting with the caller's rights. Materialised by the ImportReportTemplatesRegister repair step (ADR-037).",
-    "version": "1.3.1"
+    "version": "1.5.0"
   },
   "x-openregister": {
     "type": "core",
@@ -30,7 +30,7 @@
       "report-templates": {
         "slug": "report-templates",
         "title": "Report template",
-        "version": "1.1.1",
+        "version": "1.3.0",
         "published": "2026-01-01T00:00:00+00:00",
         "summary": "What a generated report counts, per section, over a period.",
         "description": "A report template. dataSource names the register, schema and filters every section counts in unless the section names its own. dateField is the date property a period narrows (default _created). Each section is one aggregation in the period: total (one number), grouped (a metric per value of groupBy, with every key in rows present, 0 included) or series (a count per interval bucket of the date property). compareWithPreviousYear adds the same section one year earlier.",
@@ -80,6 +80,12 @@
                 "title": "Schema",
                 "description": "Schema slug, uuid or id."
               },
+              "scope": {
+                "type": "string",
+                "enum": ["instance"],
+                "title": "Scope",
+                "description": "instance: count objects across every register and schema the reader may read, instead of naming a register and a schema. Counts only."
+              },
               "filters": {
                 "type": "object",
                 "title": "Filters",
@@ -118,13 +124,16 @@
                 "type": {
                   "type": "string",
                   "title": "Type",
-                  "description": "total, grouped, series, metric or audit-chain (verifies the audit-trail hash chain of the section's objects).",
+                  "description": "total, grouped, series, metric, classify (labels each object by the first rule it meets), rows (lists the objects as a table), audit-chain (verifies the audit-trail hash chain of the section's objects) or entries (an audit trail section that lists its entries).",
                   "enum": [
                     "total",
                     "grouped",
                     "series",
                     "metric",
-                    "audit-chain"
+                    "classify",
+                    "rows",
+                    "audit-chain",
+                    "entries"
                   ]
                 },
                 "register": {
@@ -136,6 +145,12 @@
                   "type": "string",
                   "title": "Schema",
                   "description": "This section's schema, when not the template's."
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": ["instance"],
+                  "title": "Scope",
+                  "description": "instance: this section counts objects across every register and schema the reader may read. Counts only."
                 },
                 "filters": {
                   "type": "object",
@@ -155,14 +170,15 @@
                 "metric": {
                   "type": "string",
                   "title": "Metric",
-                  "description": "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field.",
+                  "description": "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects.",
                   "enum": [
                     "count",
                     "count_distinct",
                     "sum",
                     "avg",
                     "min",
-                    "max"
+                    "max",
+                    "sumexpr"
                   ]
                 },
                 "field": {
@@ -182,6 +198,27 @@
                     "year"
                   ]
                 },
+                "columns": {
+                  "type": "array",
+                  "title": "Columns",
+                  "description": "The columns an entries section shows: created, action, objectUuid, objectName, user, userName or changed. A rows section's columns, in order: a property name, {field, title}, or {title, rules} to show a classify label.",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
+                "limit": {
+                  "type": "integer",
+                  "title": "Limit",
+                  "description": "How many groups a grouped audit trail section keeps, the largest first; the most rows a rows section lists, 1 to 50,000 (1,000 when empty).",
+                  "minimum": 1
+                },
                 "rows": {
                   "type": "array",
                   "title": "Rows",
@@ -190,15 +227,78 @@
                     "type": "string"
                   }
                 },
+                "condition": {
+                  "type": "string",
+                  "title": "Condition",
+                  "description": "A metric or grouped section counts only the objects that meet this condition, e.g. doneAt IS NULL AND deadline < TODAY."
+                },
+                "rules": {
+                  "type": "array",
+                  "title": "Rules",
+                  "description": "A classify section's rules, tried in order: an object takes the label of the first rule whose condition it meets. The labels must differ.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "label",
+                      "condition"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "title": "Label",
+                        "description": "The label an object meeting the condition takes."
+                      },
+                      "condition": {
+                        "type": "string",
+                        "title": "Condition",
+                        "description": "The condition an object must meet."
+                      }
+                    }
+                  }
+                },
+                "otherwise": {
+                  "type": "string",
+                  "title": "Otherwise",
+                  "description": "The label of an object that meets no rule; Other when empty."
+                },
+                "sort": {
+                  "title": "Sort",
+                  "description": "A rows section's order: a property name, or {field, direction} with asc or desc.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string"
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "asc",
+                            "desc"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
                 "compareWithPreviousYear": {
                   "type": "boolean",
                   "title": "Compare with the previous year",
                   "description": "Add the same section over the period one year earlier."
                 },
+                "missingFromPeriod": {
+                  "type": "boolean",
+                  "title": "Only keys missing from the period",
+                  "description": "With compareWithPreviousPeriod on a grouped section: list only the group keys counted in the previous period and not in the period, each with its previous-period value."
+                },
                 "expression": {
                   "type": "string",
                   "title": "Expression",
-                  "description": "A metric section's calculation over aggregations of the source, e.g. COUNT(status='afgehandeld') / COUNT(*) * 100. Functions: COUNT(*), COUNT(field='value'), COUNT(field!='value'), SUM, AVG, MIN and MAX of a field; numbers, + - * / and brackets."
+                  "description": "With metric sumexpr, the value added up per object, e.g. distanceKm * 2. In a metric section, the calculation over aggregations of the source, e.g. COUNT(status='afgehandeld') / COUNT(*) * 100. Functions: COUNT(*), COUNT(field='value'), COUNT(field!='value'), SUM, AVG, MIN and MAX of a field; numbers, + - * / and brackets."
                 },
                 "decimals": {
                   "type": "integer",

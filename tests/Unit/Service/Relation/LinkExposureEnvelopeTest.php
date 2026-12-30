@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
 use OCA\OpenRegister\Service\Relation\LinkExposure;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `LinkExposure::envelope()` called directly: only `RenderObject` reached it before.
- *
- * @covers \OCA\OpenRegister\Service\Relation\LinkExposure
  */
+#[CoversClass(\OCA\OpenRegister\Service\Relation\LinkExposure::class)]
 class LinkExposureEnvelopeTest extends TestCase {
 
 	/**

@@ -13,11 +13,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\TenantLogRedactor
- */
+#[CoversClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
 final class TenantLogRedactorPatternFailureTest extends TestCase {
 
 	/**

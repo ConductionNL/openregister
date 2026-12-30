@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -31,12 +33,11 @@ use Psr\Log\LoggerInterface;
  * Unit tests for SearchBackendHandler
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Comprehensive coverage requires many test methods
- *
- * @covers \OCA\OpenRegister\Service\Settings\SearchBackendHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\AccentFoldingState
  */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\SearchBackendHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AccentFoldingState::class)]
 class SearchBackendHandlerTest extends TestCase {
 	/** @var SearchBackendHandler */
 	private SearchBackendHandler $handler;
@@ -125,9 +126,9 @@ class SearchBackendHandlerTest extends TestCase {
 			$handler->getSearchBackendConfig()['accentInsensitive']
 		);
 
-		$this->assertSame(['enabled' => false, 'available' => true, 'reason' => ''], $handler->setAccentInsensitive(enabled: false));
+		$this->assertSame(['enabled' => false, 'available' => true, 'reason' => ''], $handler->disableAccentInsensitive());
 		$this->assertSame('false', $this->stored[AccentFoldingSetting::KEY]);
-		$this->assertSame(['enabled' => true, 'available' => true, 'reason' => ''], $handler->setAccentInsensitive(enabled: true));
+		$this->assertSame(['enabled' => true, 'available' => true, 'reason' => ''], $handler->enableAccentInsensitive());
 		$this->assertSame('true', $this->stored[AccentFoldingSetting::KEY]);
 	}//end testAccentFoldingIsOnByDefaultWhereAvailable()
 
@@ -146,14 +147,14 @@ class SearchBackendHandlerTest extends TestCase {
 		$this->assertSame($state, $handler->getSearchBackendConfig()['accentInsensitive']);
 
 		try {
-			$handler->setAccentInsensitive(enabled: true);
+			$handler->enableAccentInsensitive();
 			$this->fail('Enabling unavailable folding must be refused.');
 		} catch (InvalidArgumentException $e) {
 			$this->assertStringContainsString(MagicUnaccentProbe::REASON_UNSUPPORTED, $e->getMessage());
 		}
 
 		$this->assertSame([], $this->stored);
-		$this->assertSame($state, $handler->setAccentInsensitive(enabled: false));
+		$this->assertSame($state, $handler->disableAccentInsensitive());
 		$this->assertSame('false', $this->stored[AccentFoldingSetting::KEY]);
 	}//end testUnavailableFoldingNamesTheReasonAndRefusesEnabling()
 
@@ -169,7 +170,7 @@ class SearchBackendHandlerTest extends TestCase {
 		);
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->handler->setAccentInsensitive(enabled: false);
+		$this->handler->disableAccentInsensitive();
 	}//end testWithoutDependenciesFoldingIsOffAndCannotBeStored()
 	/**
 	 * A probe that throws reads as unsupported instead of failing the settings page.
@@ -193,12 +194,12 @@ class SearchBackendHandlerTest extends TestCase {
 	 */
 	public function testTheHandlerGoesThroughTheAccentFoldingPort(): void {
 		$port = $this->createMock(AccentFoldingStateInterface::class);
-		$port->expects($this->exactly(2))->method('unavailableReason')->willReturn('');
+		$port->expects($this->once())->method('unavailableReason')->willReturn('');
 		$port->expects($this->once())->method('store')->with(false);
 		$port->expects($this->once())->method('enabled')->willReturn(false);
 
 		$handler = new SearchBackendHandler(accentFolding: $port);
 
-		$this->assertSame(['enabled' => false, 'available' => true, 'reason' => ''], $handler->setAccentInsensitive(enabled: false));
+		$this->assertSame(['enabled' => false, 'available' => true, 'reason' => ''], $handler->disableAccentInsensitive());
 	}//end testTheHandlerGoesThroughTheAccentFoldingPort()
 }//end class

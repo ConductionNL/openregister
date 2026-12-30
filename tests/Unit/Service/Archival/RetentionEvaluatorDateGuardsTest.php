@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\RetentionClock;
 use OCA\OpenRegister\Service\Archival\RetentionEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -35,10 +36,9 @@ use ReflectionMethod;
  * The two private date readers, driven directly: their callers pass whatever
  * the schema declared, so a declaration that is no property name must read as
  * no date.
- *
- * @covers \OCA\OpenRegister\Service\Archival\RetentionEvaluator
- * @covers \OCA\OpenRegister\Service\Archival\RetentionClock
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RetentionEvaluator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RetentionClock::class)]
 class RetentionEvaluatorDateGuardsTest extends TestCase {
 
 	/**

@@ -21,12 +21,12 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ApprovalPositionFormCheckInterface;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations;
 use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations
- * @uses \OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard::class)]
 final class ApprovalChainDeclarationsTest extends TestCase {
 	/**
 	 * A body declaring the given chains.

@@ -30,15 +30,16 @@ use OCA\OpenRegister\Controller\Support\PreferencesUserValues;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IConfig;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A user preference resolves to a sanitised per-user slot that reads, writes and clears.
- *
- * @covers \OCA\OpenRegister\Controller\Support\PreferencesUserValues
- * @uses \OCA\OpenRegister\Controller\Support\PreferenceSlot
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PreferencesUserValues::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PreferenceSlot::class)]
 class PreferencesUserValuesTest extends TestCase {
 	/**
 	 * The config under test or its double.

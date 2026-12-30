@@ -25,16 +25,19 @@ use OCA\OpenRegister\Service\Credential\OAuth2ConnectService;
 use OCA\OpenRegister\Service\Credential\OAuth2CredentialMinter;
 use OCA\OpenRegister\Service\Credential\OAuth2FlowClaims;
 use OCA\OpenRegister\Service\Credential\OAuth2TokenSet;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A new connection is minted with the flow's name, owner, scope, organisation
  * and apps, the token set as its secret, and only non-secret metadata.
  *
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2CredentialMinter
  *
  * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-callback-exchanges-the-code-and-mints-a-token-set-credential
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialMinter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2FlowClaims::class)]
 class OAuth2CredentialMinterTest extends TestCase {
 
 	/**

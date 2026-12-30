@@ -35,6 +35,8 @@ use OCA\OpenRegister\Service\Connection\ConnectionReporter;
 use OCA\OpenRegister\Service\Connection\ConnectionStatusReport;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,12 +48,10 @@ use RuntimeException;
  *
  * The integriq event classes come from tests/stubs/Integriq/Event, which mirror
  * design D6 of the hydra change connection-registry.
- *
- * @covers \OCA\OpenRegister\Service\Connection\ConnectionReporter
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Service\Connection\ConnectionStatusReport
- * @uses   \OCA\OpenRegister\Service\Connection\ConnectionStatusReport
  */
+#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionReporter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionStatusReport::class)]
 class ConnectionReporterTest extends TestCase {
 
 	/**

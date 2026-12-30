@@ -38,41 +38,42 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * The real RegisterMapper with only the database, the stored row and the access checks stood in for.
- *
- * @covers \OCA\OpenRegister\Db\RegisterMapper
- * @covers \OCA\OpenRegister\Db\RegisterDeleteGuard
- * @uses   \OCA\OpenRegister\Db\EntityChangeDetector
- * @uses   \OCA\OpenRegister\Db\IdentifierArms
- * @uses   \OCA\OpenRegister\Db\RegisterLookup
- * @uses   \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses   \OCA\OpenRegister\Event\RegisterUpdatedEvent
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Db\Register\ExactKeyHydration
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses   \OCA\OpenRegister\Event\AbstractRegisterEvent
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterMapperServices
- * @uses   \OCA\OpenRegister\Db\RegisterMapperHelper
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Db\RequestIdentityMap
- * @uses   \OCA\OpenRegister\Event\RegisterCreatedEvent
- * @uses   \OCA\OpenRegister\Event\RegisterDeletedEvent
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\RegisterMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RegisterDeleteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityChangeDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdentifierArms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\ExactKeyHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractRegisterEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterMapperHelper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RegisterMapperArrayWritesAndDeleteTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

@@ -28,16 +28,17 @@ use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Controller\Settings\SearchSettingsController
- * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
- *
  * @spec openspec/specs/zoeken-filteren/spec.md
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Settings\SearchSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SearchSettingsControllerTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;

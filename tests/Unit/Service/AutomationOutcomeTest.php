@@ -30,20 +30,21 @@ use DateTimeZone;
 use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\AutomationRecordFilter;
 use OCA\OpenRegister\Service\AutomationOutcome;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A notification answers sent with its recipient count, a lifecycle action
  * answers done or failed with its reason, and neither carries a body, an
  * address or the channel breakdown.
- *
- * @covers \OCA\OpenRegister\Service\AutomationOutcome
- * @covers \OCA\OpenRegister\Db\AutomationRecordFilter
- * @covers \OCA\OpenRegister\Db\AutomationRecordPage
- * @covers \OCA\OpenRegister\Db\AutomationRecordScope
- * @covers \OCA\OpenRegister\Db\AutomationRecordWindow
- * @uses   \OCA\OpenRegister\Db\AutomationRecord
  */
+#[CoversClass(\OCA\OpenRegister\Service\AutomationOutcome::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordFilter::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordPage::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordScope::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecord::class)]
 final class AutomationOutcomeTest extends TestCase {
 
 	private function record(string $kind, string $outcome): AutomationRecord {

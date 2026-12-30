@@ -47,8 +47,6 @@ use Stringable;
  * Pins what importSchema() writes, looks up, logs and returns for a corpus of
  * imports. The expected outcomes live in
  * `fixtures/import-schema-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Configuration\ImportHandler
  */
 class ImportHandlerImportSchemaCharacterizationTest extends TestCase {
 

@@ -28,11 +28,10 @@ use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds::class)]
 class ExampleSetOwnRowKindsTest extends TestCase {
 	/**
 	 * Without writers every part is there, without a writer.

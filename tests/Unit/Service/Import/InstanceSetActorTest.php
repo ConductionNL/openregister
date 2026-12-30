@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 use OCA\OpenRegister\Service\Import\InstanceSetActor;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The bundle hands back each service under its own name.
- *
- * @covers \OCA\OpenRegister\Service\Import\InstanceSetActor
  */
+#[CoversClass(InstanceSetActor::class)]
 class InstanceSetActorTest extends TestCase {
 
 	/**

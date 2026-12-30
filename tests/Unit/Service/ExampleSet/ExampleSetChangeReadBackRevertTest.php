@@ -30,17 +30,17 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProof::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue::class)]
 class ExampleSetChangeReadBackRevertTest extends TestCase {
 
 	/**

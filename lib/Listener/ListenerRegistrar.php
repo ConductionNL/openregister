@@ -699,9 +699,14 @@ final class ListenerRegistrar {
 		// would otherwise sit unread for ever pointing at nothing.
 		$context->registerEventListener(ObjectUpdatedEvent::class, ReadStateInvalidationListener::class);
 		$context->registerEventListener(ObjectDeletedEvent::class, ReadStatePruneListener::class);
+		// Its content-search chunks go with it, so a search never finds the text of a deleted object.
+		$context->registerEventListener(ObjectDeletedEvent::class, ObjectChunksPruneListener::class);
 
 		// Threshold trigger evaluator: re-runs aggregations on writes and dispatches when thresholds are crossed.
 		SearchListenerRegistrar::thresholds(context: $context);
+
+		// Geo-fences: a new object fires one event per geo-fence of its schema it lands in.
+		SearchListenerRegistrar::geoFences(context: $context);
 	}//end registerPruneAndFollowListeners()
 
 	/**

@@ -39,6 +39,8 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\ITempManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -47,48 +49,47 @@ use ZipArchive;
 /**
  * An XLSX anonymised through `FileService::anonymizeDocument()`: the hidden
  * sheet and the hidden row do not go out, and the run's persisted report says so.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
- * @covers \OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer
- * @covers \OCA\OpenRegister\Service\FileService
- * @uses   \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationResult
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- * @uses   \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
- * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
- * @uses \OCA\OpenRegister\Files\Service\File\MaskForm
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer::class)]
+#[CoversClass(\OCA\OpenRegister\Service\FileService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationResult::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AnonymiseSpreadsheetTest extends TestCase {
 
 	private const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';

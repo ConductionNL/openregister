@@ -346,6 +346,37 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	}//end updateIfOpen()
 
 	/**
+	 * Write a task's changed fields only while its stored row ended `expired`.
+	 *
+	 * The reopening of a late answer: the conditional update lets exactly one
+	 * caller reopen it, and refuses a row that is open or ended otherwise.
+	 *
+	 * @param Task $task The task, with its reopened state already applied.
+	 *
+	 * @return boolean True when the expired row was reopened.
+	 *
+	 * @spec openspec/changes/late-answer-reopens-expired-task/specs/task-expiry-and-outcomes/spec.md
+	 */
+	#[\Override]
+	public function reopenIfExpired(Task $task): bool {
+		$id = $task->getId();
+		if ($id === null) {
+			throw new InvalidArgumentException('A task must be persisted before it can be updated.');
+		}
+
+		$task->setUpdated(new DateTime());
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName());
+		$this->setChangedFields(qb: $qb, task: $task);
+		$qb->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('is_terminal', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)))
+			->andWhere($qb->expr()->eq('outcome', $qb->createNamedParameter('expired')));
+
+		return $qb->executeStatement() === 1;
+	}//end reopenIfExpired()
+
+	/**
 	 * The UPDATE of a task's changed fields that only touches the row while it is open.
 	 *
 	 * @param Task $task The task, with its setters already applied.

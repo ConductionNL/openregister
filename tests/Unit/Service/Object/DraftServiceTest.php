@@ -34,20 +34,20 @@ use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\DraftService
- * @uses   \OCA\OpenRegister\Db\DraftVersion
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @covers \OCA\OpenRegister\Service\Object\DraftAccess
- * @covers \OCA\OpenRegister\Kernel\Contracts\Value\NewDraft
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftAccess::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Value\NewDraft::class)]
 final class DraftServiceTest extends TestCase {
 
 	private MockObject&DraftVersionMapper $drafts;

@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationEvaluator::operators
- */
+#[CoversMethod(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class, 'operators')]
 class CalculationOperatorsFileTest extends TestCase {
 
 	/**

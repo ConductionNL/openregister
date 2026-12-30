@@ -34,8 +34,6 @@ use OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues;
  * with an object resolver that names one UUID, leaves one nameless, misses one
  * and throws on one. Expected values were recorded from the code before its
  * refactor and live in `fixtures/notification-templating-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating
  */
 class NotificationTemplatingGoldenTest extends TestCase {
 

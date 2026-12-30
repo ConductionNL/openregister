@@ -36,6 +36,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -45,14 +47,14 @@ use UnexpectedValueException;
 
 /**
  * Every branch of install, publish, discover and fetch.
- *
- * @covers \OCA\OpenRegister\Controller\FederatedConfigController
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\ConfigPublishRequest
- * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
- * @uses \OCA\OpenRegister\Service\Config\ConfigPublishTarget
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FederatedConfigController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConfigPublishRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\ConfigPublishTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubReadAccess::class)]
 class FederatedConfigControllerCharacterisationTest extends TestCase {
 
 	/**

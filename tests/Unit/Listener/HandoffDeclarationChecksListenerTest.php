@@ -33,23 +33,25 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Listener\HandoffDeclarationChecksListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Integrations contributes the hand-off checks in their own slots.
- *
- * @covers \OCA\OpenRegister\Listener\HandoffDeclarationChecksListener
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Db\SchemaMapper\HandoffDeclarationRefusals
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidator
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffKindBinding
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffKindContracts
- * @uses \OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators
  */
+#[CoversClass(\OCA\OpenRegister\Listener\HandoffDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\HandoffDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffKindBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffKindContracts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
 class HandoffDeclarationChecksListenerTest extends TestCase {
 
 	public function testItContributesTheHandoffSlots(): void {

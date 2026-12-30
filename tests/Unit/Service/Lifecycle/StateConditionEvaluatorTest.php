@@ -41,9 +41,6 @@ use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluator
- */
 class StateConditionEvaluatorTest extends TestCase {
 
 	private StateConditionEvaluator $evaluator;

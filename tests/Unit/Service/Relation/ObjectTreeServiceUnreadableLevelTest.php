@@ -20,18 +20,18 @@ use OCA\OpenRegister\Service\Relation\ObjectTreeService;
 use OCA\OpenRegister\Service\Relation\ObjectTreeSources;
 use OCA\OpenRegister\Service\Relation\RelationGraphService;
 use OCA\OpenRegister\Service\Relation\TreeDescentRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Relation\ObjectTreeService
- * @uses   \OCA\OpenRegister\Service\Relation\ObjectTreeSources
- * @uses   \OCA\OpenRegister\Service\Relation\ObjectTreeBounds
- * @uses   \OCA\OpenRegister\Service\Relation\TreeDescentRun
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyLevel
- * @uses   \OCA\OpenRegister\Service\Relation\GraphExportOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Relation\ObjectTreeService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ObjectTreeSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ObjectTreeBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\TreeDescentRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\GraphExportOptions::class)]
 final class ObjectTreeServiceUnreadableLevelTest extends TestCase {
 
 	/**

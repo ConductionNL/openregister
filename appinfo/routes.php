@@ -1081,6 +1081,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'photoLinks#index',        'url' => '/api/objects/{register}/{schema}/{id}/photos',         'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
         ['name' => 'photoLinks#createAndLink','url' => '/api/objects/{register}/{schema}/{id}/photos/new',     'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'photoLinks#link',         'url' => '/api/objects/{register}/{schema}/{id}/photos',         'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
+        ['name' => 'photoExif#exif',          'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}/files/{fileId}/exif', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+', 'fileId' => '[0-9]+']],
         ['name' => 'photoLinks#destroy',      'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+']],
 
         // Collectives (NC Knowledge) — Tier-2 link-table API. User-scoped
@@ -2538,6 +2539,11 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		// NoCSRFRequired attribute is declared in the controller for the create method.
 		['name' => 'gitHubIssues#index', 'url' => '/api/github/issues', 'verb' => 'GET'],
 		['name' => 'gitHubIssues#create', 'url' => '/api/github/issues', 'verb' => 'POST'],
+
+		// Report-a-bug dialog (support-diagnostics): environment summary for any user,
+		// redacted log lines for admins (SupportLogController checks isAdmin itself).
+		['name' => 'supportDiagnostics#diagnostics', 'url' => '/api/support/diagnostics', 'verb' => 'GET'],
+		['name' => 'supportLog#log', 'url' => '/api/support/log', 'verb' => 'GET'],
 
 		// Flow-run tooling (or-flow-tooling): history, inspection, retry.
 		['name' => 'flowRun#index', 'url' => '/api/flow-runs', 'verb' => 'GET'],

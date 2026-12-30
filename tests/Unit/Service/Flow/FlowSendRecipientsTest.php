@@ -17,16 +17,16 @@ use OCA\OpenRegister\Service\Flow\FlowRecipientAddresses;
 use OCA\OpenRegister\Service\Flow\FlowSend;
 use OCA\OpenRegister\Service\Flow\FlowSendRecipients;
 use OCA\OpenRegister\Service\Flow\RecipientLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowSendRecipients
- * @uses \OCA\OpenRegister\Service\Flow\FlowSend
- * @uses \OCA\OpenRegister\Service\Flow\FlowSendItem
- * @uses \OCA\OpenRegister\Service\Flow\RecipientLookup
- * @uses \OCA\OpenRegister\Service\Flow\ExternalRecipientPolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowSendRecipients::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSend::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSendItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RecipientLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ExternalRecipientPolicy::class)]
 final class FlowSendRecipientsTest extends TestCase {
 
 	private function send(string $channel): FlowSend {

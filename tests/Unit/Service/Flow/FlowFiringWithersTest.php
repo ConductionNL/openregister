@@ -14,11 +14,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Flow\FlowFiring;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowFiring
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowFiring::class)]
 final class FlowFiringWithersTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  *
  * @spec openspec/specs/flow-node-taxonomy/spec.md
  */
+
 import { expect, test } from '@playwright/test'
 
 const CATALOG = '/index.php/apps/openregister/api/flow/node-catalog'

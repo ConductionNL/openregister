@@ -23,14 +23,15 @@ use OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter
- * @covers \OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter
- * @covers \OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter
- * @uses   \OCA\OpenRegister\Search\Service\Reporting\ReportGroupLabel
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupLabel::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
 final class ReportForecastWritersTest extends TestCase {
 
 	private const NOTE = 'No forecast: the linear method needs at least 2 periods of history, this series has 1.';
