@@ -31,4 +31,21 @@ final class ReportSectionSpanTest extends TestCase {
 			$span->narrowedFilter()
 		);
 	}//end testTheFilterIsNarrowedToThePeriodOnTheSourceDateField()
+
+	public function testACumulativeSectionKeepsItsOwnStartAndIsCappedAtThePeriodEnd(): void {
+		$template = ['dataSource' => ['register' => 'shillinq', 'schema' => 'GLLine'], 'dateField' => 'postingDate', 'cumulative' => true];
+		$period   = new ReportPeriod('2026-01-01', '2026-09-30');
+
+		$balance = new ReportSectionSpan(new ReportSectionSource($template, ['filters' => ['accountClass' => 'balance']]), $period);
+		$this->assertSame(
+			['accountClass' => 'balance', 'postingDate' => ['lt' => '2026-10-01']],
+			$balance->narrowedFilter()
+		);
+
+		$running = new ReportSectionSpan(new ReportSectionSource($template, ['filters' => ['postingDate' => ['gte' => '2026-04-01']]]), $period);
+		$this->assertSame(['postingDate' => ['gte' => '2026-04-01', 'lt' => '2026-10-01']], $running->narrowedFilter());
+
+		$halfYear = new ReportSectionSpan(new ReportSectionSource($template, ['filters' => ['postingDate' => ['lt' => '2026-07-01']]]), $period);
+		$this->assertSame(['postingDate' => ['lt' => '2026-07-01']], $halfYear->narrowedFilter());
+	}//end testACumulativeSectionKeepsItsOwnStartAndIsCappedAtThePeriodEnd()
 }//end class

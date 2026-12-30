@@ -91,7 +91,7 @@ class ReportSectionQuery {
 			return ['groups' => $this->seriesGroups(source: $source, section: $section, period: $period)];
 		}
 
-		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		$filter = $period->narrowSource(source: $source);
 		$source = $source->inPeriod(period: $period);
 		if (($section['metric'] ?? null) === ReportMetricExpression::SUMEXPR) {
 			return $this->objectSection(request: ['source' => $source, 'section' => $section, 'filter' => $filter]);

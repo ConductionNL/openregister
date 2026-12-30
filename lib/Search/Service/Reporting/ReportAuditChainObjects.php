@@ -58,7 +58,7 @@ class ReportAuditChainObjects {
 	public function uuids(ReportSectionSource $source, ReportPeriod $period): array {
 		$this->reader->assertMayRead();
 		[$register, $schema] = $this->rows->pair(registerRef: $source->register, schemaRef: $source->schema);
-		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		$filter = $period->narrowSource(source: $source);
 		$uuids = [];
 		foreach ($this->rows->rows(register: $register, schema: $schema, filter: $filter, fields: []) as $row) {
 			$uuids[] = (string)($row['@self']['id'] ?? $row['id'] ?? '');

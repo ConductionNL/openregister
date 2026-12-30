@@ -118,7 +118,7 @@ final class ReportExportPackageRender {
 		$fields   = array_values(array_unique(array_column($elements, 'from')));
 		$source   = new ReportSectionSource(template: $template, section: []);
 		[$register, $schema] = $this->rows->pair(registerRef: $source->register, schemaRef: $source->schema);
-		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		$filter = $period->narrowSource(source: $source);
 
 		return iterator_to_array($this->rows->rows(register: $register, schema: $schema, filter: $filter, fields: $fields), false);
 	}//end read()

@@ -342,6 +342,79 @@ final class ReportPeriod {
 	}//end narrow()
 
 	/**
+	 * A section source's filter narrowed to this period on its date field:
+	 * capped at the period's end for a cumulative source, the whole period otherwise.
+	 *
+	 * @param ReportSectionSource $source The section source.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/cumulative-report-period/specs/rapportage-bi-export/spec.md
+	 */
+	public function narrowSource(ReportSectionSource $source): array {
+		if ($source->cumulative === true) {
+			return $this->cap(filter: $source->filter, field: $source->dateField);
+		}
+
+		return $this->narrow(filter: $source->filter, field: $source->dateField);
+	}//end narrowSource()
+
+	/**
+	 * A filter map capped at this period's end on a date property; the
+	 * filter's own bounds on that property, a lower bound included, stay, and
+	 * an own exclusive end earlier than the period's end is kept.
+	 *
+	 * @param array<string, mixed> $filter The filter map.
+	 * @param string               $field  The date property.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the filter's own `lt` is not a date.
+	 *
+	 * @spec openspec/changes/cumulative-report-period/specs/rapportage-bi-export/spec.md
+	 */
+	public function cap(array $filter, string $field): array {
+		$existing = ($filter[$field] ?? []);
+		if (is_array($existing) === false) {
+			$existing = ['eq' => $existing];
+		}
+
+		$end = $this->exclusiveEnd();
+		if ($this->isHours() === true) {
+			$end = $this->toMoment;
+		}
+
+		$existing['lt'] = self::earlierEnd(own: ($existing['lt'] ?? null), end: $end);
+		$filter[$field] = $existing;
+
+		return $filter;
+	}//end cap()
+
+	/**
+	 * The earlier of a filter's own exclusive end and the period's end.
+	 *
+	 * @param mixed  $own The filter's own `lt`, null when it has none.
+	 * @param string $end The period's exclusive end.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the own `lt` is not a date.
+	 *
+	 * @spec openspec/changes/cumulative-report-period/specs/rapportage-bi-export/spec.md
+	 */
+	private static function earlierEnd(mixed $own, string $end): string {
+		if ($own === null) {
+			return $end;
+		}
+
+		if (is_string($own) === false || strtotime($own) === false) {
+			throw new InvalidArgumentException('The `lt` of a cumulative section\'s date field MUST be a date');
+		}
+
+		return min($own, $end);
+	}//end earlierEnd()
+
+	/**
 	 * Parse one bound.
 	 *
 	 * @param string $value The bound.

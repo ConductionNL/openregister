@@ -124,7 +124,7 @@ final class ReportReadScope {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function filter(): array {
-		return $this->window->period->narrow(filter: $this->source->filter, field: $this->source->dateField);
+		return $this->window->period->narrowSource(source: $this->source);
 	}//end filter()
 
 	/**

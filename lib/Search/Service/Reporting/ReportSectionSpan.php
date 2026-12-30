@@ -48,6 +48,6 @@ final class ReportSectionSpan {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function narrowedFilter(): array {
-		return $this->period->narrow(filter: $this->source->filter, field: $this->source->dateField);
+		return $this->period->narrowSource(source: $this->source);
 	}//end narrowedFilter()
 }//end class

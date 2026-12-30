@@ -72,6 +72,14 @@ final class ReportSectionSource {
 	public readonly string $dateField;
 
 	/**
+	 * Whether the section counts everything up to the period's end (a balance
+	 * to date): the period then caps only the upper end of the date field.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $cumulative;
+
+	/**
 	 * The field whose audit history the section reads (`statusHistory`), null for the objects themselves.
 	 *
 	 * @var string|null
@@ -112,6 +120,7 @@ final class ReportSectionSource {
 
 		$this->filter    = array_merge(self::inheritedFilters(section: $section, dataSource: $dataSource), self::map(value: ($section['filters'] ?? [])));
 		$this->dateField = self::firstText(key: 'dateField', sources: [$section, $template, ['dateField' => ReportTemplateGenerator::DEFAULT_DATE_FIELD]]);
+		$this->cumulative  = (($section['cumulative'] ?? $dataSource['cumulative'] ?? $template['cumulative'] ?? false) === true);
 		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
 	}//end __construct()
 

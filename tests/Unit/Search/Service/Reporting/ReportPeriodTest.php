@@ -116,6 +116,42 @@ final class ReportPeriodTest extends TestCase {
 		);
 	}
 
+	public function testACumulativeNarrowCapsOnlyTheUpperEnd(): void {
+		$period = new ReportPeriod('2026-01-01', '2026-09-30');
+
+		$this->assertSame(
+			['postingDate' => ['lt' => '2026-10-01']],
+			$period->cap(filter: [], field: 'postingDate')
+		);
+		$this->assertSame(
+			['postingDate' => ['gte' => '2025-01-01', 'lte' => '2026-09-30', 'lt' => '2026-10-01']],
+			$period->cap(filter: ['postingDate' => ['gte' => '2025-01-01', 'lte' => '2026-09-30']], field: 'postingDate')
+		);
+		$this->assertSame(
+			['postingDate' => ['gte' => '2026-01-01', 'lt' => '2026-10-01']],
+			$period->narrow(filter: ['postingDate' => ['gte' => '2025-01-01']], field: 'postingDate')
+		);
+	}
+
+	public function testACumulativeCapKeepsAnEarlierOwnEnd(): void {
+		$period = new ReportPeriod('2026-01-01', '2026-09-30');
+
+		$this->assertSame(
+			['postingDate' => ['lt' => '2026-06-01']],
+			$period->cap(filter: ['postingDate' => ['lt' => '2026-06-01']], field: 'postingDate')
+		);
+		$this->assertSame(
+			['postingDate' => ['gte' => '2026-01-01', 'lt' => '2026-10-01']],
+			$period->cap(filter: ['postingDate' => ['gte' => '2026-01-01', 'lt' => '2027-01-01']], field: 'postingDate')
+		);
+	}
+
+	public function testACumulativeCapRefusesAnOwnEndThatIsNotADate(): void {
+		$this->expectException(\InvalidArgumentException::class);
+
+		(new ReportPeriod('2026-01-01', '2026-09-30'))->cap(filter: ['postingDate' => ['lt' => ['$param' => 'asOf']]], field: 'postingDate');
+	}
+
 	public function testOnlyRealDatesInOrderAreAccepted(): void {
 		$cases = [
 			['2026-02-30', '2026-03-01', '`dateRange.from` MUST be a date (Y-m-d)'],
