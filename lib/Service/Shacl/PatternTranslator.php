@@ -180,7 +180,7 @@ final class PatternTranslator {
 	 */
 	private function classToken(array $chars, int $at, array $state): array {
 		$char = $chars[$at];
-		if ($char === '-' && ($chars[$at + 1] ?? '') === '[') {
+		if ($this->startsSubtraction(chars: $chars, at: $at) === true) {
 			throw new UnsupportedPatternException(pattern: $state['pattern'], reason: 'character class subtraction has no PCRE form');
 		}
 
@@ -209,11 +209,11 @@ final class PatternTranslator {
 	 */
 	private function plainToken(array $chars, int $at, array $state): array {
 		$char = $chars[$at];
-		if ($state['extended'] === true && in_array($char, [' ', "\t", "\n", "\r"], true) === true) {
+		if ($state['extended'] === true && $this->isWhitespace(char: $char) === true) {
 			return ['', $at, $state];
 		}
 
-		if ($char === '(' && ($chars[$at + 1] ?? '') === '?' && ($chars[$at + 2] ?? '') !== ':') {
+		if ($this->opensUnsupportedGroup(chars: $chars, at: $at) === true) {
 			throw new UnsupportedPatternException(pattern: $state['pattern'], reason: 'XPath has no "(?" group other than "(?:"');
 		}
 
@@ -224,6 +224,41 @@ final class PatternTranslator {
 
 		return [$this->plainChar(char: $char, dotAll: $state['dotAll']), $at, $state];
 	}//end plainToken()
+
+	/**
+	 * Whether a class subtraction (`-[`) starts at the position.
+	 *
+	 * @param array<int, string> $chars The pattern's characters.
+	 * @param int                $at    The position.
+	 *
+	 * @return bool True for a subtraction.
+	 */
+	private function startsSubtraction(array $chars, int $at): bool {
+		return $chars[$at] === '-' && ($chars[$at + 1] ?? '') === '[';
+	}//end startsSubtraction()
+
+	/**
+	 * Whether a character is whitespace the `x` flag ignores.
+	 *
+	 * @param string $char The character.
+	 *
+	 * @return bool True for whitespace.
+	 */
+	private function isWhitespace(string $char): bool {
+		return in_array($char, [' ', "\t", "\n", "\r"], true);
+	}//end isWhitespace()
+
+	/**
+	 * Whether a `(?` group other than `(?:` opens at the position.
+	 *
+	 * @param array<int, string> $chars The pattern's characters.
+	 * @param int                $at    The position.
+	 *
+	 * @return bool True for a group XPath does not have.
+	 */
+	private function opensUnsupportedGroup(array $chars, int $at): bool {
+		return $chars[$at] === '(' && ($chars[$at + 1] ?? '') === '?' && ($chars[$at + 2] ?? '') !== ':';
+	}//end opensUnsupportedGroup()
 
 	/**
 	 * The opening of a class: `[`, or `[^` for a negated class.
