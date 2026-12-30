@@ -68,6 +68,19 @@ function widget(loader) {
 	return { kind: 'widget', component: defineAsyncComponent(loader) }
 }
 
+/**
+ * Wrap an async component loader into a `{ kind: "modal", component }`
+ * registry entry, which a manifest `open-modal` action opens by its key
+ * through the app root.
+ *
+ * @param {() => Promise<object>} loader An async component loader.
+ *
+ * @return {object} A `{ kind: "modal", component }` registry entry.
+ */
+function modal(loader) {
+	return { kind: 'modal', component: defineAsyncComponent(loader) }
+}
+
 export default {
 	// The view and its library widget chunks (the tasks inbox) load together.
 	Dashboard: page(loadDashboardView),
@@ -115,6 +128,8 @@ export default {
 	AvgDsarWidget: widget(() => import('./views/avg/widgets/AvgDsarWidget.vue')),
 	// The Cases tab of the declared AVG page (src/manifest.d/avg-page.json).
 	AvgCasesWidget: widget(() => import('./views/avg/widgets/AvgCasesWidget.vue')),
+	// Create and edit a processing activity from the declared AVG page.
+	EditActivityDialog: modal(() => import('./dialogs/avg/EditActivityDialog.vue')),
 	ReportsIndex: page(() => import('./views/reports/ReportsIndex.vue')),
 	ReportView: page(() => import('./views/reports/ReportView.vue')),
 	FeaturesRoadmapIndex: page(

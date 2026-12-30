@@ -1,3 +1,4 @@
+import { emit } from '@nextcloud/event-bus'
 /**
  * The AVG dialogs' own logic: the denial composer's ground lookup, template
  * reference and submit outcomes, and the processing-activity form's defaults,
@@ -23,6 +24,7 @@ jest.mock('../../store/modules/avg.js', () => ({
 	resolveTemplateRef: jest.fn(),
 }))
 jest.mock('../../store/store.js', () => ({ avgStore: {} }))
+jest.mock('@nextcloud/event-bus', () => ({ emit: jest.fn() }))
 
 /**
  * A component context with its data, methods and computed getters bound.
@@ -212,6 +214,52 @@ describe('EditActivityDialog form', () => {
 		expect(
 			context(EditActivityDialog, { activity: { uuid: 'u' } }).dialogTitle,
 		).toBe('Edit processing activity')
+	})
+
+	it('edits the row a record-list action passes when no activity is given', async () => {
+		avgStore.updateActivity = jest.fn().mockResolvedValue({})
+		avgStore.createActivity = jest.fn()
+		const ctx = context(EditActivityDialog, {
+			activity: null,
+			row: { uuid: 'r-1', name: 'Payroll' },
+		})
+
+		expect(ctx.form.name).toBe('Payroll')
+		expect(ctx.dialogTitle).toBe('Edit processing activity')
+		await ctx.storeActivity()
+		expect(avgStore.updateActivity).toHaveBeenCalledWith('r-1', expect.objectContaining({ name: 'Payroll' }))
+		expect(avgStore.createActivity).not.toHaveBeenCalled()
+	})
+
+	it('prefers the activity prop over the row', () => {
+		const ctx = context(EditActivityDialog, {
+			activity: { uuid: 'a-1', name: 'From prop' },
+			row: { uuid: 'r-1', name: 'From row' },
+		})
+		expect(ctx.editedActivity().uuid).toBe('a-1')
+		expect(ctx.form.name).toBe('From prop')
+	})
+
+	it('after a save, asks the page to refresh its lists and closes', async () => {
+		avgStore.createActivity = jest.fn().mockResolvedValue({})
+		const ctx = context(EditActivityDialog, { activity: null })
+		ctx.form.name = 'New'
+
+		await ctx.onSave()
+
+		expect(emit).toHaveBeenCalledWith('cn:page:refresh', {})
+		expect(ctx.emitted.map(([name]) => name)).toEqual(['saved', 'close'])
+	})
+
+	it('neither refreshes nor closes when the save fails', async () => {
+		avgStore.createActivity = jest.fn().mockRejectedValue(new Error('down'))
+		const ctx = context(EditActivityDialog, { activity: null })
+
+		await ctx.onSave()
+
+		expect(emit).not.toHaveBeenCalled()
+		expect(ctx.emitted).toEqual([])
+		expect(ctx.error).toBe('down')
 	})
 
 	it('labels the legal bases without underscores and the statuses as they are', () => {

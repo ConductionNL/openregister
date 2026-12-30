@@ -125,6 +125,18 @@ jest.mock('./views/avg/AvgIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'AvgIndex' },
 }))
+jest.mock('./views/avg/widgets/AvgDsarWidget.vue', () => ({
+	__esModule: true,
+	default: { name: 'AvgDsarWidget' },
+}))
+jest.mock('./views/avg/widgets/AvgCasesWidget.vue', () => ({
+	__esModule: true,
+	default: { name: 'AvgCasesWidget' },
+}))
+jest.mock('./dialogs/avg/EditActivityDialog.vue', () => ({
+	__esModule: true,
+	default: { name: 'EditActivityDialog' },
+}))
 jest.mock('./views/reports/ReportsIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'ReportsIndex' },
@@ -196,6 +208,9 @@ const EXPECTED = [
 	['TemplatesIndex', 'TemplatesIndex'],
 	['MyAccount', 'MyAccount'],
 	['AvgIndex', 'AvgIndex'],
+	['AvgDsarWidget', 'AvgDsarWidget'],
+	['AvgCasesWidget', 'AvgCasesWidget'],
+	['EditActivityDialog', 'EditActivityDialog'],
 	['ReportsIndex', 'ReportsIndex'],
 	['ReportView', 'ReportView'],
 	['FeaturesRoadmapIndex', 'FeaturesRoadmapIndex'],
@@ -208,6 +223,16 @@ const EXPECTED = [
 	['MergeOperationsIndex', 'MergeOperationsIndex'],
 ]
 
+/**
+ * The entries that are not pages: the widgets and the modal of the declared
+ * AVG page (src/manifest.d/avg-page.json). Every other entry is a page.
+ */
+const KINDS = {
+	AvgDsarWidget: 'widget',
+	AvgCasesWidget: 'widget',
+	EditActivityDialog: 'modal',
+}
+
 describe('page registry', () => {
 	it('registers exactly the expected page keys', () => {
 		expect(Object.keys(registry).sort()).toEqual(
@@ -215,10 +240,10 @@ describe('page registry', () => {
 		)
 	})
 
-	it('wraps every lazy loader in defineAsyncComponent as a page entry', () => {
+	it('wraps every lazy loader in defineAsyncComponent, as a page unless it is a widget or modal', () => {
 		expect(defineAsyncComponent).toHaveBeenCalledTimes(EXPECTED.length)
-		Object.values(registry).forEach((entry) => {
-			expect(entry.kind).toBe('page')
+		Object.entries(registry).forEach(([key, entry]) => {
+			expect(entry.kind).toBe(KINDS[key] ?? 'page')
 			expect(typeof entry.component.asyncLoader).toBe('function')
 		})
 	})
