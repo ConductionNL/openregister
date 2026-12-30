@@ -2545,6 +2545,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T12:45:58Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T13:12:36Z bb-1 end ConductionNL/hermiq#2604 PRs #3121, #3122, #3123 (unit tests); versioniq#1207 PR #1568 (nine scenarios linked); pipelinq#6584 PR #6625 (unblocks promotion #6604); reviewed hermiq#3062 (APPROVE)
 2026-12-30T12:57:42Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:05:45Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T13:23:41Z bb-4 run-end 47m reason:other: workspace-demo#436 PR 451 verified green and released, one coverage slice pushed; review queue was empty stories:ConductionNL/workspace-demo#436,ConductionNL/versioniq#1207
 2026-12-30T13:20:19Z bb-3 end ConductionNL/workspace-demo#436 PR #451 opened, dawo image check green
 - 2026-12-30T13:20:19Z bb-3 run-end 38m reason:other: story done, PR up for review, remaining time short stories:ConductionNL/workspace-demo#436
 - 2026-12-30T13:06:40Z bb-7 end ConductionNL/.github#1335 integration screenshots of both example apps, public intake form, department view, card photo fix (fork proto/integration 0b7b36f)
