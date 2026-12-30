@@ -2362,6 +2362,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ClientWrite[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ConfidentialityReading[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ConflictReport[.]php$'
         - type: directory
           value: 'lib/Service/Object/ConflictReportInterface[.]php$'
@@ -7810,6 +7812,10 @@ deptrac:
         - type: directory
           value: 'lib/Calendar/[^/]*$'
         - type: directory
+          value: 'lib/Capabilities/IntegrationsCapability[.]php$'
+        - type: directory
+          value: 'lib/Capabilities/IntegrationsCapabilityServices[.]php$'
+        - type: directory
           value: 'lib/Command/(BagLoadCommand|FederationShareRightsCommand|FederationSharesExpiringCommand|TablesSyncCommand|TablesSyncServices|TimeReconcileCommand)[.]php$'
         - type: directory
           value: 'lib/Contacts/[^/]*$'
@@ -9990,7 +9996,21 @@ deptrac:
         - type: directory
           value: 'lib/AppInfo/[^/]*$'
         - type: directory
-          value: 'lib/Capabilities/[^/]*$'
+          value: 'lib/Capabilities/AuthorizationCapability[.]php$'
+        - type: directory
+          value: 'lib/Capabilities/CapabilityRegistrar[.]php$'
+        - type: directory
+          value: 'lib/Capabilities/PlatformCapability[.]php$'
+        - type: directory
+          value: 'lib/Capabilities/PlatformIntegrations[.]php$'
+        - type: directory
+          value: 'lib/Capabilities/SearchCapability[.]php$'
+        - type: directory
+          value: 'lib/Capabilities/SearchScopesCapability[.]php$'
+        - type: directory
+          value: 'lib/Capabilities/SearchScopesCapabilityOnDemand[.]php$'
+        - type: directory
+          value: 'lib/Capabilities/UrnCapability[.]php$'
         - type: directory
           value: 'lib/Collaboration/[^/]*$'
         - type: directory
