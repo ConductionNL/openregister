@@ -2789,3 +2789,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T22:57:56Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:05:41Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:41:06Z bb-4 end reviews: larpinq#1702 filinq#3338 openregister#22120 dossiq#11117 openregister#22158 approved; openregister#22572 and #21001 brought up to date with main
+- 2026-12-30T23:41:06Z bb-4 run-end 37m reason:other: review queue emptied, no story slice built (coverage slices found only already-tested classes; two review claims lost to other workers; one review post refused by the safety check and released) stories:ConductionNL/openregister#22271
