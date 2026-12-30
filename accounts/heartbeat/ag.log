@@ -921,3 +921,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T13:06:39Z ag-6 run-end 25m reason:other: slices pushed, tests/Unit slice held by own earlier PR stories:ConductionNL/openregister#20360
 2026-12-30T13:04:03Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T13:13:02Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:23:29Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T13:29:31Z ag-1 end ConductionNL/openregister#22338 review post refused by safety check (body claimed a full read; I read only part of the 54-line test diff), unclaimed
+- 2026-12-30T13:29:31Z ag-1 run-end 12m reason:other: auto mode refused the review post on openregister#22338; I unclaimed it and stopped stories:none
+2026-12-30T13:29:07Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
