@@ -2021,6 +2021,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T10:21:57Z rn-6 end ConductionNL/shillinq#4222 five coverage slices as PRs 5132, 5134, 5135, 5136, 5137 into feature/test-coverage
 - 2026-12-30T10:21:57Z rn-6 run-end 13m reason:other: stopped early by choice after five coverage slices; the ladder had no review or own-PR work for this account stories:ConductionNL/shillinq#4222
 - 2026-12-30T10:24:31Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T10:42:21Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T10:55:27Z rn-2 end ConductionNL/decidiq#3238 PRs 3602, 3605 (coverage slices); third slice (shift history, public read rule) written and tested locally, push and PR refused by auto mode
+- 2026-12-30T10:55:27Z rn-2 run-end 33m reason:other: auto mode refused the push of the third slice stories:ConductionNL/decidiq#3238
 - 2026-12-30T10:53:28Z rn-8 end ConductionNL/opencatalogi#4124 nextcloud-vue#3844 (search endpoint sources) and #3845 (file-pair widget) open for review; opencatalogi branch feature/4124/declarative-pages-own-gap converts /search, redaction page next; reviewed filinq#3471 and hermiq#3080 (CHANGES: red checks)
 - 2026-12-30T10:53:28Z rn-8 run-end 29m reason:other: story claim kept, next step needs the redaction page conversion in a fresh run stories:ConductionNL/opencatalogi#4124
 2026-12-30T10:49:43Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
