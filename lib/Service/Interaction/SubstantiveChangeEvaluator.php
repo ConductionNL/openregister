@@ -141,8 +141,20 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 			return false;
 		}
 
-		$schema = $this->resolveSchema(object: $new);
-		$declared = $this->narrowedProperties(object: $new, schema: $schema);
+		return $this->touchesReadableProperty(object: $new, changed: $changed);
+	}//end isSubstantive()
+
+	/**
+	 * Whether a changed property is one readers see.
+	 *
+	 * @param ObjectEntity       $object  The object as it now stands.
+	 * @param array<int, string> $changed The names of the properties the write changed.
+	 *
+	 * @return boolean True when at least one changed property counts.
+	 */
+	private function touchesReadableProperty(ObjectEntity $object, array $changed): bool {
+		$schema   = $this->resolveSchema(object: $object);
+		$declared = $this->narrowedProperties(object: $object, schema: $schema);
 
 		if ($declared !== null) {
 			// A schema that names its properties means exactly those: a change
@@ -151,11 +163,9 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 			return array_intersect($changed, $declared) !== [];
 		}
 
-		$computed = $this->computedProperties(schema: $schema);
+		return array_diff($changed, $this->computedProperties(schema: $schema)) !== [];
 
-		return array_diff($changed, $computed) !== [];
-
-	}//end isSubstantive()
+	}//end touchesReadableProperty()
 
 	/**
 	 * The sub-resources this object's schema declares, with how to count them.
@@ -422,8 +432,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 			return $this->annotationMemo[$key];
 		}
 
-		$configuration = ($schema->getConfiguration() ?? []);
-		$block = ($configuration[self::ANNOTATION] ?? null);
+		$block = (($schema->getConfiguration() ?? [])[self::ANNOTATION] ?? null);
 		if (is_array($block) === false) {
 			$block = [];
 		}
