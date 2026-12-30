@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Service\Import\BaseColumn;
 use OCA\OpenRegister\Service\Import\BaseHistoryWrite;
+use OCA\OpenRegister\Service\Import\BaseTable;
 use OCA\OpenRegister\Service\Import\BaseImportHistory;
 use OCA\OpenRegister\Service\Import\BaseImportPass;
 use OCA\OpenRegister\Service\Import\BaseImportPostSteps;

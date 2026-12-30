@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use DateTimeImmutable;
 use LogicException;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\Schemas\RandomSequenceCode;
