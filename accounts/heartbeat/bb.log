@@ -2450,3 +2450,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T08:19:34Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T08:25:18Z bb-4 run-end 27m reason:other: claimable work used, five refactor slices and one coverage slice opened; stories:ConductionNL/planninq#1742,ConductionNL/larpinq#1453
 2026-12-30T08:25:42Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:33:09Z bb-6 end ConductionNL/larpinq#1453 PRs #1684 #1685
+2026-12-30T08:47:24Z bb-6 end ConductionNL/humaniq#1748 PR #2144; larpinq#1453 PRs #1684 #1685; reran phpcs on openregister#20152/#21507 and updated both branches
+- 2026-12-30T08:47:24Z bb-6 run-end 36m reason:other: review post of openregister#21767 (promotion, nine non-PR commits read in full) refused by the auto mode safety check, unclaimed; coverage slices done stories:ConductionNL/larpinq#1453,ConductionNL/humaniq#1748
