@@ -222,6 +222,12 @@
             "method": "post",
             "url": "/apps/openregister/api/v1/files/{id}/extract",
             "when": { "extractionStatus": "failed" }
+          },
+          {
+            "id": "view-error",
+            "label": "View error",
+            "show": "extractionError",
+            "when": { "extractionStatus": "failed" }
           }
         ]
       }
