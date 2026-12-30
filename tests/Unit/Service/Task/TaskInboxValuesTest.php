@@ -23,8 +23,8 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Task\PositionAdvance;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
