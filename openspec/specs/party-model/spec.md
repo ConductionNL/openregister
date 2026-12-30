@@ -193,6 +193,7 @@ does not ship. The report SHALL be a warning: the schema SHALL be saved and its 
 - **WHEN** the schema is saved
 - **THEN** the check reports `party.profile-type-mismatch` naming `officers[].since`
 - **AND** the schema is saved with its party annotation
+- @e2e exclude covered by tests/Unit/Service/Party/PartyProfileTest.php::testDeparturesAreNamedByPath (phpunit), which asserts the check reports `party.profile-type-mismatch` naming `officers[].since`
 
 #### Scenario: A missing profile property is named
 
