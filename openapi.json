@@ -3,7 +3,7 @@
     "info": {
         "title": "openregister",
         "version": "2.2.0-beta.5",
-        "description": "The OpenRegister API for the endpoints this document covers: the object file actions (upload, download, rename, copy, move, versions, locks, labels, previews and batches) and the GitHub issues proxy behind the features and roadmap menu. OpenRegister serves many more endpoints than are described here; the OpenAPI document of each register is generated at `/api/registers/{id}/oas`. Errors are RFC 9457 problem details (`application/problem+json`, schema `Problem`). Every path is served under `/api/v1/`, the version this document describes. The same paths without the version (`/api/...`) still answer and are listed here as deprecated; their responses carry a `Deprecation` header and a `Link` to the `/api/v1/` path. The old upload path `filesMultipart` still answers, with the same headers, but is not listed: use `files-multipart`.",
+        "description": "The OpenRegister API for the endpoints this document covers: the object file actions (upload, download, rename, copy, move, versions, locks, labels, previews and batches) the GitHub issues proxy behind the features and roadmap menu, and the support diagnostics behind the report-a-bug dialog. OpenRegister serves many more endpoints than are described here; the OpenAPI document of each register is generated at `/api/registers/{id}/oas`. Errors are RFC 9457 problem details (`application/problem+json`, schema `Problem`). Every path is served under `/api/v1/`, the version this document describes. The same paths without the version (`/api/...`) still answer and are listed here as deprecated; their responses carry a `Deprecation` header and a `Link` to the `/api/v1/` path. The old upload path `filesMultipart` still answers, with the same headers, but is not listed: use `files-multipart`.",
         "license": {
             "name": "EUPL-1.2",
             "url": "https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12"
@@ -699,6 +699,116 @@
                         }
                     }
                 ]
+            },
+            "SupportDiagnostics": {
+                "type": "object",
+                "required": [
+                    "nextcloud",
+                    "apps",
+                    "isAdmin"
+                ],
+                "properties": {
+                    "nextcloud": {
+                        "type": "object",
+                        "required": [
+                            "version"
+                        ],
+                        "properties": {
+                            "version": {
+                                "type": "string",
+                                "example": "33.0.1.2"
+                            }
+                        }
+                    },
+                    "apps": {
+                        "type": "array",
+                        "description": "Enabled apps sorted by id: every enabled app for an admin, only the Conduction apps for anyone else.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "id",
+                                "name",
+                                "version"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "version": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "isAdmin": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "SupportLogLines": {
+                "type": "object",
+                "required": [
+                    "lines"
+                ],
+                "properties": {
+                    "lines": {
+                        "type": "array",
+                        "description": "Newest first. Empty when the server has no readable file log.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "time",
+                                "level",
+                                "app",
+                                "message",
+                                "reqId"
+                            ],
+                            "properties": {
+                                "time": {
+                                    "type": "string",
+                                    "description": "The entry time as Nextcloud logged it."
+                                },
+                                "level": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 4
+                                },
+                                "app": {
+                                    "type": "string"
+                                },
+                                "message": {
+                                    "type": "string",
+                                    "maxLength": 500,
+                                    "description": "Redacted on the server: emails, IP addresses, user ids and display names, credentials, long hex and base64 strings and data-directory paths are replaced by placeholders."
+                                },
+                                "reqId": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "SupportError": {
+                "type": "object",
+                "required": [
+                    "error"
+                ],
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "description": "Machine-readable error code. Stable across releases.",
+                        "enum": [
+                            "forbidden",
+                            "invalid_request_ids",
+                            "invalid_number",
+                            "invalid_parameter"
+                        ]
+                    }
+                }
             }
         },
         "headers": {
@@ -1029,6 +1139,164 @@
                                         },
                                         {
                                             "$ref": "#/components/schemas/StructuredError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/support/diagnostics": {
+            "get": {
+                "operationId": "support-diagnostics",
+                "summary": "Environment summary for a bug report",
+                "description": "The Nextcloud version and the enabled apps with versions. Any logged-in user: a non-admin sees only the Conduction apps, an admin every enabled app. Holds no user data.",
+                "tags": [
+                    "support"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The diagnostics.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupportDiagnostics"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/support/log": {
+            "get": {
+                "operationId": "support-log",
+                "summary": "Redacted Nextcloud log lines for a bug report",
+                "description": "Administrators only; the admin check runs before any log read. Reads the newest 500 entries of the Nextcloud file log and keeps those matching `requestIds` (when given) and the last `minutes` (default 15 when no request ids are given). Returns only time, level, app, request id and the redacted message, cut at 500 characters.",
+                "tags": [
+                    "support"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "requestIds",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated request ids, at most 20, each 1 to 64 alphanumeric characters.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9]{1,64}(,[A-Za-z0-9]{1,64}){0,19}$"
+                        },
+                        "example": "aB3dE5fG7hI9jK1lM3nO"
+                    },
+                    {
+                        "name": "minutes",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only lines from the last N minutes; values above 60 are capped at 60.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "The most lines returned; values above 200 are capped at 200.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The matching lines.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupportLogLines"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid `requestIds` (`invalid_request_ids`), a `minutes`/`limit` that is not a positive integer (`invalid_number`), or a parameter sent as a list (`invalid_parameter`).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/SupportError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The caller is not an administrator.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/SupportError"
                                         }
                                     ]
                                 }
@@ -4132,6 +4400,190 @@
                 "deprecated": true
             }
         },
+        "/api/support/diagnostics": {
+            "get": {
+                "operationId": "support-diagnostics-unversioned",
+                "summary": "Environment summary for a bug report",
+                "description": "Deprecated: use `/api/v1/support/diagnostics`, which answers the same. The Nextcloud version and the enabled apps with versions. Any logged-in user: a non-admin sees only the Conduction apps, an admin every enabled app. Holds no user data.",
+                "tags": [
+                    "support"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The diagnostics.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupportDiagnostics"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": true
+            },
+            "servers": [
+                {
+                    "url": "https://{host}/index.php/apps/openregister",
+                    "description": "The unversioned paths, deprecated in favour of `/api/v1/`.",
+                    "variables": {
+                        "host": {
+                            "default": "localhost",
+                            "description": "The host name of the Nextcloud instance."
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/support/log": {
+            "get": {
+                "operationId": "support-log-unversioned",
+                "summary": "Redacted Nextcloud log lines for a bug report",
+                "description": "Deprecated: use `/api/v1/support/log`, which answers the same. Administrators only; the admin check runs before any log read. Reads the newest 500 entries of the Nextcloud file log and keeps those matching `requestIds` (when given) and the last `minutes` (default 15 when no request ids are given). Returns only time, level, app, request id and the redacted message, cut at 500 characters.",
+                "tags": [
+                    "support"
+                ],
+                "security": [
+                    {
+                        "bearer_auth": []
+                    },
+                    {
+                        "basic_auth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "requestIds",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated request ids, at most 20, each 1 to 64 alphanumeric characters.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9]{1,64}(,[A-Za-z0-9]{1,64}){0,19}$"
+                        },
+                        "example": "aB3dE5fG7hI9jK1lM3nO"
+                    },
+                    {
+                        "name": "minutes",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only lines from the last N minutes; values above 60 are capped at 60.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "The most lines returned; values above 200 are capped at 200.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The matching lines.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupportLogLines"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid `requestIds` (`invalid_request_ids`), a `minutes`/`limit` that is not a positive integer (`invalid_number`), or a parameter sent as a list (`invalid_parameter`).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/SupportError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The caller is not an administrator.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/SupportError"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "deprecated": true
+            },
+            "servers": [
+                {
+                    "url": "https://{host}/index.php/apps/openregister",
+                    "description": "The unversioned paths, deprecated in favour of `/api/v1/`.",
+                    "variables": {
+                        "host": {
+                            "default": "localhost",
+                            "description": "The host name of the Nextcloud instance."
+                        }
+                    }
+                }
+            ]
+        },
         "/api/objects/{register}/{schema}/{id}/files": {
             "servers": [
                 {
@@ -7175,6 +7627,10 @@
         {
             "name": "open-api",
             "description": "The OpenAPI document that describes this API."
+        },
+        {
+            "name": "support",
+            "description": "Environment summary and redacted log lines for the report-a-bug dialog."
         }
     ],
     "servers": [
