@@ -34,7 +34,6 @@ use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
  * Golden reports of the object file move.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Repair\MoveObjectFilesToOpenRegisterAccount::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Command\MoveObjectFilesCommand::class)]

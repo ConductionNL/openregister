@@ -94,13 +94,22 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 		}
 
 		$run->scanned += 1;
-		$duplicates = $this->index->duplicates(tableName: $target->tableName);
-		if ($duplicates !== []) {
-			$run->failed += 1;
-			$run->output->writeln('  <comment>' . $target->duplicateUuidReport(duplicates: $duplicates) . '</comment>');
+		if ($this->reportedDuplicates(target: $target, run: $run) === true) {
 			return;
 		}
 
+		$this->addIndex(target: $target, run: $run);
+	}//end workOn()
+
+	/**
+	 * Add the unique uuid index to a table without duplicates; a dry run only says it can be added.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 * @param MagicTableRun    $run    The run.
+	 *
+	 * @return void
+	 */
+	private function addIndex(MagicTableTarget $target, MagicTableRun $run): void {
 		if ($run->isDryRun() === true) {
 			$run->output->writeln('  ' . $target->label() . ': no duplicates, the index can be added');
 			return;
@@ -109,7 +118,26 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 		$this->index->add(tableName: $target->tableName);
 		$run->changed += 1;
 		$run->output->writeln('  ' . $target->label() . ': added the unique uuid index');
-	}//end workOn()
+	}//end addIndex()
+
+	/**
+	 * Report a table's duplicate uuids as a failure of the run; false when it has none.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 * @param MagicTableRun    $run    The run.
+	 *
+	 * @return bool Whether the table has duplicate uuids.
+	 */
+	private function reportedDuplicates(MagicTableTarget $target, MagicTableRun $run): bool {
+		$duplicates = $this->index->duplicates(tableName: $target->tableName);
+		if ($duplicates === []) {
+			return false;
+		}
+
+		$run->failed += 1;
+		$run->output->writeln('  <comment>' . $target->duplicateUuidReport(duplicates: $duplicates) . '</comment>');
+		return true;
+	}//end reportedDuplicates()
 
 	/**
 	 * Summarise the run.

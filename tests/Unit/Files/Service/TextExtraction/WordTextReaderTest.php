@@ -24,7 +24,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see WordTextReader}.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]

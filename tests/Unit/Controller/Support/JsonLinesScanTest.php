@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\JsonLinesScan;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\JsonLinesScan
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\JsonLinesScan::class)]
 final class JsonLinesScanTest extends TestCase {
 
 	/**

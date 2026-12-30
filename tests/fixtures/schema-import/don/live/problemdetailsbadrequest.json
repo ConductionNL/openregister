@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.developer.overheid.nl/schemas/don/problemdetailsbadrequest",
+  "title": "Problem Details for Bad Request",
+  "description": "Problem Details (RFC 9457) for a 400 Bad Request, extended with the validation errors that caused it",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../adr/2.2/problemdetails"
+    }
+  ],
+  "properties": {
+    "errors": {
+      "description": "List of errors encountered during processing",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [ "in", "location", "code", "detail" ],
+        "properties": {
+          "in": {
+            "description": "Location of the error (e.g., body, query, header)",
+            "examples": [ "body", "query" ],
+            "type": "string",
+            "enum": [ "body", "path", "query", "header" ]
+          },
+          "location": {
+            "description": "Where the error occurred: a JSON Pointer (RFC 6901) into the request body when `in` is `body`, otherwise the name of the path, query or header parameter",
+            "examples": [ "/foo/0/bar", "page" ],
+            "type": "string"
+          },
+          "code": {
+            "description": "A code representing the type of error",
+            "examples": [ "date.format", "string.minLength" ],
+            "type": "string"
+          },
+          "detail": {
+            "description": "A detailed message describing the error",
+            "examples": [ "must be ISO 8601", "must be at least 3 characters" ],
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

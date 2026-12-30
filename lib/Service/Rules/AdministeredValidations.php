@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -46,14 +46,14 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * Evaluates the validations a schema declares, in the administrator's words.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class AdministeredValidations {
 
 	/**
 	 * The schema annotation validations are declared under.
 	 *
-	 * 🔴 IT MUST BE IN `Schema::ANNOTATION_VOCABULARY`. Absent from that list,
+	 * 🔴 IT MUST BE IN `AnnotationVocabulary::keys()`. Absent from that list,
 	 * `setConfiguration()` DROPS it, and a schema whose author had just added a
 	 * mandatory check would read a 200 and then watch every violating object
 	 * save happily. That is the silent no-op the vocabulary list exists to
@@ -126,7 +126,7 @@ class AdministeredValidations {
 	 *
 	 * @return array<string, array<string, mixed>> The validations.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function declarationsFrom(?array $annotation): array {
 		$declarations = [];
@@ -147,9 +147,9 @@ class AdministeredValidations {
 	 *
 	 * @return string|null The reason, naming the validation.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function refusalFor(?array $annotation, array $declaredProperties = []): ?string {
+	public function refusalFor(array|null $annotation, array $declaredProperties = []): string|null {
 		foreach ($this->declarationsFrom(annotation: $annotation) as $name => $declaration) {
 			$reason = ($this->severityRefusal(declaration: $declaration) ?? $this->contentRefusal(declaration: $declaration))
 				?? $this->propertyRefusal(declaration: $declaration, declaredProperties: $declaredProperties);
@@ -179,7 +179,7 @@ class AdministeredValidations {
 	 *
 	 * @return string|null The reason, naming the validation.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function triggerRefusal(string $name, array $declaration): ?string {
 		$trigger = ($declaration['on'] ?? self::ON_SAVE);
@@ -302,7 +302,7 @@ class AdministeredValidations {
 	 *
 	 * @return array{refusals: array<int, array<string, mixed>>, warnings: array<int, array<string, mixed>>} The outcome.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function evaluate(?array $annotation, ValidationInput $input): array {
 		$outcome = ['refusals' => [], 'warnings' => []];
@@ -332,20 +332,7 @@ class AdministeredValidations {
 	 */
 	private function entryFor(array $declaration, ValidationInput $input): ?array {
 		try {
-			if ($this->evaluator === null) {
-				throw new ConditionRefusedException(conditionName: 'validation', why: 'no condition evaluator is available');
-			}
-
-			$node     = ($declaration['condition'] ?? null);
-			$violated = $this->evaluator->holds(
-				node: $node,
-				evaluation: new ConditionEvaluation(
-					document: $input->document,
-					library: $input->library,
-					depth: 0,
-					organisation: $input->organisation
-				)
-			);
+			$violated = $this->violated(declaration: $declaration, input: $input);
 		} catch (ConditionRefusedException $refused) {
 			return $this->unevaluableEntry(declaration: $declaration, refused: $refused);
 		}
@@ -356,6 +343,30 @@ class AdministeredValidations {
 
 		return $this->violationEntry(declaration: $declaration, language: $input->language);
 	}//end entryFor()
+
+	/**
+	 * Whether the validation's condition holds, which means the check failed.
+	 *
+	 * @param array<string, mixed> $declaration The validation.
+	 * @param ValidationInput      $input       What the evaluation reads.
+	 *
+	 * @return bool True when the condition holds.
+	 *
+	 * @throws ConditionRefusedException When there is no evaluator, or the condition cannot be evaluated.
+	 */
+	private function violated(array $declaration, ValidationInput $input): bool {
+		if ($this->evaluator === null) {
+			throw new ConditionRefusedException(conditionName: 'validation', why: 'no condition evaluator is available');
+		}
+
+		$evaluation = new ConditionEvaluation(
+			document: $input->document,
+			library: $input->library,
+			depth: 0,
+			organisation: $input->organisation
+		);
+		return $this->evaluator->holds(node: ($declaration['condition'] ?? null), evaluation: $evaluation);
+	}//end violated()
 
 	/**
 	 * The entry for a validation whose condition holds: the check failed.
@@ -423,7 +434,7 @@ class AdministeredValidations {
 	 *
 	 * @return string The message, verbatim.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function messageIn(array $declaration, string $language): string {
 		$messages = $this->messagesOf(declaration: $declaration);

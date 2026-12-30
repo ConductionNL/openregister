@@ -30,7 +30,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Pins EntityCategory::forType and that EntityRecognitionHandler::getCategoryForType delegates.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]

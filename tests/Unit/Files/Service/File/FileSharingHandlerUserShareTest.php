@@ -41,7 +41,6 @@ use OCA\OpenRegister\Files\Service\File\UserShareGrant;
 /**
  * A file is shared once per user; a folder only with an existing user; failures are
  * re-thrown for files and swallowed into null for folders.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\FileSharingHandler::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\FileSharingAccounts::class)]

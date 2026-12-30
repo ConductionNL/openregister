@@ -1,0 +1,61 @@
+{
+    "kinds": {
+        "calculation": {
+            "order": 1,
+            "source": "x-openregister-calculations",
+            "actions": [
+                "setValue"
+            ],
+            "description": "Derives a value from the object and writes it before the object is stored."
+        },
+        "stateFieldRule": {
+            "order": 2,
+            "source": "x-openregister-lifecycle.states",
+            "actions": [
+                "hideField",
+                "readOnlyField",
+                "requireField"
+            ],
+            "description": "Hides, freezes or requires a property while the object is in one state."
+        },
+        "lifecycleCondition": {
+            "order": 3,
+            "source": "x-openregister-lifecycle.transitions",
+            "actions": [
+                "refuseTransition"
+            ],
+            "description": "Decides whether a transition may proceed, and refuses it when it may not."
+        },
+        "administeredValidation": {
+            "order": 4,
+            "source": "x-openregister-validations",
+            "actions": [
+                "refuseWrite"
+            ],
+            "description": "Refuses or warns about a write, in the sentence the administrator wrote."
+        },
+        "flow": {
+            "order": 5,
+            "source": "openregister_flow_triggers",
+            "actions": [
+                "runFlow"
+            ],
+            "description": "Runs a flow after the object is stored."
+        }
+    },
+    "verdicts": {
+        "fired": "The rule ran and did what it declares.",
+        "no_match": "The rule was evaluated and its condition did not hold.",
+        "refused": "The rule held and refused the write it was guarding.",
+        "error": "The rule could not be evaluated."
+    },
+    "actions": {
+        "setValue": "Writes a value onto the object being saved.",
+        "hideField": "Keeps a property out of the rendered object.",
+        "readOnlyField": "Renders a property but refuses a change to it.",
+        "requireField": "Refuses a save that leaves a property empty.",
+        "refuseTransition": "Refuses the transition the condition guards.",
+        "refuseWrite": "Refuses the write, in the sentence the administrator wrote.",
+        "runFlow": "Starts a flow run."
+    }
+}

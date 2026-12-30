@@ -29,7 +29,6 @@ use ZipArchive;
 
 /**
  * The reader turns a package on disk into an in-memory package, or refuses it with a reason.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]

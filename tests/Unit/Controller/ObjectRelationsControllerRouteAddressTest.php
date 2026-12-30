@@ -44,40 +44,47 @@ use OCA\OpenRegister\Service\Relation\RelationGraphService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectRelationsControllerFactory;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectRelationsController
- * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsGraph
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsGuards
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsMappers
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsRequest
- * @uses \OCA\OpenRegister\Controller\Support\ProseReference
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\ObjectRelation
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Relation\ProseMention
- * @uses \OCA\OpenRegister\Service\Relation\RelationEndpoint
- * @uses \OCA\OpenRegister\Controller\Support\ObjectDerivation
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Relation\GraphExportOptions
- * @uses \OCA\OpenRegister\Service\Relation\ParentInheritance
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectRelationsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectLinkRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProseReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ProseMention::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectDerivation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\GraphExportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ParentInheritance::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRecordings::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsUpdateRight::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationGraphDownload::class)]
 class ObjectRelationsControllerRouteAddressTest extends TestCase {
 
 	/**

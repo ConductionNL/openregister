@@ -4,7 +4,7 @@
  * Golden test for the FlowRunMapper run list, its per-flow summary and the queue.
  *
  * Records every query-builder call and the result of findAllRuns(),
- * summarizeByFlow() and findQueued() over their filters, their visibility
+ * summarizeByFlow() (now FlowRunActivitySummary over the mapper) and findQueued() over their filters, their visibility
  * scoping (no scoping, a caller alone, a caller who owns flows) and the
  * queue's sharing rule. Re-record with UPDATE_GOLDEN=1.
  *
@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\FlowActivityWindow;
+use OCA\OpenRegister\Db\FlowRun\FlowRunActivitySummary;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunFilter;
 use OCA\OpenRegister\Db\FlowRunListing;
@@ -35,18 +36,19 @@ use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowRunMapper
- * @uses \OCA\OpenRegister\Db\FlowActivityWindow
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowRunFilter
- * @uses \OCA\OpenRegister\Db\FlowRunListing
- * @uses \OCA\OpenRegister\Db\FlowRunViewer
- * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowActivityWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunActivitySummary::class)]
 final class FlowRunMapperListGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -188,7 +190,15 @@ final class FlowRunMapperListGoldenTest extends TestCase {
 
 		$outcome = [];
 		try {
-			$outcome['result'] = $this->render(value: $mapper->$method(...$this->valueObjectArgs(method: $method, args: $args)));
+			$target = $mapper;
+			$call   = $method;
+			if ($method === 'summarizeByFlow') {
+				// The summary moved to its own class; it reads through the mapper.
+				$target = new FlowRunActivitySummary(runs: $mapper);
+				$call   = 'summarize';
+			}
+
+			$outcome['result'] = $this->render(value: $target->$call(...$this->valueObjectArgs(method: $method, args: $args)));
 		} catch (\Throwable $e) {
 			$outcome['thrown'] = get_class($e) . ': ' . $e->getMessage();
 		}

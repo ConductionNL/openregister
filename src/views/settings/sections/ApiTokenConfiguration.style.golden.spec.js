@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-/**
+/*!
  * Golden record of the compiled styles of the API token section:
  * every selector with its declarations, independent of how the SCSS that
  * produces them is organised. Grouping rules that share declarations must leave

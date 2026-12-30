@@ -31,7 +31,6 @@ use ReflectionMethod;
  * path a malformed real document takes. The MIME/extension to reader mapping
  * is checked through reflection. Real documents are covered by
  * {@see WordExtractorGoldenTest}.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader::class)]

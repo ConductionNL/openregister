@@ -35,7 +35,9 @@ use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCA\OpenRegister\Event\SoftDeleteAnnouncements;
 use OCA\OpenRegister\Notifications\Service\ActivityService;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -86,6 +88,15 @@ class ActivityEventListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		// A quiet write puts nothing on anyone's activity stream.
+		if ((new QuietWrites())->silences(event: $event) === true) {
+			return;
+		}
+
+		if ($this->publishedSoftDelete(event: $event) === true) {
+			return;
+		}
+
 		if ($event instanceof ObjectUpdatedEvent) {
 			$this->activityService->publishObjectUpdated(
 				$event->getNewObject(),
@@ -94,11 +105,46 @@ class ActivityEventListener implements IEventListener {
 			return;
 		}
 
+		$this->publishCarriedEntity(event: $event);
+	}//end handle()
+
+	/**
+	 * Publish a soft delete the event announces, once per object.
+	 *
+	 * One soft delete is one "deleted" entry, whether it arrives as the update
+	 * that stamps it, the soft delete event, or both.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return bool Whether the event announces a soft delete, published or already published.
+	 */
+	private function publishedSoftDelete(Event $event): bool {
+		$announcements = new SoftDeleteAnnouncements(consumer: 'activity');
+		$softDeleted   = $announcements->deletedObject(event: $event);
+		if ($softDeleted === null) {
+			return false;
+		}
+
+		if ($announcements->isFirst(object: $softDeleted) === true) {
+			$this->activityService->publishObjectDeleted($softDeleted);
+		}
+
+		return true;
+	}//end publishedSoftDelete()
+
+	/**
+	 * Publish the one entity a single-entity event carries, if the event is one of them.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return void
+	 */
+	private function publishCarriedEntity(Event $event): void {
 		foreach (self::PUBLISHERS as $eventClass => [$getter, $publish]) {
 			if ($event instanceof $eventClass) {
 				$this->activityService->{$publish}($event->{$getter}());
 				return;
 			}
 		}
-	}//end handle()
+	}//end publishCarriedEntity()
 }//end class

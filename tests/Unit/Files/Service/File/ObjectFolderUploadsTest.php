@@ -47,7 +47,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Batch uploads into one object's folder.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderUploads::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderBrowser::class)]

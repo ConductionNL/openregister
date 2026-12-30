@@ -17,18 +17,19 @@ use OCA\OpenRegister\Db\FlowReadCache;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An update or a delete of a flow makes the next lookup read again, so trigger matching sees it at once.
  *
- * @covers \OCA\OpenRegister\Db\FlowMapper
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\FlowReadCache
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- *
  * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowReadCache::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowMapperWriteForgetsReadsTest extends TestCase {
 
 	/**

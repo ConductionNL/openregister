@@ -27,7 +27,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Golden query and summaries of NoteVersionMapper::summariesFor().
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Db\NoteVersionMapper::class)]
 final class NoteVersionMapperSummariesGoldenTest extends TestCase {

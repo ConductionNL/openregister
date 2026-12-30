@@ -38,7 +38,6 @@ use ZipArchive;
 
 /**
  * A package that cannot be written or read is refused with a reason.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader::class)]

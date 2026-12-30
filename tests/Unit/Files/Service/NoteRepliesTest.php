@@ -50,7 +50,6 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Replies through NoteService, over an in-memory comments store.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\NoteService::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]

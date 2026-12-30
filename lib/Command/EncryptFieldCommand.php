@@ -33,34 +33,30 @@ namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\FieldEncryptionHandlerInterface;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 
 /**
  * Encrypt existing plaintext values of a newly-flagged property.
  *
- * @SuppressWarnings(PHPMD.LongVariable)
+ * @spec openspec/specs/field-level-encryption/spec.md#requirement-existing-plaintext-values-can-be-migrated-to-encrypted
  */
 class EncryptFieldCommand extends MagicTableCommand {
 	use MagicColumnNameTrait;
 
 	/**
-	 * Wire the table selection, encryption handler and database connection used by the command.
+	 * Wire the table selection and the encrypted columns used by the command.
 	 *
 	 * @param MagicTableSelection $selection Finds the tables to work on.
-	 * @param FieldEncryptionHandlerInterface $fieldEncryptionHandler Envelope encrypt/decrypt logic.
-	 * @param IDBConnection $db Database connection for native SELECT/UPDATE.
+	 * @param EncryptedColumns    $columns   Envelope encrypt logic and the connection for native SELECT/UPDATE.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		MagicTableSelection $selection,
-		private readonly FieldEncryptionHandlerInterface $fieldEncryptionHandler,
-		private readonly IDBConnection $db,
+		private readonly EncryptedColumns $columns,
 	) {
 		parent::__construct(selection: $selection);
 	}//end __construct()
@@ -195,7 +191,7 @@ class EncryptFieldCommand extends MagicTableCommand {
 	 * @return IResult The rows
 	 */
 	private function filledRows(FieldEncryptionPass $pass): IResult {
-		$select = $this->db->getQueryBuilder();
+		$select = $this->columns->db->getQueryBuilder();
 		$select->select('_id', $pass->column)
 			->from($pass->target->tableName)
 			->where($select->expr()->isNotNull($pass->column));
@@ -219,7 +215,7 @@ class EncryptFieldCommand extends MagicTableCommand {
 
 		$pass->scanned++;
 
-		if ($this->fieldEncryptionHandler->isEnvelope($value) === true) {
+		if ($this->columns->encryption->isEnvelope($value) === true) {
 			return;
 		}
 
@@ -261,9 +257,9 @@ class EncryptFieldCommand extends MagicTableCommand {
 	 * @return void
 	 */
 	private function updateValue(array $row, FieldEncryptionPass $pass): void {
-		$update = $this->db->getQueryBuilder();
+		$update = $this->columns->db->getQueryBuilder();
 		$update->update($pass->target->tableName)
-			->set($pass->column, $update->createNamedParameter($this->fieldEncryptionHandler->encryptValue($row[$pass->column])))
+			->set($pass->column, $update->createNamedParameter($this->columns->encryption->encryptValue($row[$pass->column])))
 			->where($update->expr()->eq('_id', $update->createNamedParameter($row['_id'], IQueryBuilder::PARAM_INT)));
 		$update->executeStatement();
 	}//end updateValue()

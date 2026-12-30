@@ -45,7 +45,6 @@ use RuntimeException;
 
 /**
  * The draft-preview branches of subjectObject() and read() the other reader tests leave unrun.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]

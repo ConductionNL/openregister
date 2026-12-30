@@ -22,6 +22,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,17 +36,16 @@ use Psr\Log\LoggerInterface;
  * the recording with fixtures/webhooks-retry-golden.json. Only the session
  * user `alice` is an administrator; a caller-supplied userId never counts.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\WebhooksController
- * @uses \OCA\OpenRegister\Controller\Support\WebhooksMappers
- * @uses \OCA\OpenRegister\Controller\Support\TasksPlatform
- * @uses \OCA\OpenRegister\Controller\Support\WebhooksControllerServices
- * @uses \OCA\OpenRegister\Db\Webhook
- * @uses \OCA\OpenRegister\Db\WebhookLog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\WebhookDelivery
- * @uses \OCA\OpenRegister\Service\WebhookEvent
  */
+#[CoversClass(\OCA\OpenRegister\Controller\WebhooksController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookEvent::class)]
 class WebhooksControllerRetryGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/webhooks-retry-golden.json';
 

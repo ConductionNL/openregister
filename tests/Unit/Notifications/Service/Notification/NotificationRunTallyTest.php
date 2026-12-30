@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Sent, partial, failed and skipped per D-2.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally::class)]
 final class NotificationRunTallyTest extends TestCase {
 
 	public function testEveryDeliveryOutIsSent(): void {

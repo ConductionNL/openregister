@@ -19,13 +19,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
+use OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,16 +39,18 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
  * Pins the increment, the insert and the retried increment, with their parameters.
  *
  * Driven through ApiCallRecorder::recordCall, the mapper's one caller.
- *
- * @covers \OCA\OpenRegister\Db\ApiCallRecordMapper
- * @uses \OCA\OpenRegister\Db\ApiCallKey
- * @uses \OCA\OpenRegister\Db\ApiCallKeys
- * @uses \OCA\OpenRegister\Db\ApiCallRecord
- * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallObservation
- * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder
- * @uses \OCA\OpenRegister\Service\ApiCaller\ApiClientName
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\ApiCallRecordMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCall\ApiCallTally::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallObservation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiClientName::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRoute::class)]
 final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 
 	/**
@@ -111,7 +117,7 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 	public function testSeveralCallsAreCountedAtOnce(): void {
 		$this->outcomes = [1, 0, 1];
 		$mapper = $this->mapper();
-		$key    = new ApiCallKey(principal: 'leverancier', route: '/apps/openregister/api/objects/zaken/melding/{id}', method: 'GET', apiVersion: '1');
+		$key    = new ApiCallKey(principal: 'leverancier', call: new ApiCallRoute('/apps/openregister/api/objects/zaken/melding/{id}', 'GET'), apiVersion: '1');
 		$moment = new DateTime('2026-03-04 05:06:07');
 
 		$this->assertTrue($mapper->count(key: $key, moment: $moment, calls: 5));
@@ -133,7 +139,7 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 
 		$this->assertTrue(
 			$this->mapper()->count(
-				key: new ApiCallKey(principal: 'leverancier', route: '/apps/openregister/api/objects/zaken/melding/{id}', method: 'GET', apiVersion: '1'),
+				key: new ApiCallKey(principal: 'leverancier', call: new ApiCallRoute('/apps/openregister/api/objects/zaken/melding/{id}', 'GET'), apiVersion: '1'),
 				moment: new DateTime('2026-03-04 05:06:07'),
 				calls: 0
 			)
@@ -173,8 +179,7 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 
 		$recorder = new ApiCallRecorder(
 			mapper: new ApiCallRecordMapper(db: $db),
-			userSession: $session,
-			appConfig: $appConfig,
+			context: new ApiCallRecordingContext(userSession: $session, appConfig: $appConfig),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 

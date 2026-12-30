@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlots;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlots::class)]
 class PartyRoleSlotsTest extends TestCase {
 
 	/**

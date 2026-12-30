@@ -36,7 +36,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Active content is found through indirection, and broken structure is skipped, not fatal.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfValueReader::class)]

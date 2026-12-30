@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\FreezeTerms;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -70,7 +71,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 * @param ObjectChangeRecording          $recording         Object lookup and persistence, and the audit
 	 *                                                          trail and the log each transition is recorded in.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly PermissionEnforcementInterface $permissionHandler,
@@ -90,7 +91,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, archived: array|null} The uuid and the archive marker.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function archiveWith(ObjectStateRequest $request): array {
@@ -124,7 +125,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, archived: null} The uuid; the marker is gone.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function unarchiveWith(ObjectStateRequest $request): array {
@@ -163,7 +164,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, frozen: array|null} The uuid and the freeze marker.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function freeze(ObjectStateRequest $request, ?string $state = null): array {
@@ -193,7 +194,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, frozen: null} The uuid; the marker is gone.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function unfreezeWith(ObjectStateRequest $request): array {
@@ -261,7 +262,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 		$this->assertResolved(register: $result['register'], schema: $result['schema']);
 
 		// The url names a register and a schema, so the object had better be in
-		// them. `findAcrossAllSources()` resolves a uuid wherever it lives, which
+		// them. `findAcross()` resolves a uuid wherever it lives, which
 		// is right for a lookup and wrong for an authorization boundary: without
 		// this, an identifier belonging to a register the caller is merely
 		// pointing at could be archived through another register's url, and the
@@ -288,12 +289,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such object exists.
 	 */
 	private function find(ObjectStateRequest $request): array {
-		return $this->recording->objects->findAcrossAllSources(
-			identifier: $request->identifier,
-			includeDeleted: false,
-			_rbac: true,
-			_multitenancy: true
-		);
+		return $this->recording->objects->findAcross(find: new MagicIdentifierFind(identifier: $request->identifier));
 	}//end find()
 
 	/**
@@ -337,7 +333,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @throws ArchiveNotOfferedException When either is missing.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function assertResolved(mixed $register, mixed $schema): void {
 		if ($schema instanceof Schema === false || $register instanceof Register === false) {
@@ -356,7 +352,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @throws ArchiveNotOfferedException When the schema offers no archive.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function assertArchivingOffered(Schema $schema): void {
 		if ($schema->isArchivingEnabled() === false) {

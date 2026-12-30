@@ -22,17 +22,18 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 use OCA\OpenRegister\Command\PruneRetiredSchemasCommand;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 
 /**
  * The command's name, description, help, arguments and options.
- *
- * @covers \OCA\OpenRegister\Command\PruneRetiredSchemasCommand
- * @uses \OCA\OpenRegister\Service\SchemaTeardownOverride
- * @uses \OCA\OpenRegister\Service\TableDeletionOptions
  */
+#[CoversClass(\OCA\OpenRegister\Command\PruneRetiredSchemasCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaTeardownOverride::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TableDeletionOptions::class)]
 class PruneRetiredSchemasCommandDefinitionTest extends TestCase {
 
 	/**

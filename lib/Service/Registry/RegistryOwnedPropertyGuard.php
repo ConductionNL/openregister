@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Registry;
 /**
  * Decides whether a supplied set of inbound properties may be applied.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
  */
 final class RegistryOwnedPropertyGuard {
 
@@ -46,7 +46,7 @@ final class RegistryOwnedPropertyGuard {
 	 *         `rejected` names every offending key, so the 422 response can
 	 *         name all of them at once rather than only the first.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	public function check(array $owned, array $supplied): array {
 		$ownedSet = array_flip($owned);

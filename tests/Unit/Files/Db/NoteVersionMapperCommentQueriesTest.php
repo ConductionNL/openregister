@@ -33,7 +33,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * NoteVersionMapper::findByComment() and deleteByComments().
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Db\NoteVersionMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\NoteVersion::class)]

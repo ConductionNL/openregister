@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Checks, makes, proves and deletes the grants of an example set.
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
  */
 class ExampleSetGrants extends ExampleSetEngineRows {
 	/**
@@ -66,7 +66,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	#[\Override]
 	public function part(): string {
@@ -78,7 +78,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	#[\Override]
 	public function noun(): string {
@@ -93,7 +93,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	#[\Override]
 	public function refusal(array $data, array $users): string {
@@ -155,7 +155,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	#[\Override]
 	protected function refusalIn(FilledRow $row, array $context): string {
@@ -210,18 +210,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 * @return string
 	 */
 	private function datesRefusal(array $data, array $context): string {
-		foreach (['sharedAt' => false, 'expiresAt' => true] as $field => $isEnd) {
-			if (isset($data[$field]) === false) {
-				continue;
-			}
-
-			$why = $this->dateRefusal(field: $field, value: $data[$field], context: $context, isEnd: $isEnd);
-			if ($why !== '') {
-				return $why;
-			}
-		}
-
-		return '';
+		return $this->firstDateRefusal(data: $data, bounds: ['sharedAt' => null, 'expiresAt' => ($context['today'] ?? null)]);
 	}//end datesRefusal()
 
 	/**
@@ -233,7 +222,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *         sharedWith: string, shareType: int}|null}
 	 *         The record entry (the share's id, its object and the fields held() matches), or why the grant failed.
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	#[\Override]
 	public function write(ExampleSetRow $row): array {
@@ -309,7 +298,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	#[\Override]
 	public function lost(array $entry): bool {
@@ -324,7 +313,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 * @return string `removed` (also when it was already gone) or `failed` (also for an entry without the share's
 	 *                identity, so the share it names is reported rather than taken for gone).
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	#[\Override]
 	public function revert(array $entry): string {

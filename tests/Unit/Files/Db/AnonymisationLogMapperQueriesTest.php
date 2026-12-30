@@ -35,7 +35,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * AnonymisationLogMapper::find() and insert().
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Db\AnonymisationLogMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]

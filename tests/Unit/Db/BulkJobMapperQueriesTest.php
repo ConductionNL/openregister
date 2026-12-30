@@ -102,14 +102,14 @@ class BulkJobMapperQueriesTest extends TestCase {
 	}//end testCountByStateSkipsBlankStates()
 
 	/**
-	 * findByActor() without a state or page filters on the actor only.
+	 * findJobsOf() without a state or page filters on the actor only.
 	 *
 	 * @return void
 	 */
 	public function testFindByActorWithoutFiltersQueriesTheActorOnly(): void {
 		$this->results[] = [['id' => 2], ['id' => 1]];
 
-		$jobs = $this->mapper->findByActor('jan');
+		$jobs = $this->mapper->findJobsOf('jan', new ListQuery(limit: ListQuery::UNBOUNDED));
 
 		$this->assertSame([2, 1], array_map(static fn (BulkJob $j): int => $j->getId(), $jobs));
 		$this->assertSame(
@@ -119,12 +119,12 @@ class BulkJobMapperQueriesTest extends TestCase {
 	}//end testFindByActorWithoutFiltersQueriesTheActorOnly()
 
 	/**
-	 * findByActor() with a state and a page narrows and pages.
+	 * findJobsOf() with a state and a page narrows and pages.
 	 *
 	 * @return void
 	 */
 	public function testFindByActorWithStateAndPage(): void {
-		$this->mapper->findByActor('jan', 'paused', 10, 20);
+		$this->mapper->findJobsOf('jan', new ListQuery(limit: 10, offset: 20, filters: ['state' => 'paused']));
 
 		$this->assertSame(
 			'select(*) from(openregister_bulk_jobs) where(eq(started_by, :p0)) orderBy(id, DESC) andWhere(eq(state, :p1)) setMaxResults(10) setFirstResult(20) executeQuery()',

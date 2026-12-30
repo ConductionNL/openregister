@@ -26,7 +26,6 @@ use PHPUnit\Framework\TestCase;
  * Each test builds a small DOCX package holding exactly the text a
  * text-extraction-word scenario names, and reads it the way extractWord()
  * reads a Word2007 document.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]

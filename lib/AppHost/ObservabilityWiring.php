@@ -82,7 +82,7 @@ final class ObservabilityWiring {
 		self::registerOwnProviders(context: $context, appId: $appId);
 
 		// The object mapper (Core) times its queries through the Kernel contract.
-		(new DirectServiceAliases())->alias(context: $context, alias: QueryTimerInterface::class, target: DatabaseQueryTimer::class);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: [QueryTimerInterface::class => DatabaseQueryTimer::class]);
 		$context->registerService(MetricsEngine::class, self::metricsEngine(...));
 
 		self::registerControllers(context: $context, appId: $appId);
@@ -293,7 +293,6 @@ final class ObservabilityWiring {
 	private static function metricsEngine(ContainerInterface $container): MetricsEngine {
 		return new MetricsEngine(
 			sources: self::metricSources(container: $container),
-			renderer: $container->get(PrometheusRenderer::class),
 			runtime: self::metricsRuntime(container: $container),
 			logger: $container->get('Psr\Log\LoggerInterface'),
 			health: $container->get(HealthCheckExecutor::class)

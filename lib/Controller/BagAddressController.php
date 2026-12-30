@@ -82,20 +82,12 @@ class BagAddressController extends Controller {
 	#[UserRateLimit(limit: 300, period: 60)]
 	public function index(): JSONResponse {
 		try {
-			$answer = $this->lookup->find(
-				postcode: (string) $this->request->getParam('postcode', ''),
-				number: (string) $this->request->getParam('huisnummer', ''),
-				letter: self::optional(value: $this->request->getParam('huisletter')),
-				addition: self::optional(value: $this->request->getParam('toevoeging'))
-			);
+			$answer = $this->requestedAddresses();
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage(), 'error' => 'invalid_address'], statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
 			$this->logger->error('[BagAddressController] The BAG register could not be read', ['exception' => $e]);
-			return new JSONResponse(
-				data: ['message' => 'The address lookup is not available.', 'error' => 'lookup_unavailable'],
-				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
-			);
+			return self::unavailable();
 		}
 
 		if ($answer['total'] === 0) {
@@ -104,6 +96,34 @@ class BagAddressController extends Controller {
 
 		return new JSONResponse(data: $answer);
 	}//end index()
+
+	/**
+	 * The addresses for the postcode, house number, letter and addition in the request.
+	 *
+	 * @return array{results: list<array<string, mixed>>, total: int} The addresses; none when nothing matches.
+	 *
+	 * @throws InvalidArgumentException When the postcode or house number is not valid.
+	 */
+	private function requestedAddresses(): array {
+		return $this->lookup->find(
+			postcode: (string) $this->request->getParam('postcode', ''),
+			number: (string) $this->request->getParam('huisnummer', ''),
+			letter: self::optional(value: $this->request->getParam('huisletter')),
+			addition: self::optional(value: $this->request->getParam('toevoeging'))
+		);
+	}//end requestedAddresses()
+
+	/**
+	 * The 503 for a BAG register that could not be read.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private static function unavailable(): JSONResponse {
+		return new JSONResponse(
+			data: ['message' => 'The address lookup is not available.', 'error' => 'lookup_unavailable'],
+			statusCode: Http::STATUS_SERVICE_UNAVAILABLE
+		);
+	}//end unavailable()
 
 	/**
 	 * An optional query parameter as a string, or null when absent.

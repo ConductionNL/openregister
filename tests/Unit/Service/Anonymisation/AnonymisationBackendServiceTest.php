@@ -413,7 +413,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 	 *
 	 * @return AnonymisationBackendService
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	private function serviceReportingTo(array &$reports): AnonymisationBackendService {
 		$reporter = $this->getMockBuilder(\OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
@@ -443,7 +443,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function testAnOpenAnonymiserTestThatFindsTheExAppReportsConfigured(): void {
 		$this->withSettings();
@@ -461,7 +461,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function testAnOpenAnonymiserTestWithoutTheExAppReportsUnconfigured(): void {
 		$this->withSettings();
@@ -481,7 +481,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function testOnlyTheOpenAnonymiserTestReports(): void {
 		$this->withSettings();
@@ -501,13 +501,13 @@ class AnonymisationBackendServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function testEveryOpenAnonymiserOutcomeIsReportedWithItsMessage(): void {
 		$this->withSettings();
 		$reports = [];
 		$service = $this->serviceReportingTo(reports: $reports);
-		$property = new \ReflectionProperty($service, 'connectionReport');
+		$property = new \ReflectionProperty($service, 'openAnonymiserReport');
 		$report   = $property->getValue($service);
 
 		$outcomes = [

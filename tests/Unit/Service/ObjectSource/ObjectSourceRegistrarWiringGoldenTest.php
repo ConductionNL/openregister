@@ -14,6 +14,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -22,41 +24,40 @@ use ReflectionClass;
  * and which of them lands in each constructor parameter.
  *
  * Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar
- * @uses   \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry
- * @uses   \OCA\OpenRegister\Service\ObjectSource\FederatedObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\ObjectSource\UserDirectoryObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\ObjectSource\GroupObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\ObjectSource\ContactsObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\ObjectSource\CalendarEventObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\ObjectSource\FilesObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DeckObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\ObjectSource\TalkObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\ObjectSource\TablesUuidDeriver
- * @uses   \OCA\OpenRegister\Service\ObjectSource\TablesTableReader
- * @uses   \OCA\OpenRegister\Service\ObjectSource\TablesColumnMapper
- * @uses   \OCA\OpenRegister\Service\ObjectSource\TablesSchemaSyncService
- * @uses   \OCA\OpenRegister\Service\ObjectSource\TablesObjectSourceProvider
- * @uses   \OCA\OpenRegister\Service\Dbal\DbalConnectionFactory
- * @uses   \OCA\OpenRegister\Service\Dbal\SqlTypeMapper
- * @uses   \OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService
- * @uses \OCA\OpenRegister\Service\Dbal\IntrospectionTools
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
- * @uses \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
- * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring
- * @uses \OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge
- * @uses \OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser
- * @uses \OCA\OpenRegister\Service\ObjectSource\TablesProviderParts
- * @uses \OCA\OpenRegister\Service\ObjectSource\CommentNoteObjectSourceProvider
- * @uses \OCA\OpenRegister\Service\ObjectSource\OrganisationPublication
- * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\FederatedObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\UserDirectoryObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\GroupObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\ContactsObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\CalendarEventObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\FilesObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DeckObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TalkObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TablesUuidDeriver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TablesTableReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TablesColumnMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TablesSchemaSyncService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TablesObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\SqlTypeMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\IntrospectionTools::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TablesProviderParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\CommentNoteObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationPublication::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalReadGuards::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class ObjectSourceRegistrarWiringGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/object-source-registrar-wiring.json';

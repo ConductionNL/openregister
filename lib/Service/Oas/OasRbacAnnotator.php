@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Oas;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\AggregateVisibility;
 use OCA\OpenRegister\Service\Rbac\EffectiveAuthorization;
 use OCA\OpenRegister\Service\Schemas\SchemaCatalogue;
@@ -349,14 +349,11 @@ class OasRbacAnnotator {
 			return [];
 		}
 
-		$kept = [];
-		foreach ($required as $name) {
-			if (array_key_exists((string)$name, $described) === true) {
-				$kept[] = (string)$name;
-			}
-		}
+		$names = array_map(static fn ($name): string => (string)$name, $required);
 
-		return $kept;
+		return array_values(
+			array_filter($names, static fn (string $name): bool => array_key_exists($name, $described) === true)
+		);
 	}//end describableRequired()
 
 	/**

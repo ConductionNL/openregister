@@ -27,20 +27,21 @@ use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Listener\ConceptDeleteGuardListener;
 use OCA\OpenRegister\Service\Vocabulary\ConceptDeleteGuard;
 use OCA\OpenRegister\Service\Vocabulary\ConceptRepository;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * A value that may not be deleted may not move out of the vocabulary either.
- *
- * @covers \OCA\OpenRegister\Listener\ConceptDeleteGuardListener
- * @uses \OCA\OpenRegister\Event\ObjectLeavingEvent
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\WriteVetoState
  */
+#[CoversClass(\OCA\OpenRegister\Listener\ConceptDeleteGuardListener::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectLeavingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
 final class ConceptDeleteGuardListenerLeavingTest extends TestCase {
 
 	private const SCHEME = 'https://example.org/scheme';

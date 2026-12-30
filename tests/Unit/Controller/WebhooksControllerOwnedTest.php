@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -307,11 +307,10 @@ class WebhooksControllerOwnedTest extends TestCase {
 			'organisation' => 'other-org',
 			'_route' => 'x',
 		];
-		$this->validator->expects($this->once())->method('check')
+		$this->validator->expects($this->once())->method('checkCreate')
 			->with(
 				$this->callback(fn (array $data) => isset($data['owner'], $data['organisation'], $data['_route']) === false && $data['name'] === 'Tasks'),
-				'bob',
-				true
+				'bob'
 			)
 			->willReturnCallback(
 				fn (array $data) => ['refusal' => null, 'data' => ['filters' => ['register' => '7', 'schema' => ['11']]] + $data]
@@ -330,7 +329,7 @@ class WebhooksControllerOwnedTest extends TestCase {
 	public function testARefusedSubscriptionIsA422NamingTheField(): void {
 		$this->holdsRight(true);
 		$this->params = ['name' => 'Tasks', 'url' => 'https://receiver.example/hook', 'events' => []];
-		$this->validator->method('check')->willReturn(
+		$this->validator->method('checkCreate')->willReturn(
 			['refusal' => ['field' => 'events', 'message' => 'events: an owned webhook must name one or more events'], 'data' => []]
 		);
 		$this->webhookMapper->expects($this->never())->method('createOwnedFromArray');
@@ -344,7 +343,7 @@ class WebhooksControllerOwnedTest extends TestCase {
 
 	public function testAnAdministratorCreatesAnUnownedWebhookUnchecked(): void {
 		$this->actionAuth->expects($this->never())->method('can');
-		$this->validator->expects($this->never())->method('check');
+		$this->validator->expects($this->never())->method('checkCreate');
 		$this->params = ['name' => 'All', 'url' => 'https://receiver.example/all'];
 		$this->webhookMapper->expects($this->never())->method('createOwnedFromArray');
 		$this->webhookMapper->expects($this->once())->method('createFromArray')->willReturn($this->hook(9, null));
@@ -356,15 +355,14 @@ class WebhooksControllerOwnedTest extends TestCase {
 		$this->holdsRight(true);
 		$this->stored($this->hook(3, 'bob'));
 		$this->params = ['id' => 3, 'name' => 'Renamed', 'owner' => 'mallory', 'organisation' => 'other-org', 'events' => [ObjectCreatedEvent::class]];
-		$this->validator->expects($this->once())->method('check')
+		$this->validator->expects($this->once())->method('checkUpdate')
 			->with(
 				[
 					'events' => [ObjectCreatedEvent::class],
 					'filters' => ['register' => '7', 'schema' => ['11']],
 					'configuration' => [],
 				],
-				'bob',
-				false
+				'bob'
 			)
 			->willReturnCallback(fn (array $data) => ['refusal' => null, 'data' => $data]);
 		$this->webhookMapper->expects($this->once())->method('updateFromArray')
@@ -384,8 +382,8 @@ class WebhooksControllerOwnedTest extends TestCase {
 	public function testAnAdministratorEditingAnOwnedWebhookIsCheckedAsTheOwners(): void {
 		$this->stored($this->hook(3, 'bob'));
 		$this->params = ['filters' => []];
-		$this->validator->expects($this->once())->method('check')
-			->with($this->anything(), 'bob', false)
+		$this->validator->expects($this->once())->method('checkUpdate')
+			->with($this->anything(), 'bob')
 			->willReturn(['refusal' => ['field' => 'filters.register', 'message' => 'filters.register: required'], 'data' => []]);
 		$this->webhookMapper->expects($this->never())->method('updateFromArray');
 
@@ -469,7 +467,7 @@ class WebhooksControllerOwnedTest extends TestCase {
 	public function testAnAdministratorEditingAnUnownedWebhookIsNotChecked(): void {
 		$this->stored($this->hook(5, null));
 		$this->params = ['name' => 'Renamed'];
-		$this->validator->expects($this->never())->method('check');
+		$this->validator->expects($this->never())->method('checkUpdate');
 		$this->webhookMapper->expects($this->once())->method('updateFromArray')->willReturn($this->hook(5, null));
 
 		$this->assertSame(200, $this->controllerAs('admin', admin: true)->update(5)->getStatus());

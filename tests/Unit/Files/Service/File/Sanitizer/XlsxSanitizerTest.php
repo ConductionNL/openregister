@@ -37,7 +37,6 @@ use ZipArchive;
 
 /**
  * A hidden sheet, row or column, a comment or a revision does not go out.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]

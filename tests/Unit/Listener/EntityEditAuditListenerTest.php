@@ -35,30 +35,36 @@ use OCA\OpenRegister\Service\CauseFrame;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Listener\EntityEditAuditListener
- * @uses   \OCA\OpenRegister\Service\Audit\EntityEditAuditor
- * @uses   \OCA\OpenRegister\Service\Rbac\AuditRowWriter
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses   \OCA\OpenRegister\Service\CauseFrame
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Event\AbstractSchemaEvent
- * @uses   \OCA\OpenRegister\Event\AbstractRegisterEvent
- * @uses   \OCA\OpenRegister\Event\SchemaUpdatedEvent
- * @uses   \OCA\OpenRegister\Event\RegisterUpdatedEvent
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Event\AbstractOrganisationEvent
- * @uses \OCA\OpenRegister\Event\OrganisationUpdatedEvent
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
- */
+#[CoversClass(\OCA\OpenRegister\Listener\EntityEditAuditListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\EntityEditAuditor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuditRowWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractRegisterEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractOrganisationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaDeletedEvent::class)]
 final class EntityEditAuditListenerTest extends TestCase {
 
 	/**

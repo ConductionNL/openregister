@@ -54,7 +54,7 @@ class RelatedRowFilterMiddleware extends Middleware {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is the Middleware contract.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
 	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
@@ -70,7 +70,7 @@ class RelatedRowFilterMiddleware extends Middleware {
 	 *
 	 * @throws Exception Rethrows every other exception.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
 	private function badRequestOrRethrow(Exception $exception): JSONResponse {
 		if ($exception instanceof RelatedRowFilterNotSupportedException === false

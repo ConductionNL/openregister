@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  * @e2e app-connections::add-integration-goes-to-integriq
  * @e2e app-connections::saving-a-github-token-asks-integriq-to-look-again
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request as playwrightRequest, test } from '@playwright/test'

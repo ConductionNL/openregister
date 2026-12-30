@@ -11,8 +11,11 @@ on:
     # ready_for_review: leaving draft starts the full run (ADR-144). A draft
     # itself runs no CI.
     types: [opened, synchronize, reopened, ready_for_review]
-  # A published release, the nightly run and a manual run check everything;
-  # pull requests into main and pushes to main check only what changed
+  # A stable release, the nightly run and a manual run check the whole tree.
+  # Pull requests into main, pushes to main and a published prerelease check
+  # only what changed against their base (a prerelease's base is the previous
+  # release tag); pushes and prereleases count findings per changed line. The
+  # release tier (Playwright, Newman, the database matrix) runs on releases
   # (quality.yml `scope: auto`).
   release:
     types: [published]
@@ -48,7 +51,7 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@1f4a94d3b31ce7ce66a84a3990b123577c015afd
+    uses: ConductionNL/.github/.github/workflows/quality.yml@ddf62867ca52ad3dddd4a539dc7c8c541e786918
     with:
       app-name: openregister
       php-version: '8.4'
@@ -88,7 +91,7 @@ jobs:
   # required check reports skipped instead of pending (ADR-144).
   branch-protection:
     if: github.event_name == 'pull_request'
-    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@1f4a94d3b31ce7ce66a84a3990b123577c015afd
+    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@9e6be4bf703d79849681d450db3e4b4ba29b3170
     with:
       branch-model: main
 
@@ -101,7 +104,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@1f4a94d3b31ce7ce66a84a3990b123577c015afd
+    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@9e6be4bf703d79849681d450db3e4b4ba29b3170
 
   checks:
     # A draft pull request runs no CI (ADR-144).
@@ -110,7 +113,7 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/ci.yml@1f4a94d3b31ce7ce66a84a3990b123577c015afd
+    uses: ConductionNL/.github/.github/workflows/ci.yml@9e6be4bf703d79849681d450db3e4b4ba29b3170
     with:
       app-name: openregister
 

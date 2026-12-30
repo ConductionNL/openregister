@@ -32,10 +32,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Every refusal names its field; a valid body keeps the text, the words, the types and the policy context.
- *
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\ProvidedTextRequest::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\ProvidedTextRequest::class)]
 class ProvidedTextBodyTest extends TestCase {
 
 	/**
@@ -45,10 +44,9 @@ class ProvidedTextBodyTest extends TestCase {
 	 */
 	public function testAValidBodyBecomesARequest(): void {
 		$words   = [['text' => 'Joep', 'page' => 1, 'box' => [0, 0, 10, 10]]];
-		$request = (new ProvidedTextBody())->toRequest(
+		$request = (new ProvidedTextBody(policyContext: ['policy' => 'strict']))->toRequest(
 			fileId: 7,
-			params: ['text' => 'Joep woont hier', 'words' => $words, 'entityTypes' => ['a' => 'PERSON', 'b' => 'EMAIL']],
-			policyContext: ['policy' => 'strict']
+			params: ['text' => 'Joep woont hier', 'words' => $words, 'entityTypes' => ['a' => 'PERSON', 'b' => 'EMAIL']]
 		);
 
 		self::assertSame(7, $request->fileId);

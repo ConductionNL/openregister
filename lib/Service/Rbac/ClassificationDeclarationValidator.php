@@ -33,6 +33,13 @@ namespace OCA\OpenRegister\Service\Rbac;
 final class ClassificationDeclarationValidator {
 
 	/**
+	 * The schema key the block sits under: the scale's own.
+	 *
+	 * @var string
+	 */
+	public const ANNOTATION = ClassificationScale::ANNOTATION;
+
+	/**
 	 * The faults in a block, empty when it can be honoured.
 	 *
 	 * @param mixed               $block      The block as written.
@@ -49,7 +56,10 @@ final class ClassificationDeclarationValidator {
 		}
 
 		$errors = $this->levelErrors(levels: ($block['levels'] ?? null));
-		$errors = array_merge($errors, $this->propertyErrors(property: ($block['property'] ?? null), properties: $properties, key: 'property'));
+		$errors = array_merge(
+			$errors,
+			self::located(where: 'property', problem: self::propertyProblem(property: ($block['property'] ?? null), properties: $properties))
+		);
 		if ($errors !== []) {
 			return $errors;
 		}
@@ -153,25 +163,40 @@ final class ClassificationDeclarationValidator {
 	}//end namesKey()
 
 	/**
-	 * A property name the schema declares.
+	 * What is wrong with a property name, or null when the schema declares it.
 	 *
 	 * @param mixed               $property   The property name as written.
 	 * @param array<string,mixed> $properties The schema's properties.
-	 * @param string              $key        Where the name was written, for the message.
 	 *
-	 * @return array<int, string>
+	 * @return string|null The problem, without where it was written.
 	 */
-	private function propertyErrors(mixed $property, array $properties, string $key): array {
+	private static function propertyProblem(mixed $property, array $properties): ?string {
 		if (is_string($property) === false || $property === '') {
-			return [$key . ' must name a property'];
+			return 'must name a property';
 		}
 
 		if (array_key_exists($property, $properties) === false) {
-			return [$key . ' "' . $property . '" is not a property of this schema'];
+			return '"' . $property . '" is not a property of this schema';
 		}
 
-		return [];
-	}//end propertyErrors()
+		return null;
+	}//end propertyProblem()
+
+	/**
+	 * A problem as an error list, prefixed with where it was written; no problem is no error.
+	 *
+	 * @param string      $where   Where the value was written, for the message.
+	 * @param string|null $problem The problem, or null.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function located(string $where, ?string $problem): array {
+		if ($problem === null) {
+			return [];
+		}
+
+		return [$where . ' ' . $problem];
+	}//end located()
 
 	/**
 	 * A declared `default`, when one is written.
@@ -186,7 +211,7 @@ final class ClassificationDeclarationValidator {
 			return [];
 		}
 
-		return $this->levelReference(value: $block['default'], levels: $levels, where: 'default');
+		return self::located(where: 'default', problem: self::levelProblem(value: $block['default'], levels: $levels));
 	}//end defaultErrors()
 
 	/**
@@ -233,20 +258,34 @@ final class ClassificationDeclarationValidator {
 	private function entryListErrors(array $entries, array $shape): array {
 		$errors = [];
 		foreach ($entries as $index => $entry) {
-			$where = $shape['list'] . '[' . $index . ']';
-			if (self::namesKey(entry: $entry, key: $shape['name']) === false) {
-				$errors[] = $where . ' must name a ' . $shape['name'];
-				continue;
-			}
-
 			$errors = array_merge(
 				$errors,
-				$this->levelReference(value: ($entry[$shape['level']] ?? null), levels: $shape['levels'], where: $where . '.' . $shape['level'])
+				self::entryErrors(entry: $entry, shape: ['where' => $shape['list'] . '[' . $index . ']'] + $shape)
 			);
 		}
 
 		return $errors;
 	}//end entryListErrors()
+
+	/**
+	 * The faults of one entry of such a list: it names nothing, or its level is not declared.
+	 *
+	 * @param mixed                                                                                   $entry The entry as written.
+	 * @param array{where: string, list: string, name: string, level: string, levels: array<int, string>} $shape Where the entry
+	 *        sits (such as `ceilings[0]`) and the list's shape, as in entryListErrors().
+	 *
+	 * @return array<int, string>
+	 */
+	private static function entryErrors(mixed $entry, array $shape): array {
+		if (self::namesKey(entry: $entry, key: $shape['name']) === false) {
+			return [$shape['where'] . ' must name a ' . $shape['name']];
+		}
+
+		return self::located(
+			where: $shape['where'] . '.' . $shape['level'],
+			problem: self::levelProblem(value: ($entry[$shape['level']] ?? null), levels: $shape['levels'])
+		);
+	}//end entryErrors()
 
 	/**
 	 * A floor read from a declared property, directly or behind one declared reference.
@@ -269,26 +308,25 @@ final class ClassificationDeclarationValidator {
 		}
 
 		if (array_key_exists('sourceRelation', $floor) === true) {
-			return $this->propertyErrors(property: $floor['sourceRelation'], properties: $properties, key: 'floor.sourceRelation');
+			return self::located(where: 'floor.sourceRelation', problem: self::propertyProblem(property: $floor['sourceRelation'], properties: $properties));
 		}
 
-		return $this->propertyErrors(property: $floor['property'], properties: $properties, key: 'floor.property');
+		return self::located(where: 'floor.property', problem: self::propertyProblem(property: $floor['property'], properties: $properties));
 	}//end floorErrors()
 
 	/**
-	 * A value naming one of the declared levels.
+	 * What is wrong with a value that must name one of the declared levels, or null when it does.
 	 *
 	 * @param mixed              $value  The value.
 	 * @param array<int, string> $levels The declared levels.
-	 * @param string             $where  Where it was written.
 	 *
-	 * @return array<int, string>
+	 * @return string|null The problem, without where it was written.
 	 */
-	private function levelReference(mixed $value, array $levels, string $where): array {
+	private static function levelProblem(mixed $value, array $levels): ?string {
 		if (is_string($value) === true && in_array($value, $levels, true) === true) {
-			return [];
+			return null;
 		}
 
-		return [$where . ' must name a declared level'];
-	}//end levelReference()
+		return 'must name a declared level';
+	}//end levelProblem()
 }//end class

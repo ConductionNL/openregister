@@ -37,7 +37,6 @@ use ZipArchive;
 
 /**
  * A workbook with little or nothing to remove keeps what it has.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]

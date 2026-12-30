@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Db\AuditTrail\RegisterAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailStatistics;
 use DateTime;
 use DateTimeInterface;
@@ -50,8 +50,8 @@ use OCA\OpenRegister\Service\Audit\AdministrativeRetention;
 use OCA\OpenRegister\Service\Audit\AuditAggregationServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal;
-use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
-use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SlugBackfill;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Service\Audit\AuditSinkShipperInterface;
@@ -59,12 +59,14 @@ use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\WriteCause;
-use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
+use OCA\OpenRegister\Service\AuditSessionDigest;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\ComputedChangeMarker;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -117,6 +119,13 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @var string
 	 */
 	private const TRAIL_NOUN = 'audit trail';
+
+	/**
+	 * Configuration key of the processing dialect; its `attribution.default` names the schema's activity.
+	 *
+	 * @var string
+	 */
+	private const PROCESSING_DIALECT_KEY = 'x-openregister-processing';
 
 	/**
 	 * Rows tombstoned per transaction by a purge.
@@ -189,6 +198,13 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @var list<AuditTrail>
 	 */
 	private array $deferredReads = [];
+
+	/**
+	 * The properties of each schema the mapper marked computed changes for, by schema id.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $schemaProperties = [];
 
 	/**
 	 * Whether the end-of-request write is registered.
@@ -297,7 +313,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The collaborator asks the elevation port the action run binds.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function applyElevation(AuditTrail $auditTrail): void {
 		$elevation = AuditTrailCollaborators::elevationAttribution(container: $this->container, row: $auditTrail);
@@ -479,7 +495,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return array<int, array{created: string, changed: array}> The changes.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function findChangesForObject(string $objectUuid, int $limit = 1000): array {
@@ -527,7 +543,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @psalm-return list<string>
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function findObjectUuidsAfter(string $afterUuid, int $limit): array {
@@ -558,7 +574,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return array<string, string> object uuid => newest purged row's `created`.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function findPurgedHorizons(int $limit): array {
@@ -715,15 +731,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		array|null $sort=['created' => 'DESC'],
 		string|null $search=null,
 	): array {
-		return $this->findTrail(
-			query: new ListQuery(
-				limit: ($limit ?? ListQuery::UNBOUNDED),
-				offset: $offset,
-				filters: ($filters ?? []),
-				sort: ($sort ?? []),
-				search: $search
-			)
-		);
+		$query = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []), sort: ($sort ?? []), search: $search);
+
+		return $this->findTrail(query: $query);
 	}//end findAll()
 
 	/**
@@ -994,7 +1004,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @throws InvalidArgumentException When the list names an operator other than `notIn`.
 	 *
-	 * @spec openspec/changes/audit-trail-not-in-filter/specs/audit-trail-immutable/spec.md#requirement-a-history-read-can-leave-out-actions-and-actors-in-the-query
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-history-read-can-leave-out-actions-and-actors-in-the-query
 	 */
 	private function applyListFilter(IQueryBuilder $qb, AuditTrailFilterTerm $term): void {
 		$field = $term->field;
@@ -1207,7 +1217,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 				$this->db->commit();
 			}
 		} catch (\Throwable $e) {
-			$this->abandonReadRows(own: $own, count: count($rows), error: $e);
+			$this->rollBackOwnRead(own: $own);
+			$this->logUnwrittenReads(count: count($rows), error: $e);
 			return false;
 		}
 
@@ -1289,24 +1300,32 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	}//end beginReadTransaction()
 
 	/**
-	 * Roll back a failed read-row write this mapper opened, and log it.
+	 * Roll back a failed read-row write, when this mapper opened its transaction.
 	 *
-	 * @param bool       $own   Whether flushDeferredReads opened the transaction.
+	 * @param bool $own Whether flushDeferredReads opened the transaction.
+	 *
+	 * @return void
+	 */
+	private function rollBackOwnRead(bool $own): void {
+		if ($own === true && $this->db->inTransaction() === true) {
+			$this->db->rollBack();
+		}
+	}//end rollBackOwnRead()
+
+	/**
+	 * Log a read-row write that failed.
+	 *
 	 * @param int        $count The read rows that were not written.
 	 * @param \Throwable $error The failure.
 	 *
 	 * @return void
 	 */
-	private function abandonReadRows(bool $own, int $count, \Throwable $error): void {
-		if ($own === true && $this->db->inTransaction() === true) {
-			$this->db->rollBack();
-		}
-
+	private function logUnwrittenReads(int $count, \Throwable $error): void {
 		$this->logger->error(
 			message: '[AuditTrailMapper] Could not write the read rows of this request',
 			context: ['rows' => $count, 'exception' => $error]
 		);
-	}//end abandonReadRows()
+	}//end logUnwrittenReads()
 
 	/**
 	 * Fold an edit into the entry already written, when a window says to.
@@ -1548,9 +1567,41 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		// chain covers whatever is in the row.
 		$changed = $this->markTransitionOrigin(changed: $changed, objectEntity: $objectEntity);
 		$changed = $this->markClientSuppliedCause(changed: $changed, objectEntity: $objectEntity);
+		$changed = $this->markComputedChanges(changed: $changed, objectEntity: $objectEntity);
 
 		return [$action, $objectEntity, $changed];
 	}//end entryParts()
+
+	/**
+	 * Name the changed fields that the computed field engine wrote.
+	 *
+	 * A schema that cannot be loaded leaves the entry as it is: the mark is
+	 * extra context and must never fail the write it describes.
+	 *
+	 * @param array        $changed      The changed fields.
+	 * @param ObjectEntity $objectEntity The entity the row describes.
+	 *
+	 * @return array The changed fields with the computed fields named.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-audit-trail-for-computed-values
+	 */
+	private function markComputedChanges(array $changed, ObjectEntity $objectEntity): array {
+		$schemaId = $objectEntity->getSchema();
+		if ($changed === [] || self::isUnsetIdentifier(identifier: $schemaId) === true) {
+			return $changed;
+		}
+
+		$key = (string)$schemaId;
+		if (isset($this->schemaProperties[$key]) === false) {
+			try {
+				$this->schemaProperties[$key] = (array)$this->findUnscoped(mapperClass: SchemaMapperInterface::class, identifier: $schemaId)->getProperties();
+			} catch (\Throwable $unavailable) {
+				return $changed;
+			}
+		}
+
+		return (new ComputedChangeMarker())->mark(changed: $changed, properties: $this->schemaProperties[$key]);
+	}//end markComputedChanges()
 
 	/**
 	 * A new record-history row for an object and action.
@@ -1878,13 +1929,30 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			$auditTrail->setUserName($user->getDisplayName());
 		}
 
-		$auditTrail->setSession(session_id());
+		$auditTrail->setSession($this->storedSession());
 		$auditTrail->setRequest($this->request->getId());
 		$auditTrail->setIpAddress($this->request->getRemoteAddress());
 		$auditTrail->setCreated(new DateTime());
 		$auditTrail->stampObjectScope(register: $objectEntity->getRegister(), schema: $objectEntity->getSchema());
 		$auditTrail->setVersion($objectEntity->getVersion());
 	}//end stampActorAndObject()
+
+	/**
+	 * The session value an audit row stores: a keyed hash of the PHP session
+	 * id, never the id itself.
+	 *
+	 * @return string The stored form, '' without a session.
+	 *
+	 * @spec openspec/changes/audit-session-hash/specs/audit-trail-immutable/spec.md#requirement-an-audit-entry-stores-a-keyed-hash-of-the-session-id
+	 */
+	private function storedSession(): string {
+		$sessionId = session_id();
+		if ($sessionId === false || $sessionId === '') {
+			return '';
+		}
+
+		return $this->container->get(AuditSessionDigest::class)->of(sessionId: $sessionId);
+	}//end storedSession()
 
 	/**
 	 * Mark the row when the request tried to supply its own audit cause.
@@ -2106,7 +2174,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			$auditTrail->setUserName($user->getDisplayName());
 		}
 
-		$auditTrail->setSession(session_id());
+		$auditTrail->setSession($this->storedSession());
 		$auditTrail->setRequest($this->request->getId());
 		$auditTrail->setIpAddress($this->request->getRemoteAddress());
 	}//end stampIntegrityContext()
@@ -2851,7 +2919,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	}//end isUnsetIdentifier()
 
 	/**
-	 * The non-empty string `x-openregister-processing-activity` value of a configuration, or null.
+	 * The activity a configuration names: `x-openregister-processing.attribution.default`, else the
+	 * legacy `x-openregister-processing-activity` string, or null.
 	 *
 	 * @param mixed $config The configuration column.
 	 *
@@ -2862,13 +2931,29 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return null;
 		}
 
-		$ref = $config['x-openregister-processing-activity'] ?? null;
-		if (is_string($ref) === true && $ref !== '') {
-			return $ref;
+		$dialect = ($config[self::PROCESSING_DIALECT_KEY] ?? null);
+		$declared = null;
+		if (is_array($dialect) === true) {
+			$declared = ($dialect['attribution']['default'] ?? null);
+		}
+
+		return self::nonEmptyString(value: $declared) ?? self::nonEmptyString(value: ($config['x-openregister-processing-activity'] ?? null));
+	}//end processingActivityAnnotation()
+
+	/**
+	 * The value when it is a non-empty string, else null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The string, or null.
+	 */
+	private static function nonEmptyString(mixed $value): string|null {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
 		}
 
 		return null;
-	}//end processingActivityAnnotation()
+	}//end nonEmptyString()
 
 	/**
 	 * Get the audit trail entries made after a point in an object's history
@@ -3645,13 +3730,15 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		// Older tombstones are taken in first, so this run's rows are never mistaken for them.
 		$ledger->adopt();
 
+		$record = static fn (array $hashesById): int => $ledger->record(hashesById: $hashesById, reason: $reason);
+
 		$total = 0;
 		do {
 			$rows = $this->untombstonedWindow(scope: $scope);
 			$windowFull = (count($rows) === self::TOMBSTONE_WINDOW);
 
 			if ($rows !== []) {
-				$total += $this->tombstoneRows(rows: $rows, ledger: $ledger, reason: $reason);
+				$total += $this->tombstoneRows(rows: $rows, record: $record);
 			}
 		} while ($windowFull === true);
 
@@ -3680,22 +3767,21 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	/**
 	 * Tombstone one window of rows and record them in the ledger, in one transaction.
 	 *
-	 * @param array<int, array<string, mixed>> $rows   The rows, with id and hash.
-	 * @param AuditTombstoneLedgerInterface    $ledger The ledger.
-	 * @param string                           $reason Why the rows are purged.
+	 * @param array<int, array<string, mixed>>   $rows   The rows, with id and hash.
+	 * @param \Closure(array<int, string>): int $record Writes the ledger entry for the hash of each row id.
 	 *
 	 * @return int The rows tombstoned.
 	 *
 	 * @throws Throwable When the write or the ledger entry fails; nothing is kept then.
 	 */
-	private function tombstoneRows(array $rows, AuditTombstoneLedgerInterface $ledger, string $reason): int {
+	private function tombstoneRows(array $rows, \Closure $record): int {
 		$hashes = self::hashesById(rows: $rows);
 
 		$this->db->beginTransaction();
 		try {
 			$tombstoned = (int)$this->tombstoneUpdate(ids: array_keys($hashes))->executeStatement();
 
-			$ledger->record(hashesById: $hashes, reason: $reason);
+			$record($hashes);
 			$this->db->commit();
 
 			return $tombstoned;
@@ -3854,6 +3940,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 *
+	 * @deprecated Since this release; removed in the next major. Call AuditTrailMapper::recordObjectEvent() with an ObjectAuditEvent instead.
 	 */
 	#[\Override]
 	public function createAuditTrailEntry(
@@ -4171,8 +4258,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return AuditTrail The persisted, hash-chained entry.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	#[\Override]
 	public function recordSharedMasterDataRefusal(SharedMasterDataRefusal $refusal): AuditTrail {
@@ -4481,7 +4568,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return AuditTrail The persisted, hash-chained entry.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function recordHardeningChange(HardeningChange $change, bool $accepted): AuditTrail {

@@ -35,7 +35,6 @@ use ZipArchive;
 
 /**
  * Speaker notes, hidden slides and comments do not go out.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]

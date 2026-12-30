@@ -41,7 +41,6 @@ use OCA\OpenRegister\Files\Service\File\UserShareGrant;
 /**
  * The system account is created on first use and joined to the app group; a node the caller
  * owns is shared back to them, and every other case leaves the node alone.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\FileOwnershipHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\OwnershipTransferRun::class)]

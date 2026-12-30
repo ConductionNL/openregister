@@ -37,7 +37,6 @@ use RuntimeException;
 
 /**
  * ConversionWorkFolder.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Office\ConversionWorkFolder::class)]
 class ConversionWorkFolderTest extends TestCase {

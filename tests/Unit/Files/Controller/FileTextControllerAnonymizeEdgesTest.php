@@ -26,6 +26,7 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Controller\FileTextController;
 use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\FileAccessScopes;
 use OCA\OpenRegister\Files\Controller\Support\FileTextDomain;
 use OCA\OpenRegister\Files\Controller\Support\FileTextMappers;
 use OCA\OpenRegister\Files\Controller\Support\FileTextPlatform;
@@ -56,7 +57,6 @@ use RuntimeException;
 
 /**
  * The branches of anonymizeFile and provideFileText the other FileTextController tests leave unrun.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Controller\FileTextController::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\FileChangeScope::class)]
@@ -73,6 +73,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
 #[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier::class)]
 #[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessScopes::class)]
 class FileTextControllerAnonymizeEdgesTest extends TestCase {
 
 	/**
@@ -165,7 +166,7 @@ class FileTextControllerAnonymizeEdgesTest extends TestCase {
 					fileService: $this->fileService,
 					manualEntityService: $this->createMock(ManualEntityService::class),
 					profiles: $profiles,
-					fileChangeScope: $changes
+					scopes: new FileAccessScopes(change: $changes)
 				),
 				platform: new FileTextPlatform(rootFolder: $rootFolder)
 			)

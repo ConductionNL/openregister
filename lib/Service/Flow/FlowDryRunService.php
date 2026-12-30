@@ -54,25 +54,6 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	}//end __construct()
 
 	/**
-	 * The steps a flow would take for an object, and what each would do.
-	 *
-	 * @param string $flowId   The flow uuid.
-	 * @param string $register The object's register.
-	 * @param string $schema   The object's schema.
-	 * @param string $objectId The object's uuid.
-	 *
-	 * @return array{status: string, error?: string, steps: array<int, array<string, mixed>>}
-	 *
-	 * @throws DoesNotExistException When the flow or the object is out of the caller's reach.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
-	 */
-	#[\Override]
-	public function dryRun(string $flowId, string $register, string $schema, string $objectId): array {
-		return $this->dryRunObject(flowId: $flowId, ref: new ObjectRef(register: $register, schema: $schema, id: $objectId));
-	}//end dryRun()
-
-	/**
 	 * The steps a flow would take for the referenced object, and what each would do.
 	 *
 	 * @param string    $flowId The flow uuid.
@@ -84,8 +65,9 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
+	#[\Override]
 	public function dryRunObject(string $flowId, ObjectRef $ref): array {
-		[$document, $pins] = $this->flowDocument(flowId: $flowId);
+		$flow = $this->flowDocument(flowId: $flowId);
 
 		// A lookup, not a person opening the object: no audit-trail row, so the
 		// object does not land in anyone's recent list.
@@ -99,7 +81,7 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 			throw new DoesNotExistException('No such object');
 		}
 
-		return $this->walk(document: $document, object: $object, pins: $pins);
+		return $this->walk(flow: $flow, object: $object);
 	}//end dryRunObject()
 
 	/**
@@ -123,9 +105,7 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 		$object = new ObjectEntity();
 		$object->setObject($payload);
 
-		[$document, $pins] = $this->flowDocument(flowId: $flowId);
-
-		return $this->walk(document: $document, object: $object, pins: $pins);
+		return $this->walk(flow: $this->flowDocument(flowId: $flowId), object: $object);
 	}//end dryRunPayload()
 
 	/**
@@ -136,13 +116,13 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 *
 	 * @param string $flowId The flow uuid.
 	 *
-	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The document and the pins.
+	 * @return FlowDryRunDocument The document and the pins.
 	 *
 	 * @throws DoesNotExistException When the flow is out of the caller's reach.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
-	private function flowDocument(string $flowId): array {
+	private function flowDocument(string $flowId): FlowDryRunDocument {
 		// Throws for a flow outside the caller's organisation.
 		$flow = $this->lookups->flows->find(uuid: $flowId);
 
@@ -151,7 +131,7 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 			throw new DoesNotExistException('No such flow');
 		}
 
-		return [$document, ($flow->getPins() ?? [])];
+		return new FlowDryRunDocument(document: $document, pins: ($flow->getPins() ?? []));
 	}//end flowDocument()
 
 	/**
@@ -161,18 +141,18 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 * the step reports as `pinned`, so an expensive or irreversible step is
 	 * not even previewed while the author works on the steps after it.
 	 *
-	 * @param array<string, mixed> $document The flow document.
-	 * @param ObjectEntity         $object   The object, stored or an example.
-	 * @param array<string, mixed> $pins     The author's pinned step output, by step id.
+	 * @param FlowDryRunDocument $flow   The flow document and the author's pins.
+	 * @param ObjectEntity       $object The object, stored or an example.
 	 *
 	 * @return array{status: string, error?: string, steps: array<int, array<string, mixed>>}
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
-	private function walk(array $document, ObjectEntity $object, array $pins): array {
+	private function walk(FlowDryRunDocument $flow, ObjectEntity $object): array {
+		$document   = $flow->document;
 		$dispatcher = new PreviewStepDispatcher(registry: $this->walk->registry);
 		$start = new FlowRunStart(flow: $document, store: new FlowRunMarkingStore(run: new FlowRun()), subject: $object, dispatcher: $dispatcher);
-		$result = $this->walk->engine->run(start: $start->withContext(context: $this->dryRunContext(pins: $pins)));
+		$result = $this->walk->engine->run(start: $start->withContext(context: $this->dryRunContext(pins: $flow->pins)));
 
 		$log = (array)($result['log'] ?? []);
 		$answer = [
@@ -242,21 +222,30 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
 	private function steps(array $log, array $nodes): array {
-		$steps = [];
-		foreach ($log as $entry) {
-			$nodeId = (string)($entry['transition'] ?? '');
-			$steps[] = [
-				'nodeId' => $nodeId,
-				'type' => (string)($entry['type'] ?? ''),
-				'label' => ($nodes[$nodeId]['label'] ?? ''),
-				'status' => (string)($entry['status'] ?? ''),
-				'error' => ($entry['error'] ?? null),
-				'itemsIn' => (int)($entry['itemsIn'] ?? 0),
-				'itemsOut' => (int)($entry['itemsOut'] ?? 0),
-				'preview' => ($nodes[$nodeId]['preview'] ?? null),
-			];
-		}
-
-		return $steps;
+		return array_map(
+			static fn (array $entry): array => self::step(entry: $entry, node: ($nodes[(string)($entry['transition'] ?? '')] ?? [])),
+			array_values($log)
+		);
 	}//end steps()
+
+	/**
+	 * One run-log entry as a dry-run step, with the label and preview of its node.
+	 *
+	 * @param array $entry The run-log entry.
+	 * @param array $node  The node's label and preview, or empty.
+	 *
+	 * @return array The step.
+	 */
+	private static function step(array $entry, array $node): array {
+		return [
+			'nodeId' => (string)($entry['transition'] ?? ''),
+			'type' => (string)($entry['type'] ?? ''),
+			'label' => ($node['label'] ?? ''),
+			'status' => (string)($entry['status'] ?? ''),
+			'error' => ($entry['error'] ?? null),
+			'itemsIn' => (int)($entry['itemsIn'] ?? 0),
+			'itemsOut' => (int)($entry['itemsOut'] ?? 0),
+			'preview' => ($node['preview'] ?? null),
+		];
+	}//end step()
 }//end class

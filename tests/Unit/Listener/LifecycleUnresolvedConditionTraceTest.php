@@ -44,37 +44,37 @@ use OCA\OpenRegister\Service\Rules\RuleRunSubject;
 use OCA\OpenRegister\Service\Rules\RuleTrace;
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Listener\LifecycleValidationListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Listener\LifecycleAttempt
- * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
- * @uses \OCA\OpenRegister\Listener\LifecycleEdit
- * @uses \OCA\OpenRegister\Listener\LifecycleEditReader
- * @uses \OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess
- * @uses \OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWrite
- * @uses \OCA\OpenRegister\Service\Lifecycle\SchemaReading
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateMove
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAttempt
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
- * @uses \OCA\OpenRegister\Service\Rules\ConditionJudgement
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
- * @uses \OCA\OpenRegister\Service\Rules\RuleDescriptor
- * @uses \OCA\OpenRegister\Service\Rules\RuleRunSubject
- * @uses \OCA\OpenRegister\Service\Rules\RuleTrace
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- */
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleValidationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\SchemaReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionJudgement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleRunSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleTrace::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 class LifecycleUnresolvedConditionTraceTest extends TestCase {
 
 	/**

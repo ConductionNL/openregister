@@ -32,7 +32,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Every share of the given files that someone else owns, and that is not made with the new owner itself, is re-owned,
  * in chunks of 500, and the re-owned count is summed.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFileShareReowner::class)]
 final class ObjectFileShareReownerTest extends TestCase {

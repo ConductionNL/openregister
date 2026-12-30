@@ -24,7 +24,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Sentences of the object file move.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Repair\ObjectFileMoveCounts::class)]
 final class ObjectFileMoveCountsCoverageTest extends TestCase {

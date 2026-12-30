@@ -30,7 +30,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The mask forms of REQ-PIS-010: what each keeps, and when the placeholder wins.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
 class MaskFormTest extends TestCase {

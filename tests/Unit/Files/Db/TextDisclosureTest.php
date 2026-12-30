@@ -34,7 +34,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * TextDisclosure and TextDisclosureMapper::findByFileId().
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Db\TextDisclosure::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Db\TextDisclosureMapper::class)]

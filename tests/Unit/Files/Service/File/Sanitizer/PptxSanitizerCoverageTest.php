@@ -36,7 +36,6 @@ use ZipArchive;
 
 /**
  * A presentation with gaps in it is sanitised without losing what it has.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]

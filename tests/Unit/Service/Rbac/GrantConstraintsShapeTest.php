@@ -25,17 +25,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Rbac\ConstraintPoint;
 use OCA\OpenRegister\Service\Rbac\GrantConstraints;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Malformed constraints fail closed, and keys that are not rule lists pass through.
  *
  * The clock is fixed and every date carries an explicit offset.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses \OCA\OpenRegister\Service\Rbac\ConstraintPoint
- * @uses   \OCA\OpenRegister\Service\Rbac\ConstraintPoint
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ConstraintPoint::class)]
 class GrantConstraintsShapeTest extends TestCase {
 
 	/**

@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The NLGov rule catalogue: every rule once, each with a kind, deviations only where declared.
- *
- * @covers \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
 class NlGovRuleCatalogueTest extends TestCase {
 
 	/**
@@ -137,4 +137,39 @@ class NlGovRuleCatalogueTest extends TestCase {
 		$this->assertNotNull($catalogue->deviationOf(ruleId: '/core/uri-version'));
 		$this->assertNull($catalogue->deviationOf(ruleId: '/core/semver'));
 	}//end testTheInstanceAnswersAsTheStaticMethods()
+
+	/**
+	 * The rules equal the constant they replaced, rule for rule and in order.
+	 *
+	 * @return void
+	 */
+	public function testTheRulesEqualTheConstantTheyReplaced(): void {
+		$rules = NlGovRuleCatalogue::rules();
+
+		$this->assertCount(35, $rules);
+		$this->assertSame('c9ee7efcc8772002bca52a3b3213ca55bc69ea4c1ccc07758daa8c97f16c4d0d', hash('sha256', json_encode($rules, JSON_THROW_ON_ERROR)));
+	}
+
+	/**
+	 * Every rule has a known kind and a unique id, and rule() finds it by that id.
+	 *
+	 * @return void
+	 */
+	public function testEveryRuleHasAKnownKindAndIsFoundById(): void {
+		$kinds = [
+			NlGovRuleCatalogue::KIND_DOCUMENT,
+			NlGovRuleCatalogue::KIND_RESPONSE,
+			NlGovRuleCatalogue::KIND_FUNCTIONAL,
+			NlGovRuleCatalogue::KIND_MODULE,
+		];
+		$ids   = array_column(NlGovRuleCatalogue::rules(), 'id');
+
+		$this->assertSame($ids, array_values(array_unique($ids)));
+		foreach (NlGovRuleCatalogue::rules() as $rule) {
+			$this->assertContains($rule['kind'], $kinds, $rule['id']);
+			$this->assertSame($rule, NlGovRuleCatalogue::rule($rule['id']));
+		}
+
+		$this->assertNull(NlGovRuleCatalogue::rule('/core/no-such-rule'));
+	}
 }//end class

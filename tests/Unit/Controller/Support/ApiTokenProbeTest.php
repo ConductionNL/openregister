@@ -26,13 +26,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ApiTokenProbe;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The probe holds what it was given, untouched.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ApiTokenProbe
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ApiTokenProbe::class)]
 class ApiTokenProbeTest extends TestCase {
 	public function testHoldsEveryFieldAsGiven(): void {
 		$probe = new ApiTokenProbe(service: 'gitlab', token: 42, testsSavedToken: true, apiUrl: 'https://g/api/v4/');

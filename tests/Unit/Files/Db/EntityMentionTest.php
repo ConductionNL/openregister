@@ -29,7 +29,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * EntityMention.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Db\EntityMention::class)]
 class EntityMentionTest extends TestCase {

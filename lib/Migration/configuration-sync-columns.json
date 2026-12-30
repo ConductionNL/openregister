@@ -1,0 +1,54 @@
+{
+    "columns": {
+        "is_local": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": true,
+                "comment": "Whether this configuration is maintained locally (true) or imported from external source (false)"
+            }
+        ],
+        "sync_enabled": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": false,
+                "comment": "Whether automatic synchronization is enabled for this configuration"
+            }
+        ],
+        "sync_interval": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 24,
+                "comment": "Synchronization interval in hours"
+            }
+        ],
+        "last_sync_date": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null,
+                "comment": "Last time the configuration was synchronized with its source"
+            }
+        ],
+        "sync_status": [
+            "string",
+            {
+                "notnull": true,
+                "length": 20,
+                "default": "never",
+                "comment": "Status of the last synchronization attempt: success, failed, pending, never"
+            }
+        ],
+        "openregister": [
+            "string",
+            {
+                "notnull": false,
+                "length": 100,
+                "default": null,
+                "comment": "Required OpenRegister version using Composer notation (e.g., ^v8.14.0, ~1.2.0, >=1.0.0 <2.0.0)"
+            }
+        ]
+    }
+}

@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
 use OCA\OpenRegister\Service\Config\GitHubApiCall;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The method, path and body each kind of GitHub call carries.
- *
- * @covers \OCA\OpenRegister\Service\Config\GitHubApiCall
  */
+#[CoversClass(\OCA\OpenRegister\Service\Config\GitHubApiCall::class)]
 class GitHubApiCallTest extends TestCase {
 
 	/**
@@ -70,4 +70,17 @@ class GitHubApiCallTest extends TestCase {
 		$this->assertSame(expected: '/repos/acme/config/topics', actual: $call->path);
 		$this->assertSame(expected: '{"names":["openregister"]}', actual: $call->body);
 	}//end testAReplaceIsAPutWithItsBody()
+
+	/**
+	 * An update is a PATCH with its JSON body.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateIsAPatchWithItsBody(): void {
+		$call = GitHubApiCall::patch(path: '/repos/acme/config/git/refs/heads/main', body: '{"sha":"abc"}');
+
+		$this->assertSame(expected: 'PATCH', actual: $call->method);
+		$this->assertSame(expected: '/repos/acme/config/git/refs/heads/main', actual: $call->path);
+		$this->assertSame(expected: '{"sha":"abc"}', actual: $call->body);
+	}//end testAnUpdateIsAPatchWithItsBody()
 }//end class

@@ -59,7 +59,6 @@ use ZipArchive;
 
 /**
  * Runs given to {@see DocumentProcessingHandler::anonymizeEmlStructured()}.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]

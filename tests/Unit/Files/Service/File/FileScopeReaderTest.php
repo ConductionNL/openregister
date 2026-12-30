@@ -29,7 +29,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The Files answer to the Search file-scope port.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\FileScopeReader::class)]
 final class FileScopeReaderTest extends TestCase

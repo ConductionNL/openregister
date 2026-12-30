@@ -28,7 +28,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Golden in-PHP sort of the extraction listing.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionListing::class)]
 final class FileExtractionListingSortGoldenTest extends TestCase {

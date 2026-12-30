@@ -27,14 +27,14 @@ use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\ComplianceServiceRegistrar;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every Compliance entry is one alias, registered once, to the same class as before.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class ComplianceServiceBindingsTest extends TestCase {
 
 	/**
@@ -123,7 +123,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOtherServiceMapListsAComplianceId(): void {
-		$others = (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS);
+		$others = (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS);
 
 		$this->assertSame([], array_intersect_key(ComplianceServiceBindings::BINDINGS, $others));
 	}//end testNoOtherServiceMapListsAComplianceId()
