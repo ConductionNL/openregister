@@ -259,30 +259,6 @@ class UiController extends Controller {
 	}//end objects()
 
 	/**
-	 * Returns the standalone integrations view template.
-	 *
-	 * Used by the per-leaf screenshot harness so a single URL of the form
-	 * `/integrations/{register}/{schema}/{objectId}` lands on a Vue Router
-	 * route that mounts IntegrationsView.vue — bypassing ObjectDetails and
-	 * its legacy sub-resource plugin races.
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @NoCSRFRequired
-	 *
-	 * @phpstan-return TemplateResponse
-	 *
-	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
-	 *
-	 * @return TemplateResponse The SPA template response
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-1
-	 */
-	public function integrationsView(): TemplateResponse {
-		return $this->makeSpaResponse();
-	}//end integrationsView()
-
-	/**
 	 * Returns the tables page template.
 	 *
 	 * @NoAdminRequired
@@ -712,8 +688,7 @@ class UiController extends Controller {
 	 * Serves the Single Page Application template for
 	 * `/objects/{register}/{schema}/{id}`. Has its own action name (distinct
 	 * from `ui#objects`) so OC's `OC\Route\Router` duplicate-route-name guard
-	 * does not drop one of the two — same trick as `ui#integrationsView` at
-	 * `appinfo/routes.php`. See ConductionNL/openregister#1962.
+	 * does not drop one of the two. See ConductionNL/openregister#1962.
 	 *
 	 * @NoAdminRequired
 	 *

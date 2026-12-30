@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\AggregateVisibilities;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\AggregateVisibility;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;

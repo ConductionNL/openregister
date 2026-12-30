@@ -37,7 +37,7 @@ interface DerivedTranslationsInterface {
 	 *
 	 * @return int The number of derived rows marked.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	public function markDerivedTranslationsOutdated(TranslationSlot $source): int;
 }//end interface

@@ -39,6 +39,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Exception\ConditionGroupException;
+use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
+use OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
@@ -115,6 +118,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\QueryTooComplex;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
 use OCA\OpenRegister\Db\MagicMapper\PlanExecutor;
@@ -127,6 +131,7 @@ use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
 use OCA\OpenRegister\Db\MagicMapper\ScanRules;
 use OCA\OpenRegister\Db\MagicMapper\ScanSource;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
+use OCA\OpenRegister\Db\MagicMapper\ScanUnpivot;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
@@ -223,7 +228,7 @@ use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -1632,7 +1637,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @return list<array<string, mixed>>|null The rows, or null when the plan cannot run as one statement.
 	 *
-	 * @throws InvalidPlan When the plan names something the composer refuses.
+	 * @throws InvalidPlan     When the plan names something the composer refuses.
+	 * @throws QueryTooComplex When an unpivot scan passes the plan's column cap.
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
 	 */
@@ -1640,10 +1646,13 @@ class MagicMapper extends AbstractObjectMapper implements
 		$platform = (string) $this->db->getDatabaseProvider();
 		$resolver = $this->planResolver(platform: $platform);
 		$lenses   = new ScanListLenses(healer: $this->getMetadataColumnHealer(), owner: $this->userSession->getUser()?->getUID());
+		$columns  = $this->planColumns();
+		$dialect  = new ScanTable(name: '', platform: $platform);
+		$unpivot  = new ScanUnpivot(columns: $columns, dialect: $dialect);
 		$executor = new PlanExecutor(
 			resolve: static fn (Scan $scan): ?ResolvedScan => $resolver->resolve(scan: $scan),
-			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses), columns: $this->planColumns()),
-			dialect: new ScanTable(name: '', platform: $platform),
+			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses), columns: $columns, unpivot: $unpivot),
+			dialect: $dialect,
 			run: fn (string $sql, array $bindings): array => $this->db->executeQuery($sql, $bindings)->fetchAll()
 		);
 
@@ -1967,7 +1976,7 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		try {
 			return $this->countMatching(query: $query, target: $target);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			// Fail loud (design intent): never degrade a filter on an encrypted
 			// property, or a refused `_where` tree, to a silent count of 0.
 			throw $e;
@@ -16402,7 +16411,7 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		try {
 			return $this->searchObjectsInRegisterSchemaTable(table: $this->soleTable(registerId: $refs[0], schemaId: $refs[1]), query: $query);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			throw $e;
 		} catch (\Exception $e) {
 			return $this->unresolvedSearch(error: $e);
@@ -16664,7 +16673,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		try {
 			$table = $this->soleTable(registerId: $refs[0], schemaId: $refs[1]);
 			return $this->countObjectsInRegisterSchemaTable(query: $query, register: $table->register, schema: $table->schema);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			throw $e;
 		} catch (\Exception $e) {
 			return $this->unresolvedCount(error: $e);
@@ -17762,7 +17771,7 @@ class MagicMapper extends AbstractObjectMapper implements
 				register: $pair['register'],
 				schema: $pair['schema']
 			);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			// Fail loud: never silently drop a schema from the total because its
 			// count hit an encrypted-field filter or a refused `_where` tree.
 			throw $e;

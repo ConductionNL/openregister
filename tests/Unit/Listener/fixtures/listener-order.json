@@ -123,6 +123,7 @@
 		"OCA\\OpenRegister\\Listener\\SearchIndexListener",
 		"OCA\\OpenRegister\\Listener\\TranslationProjectionListener",
 		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupePruneListener",
+		"OCA\\OpenRegister\\Notifications\\Listener\\ObjectNotificationDismissListener",
 		"OCA\\OpenRegister\\Listener\\WatcherPruneListener",
 		"OCA\\OpenRegister\\Listener\\ReadStatePruneListener",
 		"OCA\\OpenRegister\\Listener\\ObjectChunksPruneListener",
