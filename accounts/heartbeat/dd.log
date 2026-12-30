@@ -3078,3 +3078,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T07:13:59Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:21:03Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:28:00Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:32:03Z dd-1 end ConductionNL/portaliq#5264 built open-invoice cards in parallel with dd-8 (#5944); dropped mine, gave #5944 the shillinq PDF/UBL field names
+- 2026-12-30T07:32:03Z dd-1 end ConductionNL/portaliq#5772 server side on feature/5772/client-sign-in-link-settings (90a88929): operator-only GET/PUT client-signin, 9 unit tests; screen and Playwright next, claim kept
+- 2026-12-30T07:32:03Z dd-1 run-end 18m reason:other: 45-minute run used, story continued with claim kept stories:ConductionNL/portaliq#5264,ConductionNL/portaliq#5772
