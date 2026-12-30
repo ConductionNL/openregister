@@ -38,11 +38,14 @@ final class FlowTimerSubjects {
 	 * @param TaskMapperInterface  $tasks       The task table, for the projection and the subject read.
 	 * @param TaskServiceInterface $taskService Applies enforcing outcomes as named task actions.
 	 * @param IEventDispatcher     $dispatcher  Raises the fired transitions.
+	 * @param LifecycleTimerOutcome|null $objects Applies a lifecycle timer's transition to its object; null
+	 *                                            leaves object subjects advisory.
 	 */
 	public function __construct(
 		public readonly TaskMapperInterface $tasks,
 		public readonly TaskServiceInterface $taskService,
 		public readonly IEventDispatcher $dispatcher,
+		public readonly ?LifecycleTimerOutcome $objects = null,
 	) {
 	}//end __construct()
 }//end class
