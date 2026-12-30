@@ -3849,6 +3849,7 @@ Service/Query/PropertyReadGuard.php,42,Service,Service,Service/Query/PropertyRea
 Service/Query/RelatedRowAccess.php,73,Service,Service,Service/Query/RelatedRowAccess.php,0,,Core
 Service/Query/RelatedRowColumnSql.php,76,Service,Service,Service/Query/RelatedRowColumnSql.php,0,,Core
 Service/Query/RelatedRowExistsClause.php,249,Service,Service,Service/Query/RelatedRowExistsClause.php,0,,Core
+Service/Query/RelatedRowFieldCheck.php,28,Service,Service,Service/Query/RelatedRowFieldCheck.php,0,,Core
 Service/Query/RelatedRowFilter.php,14,Service,Service,Service/Query/RelatedRowFilter.php,0,,Core
 Service/Query/RelatedRowFilterParser.php,153,Service,Service,Service/Query/RelatedRowFilterParser.php,0,,Core
 Service/Query/RelatedRowQueryApplier.php,99,Service,Service,Service/Query/RelatedRowQueryApplier.php,3,,Core
