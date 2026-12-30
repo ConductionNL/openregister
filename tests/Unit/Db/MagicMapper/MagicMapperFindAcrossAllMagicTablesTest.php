@@ -115,6 +115,13 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	private bool $fullRowFetchFails = false;
 
 	/**
+	 * Tables whose full-row fetch fails, as if they could not be read.
+	 *
+	 * @var string[]
+	 */
+	private array $unreadableTables = [];
+
+	/**
 	 * Every SQL string passed to IDBConnection::prepare().
 	 *
 	 * @var string[]
@@ -151,6 +158,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->tableRows = [];
 		$this->extraCatalogueRows = [];
 		$this->fullRowFetchFails = false;
+		$this->unreadableTables = [];
 		$this->preparedSql = [];
 		$this->boundValues = [];
 		$this->magicTableSelects = 0;
@@ -430,6 +438,10 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				// the same row here — it must NOT double-count as a second
 				// full-row select.
 				$selectedFullRow = in_array('*', ($state['select'] ?? []), true);
+				if ($selectedFullRow === true && in_array($state['table'], $this->unreadableTables, true) === true) {
+					throw new \RuntimeException('table unreadable');
+				}
+
 				if ($selectedFullRow === true && $this->fullRowFetchFails === true) {
 					throw new \RuntimeException('connection lost');
 				}
@@ -792,6 +804,23 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$first = $this->boundValues[array_key_first(array_filter($this->preparedSql, static fn (string $sql): bool => str_contains($sql, 'hit_rank')))];
 		$this->assertSame([$uuid, -1, $uuid, $uuid, $uuid], array_column(array_slice(array_values($first), 0, 5), 0));
 	}//end testAUuidShapedSlugInALaterChunkIsFoundInOnePass()
+
+	/**
+	 * When the uuid holder cannot be read, a readable row whose slug equals the uuid
+	 * still answers: the any-column pass runs again rather than reporting a miss.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableUuidHolderDoesNotHideAReadableSlugHolder(): void {
+		$uuid = '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d11';
+		$this->givenLiveTable(registerId: 1, schemaId: 1, rows: [$this->row(id: 3, uuid: '33333333-3333-4333-8333-333333333333', slug: $uuid, uri: 'u-3')]);
+		$this->unreadableTables[] = $this->givenLiveTable(registerId: 2, schemaId: 1, rows: [$this->row(id: 4, uuid: $uuid, slug: 'holder', uri: 'u-4')]);
+
+		$result = $this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame('33333333-3333-4333-8333-333333333333', $result['object']->getUuid());
+		$this->assertSame(1, $result['register']->getId());
+	}//end testAnUnreadableUuidHolderDoesNotHideAReadableSlugHolder()
 
 	/**
 	 * An object is found by its slug.
