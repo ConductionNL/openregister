@@ -40,6 +40,7 @@ use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionPlatform;
 use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionRecords;
 use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionTransports;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferAttemptInterface;
+use OCA\OpenRegister\Service\Edepot\TransferAttempt;
 use OCA\OpenRegister\Service\Edepot\TransferListRunInterface;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordStoreInterface;
@@ -282,7 +283,8 @@ class TransferExecutionJob extends QueuedJob {
 	private function attempt(TransferAttemptRun $run): void {
 		try {
 			$transport = $this->resolveTransport();
-			$run->list = $this->transferService->executeAttempt(transferList: $run->list, transport: $transport, attempt: $run->attempt);
+			$attempt   = new TransferAttempt(number: $run->attempt, transport: $transport);
+			$run->list = $this->transferService->executeAttempt(transferList: $run->list, attempt: $attempt);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				message: '[TransferExecutionJob] Attempt threw: ' . $e->getMessage(),
