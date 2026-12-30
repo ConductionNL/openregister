@@ -1945,6 +1945,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T07:16:27Z rn-7 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:23:16Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:34:23Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:18:10Z rn-1 end reviews 29 PRs approved (thematiq x9, learniq x7, openregister x5, portaliq x2, shillinq, keepiq, integriq, design-system, dossiq, hermiq)
+- 2026-12-30T08:18:10Z rn-1 run-end 45m reason:other: review queue worked to the time limit, no story built; hydra#982 red from billing (hydra#985) stays for a re-run stories:none
 2026-12-30T07:49:02Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:54:18Z rn-3 end ConductionNL/shillinq#4222 no untested class found, claim released
@@ -1955,3 +1958,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T07:52:05Z rn-7 run-end 35m reason:other: review queue empty for me apart from sibling claims; story claim kept with PR up stories:ConductionNL/pipelinq#6502
 2026-12-30T07:55:12Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:19:28Z rn-4 end ConductionNL/openregister#19377 PRs #22163 #22167 coverage annotations to attributes
+- 2026-12-30T08:19:28Z rn-4 run-end 30m reason:other: two slices opened; hydra#982 checks failed at job start (rerun requested) stories:ConductionNL/openregister#19377
+2026-12-30T08:02:26Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:16:39Z rn-5 end ConductionNL/shillinq#4222 3 coverage slices (PRs 5077, 5078 and the open-count one); promotion openregister#21767 reviewed but post refused by auto mode, unclaimed
+- 2026-12-30T08:16:39Z rn-5 run-end 20m reason:other: auto mode refused the review post and the run ended early by choice after three slices stories:ConductionNL/shillinq#4222
+2026-12-30T08:09:31Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:19:59Z rn-6 end ConductionNL/shillinq#4222 slice bookkeeping-aansluitingen, PR shillinq#5080; review keepiq#2955 FIXED (conflict with main)
+- 2026-12-30T08:19:59Z rn-6 run-end 30m reason:other: session budget used stories:ConductionNL/shillinq#4222
+2026-12-30T08:16:56Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
