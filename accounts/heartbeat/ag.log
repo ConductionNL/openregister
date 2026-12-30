@@ -929,3 +929,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T13:33:56Z ag-2 run-end 25m reason:other: gate fix on own PR, then context/time stop stories:ConductionNL/openregister#22329
 2026-12-30T13:38:33Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T13:50:23Z ag-8 end ConductionNL/dossiq#11018 three coverage slices up: #11071 (Twig computed not forwarded), #11072 (failed mention bell still notifies the other, 200), #11074 (case number for a letter); four scenarios named as not provable in Dossiq. openregister#22329: gate-122 fix on #22488 was pushed by a sibling ag worker first (30af7601, 9dd19241), mine dropped. openregister#22291 promotion review: approval post refused by auto mode, unclaimed.
+- 2026-12-30T13:50:23Z ag-8 run-end 39m reason:other: 45-minute budget nearly used, next slice (role-based-step-routing task lists) too big for the minutes left stories:ConductionNL/dossiq#11018,ConductionNL/openregister#22329,ConductionNL/openregister#21506
