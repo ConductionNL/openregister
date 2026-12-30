@@ -1657,3 +1657,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T17:45:11Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:58:35Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:15:45Z cb-4 end ConductionNL/integriq#5159 six scenario-link slices up as PRs 6000-6008; openregister#22639 approved, buildiq#2925 fixed and handed back
+2026-12-30T18:15:45Z cb-4 run-end 18m reason:other: context window nearly full after six PRs and two promotion reviews stories:ConductionNL/integriq#5159
