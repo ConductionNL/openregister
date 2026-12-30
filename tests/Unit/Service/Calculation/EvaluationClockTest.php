@@ -30,10 +30,10 @@ class EvaluationClockTest extends TestCase {
 	public function testAFixedClockAnswersItsInstant(): void {
 		$at = new DateTimeImmutable('2027-01-15T17:00:00+00:00');
 
-		$this->assertSame($at, (new EvaluationClock(fixed: $at))->now());
+		$this->assertSame(expected: $at, actual: (new EvaluationClock(fixed: $at))->now());
 
 		$before = time();
-		$this->assertGreaterThanOrEqual($before, (new EvaluationClock())->now()->getTimestamp());
+		$this->assertGreaterThanOrEqual(expected: $before, actual: (new EvaluationClock())->now()->getTimestamp());
 	}//end testAFixedClockAnswersItsInstant()
 
 	/**
@@ -42,9 +42,9 @@ class EvaluationClockTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEvaluatorAtAClockReadsNowFromIt(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$evaluator = new CalculationEvaluator(new PlaceholderResolver($session));
+		$evaluator = new CalculationEvaluator(placeholders: new PlaceholderResolver(userSession: $session));
 
 		$due        = (new DateTimeImmutable('now'))->modify('+20 days')->setTime(12, 0);
 		$expression = ['dateDiff' => ['from' => 'now', 'to' => ['prop' => '@self.dueDate'], 'unit' => 'days']];
@@ -52,7 +52,7 @@ class EvaluationClockTest extends TestCase {
 
 		$later = $evaluator->atClock(clock: new EvaluationClock(fixed: $due->modify('-5 days')));
 
-		$this->assertSame(5, $later->evaluate($object, $expression));
-		$this->assertGreaterThanOrEqual(19, $evaluator->evaluate($object, $expression));
+		$this->assertSame(expected: 5, actual: $later->evaluate(object: $object, expression: $expression));
+		$this->assertGreaterThanOrEqual(expected: 19, actual: $evaluator->evaluate(object: $object, expression: $expression));
 	}//end testAnEvaluatorAtAClockReadsNowFromIt()
 }//end class
