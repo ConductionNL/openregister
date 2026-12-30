@@ -35,6 +35,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedExtras;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
@@ -58,6 +59,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ReportSectionSource::class)]
 #[UsesClass(HtmlReportWriter::class)]
 #[UsesClass(SpreadsheetReportWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 final class ReportTemplateAuditChainTest extends TestCase {
 
 	/**
@@ -111,7 +113,7 @@ final class ReportTemplateAuditChainTest extends TestCase {
 			return ['bytes' => '', 'mime' => 'text/html', 'filename' => 'report.html'];
 		});
 		$generator = new ReportTemplateGenerator(
-			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
+			new ReportRowSections(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)))),
 			$render,
 			new ReportTemplateServices(),
 			new ReportGroupedExtras(),

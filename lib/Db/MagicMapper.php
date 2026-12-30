@@ -205,6 +205,7 @@ use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\Exception as DbException;
 use OCP\DB\IResult;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -1402,6 +1403,24 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		return $sql.$this->columnSql()->check(type: (string)$definition['type'], name: (string)$definition['name']);
 	}//end buildAddColumnSql()
+
+	/**
+	 * Whether a table exists, answered from SQLite's own catalogue; null elsewhere.
+	 *
+	 * @param string $fullTableName The table name with its prefix.
+	 *
+	 * @return bool|null The answer on SQLite, null on other databases.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
+	 */
+	#[\Override]
+	public function sqliteTableExists(string $fullTableName): ?bool {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === false) {
+			return null;
+		}
+
+		return (new SqliteCatalogue(db: $this->db))->tableExists(fullTableName: $fullTableName);
+	}//end sqliteTableExists()
 
 	/**
 	 * The DEFAULT (and NOT NULL) tail of an ADD COLUMN statement, empty without a default.
@@ -6331,7 +6350,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		$keys = $this->identifierKeyParams(qb: $qb, identifier: $lookup->identifier);
 		$qb->where(
 			$qb->expr()->orX(
-				...array_map(static fn (string $column, string $named): string => $qb->expr()->eq($column, $named), array_keys($keys), $keys),
+				...array_map(static fn (string $column, IParameter $named): string => $qb->expr()->eq($column, $named), array_keys($keys), $keys),
 				...$this->identifierTextMatches(qb: $qb, identifier: $lookup->identifier)
 			)
 		);
@@ -6347,14 +6366,15 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @param IQueryBuilder $qb         The query the parameters bind to.
 	 * @param string|int    $identifier The identifier to look up.
 	 *
-	 * @return array<string, string> Named parameter per qualified column name.
+	 * @return array<string, IParameter> Named parameter per qualified column name, kept as a
+	 *                                   parameter so the builder does not quote it as a column.
 	 */
 	private function identifierKeyParams(IQueryBuilder $qb, string|int $identifier): array {
 		$prefix = 't.' . self::METADATA_PREFIX;
 
 		return [
-			$prefix . 'id' => (string) $qb->createNamedParameter(($this->identifierAsId(identifier: $identifier) ?? -1), IQueryBuilder::PARAM_INT),
-			$prefix . 'uuid' => (string) $qb->createNamedParameter($identifier, IQueryBuilder::PARAM_STR),
+			$prefix . 'id' => $qb->createNamedParameter(($this->identifierAsId(identifier: $identifier) ?? -1), IQueryBuilder::PARAM_INT),
+			$prefix . 'uuid' => $qb->createNamedParameter($identifier, IQueryBuilder::PARAM_STR),
 		];
 	}//end identifierKeyParams()
 

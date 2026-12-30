@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Middleware\MatchedErrorTemplate;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A value right after `'` or `"` is quoted; any other value is not.
- *
- * @covers \OCA\OpenRegister\Middleware\MatchedErrorTemplate
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\MatchedErrorTemplate::class)]
 class MatchedErrorTemplateTest extends TestCase {
 
 	/**

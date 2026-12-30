@@ -23,13 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\NominationDerivation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\NominationDerivation
- */
+#[CoversClass(NominationDerivation::class)]
 class ArchivalNominationServiceGraphFinalTest extends TestCase {
 
 	/**

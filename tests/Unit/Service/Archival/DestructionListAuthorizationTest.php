@@ -29,15 +29,14 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use ReflectionClassConstant;
 use RuntimeException;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class DestructionListAuthorizationTest extends TestCase {
 
 	/**

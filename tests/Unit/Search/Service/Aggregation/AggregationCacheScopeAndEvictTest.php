@@ -31,14 +31,14 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregationCache
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot::class)]
 final class AggregationCacheScopeAndEvictTest extends TestCase {
 
 	private function aggregationCache(ICache $cache, ?string $orgUuid, ?LoggerInterface $logger = null): AggregationCache {

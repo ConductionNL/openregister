@@ -25,18 +25,18 @@ use OCA\OpenRegister\Service\Gdpr\Erasure\SubjectPartyCounter;
 use OCA\OpenRegister\Service\Gdpr\SubjectMatch;
 use OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\CoSubjectProbe
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Dto\DeletionAnalysis
- * @uses \OCA\OpenRegister\Dto\DeletionEffects
- * @uses \OCA\OpenRegister\Service\Gdpr\SubjectMatch
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\CoSubjectProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionEffects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\SubjectMatch::class)]
 final class DeletionWalkAndCoSubjectTest extends TestCase {
 
 	public function testWalkCollectsTargetsAndStaysDeletableWithoutBlockers(): void {

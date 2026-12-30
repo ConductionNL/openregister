@@ -116,7 +116,7 @@ class ToolReachResolver implements ToolReachLevels {
 	 * @spec openspec/specs/agent-capability-reach/spec.md#requirement-an-undeclared-or-unrecognised-reach-resolves-to-external
 	 */
 	private static function inferFromId(string $toolId): string {
-		$verb = ToolGrantCodec::derivedActionOf(id: $toolId);
+		$verb = (new ToolGrantCodec())->derivedActionOf(id: $toolId);
 		if ($verb === null) {
 			return self::REACH_EXTERNAL;
 		}

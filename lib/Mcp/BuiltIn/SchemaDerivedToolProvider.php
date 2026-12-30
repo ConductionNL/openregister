@@ -97,6 +97,13 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	private readonly DerivedToolInvocation $invocation;
 
 	/**
+	 * Splits tool ids.
+	 *
+	 * @var ToolGrantCodec
+	 */
+	private readonly ToolGrantCodec $toolGrantCodec;
+
+	/**
 	 * Constructor.
 	 *
 	 * `$schemaEntries` is a `list<array{schema: Schema, register: Register|null}>`
@@ -119,6 +126,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 		$this->logger = $services->logger;
 		$this->descriptors = new DerivedToolDescriptors(appId: $appId);
 		$this->invocation = new DerivedToolInvocation(services: $services);
+		$this->toolGrantCodec = new ToolGrantCodec();
 	}//end __construct()
 
 	/**
@@ -425,7 +433,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @return array{slug: string, verb: string}|null Null for another app's id or an unknown verb.
 	 */
 	private function parseToolId(string $toolId): ?array {
-		$parts = ToolGrantCodec::segmentsOf(id: $toolId);
+		$parts = $this->toolGrantCodec->segmentsOf(id: $toolId);
 		if (count($parts) < 3) {
 			return null;
 		}
