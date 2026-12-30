@@ -54,14 +54,14 @@ class LifecycleScheduleRealTimerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->store = new InMemoryTimerStore(db: $this->createMock(IDBConnection::class));
-		$definitions = $this->createMock(FlowTimerDefinitionStore::class);
+		$this->store = new InMemoryTimerStore(db: $this->createMock(originalClassName: IDBConnection::class));
+		$definitions = $this->createMock(originalClassName: FlowTimerDefinitionStore::class);
 		$definitions->method('calendars')->willReturn(self::calendars());
 		$definitions->method('ladders')->willReturn([]);
 		$calculator = new SlaCalculator();
 		$service = new FlowTimerService(
-			storage: new FlowTimerStorage(timers: $this->store->timerMapper(), fires: $this->store->fireMapper(), events: $this->store->eventMapper(), db: $this->createMock(IDBConnection::class)),
-			subjects: new FlowTimerSubjects(tasks: $this->store->taskMapper(), taskService: $this->createMock(TaskService::class), dispatcher: $this->createMock(IEventDispatcher::class), objects: null),
+			storage: new FlowTimerStorage(timers: $this->store->timerMapper(), fires: $this->store->fireMapper(), events: $this->store->eventMapper(), db: $this->createMock(originalClassName: IDBConnection::class)),
+			subjects: new FlowTimerSubjects(tasks: $this->store->taskMapper(), taskService: $this->createMock(originalClassName: TaskService::class), dispatcher: $this->createMock(originalClassName: IEventDispatcher::class), objects: null),
 			arithmetic: new FlowTimerArithmetic(
 				calendars: new WorkingCalendarService(definitions: $definitions),
 				calculator: $calculator,
@@ -111,10 +111,10 @@ class LifecycleScheduleRealTimerTest extends TestCase {
 		$object->setOrganisation('org-1');
 		$step = new LifecycleScheduleStep(object: $object, name: 'close-booking', moment: $moment, timer: null, now: new DateTimeImmutable('2026-12-28T10:00:00Z'), reason: null);
 
-		self::assertSame('armed', $this->timers->arm($step, $moment));
+		self::assertSame(expected: 'armed', actual: $this->timers->arm($step, $moment));
 
 		$armed = array_values($this->store->timers);
-		self::assertCount(1, $armed);
-		self::assertSame($moment->getTimestamp(), $armed[0]->getFireAt()?->getTimestamp());
+		self::assertCount(expectedCount: 1, haystack: $armed);
+		self::assertSame(expected: $moment->getTimestamp(), actual: $armed[0]->getFireAt()?->getTimestamp());
 	}//end testTheArmedTimerFiresAtTheDeclaredMoment()
 }//end class
