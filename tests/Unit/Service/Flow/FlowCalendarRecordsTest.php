@@ -53,7 +53,7 @@ class FlowCalendarRecordsTest extends TestCase {
 	 */
 	private function recordsOver(array $objects): FlowCalendarRecords {
 		$calls   = $this->calls;
-		$service = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$service = $this->createMock(type: ObjectOperationsInterface::class);
 		$service->method('findAll')->willReturnCallback(
 			static function (array $config=[], bool $_rbac=true, bool $_multitenancy=true) use ($calls, $objects): array {
 				$calls->append(['config' => $config, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy]);
@@ -62,7 +62,7 @@ class FlowCalendarRecordsTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($service);
 
 		return new FlowCalendarRecords(container: $container);

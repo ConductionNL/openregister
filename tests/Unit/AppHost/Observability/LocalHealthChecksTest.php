@@ -43,10 +43,10 @@ class LocalHealthChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testStorageTypesAnswerWithTheStorageProbe(): void {
-		$storage = $this->createMock(originalClassName: StorageHealthChecks::class);
+		$storage = $this->createMock(type: StorageHealthChecks::class);
 		$storage->expects($this->once())->method('database')->willReturn(['status' => 'ok', 'check' => 'db']);
 		$storage->expects($this->once())->method('filesystem')->willReturn(['status' => 'fail', 'check' => 'fs']);
-		$appState = $this->createMock(originalClassName: AppStateHealthChecks::class);
+		$appState = $this->createMock(type: AppStateHealthChecks::class);
 		$appState->expects($this->never())->method('appEnabled');
 
 		$checks = new LocalHealthChecks($storage, $appState);
@@ -61,8 +61,8 @@ class LocalHealthChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAppEnabledAsksAboutTheNamedApp(): void {
-		$storage = $this->createMock(originalClassName: StorageHealthChecks::class);
-		$appState = $this->createMock(originalClassName: AppStateHealthChecks::class);
+		$storage = $this->createMock(type: StorageHealthChecks::class);
+		$appState = $this->createMock(type: AppStateHealthChecks::class);
 		$appState->expects($this->once())->method('appEnabled')->with('openregister')->willReturn(['status' => 'ok']);
 
 		$descriptor = new HealthCheckDescriptor('or', 'appEnabled', 'critical', new HealthCheckTarget(app: 'openregister'));
@@ -76,8 +76,8 @@ class LocalHealthChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAppConfigGetsTheCallingAppAndTheDescriptor(): void {
-		$storage = $this->createMock(originalClassName: StorageHealthChecks::class);
-		$appState = $this->createMock(originalClassName: AppStateHealthChecks::class);
+		$storage = $this->createMock(type: StorageHealthChecks::class);
+		$appState = $this->createMock(type: AppStateHealthChecks::class);
 		$descriptor = new HealthCheckDescriptor('key', 'appConfig', 'warning', new HealthCheckTarget(key: 'api_url', assert: 'nonEmpty'));
 		$appState->expects($this->once())->method('appConfig')->with('myapp', $descriptor)->willReturn(['status' => 'fail']);
 
@@ -90,9 +90,9 @@ class LocalHealthChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownTypeIsNotAnsweredLocally(): void {
-		$storage = $this->createMock(originalClassName: StorageHealthChecks::class);
+		$storage = $this->createMock(type: StorageHealthChecks::class);
 		$storage->expects($this->never())->method($this->anything());
-		$appState = $this->createMock(originalClassName: AppStateHealthChecks::class);
+		$appState = $this->createMock(type: AppStateHealthChecks::class);
 		$appState->expects($this->never())->method($this->anything());
 
 		$this->assertNull((new LocalHealthChecks($storage, $appState))->run('myapp', new HealthCheckDescriptor('remote', 'http', 'warning')));

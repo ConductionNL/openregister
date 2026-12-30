@@ -151,11 +151,11 @@ final class DeckCardFieldReaderTest extends TestCase {
 	 * @return DeckCardFieldReader
 	 */
 	private function reader(int $debugCalls): DeckCardFieldReader {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->exactly(count: $debugCalls))->method('debug');
 		$runtime = new LinkServiceRuntime(
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			appManager: $this->createMock(type: IAppManager::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			logger: $logger
 		);
 

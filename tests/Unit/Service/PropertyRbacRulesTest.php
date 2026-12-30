@@ -46,8 +46,8 @@ final class PropertyRbacRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testConstructorExposesCollaborators(): void {
-		$matcher = $this->createMock(originalClassName: ConditionMatcher::class);
-		$states  = $this->createMock(originalClassName: FieldRulesSourceInterface::class);
+		$matcher = $this->createMock(type: ConditionMatcher::class);
+		$states  = $this->createMock(type: FieldRulesSourceInterface::class);
 
 		$rules = new PropertyRbacRules(conditionMatcher: $matcher, stateFieldRules: $states);
 
@@ -63,7 +63,7 @@ final class PropertyRbacRulesTest extends TestCase {
 	 */
 	public function testWriteOnlyIsCachedForTheSameLogger(): void {
 		$rules  = $this->rules();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->assertSame(expected: $rules->writeOnly(logger: $logger), actual: $rules->writeOnly(logger: $logger));
 	}
@@ -75,8 +75,8 @@ final class PropertyRbacRulesTest extends TestCase {
 	 */
 	public function testWriteOnlyIsRebuiltForAnotherLogger(): void {
 		$rules  = $this->rules();
-		$first  = $this->createMock(originalClassName: LoggerInterface::class);
-		$second = $this->createMock(originalClassName: LoggerInterface::class);
+		$first  = $this->createMock(type: LoggerInterface::class);
+		$second = $this->createMock(type: LoggerInterface::class);
 
 		$forFirst  = $rules->writeOnly(logger: $first);
 		$forSecond = $rules->writeOnly(logger: $second);
@@ -102,7 +102,7 @@ final class PropertyRbacRulesTest extends TestCase {
 		);
 		$schema->setConfiguration([Schema::WRITEONLY_PATHS_ANNOTATION => ['cfg.secret']]);
 
-		$stripped = $this->rules()->writeOnly(logger: $this->createMock(originalClassName: LoggerInterface::class))->strip(
+		$stripped = $this->rules()->writeOnly(logger: $this->createMock(type: LoggerInterface::class))->strip(
 			schema: $schema,
 			object: ['name' => 'Ada', 'token' => 'abc', 'cfg' => ['secret' => 's3', 'keep' => 1]]
 		);
@@ -117,8 +117,8 @@ final class PropertyRbacRulesTest extends TestCase {
 	 */
 	private function rules(): PropertyRbacRules {
 		return new PropertyRbacRules(
-			conditionMatcher: $this->createMock(originalClassName: ConditionMatcher::class),
-			stateFieldRules: $this->createMock(originalClassName: FieldRulesSourceInterface::class)
+			conditionMatcher: $this->createMock(type: ConditionMatcher::class),
+			stateFieldRules: $this->createMock(type: FieldRulesSourceInterface::class)
 		);
 	}
 }

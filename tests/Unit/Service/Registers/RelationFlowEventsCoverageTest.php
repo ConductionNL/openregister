@@ -45,10 +45,10 @@ class RelationFlowEventsCoverageTest extends TestCase {
 	 */
 	public function testRelationDecisionDispatchesItsEvent(): void {
 		$relation = new EntityRelation();
-		$user     = $this->createMock(originalClassName: IUser::class);
+		$user     = $this->createMock(type: IUser::class);
 		$captured = null;
 
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->expects($this->once())->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use (&$captured): void {
 				$captured = $event;
@@ -70,7 +70,7 @@ class RelationFlowEventsCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherEntityIsRefusedBeforeDispatch(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
 
 		$this->expectException(exception: InvalidArgumentException::class);
@@ -86,7 +86,7 @@ class RelationFlowEventsCoverageTest extends TestCase {
 	 */
 	public function testFlowRunEndingDispatchesItsEvent(): void {
 		$captured   = null;
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->expects($this->once())->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use (&$captured): void {
 				$captured = $event;
