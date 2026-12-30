@@ -5619,7 +5619,7 @@
   "lib/Search/Service/Reporting/ReportGroupLabel.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "1593afed0e7d"},
   "lib/Search/Service/Reporting/ReportGroupRanking.php": {"c": [11, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 138, "s": [0, 0, 0], "sha": "c18fa41c9e7c"},
   "lib/Search/Service/Reporting/ReportGroupShaping.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 57, "s": [0, 0, 0], "sha": "e2e0cc451d0a"},
-  "lib/Search/Service/Reporting/ReportGroupedColumns.php": {"c": [35, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 68, "s": [20, 0, 0], "sha": "b3a6f1d9bfaa"},
+  "lib/Search/Service/Reporting/ReportGroupedColumns.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 76, "s": [0, 0, 0], "sha": "4eaf62788c79"},
   "lib/Search/Service/Reporting/ReportGroupedExtras.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "9c61b675f2c0"},
   "lib/Search/Service/Reporting/ReportGroupedSection.php": {"c": [0, 0, 0], "i": [27, 0, 0], "lang": "php", "loc": 103, "s": [49, 0, 0], "sha": "a342c4e65133"},
   "lib/Search/Service/Reporting/ReportGroupedTable.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 100, "s": [16, 0, 0], "sha": "b2f118e6f97f"},
