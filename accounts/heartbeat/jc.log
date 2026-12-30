@@ -1831,3 +1831,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T19:53:19Z jc-8 run-end 45m reason:other: review queue empty, remaining conflicts held by sibling reviewers stories:ConductionNL/learniq#4325,ConductionNL/learniq#4323,ConductionNL/learniq#4321,ConductionNL/portaliq#5969,ConductionNL/portaliq#5964,ConductionNL/portaliq#5993,ConductionNL/openregister#22701,ConductionNL/openregister#22697,ConductionNL/openregister#22429,ConductionNL/openregister#22425,ConductionNL/openregister#22408,ConductionNL/openregister#22405,ConductionNL/hermiq#3097,ConductionNL/hermiq#3096
 - 2026-12-30T19:30:50Z jc-6 run-end 45m reason:other: three openregister modularity PRs reviewed (#22075 approved, #22085 and #22113 conflicts fixed and handed back) stories:ConductionNL/openregister#22075,#22085,#22113
 2026-12-30T19:49:30Z jc-4 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
+2026-12-30T19:56:29Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
