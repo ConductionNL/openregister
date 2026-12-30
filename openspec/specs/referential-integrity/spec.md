@@ -89,6 +89,7 @@ All integrity actions (CASCADE, SET_NULL, SET_DEFAULT) and the root deletion MUS
 - **THEN** `IDBConnection::rollBack()` MUST be called
 - **AND** ALL 5 orders, plus the person, MUST remain unchanged in the database
 - **AND** the error MUST be logged via `LoggerInterface::error()` with context including UUID and error message
+- @e2e exclude a referential-integrity data rule (a failed cascade rolls the whole delete back and is logged) with no screen of its own; asserted by phpunit:Service\Object\DeleteObjectCascadeRollbackLoggedTest::testAFailedCascadeRollsBackAndIsLoggedWithTheUuidAndTheError (the transaction is rolled back and never committed, the error reaches the caller, and `LoggerInterface::error()` carries the uuid and the message; seen red with the rollback removed and with the logged error dropped)
 
 #### Scenario: Mixed actions in a single transaction
 @e2e exclude a referential-integrity data rule (applyDeletionActions() orders SET_NULL, SET_DEFAULT, CASCADE in one all-or-nothing transaction) with no screen of its own; asserted by PHPUnit
