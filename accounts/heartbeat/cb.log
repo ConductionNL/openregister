@@ -1436,3 +1436,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T08:24:11Z cb-6 run-end 25m reason:other: coverage slices linked, queue empty stories:ConductionNL/launchpad#4672
 2026-12-30T08:20:47Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:27:16Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:05:10Z cb-8 end ConductionNL/openregister#22183 PR #22193 fixes the red Frontend Coverage on main; reviews: portaliq#5613 CHANGES, pipelinq#6217 APPROVE, pipelinq#6098 FIXED, pipelinq#6099 CHANGES, shillinq#4613 APPROVE; openregister#21761 conflict resolved; shillinq#4373 closed
+- 2026-12-30T09:05:10Z cb-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#22183,ConductionNL/openregister#21663,ConductionNL/shillinq#4373
