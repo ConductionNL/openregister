@@ -119,6 +119,12 @@ export default {
 		// A string, so a context that is rebuilt for the same object reads nothing again.
 		targetKey: {
 			immediate: true,
+			/**
+			 * Read the runs again when the object changes.
+			 *
+			 * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md#7-frontend
+			 * @return {void}
+			 */
 			handler() {
 				this.load()
 			},
