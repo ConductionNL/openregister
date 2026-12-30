@@ -45,27 +45,27 @@ use OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskService
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\TaskAudit
- * @covers \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
- * @uses \OCA\OpenRegister\Service\Task\TaskClosing
- * @uses \OCA\OpenRegister\Service\Task\TaskCommit
- * @uses \OCA\OpenRegister\Service\Task\TaskIntake
- * @uses \OCA\OpenRegister\Service\Task\TaskLifecycleServices
- * @uses \OCA\OpenRegister\Service\Task\TaskTables
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswer
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswerPayload
- * @uses \OCA\OpenRegister\Service\Task\TaskCompletion
- * @uses \OCA\OpenRegister\Service\Task\TaskBuilder
- * @uses \OCA\OpenRegister\Service\Task\TaskGuards
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskClosing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskLifecycleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswerPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCompletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
 class TaskServiceLateAnswerTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;
