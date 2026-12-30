@@ -196,6 +196,7 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
 	 */
+	#[\Override]
 	public function deleteOrphansBefore(DateTimeInterface $before, int $batchSize=10000): int {
 		$batchSize = max(1, $batchSize);
 		$removed   = 0;
