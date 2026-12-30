@@ -1583,6 +1583,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T14:33:27Z cb-6 run-end 26m reason:other: no review claimable after #22340 (#22291 held by another worker); remaining launchpad phpmd entries are large-class splits not finishable in the time left stories:ConductionNL/openregister#22340
 2026-12-30T14:20:07Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:26:45Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:52:45Z cb-8 progress ConductionNL/openregister#22117 PR #22568 (SQLite arms 229->64, ~193->118 ms); claim kept
 2026-12-30T14:38:56Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:57:43Z cb-7 end ConductionNL/pipelinq#6588 slice pos-customer-link: PR #6649 marks History Depth covered (1516 to 1515)
 2026-12-30T14:57:43Z cb-7 end ConductionNL/pipelinq#6589 slice pos-staff-sales-report: new engine-only test and two excludes (1516 to 1514), pushed straight onto feature/test-coverage by mistake as 2c478d6d (noted on the story, hydra#995); product-catalog checked, not in code
