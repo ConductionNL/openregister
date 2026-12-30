@@ -58,13 +58,6 @@ class ManualEntityService {
 	private readonly ManualEntityWrite $write;
 
 	/**
-	 * The object an object's file belongs to, and that object's file rules.
-	 *
-	 * @var ManualEntityRecording
-	 */
-	private readonly ManualEntityRecording $recording;
-
-	/**
 	 * The check that the acting user may write the target file.
 	 *
 	 * @var ManualEntityFileAccess
@@ -88,7 +81,6 @@ class ManualEntityService {
 			matcher: $catalogue->matcher,
 			entityOrganisation: $context->entityOrganisation
 		);
-		$this->recording = $recording;
 		$this->write = new ManualEntityWrite(
 			db: $recording->db,
 			logger: $context->logger,
