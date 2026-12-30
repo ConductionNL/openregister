@@ -4,7 +4,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import { flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import ObjectsList from './ObjectsList.vue'
 import { mockSync } from '../../composables/liveCollectionSubscription.js'
 import { openAddObjectModal } from '../../composables/openAddObject.js'
@@ -117,6 +117,8 @@ async function type(wrapper, text) {
 		.vm.$emit('update:modelValue', text)
 	await wrapper.vm.$nextTick()
 }
+
+enableAutoUnmount(afterEach)
 
 beforeEach(() => {
 	jest.clearAllMocks()

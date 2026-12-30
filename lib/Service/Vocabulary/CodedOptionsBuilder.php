@@ -236,22 +236,33 @@ class CodedOptionsBuilder implements CodedOptionsBuilderInterface {
 	 */
 	private function isOffered(CodedOptionQuery $query, string $uri): bool {
 		$declaration = $query->declaration;
-		$concept = $query->concept(uri: $uri);
-		$lifecycle = $this->scheme->lifecycle;
-		$offerable = match ($declaration->allowDeprecated === true) {
-			true => $lifecycle->isWithinWindow(concept: $concept, at: $query->reading->instant),
-			false => $lifecycle->isOfferable(concept: $concept, at: $query->reading->instant),
-		};
-		if ($offerable === false) {
-			return false;
-		}
-
-		if ($declaration->matchesContext(concept: $concept, context: $query->context) === false) {
+		$concept     = $query->concept(uri: $uri);
+		if ($this->isInLifecycle(query: $query, concept: $concept) === false
+			|| $declaration->matchesContext(concept: $concept, context: $query->context) === false
+		) {
 			return false;
 		}
 
 		return $declaration->leafOnly === false || $this->scheme->hierarchy->isLeaf(uri: $uri, conceptsByUri: $query->conceptsByUri) === true;
 	}//end isOffered()
+
+	/**
+	 * Whether a concept's lifecycle lets it be offered at the reading's instant: within its
+	 * deprecation window when the declaration allows deprecated concepts, offerable otherwise.
+	 *
+	 * @param CodedOptionQuery     $query   The query.
+	 * @param array<string, mixed> $concept The concept, as the query resolves it.
+	 *
+	 * @return bool
+	 */
+	private function isInLifecycle(CodedOptionQuery $query, array $concept): bool {
+		$lifecycle = $this->scheme->lifecycle;
+		if ($query->declaration->allowDeprecated === true) {
+			return $lifecycle->isWithinWindow(concept: $concept, at: $query->reading->instant);
+		}
+
+		return $lifecycle->isOfferable(concept: $concept, at: $query->reading->instant);
+	}//end isInLifecycle()
 
 	/**
 	 * The value an option stores: the uri, or the trimmed notation.

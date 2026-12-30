@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+ * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
  */
 
 declare(strict_types=1);
@@ -40,34 +40,36 @@ use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
- * @uses \OCA\OpenRegister\Service\Object\DraftListLens
- * @uses \OCA\OpenRegister\Service\Object\PreservedListLens
- * @uses \OCA\OpenRegister\Service\Object\PreservedListing
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeletedLens
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
- * @uses \OCA\OpenRegister\Db\MagicMapper\DraftListRequest
- * @uses \OCA\OpenRegister\Db\MagicMapper\LifecycleColumns
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @uses \OCA\OpenRegister\Db\MagicMapper\ReadPosture
- * @uses \OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest
- * @uses \OCA\OpenRegister\Service\Object\DraftListing
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationlessAdmission
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PreservedListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PreservedListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeletedLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DraftListRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\LifecycleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReadPosture::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationlessAdmission::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 final class MagicSearchHandlerUnionTenancyTest extends TestCase {
 
 	/**
@@ -117,13 +119,17 @@ final class MagicSearchHandlerUnionTenancyTest extends TestCase {
 		$organisation->method('isAdminOverrideEnabled')->willReturn(false);
 
 		return new MagicSearchHandler(
-			$db,
-			$this->createMock(LoggerInterface::class),
-			$rbac,
-			$organisation,
-			$this->createMock(SchemaTypeConverter::class),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisation,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end handler()
 

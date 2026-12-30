@@ -471,7 +471,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 *
 	 * @return bool
 	 */
-	private static function sameCause(?CauseFrame $first, ?CauseFrame $second): bool {
+	private static function sameCause(CauseFrame|null $first, CauseFrame|null $second): bool {
 		if ($first === null || $second === null) {
 			return $first === $second;
 		}

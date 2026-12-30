@@ -29,17 +29,18 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks;
 use OCA\OpenRegister\Service\ExampleSet\FilledRow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\FilledRow
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FilledRow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetAccessLinksGoldenTest extends TestCase {
 	/**
 	 * An access link row, the set's accounts and the run's context, and the exact refusal without and with the context

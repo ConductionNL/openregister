@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -28,9 +29,8 @@ use ReflectionClass;
  * reported the index row's id and queued its text extraction under an id that
  * belongs to another object (seen live on NC 34 + PostgreSQL 16: returned 354,
  * stored `_id` 305).
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
 class MagicInsertReturnsItsOwnIdTest extends TestCase {
 
 	public function testTheIdIsReadBeforeTheObjectIndexInserts(): void {
@@ -59,7 +59,7 @@ class MagicInsertReturnsItsOwnIdTest extends TestCase {
 		$mapper = (new ReflectionClass(MagicMapper::class))->newInstanceWithoutConstructor();
 		$this->setPrivate(object: $mapper, name: 'db', value: $db);
 		$this->setPrivate(object: $mapper, name: 'objectIndex', value: $index);
-		$this->setPrivate(object: $mapper, name: 'liveRowOnlyWrites', value: []);
+		(new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper)->liveRowOnlyWrites = [];
 
 		$insert = new \ReflectionMethod(MagicMapper::class, 'insertObjectInRegisterSchemaTable');
 		$id = $insert->invoke($mapper, ['_uuid' => '11111111-2222-3333-4444-555555555555', '_name' => 'one'], 'openregister_table_28_43');

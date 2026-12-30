@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Service\Object;
 use Closure;
 use Exception;
 use JsonSerializable;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -140,13 +140,6 @@ class DeleteObject {
 	private readonly ObjectSoftRemoval $softRemoval;
 
 	/**
-	 * Audit trail mapper
-	 *
-	 * @var AuditTrailMapperInterface
-	 */
-	private AuditTrailMapperInterface $auditTrailMapper;
-
-	/**
 	 * Logger interface
 	 *
 	 * @var LoggerInterface
@@ -175,7 +168,6 @@ class DeleteObject {
 		$this->removal         = new ObjectRemoval($store, $recording, $delegates);
 		$this->softRemoval     = new ObjectSoftRemoval($store, $recording, $delegates);
 		$this->externalDelete  = new ExternalObjectDelete($recording, $delegates);
-		$this->auditTrailMapper = $recording->audit->trail;
 		$this->logger           = $recording->audit->logger;
 	}//end __construct()
 
@@ -298,9 +290,8 @@ class DeleteObject {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function lookUpDeletionTarget(array|JsonSerializable $object, string|int $identifier): DeletionTarget {
-		$context = $this->store->objectEntityMapper->findAcrossAllSources(
-			identifier: $identifier,
-			includeDeleted: ($object instanceof ObjectEntity),
+		$context = $this->store->objectEntityMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $identifier, includeDeleted: ($object instanceof ObjectEntity)),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -349,7 +340,7 @@ class DeleteObject {
 	 *                                 `scoped` the register and schema resolve to one magic table and the
 	 *                                 lookup MUST target only that table: a UUID in another scope raises
 	 *                                 DoesNotExistException without touching any row (#1638); otherwise the
-	 *                                 legacy cross-table lookup via `findAcrossAllSources` is used.
+	 *                                 legacy cross-table lookup via `findAcross` is used.
 	 *                                 `preResolved` lets a bulk caller skip the per-object lookup; it is
 	 *                                 ignored unless its uuid matches and both scope values are entities.
 	 * @param bool $_rbac Whether to apply RBAC checks (default: true).
@@ -523,7 +514,7 @@ class DeleteObject {
 	 *
 	 * Centralises the branch between the pre-resolved entity, the scoped
 	 * MagicMapper::find() path (introduced for #1638) and the legacy
-	 * `findAcrossAllSources` cross-table scan.
+	 * `findAcross` cross-table scan.
 	 *
 	 * @param DeletionRequest $request       The scope, the uuid, `scoped` and `preResolved`.
 	 * @param bool            $_rbac         Whether to apply RBAC checks.
@@ -556,7 +547,7 @@ class DeleteObject {
 	}//end resolveDeletionContext()
 
 	/**
-	 * Legacy path: cross-table scan via findAcrossAllSources — still in use by
+	 * Legacy path: cross-table scan via findAcross — still in use by
 	 * every unscoped caller. Soft-deprecated; the preferred call site is the
 	 * scoped lookup.
 	 *
@@ -567,9 +558,8 @@ class DeleteObject {
 	 */
 	private function findAcrossSources(DeletionRequest $request, array $filters): array {
 		[$rbac, $multitenancy] = $filters;
-		return $this->store->objectEntityMapper->findAcrossAllSources(
-			identifier: $request->uuid,
-			includeDeleted: true,
+		return $this->store->objectEntityMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $request->uuid, includeDeleted: true),
 			_rbac: $rbac,
 			_multitenancy: $multitenancy
 		);
@@ -823,7 +813,11 @@ class DeleteObject {
 
 		return $this->delete(
 			object: $run->object(),
-			options: new RemovalOptions(cascadeContext: $this->shapes->buildCascadeContext(run: $run, analysis: $analysis), permanent: $permanent, table: $run->table())
+			options: new RemovalOptions(
+				cascadeContext: $this->shapes->buildCascadeContext(run: $run, analysis: $analysis),
+				permanent: $permanent,
+				table: $run->table()
+			)
 		);
 	}//end applyIntegrityAndDeleteRoot()
 

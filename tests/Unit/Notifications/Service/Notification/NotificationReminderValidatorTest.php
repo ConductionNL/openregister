@@ -28,22 +28,22 @@ use OCA\OpenRegister\Notifications\Service\Notification\NotificationReminderVali
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleContext;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationSchemaFacts;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationReminderValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleContext
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationSchemaFacts
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ForcedChannelPolicy
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RecipientEntry
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationReminderValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleContext::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationSchemaFacts::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ForcedChannelPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
 final class NotificationReminderValidatorTest extends TestCase {
 
 	/**

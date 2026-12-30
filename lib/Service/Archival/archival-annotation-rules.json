@@ -1,0 +1,33 @@
+{
+    "_about": [
+        "The key lists and finding messages of ArchivalAnnotationValidator.",
+        "annotationKeys: the keys allowed directly under x-openregister-archival. retention is the disposal decision. aggregationLevel, useRestriction and temporalCoverage are the archival facts MDTO asks for that nothing in openregister used to write, so an export could only ever omit them (archival-conformance A3). category, categoryProperty and action are read by ArchivalDeclarationReader and ClassificationOverride, so calling them unknown was a false warning on every import of a schema that declares them. parties names the properties that keep a record's parties, for MDTO betrokkene, and containment the relation through which a record contains others, for bevatOnderdeel and isOnderdeelVan (archival-conformance D1).",
+        "retentionKeys: the keys allowed directly under retention.",
+        "messages: the messages of the annotation-level findings, by code."
+    ],
+    "annotationKeys": [
+        "retention",
+        "aggregationLevel",
+        "useRestriction",
+        "temporalCoverage",
+        "category",
+        "categoryProperty",
+        "action",
+        "parties",
+        "containment"
+    ],
+    "retentionKeys": [
+        "default",
+        "rules",
+        "dateProperty",
+        "countFrom"
+    ],
+    "messages": {
+        "archival-not-object": "x-openregister-archival must be an object.",
+        "archival-retention-missing": "x-openregister-archival.retention is required and must be an object.",
+        "archival-retention-default-missing": "x-openregister-archival.retention.default is required (ISO-8601 duration, e.g. \"P30D\").",
+        "archival-retention-date-property-malformed": "x-openregister-archival.retention.dateProperty must name a property of the object (a non-empty string).",
+        "archival-retention-count-from-unknown": "x-openregister-archival.retention.countFrom must be one of: created, monthEnd, quarterEnd, yearEnd.",
+        "archival-rules-not-array": "x-openregister-archival.retention.rules must be an array of rule objects."
+    }
+}

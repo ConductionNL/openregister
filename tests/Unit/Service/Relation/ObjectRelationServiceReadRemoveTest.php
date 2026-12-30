@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
+use OCA\OpenRegister\Tests\Unit\Service\Relation\Support\ObjectRelationServices;
 use OCA\OpenRegister\Db\ObjectRelation;
 use OCA\OpenRegister\Db\ObjectRelationMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -26,18 +27,18 @@ use OCA\OpenRegister\Service\Relation\ObjectRelationService;
 use OCA\OpenRegister\Service\Relation\ObjectRelationStores;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Relation\ObjectRelationService
- * @uses \OCA\OpenRegister\Service\Relation\ObjectRelationStores
- * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
- * @uses \OCA\OpenRegister\Db\MigrationPack
- * @uses \OCA\OpenRegister\Db\ObjectRelation
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- */
+#[CoversClass(\OCA\OpenRegister\Service\Relation\ObjectRelationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ObjectRelationStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MigrationPack::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class ObjectRelationServiceReadRemoveTest extends TestCase {
 
 	/**
@@ -55,7 +56,7 @@ class ObjectRelationServiceReadRemoveTest extends TestCase {
 	private function service(): ObjectRelationService {
 		$this->mapper = $this->createMock(ObjectRelationMapperInterface::class);
 
-		return new ObjectRelationService(
+		return ObjectRelationServices::make(
 			stores: new ObjectRelationStores(
 				mapper: $this->mapper,
 				schemaMapper: $this->createMock(SchemaMapperInterface::class),

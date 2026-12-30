@@ -52,30 +52,35 @@ use OCP\FilesMetadata\Model\IFilesMetadata;
 use OCP\IAppConfig;
 use OCP\IServerContainer;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The original's custody on publication, and its statement.
- *
- * @covers \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
- * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
- * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @covers \OCA\OpenRegister\Db\OriginalCustody
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
- * @uses   \OCA\OpenRegister\Service\File\ObjectFileFinder
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
- * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
- * @uses \OCA\OpenRegister\Db\FileDigest
- * @uses \OCA\OpenRegister\Files\Db\PublicShareRequest
- * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
- * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
- * @uses \OCA\OpenRegister\Files\Db\PublicationWindow
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FilePublishingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OriginalCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicShareRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicationWindow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 class OriginalCustodyTest extends TestCase {
 	use PassThroughDigestsTrait;
 

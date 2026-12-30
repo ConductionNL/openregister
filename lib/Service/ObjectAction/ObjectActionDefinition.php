@@ -109,6 +109,13 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	public const DEFAULT_SURFACES = ['header', 'row'];
 
 	/**
+	 * The next-step hint of an action that declares none: stay (the value of FlowNextHint::STAY).
+	 *
+	 * @var string
+	 */
+	private const NEXT_STAY = 'stay';
+
+	/**
 	 * Run modes.
 	 *
 	 * @var list<string>
@@ -286,13 +293,12 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function parse(array $configuration, array $lifecycle = []): array {
-		$definitions = [];
-		foreach (self::declarations(configuration: $configuration) as $key => $definition) {
-			$refusals = ObjectActionShape::refusals(
-				action: new ObjectActionEntry(key: $key, definition: $definition),
-				rules: new SchemaRules(lifecycle: $lifecycle, authorization: null)
-			);
-			if ($refusals !== []) {
+		$declarations = self::declarations(configuration: $configuration);
+		$rules        = ObjectActionShape::rulesFor(lifecycle: $lifecycle, authorization: null);
+		$refusals     = ObjectActionShape::refusalsIn(declarations: $declarations, rules: $rules);
+		$definitions  = [];
+		foreach ($declarations as $key => $definition) {
+			if ($refusals[$key] !== []) {
 				continue;
 			}
 
@@ -318,11 +324,9 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 			$lifecycle = [];
 		}
 
-		$rules    = new SchemaRules(lifecycle: $lifecycle, authorization: ($authorization ?? []));
-		$refusals = [];
-		foreach (self::declarations(configuration: $configuration) as $key => $definition) {
-			$refusals = array_merge($refusals, ObjectActionShape::refusals(action: new ObjectActionEntry(key: $key, definition: $definition), rules: $rules));
-		}
+		$rules    = ObjectActionShape::rulesFor(lifecycle: $lifecycle, authorization: ($authorization ?? []));
+		$byAction = ObjectActionShape::refusalsIn(declarations: self::declarations(configuration: $configuration), rules: $rules);
+		$refusals = array_merge([], ...array_values($byAction));
 
 		return $refusals;
 	}//end refusals()
@@ -364,6 +368,54 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	public function offersBulk(): bool {
 		return in_array('bulk', $this->surfaces, true);
 	}//end offersBulk()
+
+	/**
+	 * The fields every declared-action entry of a listing carries.
+	 *
+	 * @return array<string, mixed> The entry, without availability.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md
+	 */
+	public function listing(): array {
+		return [
+			'key' => $this->key,
+			'kind' => $this->kind,
+			'label' => $this->label,
+			'description' => $this->description,
+			'icon' => $this->icon,
+			'surfaces' => $this->surfaces,
+			'inputs' => $this->inputs,
+			'confirm' => $this->confirm,
+			'mode' => $this->mode,
+			'next' => ($this->next ?? self::NEXT_STAY),
+		];
+	}//end listing()
+
+	/**
+	 * The listing entry of a lifecycle move no declared action names.
+	 *
+	 * @param array<string, mixed> $move   The transition from availableActions().
+	 * @param array<string, mixed> $inputs The move's inputs, shaped for the listing.
+	 *
+	 * @return array<string, mixed> The entry.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md
+	 */
+	public static function moveListing(array $move, array $inputs): array {
+		return [
+			'key' => (string)$move['action'],
+			'kind' => self::KIND_TRANSITION,
+			'label' => (string)($move['label'] ?? $move['action']),
+			'description' => ($move['description'] ?? null),
+			'icon' => null,
+			'surfaces' => self::DEFAULT_SURFACES,
+			'available' => (($move['blocked'] ?? false) !== true),
+			'inputs' => $inputs,
+			'confirm' => null,
+			'mode' => 'sync',
+			'next' => self::NEXT_STAY,
+		];
+	}//end moveListing()
 
 	/**
 	 * The input names declared `writeOnly`, which are never stored.

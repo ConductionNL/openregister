@@ -14,21 +14,26 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider;
+use OCA\OpenRegister\Service\ObjectSource\OrganisationListing;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns
- * @covers \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationProjectionParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationWrites::class)]
 class NonLatinStorageAndMatchTest extends TestCase {
 
 	/**
@@ -54,7 +59,7 @@ class NonLatinStorageAndMatchTest extends TestCase {
 		$organisation = new Organisation();
 		$organisation->setName('ООО «Северный Альянс»');
 
-		$this->assertCount(1, OrganisationObjectSourceProvider::matching([$organisation], 'Северный'));
-		$this->assertCount(1, OrganisationObjectSourceProvider::matching([$organisation], 'СЕВЕРНЫЙ'));
+		$this->assertCount(1, OrganisationListing::matching([$organisation], 'Северный'));
+		$this->assertCount(1, OrganisationListing::matching([$organisation], 'СЕВЕРНЫЙ'));
 	}//end testACapitalisedCyrillicTermMatches()
 }//end class

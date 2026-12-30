@@ -27,10 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Calendar;
 
-use DateInterval;
-use DateTime;
-use DateTimeZone;
-use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IURLGenerator;
 
@@ -55,6 +51,13 @@ class CalendarEventTransformer {
 	public const DEFAULT_COLOR = '#0082C9';
 
 	/**
+	 * Formats the DTSTART and DTEND values.
+	 *
+	 * @var CalendarDateValues
+	 */
+	private readonly CalendarDateValues $dates;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IURLGenerator|null $urlGenerator Makes the event URL absolute (RFC 5545 URL is a URI).
@@ -62,6 +65,7 @@ class CalendarEventTransformer {
 	public function __construct(
 		private readonly ?IURLGenerator $urlGenerator=null,
 	) {
+		$this->dates = new CalendarDateValues();
 	}//end __construct()
 
 	/**
@@ -81,15 +85,12 @@ class CalendarEventTransformer {
 		}
 
 		$calendarKey = 'openregister-schema-' . $calendar->schema->getId();
-
 		return [
 			'id' => $this->eventUid(object: $object, calendar: $calendar),
 			'type' => 'VEVENT',
 			'calendar-key' => $calendarKey,
 			'calendar-uri' => $calendarKey,
-			'objects' => [
-				$this->veventProperties(object: $object, calendar: $calendar),
-			],
+			'objects' => [$this->veventProperties(object: $object, calendar: $calendar)],
 		];
 	}//end transform()
 
@@ -136,22 +137,46 @@ class CalendarEventTransformer {
 	 * @return array<string, array> The properties, each as [value, parameters]
 	 */
 	private function veventProperties(ObjectEntity $object, CalendarDefinition $calendar): array {
-		$objectData = $object->getObject();
-		$veventProperties = [
+		$veventProperties  = $this->identityProperties(object: $object, calendar: $calendar);
+		$veventProperties += $this->timeProperties(objectData: $object->getObject(), calendar: $calendar);
+		$veventProperties += $this->optionalProperties(objectData: $object->getObject(), calendarConfig: $calendar->config);
+		$veventProperties['URL'] = [$this->objectUrl(object: $object, calendar: $calendar), []];
+
+		return $veventProperties;
+	}//end veventProperties()
+
+	/**
+	 * The UID and SUMMARY properties of an object's event.
+	 *
+	 * @param ObjectEntity       $object   The object
+	 * @param CalendarDefinition $calendar The calendar the object appears on
+	 *
+	 * @return array<string, array> The properties, each as [value, parameters]
+	 */
+	private function identityProperties(ObjectEntity $object, CalendarDefinition $calendar): array {
+		return [
 			'UID' => [$this->eventUid(object: $object, calendar: $calendar), []],
 			'SUMMARY' => [$this->summary(object: $object, calendar: $calendar), []],
+		];
+	}//end identityProperties()
+
+	/**
+	 * The DTSTART, DTEND, STATUS, TRANSP and CATEGORIES properties of an object's event.
+	 *
+	 * @param array              $objectData The object data, with a start value
+	 * @param CalendarDefinition $calendar   The calendar the object appears on
+	 *
+	 * @return array<string, array> The properties, each as [value, parameters]
+	 */
+	private function timeProperties(array $objectData, CalendarDefinition $calendar): array {
+		return [
 			'DTSTART' => $this->formatDateValue(value: $objectData[$calendar->config['dtstart']], allDay: $calendar->allDay()),
 			'DTEND' => $this->buildDtend(objectData: $objectData, calendar: $calendar),
 			'STATUS' => [$this->resolveStatus(objectData: $objectData, calendarConfig: $calendar->config), []],
 			'TRANSP' => ['TRANSPARENT', []],
 			'CATEGORIES' => [['OpenRegister', $calendar->schema->getTitle() ?? 'Schema'], []],
 		];
-
-		$veventProperties += $this->optionalProperties(objectData: $objectData, calendarConfig: $calendar->config);
-		$veventProperties['URL'] = [$this->objectUrl(object: $object, calendar: $calendar), []];
-
-		return $veventProperties;
-	}//end veventProperties()
+	}//end timeProperties()
 
 	/**
 	 * The event title: the calendar's title template filled from the object, or the object UUID.
@@ -201,12 +226,9 @@ class CalendarEventTransformer {
 	 * @return array<string, array{0: mixed, 1: array}> The properties.
 	 */
 	private function optionalProperties(array $objectData, array $calendarConfig): array {
-		$properties = [];
-		if (empty($calendarConfig['descriptionTemplate']) === false) {
-			$description = $this->interpolateTemplate(
-				template: $calendarConfig['descriptionTemplate'],
-				objectData: $objectData
-			);
+		$properties  = [];
+		$description = $this->configuredDescription(objectData: $objectData, calendarConfig: $calendarConfig);
+		if ($description !== null) {
 			$properties['DESCRIPTION'] = [$description, []];
 		}
 
@@ -217,6 +239,22 @@ class CalendarEventTransformer {
 
 		return $properties;
 	}//end optionalProperties()
+
+	/**
+	 * The event description: the calendar's description template filled from the object, when one is configured.
+	 *
+	 * @param array $objectData     The object data
+	 * @param array $calendarConfig The calendar provider configuration
+	 *
+	 * @return string|null The description, or null without a (non-empty) template.
+	 */
+	private function configuredDescription(array $objectData, array $calendarConfig): ?string {
+		if (empty($calendarConfig['descriptionTemplate']) === true) {
+			return null;
+		}
+
+		return $this->interpolateTemplate(template: $calendarConfig['descriptionTemplate'], objectData: $objectData);
+	}//end configuredDescription()
 
 	/**
 	 * The object's location, when a location field is configured and the object fills it.
@@ -238,6 +276,47 @@ class CalendarEventTransformer {
 
 		return $locationValue;
 	}//end configuredLocation()
+
+	/**
+	 * Build DTEND value from configuration
+	 *
+	 * @param array              $objectData The object data
+	 * @param CalendarDefinition $calendar   The calendar configuration (dtstart/dtend fields, all-day mode)
+	 *
+	 * @return array The formatted [value, params] array for DTEND
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
+	 */
+	private function buildDtend(array $objectData, CalendarDefinition $calendar): array {
+		$configured = $this->configuredDtend(objectData: $objectData, calendar: $calendar);
+		if ($configured !== null) {
+			return $configured;
+		}
+
+		return $this->dates->defaultDtend(dtstartValue: $objectData[$calendar->dtstartField()], allDay: $calendar->allDay());
+	}//end buildDtend()
+
+	/**
+	 * DTEND from the calendar's end field, when it is configured and the object fills it.
+	 *
+	 * @param array              $objectData The object data
+	 * @param CalendarDefinition $calendar   The calendar the object appears on
+	 *
+	 * @return array|null [value, parameters], or null when there is no end value
+	 */
+	private function configuredDtend(array $objectData, CalendarDefinition $calendar): ?array {
+		$calendarConfig = $calendar->config;
+		if (empty($calendarConfig['dtend']) === true) {
+			return null;
+		}
+
+		$dtendValue = $objectData[$calendarConfig['dtend']] ?? null;
+		if (empty($dtendValue) === true) {
+			return null;
+		}
+
+		return $this->formatDateValue(value: $dtendValue, allDay: $calendar->allDay());
+	}//end configuredDtend()
 
 	/**
 	 * Format a date value into iCalendar format
@@ -271,218 +350,20 @@ class CalendarEventTransformer {
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
 	public function formatDateValue(string $value, bool $allDay): array {
-		try {
-			$date = $this->parseDate(value: $value);
-		} catch (Exception $e) {
-			return $this->placeholderDate(allDay: $allDay);
-		}
-
-		if ($allDay === true) {
-			return [$date->format('Ymd'), ['VALUE' => 'DATE']];
-		}
-
-		return $this->dateTimeValue(date: $date, value: $value);
+		return $this->dates->formatDateValue(value: $value, allDay: $allDay);
 	}//end formatDateValue()
-
-	/**
-	 * The placeholder for malformed date input.
-	 *
-	 * Malformed input falls back to a safe placeholder so the VEVENT is still
-	 * serialisable; consumers will treat it as a naive UTC value.
-	 *
-	 * @param bool $allDay Whether to emit a DATE rather than a DATE-TIME
-	 *
-	 * @return array [value, parameters] for the Unix epoch
-	 */
-	/**
-	 * Parse a source string, honouring a bracketed zone name (`...[Europe/Amsterdam]`).
-	 *
-	 * DateTime refuses the bracket suffix, so the zone is split off and given as
-	 * the zone the remaining wall-clock is read in. An offset in the remaining
-	 * string fixes the instant (RFC 9557), which is then shown in the bracketed zone.
-	 *
-	 * @param string $value The raw source string
-	 *
-	 * @return DateTime The parsed date
-	 *
-	 * @throws Exception When the string or the zone cannot be parsed
-	 */
-	private function parseDate(string $value): DateTime {
-		if (preg_match('/^(.*)\[([A-Za-z_]+\/[A-Za-z_]+)\]$/', trim($value), $matches) === 1) {
-			$zone = new DateTimeZone($matches[2]);
-			return (new DateTime($matches[1], $zone))->setTimezone($zone);
-		}
-
-		return new DateTime($value);
-	}//end parseDate()
-
-	/**
-	 * The placeholder start of an event without a readable date: the Unix epoch.
-	 *
-	 * @param bool $allDay Whether the event is an all-day event (a DATE rather than a DATE-TIME).
-	 *
-	 * @return array{0: string, 1: array<string, string>} The formatted value and its iCalendar parameters.
-	 */
-	private function placeholderDate(bool $allDay): array {
-		$fallback = new DateTime('@0');
-		if ($allDay === true) {
-			return [$fallback->format('Ymd'), ['VALUE' => 'DATE']];
-		}
-
-		return [$fallback->format('Ymd\THis\Z'), ['VALUE' => 'DATE-TIME']];
-	}//end placeholderDate()
-
-	/**
-	 * Format a parsed moment as an iCalendar DATE-TIME, keeping its zone class.
-	 *
-	 * @param DateTime $date  The parsed moment
-	 * @param string   $value The source text, whose zone notation decides the form
-	 *
-	 * @return array [value, parameters]
-	 */
-	private function dateTimeValue(DateTime $date, string $value): array {
-		$sourceZone = (new SourceTimezoneDesignator())->classOf(value: $value);
-
-		// Naive input or explicit UTC: emit `Z` form. For naive inputs we
-		// intentionally do NOT shift the wall-clock — DateTime treats the
-		// string as UTC by default and that matches the historical
-		// contract.
-		if ($sourceZone === null || $sourceZone === 'utc') {
-			return [$date->format('Ymd\THis\Z'), ['VALUE' => 'DATE-TIME']];
-		}
-
-		// Named non-UTC zone (e.g. `Europe/Amsterdam`): emit local time
-		// with a TZID parameter so calendar clients can render the
-		// original wall-clock alongside the correct instant.
-		if ($sourceZone !== 'offset') {
-			return $this->localTimeWithZone(date: $date);
-		}
-
-		// Non-UTC numeric offset: convert to the equivalent UTC instant
-		// and emit `Z`. This fixes the previous behaviour where a
-		// literal `Z` was appended to a non-UTC wall-clock, silently
-		// mis-stating the event's actual moment.
-		$utcDate = clone $date;
-		$utcDate->setTimezone(new DateTimeZone('UTC'));
-		return [$utcDate->format('Ymd\THis\Z'), ['VALUE' => 'DATE-TIME']];
-	}//end dateTimeValue()
-
-	/**
-	 * Format a moment as local wall-clock time with its named zone as TZID.
-	 *
-	 * @param DateTime $date The parsed moment in a named zone
-	 *
-	 * @return array [value, parameters]
-	 */
-	private function localTimeWithZone(DateTime $date): array {
-		$tzName = $date->getTimezone()->getName();
-		return [
-			$date->format('Ymd\THis'),
-			[
-				'VALUE' => 'DATE-TIME',
-				'TZID' => $tzName,
-			],
-		];
-	}//end localTimeWithZone()
-
-	/**
-	 * Build DTEND value from configuration
-	 *
-	 * @param array              $objectData The object data
-	 * @param CalendarDefinition $calendar   The calendar configuration (dtstart/dtend fields, all-day mode)
-	 *
-	 * @return array The formatted [value, params] array for DTEND
-	 *
-	 * @spec openspec/specs/calendar-integration/spec.md
-	 */
-	private function buildDtend(array $objectData, CalendarDefinition $calendar): array {
-		$configured = $this->configuredDtend(objectData: $objectData, calendar: $calendar);
-		if ($configured !== null) {
-			return $configured;
-		}
-
-		return $this->defaultDtend(dtstartValue: $objectData[$calendar->dtstartField()], allDay: $calendar->allDay());
-	}//end buildDtend()
-
-	/**
-	 * DTEND from the calendar's end field, when it is configured and the object fills it.
-	 *
-	 * @param array              $objectData The object data
-	 * @param CalendarDefinition $calendar   The calendar the object appears on
-	 *
-	 * @return array|null [value, parameters], or null when there is no end value
-	 */
-	private function configuredDtend(array $objectData, CalendarDefinition $calendar): ?array {
-		$calendarConfig = $calendar->config;
-		if (empty($calendarConfig['dtend']) === true) {
-			return null;
-		}
-
-		$dtendValue = $objectData[$calendarConfig['dtend']] ?? null;
-		if (empty($dtendValue) === true) {
-			return null;
-		}
-
-		return $this->formatDateValue(value: $dtendValue, allDay: $calendar->allDay());
-	}//end configuredDtend()
-
-	/**
-	 * Default DTEND: one day after an all-day start, one hour after a timed start.
-	 *
-	 * We round-trip through the ISO-8601 representation so `formatDateValue()`
-	 * re-detects the source timezone and emits a TZID-correct value (DTEND must
-	 * not silently flip to UTC `Z` when DTSTART carried an offset).
-	 *
-	 * @param string $dtstartValue The start value
-	 * @param bool   $allDay       Whether the event is all-day
-	 *
-	 * @return array [value, parameters]
-	 */
-	private function defaultDtend(string $dtstartValue, bool $allDay): array {
-		try {
-			$date = $this->parseDate(value: $dtstartValue);
-		} catch (Exception $e) {
-			// Malformed start — produce a safe placeholder so the
-			// transformer still returns a usable VEVENT.
-			return $this->formatDateValue(value: $dtstartValue, allDay: $allDay);
-		}
-
-		if ($allDay === true) {
-			$date->add(new DateInterval('P1D'));
-			return [$date->format('Ymd'), ['VALUE' => 'DATE']];
-		}
-
-		return $this->oneHourLater(date: $date, dtstartValue: $dtstartValue);
-	}//end defaultDtend()
-
-	/**
-	 * DTEND one hour after a timed start, in the start's own timezone class.
-	 *
-	 * @param DateTime $date         The parsed start
-	 * @param string   $dtstartValue The start value as given
-	 *
-	 * @return array [value, parameters]
-	 */
-	private function oneHourLater(DateTime $date, string $dtstartValue): array {
-		$date->add(new DateInterval('PT1H'));
-
-		// A named zone ends in the same zone as it starts.
-		if ((new SourceTimezoneDesignator())->classOf(value: $dtstartValue) === 'named') {
-			return $this->localTimeWithZone(date: $date);
-		}
-
-		// Emit the recomputed instant in ISO-8601 with the original zone
-		// information preserved (`c` is `Y-m-d\TH:i:sP`) so that
-		// `formatDateValue()` re-detects the same timezone class as the
-		// source value.
-		return $this->formatDateValue(value: $date->format('c'), allDay: false);
-	}//end oneHourLater()
 
 	/**
 	 * Interpolate a template string with object data
 	 *
 	 * Replaces {property} placeholders with values from object data.
 	 * Missing properties are replaced with empty strings.
+	 *
+	 * Matches Mustache-style `{{ key }}` tokens, the convention of the
+	 * notification dispatcher's interpolate() helper. The earlier single-brace
+	 * `{key}` pattern silently corrupted any template that used the standard
+	 * `{{...}}` form: `{{title}}` rendered as `}`, because the regex consumed the
+	 * leading `{{title}` greedily and left the trailing `}` behind.
 	 *
 	 * @param string $template The template string with {property} placeholders
 	 * @param array $objectData The object data array
@@ -493,27 +374,27 @@ class CalendarEventTransformer {
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
 	public function interpolateTemplate(string $template, array $objectData): string {
-		// Match Mustache-style `{{ key }}` tokens, matching the convention
-		// used by the notification dispatcher's interpolate() helper. The
-		// previous single-brace `{key}` pattern silently corrupted any
-		// template that used the standard `{{...}}` form: `{{title}}`
-		// would render as `}` because the regex consumed the leading
-		// `{{title}` greedily and left the trailing `}` behind.
 		return preg_replace_callback(
 			'/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/',
-			function ($matches) use ($objectData) {
-				$key = $matches[1];
-				$value = $objectData[$key] ?? '';
-
-				if (is_array($value) === true) {
-					return json_encode($value);
-				}
-
-				return (string)$value;
-			},
+			fn (array $matches): string => $this->templateValue(value: $objectData[$matches[1]] ?? ''),
 			$template
 		) ?? $template;
 	}//end interpolateTemplate()
+
+	/**
+	 * The text a template token renders: an array as JSON, anything else as a string.
+	 *
+	 * @param mixed $value The object's value for the token's key ('' when absent)
+	 *
+	 * @return string The rendered text
+	 */
+	private function templateValue(mixed $value): string {
+		if (is_array($value) === true) {
+			return (string)json_encode($value);
+		}
+
+		return (string)$value;
+	}//end templateValue()
 
 	/**
 	 * Resolve the VEVENT STATUS from object data using status mapping

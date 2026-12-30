@@ -24,17 +24,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A schema body key naming a private property or the entity's internal state
  * is dropped by hydrate() instead of throwing an uncaught Error.
- *
- * @covers \OCA\OpenRegister\Db\Schema
- *
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationCheckState::class)]
 class SchemaHydratePrivateKeysTest extends TestCase {
 	/**
 	 * Body keys that are not entity fields.
@@ -44,6 +45,7 @@ class SchemaHydratePrivateKeysTest extends TestCase {
 	public static function internalKeys(): array {
 		return [
 			'authUnchecked'      => ['authUnchecked', true],
+			'authorizationCheck' => ['authorizationCheck', true],
 			'droppedKeys'        => ['droppedKeys', ['x']],
 			'configurationCheck' => ['configurationCheck', 'forged'],
 			'configBeforeCheck'  => ['configBeforeCheck', ['a' => 1]],
@@ -68,8 +70,7 @@ class SchemaHydratePrivateKeysTest extends TestCase {
 
 	public function testAnAuthUncheckedKeyDoesNotMarkTheSchemaUnchecked(): void {
 		$schema = (new Schema())->hydrate(['title' => 'x', 'authUnchecked' => true]);
-		$flag   = (new \ReflectionProperty(Schema::class, 'authUnchecked'))->getValue($schema);
 
-		$this->assertFalse($flag);
+		$this->assertFalse($schema->getAuthorizationCheck()->isPending());
 	}
 }

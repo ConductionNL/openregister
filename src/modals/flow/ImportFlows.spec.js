@@ -27,7 +27,11 @@ jest.mock('@nextcloud/vue', () => {
 		props: ['disabled', 'variant', 'type', 'size'],
 		emits: ['click'],
 		render() {
-			return h(tag, { disabled: this.disabled, onClick: () => this.$emit('click') }, [this.$slots.icon?.(), this.$slots.default?.()])
+			return h(
+				tag,
+				{ disabled: this.disabled, onClick: () => this.$emit('click') },
+				[this.$slots.icon?.(), this.$slots.default?.()],
+			)
 		},
 	})
 	return {
@@ -36,14 +40,21 @@ jest.mock('@nextcloud/vue', () => {
 		NcNoteCard: stub('NcNoteCard', 'x-note'),
 	}
 })
-jest.mock('vue-material-design-icons/Upload.vue', () => ({ name: 'Upload', render: () => null }))
+jest.mock('vue-material-design-icons/Upload.vue', () => ({
+	name: 'Upload',
+	render: () => null,
+}))
 jest.mock('../../components/shared/CloseCancelButton.vue', () => ({
 	name: 'CloseCancelButton',
 	props: ['label'],
 	emits: ['click'],
 	render() {
 		const { h } = require('vue')
-		return h('button', { class: 'cancel', onClick: () => this.$emit('click') }, this.label)
+		return h(
+			'button',
+			{ class: 'cancel', onClick: () => this.$emit('click') },
+			this.label,
+		)
 	},
 }))
 jest.mock('../../store/store.js', () => ({
@@ -58,19 +69,53 @@ jest.mock('../../services/flowTransfer.js', () => {
 	}
 })
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
+	translate: (app, s, vars = {}) =>
+		s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
 }))
 
 const { navigationStore } = jest.requireMock('../../store/store.js')
 const service = jest.requireMock('../../services/flowTransfer.js')
 
-const DOCUMENT = { type: 'openregister.flows', flows: [{ name: 'Sync issues' }, { name: 'Helper' }, { name: 'Same' }] }
+const DOCUMENT = {
+	type: 'openregister.flows',
+	flows: [{ name: 'Sync issues' }, { name: 'Helper' }, { name: 'Same' }],
+}
 
 const PREVIEW = {
 	flows: [
-		{ index: 0, name: 'Sync issues', app: 'integriq', slug: 'sync-issues', action: 'update', changes: ['graph'], draft: 'new', draftVersion: 5, needsPublish: true },
-		{ index: 1, name: 'Helper', app: 'integriq', slug: 'helper', action: 'create', changes: [], draft: 'new', draftVersion: 1, needsPublish: true },
-		{ index: 2, name: 'Same', app: 'integriq', slug: 'same', action: 'unchanged', changes: [], draft: null, draftVersion: null, needsPublish: false },
+		{
+			index: 0,
+			name: 'Sync issues',
+			app: 'integriq',
+			slug: 'sync-issues',
+			action: 'update',
+			changes: ['graph'],
+			draft: 'new',
+			draftVersion: 5,
+			needsPublish: true,
+		},
+		{
+			index: 1,
+			name: 'Helper',
+			app: 'integriq',
+			slug: 'helper',
+			action: 'create',
+			changes: [],
+			draft: 'new',
+			draftVersion: 1,
+			needsPublish: true,
+		},
+		{
+			index: 2,
+			name: 'Same',
+			app: 'integriq',
+			slug: 'same',
+			action: 'unchanged',
+			changes: [],
+			draft: null,
+			draftVersion: null,
+			needsPublish: false,
+		},
 	],
 	summary: { create: 1, update: 1, unchanged: 1, failed: 0, needsPublish: 2 },
 }
@@ -101,14 +146,19 @@ async function withFile(text) {
 beforeEach(() => {
 	jest.clearAllMocks()
 	service.previewFlowImport.mockResolvedValue(PREVIEW)
-	service.importFlows.mockResolvedValue({ ...PREVIEW, summary: { ...PREVIEW.summary } })
+	service.importFlows.mockResolvedValue({
+		...PREVIEW,
+		summary: { ...PREVIEW.summary },
+	})
 })
 
 describe('ImportFlows', () => {
 	it('cannot import before a file is previewed', () => {
 		const wrapper = mount(ImportFlows)
 
-		expect(wrapper.find('[data-test="import"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper.find('[data-test="import"]').attributes('disabled'),
+		).toBeDefined()
 		expect(wrapper.find('[data-test="preview"]').exists()).toBe(false)
 	})
 
@@ -122,7 +172,9 @@ describe('ImportFlows', () => {
 
 	it('shows new, changed and unchanged flows with their version outcome', async () => {
 		const wrapper = await withFile(JSON.stringify(DOCUMENT))
-		const rows = wrapper.findAll('[data-test="preview"] tbody tr').map((row) => row.text())
+		const rows = wrapper
+			.findAll('[data-test="preview"] tbody tr')
+			.map((row) => row.text())
 
 		expect(rows[0]).toContain('Changed')
 		expect(rows[0]).toContain('New draft version 5')
@@ -145,11 +197,19 @@ describe('ImportFlows', () => {
 	it('keeps import off when nothing would change', async () => {
 		service.previewFlowImport.mockResolvedValue({
 			flows: [PREVIEW.flows[2]],
-			summary: { create: 0, update: 0, unchanged: 1, failed: 0, needsPublish: 0 },
+			summary: {
+				create: 0,
+				update: 0,
+				unchanged: 1,
+				failed: 0,
+				needsPublish: 0,
+			},
 		})
 		const wrapper = await withFile(JSON.stringify(DOCUMENT))
 
-		expect(wrapper.find('[data-test="import"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper.find('[data-test="import"]').attributes('disabled'),
+		).toBeDefined()
 	})
 
 	it('says so when the file is not JSON, and asks the server nothing', async () => {
@@ -160,11 +220,15 @@ describe('ImportFlows', () => {
 	})
 
 	it('shows the server reason when the preview is refused', async () => {
-		service.previewFlowImport.mockRejectedValue({ response: { data: { error: 'The import is not a flow document.' } } })
+		service.previewFlowImport.mockRejectedValue({
+			response: { data: { error: 'The import is not a flow document.' } },
+		})
 		const wrapper = await withFile(JSON.stringify({ type: 'x' }))
 
 		expect(wrapper.text()).toContain('The import is not a flow document.')
-		expect(wrapper.find('[data-test="import"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper.find('[data-test="import"]').attributes('disabled'),
+		).toBeDefined()
 	})
 
 	it('closes through the navigation store', async () => {

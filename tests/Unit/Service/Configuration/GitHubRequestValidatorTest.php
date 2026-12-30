@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\GitHubRequestValidator;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,10 +33,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @package OCA\OpenRegister\Tests\Unit\Service\Configuration
  *
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubRequestValidator
- *
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubRequestValidator::class)]
 class GitHubRequestValidatorTest extends TestCase {
 
 	private GitHubRequestValidator $validator;
@@ -50,6 +50,21 @@ class GitHubRequestValidatorTest extends TestCase {
 	public function testValidRepoSlugPasses(): void {
 		$this->assertNull($this->validator->validateRepoFormat('ConductionNL/openregister'));
 	}//end testValidRepoSlugPasses()
+
+	/**
+	 * An empty repo is named as missing, not as a wrong format.
+	 *
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-missing-repo-parameter
+	 *
+	 * @return void
+	 */
+	public function testMissingRepoReturns400RepoRequired(): void {
+		$response = $this->validator->validateRepoFormat('');
+		$this->assertEquals(400, $this->extractStatus(response: $response));
+		$this->assertEquals('repo_required', $this->extractErrorCode(response: $response));
+		// Whitespace is a value, and stays a wrong format.
+		$this->assertEquals('repo_invalid_format', $this->extractErrorCode(response: $this->validator->validateRepoFormat(' ')));
+	}//end testMissingRepoReturns400RepoRequired()
 
 	/**
 	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-invalid-repo-format

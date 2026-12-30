@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
 use OCA\OpenRegister\Db\Schema;
@@ -38,6 +39,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use PDO;
@@ -46,50 +49,51 @@ use Psr\Log\NullLogger;
 /**
  * A row above the caller's clearance is excluded inside the query, so the page and the total stay true.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacFilterCall
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacMatchSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
- * @uses   \OCA\OpenRegister\Service\Rbac\RbacCollaborators
- * @uses   \OCA\OpenRegister\Service\Rbac\RbacFallbacks
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationCaller
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationLimits
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
- * @uses   \OCA\OpenRegister\Service\Rbac\ClearanceResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
- * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\GrantedRows
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- *
  * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
- * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
- * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacFilterCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacFallbacks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationListTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClearanceResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
 class MagicRbacClassificationTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -172,7 +176,7 @@ class MagicRbacClassificationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOpenSchemaIsNarrowedToTheCallersLabels(): void {
-		$predicate = $this->handlerFor('ann', ['medewerkers'])->buildRbacRowPredicateSql(new RbacAccessCall(schema: self::schema()));
+		$predicate = (new RbacRowPredicate($this->handlerFor('ann', ['medewerkers'])))->forCall(new RbacAccessCall(schema: self::schema()));
 
 		$this->assertNotNull($predicate);
 		$this->assertStringContainsString(' AND ' . self::IN_INTERN . ')', $predicate);
@@ -201,8 +205,8 @@ class MagicRbacClassificationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTopClearanceAndAnAdministratorAreNotNarrowed(): void {
-		$top = $this->handlerFor('cas', ['juristen'])->buildRbacRowPredicateSql(new RbacAccessCall(schema: self::schema()));
-		$admin = $this->handlerFor('root', ['admin'])->buildRbacRowPredicateSql(new RbacAccessCall(schema: self::schema()));
+		$top = (new RbacRowPredicate($this->handlerFor('cas', ['juristen'])))->forCall(new RbacAccessCall(schema: self::schema()));
+		$admin = (new RbacRowPredicate($this->handlerFor('root', ['admin'])))->forCall(new RbacAccessCall(schema: self::schema()));
 
 		$this->assertNotNull($top);
 		$this->assertStringNotContainsString('vertrouwelijkheidaanduiding', $top);
@@ -215,7 +219,7 @@ class MagicRbacClassificationTest extends TestCase {
 	 * @return void
 	 */
 	public function testACeilingAdmittingNoLabelDeniesTheAnonymousList(): void {
-		$predicate = $this->handlerFor(null)->buildRbacRowPredicateSql(
+		$predicate = (new RbacRowPredicate($this->handlerFor(null)))->forCall(
 			new RbacAccessCall(schema: self::schema(authorization: ['read' => ['public']], ceiling: 'openbaar'))
 		);
 
@@ -264,7 +268,7 @@ class MagicRbacClassificationTest extends TestCase {
 			$insert->execute(['uuid-' . $index, 'someone-else', $label]);
 		}
 
-		$predicate = $this->handlerFor('ann', ['medewerkers'])->buildRbacRowPredicateSql(new RbacAccessCall(schema: self::schema()));
+		$predicate = (new RbacRowPredicate($this->handlerFor('ann', ['medewerkers'])))->forCall(new RbacAccessCall(schema: self::schema()));
 
 		$page = $db->query('SELECT _uuid FROM rows WHERE ' . $predicate . ' ORDER BY _uuid LIMIT 20')->fetchAll(PDO::FETCH_COLUMN);
 		$total = (int)$db->query('SELECT COUNT(*) FROM rows WHERE ' . $predicate)->fetchColumn();

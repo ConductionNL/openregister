@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\RecordStateInterface;
+use OCA\OpenRegister\Service\Deletion\ApprovedObjectDeleter;
 use OCA\OpenRegister\Service\Deletion\DestroyRightService;
 use OCA\OpenRegister\Service\Deletion\DestructionRecorder;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
@@ -41,6 +42,8 @@ use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\ObjectWriteRunState;
+use OCA\OpenRegister\Service\Object\ObjectWriteChecks;
 use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
 use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
@@ -323,19 +326,17 @@ class DestructionListRunBehaviourTest extends TestCase {
 		// The real Core facades over the mocked collaborators, so the run is
 		// pinned down to the mapper, saver, deleter and frame calls it made before.
 		$writer = new ObjectWrites(
-			mapper: $stored,
-			saver: $saver,
-			validator: $this->createMock(ObjectValidatorInterface::class),
-			runLocks: $this->createMock(RunLockReleaseInterface::class),
-			masters: $this->createMock(MasterRecomputeInterface::class)
-		);
+mapper: $stored,
+saver: $saver,
+checks: new ObjectWriteChecks(validator: $this->createMock(ObjectValidatorInterface::class)),
+runState: new ObjectWriteRunState(runLocks: $this->createMock(RunLockReleaseInterface::class), masters: $this->createMock(MasterRecomputeInterface::class))
+);
 		$destruction = new DestructionServices(
 			scope: $this->createMock(DestructionScopeService::class),
 			recorder: $this->createMock(DestructionRecorder::class),
 			destroyRight: $this->createMock(DestroyRightService::class),
 			clocks: $this->createMock(RetentionClockService::class),
-			deleter: $delete,
-			retentionDestruction: $frame
+			approvedDeleter: new ApprovedObjectDeleter(deleter: $delete, retentionDestruction: $frame)
 		);
 
 		$services = [

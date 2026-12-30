@@ -52,7 +52,7 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 *
 	 * @var array<int, string>
 	 */
-	public const PERIODS = ['previous-day', 'previous-week', 'previous-month', 'previous-quarter', 'previous-year'];
+	public const PERIODS = ['previous-day', 'previous-week', 'previous-month', 'previous-quarter', 'previous-year', 'last-hours'];
 
 	/**
 	 * The period when none is given.
@@ -83,7 +83,7 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 *
 	 * @param mixed $options The submitted options.
 	 *
-	 * @return array{templateId: string, period: string, format: string} The options.
+	 * @return array{templateId: string, period: string, format: string, parameters?: array<string, mixed>} The options.
 	 *
 	 * @throws InvalidArgumentException When they are not valid.
 	 *
@@ -98,8 +98,32 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 			'templateId' => self::templateIdOf(options: $options),
 			'period'     => self::periodOf(options: $options),
 			'format'     => self::formatOf(options: $options),
-		];
+		] + self::hoursOf(options: $options) + self::parametersOf(options: $options);
 	}//end options()
+
+	/**
+	 * The hours of a `last-hours` period as `['hours' => n]`, nothing for the other periods.
+	 *
+	 * @param array<string, mixed> $options The report's options.
+	 *
+	 * @return array<string, int>
+	 *
+	 * @throws InvalidArgumentException When a `last-hours` period has no whole number of hours from 1 to 168.
+	 *
+	 * @spec openspec/changes/report-period-last-hours/specs/rapportage-bi-export/spec.md#requirement-a-scheduled-template-can-run-over-the-last-hours
+	 */
+	private static function hoursOf(array $options): array {
+		if (($options['period'] ?? null) !== 'last-hours') {
+			return [];
+		}
+
+		$hours = ($options['hours'] ?? null);
+		if (is_int($hours) === false || $hours < 1 || $hours > 168) {
+			throw new InvalidArgumentException('options.hours must be a whole number from 1 to 168 for the last-hours period.');
+		}
+
+		return ['hours' => $hours];
+	}//end hoursOf()
 
 	/**
 	 * The template id of the options, trimmed.
@@ -138,6 +162,30 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	}//end periodOf()
 
 	/**
+	 * The stored parameter values of the options as `['parameters' => map]`, nothing when none are given.
+	 *
+	 * Left out when empty, so existing schedules keep their shape.
+	 *
+	 * @param array<string, mixed> $options The report's options.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When they are not a map.
+	 */
+	private static function parametersOf(array $options): array {
+		$parameters = ($options['parameters'] ?? []);
+		if (is_array($parameters) === false) {
+			throw new InvalidArgumentException('options.parameters must be a map of parameter name to value.');
+		}
+
+		if ($parameters === []) {
+			return [];
+		}
+
+		return ['parameters' => $parameters];
+	}//end parametersOf()
+
+	/**
 	 * The format of the options, lower-cased, the default when none is given.
 	 *
 	 * @param array<string, mixed> $options The report's options.
@@ -160,7 +208,7 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 *
 	 * @param mixed $options The submitted options.
 	 *
-	 * @return array{templateId: string, period: string, format: string} The options.
+	 * @return array{templateId: string, period: string, format: string, parameters?: array<string, mixed>} The options.
 	 *
 	 * @throws InvalidArgumentException When they are not valid.
 	 *
@@ -176,14 +224,17 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 *
 	 * @param string            $period One of `PERIODS`.
 	 * @param DateTimeImmutable $now    The run's moment.
+	 * @param int               $hours  The hours of a `last-hours` period.
 	 *
 	 * @return ReportPeriod Both bounds inclusive.
 	 *
 	 * @throws InvalidArgumentException When the period is unknown.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportPeriod::lastHours() is the period's named constructor for a window of hours.
 	 */
-	public static function periodFor(string $period, DateTimeImmutable $now): ReportPeriod {
+	public static function periodFor(string $period, DateTimeImmutable $now, int $hours = 0): ReportPeriod {
 		$today = $now->setTime(0, 0);
 
 		return match ($period) {
@@ -192,6 +243,7 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 			'previous-month'   => self::previousMonth(today: $today),
 			'previous-quarter' => self::previousQuarter(today: $today),
 			'previous-year'    => self::previousYear(today: $today),
+			'last-hours'       => ReportPeriod::lastHours(end: $now, hours: $hours),
 			default            => throw new InvalidArgumentException(sprintf('options.period must be one of: %s', implode(', ', self::PERIODS))),
 		};
 	}//end periodFor()
@@ -292,8 +344,8 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 		$template = $this->objectMapper->find($arg)->getObject();
 
 		$rendered = $this->generator->generate(
-			template: $template,
-			period: self::periodFor(period: $options['period'], now: $now),
+			template: (new ReportParameters())->bind(template: $template, values: ($options['parameters'] ?? [])),
+			period: self::periodFor(period: $options['period'], now: $now, hours: ($options['hours'] ?? 0)),
 			format: $options['format']
 		);
 

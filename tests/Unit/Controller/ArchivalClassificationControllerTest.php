@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
@@ -41,6 +41,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,27 +50,26 @@ use RuntimeException;
 
 /**
  * The write goes through the same override property and the same validation a save uses.
- *
- * @covers \OCA\OpenRegister\Controller\ArchivalClassificationController
- * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryWrite
- * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryAnswer
- * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryStores
- * @covers \OCA\OpenRegister\Service\Archival\RecordWithSchemaReader
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Archival\ClassificationOverride
- * @uses \OCA\OpenRegister\Service\RecordUpdate
- * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ArchivalClassificationController::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RecordCategoryWrite::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RecordCategoryAnswer::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RecordCategoryStores::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RecordWithSchemaReader::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ClassificationOverride::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
 class ArchivalClassificationControllerTest extends TestCase {
 
 	/**

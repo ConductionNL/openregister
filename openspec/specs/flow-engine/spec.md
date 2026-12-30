@@ -182,6 +182,7 @@ Running MUST be refused. The guard MUST sit in `FlowRunService::queue()`, which 
 The schedule sweep MUST catch the refusal PER FLOW, so one unrunnable flow does not stop later due flows from firing.
 
 #### Scenario: A dead-ended flow is stored, then refused at run time
+<!-- @e2e exclude covered by PHPUnit FlowNodePreflight golden fixtures (save carries node-dead-end), FlowRunVersionPinGoldenTest::testATestRunOfADeadEndedDraftIsRefused (refused before any run is queued, flow set to error naming the node), FlowDeadEndVerdictTest::testDeadEndsMarkTheFlowInError and FlowControllerCrudRefusalsTest::testRunningADeadEndFlowNamesTheNodes (phpunit). -->
 - **GIVEN** a flow whose node `forgotten` is a dead end
 - **WHEN** it is saved
 - **THEN** the save MUST succeed and the response MUST carry a `node-dead-end` warning naming `forgotten`
@@ -1434,6 +1435,34 @@ Nested dispatch SHALL restore the enclosing context rather than clearing it: a s
 - **AND** the parent run's subsequent steps are attributed to the parent run
 - @e2e exclude engine-internal execution context with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunContextTest::testNestedPopRestoresTheParentFrame
 
+### Requirement: An object-read step can read one page per repeat pass
+
+An `openregister.object-read` step with `paged: true` SHALL start its read at `iteration.index * limit`
+when the item it runs for carries the repeat step's `iteration.index`. Without `paged`, or without an
+iteration index, it MUST start at the first object. `paged` MUST be a boolean; any other value is
+refused when the flow is validated.
+
+#### Scenario: Pass n reads the n-th page
+
+- **GIVEN** an object-read step with `paged: true` and `limit: 100` inside a repeat step
+- **WHEN** the repeat runs pass 7
+- **THEN** the step reads 100 objects starting at offset 700
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectReadNodeTest.php::testAPagedReadStartsAtItsPass (phpunit)
+
+#### Scenario: A read outside a repeat step is unchanged
+
+- **GIVEN** an object-read step with `paged: true` whose item carries no iteration
+- **WHEN** it runs
+- **THEN** it reads from the first object
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectReadNodeTest.php::testAnUnpagedReadIgnoresThePass (phpunit)
+
+#### Scenario: A reconcile over 50,000 objects holds one page at a time
+
+- **GIVEN** 50,000 stored objects and a paged object-read with `limit: 100` and `fanOut: true`
+- **WHEN** a repeat step runs it pass by pass until a page comes back empty
+- **THEN** each pass reads one page of at most 100 objects, and all 50,000 are read across 501 passes
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectReadNodeTest.php::testFiftyThousandObjectsAreReadOnePageAtATime (phpunit)
+
 ### Requirement: A run's history names what each step touched
 
 The objects a run touched SHALL be readable alongside the run's step history, so that a reader following a run can see, per node, both what the node did and what it did it to. The step history SHALL remain the record of execution; the attribution SHALL be joined to it by run, node and step rather than duplicated into it.
@@ -2479,3 +2508,24 @@ route before it is saved into a flow.
 - **WHEN** they post code to `POST /api/flow-code/test`
 - **THEN** the answer is 403 naming `flow.code`, or 503 naming `flow-code-runner`, and nothing runs
 - @e2e exclude {API contract; covered by FlowCodeTestControllerTest in task 2.5}
+
+### Requirement: A flow is found in an organisation without a session
+
+OpenRegister SHALL offer background callers (occ, cron, a scheduled flow) a lookup of one flow by uuid within an organisation the caller names, that needs no session. It SHALL answer the flow only when the flow belongs to that organisation, and SHALL answer "No such flow" for a missing flow and for a flow of another organisation alike.
+
+#### Scenario: a scheduled caller finds its flow
+- **GIVEN** a flow of organisation `org-a` and no session
+- **WHEN** the flow is looked up in `org-a`
+- **THEN** the flow SHALL be answered
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}
+
+#### Scenario: another organisation's flow
+- **GIVEN** the same flow
+- **WHEN** it is looked up in `org-b`
+- **THEN** the answer SHALL be "No such flow"
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}
+
+#### Scenario: a missing flow
+- **WHEN** a uuid that names no flow is looked up
+- **THEN** the answer SHALL be "No such flow"
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}

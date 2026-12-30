@@ -30,19 +30,21 @@ use OCA\OpenRegister\Exception\PackChangedException;
 use OCA\OpenRegister\Exception\PackSlugExistsException;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackErrorResponder;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Pins the status, error code and message of every migration-pack answer.
- *
- * @covers \OCA\OpenRegister\Service\MigrationPack\MigrationPackErrorResponder
- * @uses \OCA\OpenRegister\Exception\BuiltinPackSlugLockedException
- * @uses \OCA\OpenRegister\Exception\InvalidPackDefinitionException
- * @uses \OCA\OpenRegister\Exception\MigrationPackRequestException
- * @uses \OCA\OpenRegister\Exception\PackSlugExistsException
  */
+#[CoversClass(\OCA\OpenRegister\Service\MigrationPack\MigrationPackErrorResponder::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BuiltinPackSlugLockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidPackDefinitionException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\MigrationPackRequestException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\PackSlugExistsException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\PackChangedException::class)]
 class MigrationPackErrorResponderGoldenTest extends TestCase {
 	use PassThroughL10nTrait;
 

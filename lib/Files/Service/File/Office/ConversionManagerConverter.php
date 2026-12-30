@@ -197,6 +197,21 @@ class ConversionManagerConverter implements NcOfficeConverterInterface {
 			throw new OfficeServerRequiredException();
 		}
 
+		return $this->convertInWorkFolder(bytes: $bytes, route: $route);
+	}//end convert()
+
+	/**
+	 * Write the bytes to the work folder, convert them there and delete the source again.
+	 *
+	 * @param string                    $bytes The document bytes.
+	 * @param array{0: string, 1: string} $route Source and target extension, both supported.
+	 *
+	 * @return string The converted bytes.
+	 *
+	 * @throws RuntimeException When the conversion fails.
+	 */
+	private function convertInWorkFolder(string $bytes, array $route): string {
+		[$from, $to] = $route;
 		$folder = $this->workFolder->get();
 		$name = bin2hex(random_bytes(16));
 		$source = $folder->newFile($name . '.' . $from, $bytes);
@@ -207,7 +222,7 @@ class ConversionManagerConverter implements NcOfficeConverterInterface {
 		} finally {
 			$source->delete();
 		}
-	}//end convert()
+	}//end convertInWorkFolder()
 
 	/**
 	 * Convert a source file in the work folder, read the result and delete it.

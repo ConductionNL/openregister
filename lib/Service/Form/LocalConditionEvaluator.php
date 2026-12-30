@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
+use OCA\OpenRegister\Kernel\Contracts\ConditionHoldsInterface;
+
 /**
  * Evaluate the LOCAL mode of the manifest-v2 `$defs.visibleWhen` predicate on the server.
  *
@@ -33,7 +35,7 @@ namespace OCA\OpenRegister\Service\Form;
  *
  * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
  */
-class LocalConditionEvaluator {
+class LocalConditionEvaluator implements ConditionHoldsInterface {
 
 	/**
 	 * The operators of `$defs.visibleWhen.op`, in the manifest schema's order.
@@ -115,11 +117,7 @@ class LocalConditionEvaluator {
 			return false;
 		}
 
-		return $this->compare(
-			operator: $operator,
-			actual: $this->read(values: $values, path: $field),
-			expected: ($condition['value'] ?? null)
-		);
+		return $this->compare(condition: $condition, actual: $this->read(values: $values, path: $field));
 	}//end leafHolds()
 
 	/**
@@ -227,19 +225,20 @@ class LocalConditionEvaluator {
 	}//end read()
 
 	/**
-	 * Apply one operator.
+	 * Apply the condition's operator.
 	 *
-	 * @param string $operator An accepted operator.
-	 * @param mixed  $actual   The value read.
-	 * @param mixed  $expected The condition's `value`.
+	 * @param array<string, mixed> $condition The condition: its `op`, an accepted operator, and its `value`.
+	 * @param mixed                $actual    The value read.
 	 *
 	 * @return bool Whether it holds.
 	 */
-	private function compare(string $operator, mixed $actual, mixed $expected): bool {
-		return match ($operator) {
+	private function compare(array $condition, mixed $actual): bool {
+		$expected = ($condition['value'] ?? null);
+
+		return match ((string)($condition['op'] ?? 'eq')) {
 			'eq' => $this->same(left: $actual, right: $expected),
 			'neq' => $this->same(left: $actual, right: $expected) === false,
-			'gt', 'gte', 'lt', 'lte' => $this->ordered(operator: $operator, actual: $actual, expected: $expected),
+			'gt', 'gte', 'lt', 'lte' => $this->ordered(condition: $condition, actual: $actual),
 			'empty' => $this->isEmpty(value: $actual),
 			'notEmpty' => $this->isEmpty(value: $actual) === false,
 			'in' => $this->inList(actual: $actual, expected: $expected),
@@ -294,13 +293,13 @@ class LocalConditionEvaluator {
 	/**
 	 * An ordering comparison; both sides must be numeric.
 	 *
-	 * @param string $operator gt, gte, lt or lte.
-	 * @param mixed  $actual   The value read.
-	 * @param mixed  $expected The bound.
+	 * @param array<string, mixed> $condition The condition: its `op` (gt, gte, lt or lte) and its `value`, the bound.
+	 * @param mixed                $actual    The value read.
 	 *
 	 * @return bool Whether it holds; false when either side is not a number.
 	 */
-	private function ordered(string $operator, mixed $actual, mixed $expected): bool {
+	private function ordered(array $condition, mixed $actual): bool {
+		$expected = ($condition['value'] ?? null);
 		if (is_numeric($actual) === false || is_numeric($expected) === false) {
 			return false;
 		}
@@ -308,7 +307,7 @@ class LocalConditionEvaluator {
 		$left  = (float)$actual;
 		$right = (float)$expected;
 
-		return match ($operator) {
+		return match ((string)$condition['op']) {
 			'gt' => $left > $right,
 			'gte' => $left >= $right,
 			'lt' => $left < $right,

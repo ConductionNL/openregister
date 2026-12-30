@@ -22,13 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\RuleRunMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden prune of rule runs.
- *
- * @covers \OCA\OpenRegister\Db\RuleRunMapper
  */
+#[CoversClass(\OCA\OpenRegister\Db\RuleRunMapper::class)]
 final class RuleRunMapperPruneGoldenTest extends TestCase {
 	use RecordsQueries;
 

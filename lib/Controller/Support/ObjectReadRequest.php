@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+ * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
  */
 
 declare(strict_types=1);
@@ -34,9 +34,8 @@ use OCP\IRequest;
  * request-token checks) is the batch request's own: a batched read runs as
  * the same caller, never as a different one.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) IRequest's own surface.
  * @SuppressWarnings(PHPMD.ExcessivePublicCount) IRequest's own surface.
  */
 final class ObjectReadRequest implements IRequest {
@@ -70,7 +69,7 @@ final class ObjectReadRequest implements IRequest {
 	 * @param string   $register The register the read names.
 	 * @param string   $schema   The schema the read names.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -78,11 +77,9 @@ final class ObjectReadRequest implements IRequest {
 		string $register,
 		string $schema,
 	) {
-		$get = [];
-		parse_str($query, $get);
-		$this->params = array_merge(
-			$get,
-			['register' => $register, 'schema' => $schema, '_route' => 'openregister.objects.index']
+		$this->params = self::readParams(
+			query: $query,
+			route: ['register' => $register, 'schema' => $schema, '_route' => 'openregister.objects.index']
 		);
 
 		$readPath   = 'objects/' . rawurlencode($register) . '/' . rawurlencode($schema);
@@ -92,13 +89,29 @@ final class ObjectReadRequest implements IRequest {
 	}//end __construct()
 
 	/**
+	 * The read's parameters: its query string's, then the route's.
+	 *
+	 * @param string               $query The query string the read's GET would send, without `?`.
+	 * @param array<string,string> $route The register, schema and route name of the read.
+	 *
+	 * @return array<string,mixed> The parameters.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 */
+	private static function readParams(string $query, array $route): array {
+		$get = [];
+		parse_str($query, $get);
+		return array_merge($get, $route);
+	}//end readParams()
+
+	/**
 	 * The `?query` suffix of the read's URI, empty without a query.
 	 *
 	 * @param string $query The read's query string.
 	 *
 	 * @return string The suffix.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	private static function queryPart(string $query): string {
 		if ($query === '') {
@@ -120,7 +133,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string The read's path.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public static function siblingPath(string $path, string $readPath): string {
 		$replaced = preg_replace('#objects/reads/?$#', $readPath, $path, 1, $count);
@@ -138,7 +151,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string The header value.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getHeader(string $name): string {
@@ -153,7 +166,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return mixed The value.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getParam(string $key, $default = null) {
@@ -169,7 +182,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return array<string, mixed> The parameters.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getParams(): array {
@@ -181,7 +194,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string Always GET.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getMethod(): string {
@@ -195,7 +208,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return null Always null.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP IRequest::getUploadedFile(); a read carries no upload.
 	 */
 	#[\Override]
@@ -210,7 +223,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return mixed The value.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getEnv(string $key) {
@@ -224,7 +237,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return null|string The value.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getCookie(string $key) {
@@ -236,7 +249,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return bool The verdict.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function passesCSRFCheck(): bool {
@@ -248,7 +261,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return bool The verdict.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function passesStrictCookieCheck(): bool {
@@ -260,7 +273,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return bool The verdict.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function passesLaxCookieCheck(): bool {
@@ -272,7 +285,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -284,7 +297,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string The address.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getRemoteAddress(): string {
@@ -296,7 +309,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string The protocol.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getServerProtocol(): string {
@@ -308,7 +321,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string The protocol.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getHttpProtocol(): string {
@@ -320,7 +333,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string The URI.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getRequestUri(): string {
@@ -332,7 +345,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string The path.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getRawPathInfo(): string {
@@ -344,7 +357,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string The path.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getPathInfo() {
@@ -356,7 +369,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string The script name.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getScriptName(): string {
@@ -370,7 +383,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return bool Whether one matches.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function isUserAgent(array $agent): bool {
@@ -382,7 +395,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string The host.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getInsecureServerHost(): string {
@@ -394,7 +407,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string The host.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getServerHost(): string {
@@ -406,7 +419,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function throwDecodingExceptionIfAny(): void {
@@ -417,7 +430,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @return string|null The format.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function getFormat(): ?string {

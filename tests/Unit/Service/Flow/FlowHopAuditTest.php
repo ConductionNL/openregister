@@ -36,28 +36,29 @@ use OCA\OpenRegister\Service\Flow\FlowHopAudit;
 use OCA\OpenRegister\Service\Flow\FlowStepHistory;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowHopAudit
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
- * @uses   \OCA\OpenRegister\Service\Audit\AuditEntryWriter
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Db\FlowRunStep
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepHistory
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepOutcome
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowHopAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditEntryWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowHopAuditTest extends TestCase {
 
 	/** @var array<int, AuditTrail> */

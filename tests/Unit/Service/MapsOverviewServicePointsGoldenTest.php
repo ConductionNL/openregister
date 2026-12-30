@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,15 +36,14 @@ use OCA\OpenRegister\Search\Service\MapOverview;
 
 /**
  * Allowed and refused outcomes of queryPoints / declareOverview.
- *
- * @covers \OCA\OpenRegister\Search\Service\MapsOverviewService
- * @uses \OCA\OpenRegister\Search\Service\Geo\FeatureShape
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder
- * @uses \OCA\OpenRegister\Search\Service\MapMarkerSource
- * @uses \OCA\OpenRegister\Search\Service\MapsOverviewSources
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistry
- * @uses \OCA\OpenRegister\Search\Service\MapOverview
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\MapsOverviewService::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\FeatureShape::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\MapMarkerSource::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\MapsOverviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\MapOverview::class)]
 final class MapsOverviewServicePointsGoldenTest extends TestCase {
 
 	/**
@@ -82,7 +83,7 @@ final class MapsOverviewServicePointsGoldenTest extends TestCase {
 		$groups->method('isAdmin')->willReturnCallback(fn (string $id): bool => $isAdmin && $id === $uid);
 
 		return new MapsOverviewService(
-			new MapsOverviewSources($objects, new GeoFeatureCollectionBuilder(), new IntegrationRegistry($this->createMock(LoggerInterface::class))),
+			new MapsOverviewSources($objects, new IntegrationRegistry($this->createMock(LoggerInterface::class))),
 			$session, $groups
 		);
 	}//end service()

@@ -10,14 +10,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The comparator over a schema's own ordered vocabulary.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationScale
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearances::class)]
 final class ClassificationScaleTest extends TestCase {
 
 	public const ZGW = ['openbaar', 'beperkt_openbaar', 'intern', 'zaakvertrouwelijk', 'vertrouwelijk', 'confidentieel', 'geheim', 'zeer_geheim'];
@@ -91,14 +93,14 @@ final class ClassificationScaleTest extends TestCase {
 
 	public function testFromBlockKeepsMappingsAndDropsJunk(): void {
 		$scale = self::zgw(['clearances' => [['group' => 'a', 'level' => 'intern'], 'x']]);
-		$this->assertSame([['group' => 'a', 'level' => 'intern']], $scale->clearances());
-		$this->assertSame([], self::zgw()->clearances());
+		$this->assertSame([['group' => 'a', 'level' => 'intern']], $scale->clearanceRules()->mappings());
+		$this->assertSame([], self::zgw()->clearanceRules()->mappings());
 	}
 
 	public function testOnlyGroupsBindsAdministrators(): void {
-		$this->assertFalse(self::zgw()->bindsAdministrators());
-		$this->assertFalse(self::zgw([ClassificationScale::ADMINISTRATOR_CLEARANCE => 'top'])->bindsAdministrators());
-		$this->assertFalse(self::zgw([ClassificationScale::ADMINISTRATOR_CLEARANCE => true])->bindsAdministrators());
-		$this->assertTrue(self::zgw([ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups'])->bindsAdministrators());
+		$this->assertFalse(self::zgw()->clearanceRules()->bindsAdministrators());
+		$this->assertFalse(self::zgw([ClassificationScale::ADMINISTRATOR_CLEARANCE => 'top'])->clearanceRules()->bindsAdministrators());
+		$this->assertFalse(self::zgw([ClassificationScale::ADMINISTRATOR_CLEARANCE => true])->clearanceRules()->bindsAdministrators());
+		$this->assertTrue(self::zgw([ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups'])->clearanceRules()->bindsAdministrators());
 	}
 }

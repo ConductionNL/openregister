@@ -21,12 +21,12 @@ namespace OCA\OpenRegister\Tests\Unit\Listener\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Listener\Support\CalculationSaveRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\Support\CalculationSaveRun
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Listener\Support\CalculationSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class CalculationSaveRunTest extends TestCase {
 
 	private static function saveRun(array $payload): CalculationSaveRun {

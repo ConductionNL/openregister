@@ -36,8 +36,6 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Pins the exact refusal payloads and log lines, not only the error code.
- *
- * @coversDefaultClass \OCA\OpenRegister\Listener\GeneratedIdentifierListener
  */
 class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 
@@ -79,12 +77,7 @@ class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 		$this->sequences = $this->createMock(SequenceService::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->listener = new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$this->logger,
-			new ObjectEventGate($this->createMock(IEventDispatcher::class))
-		);
+		$this->listener = new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $this->logger), new RunningNumbers($this->sequences), $this->logger), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 
 	}//end setUp()
 
@@ -253,7 +246,7 @@ class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 				$this->stringStartsWith('[GeneratedIdentifierListener] schema 777 property broken has an unusable declaration: '),
 				$this->callback(
 					static fn (array $context): bool => array_keys($context) === ['file', 'line']
-						&& $context['file'] === (new \ReflectionClass(GeneratedIdentifierListener::class))->getFileName()
+						&& $context['file'] === (new \ReflectionClass(\OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations::class))->getFileName()
 				)
 			);
 

@@ -28,15 +28,15 @@ use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\DeepLinkRegistryService
- * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
- * @uses   \OCA\OpenRegister\Event\DeepLinkRegistrationEvent
- */
+#[CoversClass(\OCA\OpenRegister\Service\DeepLinkRegistryService::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Event\DeepLinkRegistrationEvent::class)]
 class DeepLinkRegistryRegistrationsTest extends TestCase {
 
 	protected function setUp(): void {

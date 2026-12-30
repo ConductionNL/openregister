@@ -96,6 +96,24 @@ class ExampleSetConfigStoreBehaviourTest extends TestCase {
 		$this->store()->write(new ExampleSetConfigValue(new ExampleSetConfigKey('alpha', 'max'), '7', 'int'));
 	}
 
+	/**
+	 * @spec openspec/changes/example-set-nextcloud-settings/specs/example-sets/spec.md#requirement-an-app-config-entry-may-name-its-type
+	 */
+	public function testWritesABoolAsABool(): void {
+		$this->appConfig->expects($this->once())->method('setValueBool')->with('alpha', 'enabled', false);
+		$this->appConfig->expects($this->never())->method('setValueString');
+
+		$this->store()->write(new ExampleSetConfigValue(new ExampleSetConfigKey('alpha', 'enabled'), 'false', 'bool'));
+	}
+
+	public function testReadsABoolAsTrueOrFalseAndAnAbsentOneAsEmpty(): void {
+		$this->appConfig->method('hasKey')->willReturnCallback(static fn (string $app, string $key): bool => $key === 'enabled');
+		$this->appConfig->method('getValueBool')->willReturn(true);
+
+		$this->assertSame('true', $this->store()->read(new ExampleSetConfigValue(new ExampleSetConfigKey('alpha', 'enabled'), '', 'bool')));
+		$this->assertSame('', $this->store()->read(new ExampleSetConfigValue(new ExampleSetConfigKey('alpha', 'gone'), '', 'bool')));
+	}
+
 	public function testWritesAStringAsAString(): void {
 		$this->appConfig->expects($this->once())->method('setValueString')->with('alpha', 'theme', 'dark');
 		$this->appConfig->expects($this->never())->method('setValueInt');

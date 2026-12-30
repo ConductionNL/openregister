@@ -20,18 +20,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
-use DateTime;
-use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Kernel\Contracts\OrganisationInterface;
 use OCA\OpenRegister\Service\Rbac\AuditRowWriter;
-use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * Builds and writes the audit row of a schema or register edit.
@@ -51,17 +46,12 @@ final class EntityEditAuditor {
 	/**
 	 * The longest JSON value kept as is; a longer one is kept as hash and length.
 	 */
-	public const MAX_VALUE_BYTES = 2048;
+	public const MAX_VALUE_BYTES = AuditedValue::MAX_BYTES;
 
 	/**
 	 * What a masked credential reads as.
 	 */
-	public const MASK = '********';
-
-	/**
-	 * Key names whose value is never written to the trail, compared without case.
-	 */
-	private const CREDENTIAL_KEYS = ['password', 'secret', 'token', 'apikey', 'clientsecret', 'privatekey'];
+	public const MASK = AuditedValue::MASK;
 
 	/**
 	 * Top-level fields the server derives on every save, and the version,
@@ -75,6 +65,20 @@ final class EntityEditAuditor {
 	private const KEYED = ['configuration', 'authorization'];
 
 	/**
+	 * Builds the audit rows of an edit.
+	 *
+	 * @var EntityAuditRows
+	 */
+	private readonly EntityAuditRows $rows;
+
+	/**
+	 * Masks credentials and bounds the size of a value written to the trail.
+	 *
+	 * @var AuditedValue
+	 */
+	private readonly AuditedValue $values;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AuditTrailMapperInterface $mapper      The audit trail, which seals the rows.
@@ -83,9 +87,11 @@ final class EntityEditAuditor {
 	 */
 	public function __construct(
 		private readonly AuditTrailMapperInterface $mapper,
-		private readonly IUserSession $userSession,
+		IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->values = new AuditedValue();
+		$this->rows = new EntityAuditRows(userSession: $userSession);
 	}//end __construct()
 
 	/**
@@ -98,9 +104,9 @@ final class EntityEditAuditor {
 	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
 	 */
 	public function recordCreated(Schema|Register|OrganisationInterface $entity): int {
-		$changed = $this->identity(entity: $entity) + ['properties' => $this->propertyNames(entity: $entity)];
+		$changed = $this->rows->identity(entity: $entity) + ['properties' => $this->propertyNames(entity: $entity)];
 
-		return $this->write(row: $this->row(entity: $entity, verb: 'created', changed: $changed));
+		return $this->write(edit: new AuditedEdit(entity: $entity, verb: 'created'), changed: $changed);
 	}//end recordCreated()
 
 	/**
@@ -119,12 +125,12 @@ final class EntityEditAuditor {
 			return 0;
 		}
 
-		$changed = ['slug' => $this->identity(entity: $new)['slug'], 'fields' => $fields];
+		$changed = ['slug' => $this->rows->identity(entity: $new)['slug'], 'fields' => $fields];
 		if ($new instanceof OrganisationInterface === false) {
 			$changed = self::versions(old: $old, new: $new) + ['fields' => $fields];
 		}
 
-		return $this->write(row: $this->row(entity: $new, verb: 'updated', changed: $changed));
+		return $this->write(edit: new AuditedEdit(entity: $new, verb: 'updated'), changed: $changed);
 	}//end recordUpdated()
 
 	/**
@@ -153,12 +159,12 @@ final class EntityEditAuditor {
 	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
 	 */
 	public function recordDeleted(Schema|Register|OrganisationInterface $entity): int {
-		$changed = $this->identity(entity: $entity) + [
+		$changed = $this->rows->identity(entity: $entity) + [
 			'propertyCount' => count($this->propertyNames(entity: $entity)),
 			'sha256' => hash('sha256', (string)json_encode($entity->jsonSerialize())),
 		];
 
-		return $this->write(row: $this->row(entity: $entity, verb: 'deleted', changed: $changed));
+		return $this->write(edit: new AuditedEdit(entity: $entity, verb: 'deleted'), changed: $changed);
 	}//end recordDeleted()
 
 	/**
@@ -174,13 +180,14 @@ final class EntityEditAuditor {
 	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
 	 */
 	public function diff(array $old, array $new): array {
+		$entity = new EditedValue(before: $old, after: $new);
 		$fields = [];
-		foreach ($this->keysOf(old: $old, new: $new) as $key) {
+		foreach ($entity->keys() as $key) {
 			if (in_array($key, self::DERIVED, true) === true) {
 				continue;
 			}
 
-			$fields = array_merge($fields, $this->fieldChanges(key: $key, before: ($old[$key] ?? null), after: ($new[$key] ?? null)));
+			$fields = array_merge($fields, $this->fieldChanges(key: $key, value: $entity->at(key: $key)));
 		}
 
 		return $fields;
@@ -189,41 +196,34 @@ final class EntityEditAuditor {
 	/**
 	 * The changes to one top-level field: per property, per key of a keyed map, or the field as one value.
 	 *
-	 * @param string|int $key    The field.
-	 * @param mixed      $before Its value before.
-	 * @param mixed      $after  Its value after.
+	 * @param string|int  $key   The field.
+	 * @param EditedValue $value Its value before and after.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function fieldChanges(string|int $key, mixed $before, mixed $after): array {
+	private function fieldChanges(string|int $key, EditedValue $value): array {
 		if ($key === 'properties') {
-			return $this->propertyChanges(old: $before, new: $after);
+			return $this->propertyChanges(properties: $value);
 		}
 
-		if (in_array($key, self::KEYED, true) === true && $this->isMap(value: $before) === true && $this->isMap(value: $after) === true) {
-			return $this->keyedChanges(prefix: (string)$key, old: (array)$before, new: (array)$after);
+		if (in_array($key, self::KEYED, true) === true && $value->bothMaps() === true) {
+			return $this->keyedChanges(prefix: (string)$key, maps: $value);
 		}
 
-		return $this->change(path: (string)$key, old: $before, new: $after);
+		return $this->change(path: (string)$key, value: $value);
 	}//end fieldChanges()
 
 	/**
 	 * Per property and per keyword changes; a new or removed property is one entry.
 	 *
-	 * @param mixed $old The properties before.
-	 * @param mixed $new The properties after.
+	 * @param EditedValue $properties The properties before and after.
 	 *
 	 * @return array<int, array{path: string, old: mixed, new: mixed}>
 	 */
-	private function propertyChanges(mixed $old, mixed $new): array {
-		$old     = (array)($old ?? []);
-		$new     = (array)($new ?? []);
+	private function propertyChanges(EditedValue $properties): array {
 		$changes = [];
-		foreach ($this->keysOf(old: $old, new: $new) as $name) {
-			$changes = array_merge(
-				$changes,
-				$this->oneProperty(path: 'properties.' . $name, before: ($old[$name] ?? null), after: ($new[$name] ?? null))
-			);
+		foreach ($properties->keys() as $name) {
+			$changes = array_merge($changes, $this->oneProperty(path: 'properties.' . $name, property: $properties->at(key: $name)));
 		}
 
 		return $changes;
@@ -232,33 +232,31 @@ final class EntityEditAuditor {
 	/**
 	 * One property's changes: per keyword when it is a map on both sides, else the property as one value (added, removed or replaced).
 	 *
-	 * @param string $path   The property's path.
-	 * @param mixed  $before The property before, null when absent.
-	 * @param mixed  $after  The property after, null when absent.
+	 * @param string      $path     The property's path.
+	 * @param EditedValue $property The property before and after, null on a side where it is absent.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function oneProperty(string $path, mixed $before, mixed $after): array {
-		if ($this->isMap(value: $before) === true && $this->isMap(value: $after) === true) {
-			return $this->keyedChanges(prefix: $path, old: $before, new: $after);
+	private function oneProperty(string $path, EditedValue $property): array {
+		if ($property->bothMaps() === true) {
+			return $this->keyedChanges(prefix: $path, maps: $property);
 		}
 
-		return $this->change(path: $path, old: $before, new: $after);
+		return $this->change(path: $path, value: $property);
 	}//end oneProperty()
 
 	/**
 	 * Per key changes under a prefix.
 	 *
-	 * @param string               $prefix The path so far.
-	 * @param array<string, mixed> $old    The map before.
-	 * @param array<string, mixed> $new    The map after.
+	 * @param string      $prefix The path so far.
+	 * @param EditedValue $maps   The map before and after.
 	 *
 	 * @return array<int, array{path: string, old: mixed, new: mixed}>
 	 */
-	private function keyedChanges(string $prefix, array $old, array $new): array {
+	private function keyedChanges(string $prefix, EditedValue $maps): array {
 		$changes = [];
-		foreach ($this->keysOf(old: $old, new: $new) as $key) {
-			$changes = array_merge($changes, $this->change(path: $prefix . '.' . $key, old: ($old[$key] ?? null), new: ($new[$key] ?? null)));
+		foreach ($maps->keys() as $key) {
+			$changes = array_merge($changes, $this->change(path: $prefix . '.' . $key, value: $maps->at(key: $key)));
 		}
 
 		return $changes;
@@ -267,107 +265,24 @@ final class EntityEditAuditor {
 	/**
 	 * One entry when the values differ, none when they are the same.
 	 *
-	 * @param string $path The path.
-	 * @param mixed  $old  The value before.
-	 * @param mixed  $new  The value after.
+	 * @param string      $path  The path.
+	 * @param EditedValue $value The value before and after.
 	 *
 	 * @return array<int, array{path: string, old: mixed, new: mixed}>
 	 */
-	private function change(string $path, mixed $old, mixed $new): array {
+	private function change(string $path, EditedValue $value): array {
+		$old = $value->before;
+		$new = $value->after;
 		if ($this->same(a: $old, b: $new) === true) {
 			return [];
 		}
 
-		if ($this->namesCredential(path: $path) === true) {
-			return [['path' => $path, 'old' => $this->maskIfPresent(value: $old), 'new' => $this->maskIfPresent(value: $new)]];
+		if ($this->values->namesCredential(path: $path) === true) {
+			return [['path' => $path, 'old' => $this->values->maskIfPresent(value: $old), 'new' => $this->values->maskIfPresent(value: $new)]];
 		}
 
-		return [['path' => $path, 'old' => $this->stored(value: $old), 'new' => $this->stored(value: $new)]];
+		return [['path' => $path, 'old' => $this->values->stored(value: $old), 'new' => $this->values->stored(value: $new)]];
 	}//end change()
-
-	/**
-	 * The value as written to the trail: credentials masked at any depth, long values hashed.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return mixed
-	 */
-	private function stored(mixed $value): mixed {
-		$value = $this->masked(value: $value);
-		$json  = (string)json_encode($value);
-		if (strlen($json) > self::MAX_VALUE_BYTES) {
-			return ['sha256' => hash('sha256', $json), 'length' => strlen($json)];
-		}
-
-		return $value;
-	}//end stored()
-
-	/**
-	 * The value with every credential-named key masked, at any depth.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return mixed
-	 */
-	private function masked(mixed $value): mixed {
-		if (is_array($value) === false) {
-			return $value;
-		}
-
-		foreach ($value as $key => $inner) {
-			if (is_string($key) === true && $this->isCredentialKey(key: $key) === true) {
-				$value[$key] = $this->maskIfPresent(value: $inner);
-				continue;
-			}
-
-			$value[$key] = $this->masked(value: $inner);
-		}
-
-		return $value;
-	}//end masked()
-
-	/**
-	 * Whether any segment of a path is a credential name.
-	 *
-	 * @param string $path The dotted path.
-	 *
-	 * @return bool
-	 */
-	private function namesCredential(string $path): bool {
-		foreach (explode('.', $path) as $segment) {
-			if ($this->isCredentialKey(key: $segment) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end namesCredential()
-
-	/**
-	 * Whether a key names a credential.
-	 *
-	 * @param string $key The key.
-	 *
-	 * @return bool
-	 */
-	private function isCredentialKey(string $key): bool {
-		return in_array(strtolower($key), self::CREDENTIAL_KEYS, true);
-	}//end isCredentialKey()
-
-	/**
-	 * The mask for a value that was there, null for one that was not.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null
-	 */
-	private function maskIfPresent(mixed $value): ?string {
-		if ($value === null) {
-			return null;
-		}
-
-		return self::MASK;
-	}//end maskIfPresent()
 
 	/**
 	 * Loose for scalars ("1" equals 1), strict otherwise, key order ignored in maps.
@@ -405,49 +320,6 @@ final class EntityEditAuditor {
 	}//end canonical()
 
 	/**
-	 * Whether a value is a map (an array with string keys, or empty).
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool
-	 */
-	private function isMap(mixed $value): bool {
-		return is_array($value) === true && ($value === [] || array_is_list($value) === false);
-	}//end isMap()
-
-	/**
-	 * The keys of both maps, old order first.
-	 *
-	 * @param array<string, mixed> $old One map.
-	 * @param array<string, mixed> $new The other.
-	 *
-	 * @return array<int, string|int>
-	 */
-	private function keysOf(array $old, array $new): array {
-		return array_values(array_unique(array_merge(array_keys($old), array_keys($new)), SORT_REGULAR));
-	}//end keysOf()
-
-	/**
-	 * Slug, title and version.
-	 *
-	 * @param Schema|Register|OrganisationInterface $entity The entity.
-	 *
-	 * @return array{slug: string|null, title: string|null, version: string|null}
-	 */
-	private function identity(Schema|Register|OrganisationInterface $entity): array {
-		if ($entity instanceof OrganisationInterface) {
-			$json = self::organisationJson(organisation: $entity);
-			return [
-				'slug' => self::stringOrNull(value: ($json['slug'] ?? null)),
-				'title' => self::stringOrNull(value: ($json['name'] ?? null)),
-				'version' => null,
-			];
-		}
-
-		return ['slug' => $entity->getSlug(), 'title' => $entity->getTitle(), 'version' => $entity->getVersion()];
-	}//end identity()
-
-	/**
 	 * A schema's property names; a register has none.
 	 *
 	 * @param Schema|Register|OrganisationInterface $entity The entity.
@@ -463,126 +335,15 @@ final class EntityEditAuditor {
 	}//end propertyNames()
 
 	/**
-	 * The row: action, entity, organisation, actor and cause.
+	 * Write the row of one edit; a failure is logged at ERROR and returns 0.
 	 *
-	 * @param Schema|Register|OrganisationInterface $entity  The entity.
-	 * @param string                                $verb    created, updated or deleted.
-	 * @param array<string, mixed>                  $changed The changed block.
-	 *
-	 * @return AuditTrail
-	 */
-	private function row(Schema|Register|OrganisationInterface $entity, string $verb, array $changed): AuditTrail {
-		$cause = (new WriteCause())->current();
-
-		$row = new AuditTrail();
-		$row->setUuid(Uuid::v4()->toRfc4122());
-		// REQ-HSA-011: configuration history, read apart from record history.
-		$row->setCategory(AuditCategory::ADMINISTRATIVE);
-		$this->setActor(row: $row);
-		$row->setOrganisationId($this->organisationOf(entity: $entity));
-		$row->setChanged($changed);
-		$row->setCause($cause['cause']);
-		$row->setCauseRun($cause['run']);
-		$row->setCreated(new DateTime());
-		self::nameEntity(row: $row, entity: $entity, verb: $verb);
-
-		return $row;
-	}//end row()
-
-	/**
-	 * Set who made the edit: the signed-in user, or the system.
-	 *
-	 * @param AuditTrail $row The row.
-	 *
-	 * @return void
-	 */
-	private function setActor(AuditTrail $row): void {
-		$user = $this->userSession->getUser();
-		$row->setUser($user?->getUID() ?? 'system');
-		$row->setUserName($user?->getDisplayName() ?? 'System');
-	}//end setActor()
-
-	/**
-	 * Set the row's action, and the schema or register it names, by the kind of entity edited.
-	 *
-	 * @param AuditTrail                             $row    The row.
-	 * @param Schema|Register|OrganisationInterface $entity The entity edited.
-	 * @param string                                 $verb   created, updated or deleted.
-	 *
-	 * @return void
-	 */
-	private static function nameEntity(AuditTrail $row, Schema|Register|OrganisationInterface $entity, string $verb): void {
-		if ($entity instanceof Schema) {
-			$row->setAction('schema.' . $verb);
-			$row->setSchema($entity->getId());
-			$row->setSchemaUuid($entity->getUuid());
-			return;
-		}
-
-		if ($entity instanceof OrganisationInterface) {
-			$row->setAction('organisation.' . $verb);
-			return;
-		}
-
-		$row->setAction('register.' . $verb);
-		$row->setRegister($entity->getId());
-		$row->setRegisterUuid($entity->getUuid());
-	}//end nameEntity()
-
-	/**
-	 * The organisation a row belongs to: the entity's own, or the organisation itself.
-	 *
-	 * @param Schema|Register|OrganisationInterface $entity The entity.
-	 *
-	 * @return string|null
-	 */
-	private function organisationOf(Schema|Register|OrganisationInterface $entity): ?string {
-		if ($entity instanceof OrganisationInterface) {
-			return self::stringOrNull(value: (self::organisationJson(organisation: $entity)['uuid'] ?? null));
-		}
-
-		return $entity->getOrganisation();
-	}//end organisationOf()
-
-	/**
-	 * An organisation as it serialises; the Kernel interface exposes nothing else.
-	 *
-	 * @param OrganisationInterface $organisation The organisation.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function organisationJson(OrganisationInterface $organisation): array {
-		$json = $organisation->jsonSerialize();
-		if (is_array($json) === false) {
-			return [];
-		}
-
-		return $json;
-	}//end organisationJson()
-
-	/**
-	 * A string, or null for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null
-	 */
-	private static function stringOrNull(mixed $value): ?string {
-		if (is_string($value) === false) {
-			return null;
-		}
-
-		return $value;
-	}//end stringOrNull()
-
-	/**
-	 * Write one row; a failure is logged at ERROR and returns 0.
-	 *
-	 * @param AuditTrail $row The row.
+	 * @param AuditedEdit          $edit    The entity and the verb of the edit.
+	 * @param array<string, mixed> $changed The changes the row records.
 	 *
 	 * @return int
 	 */
-	private function write(AuditTrail $row): int {
+	private function write(AuditedEdit $edit, array $changed): int {
+		$row = $this->rows->row(edit: $edit, changed: $changed);
 		return (new AuditRowWriter(mapper: $this->mapper, logger: $this->logger))->write(
 			rows: [$row],
 			failure: '[EntityEditAuditor] Could not record a ' . $row->getAction() . ' edit; the edit itself was stored'

@@ -16,13 +16,13 @@ use OCA\OpenRegister\Service\SharedSchema\RegisterConfigurationLocator;
 use OCA\OpenRegister\Service\SharedSchema\SchemaAttribution;
 use OCA\OpenRegister\Service\SharedSchema\SharedSchemaOwnership;
 use OCA\OpenRegister\Service\SharedSchemaDedupeService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SharedSchemaDedupeService
- * @uses   \OCA\OpenRegister\Service\SharedSchema\SharedSchemaOwnership
- * @uses   \OCA\OpenRegister\Service\Configuration\SchemaImportOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\SharedSchemaDedupeService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportOptions::class)]
 final class SharedSchemaDedupeServiceHelpersTest extends TestCase {
 
 	/**
@@ -73,8 +73,9 @@ final class SharedSchemaDedupeServiceHelpersTest extends TestCase {
 
 		$this->assertNull((new \ReflectionMethod(SharedSchemaDedupeService::class, 'assertNothingUnmapped'))->invoke($service, []));
 
-		$splitPath = new \ReflectionMethod(SharedSchemaDedupeService::class, 'splitPath');
-		$this->assertSame('clone', $splitPath->invoke($service, null));
-		$this->assertSame('configuration', $splitPath->invoke($service, ['slug' => 'zaak']));
+		$planner   = (new \ReflectionClass(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaPlanner::class))->newInstanceWithoutConstructor();
+		$splitPath = new \ReflectionMethod(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaPlanner::class, 'splitPath');
+		$this->assertSame('clone', $splitPath->invoke($planner, null));
+		$this->assertSame('configuration', $splitPath->invoke($planner, ['slug' => 'zaak']));
 	}//end testNothingUnmappedPassesAndTheSplitPathFollowsTheDefinition()
 }//end class

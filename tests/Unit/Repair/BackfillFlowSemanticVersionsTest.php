@@ -39,6 +39,8 @@ use OCA\OpenRegister\Repair\BackfillFlowSemanticVersions;
 use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
 use OCA\OpenRegister\Service\Flow\FlowSemanticVersionInterface;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -46,17 +48,16 @@ use RuntimeException;
 
 /**
  * Tests for {@see BackfillFlowSemanticVersions}.
- *
- * @covers \OCA\OpenRegister\Repair\BackfillFlowSemanticVersions
- * @uses \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Repair\FlowVersionNumbering
- * @uses \OCA\OpenRegister\Repair\Support\EveryFlow
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraphDiff
  */
+#[CoversClass(\OCA\OpenRegister\Repair\BackfillFlowSemanticVersions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSemanticVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\FlowVersionNumbering::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\EveryFlow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphDiff::class)]
 final class BackfillFlowSemanticVersionsTest extends TestCase {
 
 	/**

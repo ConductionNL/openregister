@@ -17,18 +17,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Service\MassValidationRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every batch logs its progress; every tenth batch also cleans up memory.
- *
- * @covers \OCA\OpenRegister\Service\MassValidationRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationOutcome::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationLog::class)]
 class MassValidationRunSerialTest extends TestCase {
 
 	/**
@@ -39,7 +41,7 @@ class MassValidationRunSerialTest extends TestCase {
 	 * @return array{0: list<string>, 1: list<array<string, mixed>>, 2: array<string, mixed>} Debug messages, progress contexts and the result.
 	 */
 	private function runSerial(int $batches): array {
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectTableScanInterface::class);
 		$mapper->method('getAllRegisterSchemaPairs')->willReturn([['registerId' => 1, 'schemaId' => 2]]);
 		$mapper->method('countSearchObjects')->willReturn($batches);
 		$mapper->method('searchObjects')->willReturn([]);

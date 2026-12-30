@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowFiringOrigin;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowTriggerFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerFilter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFilter::class)]
 final class FlowTriggerFilterTest extends TestCase {
 
 	private FlowTriggerFilter $filter;
@@ -68,6 +67,22 @@ final class FlowTriggerFilterTest extends TestCase {
 			$this->filter->accepts(graph: $this->graph(['event' => 'object.created', 'changedFields' => ['a']]), event: 'object.updated', context: ['changedFields' => []])
 		);
 	}//end testAFlowWithoutAMatchingTriggerIsAccepted()
+
+	/**
+	 * A visibility filter starts the flow only for a firing whose visibility it lists.
+	 *
+	 * @return void
+	 */
+	public function testTheVisibilityFilterMatchesOnlyListedVisibilities(): void {
+		$graph = $this->graph(['event' => 'object.updated', 'visibility' => ['public']]);
+
+		$this->assertTrue($this->filter->accepts(graph: $graph, event: 'object.updated', context: ['visibility' => 'public']));
+		$this->assertFalse($this->filter->accepts(graph: $graph, event: 'object.updated', context: ['visibility' => 'internal']));
+		$this->assertFalse($this->filter->accepts(graph: $graph, event: 'object.updated', context: []));
+		$this->assertTrue(
+			$this->filter->accepts(graph: $this->graph(['event' => 'object.updated']), event: 'object.updated', context: ['visibility' => 'internal'])
+		);
+	}//end testTheVisibilityFilterMatchesOnlyListedVisibilities()
 
 	/**
 	 * A transition filter starts the flow only when every list it holds contains the transition's value.
@@ -160,4 +175,12 @@ final class FlowTriggerFilterTest extends TestCase {
 		$this->assertTrue($filter->accepts(graph: $graph, event: 'object.updated', context: [FlowFiringOrigin::FLOW => $writer]));
 		$this->assertTrue($this->filter->accepts(graph: $graph, event: 'object.updated', context: $fromHolder));
 	}//end testIgnoreWritesFromResolvesASlugFromTheHolderFlow()
+
+	public function testOnlyAFilteredEventOrAFlowWrittenChangeNeedsTheGraph(): void {
+		$this->assertTrue($this->filter->needsGraph(event: 'object.updated', context: []));
+		$this->assertTrue($this->filter->needsGraph(event: 'object.noteAdded', context: []));
+		$this->assertTrue($this->filter->needsGraph(event: 'object.created', context: [FlowFiringOrigin::FLOW => 'flow-a']));
+		$this->assertFalse($this->filter->needsGraph(event: 'object.created', context: []));
+		$this->assertFalse($this->filter->needsGraph(event: 'object.created', context: [FlowFiringOrigin::FLOW => '  ']));
+	}//end testOnlyAFilteredEventOrAFlowWrittenChangeNeedsTheGraph()
 }//end class

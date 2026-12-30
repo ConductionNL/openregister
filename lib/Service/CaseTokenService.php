@@ -19,7 +19,7 @@
  *   - revoked / expired / unknown tokens resolve to null so the
  *     controller returns 404 — no enumeration oracle.
  *
- * Lazy-resolution policy mirrors {@see ShareLinkService}: ObjectService
+ * Lazy-resolution policy mirrors {@see ShareLinkService}: the object port
  * is pulled from the injected container on demand so the ctor stays light.
  *
  * @category Service
@@ -43,12 +43,13 @@ namespace OCA\OpenRegister\Service;
 
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\CaseToken;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
+use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
 use Psr\Container\ContainerInterface;
@@ -59,7 +60,7 @@ use Throwable;
  * CaseTokenService — public case-token link mint / resolve / revoke.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Service composes the token mapper, secure-random,
- * user-session, URL generator and the lazily-resolved ObjectService — each is required for the
+ * user-session, URL generator and the lazily-resolved object port — each is required for the
  * mint / resolve / revoke contract.
  *
  * @spec openspec/specs/integration-leaf-foundation/spec.md
@@ -119,24 +120,11 @@ class CaseTokenService implements CaseTokenServiceInterface {
 	 * @spec openspec/specs/integration-leaf-foundation/spec.md
 	 */
 	public function mintFor(CaseTokenTarget $target, ?int $ttlSeconds = null): array {
-		if (trim($target->objectUuid) === '') {
-			throw new InvalidArgumentException('objectUuid is required to mint a case token');
-		}
-
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			// Minting is a write that establishes a public surface — it
-			// MUST be performed by an authenticated user, never anonymously.
-			throw new InvalidArgumentException('A logged-in user is required to mint a case token');
-		}
-
-		$now = new DateTime();
+		$user    = $this->minter(target: $target);
+		$now     = new DateTime();
 		$expires = $this->expiryOf(now: $now, ttlSeconds: $ttlSeconds);
 
-		$token = $this->issuance->secureRandom->generate(
-			self::TOKEN_LENGTH,
-			ISecureRandom::CHAR_ALPHANUMERIC
-		);
+		$token = $this->issuance->secureRandom->generate(self::TOKEN_LENGTH, ISecureRandom::CHAR_ALPHANUMERIC);
 
 		$entity = $this->newToken(token: $token, target: $target);
 		$entity->setCreatedBy($user->getUID());
@@ -150,6 +138,32 @@ class CaseTokenService implements CaseTokenServiceInterface {
 		$data['url'] = $this->buildPublicUrl(token: $token);
 		return $data;
 	}//end mintFor()
+
+	/**
+	 * The signed-in user who may mint a token for the target.
+	 *
+	 * @param CaseTokenTarget $target The object the token would be bound to.
+	 *
+	 * @return IUser The minter.
+	 *
+	 * @throws InvalidArgumentException When objectUuid is empty or no user is signed in.
+	 *
+	 * @spec openspec/specs/integration-leaf-foundation/spec.md
+	 */
+	private function minter(CaseTokenTarget $target): IUser {
+		if (trim($target->objectUuid) === '') {
+			throw new InvalidArgumentException('objectUuid is required to mint a case token');
+		}
+
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			// Minting is a write that establishes a public surface — it
+			// MUST be performed by an authenticated user, never anonymously.
+			throw new InvalidArgumentException('A logged-in user is required to mint a case token');
+		}
+
+		return $user;
+	}//end minter()
 
 	/**
 	 * When a token minted now expires.
@@ -225,6 +239,20 @@ class CaseTokenService implements CaseTokenServiceInterface {
 			return null;
 		}
 
+		return $this->readPublic(row: $row, objectService: $objectService);
+	}//end resolve()
+
+	/**
+	 * Read a valid token's object as the public, and its public view.
+	 *
+	 * @param CaseToken $row           The valid token.
+	 * @param object    $objectService The object service to read through.
+	 *
+	 * @return array<string,mixed>|null The public-safe view, or null when the read fails.
+	 *
+	 * @spec openspec/specs/integration-leaf-foundation/spec.md
+	 */
+	private function readPublic(CaseToken $row, object $objectService): ?array {
 		try {
 			// RBAC-respecting read: no user is logged in on the public
 			// resolve endpoint, so `_rbac: true` enforces the public-group
@@ -240,13 +268,10 @@ class CaseTokenService implements CaseTokenServiceInterface {
 		} catch (Throwable $e) {
 			// RBAC-denied / not-found / any read failure → 404 (null).
 			// Logged server-side; the caller never learns why.
-			$this->logger->debug(
-				'[CaseTokenService] resolve failed for a token',
-				['exception' => $e]
-			);
+			$this->logger->debug('[CaseTokenService] resolve failed for a token', ['exception' => $e]);
 			return null;
 		}
-	}//end resolve()
+	}//end readPublic()
 
 	/**
 	 * The stored row of a token that may be resolved now.
@@ -276,7 +301,7 @@ class CaseTokenService implements CaseTokenServiceInterface {
 	 * same RBAC- and tenancy-respecting path.
 	 *
 	 * @param CaseToken $row The valid token row.
-	 * @param array{objectService: object, entity: ?object} $read The ObjectService and the object it found.
+	 * @param array{objectService: object, entity: ?object} $read The object port and the object it found.
 	 *
 	 * @return array<string,mixed>|null The view, or null when the object is not found.
 	 */
@@ -423,13 +448,13 @@ class CaseTokenService implements CaseTokenServiceInterface {
 	}//end buildPublicUrl()
 
 	/**
-	 * Resolve the ObjectService from the active container.
+	 * Resolve the object port from the active container.
 	 *
 	 * @return object|null The ObjectOperationsInterface, or null when unresolvable.
 	 */
 	private function resolveObjectService(): ?object {
 		try {
-			$service = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+			$service = $this->container->get(ObjectOperationsInterface::class);
 			if (is_object($service) === true) {
 				return $service;
 			}

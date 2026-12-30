@@ -23,15 +23,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
- * @uses   \OCA\OpenRegister\Db\ObjectHandling
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectReferenceShape::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectHandling::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes::class)]
 class MagicMapperPropertyColumnGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/property-column-golden.json';
 

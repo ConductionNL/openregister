@@ -31,32 +31,30 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters;
 use OCA\OpenRegister\Service\RegisterDescriptorService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Service\ShippedRegister
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Service\ShippedRegister
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class ExampleSetRegistersBehaviourTest extends TestCase {
 
 	/**
@@ -214,7 +212,7 @@ class ExampleSetRegistersBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testRemovingAnImportDeletesItsObjectsAndForgetsTheJob(): void {
-		$this->audit->method('objectUuidsByImportJobId')->with('job-1')->willReturn(['u1', 'u2']);
+		$this->audit->method('findByImportJobId')->with('job-1', 'create')->willReturn(array_map(static function (string $uuid): \OCA\OpenRegister\Db\AuditTrail { $row = new \OCA\OpenRegister\Db\AuditTrail(); $row->setObjectUuid($uuid); return $row; }, ['u1', 'u2']));
 		$deleted = [];
 		$this->objects->method('deleteObject')->willReturnCallback(
 			function (ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false) use (&$deleted): bool {
@@ -235,7 +233,7 @@ class ExampleSetRegistersBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUndeletableObjectKeepsTheJob(): void {
-		$this->audit->method('objectUuidsByImportJobId')->willReturn(['u1', 'u2']);
+		$this->audit->method('findByImportJobId')->willReturn(array_map(static function (string $uuid): \OCA\OpenRegister\Db\AuditTrail { $row = new \OCA\OpenRegister\Db\AuditTrail(); $row->setObjectUuid($uuid); return $row; }, ['u1', 'u2']));
 		$this->objects->expects($this->exactly(2))->method('deleteObject')
 			->willReturnOnConsecutiveCalls($this->throwException(new RuntimeException('locked')), true);
 		$this->jobs->expects($this->never())->method('forget');

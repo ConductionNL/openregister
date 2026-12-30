@@ -181,8 +181,6 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 */
 	#[\Override]
 	public function configForm(): array {
-		// `scope` ({ property, value }) is a keyed structure the field vocabulary
-		// cannot describe; it stays in the JSON pane, and the help below says so.
 		$single = $this->l10n->t(
 			'There is no "any" choice on purpose: a trigger names exactly one event, register and '
 				. 'schema, so the flows an object change starts can be found without opening every flow.'
@@ -192,8 +190,68 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 			$this->eventField(single: $single),
 			$this->registerField(single: $single),
 			$this->schemaField(),
+			...$this->filterFields(),
 		];
 	}//end configForm()
+
+	/**
+	 * The optional filter fields: lists of names and keyed structures.
+	 *
+	 * Declared as `list` and `object` so the editor draws a chip list and a
+	 * JSON area for an UNSET key, not a text box whose string validateConfig()
+	 * refuses. None is required: leaving one out matches every value.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 */
+	private function filterFields(): array {
+		$types  = ['scope' => 'object', 'changedFields' => 'list', 'transition' => 'object', 'ignoreWritesFrom' => 'list'];
+		$labels = $this->filterLabels();
+		$helps  = $this->filterHelps();
+		$fields = [];
+		foreach ($types as $key => $type) {
+			$fields[] = ['key' => $key, 'label' => $labels[$key], 'type' => $type, 'help' => $helps[$key]];
+		}
+
+		return $fields;
+	}//end filterFields()
+
+	/**
+	 * The translated label of each optional filter field, by config key.
+	 *
+	 * @return array<string, string> The labels.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 */
+	private function filterLabels(): array {
+		return [
+			'scope'            => $this->l10n->t('Scope'),
+			'changedFields'    => $this->l10n->t('Changed fields'),
+			'transition'       => $this->l10n->t('Transition'),
+			'ignoreWritesFrom' => $this->l10n->t('Ignore writes from'),
+		];
+	}//end filterLabels()
+
+	/**
+	 * The translated help text of each optional filter field, by config key.
+	 *
+	 * @return array<string, string> The help texts.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 */
+	private function filterHelps(): array {
+		return [
+			'scope'            => $this->l10n->t('Which objects of the schema the flow is about, as {"property": "status", "value": "open"}. '
+				. 'It is recorded for the overview of rules and does not narrow what starts the flow.'),
+			'changedFields'    => $this->l10n->t('For "object updated": start only when one of these properties changed. '
+				. 'Leave empty for every update.'),
+			'transition'       => $this->l10n->t('For "object transitioned": lists of names, as {"actions": [..], "from": [..], "to": [..]}. '
+				. 'Leave empty for every transition.'),
+			'ignoreWritesFrom' => $this->l10n->t('Flows whose own writes do not start this one, by slug or id, '
+				. 'so two flows cannot keep starting each other.'),
+		];
+	}//end filterHelps()
 
 	/**
 	 * The `event` field of the form.
@@ -242,8 +300,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 			'key' => 'schema',
 			'label' => $this->l10n->t('Schema'),
 			'type' => 'select',
-			'help' => $this->l10n->t('Which objects of the register the flow is about. '
-				. 'To narrow further, set a scope (one property and one value) in the JSON pane.'),
+			'help' => $this->l10n->t('Which objects of the register the flow is about.'),
 			'required' => true,
 			'optionsFrom' => '/apps/openregister/api/v1/schemas',
 		];
@@ -430,18 +487,40 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * @throws InvalidArgumentException When the list is not a non-empty list of names.
 	 */
 	private function assertNameList(mixed $names, string $key): void {
-		if (is_array($names) === false || $names === [] || array_is_list($names) === false) {
+		if (self::isNonEmptyList(value: $names) === false) {
 			throw new InvalidArgumentException(
 				sprintf('"%s" must be a non-empty list of names. Leave it out to match every value.', $key)
 			);
 		}
 
 		foreach ($names as $name) {
-			if (is_string($name) === false || trim($name) === '') {
+			if (self::isFilledName(name: $name) === false) {
 				throw new InvalidArgumentException(sprintf('"%s" holds only non-blank names.', $key));
 			}
 		}
 	}//end assertNameList()
+
+	/**
+	 * Whether a name is a non-blank string.
+	 *
+	 * @param mixed $name The name.
+	 *
+	 * @return bool True for a usable name.
+	 */
+	private static function isFilledName(mixed $name): bool {
+		return is_string($name) === true && trim($name) !== '';
+	}//end isFilledName()
+
+	/**
+	 * Whether a value is a list with at least one entry.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a non-empty list.
+	 */
+	private static function isNonEmptyList(mixed $value): bool {
+		return is_array($value) === true && $value !== [] && array_is_list($value) === true;
+	}//end isNonEmptyList()
 
 	/**
 	 * Refuse a missing event, or one the engine never fires.

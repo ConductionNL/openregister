@@ -14,7 +14,7 @@
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/apphost-store-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -30,20 +30,20 @@ use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Config\GitHubRepoReader::blobPaths
- * @uses \OCA\OpenRegister\Service\Config\BrokerIdentity
- * @uses \OCA\OpenRegister\Service\Config\FederatedConfigTransport
- * @uses \OCA\OpenRegister\Service\Config\GitHubApiBase
- * @uses \OCA\OpenRegister\Service\Config\GitHubArchiveExtractor
- * @uses \OCA\OpenRegister\Service\Config\GitHubRepoRead
- * @uses \OCA\OpenRegister\Service\Config\GitHubRepoReader
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Config\GitHubRepoReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BrokerIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubArchiveExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubRepoRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubRepoReader::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class GitHubRepoReaderBlobPathsTest extends TestCase {
 
 	/**

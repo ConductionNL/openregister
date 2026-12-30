@@ -13,6 +13,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -24,19 +26,18 @@ use RuntimeException;
  * Golden test for how ObjectsController pages and annotates a magic-table listing and refuses a search term.
  *
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-magic-listing-golden.json.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @uses   \OCA\OpenRegister\Exception\SearchTermSyntaxException
- * @uses   \OCA\OpenRegister\Service\Search\SearchTermParser
- * @uses   \OCA\OpenRegister\Service\Search\SearchTermNode
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\Service\Search\SearchTermLiteral
- * @uses \OCA\OpenRegister\Service\Search\SearchTokenStream
- * @uses \OCA\OpenRegister\Service\Search\TokenizeRun
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SearchTermSyntaxException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermLiteral::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTokenStream::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TokenizeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectsControllerMagicListingGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-magic-listing-golden.json';
 

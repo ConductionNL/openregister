@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration::class)]
 final class RequiredWhenDeclarationScalarsTest extends TestCase {
 
 	/**

@@ -28,19 +28,19 @@ use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
 use OCA\OpenRegister\Service\Observability\RouteTemplates;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\ApcuCounters
- * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsRecorder
- * @covers \OCA\OpenRegister\Service\Observability\DatabaseQueryTimer
- * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsProvider
- * @uses   \OCA\OpenRegister\Service\Observability\RouteTemplates
- * @uses   \OCA\OpenRegister\Service\Observability\HistogramPoints
- * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\ApcuCounters::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\RequestMetricsRecorder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\DatabaseQueryTimer::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\RequestMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\RouteTemplates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\HistogramPoints::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 final class ObservabilityQuietEdgesTest extends TestCase {
 
 	/**

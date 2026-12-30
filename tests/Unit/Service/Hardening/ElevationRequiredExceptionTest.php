@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The refusal names the elevation period and flags itself for the client.
- *
- * @covers \OCA\OpenRegister\Service\Hardening\ElevationRequiredException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\ElevationRequiredException::class)]
 final class ElevationRequiredExceptionTest extends TestCase {
 
 	/**

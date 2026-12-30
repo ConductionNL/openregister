@@ -122,4 +122,18 @@ interface FlowRunWriterInterface {
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	public function pinUnversionedActive(string $flowUuid, int $version): int;
+	/**
+	 * Write a run's `subjects` column alone, by id.
+	 *
+	 * A narrow UPDATE rather than {@see update()}: a repair that records a
+	 * subject on a finished run must not dispatch that run's terminal event a
+	 * second time, and must not write back columns it never read.
+	 *
+	 * @param FlowRun $run The run, with its id and subjects set.
+	 *
+	 * @return boolean Whether a row was updated.
+	 *
+	 * @spec openspec/specs/flow-run-subjects/spec.md
+	 */
+	public function writeSubjects(FlowRun $run): bool;
 }//end interface

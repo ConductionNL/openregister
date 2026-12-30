@@ -39,13 +39,25 @@ export async function mountTabApp({ el, appKey, propsKey, load, isCurrent }) {
 	}
 
 	el[propsKey] = reactive(el[propsKey])
+	const app = tabApp(component, () => el[propsKey])
+	app.mount(el)
+	el[appKey] = app
+}
+
+/**
+ * The Vue app of a tab, with `t` and `n` installed.
+ *
+ * @param {object} component The tab's component
+ * @param {function(): object} rootProps Reads the root props at each render
+ * @return {object} The app, not mounted yet
+ */
+function tabApp(component, rootProps) {
 	// Rendered through a root render function: `createApp(Comp, props)`
 	// copies a reactive props object, so `update()` would never reach it.
 	const app = createApp({
-		render: () => h(component, el[propsKey]),
+		render: () => h(component, rootProps()),
 	})
 	// Vue 3's `app.mixin()` is per-app: each entry bundle installs `t`/`n` itself.
 	app.mixin({ methods: { t, n } })
-	app.mount(el)
-	el[appKey] = app
+	return app
 }

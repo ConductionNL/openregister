@@ -46,8 +46,6 @@ use Psr\Log\LoggerInterface;
  * refused", "the second lookup costs no query" — rather than the mechanism,
  * because a service that quietly does nothing looks identical to one that
  * worked when only the mechanism is asserted.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Interaction\WatcherService
  */
 class WatcherServiceTest extends TestCase {
 
@@ -471,7 +469,7 @@ class WatcherServiceTest extends TestCase {
 		$this->mapper->expects($this->once())
 			->method('countsByObject')
 			->willReturn(['uuid-case-1' => 3]);
-		$this->mapper->expects($this->never())->method('countForObject');
+		$this->mapper->expects($this->never())->method('countsForObjects');
 
 		$service = $this->makeService();
 

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialSecretPurgeListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffDeclarationChecksListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffQueueDrainListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafScriptListenerInterface;
@@ -46,6 +47,7 @@ final class IntegrationsListenerBindings {
 	 */
 	public const BINDINGS = [
 		AppEventWebhookListenerInterface::class          => WebhookEventListener::class,
+		CredentialSecretPurgeListenerInterface::class    => CredentialSecretPurgeListener::class,
 		HandoffDeclarationChecksListenerInterface::class => HandoffDeclarationChecksListener::class,
 		HandoffQueueDrainListenerInterface::class        => HandoffQueueDrainListener::class,
 		LeafScriptListenerInterface::class               => LeafScriptListener::class,

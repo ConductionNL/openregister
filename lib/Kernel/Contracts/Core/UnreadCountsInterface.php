@@ -19,8 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\ObjectReadState;
 
 /**
  * The unread count per sub-resource of an object, as the read state (Core) asks it for the tab badges.
@@ -35,14 +35,16 @@ interface UnreadCountsInterface {
 	/**
 	 * How many entries of each sub-resource are unread for one reader.
 	 *
-	 * A sub-resource the schema does not declare is absent from the map rather than zero.
+	 * A sub-resource the schema does not declare is absent from the map rather than zero. The
+	 * reader's seen moments come as plain values, so this port names no read-state row of Core.
 	 *
-	 * @param ObjectEntity         $object The object being rendered.
-	 * @param ObjectReadState|null $state  The reader's row, or null when never seen.
+	 * @param ObjectEntity          $object     The object being rendered.
+	 * @param DateTime|null         $lastSeenAt When the reader last saw the object, or null when never.
+	 * @param array<string, mixed>  $subSeen    Per sub-resource, the moment the reader last saw it.
 	 *
 	 * @return array<string, int> Sub-resource name to its unread count.
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
-	public function countsFor(ObjectEntity $object, ?ObjectReadState $state): array;
+	public function countsFor(ObjectEntity $object, ?DateTime $lastSeenAt, array $subSeen=[]): array;
 }//end interface

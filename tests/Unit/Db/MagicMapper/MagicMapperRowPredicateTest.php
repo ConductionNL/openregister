@@ -1,7 +1,7 @@
 <?php
 
 /**
- * MagicMapper::rbacRowPredicateSql() asks the RBAC handler for the read predicate of the table.
+ * MagicMapper::rbacRowPredicateSql() joins the RBAC handler's read conditions for the table.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,11 +38,11 @@ class MagicMapperRowPredicateTest extends TestCase {
 	 *
 	 * @param Schema      $schema    The schema asked about.
 	 * @param string|null $tableName The table the handler must be asked about.
-	 * @param string|null $predicate The handler's answer.
+	 * @param array       $result    The handler's conditions answer.
 	 *
 	 * @return MagicMapper The mapper.
 	 */
-	private function mapper(Schema $schema, ?string $tableName, ?string $predicate): MagicMapper {
+	private function mapper(Schema $schema, ?string $tableName, array $result): MagicMapper {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['getTableNameForRegisterSchema'])
@@ -51,9 +51,9 @@ class MagicMapperRowPredicateTest extends TestCase {
 
 		$rbac = $this->createMock(MagicRbacHandler::class);
 		$rbac->expects($this->once())
-			->method('buildRbacRowPredicateSql')
+			->method('buildRbacConditionsSql')
 			->with($this->callback(fn (RbacAccessCall $call): bool => $call->schema === $schema && $call->action === 'read' && $call->tableName === $tableName && $call->columnPrefix === ''))
-			->willReturn($predicate);
+			->willReturn($result);
 		(new ReflectionProperty(MagicMapper::class, 'rbacHandler'))->setValue($mapper, $rbac);
 
 		return $mapper;
@@ -62,18 +62,18 @@ class MagicMapperRowPredicateTest extends TestCase {
 	public function testWithARegisterTheReadPredicateOfThatTableIsReturned(): void {
 		$schema = new Schema();
 
-		$this->assertSame('t._owner = 1', $this->mapper(schema: $schema, tableName: 'openregister_table_1_2', predicate: 't._owner = 1')->rbacRowPredicateSql(schema: $schema, register: new Register()));
+		$this->assertSame('(t._owner = 1)', $this->mapper(schema: $schema, tableName: 'openregister_table_1_2', result: ['bypass' => false, 'conditions' => ['t._owner = 1']])->rbacRowPredicateSql(schema: $schema, register: new Register()));
 	}
 
 	public function testWithoutARegisterNoTableIsNamed(): void {
 		$schema = new Schema();
 
-		$this->assertSame('1 = 0', $this->mapper(schema: $schema, tableName: null, predicate: '1 = 0')->rbacRowPredicateSql(schema: $schema));
+		$this->assertSame('1 = 0', $this->mapper(schema: $schema, tableName: null, result: ['bypass' => false, 'conditions' => []])->rbacRowPredicateSql(schema: $schema));
 	}
 
 	public function testNoRestrictionStaysNull(): void {
 		$schema = new Schema();
 
-		$this->assertNull($this->mapper(schema: $schema, tableName: null, predicate: null)->rbacRowPredicateSql(schema: $schema));
+		$this->assertNull($this->mapper(schema: $schema, tableName: null, result: ['bypass' => true, 'conditions' => []])->rbacRowPredicateSql(schema: $schema));
 	}
 }

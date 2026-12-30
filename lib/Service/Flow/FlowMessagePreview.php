@@ -112,18 +112,31 @@ class FlowMessagePreview {
 			$keys = ['subject', 'body'];
 		}
 
-		$resolved = $this->addresses->resolveAll(
-			recipients: ($one->config['recipients'] ?? []),
-			lookup: new RecipientLookup(json: $json, acceptAddresses: ($channel === 'email'))
-		);
-		$addresses = array_map(static fn (array $address): string => $address['address'], $resolved['addresses']);
-		$values    = new PlaceholderValues(data: $json, context: $one->context);
+		$values = new PlaceholderValues(data: $json, context: $one->context);
 
 		return [
 			'channel' => $channel,
-			'to' => array_values(array_merge($resolved['uids'], $addresses)),
+			'to' => $this->recipients(channel: $channel, one: $one),
 			'subject' => $this->templating->render(template: (string)($one->config[$keys[0]] ?? ''), values: $values),
 			'body' => $this->templating->render(template: (string)($one->config[$keys[1]] ?? ''), values: $values),
 		];
 	}//end sentMessage()
+
+	/**
+	 * One item's resolved recipients: user ids first, then addresses (email only).
+	 *
+	 * @param string      $channel `email` or `notification`.
+	 * @param MessageSend $one     The step, narrowed to the one item's json.
+	 *
+	 * @return array<int, string> The recipients.
+	 */
+	private function recipients(string $channel, MessageSend $one): array {
+		$resolved  = $this->addresses->resolveAll(
+			recipients: ($one->config['recipients'] ?? []),
+			lookup: new RecipientLookup(json: (array)$one->items[0], acceptAddresses: ($channel === 'email'))
+		);
+		$addresses = array_map(static fn (array $address): string => $address['address'], $resolved['addresses']);
+
+		return array_values(array_merge($resolved['uids'], $addresses));
+	}//end recipients()
 }//end class

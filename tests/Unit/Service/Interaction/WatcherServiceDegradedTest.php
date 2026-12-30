@@ -36,6 +36,8 @@ use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,21 +48,20 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * The watcher service when its inputs are empty or its storage fails: every
  * read answers the fail-closed value and logs, and nothing reaches the mapper
  * for an object without a uuid.
- *
- * @covers \OCA\OpenRegister\Service\Interaction\WatcherService
- * @uses   \OCA\OpenRegister\Service\Interaction\WatcherStore
- * @uses   \OCA\OpenRegister\Service\Interaction\WatcherCaller
- * @uses   \OCA\OpenRegister\Service\Interaction\AddressedObject
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Notifications\Db\Watcher
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Db\LockTerms
- * @uses   \OCA\OpenRegister\Db\SoftDeletion
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\WatcherService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\WatcherStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\WatcherCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class WatcherServiceDegradedTest extends TestCase {
 
 	/** @var WatcherMapperInterface&MockObject */
@@ -168,7 +169,7 @@ class WatcherServiceDegradedTest extends TestCase {
 		}
 
 		$this->mapper->method('countsByObject')->willReturn($map);
-		$this->mapper->expects($this->once())->method('countForObject')->with('uuid-1')->willReturn(9);
+		$this->mapper->expects($this->once())->method('countsForObjects')->with(['uuid-1'])->willReturn(['uuid-1' => 9]);
 
 		$this->assertSame(9, $this->service()->watcherCount('uuid-1'));
 	}
@@ -180,7 +181,7 @@ class WatcherServiceDegradedTest extends TestCase {
 		}
 
 		$this->mapper->method('countsByObject')->willReturn($map);
-		$this->mapper->method('countForObject')->willThrowException(new RuntimeException('timeout'));
+		$this->mapper->method('countsForObjects')->willThrowException(new RuntimeException('timeout'));
 		$this->logger->expects($this->once())->method('warning')
 			->with('[WatcherService] watcher count failed for "uuid-1": timeout');
 
@@ -193,7 +194,6 @@ class WatcherServiceDegradedTest extends TestCase {
 	public function testPrimedCountsAnswerWithoutTheWholeTableMapOrAPerRowCount(): void {
 		$this->mapper->expects($this->once())->method('countsForObjects')->with(['uuid-1', 'uuid-2'])->willReturn(['uuid-1' => 3]);
 		$this->mapper->expects($this->never())->method('countsByObject');
-		$this->mapper->expects($this->never())->method('countForObject');
 
 		$service = $this->service();
 		$service->primeWatcherCounts(['uuid-1', 'uuid-2', 'uuid-1', '']);
@@ -250,7 +250,7 @@ class WatcherServiceDegradedTest extends TestCase {
 
 	public function testAFailedCountMapCountsNobodyAndLogs(): void {
 		$this->mapper->method('countsByObject')->willThrowException(new RuntimeException('boom'));
-		$this->mapper->expects($this->never())->method('countForObject');
+		$this->mapper->expects($this->never())->method('countsForObjects');
 		$this->logger->expects($this->once())->method('warning')
 			->with('[WatcherService] watcher count map failed: boom');
 

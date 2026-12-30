@@ -40,18 +40,20 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\TagAlreadyExistsException;
 use OCP\SystemTag\TagCreationForbiddenException;
 use OCP\SystemTag\TagNotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
- * @uses \OCA\OpenRegister\Files\Service\File\TagCaller
- * @uses \OCA\OpenRegister\Files\Service\File\TagColour
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\TaggingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\TagCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\TagColour::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\InternalTagHider::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\NamedTagResolver::class)]
 class TaggingHandlerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/tagging-handler-golden.json';

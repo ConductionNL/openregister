@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ExampleSetListCommand;
+use OCA\OpenRegister\Command\ExampleSetListSources;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordInterface;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +40,7 @@ class ExampleSetListCommandBehaviourTest extends TestCase {
 		$record->expects($this->never())->method('read');
 		$record->expects($this->never())->method('isEmpty');
 
-		$tester = new CommandTester(new ExampleSetListCommand(catalogue: $catalogue, record: $record));
+		$tester = new CommandTester(new ExampleSetListCommand(sources: new ExampleSetListSources(catalogue: $catalogue, record: $record)));
 
 		$this->assertSame(0, $tester->execute([]));
 		$this->assertSame("No enabled app ships an example set.\n", $tester->getDisplay());
@@ -65,7 +66,7 @@ class ExampleSetListCommandBehaviourTest extends TestCase {
 			static fn (array $r): bool => $r === $otherRecord
 		);
 
-		$tester = new CommandTester(new ExampleSetListCommand(catalogue: $catalogue, record: $record));
+		$tester = new CommandTester(new ExampleSetListCommand(sources: new ExampleSetListSources(catalogue: $catalogue, record: $record)));
 
 		$this->assertSame(0, $tester->execute([]));
 		$this->assertSame(
@@ -76,8 +77,10 @@ class ExampleSetListCommandBehaviourTest extends TestCase {
 
 	public function testCommandIsRegisteredUnderItsName(): void {
 		$command = new ExampleSetListCommand(
-			catalogue: $this->createMock(ExampleSetCatalogueInterface::class),
-			record: $this->createMock(ExampleSetRecordInterface::class)
+			sources: new ExampleSetListSources(
+				catalogue: $this->createMock(ExampleSetCatalogueInterface::class),
+				record: $this->createMock(ExampleSetRecordInterface::class)
+			)
 		);
 
 		$this->assertSame('openregister:example-set:list', $command->getName());

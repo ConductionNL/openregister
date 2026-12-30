@@ -14,24 +14,29 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 use OCA\OpenRegister\Exception\ConfidenceThresholdOutOfRangeException;
 use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Kernel\Contracts\BackendStatement;
+use OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Service\Settings\UploadSettingsValues;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
- * @uses \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
- * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
- * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
- * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
- * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
 final class FileSettingsHandlerValueEdgesTest extends TestCase {
 
 	/**
@@ -43,9 +48,9 @@ final class FileSettingsHandlerValueEdgesTest extends TestCase {
 	 * @return mixed
 	 */
 	private function call(string $method, array $args): mixed {
-		$handler = new FileSettingsHandler($this->createMock(IAppConfig::class), rules: new FileSettingRules());
+		$form = new AnonymisationSettingsForm(rules: new FileSettingRules(), stored: []);
 
-		return (new ReflectionMethod(FileSettingsHandler::class, $method))->invokeArgs($handler, $args);
+		return (new ReflectionMethod(AnonymisationSettingsForm::class, $method))->invokeArgs($form, $args);
 	}//end call()
 
 	/**

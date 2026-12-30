@@ -21,15 +21,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Case;
 
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Service\Case\CasePlanTree;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Structural coverage of CasePlanTree.
- *
- * @covers \OCA\OpenRegister\Service\Case\CasePlanTree
- * @covers \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class CasePlanTreeTest extends TestCase {
 
 	/**

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-human-tasks/spec.md
+ * @spec openspec/specs/flow-tasks/spec.md
  */
 
 declare(strict_types=1);
@@ -21,15 +21,16 @@ use OCA\OpenRegister\Migration\Version1Date20261114103700;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Nullable columns added once; present columns and absent tables are left alone.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114103700
- * @uses   \OCA\OpenRegister\Migration\TargetedMigrationStep
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261114103700::class)]
+#[UsesClass(\OCA\OpenRegister\Migration\TargetedMigrationStep::class)]
 class Version1Date20261114103700Test extends TestCase {
 	use SchemaTableMockTrait;
 

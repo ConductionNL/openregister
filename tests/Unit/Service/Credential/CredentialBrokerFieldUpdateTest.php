@@ -34,29 +34,32 @@ use OCP\ICacheFactory;
 use OCP\IMemcache;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 use Stringable;
 
 /**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService
- * @covers \OCA\OpenRegister\Service\Credential\InjectableSecretWriter
- * @covers \OCA\OpenRegister\Service\Credential\CredentialFieldChanges
  *
- * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Credential\CredentialLock
- * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
- * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
- * @uses \OCA\OpenRegister\Service\Credential\CredentialSlot
- * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
- * @uses \OCA\OpenRegister\Service\Credential\InjectableSecretRequest
- * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
- * @uses \OCA\OpenRegister\Service\WriteCause
+ * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Credential\InjectableSecretWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialFieldChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialLock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
 class CredentialBrokerFieldUpdateTest extends TestCase {
 
 	/**
@@ -260,7 +263,7 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 	/**
 	 * Set and unset change only the named fields; the rest, nested objects included, is kept byte for byte.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#scenario-a-provider-issued-secret-completes-an-existing-credential
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-provider-issued-secret-completes-an-existing-credential
 	 */
 	public function testSetAndUnsetKeepTheOtherFields(): void {
 		$this->vault = ['alice|cred-1' => '{"appId":"42","privateKey":"k","permissions":{},"events":[],"pending":true}'];
@@ -308,7 +311,7 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 	/**
 	 * Two writers completing different fields one after the other both keep their field.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#scenario-concurrent-field-updates-lose-nothing
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-concurrent-field-updates-lose-nothing
 	 */
 	public function testAWriterThatLosesTheLockLosesNothingAndRetries(): void {
 		$this->vault = ['alice|cred-1' => '{"appId":"42"}'];
@@ -338,7 +341,7 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 	/**
 	 * A caller passing the version it read is refused once the document changed since, and nothing is written.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#scenario-a-stale-version-is-refused
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-stale-version-is-refused
 	 */
 	public function testAStaleVersionIsRefused(): void {
 		$this->vault = ['alice|cred-1' => '{"a":1}'];
@@ -380,16 +383,18 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 	/**
 	 * An app not on the allowed list, a proxy credential and a token set are refused, and nothing changes.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#scenario-an-app-not-on-the-allowed-list-cannot-update-fields
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-an-app-not-on-the-allowed-list-cannot-update-fields
 	 */
 	public function testGuardsRefuseAndNothingChanges(): void {
 		$this->vault = ['alice|cred-1' => '{"a":1}'];
 		$proxy = ['identifier' => 'proxied', 'baseUrl' => 'https://api.example.invalid', 'allowRules' => []];
 		$tokenSet = self::injectOnly() + ['kind' => 'oauth2-token-set'];
+		$vaultConnection = self::injectOnly() + ['kind' => 'outside-vault'];
 		$cases = [
 			[self::injectOnly(), 'pipelinq'],
 			[$proxy, 'integriq'],
 			[$tokenSet, 'integriq'],
+			[$vaultConnection, 'integriq'],
 		];
 
 		$refused = 0;
@@ -404,14 +409,14 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(3, $refused);
+		$this->assertSame(4, $refused);
 		$this->assertSame(['alice|cred-1' => '{"a":1}'], $this->vault);
 	}
 
 	/**
 	 * Every update writes one audit line with the field names and the result, and never a value.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#scenario-the-audit-line-names-fields-never-values
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-the-audit-line-names-fields-never-values
 	 */
 	public function testTheAuditLineNamesFieldsNeverValues(): void {
 		$this->vault = ['alice|cred-1' => '{"old":"' . self::SECRET . '"}'];

@@ -50,36 +50,37 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicFacetFieldLabel
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableTermsFacet
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TermsFacetUnion
- * @uses   \OCA\OpenRegister\Db\MagicMapper\DeletedLens
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Db\MagicMapper\DateHistogramUnion
- * @uses \OCA\OpenRegister\Db\MagicMapper\FacetResults
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableTarget
- * @uses \OCA\OpenRegister\Db\MagicMapper\TermsFacetTable
- * @uses \OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
- * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses \OCA\OpenRegister\Db\CatalogueScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetFieldLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableTermsFacet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TermsFacetUnion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeletedLens::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DateHistogramUnion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FacetResults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TermsFacetTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException::class)]
 class MagicFacetHandlerAccessGoldenTest extends TestCase {
 
 	/**

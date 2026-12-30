@@ -22,6 +22,7 @@ Entity/Mapper (ADR-001).
 - **WHEN** a data-subject-request case is created and assigned to a handler
 - **THEN** the persisted object MUST hold the `handler`, `receivedAt`, `dueAt`, and (once closed) `closedAt` values
 - **AND** the object MUST be retrievable through `ObjectService` scoped to the caller's RBAC and tenant
+- @e2e exclude {a stored stamp with no screen of its own; asserted by phpunit:Settings\DsarClosedAtCalculationTest::testAFinalStateStampsClosedAtOnce (a final state stamps closedAt once, an open case stays empty) and ::testClosedAtIsComputedBeforeTheRetentionDate; handler, receivedAt and dueAt by phpunit:Controller\DsarCaseControllerActionsTest::testCreateStampsTheBaseDeadlineOneMonthAfterReceipt and Settings\DsarRegisterJsonTest::testEveryCasePropertyIsHumanLabelled}
 
 #### Scenario: DPIA flag is recorded on the case
 - **WHEN** a case is flagged as requiring a DPIA
@@ -32,6 +33,7 @@ Entity/Mapper (ADR-001).
 - **WHEN** the extended schema is imported over the existing `dataSubjectRequest` schema
 - **THEN** no existing required property MUST be removed or renamed
 - **AND** every added case-management property MUST be optional so pre-existing objects remain valid
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testAddedCasePropertiesAreOptional (phpunit, the shipped register JSON)
 
 #### Scenario: Every added property is human-labelled
 - **WHEN** the extended schema is rendered in a create/edit form or a list

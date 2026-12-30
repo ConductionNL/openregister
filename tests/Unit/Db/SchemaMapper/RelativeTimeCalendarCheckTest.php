@@ -29,13 +29,13 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\RelativeTimeCalendarCheck;
 use OCA\OpenRegister\Service\Rules\AdministeredValidations;
 use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the refusal message, the depth-first search for the first refusal and the lazy evaluation.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\RelativeTimeCalendarCheck
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\RelativeTimeCalendarCheck::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\SchemaMapper\NamedConditionCheck::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rules\DeclaredRuleDescriptors::class)]

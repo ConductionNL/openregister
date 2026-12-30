@@ -33,27 +33,31 @@ use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Golden outcomes of ObjectSearchResultFormatter::format().
- *
- * @covers \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 class ObjectSearchResultFormatterGoldenTest extends TestCase {
 
 	/**
@@ -103,7 +107,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		return new ObjectSearchResultFormatter($urlGenerator, $this->deepLinkRegistry, $preview);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview);
 	}//end formatter()
 
 	/**
@@ -124,7 +128,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testExcerptWindowIsExactAndCaseInsensitive(): void {
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('Dossiq');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 		$value = str_repeat('a', 70) . 'JaNsEn' . str_repeat('b', 70);
 
 		$entry = $this->formatter()->format(['notes' => $value, 'id' => 'u1'], 'jansen')->jsonSerialize();
@@ -163,7 +167,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testNullTermUsesSummaryAndBareOwnerOtherwise(): void {
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: '', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: ''));
 		$formatter = $this->formatter();
 
 		$this->assertSame('Open Register — Sum', $formatter->format(['summary' => 'Sum', 'x' => 'Sum'], null)->jsonSerialize()['subline']);
@@ -181,7 +185,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 			->with(7, 9, ['title' => 'T', 'id' => 'u7', 'register' => 7, 'schema' => 9, 'uuid' => 'u7'])
 			->willReturn('/apps/x/{missing}');
 		$this->deepLinkRegistry->expects($this->once())->method('resolveIcon')->with(7, 9)->willReturn('icon-x');
-		$this->deepLinkRegistry->method('resolveDisplayName')->with(7, 9)->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->with(7, 9)->willReturn(null);
 
 		$entry = $this->formatter()->format(['title' => 'T', 'id' => 'u7', 'register' => '7', 'schema' => '9'], null)->jsonSerialize();
 
@@ -200,7 +204,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 	public function testClaimedPairIsRoundedAndKeepsItsDeepLink(): void {
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/x/u1');
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('App');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'app', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'App'));
 
 		$entry = $this->formatter()->format(['@self' => ['id' => 'u1', 'name' => 'Nm']], null)->jsonSerialize();
 
@@ -220,7 +224,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 	public function testTitleFallsBackFromTitleToNameToUuidToUnknown(): void {
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$formatter = $this->formatter();
 
 		$titles = [

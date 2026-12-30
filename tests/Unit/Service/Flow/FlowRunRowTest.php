@@ -16,13 +16,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunRow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunRow
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunRow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
 final class FlowRunRowTest extends TestCase {
 
 	/**
@@ -66,6 +66,21 @@ final class FlowRunRowTest extends TestCase {
 		$this->assertNull($run->getFlowVersion());
 		$this->assertSame([], $run->getContext());
 	}//end testAnAbsentSubjectOrganisationAndPinStayNull()
+
+	/**
+	 * A waited sub-flow run is written running, so the flow worker never takes it beside its caller.
+	 *
+	 * @return void
+	 */
+	public function testARunItsCallerHoldsIsWrittenRunning(): void {
+		$row = new FlowRunRow(attribution: ['user' => 'alice', 'organisation' => null], version: null);
+
+		$held = $row->build(flowId: 'child', options: new FlowRunQueueOptions(trigger: 'sub-flow', context: [FlowRunQueueOptions::HELD_BY_CALLER => true]));
+		$queued = $row->build(flowId: 'child', options: new FlowRunQueueOptions(trigger: 'sub-flow', context: [FlowRunQueueOptions::HELD_BY_CALLER => false]));
+
+		$this->assertSame(\OCA\OpenRegister\Db\FlowRun::STATUS_RUNNING, $held->getStatus());
+		$this->assertSame(\OCA\OpenRegister\Db\FlowRun::STATUS_QUEUED, $queued->getStatus(), 'a fire-and-forget child is queued for the worker');
+	}
 
 	/**
 	 * Two rows never share a uuid.

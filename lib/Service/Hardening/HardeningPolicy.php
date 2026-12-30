@@ -39,7 +39,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -136,6 +136,13 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	];
 
 	/**
+	 * The declared controls' baselines and comparators.
+	 *
+	 * @var HardeningControlCatalogue
+	 */
+	private readonly HardeningControlCatalogue $catalogue;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig Reads the administered controls and the floors.
@@ -145,6 +152,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 	) {
+		$this->catalogue = new HardeningControlCatalogue();
 
 	}//end __construct()
 
@@ -157,7 +165,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return array{attemptsPerIdentity: int, attemptsPerAddress: int, windowSeconds: int, lockoutSeconds: int} The ceiling.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function authRateLimit(): array {
@@ -181,7 +189,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return array<int, string> The allowlisted origins, lowercased, in declaration order.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function allowedOrigins(): array {
@@ -208,7 +216,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return array<int, string> The entries, lowercased, in stored order; empty for an unknown surface.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function addressAllowlist(string $surface): array {
 		$key = (self::ADDRESS_KEYS[$surface] ?? null);
@@ -233,7 +241,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return bool True when the request may go on.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	#[\Override]
 	public function allowsAddress(string $surface, string $address): bool {
@@ -249,9 +257,9 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return array<int, string> The entries, trimmed, lowercased and de-duplicated.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
-	public static function parseOrigins(string $raw): array {
+	private static function parseOrigins(string $raw): array {
 		$entries = [];
 		foreach (explode(',', $raw) as $candidate) {
 			$origin = strtolower(trim($candidate));
@@ -271,7 +279,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return int The administered value, or the baseline when nothing is stored.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function administered(string $control): int {
 		if (isset(self::CONTROLS[$control]) === false) {
@@ -305,7 +313,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return int The declared floor, or the baseline when none was declared.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function floor(string $control): int {
 		$declared = $this->declaredFloors();
@@ -313,55 +321,9 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 			return $declared[$control];
 		}
 
-		return self::baseline(control: $control);
+		return $this->catalogue->baseline(control: $control);
 
 	}//end floor()
-
-	/**
-	 * The shipped baseline for one control.
-	 *
-	 * @param string $control The control identifier.
-	 *
-	 * @return int The baseline, or 0 for a control with no declaration.
-	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
-	 */
-	#[\Override]
-	public static function baseline(string $control): int {
-		if (isset(self::CONTROLS[$control]) === true) {
-			return self::CONTROLS[$control][1];
-		}
-
-		if (isset(self::REPORTED_CONTROLS[$control]) === true) {
-			return self::REPORTED_CONTROLS[$control][0];
-		}
-
-		return 0;
-
-	}//end baseline()
-
-	/**
-	 * How a control's value is compared with its floor.
-	 *
-	 * @param string $control The control identifier.
-	 *
-	 * @return string `atLeast` or `atMost`.
-	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
-	 */
-	#[\Override]
-	public static function comparator(string $control): string {
-		if (isset(self::CONTROLS[$control]) === true) {
-			return self::CONTROLS[$control][2];
-		}
-
-		if (isset(self::REPORTED_CONTROLS[$control]) === true) {
-			return self::REPORTED_CONTROLS[$control][1];
-		}
-
-		return 'atLeast';
-
-	}//end comparator()
 
 	/**
 	 * Every floor this instance declared, read from storage.
@@ -372,7 +334,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return array<string, int> Control identifier to declared floor.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function declaredFloors(): array {
@@ -418,7 +380,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @return array<string, int> Control identifier to floor.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function floors(): array {
@@ -432,21 +394,4 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 		return $floors;
 
 	}//end floors()
-
-	/**
-	 * Whether a control identifier is one this instance knows.
-	 *
-	 * An unknown identifier is refused rather than stored, because a floor on
-	 * a control nothing reports is a floor nothing ever checks.
-	 *
-	 * @param string $control The control identifier.
-	 *
-	 * @return bool True when the control is declared.
-	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
-	 */
-	public static function isKnown(string $control): bool {
-		return (isset(self::CONTROLS[$control]) === true || isset(self::REPORTED_CONTROLS[$control]) === true);
-
-	}//end isKnown()
 }//end class

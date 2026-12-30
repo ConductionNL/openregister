@@ -44,8 +44,8 @@ final class SearchReadPortsBindingTest extends TestCase {
 	public function testIntegrationsBindsThePortsToTheClassesBehindTheOldContracts(): void {
 		$this->assertSame(WebhookLogMapper::class, IntegrationsMapperBindings::BINDINGS[WebhookLogStatisticsInterface::class]);
 		$this->assertSame(WebhookLogMapper::class, IntegrationsMapperBindings::BINDINGS[WebhookLogMapperInterface::class]);
-		$this->assertSame(IntegrationRegistry::class, IntegrationWiring::BINDINGS[PageWidgetDeclarationInterface::class]);
-		$this->assertSame(IntegrationRegistry::class, IntegrationWiring::BINDINGS[PageWidgetRegistryInterface::class]);
+		$this->assertSame(IntegrationRegistry::class, IntegrationWiring::bindings()[PageWidgetDeclarationInterface::class]);
+		$this->assertSame(IntegrationRegistry::class, IntegrationWiring::bindings()[PageWidgetRegistryInterface::class]);
 	}
 
 	public function testTheOldContractsAreThePorts(): void {

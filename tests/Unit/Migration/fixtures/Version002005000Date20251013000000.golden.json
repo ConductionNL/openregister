@@ -1,0 +1,170 @@
+{
+    "table absent": [
+        [
+            "openregister_metrics",
+            "createTable"
+        ],
+        [
+            "openregister_metrics",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "length": 20
+            }
+        ],
+        [
+            "openregister_metrics",
+            "addColumn",
+            "metric_type",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_metrics",
+            "addColumn",
+            "entity_type",
+            "string",
+            {
+                "notnull": false,
+                "length": 32,
+                "default": null
+            }
+        ],
+        [
+            "openregister_metrics",
+            "addColumn",
+            "entity_id",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        [
+            "openregister_metrics",
+            "addColumn",
+            "user_id",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        [
+            "openregister_metrics",
+            "addColumn",
+            "status",
+            "string",
+            {
+                "notnull": true,
+                "length": 20,
+                "default": "success"
+            }
+        ],
+        [
+            "openregister_metrics",
+            "addColumn",
+            "duration_ms",
+            "integer",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "openregister_metrics",
+            "addColumn",
+            "metadata",
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "openregister_metrics",
+            "addColumn",
+            "error_message",
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "openregister_metrics",
+            "addColumn",
+            "created_at",
+            "bigint",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_metrics",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_metrics",
+            "addIndex",
+            [
+                "metric_type"
+            ],
+            "idx_metrics_type"
+        ],
+        [
+            "openregister_metrics",
+            "addIndex",
+            [
+                "entity_type"
+            ],
+            "idx_metrics_entity_type"
+        ],
+        [
+            "openregister_metrics",
+            "addIndex",
+            [
+                "status"
+            ],
+            "idx_metrics_status"
+        ],
+        [
+            "openregister_metrics",
+            "addIndex",
+            [
+                "created_at"
+            ],
+            "idx_metrics_created"
+        ],
+        [
+            "openregister_metrics",
+            "addIndex",
+            [
+                "metric_type",
+                "created_at"
+            ],
+            "idx_metrics_type_created"
+        ],
+        [
+            "openregister_metrics",
+            "addIndex",
+            [
+                "entity_type",
+                "created_at"
+            ],
+            "idx_metrics_entity_created"
+        ]
+    ],
+    "table present": []
+}

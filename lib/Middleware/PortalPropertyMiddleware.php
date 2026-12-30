@@ -35,20 +35,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use Exception;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\PortalPropertyRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\PortalPropertyPolicyInterface;
 use OCA\OpenRegister\Kernel\Contracts\PortalPropertyScopedControllerInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Middleware\Support\PortalRouteValues;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
 use OCP\IRequest;
-use Psr\Container\ContainerInterface;
-use Throwable;
 
 /**
  * The portal rules on objects#index, #show, #create, #update and #patch.
@@ -79,47 +75,20 @@ class PortalPropertyMiddleware extends Middleware {
 	private const WRITES = ['create' => false, 'update' => true, 'patch' => false];
 
 	/**
-	 * Route parameters that arrive among the body's keys and are no property.
-	 *
-	 * @var array<int, string>
-	 */
-	private const ROUTE_KEYS = ['register', 'schema'];
-
-	/**
 	 * Constructor.
 	 *
-	 * The object service is NOT taken here. Nextcloud builds every app-scoped
-	 * middleware for every OpenRegister request, and the object service is the
-	 * largest graph the app has (~12-16 ms to construct): requests that never
-	 * touch an object (settings, setup, flow tasks, dashboards) paid for it
-	 * through this constructor alone. It is only needed for a portal write, so
-	 * it is resolved there, once.
-	 *
-	 * @param IRequest                      $request   The request.
-	 * @param SchemaMapperInterface         $schemas   Resolves the route's schema.
-	 * @param ContainerInterface            $container Resolves the object service on a portal write.
-	 * @param PortalPropertyPolicyInterface $policy    The portal rules.
+	 * @param IRequest                      $request The request.
+	 * @param PortalRouteValues             $route   Reads the route's schema, the sent values and the stored object.
+	 * @param PortalPropertyPolicyInterface $policy  The portal rules.
 	 *
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly SchemaMapperInterface $schemas,
-		private readonly ContainerInterface $container,
+		private readonly PortalRouteValues $route,
 		private readonly PortalPropertyPolicyInterface $policy,
 	) {
 	}//end __construct()
-
-	/**
-	 * The object service, resolved on first use.
-	 *
-	 * @return ObjectOperationsInterface The object service, reading through RBAC.
-	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
-	 */
-	private function objects(): ObjectOperationsInterface {
-		return $this->container->get(ObjectOperationsInterface::class);
-	}//end objects()
 
 	/**
 	 * Refuse a portal write that changes a property the portal may not change.
@@ -153,9 +122,9 @@ class PortalPropertyMiddleware extends Middleware {
 	 * @return array<int, string> The refused property names.
 	 */
 	private function refusedFor(string $methodName): array {
-		$properties = $this->properties();
-		$incoming   = $this->body();
-		$existing   = $this->stored(methodName: $methodName);
+		$properties = $this->route->properties();
+		$incoming   = $this->route->body();
+		$existing   = $this->route->stored(methodName: $methodName);
 		if (self::WRITES[$methodName] === true) {
 			return $this->policy->refusedReplaceChanges(properties: $properties, incoming: $incoming, existing: $existing);
 		}
@@ -188,7 +157,7 @@ class PortalPropertyMiddleware extends Middleware {
 		}
 
 		// A schema that cannot be resolved shows nothing but the envelope.
-		$response->setData($this->filtered(methodName: $methodName, data: $data, properties: $this->properties()));
+		$response->setData($this->filtered(methodName: $methodName, data: $data));
 
 		return $response;
 	}//end afterController()
@@ -262,15 +231,15 @@ class PortalPropertyMiddleware extends Middleware {
 	}//end applies()
 
 	/**
-	 * A read's answer without the properties the portal may not see.
+	 * A read's answer without the properties the portal may not see, by the route schema's property definitions.
 	 *
 	 * @param string               $methodName `index`, or a call that answers with one object.
 	 * @param array<string, mixed> $data       The answer.
-	 * @param array<string, mixed> $properties The route schema's property definitions.
 	 *
 	 * @return array<string, mixed> The filtered answer.
 	 */
-	private function filtered(string $methodName, array $data, array $properties): array {
+	private function filtered(string $methodName, array $data): array {
+		$properties = $this->route->properties();
 		if ($methodName !== 'index') {
 			return $this->policy->readable(properties: $properties, object: $data);
 		}
@@ -287,89 +256,4 @@ class PortalPropertyMiddleware extends Middleware {
 
 		return $data;
 	}//end filtered()
-
-	/**
-	 * The route schema's property definitions, or none when the schema cannot be resolved.
-	 *
-	 * Read past RBAC and multitenancy: only the declarations are used, and
-	 * whether the caller may reach the objects is the controller's decision.
-	 * No definitions means every property reads as `none`: fail closed.
-	 *
-	 * @return array<string, mixed> The definitions by name.
-	 */
-	private function properties(): array {
-		$id = $this->request->getParam('schema');
-		if (is_string($id) === false && is_int($id) === false) {
-			return [];
-		}
-
-		try {
-			$properties = $this->schemas->find($id, _rbac: false, _multitenancy: false)->getProperties();
-		} catch (Throwable $e) {
-			return [];
-		}
-
-		return $properties;
-	}//end properties()
-
-	/**
-	 * The values the write sends, without the route parameters.
-	 *
-	 * @return array<string, mixed> The values.
-	 */
-	private function body(): array {
-		$params = $this->request->getParams();
-
-		return array_diff_key($params, array_flip(self::ROUTE_KEYS));
-	}//end body()
-
-	/**
-	 * The stored values a write would change, read as the caller may read them; null for a create or an object the caller cannot read.
-	 *
-	 * @param string $methodName The write.
-	 *
-	 * @return array<string, mixed>|null The stored values.
-	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
-	 */
-	private function stored(string $methodName): ?array {
-		$id = $this->storedId(methodName: $methodName);
-		if ($id === null) {
-			return null;
-		}
-
-		try {
-			$objects = $this->objects();
-			$objects->setRegister((string)$this->request->getParam('register'));
-			$objects->setSchema((string)$this->request->getParam('schema'));
-			$objects->setObject($id);
-			$object = $objects->getObject();
-		} catch (Throwable $e) {
-			// Nothing stored the caller may read: the write is judged as a
-			// create, the stricter reading. The controller answers the miss.
-			return null;
-		}
-
-		if (($object instanceof ObjectEntity) === false) {
-			return null;
-		}
-
-		return (array)$object->getObject();
-	}//end stored()
-
-	/**
-	 * The id of the object a write changes; null for a create or a request without a usable id.
-	 *
-	 * @param string $methodName The write.
-	 *
-	 * @return string|null The id.
-	 */
-	private function storedId(string $methodName): ?string {
-		$id = $this->request->getParam('id');
-		if ($methodName === 'create' || (is_string($id) === false && is_int($id) === false)) {
-			return null;
-		}
-
-		return (string)$id;
-	}//end storedId()
 }//end class

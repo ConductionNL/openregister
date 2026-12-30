@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
+use OCA\OpenRegister\Tests\Unit\Service\Relation\Support\ObjectRelationServices;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectRelation;
@@ -100,7 +101,7 @@ class ObjectRelationServiceWritesGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new ObjectRelationService(
+		return ObjectRelationServices::make(
 			stores: new ObjectRelationStores(mapper: $mapper, schemaMapper: $schemaMapper, relationTypes: new RelationTypeResolver()),
 			logger: $this->createMock(LoggerInterface::class),
 			userSession: $session

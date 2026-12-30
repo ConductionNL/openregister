@@ -38,6 +38,8 @@ use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Search\SearchResultEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -45,16 +47,17 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Tests for ObjectSearchResultFormatter.
- *
- * @covers \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\MdiIconRenderer
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Dto\DeepLinkRegistration
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MdiIconRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 class ObjectSearchResultFormatterTest extends TestCase {
 
 	/**
@@ -132,8 +135,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		);
 
 		$this->formatter = new ObjectSearchResultFormatter(
-			$this->urlGenerator,
-			$this->deepLinkRegistry,
+			new \OCA\OpenRegister\Service\Search\SearchHitLinks($this->urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()),
 			$previewFormatter
 		);
 	}//end setUp()
@@ -150,7 +152,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$schema->setIcon('Dog');
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$entry = $this->formatter->format(['title' => 'Rex', '@self' => ['id' => 'u1', 'register' => 1, 'schema' => 2]], null);
 		$serialised = $entry->jsonSerialize();
@@ -171,7 +173,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn('icon-pipelinq');
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('Pipelinq');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'pipelinq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Pipelinq'));
 
 		$entry = $this->formatter->format(['title' => 'Acme', '@self' => ['id' => 'u1', 'register' => 1, 'schema' => 2]], null);
 		$serialised = $entry->jsonSerialize();
@@ -192,7 +194,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$entry = $this->formatter->format(['title' => 'Audit', '@self' => ['id' => 'u1', 'register' => 1, 'schema' => 5]], null);
 		$serialised = $entry->jsonSerialize();
@@ -212,7 +214,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn(new Schema());
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$entry = $this->formatter->format(['title' => 'Audit', '@self' => ['id' => 'u1', 'register' => 1, 'schema' => 5]], null);
 
@@ -233,7 +235,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$entity = RealObjectEntity::fromSerialised([
 			'title' => 'Entity Object',
@@ -256,7 +258,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('Pipelinq');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'pipelinq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Pipelinq'));
 
 		$entry = $this->formatter->format(['title' => 'Acme', '@self' => ['id' => 'u1', 'register' => 1, 'schema' => 2]], null);
 		$this->assertStringStartsWith('Pipelinq · ', $entry->jsonSerialize()['subline']);
@@ -272,7 +274,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$entry = $this->formatter->format(['title' => 'Audit', '@self' => ['id' => 'u1', 'register' => 1, 'schema' => 5]], null);
 		$this->assertStringStartsWith('Open Register · ', $entry->jsonSerialize()['subline']);
@@ -290,7 +292,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$entry = $this->formatter->format([
 			'title' => 'Obj',
@@ -312,7 +314,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$entry = $this->formatter->format([
 			'title' => 'Obj',
@@ -334,7 +336,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$entry = $this->formatter->format([
 			'title' => 'Obj',
@@ -364,7 +366,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$entry = $this->formatter->format([
 			'title' => 'Obj',
@@ -392,7 +394,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/pipelinq/#/clients/u1');
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$entry = $this->formatter->format(['title' => 'Acme', '@self' => ['id' => 'u1', 'register' => 1, 'schema' => 2]], null);
 		$this->assertSame('/apps/pipelinq/#/clients/u1', $entry->jsonSerialize()['resourceUrl']);
@@ -409,7 +411,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$schema = new Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->deepLinkRegistry->expects($this->once())
 			->method('resolveUrl')
 			->with(
@@ -454,7 +456,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 
 		$entry = $this->formatter->format(['@self' => ['id' => 'uuid-fallback', 'register' => 1, 'schema' => 2]], null);
 		$this->assertSame('uuid-fallback', $entry->jsonSerialize()['title']);
@@ -472,7 +474,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 	private function captureDeepLinkData(string $resolved, ?array &$captured): void {
 		$this->schemaMapper->method('find')->willReturn(new Schema());
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('Dossiq');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 		$this->deepLinkRegistry->method('resolveUrl')->willReturnCallback(
 			function (int $registerId, int $schemaId, array $objectData) use ($resolved, &$captured): string {
 				$captured = $objectData;
@@ -575,7 +577,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$registration = new DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '/apps/dossiq/cases/{case}');
 		$this->schemaMapper->method('find')->willReturn(new Schema());
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('Dossiq');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 		$this->deepLinkRegistry->method('resolveUrl')->willReturnCallback(
 			static fn (int $registerId, int $schemaId, array $objectData): string => $registration->resolveUrl(objectData: $objectData)
 		);

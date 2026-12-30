@@ -22,7 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\Schema;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use RuntimeException;
@@ -82,14 +84,28 @@ class UniqueUuidIndex {
 		}
 
 		foreach ($this->schema->getTable($fullName)->getIndexes() as $index) {
-			$columns = array_map('strtolower', $index->getColumns());
-			if ($columns === ['_uuid'] && ($index->isUnique() === true || $index->isPrimary() === true)) {
+			if (self::guardsTheUuid(index: $index) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isUnique()
+
+	/**
+	 * Whether an index is unique or primary on exactly the `_uuid` column, in any letter case.
+	 *
+	 * @param Index $index The index.
+	 *
+	 * @return bool
+	 */
+	private static function guardsTheUuid(Index $index): bool {
+		if (array_map('strtolower', $index->getColumns()) !== ['_uuid']) {
+			return false;
+		}
+
+		return $index->isUnique() === true || $index->isPrimary() === true;
+	}//end guardsTheUuid()
 
 	/**
 	 * The uuids more than one row of the table carries, with their row count.
@@ -102,6 +118,26 @@ class UniqueUuidIndex {
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	public function duplicates(string $tableName, int $limit = self::SAMPLE): array {
+		$result     = $this->duplicatesQuery(tableName: $tableName, limit: $limit)->executeQuery();
+		$duplicates = [];
+		while (($row = $result->fetch()) !== false) {
+			$duplicates[(string)$row['_uuid']] = (int)$row['cnt'];
+		}
+
+		$result->closeCursor();
+
+		return $duplicates;
+	}//end duplicates()
+
+	/**
+	 * The query for the uuids more than one row carries, with their row count, in uuid order.
+	 *
+	 * @param string $tableName The magic table, without the instance prefix.
+	 * @param int    $limit     How many to list.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function duplicatesQuery(string $tableName, int $limit): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('_uuid')
 			->selectAlias($qb->func()->count('*'), 'cnt')
@@ -112,16 +148,8 @@ class UniqueUuidIndex {
 			->orderBy('_uuid')
 			->setMaxResults($limit);
 
-		$result = $qb->executeQuery();
-		$duplicates = [];
-		while (($row = $result->fetch()) !== false) {
-			$duplicates[(string)$row['_uuid']] = (int)$row['cnt'];
-		}
-
-		$result->closeCursor();
-
-		return $duplicates;
-	}//end duplicates()
+		return $qb;
+	}//end duplicatesQuery()
 
 	/**
 	 * Add the unique uuid index.

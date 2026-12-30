@@ -34,6 +34,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupFailedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -43,7 +46,7 @@ use Throwable;
  *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
  */
-class MatchResolver {
+class MatchResolver implements MatchLookupInterface {
 
 	/**
 	 * The most candidates one row's lookup returns. Three is enough to tell
@@ -74,46 +77,6 @@ class MatchResolver {
 	}//end __construct()
 
 	/**
-	 * Normalise a declared match key into a list of property names.
-	 *
-	 * @param array<int, string>|string|null $matchKey The declared key.
-	 *
-	 * @return array<int, string> The property names, possibly empty.
-	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
-	 */
-	public static function normaliseKey(array|string|null $matchKey): array {
-		if ($matchKey === null) {
-			return [];
-		}
-
-		if (is_string($matchKey) === true) {
-			$matchKey = explode(',', $matchKey);
-		}
-
-		return array_values(array_unique(self::trimmedParts(parts: $matchKey)));
-	}//end normaliseKey()
-
-	/**
-	 * The parts trimmed, blanks dropped, in order.
-	 *
-	 * @param array<int, mixed> $parts The key parts.
-	 *
-	 * @return array<int, string> The parts.
-	 */
-	private static function trimmedParts(array $parts): array {
-		$trimmed = [];
-		foreach ($parts as $part) {
-			$part = trim((string)$part);
-			if ($part !== '') {
-				$trimmed[] = $part;
-			}
-		}
-
-		return $trimmed;
-	}//end trimmedParts()
-
-	/**
 	 * The uuids of every object the row matches.
 	 *
 	 * An empty key, or a row that carries no value for one of the key's
@@ -128,6 +91,7 @@ class MatchResolver {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function matchesOf(MatchQuery $query): array {
 		if ($query->matchKey === []) {
 			return [];
@@ -181,9 +145,9 @@ class MatchResolver {
 		);
 
 		return new MatchLookupFailedException(
-			'The match key could not be resolved: '.$exception->getMessage(),
-			0,
-			$exception
+			message: 'The match key could not be resolved: '.$exception->getMessage(),
+			code: 0,
+			previous: $exception
 		);
 	}//end lookupFailed()
 

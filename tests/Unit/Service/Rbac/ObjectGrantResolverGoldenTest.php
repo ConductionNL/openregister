@@ -36,26 +36,21 @@ use OCP\Files\Node;
 use OCP\Share\IAttributes;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectGrantResolver
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Service\Rbac\GrantLookup
- * @uses \OCA\OpenRegister\Service\Rbac\PermissionBit
- * @uses \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses \OCA\OpenRegister\Service\Rbac\ShareGrantRun
- * @uses   \OCA\OpenRegister\Formats\UuidFormat
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantLookup
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionBit
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantRun
- * @uses   \OCA\OpenRegister\Service\Rbac\StoredFolderShares
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionBit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredFolderShares::class)]
 final class ObjectGrantResolverGoldenTest extends TestCase {
 
 	private const UUID_A = '11111111-1111-4111-8111-111111111111';
@@ -358,6 +353,25 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 		$resolver->forget();
 		$this->assertTrue($resolver->isInheritable(self::UUID_A));
 	}//end testTheShareWalkGolden()
+
+	/**
+	 * A principal granted only read can read the object and is refused every other action.
+	 *
+	 * @spec openspec/specs/object-level-sharing/spec.md#scenario-a-read-only-recipient-is-refused-the-action
+	 *
+	 * @return void
+	 */
+	public function testAReadOnlyRecipientIsRefusedTheActionButStillReads(): void {
+		$resolver = $this->resolver(
+			fn (int $type): array => $type === IShare::TYPE_USER ? [$this->share(self::UUID_A, Constants::PERMISSION_READ)] : []
+		);
+
+		$lookup = new GrantLookup('alice', self::UUID_A);
+
+		$this->assertFalse($resolver->isGranted($lookup, 'update'));
+		$this->assertFalse($resolver->isGranted($lookup, 'delete'));
+		$this->assertTrue($resolver->isGranted($lookup, 'read'));
+	}//end testAReadOnlyRecipientIsRefusedTheActionButStillReads()
 
 	/**
 	 * A full page reads the next; a short page stops; the bound is logged.

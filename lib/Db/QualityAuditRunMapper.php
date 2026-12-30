@@ -171,7 +171,18 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 
 		(new QueryPage(limit: $query->limitOrNull(), offset: $query->offset))->applyTo(qb: $qb);
 
-		$result = $qb->executeQuery();
+		return $this->failuresOf(qb: $qb);
+	}//end findFailures()
+
+	/**
+	 * Run a failures query and read every row as a failure.
+	 *
+	 * @param IQueryBuilder $qb The failures query.
+	 *
+	 * @return QualityAuditFailure[]
+	 */
+	private function failuresOf(IQueryBuilder $qb): array {
+		$result   = $qb->executeQuery();
 		$failures = [];
 		while (($row = $result->fetch()) !== false) {
 			$failures[] = (new QualityAuditFailure())->withRow(row: $row);
@@ -180,7 +191,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 		$result->closeCursor();
 
 		return $failures;
-	}//end findFailures()
+	}//end failuresOf()
 
 	/**
 	 * Remove every run of an audit and their failing records.
@@ -193,21 +204,33 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 */
 	#[\Override]
 	public function deleteByAudit(int $auditId): void {
-		$runIds = [];
-		foreach ($this->findByAudit(auditId: $auditId, query: ListQuery::unbounded()) as $run) {
-			$runIds[] = (int)$run->getId();
-		}
-
-		if ($runIds !== []) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->delete(self::FAILURES)
-				->where($qb->expr()->in('run_id', $qb->createNamedParameter($runIds, IQueryBuilder::PARAM_INT_ARRAY)));
-			$qb->executeStatement();
-		}
+		$runIds = array_map(
+			static fn ($run): int => (int)$run->getId(),
+			$this->findByAudit(auditId: $auditId, query: ListQuery::unbounded())
+		);
+		$this->deleteFailuresOf(runIds: $runIds);
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
 			->where($qb->expr()->eq('audit_id', $qb->createNamedParameter($auditId, IQueryBuilder::PARAM_INT)));
 		$qb->executeStatement();
 	}//end deleteByAudit()
+
+	/**
+	 * Delete the failure rows of the given runs; nothing when there are none.
+	 *
+	 * @param array<int, int> $runIds The run ids.
+	 *
+	 * @return void
+	 */
+	private function deleteFailuresOf(array $runIds): void {
+		if ($runIds === []) {
+			return;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete(self::FAILURES)
+			->where($qb->expr()->in('run_id', $qb->createNamedParameter($runIds, IQueryBuilder::PARAM_INT_ARRAY)));
+		$qb->executeStatement();
+	}//end deleteFailuresOf()
 }//end class

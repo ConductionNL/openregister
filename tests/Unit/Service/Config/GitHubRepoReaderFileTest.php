@@ -13,7 +13,7 @@
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/apphost-store-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
 use OCA\OpenRegister\Service\Config\GitHubApiBase;
 use OCA\OpenRegister\Service\Config\GitHubArchiveExtractor;
 use OCA\OpenRegister\Service\Config\GitHubRepoRead;
+use OCA\OpenRegister\Service\Config\GitHubRepoPaths;
 use OCA\OpenRegister\Service\Config\GitHubRepoReader;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCP\Http\Client\IClient;
@@ -39,6 +40,7 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 #[CoversClass(GitHubRepoReader::class)]
+#[UsesClass(GitHubRepoPaths::class)]
 #[UsesClass(BrokerIdentity::class)]
 #[UsesClass(FederatedConfigTransport::class)]
 #[UsesClass(GitHubApiBase::class)]

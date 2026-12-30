@@ -29,13 +29,12 @@ use OCA\OpenRegister\Service\Flow\IFlowEndNode;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\IFlowTriggerNode;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
- * @covers \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary::class)]
 class FlowNodeTaxonomyResolverBehaviourTest extends TestCase {
 
 	/**
@@ -116,4 +115,19 @@ class FlowNodeTaxonomyResolverBehaviourTest extends TestCase {
 		$this->assertTrue($resolver->isEnd(node: $end));
 		$this->assertFalse($resolver->isTrigger(node: $end));
 	}//end testAnUndeclaringNodeGetsTheFallbacksAndARole()
+
+	/**
+	 * The palette part names role, kind and category in that order, with the
+	 * same values the single readers give.
+	 *
+	 * @return void
+	 */
+	public function testThePalettePartCarriesRoleKindAndCategoryInOrder(): void {
+		$resolver = new FlowNodeTaxonomyResolver(logger: $this->createMock(LoggerInterface::class));
+		$node     = $this->declaring(kind: IFlowNodeTaxonomy::KIND_USER_TASK, category: IFlowNodeTaxonomy::CATEGORY_HUMAN);
+		$end      = $this->createMockForIntersectionOfInterfaces([IFlowNode::class, IFlowEndNode::class]);
+
+		$this->assertSame(['role' => 'step', 'kind' => 'userTask', 'category' => 'human'], $resolver->entryOf(node: $node));
+		$this->assertSame(['role' => 'end', 'kind' => 'serviceTask', 'category' => 'other'], $resolver->entryOf(node: $end));
+	}//end testThePalettePartCarriesRoleKindAndCategoryInOrder()
 }//end class

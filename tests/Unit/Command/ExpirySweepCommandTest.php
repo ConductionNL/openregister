@@ -30,8 +30,11 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
+use OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -39,17 +42,18 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * REQ-EXP-003: `occ openregister:expiry:sweep --dry-run` prints the counts
  * per schema and writes nothing; without it the sweep runs.
- *
- * @covers \OCA\OpenRegister\Command\ExpirySweepCommand
- * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper
- * @uses   \OCA\OpenRegister\Service\Archival\TrailRedactionRequest
- * @uses   \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Command\ExpirySweepCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\TrailRedactionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredTableSweep::class)]
 final class ExpirySweepCommandTest extends TestCase {
 
@@ -88,11 +92,10 @@ final class ExpirySweepCommandTest extends TestCase {
 		return new CommandTester(
 			new ExpirySweepCommand(
 				sweeper: new ExpiredObjectSweeper(
-					store: $store,
+					outcomes: new ExpiredSweepOutcomes(store: $store, trail: $this->createMock(ObjectTrailRedaction::class)),
 					retention: $this->createMock(RetentionServiceInterface::class),
 					appConfig: $appConfig,
-					logger: $this->createMock(LoggerInterface::class),
-					trail: $this->createMock(ObjectTrailRedaction::class)
+					logger: $this->createMock(LoggerInterface::class)
 				)
 			)
 		);
@@ -143,7 +146,7 @@ final class ExpirySweepCommandTest extends TestCase {
 		$store = $this->createMock(ExpiredObjectStoreInterface::class);
 		$store->method('optedInTables')->willReturn([]);
 		$appConfig = $this->createMock(IAppConfig::class);
-		$tester = new CommandTester(new ExpirySweepCommand(sweeper: new ExpiredObjectSweeper(store: $store, retention: $this->createMock(RetentionServiceInterface::class), appConfig: $appConfig, logger: $this->createMock(LoggerInterface::class), trail: $this->createMock(ObjectTrailRedaction::class))));
+		$tester = new CommandTester(new ExpirySweepCommand(sweeper: new ExpiredObjectSweeper(outcomes: new ExpiredSweepOutcomes(store: $store, trail: $this->createMock(ObjectTrailRedaction::class)), retention: $this->createMock(RetentionServiceInterface::class), appConfig: $appConfig, logger: $this->createMock(LoggerInterface::class))));
 
 		$this->assertSame(0, $tester->execute(['--dry-run' => true]));
 		$this->assertSame("No schema opts in to expiry.\n", $tester->getDisplay());

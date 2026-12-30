@@ -27,18 +27,18 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunGuard;
 use OCA\OpenRegister\Service\Flow\FlowRunGuardClock;
 use OCA\OpenRegister\Service\Flow\RegistryStepDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\RegistryStepDispatcher
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunGuard
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunGuardClock
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\StepDispatch
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\RegistryStepDispatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGuardClock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\StepDispatch::class)]
 class RegistryStepDispatcherContextGuardBehaviourTest extends TestCase {
 
 	private function guard(float $startedAt): FlowRunGuard {
@@ -55,7 +55,7 @@ class RegistryStepDispatcherContextGuardBehaviourTest extends TestCase {
 		$this->expectException(FlowRunExpired::class);
 		$this->expectExceptionMessage('The run exceeded its maximum runtime of 60 seconds');
 
-		$dispatcher->dispatch(step: [], items: [FlowItems::item(json: [])], context: [FlowRunGuard::CONTEXT_KEY => $this->guard(startedAt: microtime(true) - 3600)]);
+		$dispatcher->dispatch(step: [], items: [FlowItems::item(json: [])], context: [FlowRunGuard::CONTEXT_KEY => $this->guard(startedAt: FlowRunGuardClock::now() - 3600)]);
 	}//end testAnExpiredRunGuardFromTheContextStopsARoutingEdge()
 
 	public function testSomethingElseUnderTheGuardKeyIsIgnored(): void {

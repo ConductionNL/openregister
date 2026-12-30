@@ -111,10 +111,8 @@ class ImportHandlerSchemaVersioningTest extends TestCase {
 
 		$handler->setSchemaVersioning(
 			new SchemaVersioningService(
-				changelogMapper: $this->changelogMapper,
+				changelog: new \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder($this->changelogMapper, $this->createMock(IUserSession::class), $this->logger),
 				runs: new SchemaPopulationRuns($this->createMock(SchemaRunMapper::class), $this->createMock(SchemaRunEntryMapper::class), $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class)),
-				userSession: $this->createMock(IUserSession::class),
-				logger: $this->logger
 			)
 		);
 

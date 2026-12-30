@@ -65,6 +65,27 @@ final class CsvControlBytes {
 			return null;
 		}
 
+		[$source, $copy, $copyPath] = self::openPair(filePath: $filePath);
+		$removed = self::copyWithout(source: $source, copy: $copy);
+
+		fclose($source);
+		fclose($copy);
+
+		return ['path' => $copyPath, 'removed' => $removed];
+	}//end cleanCopy()
+
+	/**
+	 * The open source file, an open temporary copy and the copy's path.
+	 *
+	 * @param string $filePath The CSV file.
+	 *
+	 * @return array{0: resource, 1: resource, 2: string}
+	 *
+	 * @throws RuntimeException When the file or the copy cannot be opened.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function openPair(string $filePath): array {
 		$copyPath = tempnam(sys_get_temp_dir(), 'or-csv-');
 		$source   = fopen($filePath, 'rb');
 		$copy     = false;
@@ -76,6 +97,20 @@ final class CsvControlBytes {
 			throw new RuntimeException('Could not prepare the CSV file for import');
 		}
 
+		return [$source, $copy, $copyPath];
+	}//end openPair()
+
+	/**
+	 * Copy the source into the copy chunk by chunk without its control bytes.
+	 *
+	 * @param resource $source The open CSV file.
+	 * @param resource $copy   The open temporary copy.
+	 *
+	 * @return int How many bytes were removed.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function copyWithout($source, $copy): int {
 		$removed = 0;
 		while (feof($source) === false) {
 			$chunk = (string) fread($source, self::CHUNK);
@@ -83,11 +118,8 @@ final class CsvControlBytes {
 			$removed += $count;
 		}
 
-		fclose($source);
-		fclose($copy);
-
-		return ['path' => $copyPath, 'removed' => $removed];
-	}//end cleanCopy()
+		return $removed;
+	}//end copyWithout()
 
 	/**
 	 * Whether the file holds at least one control byte.
@@ -99,23 +131,50 @@ final class CsvControlBytes {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private static function hasControlBytes(string $filePath): bool {
+		$source = self::openReadable(filePath: $filePath);
+		if ($source === false) {
+			return false;
+		}
+
+		$found = self::scanForControlBytes(source: $source);
+		fclose($source);
+		return $found;
+	}//end hasControlBytes()
+
+	/**
+	 * Open a file for reading, or false when it is missing or unreadable.
+	 *
+	 * @param string $filePath The CSV file.
+	 *
+	 * @return resource|false
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function openReadable(string $filePath) {
 		// A missing or unreadable file holds nothing to strip; the reader
 		// that follows refuses it. Asked first so fopen() raises no warning.
 		if (is_file($filePath) === false || is_readable($filePath) === false) {
 			return false;
 		}
 
-		$source = fopen($filePath, 'rb');
-		if ($source === false) {
-			return false;
-		}
+		return fopen($filePath, 'rb');
+	}//end openReadable()
 
+	/**
+	 * Read the open file chunk by chunk until a control byte turns up.
+	 *
+	 * @param resource $source The open CSV file.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function scanForControlBytes($source): bool {
 		$found = false;
 		while ($found === false && feof($source) === false) {
 			$found = preg_match(self::PATTERN, (string) fread($source, self::CHUNK)) === 1;
 		}
 
-		fclose($source);
 		return $found;
-	}//end hasControlBytes()
+	}//end scanForControlBytes()
 }//end class

@@ -24,6 +24,7 @@ use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -31,9 +32,8 @@ use RuntimeException;
 /**
  * A document is judged once; the same document, meta-schema and app version
  * reuse the verdict, anything else is judged again.
- *
- * @covers \OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck::class)]
 class OasMetaSchemaCheckTest extends TestCase {
 
 	/**

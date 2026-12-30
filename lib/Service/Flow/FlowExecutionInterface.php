@@ -63,4 +63,16 @@ interface FlowExecutionInterface {
 	 *                                             cron worker); two methods would be two names for one operation.
 	 */
 	public function run(string $uuid, array $subject = [], array $context = [], bool $sync = false, string $trigger = Flow::TRIGGER_MANUAL): FlowRun;
+
+	/**
+	 * Run a flow on behalf of a declared action whose right the caller already holds.
+	 *
+	 * @param string         $uuid    The flow uuid.
+	 * @param FlowRunOptions $options The subject, run-level metadata, whether to execute inline, and the trigger.
+	 *
+	 * @return FlowRun The queued run, or the finished run when the options ask for a sync run.
+	 *
+	 * @throws DoesNotExistException When no such flow exists.
+	 */
+	public function runForAction(string $uuid, FlowRunOptions $options): FlowRun;
 }//end interface

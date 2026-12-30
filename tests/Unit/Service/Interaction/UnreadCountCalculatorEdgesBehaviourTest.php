@@ -28,7 +28,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Interaction;
 use DateTime;
 use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\ObjectReadState;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
@@ -73,11 +72,13 @@ class UnreadCountCalculatorEdgesBehaviourTest extends TestCase {
 		return $object;
 	}//end object()
 
-	private static function seen(?string $notesStamp, string $lastSeen = '2026-03-01T00:00:00+00:00'): ObjectReadState {
-		$state = new ObjectReadState();
-		$state->setLastSeenAt(new DateTime($lastSeen));
-		$state->setSubSeen($notesStamp === null ? null : ['notes' => $notesStamp]);
-		return $state;
+	/**
+	 * The seen moments of a reader who last saw the object at $lastSeen, with an optional notes stamp.
+	 *
+	 * @return array{0: DateTime, 1: array<string, mixed>}
+	 */
+	private static function seen(?string $notesStamp, string $lastSeen = '2026-03-01T00:00:00+00:00'): array {
+		return [new DateTime($lastSeen), $notesStamp === null ? [] : ['notes' => $notesStamp]];
 	}//end seen()
 
 	public function testNeverSeenCountsEveryDatedEntryAndSkipsUnreadableOnes(): void {
@@ -99,17 +100,17 @@ class UnreadCountCalculatorEdgesBehaviourTest extends TestCase {
 		$this->files->method('getFilesForObject')->willReturn([]);
 		$notes = [['at' => '2020-01-01T00:00:00+00:00'], ['at' => '2026-06-01T00:00:00+00:00']];
 
-		$this->assertSame(2, $this->calculator()->countsFor(self::object($notes), self::seen('yesterday-ish?'))['notes']);
-		$this->assertSame(1, $this->calculator()->countsFor(self::object($notes), self::seen('2026-01-01T00:00:00+00:00'))['notes']);
-		$this->assertSame(1, $this->calculator()->countsFor(self::object($notes), self::seen(''))['notes']);
+		$this->assertSame(2, $this->calculator()->countsFor(self::object($notes), ...self::seen('yesterday-ish?'))['notes']);
+		$this->assertSame(1, $this->calculator()->countsFor(self::object($notes), ...self::seen('2026-01-01T00:00:00+00:00'))['notes']);
+		$this->assertSame(1, $this->calculator()->countsFor(self::object($notes), ...self::seen(''))['notes']);
 	}//end testAnUnparseableSeenStampBadgesEverythingInsteadOfHidingIt()
 
 	public function testAFailingFileLookupCountsNoughtAndIsLogged(): void {
 		$this->files->method('getFilesForObject')->willThrowException(new RuntimeException('no folder'));
 		$this->logger->expects($this->once())->method('debug')
-			->with('[ReadStateService] file count skipped for obj-1: no folder');
+			->with('[UnreadCountCalculator] file count skipped for obj-1: no folder');
 
-		$this->assertSame(['files' => 0, 'notes' => 0], $this->calculator()->countsFor(self::object('not-a-list'), self::seen(null)));
+		$this->assertSame(['files' => 0, 'notes' => 0], $this->calculator()->countsFor(self::object('not-a-list'), ...self::seen(null)));
 	}//end testAFailingFileLookupCountsNoughtAndIsLogged()
 
 	public function testAnObjectWithoutABodyCountsNoEntries(): void {

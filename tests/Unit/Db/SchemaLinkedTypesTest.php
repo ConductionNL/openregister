@@ -48,18 +48,18 @@ use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\LinkedTypesRule;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\LinkedTypesRule::validateLinkedTypesValue
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistry
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 class SchemaLinkedTypesTest extends TestCase {
 
 	/**
@@ -95,6 +95,21 @@ class SchemaLinkedTypesTest extends TestCase {
 		$this->assertIsArray($config);
 		$this->assertSame($legacy, $config['linkedTypes']);
 	}//end testLegacyLinkedTypesStillAccepted()
+
+	/**
+	 * A schema saved with `files` and `notes` before the registry keeps validating and keeps exactly those two types.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#scenario-existing-schema-with-linkedtypes-works-unchanged
+	 *
+	 * @return void
+	 */
+	public function testExistingSchemaWithLinkedTypesWorksUnchanged(): void {
+		$this->schema->setConfiguration(['linkedTypes' => ['files', 'notes']]);
+		CheckedSchema::settled($this->schema);
+
+		$config = $this->schema->getConfiguration();
+		$this->assertSame(['files', 'notes'], $config['linkedTypes'], 'validation passes and the schema still limits integrations to the same two types');
+	}//end testExistingSchemaWithLinkedTypesWorksUnchanged()
 
 	/**
 	 * A subset of the legacy list (just `files`) also round-trips.

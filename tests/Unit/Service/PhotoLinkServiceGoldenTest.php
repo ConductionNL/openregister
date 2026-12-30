@@ -33,6 +33,8 @@ use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,16 +43,15 @@ use RuntimeException;
 
 /**
  * PhotoLinkServiceGoldenTest.
- *
- * @covers \OCA\OpenRegister\Service\PhotoLinkService
- * @uses   \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Db\PhotoLink
- * @uses \OCA\OpenRegister\Db\ProcessingLogEntry
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Db\XwikiLink
- * @uses \OCA\OpenRegister\Service\AlbumLinkRun
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\PhotoLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PhotoLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\XwikiLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AlbumLinkRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
 class PhotoLinkServiceGoldenTest extends TestCase {
 
 	private PhotoLinkMapper&MockObject $mapper;
@@ -184,6 +185,37 @@ class PhotoLinkServiceGoldenTest extends TestCase {
 		$this->assertSame(1767225600, $link->getLastEdited()->getTimestamp());
 		$this->assertSame(['get:9', 'files:9:alice'], $albums->calls);
 	}//end testLinkingCachesTheAlbumInfo()
+
+	/**
+	 * @e2e generic-integrations::link-an-existing-remote-entity
+	 */
+	public function testALinkIsPersistedOnceWithTheCachedAlbumAndASecondOneIsRejectedWith409(): void {
+		$albums = $this->albums(['get' => $this->album(9, 'Sea', 0), 'files' => [1]]);
+		$stored = [];
+		$mapper = $this->getMockBuilder(PhotoLinkMapper::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['findByObjectUuid', 'findByObjectAndAlbum', 'deleteByObjectAndAlbum', 'insert', 'update'])
+			->getMock();
+		$mapper->method('findByObjectAndAlbum')->willReturnCallback(function (string $uuid, int $album) use (&$stored) {
+			return $stored[$album] ?? null;
+		});
+		$mapper->expects($this->once())->method('insert')->willReturnCallback(
+			function ($link) use (&$stored) {
+				$stored[$link->getAlbumId()] = $link;
+				return $link;
+			}
+		);
+		$this->mapper = $mapper;
+		$service = $this->service($albums);
+
+		$link = $service->linkAlbum($this->target(), 9);
+		$this->assertSame('Sea', $stored[9]->getAlbumName());
+		$this->assertSame($link, $stored[9]);
+
+		$this->expectException(\Exception::class);
+		$this->expectExceptionCode(409);
+		$service->linkAlbum($this->target(), 9);
+	}//end testALinkIsPersistedOnceWithTheCachedAlbumAndASecondOneIsRejectedWith409()
 
 	public function testAnAlbumWithoutPhotosOrCountStillLinks(): void {
 		$albums = $this->albums(['get' => $this->album(9, 'A', new RuntimeException('no ts')), 'files' => new RuntimeException('no files')]);

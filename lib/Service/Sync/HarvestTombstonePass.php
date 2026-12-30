@@ -29,7 +29,8 @@ namespace OCA\OpenRegister\Service\Sync;
 
 use DateTime;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SyncRecordMapperInterface;
+use OCA\OpenRegister\Db\SyncRecordTombstonesInterface;
+use OCA\OpenRegister\Db\TombstoneMoment;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -75,12 +76,12 @@ final class HarvestTombstonePass {
 	/**
 	 * Constructor.
 	 *
-	 * @param SyncRecordMapperInterface $records The sync records.
-	 * @param ObjectOperationsInterface $objects Deletes the linked objects.
-	 * @param LoggerInterface           $logger  Logger.
+	 * @param SyncRecordTombstonesInterface $records The sync records' tombstone bookkeeping.
+	 * @param ObjectOperationsInterface     $objects Deletes the linked objects.
+	 * @param LoggerInterface               $logger  Logger.
 	 */
 	public function __construct(
-		private readonly SyncRecordMapperInterface $records,
+		private readonly SyncRecordTombstonesInterface $records,
 		private readonly ObjectOperationsInterface $objects,
 		private readonly LoggerInterface $logger,
 	) {
@@ -120,45 +121,53 @@ final class HarvestTombstonePass {
 			return ['tombstoned' => 0, 'deleted' => 0];
 		}
 
-		$at         = new DateTime();
-		$sourceId   = (int)$source->getId();
-		$tombstoned = $this->records->markTombstones(sourceId: $sourceId, seenIds: $seenIds, at: $at);
+		$moment     = new TombstoneMoment(sourceId: (int)$source->getId(), tombstonedAt: new DateTime());
+		$tombstoned = $this->records->markTombstones(moment: $moment, seenIds: $seenIds);
 		if ($tombstoned === 0 || $strategy === self::STRATEGY_FLAG) {
 			return ['tombstoned' => $tombstoned, 'deleted' => 0];
 		}
 
-		$deleted = 0;
-		foreach ($this->records->objectUuidsTombstonedAt(sourceId: $sourceId, at: $at) as $uuid) {
-			if ($this->deleteObject(source: $source, uuid: $uuid, permanent: $strategy === self::STRATEGY_HARD_DELETE) === true) {
+		return ['tombstoned' => $tombstoned, 'deleted' => $this->deleteTombstoned(source: $source, moment: $moment)];
+	}//end apply()
+
+	/**
+	 * Delete the objects of the records tombstoned at this moment: permanently under the hard-delete
+	 * strategy, softly otherwise.
+	 *
+	 * @param Source          $source The harvest source.
+	 * @param TombstoneMoment $moment The tombstoning moment of this pass.
+	 *
+	 * @return int The number of objects deleted.
+	 */
+	private function deleteTombstoned(Source $source, TombstoneMoment $moment): int {
+		$permanent = (self::strategyOf(source: $source) === self::STRATEGY_HARD_DELETE);
+		$target    = new ObjectFindTarget(register: $source->getTargetRegister(), schema: $source->getTargetSchema());
+		$deleted   = 0;
+		foreach ($this->records->objectUuidsTombstonedAt(moment: $moment) as $uuid) {
+			$deletion = new ObjectDeletion(uuid: $uuid, target: $target, permanent: $permanent);
+			if ($this->deleteObject(source: $source, deletion: $deletion) === true) {
 				$deleted++;
 			}
 		}
 
-		return ['tombstoned' => $tombstoned, 'deleted' => $deleted];
-	}//end apply()
+		return $deleted;
+	}//end deleteTombstoned()
 
 	/**
 	 * Delete one tombstoned object; a failure is logged and the pass goes on.
 	 *
-	 * @param Source $source    The source.
-	 * @param string $uuid      The object.
-	 * @param bool   $permanent Whether the delete is permanent.
+	 * @param Source         $source   The source, named in the log on a failure.
+	 * @param ObjectDeletion $deletion The object, in the source's target register and schema, and whether the delete is permanent.
 	 *
 	 * @return bool Whether the object was deleted.
 	 */
-	private function deleteObject(Source $source, string $uuid, bool $permanent): bool {
+	private function deleteObject(Source $source, ObjectDeletion $deletion): bool {
 		try {
-			return $this->objects->deleteObject(
-				deletion: new ObjectDeletion(
-					uuid: $uuid,
-					target: new ObjectFindTarget(register: $source->getTargetRegister(), schema: $source->getTargetSchema()),
-					permanent: $permanent
-				)
-			);
+			return $this->objects->deleteObject(deletion: $deletion);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[HarvestTombstonePass] Could not delete a tombstoned object: '.$e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'source' => $source->getId(), 'object' => $uuid]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'source' => $source->getId(), 'object' => $deletion->uuid]
 			);
 			return false;
 		}

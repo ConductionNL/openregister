@@ -610,10 +610,12 @@ Routes move accordingly: `/api/avg/inzage` → `/api/avg/access`, `/api/avg/port
 - **THEN** the response MUST be `{success: true, data, count, limit: 25, offset: 0}`
 - **AND** `count` MUST be the total matching the filters (not the page size)
 - **AND** each entity MUST include its `relationCount`
+- @e2e exclude covered by tests/Unit/Controller/GdprEntitiesControllerTest.php::testATypeFilteredPageReportsTheFilteredTotalAndRelationCounts (phpunit)
 
 #### Scenario: Entity statistics
 - **WHEN** `getStats` is called
 - **THEN** the response data MUST include `totalEntities`, `totalRelations`, `byType`, and `byCategory`
+- @e2e exclude covered by tests/Unit/Controller/GdprEntitiesControllerTest.php::testGetStatsSuccess (phpunit)
 
 #### Scenario: Delete a detected entity
 - **GIVEN** an entity with a given id exists
@@ -790,6 +792,18 @@ fallback for dynamic attribution.
 - **WHEN** the app's register import runs again with the original catalogue text
 - **THEN** the existing activity MUST be left unmodified (matched by `code`, no field overwritten, no duplicate created)
 - @e2e exclude a backend import path with no screen of its own; asserted by phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testAnExistingActivityIsKeptAsItIs
+
+#### Scenario: Malformed annotation rejected at save time
+- **GIVEN** a schema annotation whose catalogue entry has `rechtsgrond: "marketing"`, or whose `logReads` is the string `"yes"`
+- **WHEN** the schema is saved
+- **THEN** the save MUST fail with HTTP 422 and a structured error naming the offending block and field
+- @e2e exclude a schema save refusal with no screen of its own; asserted by phpunit:Db\SchemaProcessingAnnotationRefusalTest::testAnUnknownLegalBasisFailsTheSaveAndNamesTheField and Db\SchemaProcessingAnnotationRefusalTest::testALogReadsThatIsNotABooleanFailsTheSave
+
+#### Scenario: Legacy string annotation keeps working
+- **GIVEN** a schema carrying only the legacy `x-openregister-processing-activity: "<uuid>"`
+- **WHEN** the schema is saved
+- **THEN** the save MUST succeed as before
+- @e2e exclude a schema save with no screen of its own; asserted by phpunit:Db\SchemaProcessingAnnotationRefusalTest::testAValidLegacyOrAbsentAnnotationSaves
 
 #### Scenario: Schema attribution stamps write audit entries
 - **GIVEN** a schema whose annotation sets `attribution.default` to a resolvable activity
@@ -1069,6 +1083,7 @@ MUST receive 401/403 without disclosing log content.
 #### Scenario: Unauthenticated access is rejected
 - **WHEN** a verwerkingen endpoint is called without a valid bearer token
 - **THEN** the response MUST be 401 and no log content may be disclosed
+- @e2e exclude covered by tests/Unit/Controller/ProcessingLogControllerTest.php::testAnonymousIsUnauthorized (phpunit)
 
 ### Requirement: Reads of personal data are registered through the one read registration
 

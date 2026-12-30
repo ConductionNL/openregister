@@ -36,20 +36,6 @@ use OCA\OpenRegister\Db\Schema;
 interface ObjectReaderFindInterface {
 
 	/**
-	 * One object across every source, with the register and schema it was found in.
-	 *
-	 * @param string|int $identifier     The id, uuid, slug or uri.
-	 * @param bool       $includeDeleted Whether a soft-deleted object counts.
-	 * @param bool       $_rbac          Whether the caller's object rights narrow the lookup.
-	 * @param bool       $_multitenancy  Whether the active organisation narrows the lookup.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
-	 */
-	public function findAcrossAllSources(string|int $identifier, bool $includeDeleted=false, bool $_rbac=true, bool $_multitenancy=true): array; // phpcs:ignore Generic.Files.LineLength.MaxExceeded -- the mapper's own signature, on one line.
-
-	/**
 	 * One object by id, uuid, slug or uri: the mapper's own timed find().
 	 *
 	 * Without a register and schema it searches every table. `$_rbac` and `$_multitenancy`

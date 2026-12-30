@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-hr-workflows
+ * @spec openspec/specs/flow-user-task-node/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
  * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate::render() is the
  * shared placeholder walk every node uses.
  *
- * @spec openspec/changes/platform-hr-workflows
+ * @spec openspec/specs/flow-user-task-node/spec.md
  */
 final class UserTaskItemPerformers {
 
@@ -64,13 +64,13 @@ final class UserTaskItemPerformers {
 	 *
 	 * @return array<string, mixed> The configuration with resolved performers.
 	 *
-	 * @spec openspec/changes/platform-hr-workflows
+	 * @spec openspec/specs/flow-user-task-node/spec.md
 	 */
 	public static function resolve(array $config, array $items): array {
 		$json = self::representativeJson(items: $items);
-		$templatedAssignee = (array_key_exists('assignee', $config) === true && self::hasPlaceholder(value: $config['assignee']) === true);
+		$templatedAssignee = self::isTemplated(config: $config, key: 'assignee');
 		foreach (self::KEYS as $key) {
-			if (array_key_exists($key, $config) === false || self::hasPlaceholder(value: $config[$key]) === false) {
+			if (self::isTemplated(config: $config, key: $key) === false) {
 				continue;
 			}
 
@@ -83,6 +83,20 @@ final class UserTaskItemPerformers {
 
 		return $config;
 	}//end resolve()
+
+	/**
+	 * Whether a performer key is set and carries a placeholder.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 * @param string               $key    The performer key.
+	 *
+	 * @return bool True when the key is present and templated.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md
+	 */
+	private static function isTemplated(array $config, string $key): bool {
+		return array_key_exists($key, $config) === true && self::hasPlaceholder(value: $config[$key]) === true;
+	}//end isTemplated()
 
 	/**
 	 * The routing fallback as the assignee, when the item's field named nobody and nothing else does.
@@ -177,10 +191,21 @@ final class UserTaskItemPerformers {
 		return array_values(
 			array_filter(
 				$value,
-				static fn (mixed $entry): bool => ($entry !== null && $entry !== '' && $entry !== [])
+				static fn (mixed $entry): bool => self::isPresent(entry: $entry)
 			)
 		);
 	}//end withoutBlanks()
+
+	/**
+	 * Whether a list entry holds something: not null, not an empty string, not an empty list.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return bool True when it is kept.
+	 */
+	private static function isPresent(mixed $entry): bool {
+		return $entry !== null && $entry !== '' && $entry !== [];
+	}//end isPresent()
 
 	/**
 	 * The first item's record.

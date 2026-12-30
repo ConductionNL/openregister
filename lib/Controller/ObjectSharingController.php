@@ -37,25 +37,21 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ObjectGrantCeilingCheck;
 use OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
+use OCA\OpenRegister\Controller\Support\ObjectSharingRequestParams;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Exception\GrantExceedsGranterException;
-use OCA\OpenRegister\Service\Authorization\GrantedRight;
-use OCA\OpenRegister\Service\Rbac\GrantRequest;
-use OCA\OpenRegister\Service\Rbac\GrantTerms;
-use OCA\OpenRegister\Service\Rbac\LinkInvitation;
-use OCA\OpenRegister\Service\Rbac\LinkProtection;
 use OCA\OpenRegister\Service\Rbac\ScopeChange;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -67,13 +63,6 @@ use OCP\IRequest;
  * Owner-checked endpoints for an object's scope and its grants.
  */
 class ObjectSharingController extends Controller {
-	/**
-	 * The object action each platform permission bit gives, as the ceiling judges it.
-	 *
-	 * @var array<int, string>
-	 */
-	private const PERMISSION_ACTIONS = [1 => 'read', 2 => 'update', 4 => 'create', 8 => 'delete'];
-
 	/**
 	 * The controller's injected services.
 	 *
@@ -90,6 +79,20 @@ class ObjectSharingController extends Controller {
 	private readonly ObjectSharingEndpoint $endpoint;
 
 	/**
+	 * Judges a requested grant against the granter's own rights.
+	 *
+	 * @var ObjectGrantCeilingCheck
+	 */
+	private readonly ObjectGrantCeilingCheck $ceiling;
+
+	/**
+	 * Reads the grant, link and invitation terms from the request.
+	 *
+	 * @var ObjectSharingRequestParams
+	 */
+	private readonly ObjectSharingRequestParams $params;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                        $request  Request.
@@ -103,6 +106,8 @@ class ObjectSharingController extends Controller {
 		$this->services = $services;
 		$failure = 'Could not complete the sharing request';
 		$this->endpoint = new ObjectSharingEndpoint(objectService: $services->objectService, logger: $services->logger, file: __FILE__, failure: $failure);
+		$this->ceiling = new ObjectGrantCeilingCheck(services: $services);
+		$this->params  = new ObjectSharingRequestParams(request: $request);
 	}//end __construct()
 
 	/**
@@ -310,31 +315,16 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
-		$permissions = $this->requestedPermissions();
-		$refusal     = $this->grantCeilingRefusal(object: $object, permissions: $permissions);
+		$permissions = $this->params->permissions();
+		$refusal     = $this->ceiling->refusal(object: $object, permissions: $permissions);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$grantRequest = $this->requestedGrant(permissions: $permissions);
+		$grantRequest = $this->params->grant(permissions: $permissions);
 		$grant        = fn (): array => $this->services->sharing->grantWithTerms(object: $object, request: $grantRequest);
 		return $this->endpoint->answerCreated(operation: $grant, context: 'createShare');
 	}//end createShareOn()
-
-	/**
-	 * The grant the request asks for: a principal (a user by default) and the permission bitmask.
-	 *
-	 * @param int $permissions The permission bitmask asked for.
-	 *
-	 * @return GrantRequest The grant to store.
-	 */
-	private function requestedGrant(int $permissions): GrantRequest {
-		return new GrantRequest(
-			type: (string)($this->request->getParam('type') ?? 'user'),
-			shareWith: (string)($this->request->getParam('shareWith') ?? ''),
-			terms: new GrantTerms(permissions: $permissions)
-		);
-	}//end requestedGrant()
 
 	/**
 	 * Create a tokenised link to an object.
@@ -349,7 +339,7 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
-		$refusal = $this->grantCeilingRefusal(object: $object, permissions: $this->requestedPermissions());
+		$refusal = $this->ceiling->refusal(object: $object, permissions: $this->params->permissions());
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -371,7 +361,7 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
-		$refusal = $this->grantCeilingRefusal(object: $object, permissions: $this->requestedPermissions());
+		$refusal = $this->ceiling->refusal(object: $object, permissions: $this->params->permissions());
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -408,149 +398,11 @@ class ObjectSharingController extends Controller {
 	 *
 	 * @return ObjectEntity|JSONResponse The object, or the response to return.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private function resolved(ObjectRef $ref): ObjectEntity|JSONResponse {
 		return $this->endpoint->resolve(ref: $ref);
 	}//end resolved()
-
-	/**
-	 * Refuse a share, link or invitation that gives an action the granter does not hold on this object.
-	 *
-	 * Each platform bit the request sets names an object action; the granter
-	 * must hold every one of them on this object themselves (REQ-RAH-002), by
-	 * the same evaluation as any read or write, owner rights included. An
-	 * administrator may grant anything. Nobody signed in, or a schema that
-	 * cannot be read, refuses: a grant is never stored on a guess. Without the
-	 * ceiling wired (a hand-built controller) the share goes on to its own
-	 * owner check.
-	 *
-	 * @param ObjectEntity $object      The object shared.
-	 * @param int          $permissions The platform permission bitmask asked for.
-	 *
-	 * @return JSONResponse|null A 403 naming every excess right, or null when the grant may go on.
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
-	 */
-	private function grantCeilingRefusal(ObjectEntity $object, int $permissions): ?JSONResponse {
-		if ($this->services->ceiling === null) {
-			return null;
-		}
-
-		try {
-			$this->assertWithinCeiling(object: $object, actions: self::actionsOf(permissions: $permissions));
-		} catch (GrantExceedsGranterException $refusal) {
-			return new JSONResponse(data: $refusal->body(), statusCode: Http::STATUS_FORBIDDEN);
-		} catch (\Throwable $e) {
-			return $this->uncheckedGrantRefusal(object: $object, error: $e);
-		}
-
-		return null;
-	}//end grantCeilingRefusal()
-
-	/**
-	 * The object actions the set bits of a permission bitmask name.
-	 *
-	 * @param int $permissions The platform permission bitmask.
-	 *
-	 * @return list<string> The actions, in bit order.
-	 */
-	private static function actionsOf(int $permissions): array {
-		$actions = [];
-		foreach (self::PERMISSION_ACTIONS as $bit => $action) {
-			if (($permissions & $bit) !== 0) {
-				$actions[] = $action;
-			}
-		}
-
-		return $actions;
-	}//end actionsOf()
-
-	/**
-	 * Throw when the signed-in granter does not hold every action on the object; only called with the ceiling wired.
-	 *
-	 * @param ObjectEntity $object  The object shared.
-	 * @param list<string> $actions The actions the grant gives.
-	 *
-	 * @return void
-	 *
-	 * @throws GrantExceedsGranterException When the grant exceeds the granter's rights, or nobody is signed in.
-	 */
-	private function assertWithinCeiling(ObjectEntity $object, array $actions): void {
-		$granter = $this->services->userSession?->getUser();
-		$grants  = $this->grantedRights(object: $object, actions: $actions);
-		if ($granter === null) {
-			throw new GrantExceedsGranterException(excess: array_map(static fn (GrantedRight $grant): array => $grant->named(), $grants));
-		}
-
-		$this->services->ceiling?->assertWithin(granter: $granter, grants: $grants);
-	}//end assertWithinCeiling()
-
-	/**
-	 * The rights a grant of these actions on the object gives.
-	 *
-	 * @param ObjectEntity $object  The object shared.
-	 * @param list<string> $actions The actions the grant gives.
-	 *
-	 * @return list<GrantedRight> One right per action.
-	 */
-	private function grantedRights(ObjectEntity $object, array $actions): array {
-		$schema   = $this->services->catalog->schemas()->find(id: (int)$object->getSchema(), _multitenancy: false, _rbac: false);
-		$register = (string)$object->getRegister();
-		return array_map(
-			static fn (string $action): GrantedRight => new GrantedRight(schema: $schema, action: $action, register: $register, object: $object),
-			$actions
-		);
-	}//end grantedRights()
-
-	/**
-	 * The refusal when the grant could not be judged against the granter's rights; the cause is logged.
-	 *
-	 * @param ObjectEntity $object The object shared.
-	 * @param \Throwable   $error  Why the grant could not be judged.
-	 *
-	 * @return JSONResponse A 403.
-	 */
-	private function uncheckedGrantRefusal(ObjectEntity $object, \Throwable $error): JSONResponse {
-		$this->services->logger->warning(
-			message: '[ObjectSharingController] The grant could not be judged against the granter\'s rights; refused',
-			context: ['object' => $object->getUuid(), 'error' => $error->getMessage()]
-		);
-		return new JSONResponse(data: ['error' => 'The grant could not be checked against your own rights'], statusCode: Http::STATUS_FORBIDDEN);
-	}//end uncheckedGrantRefusal()
-
-	/**
-	 * The requested permission bitmask, defaulting to READ.
-	 *
-	 * Defaulting to read is the safe direction: a grant or link that silently
-	 * carried write because the caller omitted a field would be the wrong surprise.
-	 *
-	 * @return integer The bitmask.
-	 */
-	private function requestedPermissions(): int {
-		$requested = $this->request->getParam('permissions');
-		if (is_numeric($requested) === true) {
-			return (int)$requested;
-		}
-
-		return 1;
-	}//end requestedPermissions()
-
-	/**
-	 * A request parameter, or null when it is absent or blank.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return string|null The value.
-	 */
-	private function optionalParam(string $name): ?string {
-		$value = $this->request->getParam($name);
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		return $value;
-	}//end optionalParam()
 
 	/**
 	 * Revoke one grant.
@@ -601,7 +453,7 @@ class ObjectSharingController extends Controller {
 	 * @return array The created link.
 	 */
 	private function linkTo(ObjectEntity $object): array {
-		return $this->services->sharing->createLink(object: $object, invitation: $this->invitation(recipient: null));
+		return $this->services->sharing->createLink(object: $object, invitation: $this->params->invitation(recipient: null));
 	}//end linkTo()
 
 	/**
@@ -614,19 +466,7 @@ class ObjectSharingController extends Controller {
 	private function invitationTo(ObjectEntity $object): array {
 		$email = (string)($this->request->getParam('email') ?? '');
 
-		return $this->services->sharing->inviteByEmail(object: $object, invitation: $this->invitation(recipient: $email));
+		return $this->services->sharing->inviteByEmail(object: $object, invitation: $this->params->invitation(recipient: $email));
 	}//end invitationTo()
 
-	/**
-	 * The link or invitation the request describes: its permissions (READ unless asked otherwise), password and expiry.
-	 *
-	 * @param string|null $recipient The address to invite, or null for a link.
-	 *
-	 * @return LinkInvitation The invitation.
-	 */
-	private function invitation(?string $recipient): LinkInvitation {
-		$protection = new LinkProtection(password: $this->optionalParam(name: 'password'), expiration: $this->optionalParam(name: 'expiration'));
-
-		return new LinkInvitation(recipient: $recipient, permissions: $this->requestedPermissions(), protection: $protection);
-	}//end invitation()
 }//end class

@@ -81,7 +81,6 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The four node events, the node and the abort are the contract.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Four node events share one refusal rule; split, it would drift.
  *
  * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */
@@ -329,11 +328,7 @@ class FrozenNodeWriteListener implements IEventListener {
 	 */
 	private function owningObjectOf(NodeWriteTarget $target, array $candidate): ObjectEntity|ObjectStateWriteException|null {
 		try {
-			$found = $this->container->get(ObjectReaderInterface::class)->findAcrossAllSources(
-				identifier: $candidate['uuid'],
-				_rbac: false,
-				_multitenancy: false
-			);
+			$found = $this->container->get(ObjectReaderInterface::class)->findUnscoped(identifier: $candidate['uuid']);
 		} catch (DoesNotExistException $e) {
 			return null;
 		} catch (Throwable $e) {
@@ -346,22 +341,17 @@ class FrozenNodeWriteListener implements IEventListener {
 	/**
 	 * The found object, when its own `folder` is the candidate folder.
 	 *
-	 * @param array<string,mixed>                       $found     The lookup result.
+	 * @param ObjectEntity                              $found     The object named by the folder.
 	 * @param array{uuid: string, folderId: int|string} $candidate The ancestor folder named like a UUID.
 	 *
 	 * @return ObjectEntity|null The owning object, or null when the folder is not its own.
 	 */
-	private function ownerOfFolder(array $found, array $candidate): ?ObjectEntity {
-		$object = ($found['object'] ?? null);
-		if ($object instanceof ObjectEntity === false) {
+	private function ownerOfFolder(ObjectEntity $found, array $candidate): ?ObjectEntity {
+		if ((string)$found->getFolder() !== (string)$candidate['folderId']) {
 			return null;
 		}
 
-		if ((string)$object->getFolder() !== (string)$candidate['folderId']) {
-			return null;
-		}
-
-		return $object;
+		return $found;
 	}//end ownerOfFolder()
 
 	/**

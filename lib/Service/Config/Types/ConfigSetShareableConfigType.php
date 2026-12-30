@@ -217,7 +217,7 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 *
 	 * @return Configuration|null The earlier install's configuration, or null.
 	 *
-	 * @spec openspec/changes/store-over-federated-config/specs/store-over-federated-config/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	private function installedBefore(string $app, string $title): ?Configuration {
 		$candidates = $this->configurationMapper->findByAppInOrganisation(app: $app, query: new ListQuery(limit: 200, offset: 0));
@@ -252,14 +252,27 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 
 		$app = trim((string)($selection['app'] ?? ''));
 		if ($app !== '') {
-			$found = $this->configurationMapper->findByAppInOrganisation(app: $app, query: new ListQuery(limit: 50, offset: 0));
-			if ($found !== []) {
-				return $found[0];
-			}
-
-			throw new UnexpectedValueException(sprintf('No configuration set for app "%s".', $app));
+			return $this->resolveByApp(app: $app);
 		}
 
 		throw new UnexpectedValueException('Sharing a configuration set needs a configuration id or an app.');
 	}//end resolve()
+
+	/**
+	 * The first configuration set of an app in the active organisation.
+	 *
+	 * @param string $app The app id.
+	 *
+	 * @return \OCA\OpenRegister\Db\Configuration The configuration set.
+	 *
+	 * @throws UnexpectedValueException When the app has none.
+	 */
+	private function resolveByApp(string $app) {
+		$found = $this->configurationMapper->findByAppInOrganisation(app: $app, query: new ListQuery(limit: 50, offset: 0));
+		if ($found !== []) {
+			return $found[0];
+		}
+
+		throw new UnexpectedValueException(sprintf('No configuration set for app "%s".', $app));
+	}//end resolveByApp()
 }//end class

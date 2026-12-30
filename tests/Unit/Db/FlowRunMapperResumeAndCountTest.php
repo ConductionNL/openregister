@@ -23,14 +23,16 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * findByUuid(), findDue(), findAwaitingConsent(), findSuspendedByCorrelationKey(), countRunsForFlow() and touch().
- *
- * @covers \OCA\OpenRegister\Db\FlowRunMapper
- * @uses   \OCA\OpenRegister\Db\FlowRun
+ * findByUuid(), findDue(), findAwaitingConsent(), findSuspendedByCorrelationKey(), countRunsForFlow(), touch() and writeSubjects().
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 final class FlowRunMapperResumeAndCountTest extends TestCase {
 	use RecordsQueries;
 
@@ -103,4 +105,25 @@ final class FlowRunMapperResumeAndCountTest extends TestCase {
 		);
 		$this->assertSame(FlowRun::STATUS_RUNNING, $this->bound(':p2'));
 	}//end testTheHeartbeatTouchesOnlyARunningRun()
+	/**
+	 * writeSubjects() writes the `subjects` column alone, by id, as JSON; a repair seeding a subject touches nothing else.
+	 *
+	 * @spec openspec/specs/flow-run-subjects/spec.md
+	 */
+	public function testWriteSubjectsWritesOnlyTheSubjectsColumnById(): void {
+		$this->outcomes = [1, 0];
+		$mapper = new FlowRunMapper($this->recordingDb());
+
+		$run = FlowRun::fromRow(['id' => 7, 'uuid' => 'run-7', 'subjects' => null]);
+		$run->setSubjects(['trigger' => ['uuid' => 'obj-7']]);
+		$this->assertTrue($mapper->writeSubjects($run));
+		$this->assertSame(
+			'update(openregister_flow_runs) set(subjects, :p0) where(eq(id, :p1)) executeStatement()',
+			$this->sql(0)
+		);
+		$this->assertSame('{"trigger":{"uuid":"obj-7"}}', $this->bound(':p0'));
+		$this->assertSame([7, IQueryBuilder::PARAM_INT], $this->params[':p1']);
+
+		$this->assertFalse($mapper->writeSubjects(FlowRun::fromRow(['id' => 8, 'subjects' => null])), 'no row updated');
+	}//end testWriteSubjectsWritesOnlyTheSubjectsColumnById()
 }//end class

@@ -23,6 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ConfigurationsController;
+use OCA\OpenRegister\Controller\Support\ImportedEntityIds;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -49,10 +53,10 @@ class ConfigurationsControllerIdsOfTest extends TestCase {
 	 * @return array<int, int|string> The mapped ids.
 	 */
 	private function idsOf(mixed $items): array {
-		$method = new ReflectionMethod(ConfigurationsController::class, 'idsOf');
+		$method = new ReflectionMethod(ImportedEntityIds::class, 'of');
 		$method->setAccessible(true);
 
-		return $method->invoke(null, $items);
+		return $method->invoke(new ImportedEntityIds(), $items);
 	}//end idsOf()
 
 	/**
@@ -108,6 +112,27 @@ class ConfigurationsControllerIdsOfTest extends TestCase {
 		$this->assertSame(['uuid-1', 5], $this->idsOf([$entity, 5]));
 
 	}//end testAMixedListMapsWithoutThrowing()
+
+	/**
+	 * Real Nextcloud entities answer getId() through __call, which
+	 * method_exists() does not see. They must still give their ids, mixed
+	 * with the bare ids the seed paths return.
+	 *
+	 * @spec openspec/specs/configuration-import/spec.md#scenario-a-descriptor-carrying-seed-objects-imports
+	 *
+	 * @return void
+	 */
+	public function testRealEntitiesGiveTheirIdsAlongsideBareIds(): void {
+		$register = new Register();
+		$register->setId(3);
+		$schema = new Schema();
+		$schema->setId(5);
+		$object = new ObjectEntity();
+		$object->setId(9);
+
+		$this->assertSame([3, 7, 5, 9], $this->idsOf([$register, 7, $schema, $object]));
+
+	}//end testRealEntitiesGiveTheirIdsAlongsideBareIds()
 
 	/**
 	 * Anything that is neither an entity nor an id is dropped rather than

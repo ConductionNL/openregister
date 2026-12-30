@@ -73,6 +73,7 @@ class FlowVersionOneBackfillTest extends TestCase {
 		$flow->setEdges([]);
 		$flow->setOwner('anna');
 		$flow->setOrganisation('org-1');
+		$flow->setEnabled(true);
 
 		return $flow;
 	}
@@ -111,6 +112,20 @@ class FlowVersionOneBackfillTest extends TestCase {
 
 		$this->assertSame(['published' => false, 'pinned' => 0], $backfill->backfill($flow));
 		$this->assertNotSame(FlowVersion::STATUS_PUBLISHED, $flow->getLifecycleStatus(), 'a draft stays a draft');
+	}
+
+	public function testADisabledFlowStaysADraft(): void {
+		$backfill = $this->backfill();
+		$flow = $this->flow();
+		$flow->setEnabled(false);
+		$this->versions->method('highestVersion')->willReturn(0);
+		$this->pins->expects($this->never())->method('pin');
+		$this->versions->expects($this->never())->method('insert');
+		$this->flows->expects($this->never())->method('update');
+		$this->runs->expects($this->never())->method('pinUnversionedActive');
+
+		$this->assertSame(['published' => false, 'pinned' => 0], $backfill->backfill($flow));
+		$this->assertNotSame(FlowVersion::STATUS_PUBLISHED, $flow->getLifecycleStatus());
 	}
 
 	public function testADefinitionThatCannotBeStoredPublishesNothing(): void {

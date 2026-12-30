@@ -267,9 +267,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	 */
 	private function createEventFor(LinkTarget $target, array $eventData): array {
 		$event = $this->calendarEventService->createEvent(
-			registerId: $target->registerId,
-			schemaId: $target->schemaId(),
-			objectUuid: $target->objectUuid,
+			target: $target,
 			objectTitle: (string)($eventData['objectTitle'] ?? $target->objectUuid),
 			data: $eventData
 		);
@@ -613,11 +611,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	private function visibleToUser(array $rows, array $calendarMap): array {
 		$visible = [];
 		foreach ($rows as $row) {
-			$calendarId = $row['calendarId'] ?? null;
-			if (($row['source'] ?? '') === 'link-table'
-				&& $calendarId !== null && $calendarId !== ''
-				&& isset($calendarMap[(int)$calendarId]) === false
-			) {
+			if (self::isForeignLinkRow(row: $row, calendarMap: $calendarMap) === true) {
 				continue;
 			}
 
@@ -626,6 +620,21 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 
 		return $visible;
 	}//end visibleToUser()
+
+	/**
+	 * Whether a link-table row names a calendar that is not among the user's.
+	 *
+	 * @param array<string,mixed> $row         One merged row.
+	 * @param array<int,string>   $calendarMap The user's calendars, id => uri.
+	 *
+	 * @return bool
+	 */
+	private static function isForeignLinkRow(array $row, array $calendarMap): bool {
+		$calendarId = $row['calendarId'] ?? null;
+		return ($row['source'] ?? '') === 'link-table'
+			&& $calendarId !== null && $calendarId !== ''
+			&& isset($calendarMap[(int)$calendarId]) === false;
+	}//end isForeignLinkRow()
 
 	/**
 	 * The legacy X-OR-* tagged events of an object; none when the scan fails.

@@ -27,6 +27,7 @@ import ContentDuplicate from 'vue-material-design-icons/ContentDuplicate.vue'
 import DatabaseArrowRightOutline from 'vue-material-design-icons/DatabaseArrowRightOutline.vue'
 import DatabaseOutline from 'vue-material-design-icons/DatabaseOutline.vue'
 import DeleteRestore from 'vue-material-design-icons/DeleteRestore.vue'
+import Download from 'vue-material-design-icons/Download.vue'
 import EmailOutline from 'vue-material-design-icons/EmailOutline.vue'
 import FileDocumentMultipleOutline from 'vue-material-design-icons/FileDocumentMultipleOutline.vue'
 import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.vue'
@@ -46,6 +47,7 @@ import Merge from 'vue-material-design-icons/Merge.vue'
 import MessageTextOutline from 'vue-material-design-icons/MessageTextOutline.vue'
 import MonitorDashboard from 'vue-material-design-icons/MonitorDashboard.vue'
 import OfficeBuildingOutline from 'vue-material-design-icons/OfficeBuildingOutline.vue'
+import Plus from 'vue-material-design-icons/Plus.vue'
 import PowerPlugOutline from 'vue-material-design-icons/PowerPlugOutline.vue'
 import Regex from 'vue-material-design-icons/Regex.vue'
 import RobotOutline from 'vue-material-design-icons/RobotOutline.vue'
@@ -56,6 +58,7 @@ import StoreOutline from 'vue-material-design-icons/StoreOutline.vue'
 import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import TextBoxOutline from 'vue-material-design-icons/TextBoxOutline.vue'
 import TrayFull from 'vue-material-design-icons/TrayFull.vue'
+import Upload from 'vue-material-design-icons/Upload.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
 import Webhook from 'vue-material-design-icons/Webhook.vue'
 
@@ -75,6 +78,7 @@ export default {
 	DatabaseArrowRightOutline,
 	DatabaseOutline,
 	DeleteRestore,
+	Download,
 	EmailOutline,
 	FileDocumentMultipleOutline,
 	FileDocumentOutline,
@@ -94,6 +98,7 @@ export default {
 	MonitorDashboard,
 	MessageTextOutline,
 	OfficeBuildingOutline,
+	Plus,
 	PowerPlugOutline,
 	Regex,
 	RobotOutline,
@@ -104,6 +109,7 @@ export default {
 	SwapHorizontal,
 	TextBoxOutline,
 	TrayFull,
+	Upload,
 	ViewDashboardOutline,
 	Webhook,
 }

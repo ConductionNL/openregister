@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\MigrationPack;
 
 use OCA\OpenRegister\Service\MigrationPack\PackTransformValidator;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The transform validator reports against the path it is given and stops at
  * the first finding.
- *
- * @covers \OCA\OpenRegister\Service\MigrationPack\PackTransformValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\MigrationPack\PackTransformValidator::class)]
 class PackTransformValidatorTest extends TestCase {
 
 	/**

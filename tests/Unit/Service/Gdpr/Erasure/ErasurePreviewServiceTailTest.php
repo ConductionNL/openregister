@@ -30,7 +30,6 @@ use OCA\OpenRegister\Service\Gdpr\Erasure\ErasurePreviewRun;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasurePreviewService;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureProtectionResolver;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter;
-use OCA\OpenRegister\Service\Gdpr\Erasure\SubjectPartyCounter;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -60,8 +59,7 @@ class ErasurePreviewServiceTailTest extends TestCase {
 			$this->createMock(ErasureProtectionResolver::class),
 			new ErasureCounters(
 				$this->createMock(CoSubjectProbe::class),
-				$this->createMock(ErasureScopeCounter::class),
-				$this->createMock(SubjectPartyCounter::class)
+				$this->createMock(ErasureScopeCounter::class)
 			)
 		);
 

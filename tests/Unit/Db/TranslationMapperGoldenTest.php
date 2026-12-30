@@ -21,28 +21,31 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationFilter;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationMapper;
+use OCA\OpenRegister\Db\TranslationSourceLanguageBackfill;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\TranslationMapper
- * @uses \OCA\OpenRegister\Db\Translation
- * @uses \OCA\OpenRegister\Db\TranslationBackfillScope
- * @uses \OCA\OpenRegister\Db\TranslationEdit
- * @uses \OCA\OpenRegister\Db\TranslationFilter
- * @uses \OCA\OpenRegister\Db\TranslationSlot
- * @uses \OCA\OpenRegister\Db\Translation\LanguageCoverageCheck
- *
  * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\TranslationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Translation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationBackfillScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Translation\LanguageCoverageCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TranslationSourceLanguageBackfill::class)]
 class TranslationMapperGoldenTest extends TestCase {
 	use SqlLogQueryBuilderTrait;
 
@@ -201,8 +204,9 @@ class TranslationMapperGoldenTest extends TestCase {
 		$this->parameterCount = 0;
 		$this->statementResults = $case['statements'];
 		$this->queryResults = $case['queries'];
-		$mapper = $this->mapper($this->recordingConnection());
-		$result = $mapper->{$case['method']}(...$case['args']);
+		$db = $this->recordingConnection();
+		$subject = in_array($case['method'], ['backfillSourceLanguage', 'countMissingSourceLanguage'], true) ? new TranslationSourceLanguageBackfill($db) : $this->mapper($db);
+		$result = $subject->{$case['method']}(...$case['args']);
 
 		return ['sql' => $this->sqlLog, 'result' => self::normalise($result)];
 	}//end run()

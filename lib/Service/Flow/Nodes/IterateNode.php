@@ -48,7 +48,6 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
-use OCA\OpenRegister\Service\Flow\FlowPageCursor;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
@@ -57,7 +56,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\IFlowStepContainer;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
-use UnexpectedValueException;
 
 /**
  * A declared loop region: a source, a body, and a bound.
@@ -175,7 +173,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['source', 'body', 'maxIterations', 'onLimit', 'paging'];
+		return ['source', 'body', 'maxIterations', 'onLimit', 'paging', 'passesPerRun', 'maxSecondsPerRun', 'collect', 'replaySafe'];
 	}//end configKeys()
 
 	/**
@@ -190,7 +188,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 		// `source` (a step that produces each batch) and `body` (the chain of
 		// steps to repeat) are nested step declarations; they stay in the JSON
 		// pane. The form covers the bounds that keep the loop finite.
-		return [$this->maxIterationsField(), $this->onLimitField(), $this->pagingField()];
+		return [$this->maxIterationsField(), $this->onLimitField(), $this->pagingField(), ...(new IterationSliceConfig(l10n: $this->l10n))->fields()];
 	}//end configForm()
 
 	/**
@@ -248,21 +246,18 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 * Validated at SAVE time on purpose. A loop that cannot terminate is the one
 	 * authoring mistake whose cost is paid in side effects — by the time a
 	 * transition ceiling notices, the body has already written whatever it
-	 * writes, however many times it managed.
+	 * writes, however many times it managed. IterationShapeConfig does the checks
+	 * and throws an UnexpectedValueException naming the first one that fails.
 	 *
 	 * @param array $config The step configuration.
 	 *
 	 * @return void
 	 *
-	 * @throws UnexpectedValueException When the loop is unusable.
-	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
-		$this->assertSource(source: ($config['source'] ?? null));
-		$this->assertBody(body: ($config['body'] ?? null));
-		$this->assertBounds(config: $config);
+		(new IterationShapeConfig(l10n: $this->l10n))->assert(config: $config);
 
 	}//end validateConfig()
 
@@ -286,10 +281,13 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 * out" — blaming the API for what the engine had not told it.
 	 *
 	 * Later passes deliberately do NOT carry the previous pass's output: the
-	 * source is paging, not re-filtering what it just produced.
+	 * source is paging, not re-filtering what it just produced. Paging by
+	 * cursor, every pass carries the items that entered the loop, because the
+	 * source renders the same query from them on every page: a later page read
+	 * from a bare item would ask the source for a different set than page one.
 	 *
 	 * @param array<int, mixed>    $upstream  The items that entered the loop.
-	 * @param array<string, mixed> $iteration The `{index, first}` descriptor; `index` is the pass number.
+	 * @param IterationPass        $pass      The pass: its `{index, first}` descriptor and whether it carries the loop's input.
 	 *
 	 * @return array<int, mixed> The items the source runs against.
 	 *
@@ -300,8 +298,9 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
-	private function seedFor(array $upstream, array $iteration): array {
-		if ($iteration['index'] > 0 || $upstream === []) {
+	private function seedFor(array $upstream, IterationPass $pass): array {
+		$iteration = $pass->context['iteration'];
+		if ($pass->carriesInput() === false || $upstream === []) {
 			return [FlowItems::item(json: ['iteration' => $iteration])];
 		}
 
@@ -317,114 +316,6 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 		);
 
 	}//end seedFor()
-
-	/**
-	 * A loop needs something that produces batches.
-	 *
-	 * @param mixed $source The declared source step.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the source is missing or typeless.
-	 *
-	 * @spec openspec/specs/flow-iteration/spec.md
-	 */
-	private function assertSource($source): void {
-		if (is_array($source) === false || trim((string)($source['type'] ?? '')) === '') {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A repeat step needs a source that produces each batch.')
-			);
-		}
-
-	}//end assertSource()
-
-	/**
-	 * A loop needs something to repeat, and every step in it needs a type.
-	 *
-	 * @param mixed $body The declared body chain.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the body is empty or malformed.
-	 *
-	 * @spec openspec/specs/flow-iteration/spec.md
-	 */
-	private function assertBody($body): void {
-		if (is_array($body) === false || $body === []) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A repeat step needs at least one step to repeat.')
-			);
-		}
-
-		foreach ($body as $index => $step) {
-			if (is_array($step) === false || trim((string)($step['type'] ?? '')) === '') {
-				throw new UnexpectedValueException(
-					$this->l10n->t('Step %s inside the repeat has no type.', [(string)$index])
-				);
-			}
-		}
-
-	}//end assertBody()
-
-	/**
-	 * The limit must be positive, and the overrun behaviour must be one we have.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the bound is unusable.
-	 *
-	 * @spec openspec/specs/flow-iteration/spec.md
-	 */
-	private function assertBounds(array $config): void {
-		$max = ($config['maxIterations'] ?? self::DEFAULT_MAX_ITERATIONS);
-		if (is_numeric($max) === false || (int)$max < 1) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A repeat step needs a positive iteration limit.')
-			);
-		}
-
-		$this->assertOnLimit(onLimit: (string)($config['onLimit'] ?? self::ON_LIMIT_FAIL));
-		$this->assertPaging(paging: (string)($config['paging'] ?? self::PAGING_INDEX));
-
-	}//end assertBounds()
-
-	/**
-	 * The overrun behaviour must be one we have.
-	 *
-	 * @param string $onLimit The declared behaviour.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When it is neither fail nor stop.
-	 */
-	private function assertOnLimit(string $onLimit): void {
-		if (in_array($onLimit, [self::ON_LIMIT_FAIL, self::ON_LIMIT_STOP], true) === false) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A repeat step must either fail or stop when it hits its limit.')
-			);
-		}
-
-	}//end assertOnLimit()
-
-	/**
-	 * The paging must be one we have.
-	 *
-	 * @param string $paging The declared paging.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When it is neither index nor cursor.
-	 */
-	private function assertPaging(string $paging): void {
-		if (in_array($paging, [self::PAGING_INDEX, self::PAGING_CURSOR], true) === false) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A repeat step pages by "index" or by "cursor".')
-			);
-		}
-
-	}//end assertPaging()
 
 	/**
 	 * Run the body once per batch, until the source runs dry.
@@ -463,27 +354,23 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	private function repeat(NodeInvocation $step): array {
 		$run = new IterationRun(step: $step, dispatcher: $this->container->get(FlowStepDispatcher::class));
 
-		$gathered = [];
-		for ($index = 0; $index < $run->maxIterations(); $index++) {
+		for ($index = $run->firstPass(); $index < $run->maxIterations(); $index++) {
 			$batch = $this->pass(run: $run, pass: $run->pass(index: $index));
-			if ($batch === null) {
-				return $gathered;
+			$run->gather(batch: (array)$batch);
+			if ($batch === null || $run->hasMorePages() === false) {
+				return $run->gathered();
 			}
 
-			$gathered = array_merge($gathered, $batch);
-			if ($run->hasMorePages() === false) {
-				return $gathered;
-			}
+			$run->passed(next: ($index + 1));
 		}
 
-		return $this->atLimit(run: $run, gathered: $gathered);
+		return $this->atLimit(run: $run);
 	}//end repeat()
 
 	/**
 	 * What a loop that reached its limit returns: what it gathered when it stops there, else it fails.
 	 *
 	 * @param IterationRun $run      The repeat step's run.
-	 * @param array        $gathered Every item produced so far.
 	 *
 	 * @return array What was gathered.
 	 *
@@ -491,9 +378,9 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
-	private function atLimit(IterationRun $run, array $gathered): array {
+	private function atLimit(IterationRun $run): array {
 		if ($run->stopsAtLimit() === true) {
-			return $gathered;
+			return $run->gathered();
 		}
 
 		throw self::overrun(max: $run->maxIterations());
@@ -510,7 +397,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 * @throws RuntimeException What the source or the body threw, after the pass is recorded as failed.
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
 	 */
 	private function pass(IterationRun $run, IterationPass $pass): ?array {
 		return $pass->trace->record(run: fn (): ?array => $this->runPass(run: $run, pass: $pass));
@@ -536,7 +423,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 		// that names a next one does not end the loop.
 		if ($sourced === 0) {
 			$pass->trace->close(sourced: 0, returned: null);
-			return $this->emptyPass(cursor: $pass->cursor);
+			return $this->emptyPass(pass: $pass);
 		}
 
 		foreach ($run->body() as $step) {
@@ -551,12 +438,12 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	/**
 	 * What an empty batch means: the source ran dry when paging by index, an empty page when paging by cursor.
 	 *
-	 * @param FlowPageCursor|null $cursor The page cursor, when paging by cursor.
+	 * @param IterationPass $pass The pass, its page cursor when paging by cursor.
 	 *
 	 * @return array|null Null when the loop ends, else no items.
 	 */
-	private function emptyPass(?FlowPageCursor $cursor): ?array {
-		if ($cursor === null) {
+	private function emptyPass(IterationPass $pass): ?array {
+		if ($pass->cursor === null) {
 			return null;
 		}
 
@@ -573,12 +460,12 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @throws RuntimeException When a source paged by cursor says nothing about the next page.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
 	private function sourced(IterationRun $run, IterationPass $pass): array {
-		$seed = $this->seedFor(upstream: $run->step->items, iteration: $pass->context['iteration']);
+		$seed = $this->seedFor(upstream: $run->step->items, pass: $pass);
 		$batch = (array)$run->dispatcher->dispatch(step: $run->source(), items: $seed, context: $pass->sourceContext());
-		$this->assertAnswered(cursor: $pass->cursor, source: $run->source());
+		$this->assertAnswered(pass: $pass, source: $run->source());
 
 		return $batch;
 	}//end sourced()
@@ -588,17 +475,17 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * Without an answer the next pass would read the same page again, until the limit.
 	 *
-	 * @param FlowPageCursor|null $cursor The page cursor, when paging by cursor.
+	 * @param IterationPass $pass The pass, its page cursor when paging by cursor.
 	 * @param array               $source The source step.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When the source did not answer.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-can-page-by-cursor-req-frsp-004
 	 */
-	private function assertAnswered(?FlowPageCursor $cursor, array $source): void {
-		if ($cursor === null || $cursor->answered() === true) {
+	private function assertAnswered(IterationPass $pass, array $source): void {
+		if ($pass->cursor === null || $pass->cursor->answered() === true) {
 			return;
 		}
 

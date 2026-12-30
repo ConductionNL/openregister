@@ -28,11 +28,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ImportPreview;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ImportPreview
- */
+#[CoversClass(\OCA\OpenRegister\Db\ImportPreview::class)]
 class ImportPreviewJsonGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/import-preview-json-golden.json';
