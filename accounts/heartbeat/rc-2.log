@@ -1985,3 +1985,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T20:35:21Z rc-2 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:14:17Z rc-2 end ConductionNL/launchpad#5181,pipelinq#6527,openregister#21767,portaliq#5906,stackiq#3642,launchpad#5201,pipelinq#6544 reviewed (approve); no story built
 - 2026-12-29T21:14:17Z rc-2 run-end 41m reason:other: review queue and every story I looked at were claimed by sibling workers (lost 9 claims); 7 reviews posted, 3 priority promotions approved stories:none
+2026-12-30T00:35:45Z rc-2 start
+2026-12-30T00:35:45Z rc-2 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
