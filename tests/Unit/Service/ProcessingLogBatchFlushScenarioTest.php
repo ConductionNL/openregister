@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Scenario test: one request flushes as one batch (avg-verwerkingsregister OR-PA-3).
+ * Scenario test: one request flushes as one batch (avg-verwerkingsregister OR-PA-5).
  *
  * A request reads a detail object and two related objects on an opted-in
  * schema. The three entries wait in the in-request buffer while the response
@@ -67,7 +67,7 @@ class ProcessingLogBatchFlushScenarioTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-reads-of-objects-on-opted-in-schemas-must-produce-processing-log-entries-or-pa-3
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-processing-log-emission-must-be-batched-asynchronous-and-never-block-the-primary-action-or-pa-5
 	 */
 	public function testADetailReadAndTwoRelationReadsAreFlushedAsOneBatch(): void {
 		$schema = new Schema();
