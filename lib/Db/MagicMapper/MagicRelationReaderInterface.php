@@ -98,4 +98,16 @@ interface MagicRelationReaderInterface {
 	 * @return array<int, ObjectEntity> Array of objects that have ANY of the UUIDs in _relations
 	 */
 	public function findByRelationBatchIn(RegisterSchemaRef $ref, RelationBatchLookup $lookup): array;
+
+	/**
+	 * The objects of a schema whose link column holds an entity id.
+	 *
+	 * @param Schema          $schema The schema.
+	 * @param LinkedEntityRef $link   The column and the entity id.
+	 *
+	 * @return array<int, ObjectEntity>
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function findLinkedTo(Schema $schema, LinkedEntityRef $link): array;
 }//end interface

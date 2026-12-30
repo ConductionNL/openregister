@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\SipPremisDocument;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\SipPremisDocument
- * @uses \OCA\OpenRegister\Service\Edepot\PremisIdentifier
- * @uses \OCA\OpenRegister\Service\Edepot\SipLayout
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\SipPremisDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\PremisIdentifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\SipLayout::class)]
 class SipPremisDocumentTest extends TestCase {
 
 	public function testOneFileObjectPerContentFile(): void {

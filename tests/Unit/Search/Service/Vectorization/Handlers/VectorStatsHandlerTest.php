@@ -28,12 +28,11 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler::class)]
 class VectorStatsHandlerTest extends TestCase
 {
     /** @var list<array{select: array<int, mixed>, from: string, groupBy: ?string}> */

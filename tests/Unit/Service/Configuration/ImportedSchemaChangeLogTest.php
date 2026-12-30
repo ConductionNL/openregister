@@ -15,19 +15,20 @@ use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * How an import classifies a schema change and writes it to the changelog.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ImportedSchemaChangeLog
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeSet
- * @uses \OCA\OpenRegister\Service\Schema\IncomingDefinition
- * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeRecord
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaChangeLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\IncomingDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeRecord::class)]
 class ImportedSchemaChangeLogTest extends TestCase {
 
 	/**

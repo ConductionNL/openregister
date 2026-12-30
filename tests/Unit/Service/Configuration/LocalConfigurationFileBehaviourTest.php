@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 use Exception;
 use OCA\OpenRegister\Service\Configuration\LocalConfigurationFile;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The root is three levels above the app data path, as in an installed instance.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\LocalConfigurationFile
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\LocalConfigurationFile::class)]
 class LocalConfigurationFileBehaviourTest extends TestCase
 {
     private string $base;

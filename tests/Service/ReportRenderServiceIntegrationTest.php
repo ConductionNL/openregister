@@ -33,13 +33,13 @@ namespace OCA\OpenRegister\Tests\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Phase 2 render-pipeline integration suite.
- *
- * @group DB
  */
+#[Group('DB')]
 class ReportRenderServiceIntegrationTest extends TestCase {
 
 	/**

@@ -38,6 +38,8 @@ use RuntimeException;
  */
 #[CoversClass(ListedObjectsPass::class)]
 #[UsesClass(ImportRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
 final class ListedObjectsPassTest extends TestCase
 {
 

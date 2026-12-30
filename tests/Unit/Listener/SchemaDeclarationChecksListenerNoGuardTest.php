@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Listener\SchemaDeclarationChecksListener;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionValidatorInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -40,19 +42,18 @@ use RuntimeException;
 /**
  * Without a guard only command-line work may change the declared actions; the
  * unit tests run on the command line, so the changed steps pass.
- *
- * @covers \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
- * @uses \OCA\OpenRegister\Listener\PartyAnnotationRule
- * @uses \OCA\OpenRegister\Listener\SchemaActionStepDeclarationCheck
- * @uses \OCA\OpenRegister\Listener\SchemaAnnotatedDeclarationChecks
- * @uses \OCA\OpenRegister\Listener\SchemaStructuralDeclarationChecks
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\ProcessDeclarationRefusals
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
  */
+#[CoversClass(\OCA\OpenRegister\Listener\SchemaDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\PartyAnnotationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\SchemaActionStepDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\SchemaAnnotatedDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\SchemaStructuralDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ProcessDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent::class)]
 class SchemaDeclarationChecksListenerNoGuardTest extends TestCase {
 
 	/**

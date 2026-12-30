@@ -26,11 +26,10 @@ use OCA\OpenRegister\Contract\EmailLinkReaderInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationOutboundClientFactory;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Http\Client\IClientService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationOutboundClientFactory
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationOutboundClientFactory::class)]
 final class IntegrationOutboundClientFactoryTest extends TestCase {
 
 	public function testOnlyTheClientServiceIsBound(): void {

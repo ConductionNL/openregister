@@ -17,13 +17,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationDecisionRules;
 use OCA\OpenRegister\Exception\CustomValidationException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\EntityRelationDecisionRules
- *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationDecisionRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
 class EntityRelationDecisionRulesTest extends TestCase {
 
 	public function testAnUnknownFieldIsRefusedByName(): void {
