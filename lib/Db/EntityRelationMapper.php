@@ -50,6 +50,17 @@ use Psr\Log\LoggerInterface;
 class EntityRelationMapper extends QBMapper implements EntityRelationMapperInterface {
 
 	/**
+	 * Maximum number of expressions allowed in a single SQL IN() list.
+	 *
+	 * Nextcloud's QueryBuilder refuses more than 1000 expressions in an IN()
+	 * list (Oracle limit); exceeding it logs an error and emits an "Undefined
+	 * array key 0" PHP warning. Batched id lookups must chunk below this bound.
+	 *
+	 * @var integer
+	 */
+	private const MAX_IN_LIST_SIZE = 1000;
+
+	/**
 	 * Validates and applies decision-metadata edits.
 	 *
 	 * @var EntityRelationDecisionRules
