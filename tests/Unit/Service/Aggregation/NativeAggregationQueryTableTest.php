@@ -19,11 +19,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Service\Aggregation\NativeAggregationQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Aggregation\NativeAggregationQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Aggregation\NativeAggregationQuery::class)]
 class NativeAggregationQueryTableTest extends TestCase {
 
 	/**

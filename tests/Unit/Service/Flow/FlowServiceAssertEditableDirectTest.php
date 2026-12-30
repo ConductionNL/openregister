@@ -40,28 +40,29 @@ use OCA\OpenRegister\Service\Flow\FlowServicePlatform;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Only the owner or an administrator may change a flow; a share grants read or run, never edit.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowService
- * @uses \OCA\OpenRegister\Service\Flow\FlowAdoption
- * @uses \OCA\OpenRegister\Service\Flow\FlowSave
- * @uses \OCA\OpenRegister\Service\Flow\FlowSaveTarget
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\Flow\FlowViewer
- * @uses   \OCA\OpenRegister\Exception\FlowEditRefused
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDefinitionStore
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDeletionSweep
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunDispatch
- * @uses   \OCA\OpenRegister\Service\Flow\FlowServicePlatform
- * @uses   \OCA\OpenRegister\Db\Flow\FlowShares
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAdoption::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSaveTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FlowEditRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeletionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowServicePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowShares::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowServiceAssertEditableDirectTest extends TestCase {
 
 	/**

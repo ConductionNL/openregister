@@ -1,0 +1,13 @@
+{
+  "change": "schema-echoed-version-not-pinned",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17402,
+  "feature_branch": "feature/17402/schema-breaking-change-major-version",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1.1 Regression tests for an acknowledged breaking change with and without the echoed version", "status": "done"},
+    {"id": 2, "title": "1.2 versioned() pins a body version only when it differs from the stored one", "status": "done"}
+  ]
+}

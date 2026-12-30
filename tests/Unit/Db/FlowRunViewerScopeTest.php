@@ -26,15 +26,15 @@ use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunViewer;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowRunViewer
- * @uses \OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport
- * @uses   \OCA\OpenRegister\Db\FlowRunMapper
- * @uses \OCA\OpenRegister\Db\FlowRunFilter
- * @uses \OCA\OpenRegister\Db\FlowRunListing
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunListing::class)]
 class FlowRunViewerScopeTest extends TestCase {
 	use RecordsQueries;
 

@@ -113,14 +113,11 @@ class ConfigurationDraftSetMapper extends QBMapper implements ConfigurationDraft
 		$this->fillIdentity(set: $set);
 
 		$now = new DateTime();
-		if ($set->getCreated() === null) {
-			$set->setCreated($now);
-		}
+		$set->setCreated($set->getCreated() ?? $now);
 
 		$set->setUpdated($now);
 
 		return $this->insert(entity: $set);
-
 	}//end createFromArray()
 
 	/**

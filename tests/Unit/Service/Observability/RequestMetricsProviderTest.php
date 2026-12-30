@@ -22,16 +22,16 @@ use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\Service\Observability\RequestMetricsProvider;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
 use OCA\OpenRegister\Service\Observability\RouteTemplates;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsProvider
- * @uses   \OCA\OpenRegister\Service\Observability\RouteTemplates
- * @uses   \OCA\OpenRegister\Service\Observability\HistogramPoints
- * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\RequestMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\RouteTemplates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\HistogramPoints::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 final class RequestMetricsProviderTest extends TestCase {
 
 	/**
@@ -154,6 +154,24 @@ final class RequestMetricsProviderTest extends TestCase {
 			array_map(static fn (MetricSample $m): string => $m->name, $this->provider(store: $broken)->metrics())
 		);
 	}//end testAFailingQueryDropsOnlyItsFamilies()
+
+	/**
+	 * A family read that fails halfway keeps the samples read before it.
+	 *
+	 * @return void
+	 */
+	public function testAFailureHalfwayKeepsWhatWasReadBefore(): void {
+		$store = $this->createMock(RequestMetricsStore::class);
+		$store->method('requestTotals')->willReturn([]);
+		$store->method('bucketTotals')->willThrowException(new RuntimeException('gone'));
+		$store->method('errorTotals')->willReturn([]);
+		$store->method('dbSlowTotals')->willThrowException(new RuntimeException('gone'));
+
+		$this->assertSame(
+			['requests_total', 'errors_total', 'db_query_duration_seconds'],
+			array_map(static fn (MetricSample $m): string => $m->name, $this->provider(store: $store)->metrics())
+		);
+	}//end testAFailureHalfwayKeepsWhatWasReadBefore()
 
 	/**
 	 * The query histogram has a series per operation, cumulative, with the sum from the query rows.

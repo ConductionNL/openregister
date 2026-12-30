@@ -32,20 +32,32 @@ use OCP\Files\File;
 interface ObjectFileWriterInterface {
 
 	/**
-	 * Save a file in the object's folder: create it, or replace a file of the same name.
+	 * Save a file in the object's folder: create it, or replace a file of the same name. A new file is not shared.
 	 *
 	 * @param ObjectEntityInterface $object   The object.
-	 * @param string       $fileName The file name.
-	 * @param string       $content  The bytes.
-	 * @param bool         $share    Whether a new file is shared by link.
+	 * @param string                $fileName The file name.
+	 * @param string                $content  The bytes.
 	 *
 	 * @return File The saved file.
 	 *
 	 * @throws \Exception When the write fails.
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
-	public function writeObjectFile(ObjectEntityInterface $object, string $fileName, string $content, bool $share=false): File;
+	public function writeObjectFile(ObjectEntityInterface $object, string $fileName, string $content): File;
+
+	/**
+	 * Save a file in the object's folder as writeObjectFile() does, and share a new file by link.
+	 *
+	 * @param ObjectEntityInterface $object   The object.
+	 * @param string                $fileName The file name.
+	 * @param string                $content  The bytes.
+	 *
+	 * @return File The saved file.
+	 *
+	 * @throws \Exception When the write fails.
+	 *
+	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
+	 */
+	public function writeSharedObjectFile(ObjectEntityInterface $object, string $fileName, string $content): File;
 }//end interface

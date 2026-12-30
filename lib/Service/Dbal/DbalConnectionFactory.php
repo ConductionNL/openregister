@@ -276,11 +276,7 @@ class DbalConnectionFactory implements DbalConnectionFactoryInterface {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function networkParams(array $config): array {
-		$params = [
-			'host' => (string)($config['host'] ?? ''),
-			'dbname' => (string)($config['dbname'] ?? ''),
-			'user' => (string)($config['user'] ?? ''),
-		];
+		$params = $this->namedParams(config: $config);
 
 		if (isset($config['port']) === true && $config['port'] !== '') {
 			$params['port'] = (int)$config['port'];
@@ -292,6 +288,21 @@ class DbalConnectionFactory implements DbalConnectionFactoryInterface {
 
 		return $params;
 	}//end networkParams()
+
+	/**
+	 * The host, database and user a source config names; blank for one it leaves out.
+	 *
+	 * @param array<string, mixed> $config The source config.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function namedParams(array $config): array {
+		return [
+			'host' => (string)($config['host'] ?? ''),
+			'dbname' => (string)($config['dbname'] ?? ''),
+			'user' => (string)($config['user'] ?? ''),
+		];
+	}//end namedParams()
 
 	/**
 	 * Resolve the source's DB password from the credential custody seam.

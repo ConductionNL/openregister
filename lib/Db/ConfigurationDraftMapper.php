@@ -174,14 +174,11 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 		}
 
 		$now = new DateTime();
-		if ($draft->getCreated() === null) {
-			$draft->setCreated($now);
-		}
+		$draft->setCreated($draft->getCreated() ?? $now);
 
 		$draft->setUpdated($now);
 
 		return $this->insert(entity: $draft);
-
 	}//end createFromArray()
 
 	/**

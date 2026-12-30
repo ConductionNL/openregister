@@ -15,24 +15,26 @@ use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Event\AddedNote;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\AnnotationNotificationListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Event\ObjectNoteAddedEvent
- * @uses \OCA\OpenRegister\Listener\NotificationTrigger
- * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
- */
+#[CoversClass(\OCA\OpenRegister\Listener\AnnotationNotificationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectNoteAddedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\NotificationTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\AddedNote::class)]
 class AnnotationNotificationListenerNoteAddedTest extends TestCase {
 	private NotificationRulesInterface&MockObject $dispatcher;
 	private SchemaMapper&MockObject $schemaMapper;
@@ -103,7 +105,7 @@ class AnnotationNotificationListenerNoteAddedTest extends TestCase {
 	}
 
 	private function event(): ObjectNoteAddedEvent {
-		return new ObjectNoteAddedEvent(objectUuid: 'task-1', noteId: '42', actorType: 'users', actorId: 'bob', visibility: 'internal');
+		return new ObjectNoteAddedEvent(objectUuid: 'task-1', note: new AddedNote(noteId: '42', visibility: 'internal'), actorType: 'users', actorId: 'bob');
 	}
 
 	private function objectFound(): void {

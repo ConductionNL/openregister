@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectLinkUse;
 
 /**
  * The part of access-by-link-not-by-account a component other than Core builds on.
@@ -78,8 +79,7 @@ interface ObjectAccessLinksInterface {
 	 *
 	 * @param AccessLinkInterface   $link      The link.
 	 * @param ObjectEntityInterface $object    The object it was used on.
-	 * @param string                $act       The audit action.
-	 * @param string|null           $ipAddress The address it came from.
+	 * @param ObjectLinkUse         $use       The audit action, and the address it came from.
 	 * @param array<string, mixed>  $context   What else the audit entry carries.
 	 *
 	 * @return void
@@ -89,8 +89,7 @@ interface ObjectAccessLinksInterface {
 	public function recordObjectUse(
 		AccessLinkInterface $link,
 		ObjectEntityInterface $object,
-		string $act,
-		?string $ipAddress,
+		ObjectLinkUse $use,
 		array $context = []
 	): void;
 }//end interface

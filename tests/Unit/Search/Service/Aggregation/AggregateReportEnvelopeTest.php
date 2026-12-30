@@ -22,19 +22,21 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
 class AggregateReportEnvelopeTest extends TestCase {
 
 	public function testSingleMetricGroupsBecomeRowsNamedByFieldAndMetric(): void {
 		$rows = AggregateReportEnvelope::rows(
 			groups: [['key' => 'nieuw', 'value' => 30], ['key' => 'afgehandeld', 'value' => 125]],
-			groupFields: ['status'],
-			metrics: [['metric' => 'count', 'field' => null]]
+			layout: [
+				'groupFields' => ['status'],
+				'metrics' => [['metric' => 'count', 'field' => null]],
+			]
 		);
 
 		$this->assertSame([['status' => 'nieuw', 'count' => 30], ['status' => 'afgehandeld', 'count' => 125]], $rows);
@@ -43,11 +45,13 @@ class AggregateReportEnvelopeTest extends TestCase {
 	public function testMultiMetricValuesAreNamedByTheirMetric(): void {
 		$rows = AggregateReportEnvelope::rows(
 			groups: [['key' => 'betaald', 'values' => ['count' => 50, 'sum_bedrag' => 125000.0, 'avg_bedrag' => 2500.0]]],
-			groupFields: ['status'],
-			metrics: [
+			layout: [
+				'groupFields' => ['status'],
+				'metrics' => [
 				['metric' => 'count', 'field' => null],
 				['metric' => 'sum', 'field' => 'bedrag'],
 				['metric' => 'avg', 'field' => 'bedrag'],
+			],
 			]
 		);
 
@@ -65,8 +69,10 @@ class AggregateReportEnvelopeTest extends TestCase {
 	public function testCrossTabKeysAreReadThroughTheSelfColumn(): void {
 		$rows = AggregateReportEnvelope::rows(
 			groups: [['keys' => ['status' => 'nieuw', '_created' => '2026-01-01'], 'value' => 3]],
-			groupFields: ['status', '@self.created'],
-			metrics: [['metric' => 'count', 'field' => null]]
+			layout: [
+				'groupFields' => ['status', '@self.created'],
+				'metrics' => [['metric' => 'count', 'field' => null]],
+			]
 		);
 
 		$this->assertSame([['status' => 'nieuw', '@self.created' => '2026-01-01', 'count' => 3]], $rows);

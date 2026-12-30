@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsListInterface;
 
 /**
  * Lists the action rights of the matrix and the rights flow steps declare,
@@ -60,11 +60,11 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 	 * Constructor.
 	 *
 	 * @param OpenRegisterActionAuthService $matrix     The action matrix.
-	 * @param FlowNodeRightsGuardInterface  $nodeRights The rights flow steps declare.
+	 * @param FlowNodeRightsListInterface  $nodeRights The rights flow steps declare.
 	 */
 	public function __construct(
 		private readonly OpenRegisterActionAuthService $matrix,
-		private readonly FlowNodeRightsGuardInterface $nodeRights,
+		private readonly FlowNodeRightsListInterface $nodeRights,
 	) {
 	}//end __construct()
 
@@ -81,19 +81,27 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 		$names      = array_unique(array_merge(array_keys($this->matrix->getMatrix()), array_keys($nodeRights)));
 		sort($names);
 
-		$actions = [];
-		foreach ($names as $name) {
-			$name      = (string) $name;
-			$actions[] = [
-				'action' => $name,
-				'app' => self::APP,
-				'description' => ($nodeRights[$name]['description'] ?? (self::DESCRIPTIONS[$name] ?? '')),
-				'nodeTypes' => ($nodeRights[$name]['nodeTypes'] ?? []),
-			];
-		}
-
-		return $actions;
+		return array_map(static fn ($name): array => self::actionRow(name: (string) $name, nodeRights: $nodeRights), $names);
 	}//end actions()
+
+	/**
+	 * One action's row: its name, this app, its description and the node types it rules.
+	 *
+	 * @param string                                                                   $name       The action.
+	 * @param array<string, array{description: string, nodeTypes: array<int, string>}> $nodeRights The rights flow nodes declare, keyed by right.
+	 *
+	 * @return array{action: string, app: string, description: string, nodeTypes: array<int, string>}
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 */
+	private static function actionRow(string $name, array $nodeRights): array {
+		return [
+			'action' => $name,
+			'app' => self::APP,
+			'description' => ($nodeRights[$name]['description'] ?? (self::DESCRIPTIONS[$name] ?? '')),
+			'nodeTypes' => ($nodeRights[$name]['nodeTypes'] ?? []),
+		];
+	}//end actionRow()
 
 	/**
 	 * Every action right with the groups that hold it.

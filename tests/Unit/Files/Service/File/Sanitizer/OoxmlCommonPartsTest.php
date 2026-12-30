@@ -12,6 +12,8 @@ use OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,14 +23,14 @@ use PHPUnit\Framework\TestCase;
  * without a mask); custom properties follow the mask; customXml goes with every relationship
  * pointing at it, the package root's own `_rels/.rels` included.
  *
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
 class OoxmlCommonPartsTest extends TestCase {
 
 	private const NS_RELS = 'http://schemas.openxmlformats.org/package/2006/relationships';

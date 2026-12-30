@@ -34,18 +34,19 @@ use OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionQueue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * AutoTransitionQueue::appliesInline and ObjectTextSimilarity::signaturesOf.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\AutoTransitionQueue
- * @covers \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
- * @uses   \OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate
- * @uses   \OCA\OpenRegister\Db\TextSignature
- * @uses   \OCA\OpenRegister\Service\Quality\TextSignature
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionQueue::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\TextSignature::class)]
 class InlineMoveAndSignaturesTest extends TestCase {
 
 	private function queue(bool $deferralEnabled): AutoTransitionQueue {

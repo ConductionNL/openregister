@@ -206,7 +206,7 @@ class ErasurePreview extends Entity implements JsonSerializable {
 	 * Constructor — registers field types for hydration.
 	 */
 	public function __construct() {
-		foreach (ErasurePreviewFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ErasurePreviewFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

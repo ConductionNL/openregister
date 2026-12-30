@@ -28,13 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Scripts;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Runs scripts/coverage-guard.php against scratch clover reports.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CoverageGuardScriptTest extends TestCase {
 
 	/**

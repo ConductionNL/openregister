@@ -23,9 +23,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service;
 
+use OCA\OpenRegister\Event\AddedNote;
+use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
+use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
+use OCP\Comments\IComment;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -54,4 +59,48 @@ final class NoteTimeline {
 		public readonly ?AudienceGroupCheckInterface $audience=null,
 	) {
 	}//end __construct()
+	/**
+	 * Announce a stored note, when an event dispatcher is wired.
+	 *
+	 * Called after the save, so a listener never sees a note that is not stored.
+	 *
+	 * @param NoteDraft    $draft    The draft the note was written from.
+	 * @param NoteAuthor   $author   Who wrote it.
+	 * @param IComment     $comment  The stored comment.
+	 * @param NoteMetadata $metadata Reads the visibility and audience stored on the comment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function announceAdded(NoteDraft $draft, NoteAuthor $author, IComment $comment, NoteMetadata $metadata): void {
+		$this->events?->dispatchTyped(
+			new ObjectNoteAddedEvent(
+				objectUuid: $draft->objectUuid,
+				note: self::addedNote(comment: $comment, draft: $draft, metadata: $metadata),
+				actorType: trim($author->type),
+				actorId: trim($author->id)
+			)
+		);
+	}//end announceAdded()
+
+	/**
+	 * The stored note as the added-note event carries it: its id, visibility, audience and text.
+	 *
+	 * @param IComment     $comment  The stored comment.
+	 * @param NoteDraft    $draft    The draft it was stored from, for the text as written.
+	 * @param NoteMetadata $metadata Reads the visibility and audience stored on the comment.
+	 *
+	 * @return AddedNote The note for the event.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 */
+	private static function addedNote(IComment $comment, NoteDraft $draft, NoteMetadata $metadata): AddedNote {
+		return new AddedNote(
+			noteId: (string) $comment->getId(),
+			visibility: $metadata->readVisibility(comment: $comment),
+			audienceGroups: $metadata->readAudience(comment: $comment),
+			message: $draft->message
+		);
+	}//end addedNote()
 }//end class

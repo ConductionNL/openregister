@@ -35,15 +35,26 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
 use OCA\OpenRegister\Db\MagicMapper\PlanComposer;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each scan compiles to a derived table that keeps tenant A only, as ScanCompiler does with
  * the organisation boundary. A join must not let a row of tenant B in through either side.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanComposer
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanJoins
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanComposer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanJoins::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\CompiledScan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Join::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Minus::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Project::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Scan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanTable::class)]
 class PlanComposerJoinTest extends TestCase {
 
 	/**

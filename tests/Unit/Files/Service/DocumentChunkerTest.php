@@ -20,16 +20,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 
 use OCA\OpenRegister\Files\Service\DocumentChunker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\DocumentChunker
- * @uses   \OCA\OpenRegister\Files\Service\ChunkingPlan
- * @uses   \OCA\OpenRegister\Files\Service\ChunkSizing
- * @uses   \OCA\OpenRegister\Files\Service\SplitLevel
- * @uses   \OCA\OpenRegister\Files\Service\TextSplitPass
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkingPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkSizing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\SplitLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextSplitPass::class)]
 final class DocumentChunkerTest extends TestCase {
 
 	public function testEmptyAndWhitespaceTextHaveNoChunks(): void {

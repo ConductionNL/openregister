@@ -90,6 +90,17 @@ export function coerceGeometry(value) {
 }
 
 /**
+ * How each supported geometry type yields its representative point, keyed by
+ * the GeoJSON `type`. A Map, so a type such as `toString` finds nothing.
+ */
+const POINT_OF_TYPE = new Map([
+	['Point', (coordinates) => numericPair(coordinates)],
+	['LineString', (coordinates) => numericPair(coordinates[0])],
+	['Polygon', (coordinates) => ringCentroid(coordinates[0])],
+	['MultiPolygon', (coordinates) => ringCentroid((coordinates[0] || [])[0])],
+])
+
+/**
  * Extract a representative `[lon, lat]` from a GeoJSON geometry.
  *
  * Point -> its coordinates; Polygon/MultiPolygon -> outer-ring centroid;
@@ -100,22 +111,8 @@ export function coerceGeometry(value) {
  */
 export function representativePoint(geometry) {
 	const geo = coerceGeometry(geometry)
-	if (geo === null) {
-		return null
-	}
-	if (geo.type === 'Point') {
-		return numericPair(geo.coordinates)
-	}
-	if (geo.type === 'LineString') {
-		return numericPair(geo.coordinates[0])
-	}
-	if (geo.type === 'Polygon') {
-		return ringCentroid(geo.coordinates[0])
-	}
-	if (geo.type === 'MultiPolygon') {
-		return ringCentroid((geo.coordinates[0] || [])[0])
-	}
-	return null
+	const pointOf = geo === null ? undefined : POINT_OF_TYPE.get(geo.type)
+	return pointOf ? pointOf(geo.coordinates) : null
 }
 
 /**
@@ -395,6 +392,19 @@ export function isGeoProperty(property) {
 }
 
 /**
+ * A schema's `properties` object, or null when the schema or its properties
+ * are not an object.
+ *
+ * @param {object|null} schema The schema.
+ * @return {object|null} The properties object.
+ */
+function schemaPropertiesOf(schema) {
+	const properties =
+		schema && typeof schema === 'object' ? schema.properties : null
+	return properties && typeof properties === 'object' ? properties : null
+}
+
+/**
  * The first geometry property of a schema, or null when it has none.
  *
  * @param {object|null} schema The schema (with `properties`).
@@ -402,9 +412,8 @@ export function isGeoProperty(property) {
  * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function geoPropertyOf(schema) {
-	const properties =
-		schema && typeof schema === 'object' ? schema.properties : null
-	if (!properties || typeof properties !== 'object') {
+	const properties = schemaPropertiesOf(schema)
+	if (properties === null) {
 		return null
 	}
 	return (

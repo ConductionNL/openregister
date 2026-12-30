@@ -30,18 +30,21 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowStateMapper;
 use OCA\OpenRegister\Service\Flow\FlowEngine;
+use OCA\OpenRegister\Service\Flow\FlowLastRunRecorder;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunStores;
 use OCA\OpenRegister\Service\Flow\FlowRunWalkServices;
 use OCA\OpenRegister\Service\Flow\FlowUnattributed;
+use OCA\OpenRegister\Service\Flow\FlowUnattributedRecorder;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 
 /**
  * A run that reaches a terminal state writes its outcome onto its flow; a
@@ -49,19 +52,21 @@ use ReflectionMethod;
  * untouched. An unattributed refusal marks the flow in error and, only for a
  * schedule, disables it.
  *
- * The two methods under test are private: both are reached only
- * through the container-wired dispatch, so a unit test drives them directly.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunService
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStores
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
- * @uses   \OCA\OpenRegister\Service\Flow\FlowUnattributed
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
- * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * Both records were split from the service (FlowLastRunRecorder and
+ * FlowUnattributedRecorder); the tests drive them with the container a
+ * service would be built with.
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowLastRunRecorder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowUnattributedRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunWalkServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowUnattributed::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStreamStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class FlowRunServiceLastRunTest extends TestCase {
 
 	/**
@@ -75,6 +80,13 @@ final class FlowRunServiceLastRunTest extends TestCase {
 	 * @var FlowRunService
 	 */
 	private FlowRunService $service;
+
+	/**
+	 * The container the service was built with.
+	 *
+	 * @var ContainerInterface
+	 */
+	private ContainerInterface $container;
 
 	/**
 	 * A service whose container answers only the FlowMapper lookup.
@@ -106,19 +118,31 @@ final class FlowRunServiceLastRunTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			container: $container
 		);
+		$this->container = $container;
 	}//end setUp()
 
 	/**
-	 * Invoke a private method of the service.
+	 * Record an unattributed refusal on its flow, through the service's own container.
 	 *
-	 * @param string            $method The method name.
-	 * @param array<int, mixed> $args   The arguments.
+	 * @param FlowUnattributed $refusal The refusal.
 	 *
-	 * @return mixed
+	 * @return void
 	 */
-	private function invoke(string $method, array $args): mixed {
-		return (new ReflectionMethod(FlowRunService::class, $method))->invokeArgs($this->service, $args);
-	}//end invoke()
+	private function recordUnattributed(FlowUnattributed $refusal): void {
+		(new FlowUnattributedRecorder(container: $this->container, logger: $this->createMock(LoggerInterface::class)))->record(refusal: $refusal);
+	}//end recordUnattributed()
+
+	/**
+	 * Record a run's outcome on its flow, through the service's own container.
+	 *
+	 * @param FlowRun $run    The run.
+	 * @param string  $status Its status.
+	 *
+	 * @return void
+	 */
+	private function recordLastRun(FlowRun $run, string $status): void {
+		(new FlowLastRunRecorder(container: $this->container, logger: $this->createMock(LoggerInterface::class)))->record(run: $run, status: $status);
+	}//end recordLastRun()
 
 	/**
 	 * A FlowRun in the given state.
@@ -159,7 +183,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 			$this->flowMapper->expects($this->once())->method('findByUuid')->with('flow-9')->willReturn($flow);
 			$this->flowMapper->expects($this->once())->method('update')->with($flow)->willReturnArgument(0);
 
-			$this->invoke(method: 'recordLastRun', args: [self::flowRun(status: $status, error: $error), $status]);
+			$this->recordLastRun(run: self::flowRun(status: $status, error: $error), status: $status);
 
 			$this->assertSame('run-77', $flow->getLastRunUuid(), $status);
 			$this->assertSame($status, $flow->getLastRunStatus(), $status);
@@ -184,7 +208,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 		$this->flowMapper->expects($this->never())->method('update');
 
 		foreach ([FlowRun::STATUS_QUEUED, FlowRun::STATUS_RUNNING, FlowRun::STATUS_SUSPENDED] as $status) {
-			$this->invoke(method: 'recordLastRun', args: [self::flowRun(status: $status), $status]);
+			$this->recordLastRun(run: self::flowRun(status: $status), status: $status);
 		}
 	}//end testANonTerminalRunDoesNotOverwriteTheLastRun()
 
@@ -198,7 +222,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 		$run = self::flowRun(status: FlowRun::STATUS_COMPLETED);
 		$run->setFlowId('  ');
 
-		$this->invoke(method: 'recordLastRun', args: [$run, FlowRun::STATUS_COMPLETED]);
+		$this->recordLastRun(run: $run, status: FlowRun::STATUS_COMPLETED);
 	}//end testABlankFlowIdWritesNothing()
 
 	/**
@@ -209,7 +233,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 	public function testAFailedWriteBackIsSwallowed(): void {
 		$this->flowMapper->method('findByUuid')->willThrowException(new \RuntimeException('gone'));
 
-		$this->invoke(method: 'recordLastRun', args: [self::flowRun(status: FlowRun::STATUS_COMPLETED), FlowRun::STATUS_COMPLETED]);
+		$this->recordLastRun(run: self::flowRun(status: FlowRun::STATUS_COMPLETED), status: FlowRun::STATUS_COMPLETED);
 		$this->addToAssertionCount(1);
 	}//end testAFailedWriteBackIsSwallowed()
 
@@ -224,7 +248,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 		$this->flowMapper->method('findByUuid')->with('flow-9')->willReturn($flow);
 		$this->flowMapper->expects($this->once())->method('update')->with($flow)->willReturnArgument(0);
 
-		$this->invoke(method: 'recordUnattributed', args: [new FlowUnattributed(flowId: 'flow-9', trigger: 'schedule')]);
+		$this->recordUnattributed(refusal: new FlowUnattributed(flowId: 'flow-9', trigger: 'schedule'));
 
 		$this->assertSame(Flow::STATUS_ERROR, $flow->getStatus());
 		$this->assertStringContainsString('named no acting identity', (string)$flow->getStatusMessage());
@@ -242,7 +266,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 		$this->flowMapper->method('findByUuid')->willReturn($flow);
 		$this->flowMapper->expects($this->once())->method('update')->willReturnArgument(0);
 
-		$this->invoke(method: 'recordUnattributed', args: [new FlowUnattributed(flowId: 'flow-9', trigger: 'manual')]);
+		$this->recordUnattributed(refusal: new FlowUnattributed(flowId: 'flow-9', trigger: 'manual'));
 
 		$this->assertSame(Flow::STATUS_ERROR, $flow->getStatus());
 		$this->assertTrue((bool)$flow->getEnabled(), 'only a schedule stops itself; a manual run has somebody watching');
@@ -262,7 +286,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 		$flow->setName('Nightly export');
 		$sent = $this->withNotifications(flow: $flow);
 
-		$this->invoke(method: 'recordUnattributed', args: [new FlowUnattributed(flowId: 'flow-9', trigger: 'schedule')]);
+		$this->recordUnattributed(refusal: new FlowUnattributed(flowId: 'flow-9', trigger: 'schedule'));
 
 		$this->assertCount(1, $sent);
 		$this->assertSame('marloes', $sent[0]['user']);
@@ -284,7 +308,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 		$flow->setOwner('marloes');
 		$sent = $this->withNotifications(flow: $flow);
 
-		$this->invoke(method: 'recordUnattributed', args: [new FlowUnattributed(flowId: 'flow-9', trigger: 'schedule')]);
+		$this->recordUnattributed(refusal: new FlowUnattributed(flowId: 'flow-9', trigger: 'schedule'));
 
 		$this->assertCount(1, $sent);
 		$this->assertSame('flow-9', $sent[0]['parameters']['flow']);
@@ -307,7 +331,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 			$flow->setOwner($owner);
 			$sent = $this->withNotifications(flow: $flow);
 
-			$this->invoke(method: 'recordUnattributed', args: [new FlowUnattributed(flowId: 'flow-9', trigger: $trigger)]);
+			$this->recordUnattributed(refusal: new FlowUnattributed(flowId: 'flow-9', trigger: $trigger));
 
 			$this->assertCount(0, $sent, $label);
 		}
@@ -329,7 +353,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 		$manager->method('createNotification')->willThrowException(new \RuntimeException('notifications app missing'));
 		$this->setUpWith(flow: $flow, manager: $manager);
 
-		$this->invoke(method: 'recordUnattributed', args: [new FlowUnattributed(flowId: 'flow-9', trigger: 'schedule')]);
+		$this->recordUnattributed(refusal: new FlowUnattributed(flowId: 'flow-9', trigger: 'schedule'));
 
 		$this->assertFalse((bool)$flow->getEnabled());
 		$this->assertSame(Flow::STATUS_ERROR, $flow->getStatus());
@@ -425,5 +449,6 @@ final class FlowRunServiceLastRunTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			container: $container
 		);
+		$this->container = $container;
 	}//end setUpWith()
 }//end class

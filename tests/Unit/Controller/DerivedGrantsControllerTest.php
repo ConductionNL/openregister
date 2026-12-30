@@ -28,14 +28,15 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\DerivedGrantsController;
 use OCA\OpenRegister\Service\Rbac\DerivedGrantStore;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Task 8.3, over the wire.
- *
- * @covers \OCA\OpenRegister\Controller\DerivedGrantsController
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\DerivedGrantsController::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DerivedGrantsControllerTest extends TestCase {
 
 	/**

@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use Psr\Log\LoggerInterface;
 
@@ -30,12 +31,12 @@ final readonly class CreateFileSources {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param FolderManagementHandler $folderMgmtHandler  Folder management handler.
+	 * @param ManagedFoldersInterface $folderMgmtHandler  Folder management handler.
 	 * @param ObjectReaderInterface   $objectEntityMapper The object reader (MagicMapper).
 	 * @param LoggerInterface         $logger             Logger for logging operations.
 	 */
 	public function __construct(
-		public FolderManagementHandler $folderMgmtHandler,
+		public ManagedFoldersInterface $folderMgmtHandler,
 		public ObjectReaderInterface $objectEntityMapper,
 		public LoggerInterface $logger,
 	) {
