@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Flow;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\Flow\FlowSelection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A flow selection narrows by the column values it was given, and by nothing it leaves out or empty.
- *
- * @covers \OCA\OpenRegister\Db\Flow\FlowSelection
  */
+#[CoversClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
 class FlowSelectionTest extends TestCase {
 
 	public function testEveryGivenValueIsAColumnUnderItsColumnName(): void {

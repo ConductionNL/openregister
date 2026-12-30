@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\Schema\AuthorizationEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An authorization entry says where it sits, for a refusal message.
- *
- * @covers \OCA\OpenRegister\Db\Schema\AuthorizationEntry
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\AuthorizationEntry::class)]
 class AuthorizationEntryTest extends TestCase {
 
 	public function testItNamesItsActionAndContext(): void {

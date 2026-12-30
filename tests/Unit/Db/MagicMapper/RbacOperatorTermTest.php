@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An RBAC operator term knows whether its operand is a list of values.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm::class)]
 class RbacOperatorTermTest extends TestCase {
 
 	public function testAListOperandIsAList(): void {

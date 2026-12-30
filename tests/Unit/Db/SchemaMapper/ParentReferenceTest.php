@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 
 
 use OCA\OpenRegister\Db\SchemaMapper\ParentReference;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A parent entry of a schema's allOf, anyOf or oneOf reads as the parent's id, slug or last $ref segment.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\ParentReference
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]
 class ParentReferenceTest extends TestCase {
 
 	/**
