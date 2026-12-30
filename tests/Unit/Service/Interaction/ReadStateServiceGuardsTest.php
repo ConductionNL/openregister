@@ -45,6 +45,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectReadState::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Interaction\UnreadCountCalculator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ReadStateServiceGuardsTest extends TestCase {
 
 	/**

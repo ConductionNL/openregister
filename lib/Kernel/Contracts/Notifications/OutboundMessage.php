@@ -6,8 +6,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Integration\Providers
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Notifications
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Integration\Providers;
+namespace OCA\OpenRegister\Kernel\Contracts\Notifications;
 
 /**
  * The message to POST through a messaging source: the path relative to the
