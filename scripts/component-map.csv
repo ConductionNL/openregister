@@ -2718,6 +2718,7 @@ Service/Deletion/CascadeRestoreContext.php,,Service,,,,,Core
 Service/Deletion/CascadeEvidenceReader.php,,Service,,,,,Core
 Service/Deletion/CascadeItemFactory.php,,Service,,,,,Core
 Service/Deletion/CascadeRestoreClassifier.php,,Service,,,,,Core
+Service/Deletion/CascadeDependantTiming.php,,Service,,,,,Core
 Service/Deletion/CascadeRestoreWriter.php,,Service,,,,,Core
 Service/Deletion/DeletedObjectAuthorizer.php,103,Service,Service,Service/Deletion/DeletedObjectAuthorizer.php,0,,Core
 Service/Deletion/DeletionServiceBundle.php,13,Service,Service,Service/Deletion/DeletionServiceBundle.php,0,,Core
