@@ -43,9 +43,9 @@ class NotificationFaultsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: 43, actual: array_sum(array_map('count', $described)));
+		$this->assertSame(expected: 45, actual: array_sum(array_map('count', $described)));
 		$hash = hash(algo: 'sha256', data: json_encode(value: $described, flags: JSON_THROW_ON_ERROR));
-		$this->assertSame(expected: 'befde23f4fdffbb1a201324a203083b22c7f13307c0c88ba0c3a048b0986e4b4', actual: $hash);
+		$this->assertSame(expected: '2c6f99d9913981694101d3562fc837dc0404022650aeb747cba9cdc001964b1d', actual: $hash);
 	}//end testTheFaultsEqualTheConstantsTheyReplaced()
 
 	/**
