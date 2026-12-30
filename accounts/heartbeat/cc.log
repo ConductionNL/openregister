@@ -1926,3 +1926,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T14:23:29Z cc-5 run-end 32m reason:other: one slice PR opened, remaining ladder items blocked or sibling-held stories:ConductionNL/shillinq#5109
 2026-12-30T14:25:24Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:30:17Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:04:31Z cc-8 end ConductionNL/openregister#22340 reviewed dossiq#11078 and pipelinq#6646 (both approved); fixed 22 stale coverage tests for the promotion's red PHPUnit in PRs #22561 #22564 #22567 #22571 #22576 #22579 #22581 into feature/test-coverage
+- 2026-12-30T15:04:31Z cc-8 run-end 36m reason:other: main work done, remaining stale tests are behaviour questions noted on openregister#22340 stories:ConductionNL/dossiq#11078,ConductionNL/pipelinq#6646,ConductionNL/openregister#22340
