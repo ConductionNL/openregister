@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\ApiConformanceRowsInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportApiConformanceCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
+use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
@@ -74,15 +75,15 @@ class ReportTemplateGeneratorApiConformanceTest extends TestCase {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function shippedTemplate(): array {
+	private static function shippedTemplate(string $slug = 'nl-gov-conformance-report'): array {
 		$register = json_decode((string)file_get_contents(__DIR__.'/../../../../../lib/Settings/report_templates_register.json'), true, 512, JSON_THROW_ON_ERROR);
 		foreach ($register['components']['objects'] as $object) {
-			if (($object['slug'] ?? '') === 'nl-gov-conformance-report') {
+			if (($object['slug'] ?? '') === $slug) {
 				return $object;
 			}
 		}
 
-		self::fail('The register configuration does not ship nl-gov-conformance-report');
+		self::fail('The register configuration does not ship '.$slug);
 	}
 
 	public function testTheShippedTemplateGivesTheFiguresOfTheOldReport(): void {
@@ -117,5 +118,31 @@ class ReportTemplateGeneratorApiConformanceTest extends TestCase {
 
 		$this->assertSame(array_column($old['rules'], 'id'), array_column($seen[2]['data']['table']['rows'], 0));
 		$this->assertSame(array_column($old['rules'], 'result'), array_column($seen[2]['data']['table']['rows'], 3));
+	}
+
+	public function testTheRegisterTemplateAsksThePortForTheRegisterItIsBoundTo(): void {
+		$template = (new ReportParameters())->bind(template: self::shippedTemplate('nl-gov-conformance-register-report'), values: ['register' => '12']);
+		$asked    = new \ArrayObject();
+		$port     = new class($asked) implements ApiConformanceRowsInterface {
+			public function __construct(private \ArrayObject $asked) {
+			}
+
+			public function rows(?string $register): array {
+				$this->asked[] = $register;
+				return [];
+			}
+		};
+		$render = $this->createMock(ReportRenderService::class);
+		$render->method('renderContent')->willReturn(['mime' => 'text/csv', 'filename' => 'c.csv', 'bytes' => '']);
+
+		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, apiConformance: new ReportApiConformanceCounts($port)))
+			->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+
+		$this->assertSame(['12'], array_values(array_unique($asked->getArrayCopy())));
+	}
+
+	public function testTheRegisterTemplateRefusesARenderWithoutARegister(): void {
+		$this->expectException(InvalidArgumentException::class);
+		(new ReportParameters())->bind(template: self::shippedTemplate('nl-gov-conformance-register-report'), values: []);
 	}
 }
