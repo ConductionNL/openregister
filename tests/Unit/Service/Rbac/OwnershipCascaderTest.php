@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit helpers use positional args.
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\PartialObjectEntity;
@@ -201,7 +202,9 @@ class OwnershipCascaderTest extends TestCase {
 		$whole = $this->object('c1', 'alice');
 		$this->magic->method('findByRelationUsingRelationsColumn')
 			->willReturn([$this->object('c1', 'alice', PartialObjectEntity::class)]);
-		$this->magic->expects($this->once())->method('findAcrossAllSources')->with('c1')->willReturn(['object' => $whole]);
+		$this->magic->expects($this->once())->method('findAcross')
+			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'c1'))
+			->willReturn(['object' => $whole]);
 
 		$outcomes = $this->cascader()->carry(parent: $this->parent(), handover: new OwnershipHandover(newOwner: 'bob', cascade: true));
 
@@ -211,7 +214,7 @@ class OwnershipCascaderTest extends TestCase {
 	public function testAPartialChildThatCannotBeReadWholeIsSkipped(): void {
 		$this->magic->method('findByRelationUsingRelationsColumn')
 			->willReturn([$this->object('gone', 'alice', PartialObjectEntity::class), $this->object('c2', 'alice')]);
-		$this->magic->method('findAcrossAllSources')->willReturn([]);
+		$this->magic->method('findAcross')->willReturn([]);
 
 		$outcomes = $this->cascader()->carry(parent: $this->parent(), handover: new OwnershipHandover(newOwner: 'bob', cascade: true));
 

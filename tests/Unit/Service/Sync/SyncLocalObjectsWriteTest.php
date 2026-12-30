@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Source;
+use OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\MappingService;
@@ -79,7 +80,7 @@ final class SyncLocalObjectsWriteTest extends TestCase {
 			mappingMapper: $this->createMock(MappingMapperInterface::class),
 			mappingService: $this->createMock(MappingService::class),
 			objectService: $this->objects,
-			conflictResolver: new SyncConflictResolver()
+			conflictResolver: new SyncConflictResolver(evaluator: $this->createMock(DecisionTableEvaluatorInterface::class))
 		);
 		$this->locals  = new SyncLocalObjects(
 			import: $import,
