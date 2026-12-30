@@ -2451,6 +2451,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T08:25:18Z bb-4 run-end 27m reason:other: claimable work used, five refactor slices and one coverage slice opened; stories:ConductionNL/planninq#1742,ConductionNL/larpinq#1453
 - 2026-12-30T08:29:28Z bb-4 run-end 26m reason:other: ended at 26m, before the 45 minute target, after the slices I could claim stories:ConductionNL/planninq#1742,ConductionNL/larpinq#1453
 2026-12-30T08:25:42Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:12:45Z bb-7 end ConductionNL/openregister#22155 PR #22227 opens with every listed unit within the SIG limits
+- 2026-12-30T09:12:45Z bb-7 run-end 47m reason:other: 45 minutes used stories:ConductionNL/openregister#22155
 2026-12-30T08:33:09Z bb-6 end ConductionNL/larpinq#1453 PRs #1684 #1685
 2026-12-30T08:47:24Z bb-6 end ConductionNL/humaniq#1748 PR #2144; larpinq#1453 PRs #1684 #1685; reran phpcs on openregister#20152/#21507 and updated both branches
 - 2026-12-30T08:47:24Z bb-6 run-end 36m reason:other: review post of openregister#21767 (promotion, nine non-PR commits read in full) refused by the auto mode safety check, unclaimed; coverage slices done stories:ConductionNL/larpinq#1453,ConductionNL/humaniq#1748
@@ -2462,3 +2464,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T09:09:39Z bb-2 note dossiq#11005 already built in #11010 by a sibling worker; closed my duplicate #11011
 2026-12-30T09:15:42Z bb-2 end dossiq#11005 built by sibling in #11010, my duplicate #11011 closed; stackiq#3432 got a Depends on section (nextcloud-vue#3744)
 - 2026-12-30T09:15:42Z bb-2 run-end 29m reason:other: review queue empty, every class has a test, remaining coverage work is Playwright scenarios that need a running Nextcloud stack stories:ConductionNL/dossiq#11005,ConductionNL/stackiq#3432
+2026-12-30T09:09:06Z bb-8 end ConductionNL/workspace-demo#436 DAWO calendar, mail, files, cases, start page and Euro-Office on branch (head 61de3f8); image run 52717653590 started; dependency PRs dossiq#11010 and launchpad#5278 opened
+- 2026-12-30T09:09:06Z bb-8 run-end 41m reason:other: 45-minute budget nearly used, story continues (claim kept) stories:ConductionNL/workspace-demo#436,ConductionNL/dossiq#11005,ConductionNL/launchpad#5277
+2026-12-30T08:58:45Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:15:05Z bb-3 end ConductionNL/.github#1376 added the threshold spec (tables 0a73109), checked the 2,050-row filter on the API; browser and PostgreSQL runs still open
