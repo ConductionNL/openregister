@@ -629,6 +629,11 @@ Controller/Support/ObjectRelationsControllerServices.php,11,Controller,Service,S
 Controller/Support/ObjectRelationsGraph.php,16,Controller,Service,Service/Controller/Support/ObjectRelationsGraph.php,0,,Core
 Controller/Support/ObjectRelationsGuards.php,14,Controller,Service,Service/Controller/Support/ObjectRelationsGuards.php,0,,Core
 Controller/Support/ObjectRelationsMappers.php,10,Controller,Service,Service/Controller/Support/ObjectRelationsMappers.php,0,,Core
+Controller/Support/ObjectRelationsProvenance.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsProvenance.php,0,,Core
+Controller/Support/ObjectRelationsRecorder.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsRecorder.php,0,,Core
+Controller/Support/ObjectRelationsRecordings.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsRecordings.php,0,,Core
+Controller/Support/ObjectRelationsUpdateRight.php,30,Controller,Service,Service/Controller/Support/ObjectRelationsUpdateRight.php,0,,Core
+Controller/Support/RelationGraphDownload.php,30,Controller,Service,Service/Controller/Support/RelationGraphDownload.php,0,,Core
 Controller/Support/ObjectRequestParams.php,105,Controller,Service,Service/Controller/Support/ObjectRequestParams.php,0,,Core
 Controller/Support/ObjectShareLinkControllerServices.php,16,Controller,Integrations,Integrations/Controller/Support/ObjectShareLinkControllerServices.php,0,,Integrations
 Controller/Support/ObjectSharingControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectSharingControllerServices.php,0,,Core
@@ -5096,7 +5101,7 @@ Service/DeclaredPair.php,,Service,,,,,Core
 Service/DeclaredRow.php,,Service,,,,,Core
 Service/DeepLinkRegistryServiceInterface.php,,Service,,,,,Kernel
 Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
-Service/DeepLinkResolverInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/DeepLinkResolverInterface.php,,Kernel,,,,,Kernel
 Service/DemoDataServiceInterface.php,,Service,,,,,Kernel
 Service/DescriptorImportTarget.php,,Service,,,,,Configuration
 Service/DescriptorImports.php,,Service,,,,,Configuration
@@ -7529,6 +7534,8 @@ Service/Shacl/Constraint/ShippedConstraints.php,,Service,,,,,Core
 Service/Shacl/,,Service,,,,,Core
 BackgroundJob/ShaclAttachJob.php,,BackgroundJob,,,,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
+Db/AuditTrail/ComputedChangeMarker.php,,Db,,,,,Kernel
+Service/Object/SaveObject/ReferenceShape.php,,Service,,,,,Core
 Db/MagicMapper/PlanRecursion.php,,Db,,,,,Core
 Db/MagicMapper/PlanGroupClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
@@ -7568,3 +7575,4 @@ Controller/SupportLogController.php,,Controller,,,,,Platform
 Controller/Support/SupportDiagnosticsControllerServices.php,,Controller,,,,,Platform
 Controller/Support/SupportLogControllerServices.php,,Controller,,,,,Platform
 Service/BugReport/,,Service,,,,,Platform
+Kernel/Contracts/Integrations/LeafRegistryInterface.php,,Kernel,,,,,Integrations

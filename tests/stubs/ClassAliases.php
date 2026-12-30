@@ -46,6 +46,11 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Integration {
+	interface LeafRegistryInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Integration\Providers {
 	interface MessageDispatcherInterface extends \OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface {
 	}
