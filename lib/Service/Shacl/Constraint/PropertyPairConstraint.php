@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 use InvalidArgumentException;
@@ -108,7 +107,7 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	#[\Override]
 	public function validate(ConstraintInput $input): array {
 		$values = $input->values();
-		$other  = $this->otherValues(data: $input->data, focus: $input->focus(), property: ($input->parameters()[$this->parameters()[0]][0] ?? []));
+		$other  = $this->otherValues(input: $input);
 
 		return match ($this->parameter) {
 			'equals'   => array_merge($this->missingFrom(nodes: $values, others: $other), $this->missingFrom(nodes: $other, others: $values)),
@@ -120,20 +119,20 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	/**
 	 * The values of the other property at the focus node; none at a literal focus.
 	 *
-	 * @param Graph                 $data     The data graph.
-	 * @param Resource|Literal      $focus    The focus node.
-	 * @param array<string, string> $property The other property as an RDF/PHP term.
+	 * @param ConstraintInput $input The data graph, the focus node and the parameter naming the other property.
 	 *
 	 * @return list<Resource|Literal>
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
-	private function otherValues(Graph $data, Resource|Literal $focus, array $property): array {
+	private function otherValues(ConstraintInput $input): array {
+		$focus    = $input->focus();
+		$property = ($input->parameters()[$this->parameters()[0]][0] ?? []);
 		if ($focus instanceof Literal || ($property['type'] ?? '') !== 'uri') {
 			return [];
 		}
 
-		return array_values($data->all($focus->getUri(), '<'.$property['value'].'>'));
+		return array_values($input->data->all($focus->getUri(), '<'.$property['value'].'>'));
 	}//end otherValues()
 
 	/**
@@ -179,12 +178,7 @@ final class PropertyPairConstraint implements ConstraintComponent {
 		$results = [];
 		foreach ($values as $value) {
 			foreach ($others as $other) {
-				$outcome = null;
-				if ($other instanceof Literal) {
-					$outcome = $this->order->compare(value: $value, bound: $other->toRdfPhp());
-				}
-
-				if (in_array($outcome, $passing, true) === false) {
+				if (in_array($this->outcome(value: $value, other: $other), $passing, true) === false) {
 					$results[] = $value;
 				}
 			}
@@ -192,4 +186,22 @@ final class PropertyPairConstraint implements ConstraintComponent {
 
 		return $results;
 	}//end outOfOrder()
+
+	/**
+	 * How a value node compares with one value of the other property; null when they do not compare.
+	 *
+	 * @param Resource|Literal $value The value node.
+	 * @param Resource|Literal $other The other property's value.
+	 *
+	 * @return int|null
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
+	 */
+	private function outcome(Resource|Literal $value, Resource|Literal $other): ?int {
+		if ($other instanceof Resource) {
+			return null;
+		}
+
+		return $this->order->compare(value: $value, bound: $other->toRdfPhp());
+	}//end outcome()
 }//end class
