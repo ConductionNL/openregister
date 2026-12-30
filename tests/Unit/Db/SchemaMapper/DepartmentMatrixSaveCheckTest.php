@@ -120,6 +120,10 @@ final class DepartmentMatrixSaveCheckTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('authorization.matrix: authorization.matrix must be an object.');
 
-		(new DepartmentMatrixSaveCheck())->check($this->schema(['matrix' => 'staff']));
+		$schema = new Schema();
+		$schema->setProperties([]);
+		$schema->setAuthorization(['matrix' => 'staff']);
+
+		(new DepartmentMatrixSaveCheck())->check($schema);
 	}
 }
