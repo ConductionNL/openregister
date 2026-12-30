@@ -210,13 +210,19 @@
 						</div>
 						<div v-if="run.parentRunUuid">
 							<dt>{{ t('openregister', 'Part of run') }}</dt>
-							<dd class="mono">
+							<dd data-testid="run-detail-parent">
 								<router-link
 									:to="{
 										name: 'flow-run-detail',
 										params: { uuid: String(run.parentRunUuid) },
 									}">
-									{{ shortUuid(run.parentRunUuid) }}
+									{{
+										parentFlowName
+											? t('openregister', 'Run of {flow}', {
+													flow: parentFlowName,
+												})
+											: shortUuid(run.parentRunUuid)
+									}}
 								</router-link>
 							</dd>
 						</div>
@@ -494,6 +500,42 @@
 					</div>
 				</section>
 
+				<section
+					v-if="childRuns.length > 0"
+					class="runCard"
+					aria-labelledby="run-children-heading"
+					data-testid="run-detail-children">
+					<div class="runCard__head">
+						<h2 id="run-children-heading">
+							{{ t('openregister', 'Runs it started') }}
+						</h2>
+					</div>
+					<div class="runCard__body">
+						<ul class="runList">
+							<li v-for="child in childRuns" :key="child.uuid">
+								<router-link
+									:to="{
+										name: 'flow-run-detail',
+										params: { uuid: String(child.uuid) },
+									}">
+									{{
+										t('openregister', 'Run of {flow}', {
+											flow: childFlowName(child),
+										})
+									}}
+								</router-link>
+								<CnStatusBadge
+									:label="statusLabel(shownStatus(child))"
+									:variant="statusVariant(shownStatus(child))"
+									size="small" />
+								<span class="runPage__muted">{{
+									formatDateTime(child.created)
+								}}</span>
+							</li>
+						</ul>
+					</div>
+				</section>
+
 				<section class="runCard" aria-labelledby="run-changed-heading">
 					<div class="runCard__head">
 						<h2 id="run-changed-heading">
@@ -629,6 +671,9 @@ export default {
 			names: {},
 			changed: [],
 			tasks: [],
+			childRuns: [],
+			flowNames: {},
+			parentFlowName: '',
 			activeTab: 'steps',
 			actionError: '',
 		}
@@ -932,6 +977,7 @@ export default {
 				return
 			}
 			this.showRunPanels(await this.fetchRunPanels(this.run?.flowId))
+			await this.readRelatedRuns()
 			this.loading = false
 		},
 
@@ -1018,6 +1064,66 @@ export default {
 			this.tasks = (tasks?.results || []).filter(
 				(task) => String(task?.runUuid || '') === String(this.uuid),
 			)
+		},
+
+		/**
+		 * Read the runs this run started and the flow of the run that started
+		 * it, with the flow names to show them by. A read that fails leaves
+		 * the list empty and the parent shown by its short uuid.
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {Promise<void>}
+		 */
+		async readRelatedRuns() {
+			const [children, parent] = await Promise.all([
+				this.quietGet('/apps/openregister/api/v1/flow-runs', {
+					parentRunUuid: this.uuid,
+					limit: 200,
+				}),
+				this.run?.parentRunUuid
+					? this.quietGet(
+							`/apps/openregister/api/v1/flow-runs/${this.run.parentRunUuid}`,
+						)
+					: null,
+			])
+			this.childRuns = (children?.results || []).filter(
+				(child) => String(child?.parentRunUuid || '') === String(this.uuid),
+			)
+			const flowIds = new Set(
+				this.childRuns.map((child) => child.flowId).filter(Boolean),
+			)
+			if (parent?.flowId) {
+				flowIds.add(parent.flowId)
+			}
+			const names = { ...this.flowNames }
+			if (this.flow?.name && this.run?.flowId) {
+				names[this.run.flowId] = this.flow.name
+			}
+			await Promise.all(
+				[...flowIds]
+					.filter((flowId) => !names[flowId])
+					.map(async (flowId) => {
+						const flow = await this.quietGet(
+							`/apps/openregister/api/v1/flows/${flowId}`,
+						)
+						if (flow?.name) {
+							names[flowId] = flow.name
+						}
+					}),
+			)
+			this.flowNames = names
+			this.parentFlowName = parent?.flowId ? names[parent.flowId] || '' : ''
+		},
+
+		/**
+		 * The name of a child run's flow, or its short id when unknown.
+		 *
+		 * @param {object} child The child run row.
+		 * @return {string} The flow's name.
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
+		childFlowName(child) {
+			return this.flowNames[child?.flowId] || shortUuid(child?.flowId)
 		},
 
 		/**

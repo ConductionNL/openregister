@@ -427,6 +427,62 @@ describe('the run page', () => {
 		})
 	})
 
+	it('links the runs it started and names the flow of the run that started it', async () => {
+		const parent = { uuid: 'parent-1', flowId: 'flow-poll', status: 'completed' }
+		const child = {
+			uuid: 'child-1',
+			flowId: 'flow-upsert',
+			parentRunUuid: 'run-1',
+			status: 'completed',
+			created: '2026-12-30T11:46:00+00:00',
+		}
+		const stray = {
+			uuid: 'child-2',
+			flowId: 'flow-x',
+			parentRunUuid: 'other',
+			status: 'failed',
+		}
+		const run = { ...FAILED_RUN, parentRunUuid: 'parent-1' }
+		serve(run)
+		const served = axios.get.getMockImplementation()
+		axios.get.mockImplementation((url, options) => {
+			if (url === '/apps/openregister/api/v1/flow-runs') {
+				expect(options.params.parentRunUuid).toBe('run-1')
+				return Promise.resolve({ data: { results: [child, stray] } })
+			}
+			if (url === '/apps/openregister/api/v1/flow-runs/parent-1') {
+				return Promise.resolve({ data: parent })
+			}
+			if (url === '/apps/openregister/api/v1/flows/flow-poll') {
+				return Promise.resolve({ data: { name: 'jira-issues-poll' } })
+			}
+			if (url === '/apps/openregister/api/v1/flows/flow-upsert') {
+				return Promise.resolve({ data: { name: 'jira-issue-upsert' } })
+			}
+			return served(url, options)
+		})
+		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })
+		await vm.load()
+		expect(vm.childRuns.map((row) => row.uuid)).toEqual(['child-1'])
+		expect(vm.childFlowName(child)).toBe('jira-issue-upsert')
+		expect(vm.parentFlowName).toBe('jira-issues-poll')
+	})
+
+	it('lists no started runs and shows the parent by its id when they cannot be read', async () => {
+		serve({ ...FAILED_RUN, parentRunUuid: 'parent-9' })
+		const served = axios.get.getMockImplementation()
+		axios.get.mockImplementation((url, options) => {
+			if (url.startsWith('/apps/openregister/api/v1/flow-runs/parent-9')) {
+				return Promise.reject(new Error('gone'))
+			}
+			return served(url, options)
+		})
+		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })
+		await vm.load()
+		expect(vm.childRuns).toEqual([])
+		expect(vm.parentFlowName).toBe('')
+	})
+
 	it('titles the browser tab after the run and the flow', async () => {
 		serve(FAILED_RUN)
 		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })

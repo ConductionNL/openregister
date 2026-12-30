@@ -37,10 +37,11 @@ final readonly class FlowRunFilter {
 	/**
 	 * Constructor.
 	 *
-	 * @param string|null        $flowId  Restrict to one flow.
-	 * @param string|null        $status  Restrict to one status.
-	 * @param DateTime|null      $since   Only runs created at or after this moment.
-	 * @param array<int, string> $flowIds Restrict to any of these flows; empty means no restriction.
+	 * @param string|null        $flowId        Restrict to one flow.
+	 * @param string|null        $status        Restrict to one status.
+	 * @param DateTime|null      $since         Only runs created at or after this moment.
+	 * @param array<int, string> $flowIds       Restrict to any of these flows; empty means no restriction.
+	 * @param string|null        $parentRunUuid Restrict to the runs this run started; null means no restriction.
 	 *
 	 * @return void
 	 */
@@ -49,6 +50,7 @@ final readonly class FlowRunFilter {
 		public ?string $status = null,
 		public ?DateTime $since = null,
 		public array $flowIds = [],
+		public ?string $parentRunUuid = null,
 	) {
 	}//end __construct()
 }//end class
