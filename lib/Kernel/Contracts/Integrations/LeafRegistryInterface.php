@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Integration
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Integrations
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,7 +18,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Integration;
+namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
+
+use OCA\OpenRegister\Service\Integration\LeafDescriptor;
 
 /**
  * The methods of LeafRegistry that callers outside its component use.
