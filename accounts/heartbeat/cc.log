@@ -1868,3 +1868,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T11:56:29Z cc-8 end ConductionNL/.github#1382 all tasks built: stage stepper (tables#154), links, columns and groups in the manifest (tables#163); integration merge waits on .github#1335
 2026-12-30T11:56:29Z cc-8 end ConductionNL/.github#1363 PostgreSQL delete test on tables#124; json/file items wait on .github#1335
 - 2026-12-30T11:56:29Z cc-8 run-end 24m reason:other: both remaining stories wait on .github#1335 (bb-7), review queue empty stories:ConductionNL/.github#1382,ConductionNL/.github#1363
+- 2026-12-30T12:04:56Z cc-8 run-end 32m reason:other: correction of the run-end at 24m; the run went on with five shillinq#5112 slices (all scenarios read, none built in code, findings posted) stories:ConductionNL/.github#1382,ConductionNL/.github#1363,ConductionNL/shillinq#5112
