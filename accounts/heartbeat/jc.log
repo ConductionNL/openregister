@@ -1552,3 +1552,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:39:35Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:52:41Z jc-3 end ConductionNL/openregister#21926 PR #22198 opened
+2026-12-30T09:17:05Z jc-3 end ConductionNL/openregister#18065 PR #22214 (DocumentProcessingHandler log writer slice into feature/refactoring); ConductionNL/openregister#17037 PR #22218 (four classes covered into feature/test-coverage)
+- 2026-12-30T09:17:05Z jc-3 run-end 38m reason:other: no untested service class left to cover and the remaining phpmd baseline entries are multi-run splits; PRs up stories:ConductionNL/openregister#21926,ConductionNL/openregister#18065,ConductionNL/openregister#17037
