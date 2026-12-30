@@ -2649,3 +2649,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T16:58:31Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:05:34Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:20:34Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:43:17Z bb-6 end reviews approved: shillinq#5096, launchpad#5299, openregister#22316, shillinq#5175, openregister#22531; keepiq#3083 post refused by auto mode, unclaimed
+- 2026-12-30T17:43:17Z bb-6 run-end 24m reason:other: auto mode refused the keepiq#3083 review post (after 5 posted); stopped per rule, no retry stories:none
