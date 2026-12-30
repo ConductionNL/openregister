@@ -2711,4 +2711,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T19:58:45Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T20:05:31Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-30T20:16:18Z bb-4 run-end 20m reason:other: ran short on session time budget after one coverage slice stories:ConductionNL/openregister#22271
+- 2026-12-30T20:27:51Z bb-4 run-end 25m reason:other: class-level coverage is complete on the stream branch and the remaining scenarios are unbuilt or browser-only (findings posted on the story) stories:ConductionNL/openregister#22271
