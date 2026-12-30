@@ -1432,6 +1432,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/PlanLayers[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/PlanRecursion[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/PlanScanResolver[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PlanSetSources[.]php$'
