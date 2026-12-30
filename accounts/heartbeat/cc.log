@@ -1830,3 +1830,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:54:59Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:14:06Z cc-3 end ConductionNL/openregister#21181 PR #22378 opened, measurements still to do
+- 2026-12-30T11:14:06Z cc-3 run-end 27m reason:other: remaining phpmd baseline entries are large classes, no further slice fit; story 21181 PR opened stories:ConductionNL/openregister#21181
