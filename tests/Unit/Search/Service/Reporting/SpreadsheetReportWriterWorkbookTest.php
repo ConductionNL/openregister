@@ -26,13 +26,13 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the xlsx workbook SpreadsheetReportWriter writes back: the overview, one sheet per widget and their tables.
- *
- * @covers \OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
 final class SpreadsheetReportWriterWorkbookTest extends TestCase {
 
 	/**
