@@ -57,6 +57,8 @@ use OCA\OpenRegister\Service\WriteCause;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef;
 
 /**
  * Execute declared semantic-object handoffs on top of SemanticTypeResolver.
@@ -252,6 +254,8 @@ class HandoffService implements HandoffServiceInterface {
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Successful request-to-case handoff)
 	 *
+	 * @deprecated Use handoff() with a HandoffRequest; execute() leaves in the next major release.
+	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
 	#[\Override]
@@ -265,8 +269,51 @@ class HandoffService implements HandoffServiceInterface {
 	): array {
 		$source = new HandoffSourceRef(register: $register, schema: $schema, id: $id);
 		$correlationId = ($correlationId ?? Uuid::v4()->toRfc4122());
-		return $this->run(request: new HandoffRequest(source: $source, handoffId: $handoffId, deferred: $deferred, correlationId: $correlationId));
+		return $this->handoff(request: new HandoffRequest(source: $source, handoffId: $handoffId, deferred: $deferred, correlationId: $correlationId));
 	}//end execute()
+
+	/**
+	 * Execute one declared handoff: the typed form of {@see execute()} and {@see executeAsApp()}.
+	 *
+	 * A request without an app runs for the current user, exactly as {@see execute()}.
+	 * A request that names an app is an unattended run: the caller must act as that app
+	 * for an organisation, as {@see executeAsApp()} requires, and it never drains a parked
+	 * queue entry.
+	 *
+	 * @param HandoffRequest $request The source, the handoff entry, the queue flag, the correlation id and the app.
+	 *
+	 * @return array<string, mixed> `{status: executed, target: {...}, correlationId}` or `{status: parked, queueEntry: {...}}`.
+	 *
+	 * @throws NotAuthorizedException When an unattended run's caller does not act as its app, or it is deferred.
+	 * @throws HandoffException       For not-declared / provider-unavailable.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is a request-wide static scope by design.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
+	 */
+	#[\Override]
+	public function handoff(HandoffRequest $request): array {
+		$appId = $request->appId;
+		if ($appId === null) {
+			return $this->run(request: $request);
+		}
+
+		if (AppPrincipalContext::current() !== $appId || (new OrganisationContext())->current() === null) {
+			throw new NotAuthorizedException(
+				message: sprintf('An unattended handoff must run inside ObjectService::runForOrganisationAsApp() as app "%s".', $appId)
+			);
+		}
+
+		if ($request->deferred === true) {
+			throw new NotAuthorizedException(message: 'An unattended handoff does not drain a parked queue entry.');
+		}
+
+		return AppPrincipalContext::run(
+			$appId,
+			fn (): array => $this->run(request: $request),
+			['read', 'create', 'update']
+		);
+	}//end handoff()
 
 	/**
 	 * Execute a declared handoff unattended, as the app that declared it.
@@ -302,24 +349,14 @@ class HandoffService implements HandoffServiceInterface {
 	 */
 	#[\Override]
 	public function executeAsApp(string $appId, HandoffSourceRef $source, string $handoffId): array {
-		if (AppPrincipalContext::current() !== $appId || (new OrganisationContext())->current() === null) {
-			throw new NotAuthorizedException(
-				message: sprintf('An unattended handoff must run inside ObjectService::runForOrganisationAsApp() as app "%s".', $appId)
-			);
-		}
-
-		$request = new HandoffRequest(
-			source: $source,
-			handoffId: $handoffId,
-			deferred: false,
-			correlationId: Uuid::v4()->toRfc4122(),
-			appId: $appId
-		);
-
-		return AppPrincipalContext::run(
-			$appId,
-			fn (): array => $this->run(request: $request),
-			['read', 'create', 'update']
+		return $this->handoff(
+			request: new HandoffRequest(
+				source: $source,
+				handoffId: $handoffId,
+				deferred: false,
+				correlationId: Uuid::v4()->toRfc4122(),
+				appId: $appId
+			)
 		);
 	}//end executeAsApp()
 

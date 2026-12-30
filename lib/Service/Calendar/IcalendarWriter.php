@@ -252,30 +252,52 @@ class IcalendarWriter {
 	 * @return array<int, string> The unfolded lines.
 	 */
 	private function transitionComponent(array $transition, int $previousOffset): array {
-		$isDaylight = ((bool)($transition['isdst'] ?? false));
-		$name = 'STANDARD';
-		if ($isDaylight === true) {
-			$name = 'DAYLIGHT';
-		}
-
+		$name     = $this->componentName(transition: $transition);
 		$offsetTo = (int)($transition['offset'] ?? 0);
-
-		// The transition timestamp is UTC; DTSTART inside VTIMEZONE is the
-		// LOCAL time at which the change takes effect, which is the instant
-		// shifted by the offset coming INTO force.
-		$moment = (new DateTimeImmutable('@' . (int)($transition['ts'] ?? 0)))
-			->setTimezone(new DateTimeZone('UTC'))
-			->modify(sprintf('%+d seconds', $offsetTo));
 
 		return [
 			'BEGIN:' . $name,
-			'DTSTART:' . $moment->format('Ymd\THis'),
+			'DTSTART:' . $this->localStart(timestamp: (int)($transition['ts'] ?? 0), offsetTo: $offsetTo),
 			'TZOFFSETFROM:' . $this->formatOffset(seconds: $previousOffset),
 			'TZOFFSETTO:' . $this->formatOffset(seconds: $offsetTo),
 			'TZNAME:' . (string)($transition['abbr'] ?? $name),
 			'END:' . $name,
 		];
 	}//end transitionComponent()
+
+	/**
+	 * The VTIMEZONE component a transition belongs to: DAYLIGHT when it starts summer time, else STANDARD.
+	 *
+	 * @param array $transition One entry of DateTimeZone::getTransitions().
+	 *
+	 * @return string The component name.
+	 */
+	private function componentName(array $transition): string {
+		if (((bool)($transition['isdst'] ?? false)) === true) {
+			return 'DAYLIGHT';
+		}
+
+		return 'STANDARD';
+	}//end componentName()
+
+	/**
+	 * The local time at which a transition takes effect, as `Ymd\THis`.
+	 *
+	 * The transition timestamp is UTC; DTSTART inside VTIMEZONE is the LOCAL time
+	 * at which the change takes effect, which is the instant shifted by the offset
+	 * coming INTO force.
+	 *
+	 * @param int $timestamp The transition instant, in UTC seconds.
+	 * @param int $offsetTo  The offset coming into force, in seconds.
+	 *
+	 * @return string The local start time.
+	 */
+	private function localStart(int $timestamp, int $offsetTo): string {
+		return (new DateTimeImmutable('@' . $timestamp))
+			->setTimezone(new DateTimeZone('UTC'))
+			->modify(sprintf('%+d seconds', $offsetTo))
+			->format('Ymd\THis');
+	}//end localStart()
 
 	/**
 	 * Format a UTC offset in seconds as the iCalendar `+HHMM` form.
