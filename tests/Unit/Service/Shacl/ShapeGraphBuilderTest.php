@@ -19,6 +19,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\JsonLd\JsonLdRelationProperties;
 use OCA\OpenRegister\Service\Shacl\PropertyShapeTerms;
 use OCA\OpenRegister\Service\Shacl\ShapeGraphBuilder;
+use OCA\OpenRegister\Service\Shacl\ShapePropertyScope;
+use OCA\OpenRegister\Service\Shacl\ContextTermIri;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -26,6 +28,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ShapeGraphBuilder::class)]
 #[UsesClass(PropertyShapeTerms::class)]
 #[UsesClass(JsonLdRelationProperties::class)]
+#[UsesClass(ShapePropertyScope::class)]
+#[UsesClass(ContextTermIri::class)]
 final class ShapeGraphBuilderTest extends TestCase {
 	private const SH = 'http://www.w3.org/ns/shacl#';
 
@@ -195,4 +199,29 @@ final class ShapeGraphBuilderTest extends TestCase {
 		sort($messages);
 		self::assertSame(expected: ['-: Te lang.', 'en: Start with a capital.', 'nl: Begin met een hoofdletter.'], actual: $messages);
 	}//end testDeclaredMessagesBecomeShMessagesPerLanguage()
+
+	public function testANestedObjectIsASeparateNodeShapeAndUnmappedNestedKeysAreNotExpressed(): void {
+		$schema = self::persoon();
+		$schema->setProperties(
+			[
+				'givenName' => [
+					'type'       => 'object',
+					'required'   => ['tags'],
+					'properties' => ['tags' => ['type' => 'string'], 'nickname' => ['type' => 'string']],
+				],
+			]
+		);
+
+		$node   = self::propertyShape(graph: self::build(schema: $schema), path: 'https://schema.org/givenName');
+		$nested = $node->getResource(property: '<'.self::SH.'node'.'>');
+		self::assertTrue(condition: $nested->isA(type: self::SH.'NodeShape'));
+		$inner = $nested->getResource(property: '<'.self::SH.'property'.'>');
+		self::assertSame(expected: 'https://data.example/def/tags', actual: $inner->getResource(property: '<'.self::SH.'path'.'>')->getUri());
+		self::assertSame(expected: 1, actual: $inner->getLiteral(property: '<'.self::SH.'minCount'.'>')->getValue());
+		self::assertCount(expectedCount: 1, haystack: $nested->allResources(property: '<'.self::SH.'property'.'>'));
+		self::assertSame(
+			expected: 'nested property nickname (no term in the context)',
+			actual: (string) $node->getLiteral(property: '<'.ShapeGraphBuilder::OR.'notExpressed'.'>')
+		);
+	}//end testANestedObjectIsASeparateNodeShapeAndUnmappedNestedKeysAreNotExpressed()
 }//end class

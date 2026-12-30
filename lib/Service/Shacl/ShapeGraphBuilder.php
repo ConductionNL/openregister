@@ -102,26 +102,76 @@ final class ShapeGraphBuilder {
 		self::addText(node: $shape, property: self::RDFS.'comment', text: $schema->getDescription());
 		self::closed(schema: $schema, graph: $graph, shape: $shape);
 
-		$required = ($schema->getRequired() ?? []);
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
-			$path = ContextTermIri::of(name: $name, context: $context);
-			if ($path === null || is_array($property) === false) {
-				continue;
-			}
-
-			$node = $graph->newBNode();
-			$shape->addResource(property: PropertyShapeTerms::SH.'property', resource2: $node);
-			$this->propertyShape(
-				node: $node,
-				path: $path,
-				property: $property,
-				required: in_array($name, $required, true),
-				relationClass: ($relationClasses[$name] ?? null)
-			);
-		}
+		$this->addPropertyShapes(
+			shape: $shape,
+			properties: ($schema->getProperties() ?? []),
+			scope: new ShapePropertyScope(required: $schema->getRequired(), context: $context, relationClasses: $relationClasses)
+		);
 
 		return $graph;
 	}//end build()
+
+	/**
+	 * One `sh:property` on the shape per property whose name has a term in the context.
+	 *
+	 * @param Resource           $shape      The node shape.
+	 * @param array<mixed>       $properties The JSON Schema properties.
+	 * @param ShapePropertyScope $scope      The required names, the context and the relation classes.
+	 *
+	 * @return array<int, string> The names left out because the context has no term for them.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ContextTermIri is a stateless reader of a context.
+	 */
+	private function addPropertyShapes(Resource $shape, array $properties, ShapePropertyScope $scope): array {
+		$leftOut = [];
+		foreach ($properties as $name => $property) {
+			$path = ContextTermIri::of(name: $name, context: $scope->context);
+			if (is_array($property) === false) {
+				continue;
+			}
+
+			if ($path === null) {
+				$leftOut[] = (string) $name;
+				continue;
+			}
+
+			$node = $shape->getGraph()->newBNode();
+			$shape->addResource(property: PropertyShapeTerms::SH.'property', resource2: $node);
+			$this->propertyShape(node: $node, path: $path, property: $property, name: (string) $name, scope: $scope);
+		}
+
+		return $leftOut;
+	}//end addPropertyShapes()
+
+	/**
+	 * A nested object's own node shape, as `sh:node` of its property shape.
+	 *
+	 * Its properties take their paths from the same context; one without a term there
+	 * is listed under `or:notExpressed` on the property shape rather than guessed.
+	 *
+	 * @param Resource             $node     The property shape.
+	 * @param array<string, mixed> $property The nested object property.
+	 * @param ShapePropertyScope   $scope    The parent's context.
+	 *
+	 * @return void
+	 */
+	private function nested(Resource $node, array $property, ShapePropertyScope $scope): void {
+		$nested = $node->getGraph()->newBNode(types: PropertyShapeTerms::SH.'NodeShape');
+		$node->addResource(property: PropertyShapeTerms::SH.'node', resource2: $nested);
+		$required = ($property['required'] ?? []);
+		if (is_array($required) === false) {
+			$required = [];
+		}
+
+		$leftOut = $this->addPropertyShapes(
+			shape: $nested,
+			properties: $property['properties'],
+			scope: new ShapePropertyScope(required: $required, context: $scope->context)
+		);
+		foreach ($leftOut as $name) {
+			$node->addLiteral(property: self::OR.'notExpressed', values: 'nested property '.$name.' (no term in the context)');
+		}
+	}//end nested()
 
 	/**
 	 * Fill one property shape.
@@ -129,17 +179,21 @@ final class ShapeGraphBuilder {
 	 * @param Resource             $node     The property shape's node.
 	 * @param string               $path     The property's term IRI.
 	 * @param array<string, mixed> $property The JSON Schema property.
-	 * @param bool                 $required Whether the schema requires it.
-	 * @param string|null          $relationClass For a relation, the target schema's class IRI.
+	 * @param string               $name     The property name.
+	 * @param ShapePropertyScope   $scope    The required names, the context and the relation classes.
 	 *
 	 * @return void
 	 */
-	private function propertyShape(Resource $node, string $path, array $property, bool $required, ?string $relationClass): void {
+	private function propertyShape(Resource $node, string $path, array $property, string $name, ShapePropertyScope $scope): void {
 		$node->addResource(property: PropertyShapeTerms::SH.'path', resource2: $path);
 		self::addText(node: $node, property: PropertyShapeTerms::SH.'name', text: ($property['title'] ?? null));
 		self::addText(node: $node, property: PropertyShapeTerms::SH.'description', text: ($property['description'] ?? null));
 
-		$terms = $this->terms->of(property: $property, required: $required, relationClass: $relationClass);
+		$terms = $this->terms->of(
+			property: $property,
+			required: in_array($name, $scope->required, true),
+			relationClass: ($scope->relationClasses[$name] ?? null)
+		);
 		foreach ($terms['constraints'] as $predicate => $values) {
 			foreach ($values as $value) {
 				self::addValue(node: $node, predicate: $predicate, value: $value);
@@ -147,6 +201,10 @@ final class ShapeGraphBuilder {
 		}
 
 		self::messages(node: $node, declared: ($property['x-error-messages'] ?? null));
+		$isRelation = isset($terms['constraints'][PropertyShapeTerms::SH.'nodeKind']);
+		if (($property['type'] ?? null) === 'object' && is_array($property['properties'] ?? null) === true && $isRelation === false) {
+			$this->nested(node: $node, property: $property, scope: $scope);
+		}
 
 		foreach ($terms['notExpressed'] as $reason) {
 			$node->addLiteral(property: self::OR.'notExpressed', values: $reason);
