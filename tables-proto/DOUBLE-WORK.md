@@ -17,3 +17,15 @@ First pass by rc-7 on 29 Dec 2026, read from the insight notes in `insights/` an
 | #3469 (no branch yet) | Its notes say proto/base has no api/2 rows listing and plan to merge `feat/3095/row-listing` | proto/base has `RowOCSController::getRows()` with filter, search, sort and `total` (now on proto/base, and on #151/#153 with the slug routes) | Fine: build on proto/base directly, no merge of 3095 needed. The count through `total` with `limit=1` still holds |
 
 Not in this list yet: JSON Schema (fork formats and `SeedCoreFormats`, now in #153). No prototype in the story's list was found to validate values against a schema of its own; check again when the notes of the other prototypes are read.
+
+## Next step for #3447 (cc-7, 30 Dec 2026)
+
+`proto/3446-map-widget` (head 8c63b131), the base of tables#121, does not yet contain proto/base b7b96486. A trial merge of proto/base into it conflicts in 11 files. Each conflict is two features added side by side: the prototype's JSON column (from the #3445 chain) and Robert's array column (#153). Keep both everywhere:
+
+- `appinfo/routes.php`, `lib/Constants/ColumnType.php`, `lib/Db/Column.php`, `src/shared/components/ncTable/mixins/columnParser.js`, `lib/Controller/PageController.php`: keep both lines (both routes, `JSON` and `ARRAY`, both `TYPE_` constants, both imports, `MapTileService` and `FormatService`).
+- `lib/Controller/ApiColumnsController.php`: keep `createJsonColumn` and `createArrayColumn` as two separate methods. Git interleaves their docblocks and bodies, so rebuild each method from its own side.
+- `lib/Service/RowQueryResolver.php`: take proto/base's loop with `resolveSortColumnId()`, and add the JSON refusal ("holds JSON values, which cannot be sorted on") to `resolveSortColumnId()` beside the `holdsList()` refusal.
+- `package.json`: keep `leaflet` and `json-logic-js`, and take proto/base's newer `papaparse`, `pinia` and `vue`. Then run `npm install` for the lock file.
+- `openapi.json` and `src/types/openapi/openapi.ts`: regenerate with `composer run openapi`. Do not hand-merge them.
+
+After that merge, merge `proto/3446-map-widget` into `proto/3447-related-rows`. Then drop the two relation routes and `RelationCellService`, and let `RelatedRowsWidget` send the row update with the column's full list.

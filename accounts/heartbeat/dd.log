@@ -3018,6 +3018,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T05:06:51Z dd-3 end ConductionNL/openregister#17011 third slice #22092 (AggregationRunnerInterface to Core contracts)
 - 2026-12-30T05:06:51Z dd-3 run-end 39m reason:other: three slices of #17011 up, about 5 minutes left stories:ConductionNL/openregister#17011
 2026-12-30T05:03:24Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:40:31Z dd-8 end ConductionNL/openregister#17037 reviewed #20152 and #22098 (approved); coverage slices #22101 #22104 #22105 #22107 #22108
+- 2026-12-30T05:40:31Z dd-8 run-end 39m reason:other: time used after review queue emptied and five coverage slices stories:ConductionNL/openregister#17037,ConductionNL/openregister#19862
 2026-12-30T05:15:30Z dd-4 end ConductionNL/openregister#17037 eight coverage slices: PRs #22078 #22080 #22088 #22090 #22091 #22093 #22094 #22096; openregister#22066 APPROVE
 - 2026-12-30T05:15:30Z dd-4 run-end 41m reason:other: one review, eight coverage slices, review queue otherwise held by siblings stories:ConductionNL/openregister#17037,ConductionNL/openregister#22066
 2026-12-30T05:16:16Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -3025,3 +3027,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T05:20:14Z dd-6 run-end 32m reason:other: run time used stories:ConductionNL/openregister#17024,ConductionNL/openregister#21767,ConductionNL/openregister#22071
 - 2026-12-30T05:21:13Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:28:06Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:34:43Z dd-7 end ConductionNL/openregister#22084 approved; #20311 FIXED (merged main, JsonLdAcceptNegotiator dropped for RdfFormatNegotiator); main red FlowTriggerOriginTest fixed in #22103; #17024 archive merge already done by dd-6 (#22099)
+- 2026-12-30T05:34:43Z dd-7 run-end 40m reason:other: review queue held by siblings, run time used stories:ConductionNL/openregister#22084,ConductionNL/openregister#20311,ConductionNL/openregister#22103,ConductionNL/openregister#17024
+2026-12-30T05:35:12Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:42:17Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
