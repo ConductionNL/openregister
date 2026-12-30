@@ -177,7 +177,17 @@ final class ScanUnpivot {
 	 */
 	private function datatype(ScanSubject $subject, string $property): ?string {
 		$definition = $subject->schema->getProperties()[$property] ?? [];
-		$name       = self::DATATYPES[$definition['format'] ?? ''] ?? self::DATATYPES[$definition['type'] ?? ''] ?? null;
+		$format     = $definition['format'] ?? '';
+		$type       = $definition['type'] ?? '';
+		$name       = null;
+		if (is_string($format) === true) {
+			$name = self::DATATYPES[$format] ?? null;
+		}
+
+		if ($name === null && is_string($type) === true) {
+			$name = self::DATATYPES[$type] ?? null;
+		}
+
 		if ($name === null) {
 			return null;
 		}

@@ -169,6 +169,18 @@ final class ScanUnpivotTest extends TestCase {
 		);
 	}
 
+	public function testAPropertyWhoseTypeIsAListGetsNoDatatypeInsteadOfFailing(): void {
+		$schema   = self::schema(['bouwjaar' => ['type' => 'integer'], 'straat' => ['type' => ['string', 'null']], 'taxatie' => ['type' => 'number']]);
+		$compiled = $this->compiler(columns: self::columns(['bouwjaar', 'straat', 'taxatie'], hidden: 'taxatie'))
+			->compile(scan: self::unpivot(), resolved: self::resolved($schema, 'pand_table'));
+
+		$rows = self::query($compiled, 'pand_table', ['bouwjaar', 'straat', 'taxatie'], self::pandRows(), "t.* ORDER BY t.subject, t.predicate");
+		$street = array_values(array_filter($rows, static fn (array $row): bool => $row['predicate'] === 'straat'));
+
+		$this->assertSame('Dorpsstraat', $street[0]['object']);
+		$this->assertNull($street[0]['datatype']);
+	}
+
 	public function testAScanWithNoReadablePropertyYieldsNoTriples(): void {
 		$schema   = self::schema(['taxatie' => ['type' => 'number']]);
 		$compiled = $this->compiler(columns: self::columns(['taxatie'], hidden: 'taxatie'))
