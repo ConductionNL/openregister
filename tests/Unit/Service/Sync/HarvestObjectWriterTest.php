@@ -26,14 +26,14 @@ use OCA\OpenRegister\Service\Sync\HarvestObjectWriter;
 use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestObjectWriter
- * @uses \OCA\OpenRegister\Service\Sync\HarvestedRecord
- * @uses \OCA\OpenRegister\Service\Sync\HarvestImportServices
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestObjectWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestedRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestImportServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class HarvestObjectWriterTest extends TestCase {
 
 	/**

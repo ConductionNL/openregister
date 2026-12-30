@@ -25,14 +25,13 @@ use DateTime;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Service\Sync\SourceSyncLedger;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\SourceSyncLedger
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceSyncLedger::class)]
 final class SourceSyncLedgerTest extends TestCase {
 
 	/**
