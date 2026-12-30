@@ -110,7 +110,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FileOverwrite::class)]
-#[UsesClass(\OCA\OpenRegister\Service\File\FolderAccessCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
