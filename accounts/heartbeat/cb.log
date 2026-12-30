@@ -1715,3 +1715,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T19:48:46Z cb-6 run-end 36m reason:other: three review posts refused by auto mode, queue otherwise empty stories:ConductionNL/stackiq#3696,ConductionNL/design-system#1626
 2026-12-30T19:45:33Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:54:08Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T20:25:49Z cb-3 end ConductionNL/keepiq#3147 criteria 2 and 3 pushed on branch, claim kept; reviews: keepiq#3077 #3076 portaliq#5949 buildiq#2911 approved, dossiq#11050 #11047 fixed
+- 2026-12-30T20:25:49Z cb-3 run-end 33m reason:other: review ladder drained (rest claimed by siblings), story partly built stories:ConductionNL/keepiq#3147
