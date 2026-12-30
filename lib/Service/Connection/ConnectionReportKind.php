@@ -118,24 +118,33 @@ class ConnectionReportKind implements ConnectionHealthReportInterface {
 	#[\Override]
 	public function run(array $options, DateTimeImmutable $now): array {
 		$options = self::options(options: $options);
-		$render = [
-			'templateId' => self::TEMPLATE,
-			'period'     => 'last-hours',
-			'hours'      => $options['lookbackHours'],
-		];
-		$json = $this->templates->run(options: $render + ['format' => 'json'], now: $now);
-		$mail = $this->mail->mail(json: $json['bytes'], now: $now);
-		$csv = $this->templates->run(options: $render + ['format' => 'csv'], now: $now);
+		$window = ['hours' => $options['lookbackHours'], 'now' => $now];
+		$mail = $this->mail->mail(json: $this->render(window: $window, format: 'json'), now: $now);
+		$csv = $this->render(window: $window, format: 'csv');
 
 		return [
-			'bytes' => $csv['bytes'],
-			'rowCount' => self::csvRows(csv: $csv['bytes']),
+			'bytes' => $csv,
+			'rowCount' => self::csvRows(csv: $csv),
 			'attention' => $mail['attention'],
 			'subject' => $mail['subject'],
 			'lines' => $mail['lines'],
 			'quiet' => ($options['onlyWhenAttention'] === true && $mail['attention'] === 0),
 		];
 	}//end run()
+
+	/**
+	 * The template rendered on the engine over the lookback window, in one format.
+	 *
+	 * @param array{hours: int, now: DateTimeImmutable} $window The lookback in hours and its end.
+	 * @param string                                    $format json or csv.
+	 *
+	 * @return string The rendered bytes.
+	 */
+	private function render(array $window, string $format): string {
+		$options = ['templateId' => self::TEMPLATE, 'period' => 'last-hours', 'hours' => $window['hours'], 'format' => $format];
+
+		return $this->templates->run(options: $options, now: $window['now'])['bytes'];
+	}//end render()
 
 	/**
 	 * The non-empty lines of the engine's csv.

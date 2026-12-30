@@ -75,8 +75,44 @@ class ConnectionHealthTemplateMail {
 	 */
 	public function mail(string $json, DateTimeImmutable $now): array {
 		$sections = self::sectionsOf(json: $json);
-		$attention = 0;
-		$attentionLines = [];
+		$attention = self::attention(sections: $sections);
+		$count = count($attention['lines']);
+
+		return [
+			'attention' => $count,
+			'subject'   => $this->subject(attention: $count, now: $now),
+			'lines'     => array_merge(
+				$this->attentionLines(lines: $attention['lines']),
+				$this->sourceLines(sections: $sections),
+				$this->connectionLines(section: ($sections['connections'] ?? []), notes: $attention['notes'])
+			),
+		];
+	}//end mail()
+
+	/**
+	 * The attention part: its heading, then its lines or that nothing needs attention.
+	 *
+	 * @param array<int, string> $lines One line per attention row.
+	 *
+	 * @return array<int, string> The part.
+	 */
+	private function attentionLines(array $lines): array {
+		if ($lines === []) {
+			return [$this->l10n->t('Needs attention'), $this->l10n->t('Nothing needs attention.')];
+		}
+
+		return array_merge([$this->l10n->t('Needs attention')], $lines);
+	}//end attentionLines()
+
+	/**
+	 * The rows of the attention sections as mail lines, and the limit notes they end in.
+	 *
+	 * @param array<string, array<string, mixed>> $sections The render's sections by key.
+	 *
+	 * @return array{lines: array<int, string>, notes: array<int, string>} One line per attention row, and the notes.
+	 */
+	private static function attention(array $sections): array {
+		$lines = [];
 		$notes = [];
 		foreach (self::ATTENTION_SECTIONS as $key) {
 			$section = ($sections[$key] ?? []);
@@ -86,29 +122,12 @@ class ConnectionHealthTemplateMail {
 					continue;
 				}
 
-				$attention++;
-				$attentionLines[] = sprintf('%s: %s', (string)($section['title'] ?? $key), $item['text']);
+				$lines[] = sprintf('%s: %s', (string)($section['title'] ?? $key), $item['text']);
 			}
 		}
 
-		$lines = [$this->l10n->t('Needs attention')];
-		if ($attentionLines === []) {
-			$lines[] = $this->l10n->t('Nothing needs attention.');
-		}
-
-		$lines = array_merge(
-			$lines,
-			$attentionLines,
-			$this->sourceLines(sections: $sections),
-			$this->connectionLines(section: ($sections['connections'] ?? []), notes: $notes)
-		);
-
-		return [
-			'attention' => $attention,
-			'subject'   => $this->subject(attention: $attention, now: $now),
-			'lines'     => $lines,
-		];
-	}//end mail()
+		return ['lines' => $lines, 'notes' => $notes];
+	}//end attention()
 
 	/**
 	 * The subject: the date and how many need attention, or all clear.
@@ -135,34 +154,41 @@ class ConnectionHealthTemplateMail {
 	 * @return array<int, string> The lines.
 	 */
 	private function sourceLines(array $sections): array {
-		$lines = [$this->l10n->t('Runs per source system')];
-		$succeeded = self::groupValues(section: ($sections['runs-succeeded'] ?? []));
-		$failed = self::groupValues(section: ($sections['attention-failed'] ?? []));
+		$counts = [
+			'succeeded' => self::groupValues(section: ($sections['runs-succeeded'] ?? [])),
+			'failed'    => self::groupValues(section: ($sections['attention-failed'] ?? [])),
+		];
 		$rows = (array)($sections['runs-per-source']['table']['rows'] ?? []);
+		$lines = [$this->l10n->t('Runs per source system')];
 		if ($rows === []) {
 			$lines[] = $this->l10n->t('No scheduled pulls ran in this period.');
 		}
 
 		foreach ($rows as $row) {
-			$row = array_values((array)$row);
-			$key = (string)($row[0] ?? '');
-			$lines[] = $this->l10n->t(
-				'%1$s: %2$d runs, %3$d succeeded, %4$d failed, %5$d found, %6$d created, %7$d updated, %8$d invalid.',
-				[
-					$key,
-					(int)($row[1] ?? 0),
-					($succeeded[$key] ?? 0),
-					($failed[$key] ?? 0),
-					(int)($row[2] ?? 0),
-					(int)($row[3] ?? 0),
-					(int)($row[4] ?? 0),
-					(int)($row[5] ?? 0),
-				]
-			);
+			$lines[] = $this->sourceLine(row: array_values((array)$row), counts: $counts);
 		}
 
 		return $lines;
 	}//end sourceLines()
+
+	/**
+	 * One synchronization's runs line: its row of `runs-per-source`, with its succeeded and failed counts.
+	 *
+	 * @param array<int, mixed>                                            $row    The row: key, runs, found, created, updated, invalid.
+	 * @param array{succeeded: array<string, int>, failed: array<string, int>} $counts The succeeded and failed counts by key.
+	 *
+	 * @return string The line.
+	 */
+	private function sourceLine(array $row, array $counts): string {
+		$key = (string)($row[0] ?? '');
+		return $this->l10n->t(
+			'%1$s: %2$d runs, %3$d succeeded, %4$d failed, %5$d found, %6$d created, %7$d updated, %8$d invalid.',
+			[
+				$key, (int)($row[1] ?? 0), ($counts['succeeded'][$key] ?? 0), ($counts['failed'][$key] ?? 0),
+				(int)($row[2] ?? 0), (int)($row[3] ?? 0), (int)($row[4] ?? 0), (int)($row[5] ?? 0),
+			]
+		);
+	}//end sourceLine()
 
 	/**
 	 * Every connection with its status, then the notes of row lists that hit their limit.
@@ -195,28 +221,49 @@ class ConnectionHealthTemplateMail {
 	 */
 	private static function items(array $section): array {
 		if (($section['type'] ?? '') !== 'rows') {
-			$items = [];
-			foreach ((array)($section['groups'] ?? []) as $group) {
-				$items[] = ['text' => (string)($group['key'] ?? ''), 'note' => false];
-			}
-
-			return $items;
+			return self::groupItems(section: $section);
 		}
 
 		$columns = array_values((array)($section['table']['columns'] ?? []));
 		$items = [];
 		foreach ((array)($section['table']['rows'] ?? []) as $row) {
-			$row = array_values((array)$row);
-			if (count($row) === 1 && count($columns) > 1) {
-				$items[] = ['text' => (string)$row[0], 'note' => true];
-				continue;
-			}
-
-			$items[] = ['text' => self::rowText(columns: $columns, row: $row), 'note' => false];
+			$items[] = self::rowItem(columns: $columns, row: array_values((array)$row));
 		}
 
 		return $items;
 	}//end items()
+
+	/**
+	 * A grouped section's group keys as items.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array<int, array{text: string, note: bool}> The items.
+	 */
+	private static function groupItems(array $section): array {
+		$items = [];
+		foreach ((array)($section['groups'] ?? []) as $group) {
+			$items[] = ['text' => (string)($group['key'] ?? ''), 'note' => false];
+		}
+
+		return $items;
+	}//end groupItems()
+
+	/**
+	 * One row of a row list as an item; a one-cell row under several columns is the limit note.
+	 *
+	 * @param array<int, mixed> $columns The column titles.
+	 * @param array<int, mixed> $row     The cells.
+	 *
+	 * @return array{text: string, note: bool} The item.
+	 */
+	private static function rowItem(array $columns, array $row): array {
+		if (count($row) === 1 && count($columns) > 1) {
+			return ['text' => (string)$row[0], 'note' => true];
+		}
+
+		return ['text' => self::rowText(columns: $columns, row: $row), 'note' => false];
+	}//end rowItem()
 
 	/**
 	 * One row as `app: name (status)` when it has those columns, else its non-empty cells.
@@ -260,7 +307,7 @@ class ConnectionHealthTemplateMail {
 		}
 
 		if (is_bool($value) === true) {
-			return ($value === true) ? 'true' : 'false';
+			return var_export($value, true);
 		}
 
 		return trim((string)$value);
