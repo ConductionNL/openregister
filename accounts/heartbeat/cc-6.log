@@ -227,3 +227,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T01:29:35Z cc-6 run-end 30m reason:other: reviews all held by siblings, own PRs waiting on CI; one slice PR built stories:ConductionNL/filinq#3431
 2026-12-30T12:15:50Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:21:35Z cc-6 end ConductionNL/dossiq#11016 slice PR #11055 opened (financial-integration IBAN); portaliq#5380 released after read-check
+2026-12-30T12:27:50Z cc-6 end ConductionNL/learniq#3614 slices: PRs #4359, #4360, #4361, #4362 (spec excludes and tests); ConductionNL/dossiq#11016 PR #11055; portaliq#5380 released (needs a stack for the render)
+- 2026-12-30T12:27:50Z cc-6 run-end 14m reason:context-full stories:ConductionNL/dossiq#11016,ConductionNL/learniq#3614,ConductionNL/portaliq#5380
