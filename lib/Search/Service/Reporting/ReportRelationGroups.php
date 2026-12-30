@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
@@ -113,6 +114,41 @@ class ReportRelationGroups {
 
 		return self::sorted(counts: self::aggregated(metric: $metric, values: $values));
 	}//end groups()
+
+	/**
+	 * How many objects fall in each bucket of a series, by the bucket's label, when the series filters or dates through a relation.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{filter, rows, period, dateField, gap}`: the database filter, the
+	 *                                     ReportRelationRowFilter, the period, the date field and the interval.
+	 *
+	 * @return array<string, int> The count per bucket label (`2026-03` for a month); buckets without an object are absent.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods::label() and ReportRelationPaths::split() are pure.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	public function seriesCounts(ReportSectionSource $source, array $call): array {
+		$dateField = (string)$call['dateField'];
+		$plainDate = null;
+		if (ReportRelationPaths::split(field: $dateField) === null) {
+			$plainDate = $dateField;
+		}
+
+		$read = ['paths' => [], 'field' => $plainDate, 'filter' => $call['filter']] + self::relationFilter(call: $call);
+		$counts = [];
+		foreach ($this->filledRows(source: $source, read: $read) as $row) {
+			$date = ($row[$dateField] ?? null);
+			if (is_string($date) === false || $date === '') {
+				continue;
+			}
+
+			$label = AggregateReportPeriods::label(key: $date, gap: (string)$call['gap']);
+			$counts[$label] = (($counts[$label] ?? 0) + 1);
+		}
+
+		return $counts;
+	}//end seriesCounts()
 
 	/**
 	 * A relation-path section split by `columnBy`: the pivot of ReportPivotSection, with row and column totals.

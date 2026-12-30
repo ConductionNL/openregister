@@ -549,4 +549,16 @@ final class ReportRelationPathsTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $this->relationGroups()->groups(source: $source, call: $call));
 	}
+
+	public function testASeriesCountsTheLinesPerMonthOfTheirTransactionsDate(): void {
+		$source = $this->salesLines();
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-04-30');
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+
+		$call = ['filter' => [], 'rows' => $rows, 'period' => $period, 'dateField' => $source->dateField, 'gap' => 'month'];
+
+		// l1 and l2 settled in March, l3 in April; the open, empty and missing transactions add nothing.
+		self::assertSame(expected: ['2026-03' => 2, '2026-04' => 1], actual: $this->relationGroups()->seriesCounts(source: $source, call: $call));
+		self::assertSame(expected: ['transaction'], actual: $this->reads[0]['fields']);
+	}
 }

@@ -455,8 +455,23 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']]], []);
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('supported in a grouped section whose groupBy is a relation path');
+		$this->expectExceptionMessage('supported in a series and in a grouped section whose groupBy is a relation path');
 
 		$query->data($source, ['type' => 'total', 'title' => 'Lines'], self::period());
+	}
+	public function testASeriesFilteredThroughARelationFillsEveryMonthFromTheRelationReader(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method($this->anything());
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->once())->method('seriesCounts')
+			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['gap'] === 'month' && $call['filter'] === [] && $call['dateField'] === 'transaction.settledAt'))
+			->willReturn(['2026-02' => 3]);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line'], 'dateField' => 'transaction.settledAt'], []);
+
+		$groups = $query->data($source, ['type' => 'series', 'interval' => 'month'], self::period())['groups'];
+
+		$this->assertSame([['2026-01', 0], ['2026-02', 3], ['2026-03', 0]], array_map(static fn (array $group): array => [$group['key'], $group['value']], $groups));
 	}
 }//end class

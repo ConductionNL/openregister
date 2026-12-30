@@ -16,6 +16,7 @@ A filter key of a template's data source or of a section, and a template's `date
 - **WHEN** the template renders for a period
 - **THEN** a line MUST count in the period by its related transaction's date
 - **AND** a line whose related object has no such date MUST be left out
+- **AND** a `series` section MUST count the lines per interval of the related date, with every interval of the period present
 
 #### Scenario: Combined with a relation-path groupBy
 - **GIVEN** a grouped section with `groupBy: "person.department"`, `metric: "sum"`, `field: "amount"`, `filters: {"transaction.status": "settled"}` and `dateField: "transaction.settledAt"`

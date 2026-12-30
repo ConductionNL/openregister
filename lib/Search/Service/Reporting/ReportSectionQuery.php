@@ -87,11 +87,15 @@ class ReportSectionQuery {
 			return ['groups' => $this->statusHistoryGroups(source: $source, section: $section, period: $period)];
 		}
 
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
 		if ((string)($section['type'] ?? 'grouped') === 'series') {
+			if ($rows->readsRelations() === true) {
+				return ['groups' => $this->relationSeries(source: $source, section: $section, read: ['rows' => $rows, 'period' => $period])];
+			}
+
 			return ['groups' => $this->seriesGroups(source: $source, section: $section, period: $period)];
 		}
 
-		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
 		$filter = $rows->databaseFilter(period: $period, dateField: $source->dateField);
 		if ($rows->readsRelations() === true) {
 			$read = ['rows' => $rows, 'filter' => $filter, 'period' => $period];
@@ -105,6 +109,36 @@ class ReportSectionQuery {
 
 		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
 	}//end data()
+
+	/**
+	 * A count series whose filter or date reads a relation path: every bucket of the period, counted from the rows.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array{rows: ReportRelationRowFilter, period: ReportPeriod} $read The relation filter and the period.
+	 *
+	 * @return array<int, array<string, mixed>> One `{key, value}` per bucket, keyed by its label, none missing.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private function relationSeries(ReportSectionSource $source, array $section, array $read): array {
+		$gap = strtolower((string)($section['interval'] ?? 'month'));
+		$period = $read['period'];
+		$call = [
+			'filter' => $read['rows']->databaseFilter(period: $period, dateField: $source->dateField),
+			'rows' => $read['rows'],
+			'period' => $period,
+			'dateField' => $source->dateField,
+			'gap' => $gap,
+		];
+		$counts = ($this->readers ?? new ReportSectionReaders())->related()->groups()->seriesCounts(source: $source, call: $call);
+		$series = $period->labelledSeries(groups: [], gap: $gap);
+		foreach ($series as $index => $bucket) {
+			$series[$index]['value'] = ($counts[(string)$bucket['key']] ?? 0);
+		}
+
+		return $series;
+	}//end relationSeries()
 
 	/**
 	 * A section whose filter or date reads a relation path: grouped by a relation path, through the relation reader.
@@ -129,7 +163,8 @@ class ReportSectionQuery {
 			|| isset($section['columnBy']) === true
 		) {
 			throw new InvalidArgumentException(
-				'A filter or dateField through a relation path is supported in a grouped section whose groupBy is a relation path, without columnBy'
+				'A filter or dateField through a relation path is supported in a series and in a grouped section'
+				.' whose groupBy is a relation path, without columnBy'
 			);
 		}
 
