@@ -45,37 +45,37 @@ use OCA\OpenRegister\Service\Task\SequenceAnchor;
 use OCA\OpenRegister\Service\Task\TaskSequenceService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Listener\Support\ApprovalChainSequences;
 
-/**
- * @covers \OCA\OpenRegister\Listener\ApprovalChainGateListener
- * @uses \OCA\OpenRegister\Listener\ChainGateRun
- * @uses \OCA\OpenRegister\Listener\LifecycleAttempt
- * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
- * @uses \OCA\OpenRegister\Listener\LifecycleEdit
- * @uses \OCA\OpenRegister\Listener\LifecycleEditReader
- * @covers \OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\TaskSequence
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver
- * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Listener\Support\ApprovalChainSequences
- * @uses \OCA\OpenRegister\Service\Lifecycle\SchemaReading
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateMove
- * @uses \OCA\OpenRegister\Service\Task\ResolvedChain
- * @uses \OCA\OpenRegister\Service\Task\SequenceAnchor
- * @uses \OCA\OpenRegister\Service\Task\ApprovalPositionForm
- * @uses \OCA\OpenRegister\Service\Task\ChangeGateDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Listener\ApprovalChainGateListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ChainGateRun::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovingOutcomeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\ApprovalChainSequences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\SchemaReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ResolvedChain::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovalPositionForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ChangeGateDeclaration::class)]
 class ApprovalChainGateListenerTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;
 	private TaskSequenceMapper&MockObject $sequenceMapper;

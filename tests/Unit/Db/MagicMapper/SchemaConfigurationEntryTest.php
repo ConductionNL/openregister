@@ -37,25 +37,25 @@ use PHPUnit\Framework\TestCase;
 final class SchemaConfigurationEntryTest extends TestCase {
 
 	public function testAKeywordHoldingAListOrAStringConfiguresTheSchema(): void {
-		$this->assertTrue(SchemaConfigurationEntry::is(name: 'required', config: ['title']));
-		$this->assertTrue(SchemaConfigurationEntry::is(name: 'required', config: []));
-		$this->assertTrue(SchemaConfigurationEntry::is(name: 'objectNameField', config: 'title'));
+		$this->assertTrue(SchemaConfigurationEntry::matches(name: 'required', config: ['title']));
+		$this->assertTrue(SchemaConfigurationEntry::matches(name: 'required', config: []));
+		$this->assertTrue(SchemaConfigurationEntry::matches(name: 'objectNameField', config: 'title'));
 	}
 
 	public function testAKeywordHoldingADefinitionObjectIsAProperty(): void {
-		$this->assertFalse(SchemaConfigurationEntry::is(name: 'required', config: ['type' => 'boolean']));
-		$this->assertFalse(SchemaConfigurationEntry::is(name: 'objectSummaryField', config: ['type' => 'string']));
+		$this->assertFalse(SchemaConfigurationEntry::matches(name: 'required', config: ['type' => 'boolean']));
+		$this->assertFalse(SchemaConfigurationEntry::matches(name: 'objectSummaryField', config: ['type' => 'string']));
 	}
 
 	public function testDollarKeysAreNeverAProperty(): void {
-		$this->assertTrue(SchemaConfigurationEntry::is(name: '$schema', config: ['type' => 'string']));
-		$this->assertTrue(SchemaConfigurationEntry::is(name: '$id', config: 'https://example.org/s'));
+		$this->assertTrue(SchemaConfigurationEntry::matches(name: '$schema', config: ['type' => 'string']));
+		$this->assertTrue(SchemaConfigurationEntry::matches(name: '$id', config: 'https://example.org/s'));
 	}
 
 	public function testOtherNamesAreAlwaysAProperty(): void {
-		$this->assertFalse(SchemaConfigurationEntry::is(name: 'title', config: 'x'));
-		$this->assertFalse(SchemaConfigurationEntry::is(name: 'type', config: []));
-		$this->assertFalse(SchemaConfigurationEntry::is(name: 0, config: []));
+		$this->assertFalse(SchemaConfigurationEntry::matches(name: 'title', config: 'x'));
+		$this->assertFalse(SchemaConfigurationEntry::matches(name: 'type', config: []));
+		$this->assertFalse(SchemaConfigurationEntry::matches(name: 0, config: []));
 	}
 
 	public function testMagicSchemaColumnsKeepsTheSameAnswer(): void {

@@ -2557,7 +2557,10 @@ class ObjectsController extends Controller implements
 			return $compute();
 		}
 
-		return $cache->facets(query: $listing['query'], organisation: $this->activeOrganisationUuid(), compute: $compute);
+		return $cache->facets(
+			question: ['query' => $listing['query'], 'organisation' => $this->activeOrganisationUuid()],
+			compute: $compute
+		);
 	}//end magicFacets()
 
 	/**

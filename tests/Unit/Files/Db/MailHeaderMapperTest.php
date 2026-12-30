@@ -27,16 +27,18 @@ use OCA\OpenRegister\Files\Db\MailHeaderMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordsQueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Files\Db\MailHeaderMapper
- * @uses   \OCA\OpenRegister\Files\Db\MailHeader
  *
  * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\MailHeaderMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\MailHeader::class)]
 class MailHeaderMapperTest extends TestCase {
 	use RecordsQueries;
 

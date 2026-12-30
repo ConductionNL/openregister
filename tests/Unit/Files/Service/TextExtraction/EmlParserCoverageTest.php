@@ -30,6 +30,8 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader;
 use OCA\OpenRegister\Exception\EmlParseException;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -39,15 +41,14 @@ use RuntimeException;
 use ZBateson\MailMimeParser\MailMimeParser;
 use ZBateson\MailMimeParser\Message\IMessagePart;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentPart
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentPart::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
 class EmlParserCoverageTest extends TestCase {
 
 	private const NESTED = "Subject: outer\r\n"

@@ -26,13 +26,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetProof;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProof::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace::class)]
 class ExampleSetProofGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-proof-golden.json';
 

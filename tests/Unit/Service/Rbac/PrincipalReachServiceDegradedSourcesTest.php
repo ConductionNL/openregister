@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\Rbac\PrincipalReachService;
 use OCA\OpenRegister\Service\Rbac\ReachSources;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,22 +44,15 @@ use RuntimeException;
 /**
  * When a source cannot be read, the listing shrinks to what could be read and says so
  * in the log; it never invents reach.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\PrincipalReachService
- * @uses \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses \OCA\OpenRegister\Service\Rbac\PrincipalReach
- * @uses \OCA\OpenRegister\Service\Rbac\ReachSources
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\ProvenanceRequest
- * @uses \OCA\OpenRegister\Service\Object\VerbListing
- * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalReach
- * @uses   \OCA\OpenRegister\Service\Rbac\ReachSources
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\ProvenanceRequest
- * @uses   \OCA\OpenRegister\Service\Object\VerbListing
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\PrincipalReachService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReachSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ProvenanceRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\VerbListing::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PrincipalReachServiceDegradedSourcesTest extends TestCase {
 
 	/**

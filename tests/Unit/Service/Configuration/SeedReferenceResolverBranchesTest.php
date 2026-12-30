@@ -23,6 +23,7 @@ use Psr\Log\LoggerInterface;
  * Seed reference slugs become uuids where the lookup finds them.
  */
 #[CoversClass(SeedReferenceResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class SeedReferenceResolverBranchesTest extends TestCase {
 
 	private const UUID = '0b6d1c2e-3f4a-4b5c-8d6e-7f8091a2b3c4';

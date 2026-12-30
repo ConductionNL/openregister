@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit and reflection helpers use positional args.
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -73,8 +74,7 @@ class MagicMapperNewTableStemmedIndexTest extends TestCase {
 		$reflection = new ReflectionClass(MagicMapper::class);
 		$mapper     = $reflection->newInstanceWithoutConstructor();
 		foreach (['db' => $db, 'logger' => new NullLogger(), 'config' => $appConfig, 'textSearch' => $textSearch] as $name => $value) {
-			$property = $reflection->getProperty($name);
-			$property->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

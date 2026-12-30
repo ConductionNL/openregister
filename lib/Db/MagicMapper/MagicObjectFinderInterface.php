@@ -166,5 +166,4 @@ interface MagicObjectFinderInterface {
 	 * @psalm-return list<ObjectEntity>
 	 */
 	public function findBySchema(int $schemaId, ?int $limit = null, ?int $offset = null, ?array $filter = null): array;
-
 }//end interface

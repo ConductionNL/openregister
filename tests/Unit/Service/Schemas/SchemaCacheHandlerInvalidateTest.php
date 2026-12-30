@@ -15,12 +15,11 @@ use Exception;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\SchemaCacheHandler
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheHandler::class)]
 final class SchemaCacheHandlerInvalidateTest extends TestCase {
 
 	/**

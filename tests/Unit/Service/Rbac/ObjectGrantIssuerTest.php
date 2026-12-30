@@ -30,6 +30,8 @@ use OCP\Files\Node;
 use OCP\Share\IAttributes;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -37,16 +39,15 @@ use Psr\Log\NullLogger;
 /**
  * The issuer's access is read from the grant they issued and from nothing
  * else, through the same stored-folder check as a received grant.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectGrantResolver
- * @uses   \OCA\OpenRegister\Formats\UuidFormat
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantLookup
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionBit
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantRun
- * @uses   \OCA\OpenRegister\Service\Rbac\StoredFolderShares
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionBit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredFolderShares::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectGrantIssuerTest extends TestCase {
 
 	private const CASE_A = '0b8f6a0e-6f5e-4c3e-9a51-7a4f0b2c9d11';

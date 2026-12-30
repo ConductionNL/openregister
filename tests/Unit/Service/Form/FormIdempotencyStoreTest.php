@@ -22,17 +22,18 @@ use OCA\OpenRegister\Tests\Unit\Service\Form\Fakes\MemoryLockingProvider;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCA\OpenRegister\Tests\Unit\Service\Form\Fakes\NoopLockingProvider;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Remember, find, expire, purge, and keys scoped per form.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormIdempotencyStore
- * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses \OCA\OpenRegister\Service\Form\FormFileStorage
- * @uses \OCA\OpenRegister\Service\Form\IdempotentRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormIdempotencyStore::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFileStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\IdempotentRequest::class)]
 class FormIdempotencyStoreTest extends TestCase {
 
 	private int $now = 1_760_000_000;

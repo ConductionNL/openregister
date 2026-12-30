@@ -42,9 +42,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver
- */
 class StateFieldRuleResolverTest extends TestCase {
 
 	private IUserSession&MockObject $userSession;

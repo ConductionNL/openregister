@@ -76,6 +76,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use OCP\IUserSession;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall;
 
 /**
  * Constrained, host-locked, secret-injecting outbound broker.
@@ -167,6 +169,8 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @throws CredentialAccessDeniedException When any guard fails closed (mapped to a static 403).
 	 * @throws CredentialUpstreamException When the outbound call fails at the transport level (mapped to a static 502).
 	 *
+	 * @deprecated Use send() with a BrokerCaller and a BrokerOutboundCall; request() leaves in the next major release.
+	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md
@@ -181,21 +185,46 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		?string $body = null,
 		?string $actingUserId = null,
 	): array {
+		return $this->send(
+			caller: new BrokerCaller(credentialId: $credentialId, appId: $appId, actingUserId: $actingUserId),
+			call: new BrokerOutboundCall(method: $method, path: $path, headers: $headers, body: $body)
+		);
+	}//end request()
+
+	/**
+	 * Broker a single constrained outbound call: the typed form of {@see request()}.
+	 *
+	 * Every guard runs here, in the same order as before: access, allowed app, provider,
+	 * path and allow-rules, host lock. A null acting user is a system call; an empty one
+	 * is kept as given, as {@see request()} has always kept it.
+	 *
+	 * @param BrokerCaller       $caller The credential, the calling app and the acting user.
+	 * @param BrokerOutboundCall $call   The method, path, extra headers and body of the outbound call.
+	 *
+	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream answer.
+	 *
+	 * @throws CredentialAccessDeniedException When a guard fails closed.
+	 * @throws CredentialUpstreamException When the outbound call fails at the transport level.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	#[\Override]
+	public function send(BrokerCaller $caller, BrokerOutboundCall $call): array {
 		$run = new BrokerCallRun();
-		$run->credentialId = $this->uuidFor(credentialId: $credentialId, actingUserId: $actingUserId);
-		$run->appId        = $appId;
-		$run->method       = strtoupper($method);
-		$run->matchPath    = $this->callGuard()->normalisePath(path: $path);
-		$run->path         = $path;
-		$run->headers      = $headers;
-		$run->body         = $body;
-		$run->actingUserId = $actingUserId;
+		$run->credentialId = $this->uuidFor(credentialId: $caller->credentialId, actingUserId: $caller->actingUserId);
+		$run->appId        = $caller->appId;
+		$run->method       = strtoupper($call->method);
+		$run->matchPath    = $this->callGuard()->normalisePath(path: $call->path);
+		$run->path         = $call->path;
+		$run->headers      = $call->headers;
+		$run->body         = $call->body;
+		$run->actingUserId = $caller->actingUserId;
 
 		$this->admitCall(run: $run);
 		$run->url = $this->lockedCallUrl(run: $run);
 
 		return (new BrokerCallDispatch(secrets: $this->secrets(), principals: $this->principals, outbound: $this->outbound))->dispatchCall(run: $run);
-	}//end request()
+	}//end send()
 
 	/**
 	 * Guards 1 to 3 of a brokered call: admit the caller to the credential, check the
@@ -287,22 +316,14 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function requestForBackgroundUser(BrokerCaller $caller, BrokerOutboundCall $call): array {
-		if (trim($caller->actingUserId) === '') {
+		if (trim((string) $caller->actingUserId) === '') {
 			$this->deny(reason: 'a background call must name the user it acts for', credentialId: $caller->credentialId);
 		}
 
 		$previous = $this->ignoreSession;
 		$this->ignoreSession = true;
 		try {
-			return $this->request(
-				credentialId: $caller->credentialId,
-				appId: $caller->appId,
-				method: $call->method,
-				path: $call->path,
-				headers: $call->headers,
-				body: $call->body,
-				actingUserId: $caller->actingUserId
-			);
+			return $this->send(caller: $caller, call: $call);
 		} finally {
 			$this->ignoreSession = $previous;
 		}
@@ -607,7 +628,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 				return null;
 			}
 
-			return [CredentialFieldReader::FIELD_KEY => ['value' => $secret, 'secret' => true]];
+			return CredentialSecretReader::asKeyField(secret: $secret);
 		}
 
 		return $this->storedInjectableFields(data: $data, credentialId: $request->credentialId);
@@ -733,7 +754,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @return bool
 	 */
 	private function answersOneField(array $data, string $credentialId): bool {
-		if ($this->sources->credentialStore instanceof CredentialFieldReader === false || CredentialKind::heldOutside(data: $data) === true) {
+		if ($this->secrets()->holdsFields(data: $data) === false) {
 			return true;
 		}
 
@@ -762,32 +783,13 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 
 		// Both guards ran in resolveInjectableFor() before this point, so an app
 		// they refuse never makes the broker contact an outside vault.
-		$secret = $this->requiredStoredSecret(data: $data, credentialId: $credentialId);
+		$secret = $this->secrets()->requiredSecret(data: $data, credentialId: $credentialId);
 		if ($kind->kind === CredentialKind::GITHUB_APP) {
-			return $this->installationToken(document: $secret, credentialId: $credentialId);
+			return $this->secrets()->installationToken(document: $secret, credentialId: $credentialId);
 		}
 
 		return $secret;
 	}//end injectableSecret()
-
-	/**
-	 * The stored secret of an inject-only credential, which must have one.
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The `credential` object UUID.
-	 *
-	 * @return string The stored secret.
-	 *
-	 * @throws CredentialAccessDeniedException When no secret is stored.
-	 */
-	private function requiredStoredSecret(array $data, string $credentialId): string {
-		$secret = $this->secrets()->storedSecret(data: $data, credentialId: $credentialId);
-		if ($secret === null) {
-			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
-		}
-
-		return (string)$secret;
-	}//end requiredStoredSecret()
 
 	/**
 	 * Whether a credential of this kind keeps its secret in the broker's custody, refusing an outside-vault one.
@@ -825,25 +827,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 
 		return false;
 	}//end staysInCustody()
-
-	/**
-	 * A one-hour installation token for a stored GitHub App key document, which itself stays in custody.
-	 *
-	 * @param string $document     The stored App key document.
-	 * @param string $credentialId The `credential` object UUID.
-	 *
-	 * @return string The installation token.
-	 *
-	 * @throws CredentialAccessDeniedException When GitHub App token minting is unavailable.
-	 */
-	private function installationToken(#[\SensitiveParameter] string $document, string $credentialId): string {
-		$minter = $this->outbound->tokens->githubAppTokens;
-		if ($minter === null) {
-			$this->deny(reason: 'GitHub App token minting is unavailable', credentialId: $credentialId);
-		}
-
-		return $minter->tokenFor(document: $document, credentialId: $credentialId);
-	}//end installationToken()
 
 	/**
 	 * Mint a credential: persist its metadata object and store its secret to the vault.

@@ -81,7 +81,7 @@ final class MagicSchemaColumns {
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	public static function isConfigurationEntry(mixed $name, mixed $config): bool {
-		return SchemaConfigurationEntry::is(name: $name, config: $config);
+		return SchemaConfigurationEntry::matches(name: $name, config: $config);
 	}//end isConfigurationEntry()
 
 	/**

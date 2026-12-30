@@ -5,22 +5,6 @@
       <code><![CDATA[array]]></code>
     </LessSpecificImplementedReturnType>
   </file>
-  <file src="lib/Db/MultiTenancyTrait.php">
-    <RedundantPropertyInitializationCheck>
-      <code><![CDATA[isset($this->userSession) === true]]></code>
-    </RedundantPropertyInitializationCheck>
-  </file>
-  <file src="lib/Db/Tenancy/OrganisationFilterTrait.php">
-    <RedundantPropertyInitializationCheck>
-      <code><![CDATA[isset($this->groupManager) === false]]></code>
-      <code><![CDATA[isset($this->userSession) === false]]></code>
-    </RedundantPropertyInitializationCheck>
-  </file>
-  <file src="lib/Db/Tenancy/OrganisationWriteGuardTrait.php">
-    <RedundantPropertyInitializationCheck>
-      <code><![CDATA[isset($this->userSession) === false]]></code>
-    </RedundantPropertyInitializationCheck>
-  </file>
   <file src="lib/Db/Tenancy/TenancyIdentityTrait.php">
     <RedundantPropertyInitializationCheck>
       <code><![CDATA[isset($this->organisationMapper) === false]]></code>

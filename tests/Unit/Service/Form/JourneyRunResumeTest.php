@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * JourneyRunResume on its own: which draft it reads, how answers come back, where the run stands.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
  */
 class JourneyRunResumeTest extends TestCase {
 

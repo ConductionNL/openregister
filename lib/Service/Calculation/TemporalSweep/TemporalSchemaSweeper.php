@@ -94,7 +94,7 @@ final class TemporalSchemaSweeper {
 	 *
 	 * @return array<string, int> The counters this target adds to the sweep summary.
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function sweepFrom(SweepRun $run): array {
 		$run->terminals = $this->terminals->of(schema: $run->target->schema);
