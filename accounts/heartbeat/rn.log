@@ -2003,3 +2003,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T09:54:51Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:15:23Z rn-4 end ConductionNL/humaniq#2030 PR #2147 (double booking lock, ratchet fix); ConductionNL/shillinq#4222 six test slices (#5121 #5123 #5125 #5129 #5131 #5133); accepted openregister#21480
+- 2026-12-30T10:15:23Z rn-4 run-end 21m reason:other: context grew large after six slices and one story fix; review queue empty, hydra#982 red only on billing (hydra#985) stories:ConductionNL/humaniq#2030,ConductionNL/shillinq#4222
