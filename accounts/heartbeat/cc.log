@@ -2036,3 +2036,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T19:10:30Z cc-5 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:17:38Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:58:48Z cc-6 end ConductionNL/decidiq#3595,opencatalogi#4183,openregister#22264,22697,22335,22334,22704,launchpad#5292,learniq#4392,4342,4340,hermiq#3093,3064,3063,keepiq#3066,pipelinq#6596 approved; humaniq#2170 conflict fixed and handed back; launchpad#5302 conflict merged and pushed, review not posted (auto mode refused the post, claim released)
+- 2026-12-30T19:58:48Z cc-6 run-end 42m reason:other: review queue empty of claimable PRs, siblings held the rest; no story built stories:
