@@ -130,7 +130,7 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 					self::assertSame('none', $config['legalEffect']);
 					self::assertSame('transition:close-booking', $config['onExpiry']);
 					self::assertSame(['value' => 1, 'unit' => 'calendarDays'], $config['sla']);
-					self::assertSame('2027-01-14T23:59:00+01:00', $config['anchorEventAt']->format('c'), 'one calendar day before the moment');
+					self::assertSame('2027-01-14T22:59:00+00:00', $config['anchorEventAt']->format('c'), 'one calendar day before the moment, in UTC');
 					self::assertSame('close-booking', $config['metadata'][LifecycleScheduleReconciler::METADATA_TRANSITION]);
 
 					return true;
@@ -165,7 +165,7 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 			->method('supersede')
 			->with(
 				self::callback(static fn (TimerAnchorMove $move): bool => $move->uuid === 'timer-1'
-					&& $move->anchorEventAt->format('c') === '2027-01-21T23:59:00+01:00'),
+					&& $move->anchorEventAt->format('c') === '2027-01-21T22:59:00+00:00'),
 				self::callback(static fn (TimerChange $change): bool => $change->actor === FlowTimerAct::ACTOR_LIFECYCLE)
 			);
 
@@ -229,6 +229,27 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 	public function testAGraphBlockSchedulesNothing(): void {
 		self::assertSame([], $this->reconciler->scheduled(['field' => 'fase', 'graph' => ['schema' => 'fase'], 'transitions' => self::annotation()['transitions']]));
 	}//end testAGraphBlockSchedulesNothing()
+
+	public function testADeletedObjectHasEveryOpenTimerCancelled(): void {
+		$this->openTimers([$this->armedTimer('2027-01-15 23:59:00')]);
+		$this->timers->expects(self::once())
+			->method('cancelTimer')
+			->with(
+				self::callback(static fn (TimerDecision $decision): bool => $decision->uuid === 'timer-1' && $decision->reason === 'The object was deleted.'),
+				self::anything()
+			);
+
+		$done = $this->reconciler->cancelAll(object: $this->round(['status' => 'booking-open']), now: $this->now);
+
+		self::assertSame(['close-booking' => 'cancelled'], $done);
+	}//end testADeletedObjectHasEveryOpenTimerCancelled()
+
+	public function testADeletedObjectWithoutTimersCancelsNothing(): void {
+		$this->openTimers([]);
+		$this->timers->expects(self::never())->method('cancelTimer');
+
+		self::assertSame([], $this->reconciler->cancelAll(object: $this->round(['status' => 'booking-open']), now: $this->now));
+	}//end testADeletedObjectWithoutTimersCancelsNothing()
 
 	public function testADateFiresAtTheStartOfTheNextDay(): void {
 		$moments = new LifecycleFireMoment(zone: self::ZONE);

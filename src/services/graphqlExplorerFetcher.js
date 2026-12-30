@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-05-api-explorer-in-the-app/tasks.md
+ * @spec openspec/specs/graphql-api/spec.md
  */
 
 /**

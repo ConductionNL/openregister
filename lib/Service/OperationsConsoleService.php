@@ -93,16 +93,16 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	public const STATUS_DISPATCHED = 'dispatched';
 
 	/**
-	 * The dispatch statuses that are the system doing what it was told to.
+	 * The dispatch statuses that record a choice, not a failure.
 	 *
-	 * A recipient who switched a notice off, a notice folded into another and
-	 * a notice held for the digest were all handled as configured, so none of
-	 * them is something a reader has to look at. Every other undelivered
-	 * status still counts, so a reason invented later is shown rather than hidden.
+	 * A recipient who opted out, a notice folded into an earlier one, a notice held for the
+	 * digest and a notice held for the recipient's quiet hours all did what was asked of
+	 * them, so none of them wants a look. Any other
+	 * status is still counted, so a reason invented later is not hidden.
 	 *
-	 * @var array<int, string>
+	 * @var list<string>
 	 */
-	public const STATUSES_BY_DESIGN = ['preference-off', 'coalesced', 'queued-digest'];
+	public const STATUSES_BY_CHOICE = ['preference-off', 'coalesced', 'queued-digest', 'queued-quiet-hours'];
 
 	/**
 	 * The jobs whose runs are kept in the flow run history rather than in the run log.
@@ -196,11 +196,13 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @param OperationsRunsInterface        $runs          The bulk jobs and rule-engine runs, through the Processes port
 	 * @param OperationsConsoleNotifications $notifications The notification dispatch history, queue and templates
 	 * @param IJobList                       $jobList       Nextcloud's background job list
+	 * @param OperationsConsoleFlowRuns|null $flowRuns      The flow run history, for counting failed flow runs
 	 */
 	public function __construct(
 		private readonly OperationsRunsInterface $runs,
 		private readonly OperationsConsoleNotifications $notifications,
 		private readonly IJobList $jobList,
+		private readonly ?OperationsConsoleFlowRuns $flowRuns = null,
 	) {
 	}//end __construct()
 
@@ -228,7 +230,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 				'since' => $since->format(DateTime::ATOM),
 			],
 			'panes' => [
-				$this->jobsPane(),
+				$this->jobsPane(since: $since),
 				$this->notificationsPane(since: $since),
 				$this->ruleRunsPane(since: $since),
 			],
@@ -236,26 +238,43 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	}//end panes()
 
 	/**
-	 * The job pane: the bulk jobs by state, and how much runs unwatched.
+	 * The job pane: the bulk jobs by state, failed flow runs, and how much runs unwatched.
+	 *
+	 * @param DateTime $since The start of the window.
 	 *
 	 * @return array<string, mixed> The pane.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
-	private function jobsPane(): array {
+	private function jobsPane(DateTime $since): array {
 		$states = $this->runs->bulkJobCounts();
 		$inventory = $this->backgroundJobs();
 		$unobserved = count(array_filter($inventory, static fn (array $job): bool => $job['observed'] === false));
+		$failedFlowRuns = ($this->flowRuns?->failedSince(since: $since) ?? 0);
 
 		return [
 			'id' => 'jobs',
 			'total' => array_sum($states),
-			'attention' => (int)($states[self::STATE_FAILED] ?? 0),
+			'attention' => ((int)($states[self::STATE_FAILED] ?? 0) + $failedFlowRuns),
 			'counts' => $states,
+			'failedFlowRuns' => $failedFlowRuns,
 			'registered' => count($inventory),
 			'unobserved' => $unobserved,
 		];
 	}//end jobsPane()
+
+	/**
+	 * Dispatches that neither reached anybody nor were held back by choice.
+	 *
+	 * @param array<string, int> $statuses The dispatch count by status.
+	 *
+	 * @return int The count.
+	 */
+	private static function needingALook(array $statuses): int {
+		$ignored = array_flip(array: [self::STATUS_DISPATCHED, ...self::STATUSES_BY_CHOICE]);
+
+		return (int) array_sum(array: array_diff_key($statuses, $ignored));
+	}//end needingALook()
 
 	/**
 	 * The notification pane: dispatches by outcome, the queue, the gaps.
@@ -275,29 +294,15 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 		return [
 			'id' => 'notifications',
 			'total' => $total,
-			// Anything the dispatcher did not send for a reason nobody chose, plus
-			// every platform event that would have no words if it fired. Both are
-			// things a reader has to decide about; neither is an error in the log.
-			'attention' => (($total - $delivered - $this->heldByDesign(statuses: $statuses)) + count($gaps)),
+			// Anything the dispatcher did not send for a reason other than a choice, plus
+			// every platform event that would have no words if it fired.
+			'attention' => (self::needingALook(statuses: $statuses) + count($gaps)),
 			'counts' => $statuses,
 			'delivered' => $delivered,
 			'queued' => $this->queueDepth(),
 			'templateGaps' => count($gaps),
 		];
 	}//end notificationsPane()
-
-	/**
-	 * How many dispatches the system held as configured.
-	 *
-	 * @param array<string, int> $statuses The dispatch counts by status.
-	 *
-	 * @return int The count of notices held by design.
-	 *
-	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
-	 */
-	private function heldByDesign(array $statuses): int {
-		return (int)array_sum(array_intersect_key($statuses, array_flip(self::STATUSES_BY_DESIGN)));
-	}//end heldByDesign()
 
 	/**
 	 * Where a job's runs are kept when that is not the run log.

@@ -178,7 +178,7 @@
 							{{ value }}
 						</template>
 						<template #column-lastErrorAt="{ value }">
-							{{ value }}
+							{{ momentOf(value) }}
 						</template>
 					</CnDataTable>
 				</section>
@@ -244,7 +244,7 @@
 						:rows="runs"
 						:cellClass="cellClass">
 						<template #column-started="{ value }">
-							{{ localTime(value) }}
+							{{ momentOf(value) }}
 						</template>
 						<template #column-duration="{ row: run }">
 							{{ durationOf(run) }}
@@ -888,15 +888,16 @@ export default {
 		},
 
 		/**
-		 * A moment in the reader's locale, or the text as it came when it does not parse.
+		 * A run's start in the reader's locale, or the value as given when it is not a date.
 		 *
-		 * @param {string|number} moment The moment as the server wrote it.
-		 * @return {string} The moment to show.
-		 * @spec exclude UI plumbing, formats a timestamp for display
+		 * @param {string|null} value The start as the server wrote it.
+		 * @return {string} The start.
+		 * @spec exclude UI plumbing, renders a date
 		 */
-		localTime(moment) {
-			const parsed = new Date(moment)
-			return Number.isNaN(parsed.getTime()) ? String(moment ?? '') : parsed.toLocaleString()
+		momentOf(value) {
+			const text = String(value ?? '')
+			const parsed = new Date(text)
+			return text === '' || Number.isNaN(parsed.getTime()) ? text : parsed.toLocaleString()
 		},
 
 		/**

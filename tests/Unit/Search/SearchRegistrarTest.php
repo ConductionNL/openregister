@@ -91,7 +91,8 @@ final class SearchRegistrarTest extends TestCase {
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(34, $expected);
+		$this->assertCount(35, $expected);
+		$this->assertSame(\OCA\OpenRegister\Service\Quality\TextSignatureStore::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureStoreInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\PersonalViews::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\Search\PersonalViewsInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\ViewSeeding::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\PrivateViewCreator::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface::class]);

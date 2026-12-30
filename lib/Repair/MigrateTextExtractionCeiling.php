@@ -65,7 +65,7 @@ class MigrateTextExtractionCeiling implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-1
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	#[\Override]
 	public function getName(): string {
@@ -79,7 +79,7 @@ class MigrateTextExtractionCeiling implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-1
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {

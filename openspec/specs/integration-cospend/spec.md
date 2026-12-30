@@ -25,6 +25,7 @@ Link rows SHALL have a `link_type` of `project` or `bill`, not both hybrid.
 
 - **WHEN** a Cospend link row is created
 - **THEN** the system MUST set `link_type` to either `project` or `bill`, never both
+- @e2e exclude a link-row storage rule with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\CospendLinkServiceGoldenTest::testCospendLinkServiceMatchesGolden
 
 ### Requirement: Same-Currency Aggregation Only
 

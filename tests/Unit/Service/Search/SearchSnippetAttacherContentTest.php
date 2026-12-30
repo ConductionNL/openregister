@@ -29,6 +29,8 @@ use OCA\OpenRegister\Service\Search\ContentSnippetFinder;
 use OCA\OpenRegister\Service\Search\ContentSnippetSource;
 use OCA\OpenRegister\Service\Search\SearchSnippetAttacher;
 use OCA\OpenRegister\Service\Search\SnippetBuilder;
+use OCA\OpenRegister\Service\Search\SnippetCopyRecords;
+use OCA\OpenRegister\Service\Search\SnippetCopyText;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +39,8 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(SearchSnippetAttacher::class)]
 #[UsesClass(ContentSnippetFinder::class)]
 #[UsesClass(SnippetBuilder::class)]
+#[UsesClass(SnippetCopyRecords::class)]
+#[UsesClass(SnippetCopyText::class)]
 #[UsesClass(ContentSnippetSource::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(Chunk::class)]
@@ -61,10 +65,8 @@ class SearchSnippetAttacherContentTest extends TestCase {
 		$restrictions->method('readable')->willReturn([21 => true]);
 
 		$finder = new ContentSnippetFinder(
-			chunks: $chunks,
-			files: $files,
-			verdicts: $verdicts,
-			restrictions: $restrictions,
+			records: new SnippetCopyRecords(files: $files, verdicts: $verdicts),
+			text: new SnippetCopyText(chunks: $chunks, restrictions: $restrictions),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 

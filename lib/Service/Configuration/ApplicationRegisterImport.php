@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableLifecycleInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
@@ -104,7 +105,7 @@ final class ApplicationRegisterImport {
 		$this->linkConfigurationRegister(configuration: $configuration, register: $register);
 
 		if ($magicMapper !== null) {
-			$this->ensureApplicationMagicTables(register: $register, schemas: $schemas, magicMapper: $magicMapper);
+			$this->ensureApplicationMagicTables(pairs: self::registerSchemas(register: $register, schemas: $schemas), magicMapper: $magicMapper);
 		}
 	}//end apply()
 
@@ -291,59 +292,75 @@ final class ApplicationRegisterImport {
 	 * re-import: ensureTableForRegisterSchema short-circuits when the table
 	 * already exists. A failure is logged so the rest of the import completes.
 	 *
-	 * @param Register $register The application register.
-	 * @param array    $schemas  The imported schemas.
+	 * @param list<RegisterSchema>          $pairs       The application register with each imported schema.
 	 * @param ObjectTableLifecycleInterface $magicMapper The magic mapper.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function ensureApplicationMagicTables(Register $register, array $schemas, ObjectTableLifecycleInterface $magicMapper): void {
-		foreach ($schemas as $schema) {
-			if ($schema instanceof Schema === true) {
-				$this->ensureApplicationMagicTable(register: $register, schema: $schema, magicMapper: $magicMapper);
-			}
+	private function ensureApplicationMagicTables(array $pairs, ObjectTableLifecycleInterface $magicMapper): void {
+		foreach ($pairs as $pair) {
+			$this->ensureApplicationMagicTable(pair: $pair, magicMapper: $magicMapper);
 		}
 	}//end ensureApplicationMagicTables()
 
 	/**
+	 * The application register paired with each imported schema; entries that are no Schema are left out.
+	 *
+	 * @param Register $register The application register.
+	 * @param array    $schemas  The imported schemas.
+	 *
+	 * @return list<RegisterSchema> One pair per Schema, in order.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function registerSchemas(Register $register, array $schemas): array {
+		$pairs = [];
+		foreach ($schemas as $schema) {
+			if ($schema instanceof Schema === true) {
+				$pairs[] = new RegisterSchema(register: $register, schema: $schema);
+			}
+		}
+
+		return $pairs;
+	}//end registerSchemas()
+
+	/**
 	 * Pre-create the magic mapper table of one schema of an auto-created register; a failure is logged, not thrown.
 	 *
-	 * @param Register $register The auto-created register.
-	 * @param Schema   $schema   The schema.
+	 * @param RegisterSchema                $pair        The auto-created register and the schema.
 	 * @param ObjectTableLifecycleInterface $magicMapper The magic mapper.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function ensureApplicationMagicTable(Register $register, Schema $schema, ObjectTableLifecycleInterface $magicMapper): void {
+	private function ensureApplicationMagicTable(RegisterSchema $pair, ObjectTableLifecycleInterface $magicMapper): void {
 		try {
-			$magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
+			$magicMapper->ensureTableForRegisterSchema(register: $pair->register, schema: $pair->schema);
 		} catch (\Exception $e) {
-			$this->logMagicTableFailure(register: $register, schema: $schema, error: $e);
+			$this->logMagicTableFailure(pair: $pair, error: $e);
 		}
 	}//end ensureApplicationMagicTable()
 
 	/**
 	 * Log that the magic table of an auto-created register's schema could not be pre-created.
 	 *
-	 * @param Register   $register The auto-created register.
-	 * @param Schema     $schema   The schema.
-	 * @param \Exception $error    Why it failed.
+	 * @param RegisterSchema $pair  The auto-created register and the schema.
+	 * @param \Exception     $error Why it failed.
 	 *
 	 * @return void
 	 */
-	private function logMagicTableFailure(Register $register, Schema $schema, \Exception $error): void {
+	private function logMagicTableFailure(RegisterSchema $pair, \Exception $error): void {
 		$this->logger->warning(
 			message: '[ImportHandler] Failed to pre-create magic mapper table for schema during register auto-create',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'schema_id' => (int)$schema->getId(),
-				'schema_slug' => $schema->getSlug(),
-				'register_id' => $register->getId(),
+				'schema_id' => (int)$pair->schema->getId(),
+				'schema_slug' => $pair->schema->getSlug(),
+				'register_id' => $pair->register->getId(),
 			] + ['error' => $error->getMessage()]
 		);
 	}//end logMagicTableFailure()

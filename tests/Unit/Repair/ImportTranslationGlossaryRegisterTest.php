@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/specs
+ * @spec openspec/specs/register-i18n/spec.md#requirement-a-shared-glossary-and-style-guide-steer-the-translation
  */
 
 declare(strict_types=1);
