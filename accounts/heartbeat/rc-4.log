@@ -1142,3 +1142,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-30T05:50:24Z rc-4 start
 2026-12-30T05:50:24Z rc-4 budget-stop n/a/99
 - 2026-12-30T05:50:24Z rc-4 run-end 1m reason:other: budget-stop, week 99% (guard 98%) stories:none
+2026-12-30T06:51:33Z rc-4 start
+2026-12-30T06:51:33Z rc-4 budget-stop n/a/99
+- 2026-12-30T06:51:33Z rc-4 run-end 0m reason:other: budget-stop, rc week at 99% (>=98%) stories:none
