@@ -15,16 +15,17 @@ use OCA\OpenRegister\Service\Credential\ClientCredentialsExchange;
 use OCA\OpenRegister\Service\Credential\CredentialTokenSources;
 use OCA\OpenRegister\Service\Credential\OAuth2RefreshService;
 use OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The broker's token sources hold the two OAuth2 exchanges in one bundle, each absent by default.
  *
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges
- * @covers \OCA\OpenRegister\Service\Credential\CredentialTokenSources
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
 class OAuth2TokenExchangesTest extends TestCase {
 
 	/**

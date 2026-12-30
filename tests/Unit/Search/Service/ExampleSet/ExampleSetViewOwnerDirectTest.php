@@ -30,17 +30,17 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Runs a view call as its owner only where the set may act as an account, and deletes a stored view as its
  * owner only where the view sits in the owner's active organisation.
- *
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun
  */
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun::class)]
 class ExampleSetViewOwnerDirectTest extends TestCase {
 
 	/**
