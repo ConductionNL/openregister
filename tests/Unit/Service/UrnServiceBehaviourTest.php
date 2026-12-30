@@ -233,7 +233,7 @@ class UrnServiceBehaviourTest extends TestCase {
 	/**
 	 * The versioned API path OpenRegister now hands out resolves like the unversioned one.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	public function testUrnFromUrlAcceptsTheVersionedApiShape(): void {
 		$service = $this->service();

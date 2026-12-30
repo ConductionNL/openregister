@@ -72,7 +72,7 @@ final class IntegrationsCapabilityFactoryTest extends TestCase {
 	 * The capability is built with the container's semantic provider port (the Core catalogue),
 	 * so `semanticProviders` advertises the cached list rather than always [].
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *
 	 * @return void
 	 */

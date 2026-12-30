@@ -53,7 +53,7 @@ use ReflectionNamedType;
  * the class of the same name without `Interface`, over doubles of its own
  * dependencies, so the walk follows the wiring rather than a directory.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
+ * @spec openspec/specs/flow-engine/spec.md
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
  */
 #[CoversClass(\OCA\OpenRegister\Listener\FlowNodeRegistrationListener::class)]
