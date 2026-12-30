@@ -22,17 +22,17 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\ForwardedJobRunner
- * @uses \OCA\OpenRegister\BackgroundJob\ActorForwardedJob
- * @uses \OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices
- * @uses \OCA\OpenRegister\Service\Deferral\DeferredListenerContext
- * @uses \OCA\OpenRegister\Service\Deferral\DeferredEntryStore
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ForwardedJobRunner::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\ActorForwardedJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredListenerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredEntryStore::class)]
 class ForwardedJobRunnerTest extends TestCase {
 	private IUserSession&MockObject $userSession;
 	private IUserManager&MockObject $userManager;

@@ -25,12 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Service\Export\RowsPdfSection;
 use OCA\OpenRegister\Service\Export\RowsTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Export\RowsPdfSection
- * @uses \OCA\OpenRegister\Service\Export\RowsTable
- */
+#[CoversClass(\OCA\OpenRegister\Service\Export\RowsPdfSection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\RowsTable::class)]
 class RowsPdfSectionTest extends TestCase {
 
 	/**
@@ -96,7 +96,7 @@ class RowsPdfSectionTest extends TestCase {
 	/**
 	 * A table that asks for whole cells prints a long cell whole, still escaped.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 *
 	 * @return void
 	 */

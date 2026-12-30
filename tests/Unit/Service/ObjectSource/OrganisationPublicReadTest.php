@@ -37,6 +37,8 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,24 +47,23 @@ use RuntimeException;
 /**
  * An organisation an app publishes is readable by anyone, its identity facet
  * only; one nobody publishes stays as hidden as before.
- *
- * @covers \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider
- * @covers \OCA\OpenRegister\Event\OrganisationPublicationRequestedEvent
- * @covers \OCA\OpenRegister\Service\ObjectSource\OrganisationPublication
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser
- * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
- * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationListing
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationProjectionParts
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationWrites
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Event\OrganisationPublicationRequestedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationPublication::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationProjectionParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationWrites::class)]
 final class OrganisationPublicReadTest extends TestCase {
 
 	/**

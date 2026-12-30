@@ -111,7 +111,9 @@ if (!isDev) {
 	const isIntegrationCard = (chunk) =>
 		[...chunk.groupsIterable].some((group) =>
 			group.origins.some((origin) =>
-				/[\\/]integrations[\\/]builtin[\\/]/.test(origin.module?.resource ?? ''),
+				/[\\/]integrations[\\/]builtin[\\/]/.test(
+					origin.module?.resource ?? '',
+				),
 			),
 		)
 
@@ -623,9 +625,15 @@ const globalConfig = {
 								// the floating-ui shim was copied into each). A module
 								// one chunk uses stays in it, so the reader's l10n
 								// catalogue, loaded at boot, stays its own small chunk.
+								// The external register card is left out: it is the one
+								// lazy chunk the Dashboard tile loads from this compilation,
+								// and with it in the group it fetched the whole shared chunk
+								// (2.3 MB, most of it already in the tile's own chunks) for a
+								// card that needs NcButton, NcLoadingIcon and axios.
 								test: /[\\/](node_modules|src[\\/]shims)[\\/]/,
 								name: 'lazy-vendor',
-								chunks: 'async',
+								chunks: (chunk) => !chunk.canBeInitial()
+									&& chunk.name !== 'external-register-card',
 								minChunks: 2,
 								enforce: true,
 							},

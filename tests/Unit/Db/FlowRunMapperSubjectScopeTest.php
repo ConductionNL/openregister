@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+ * @spec openspec/specs/flow-runs-subject-scope/spec.md
  */
 
 declare(strict_types=1);

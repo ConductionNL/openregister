@@ -26,14 +26,14 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\OData;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\OData\ODataQueryTranslator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the translator's answers, so a restructuring cannot change one.
- *
- * @covers \OCA\OpenRegister\Search\Service\OData\ODataQueryTranslator
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\OData\ODataQueryTranslator::class)]
 class ODataQueryTranslatorCharacterisationTest extends TestCase {
 
 	/**

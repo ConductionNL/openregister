@@ -97,7 +97,7 @@ final class BindingsInOneMapTest extends TestCase {
 		$owner = [];
 		$twice = [];
 		foreach (self::MAPS as $map) {
-			foreach (array_keys(constant($map . '::BINDINGS')) as $contract) {
+			foreach (array_keys(\OCA\OpenRegister\Tests\Unit\BindingMapOf::of($map)) as $contract) {
 				if (isset($owner[$contract]) === true) {
 					$twice[] = $contract . ' in ' . $owner[$contract] . ' and ' . $map;
 					continue;
@@ -117,10 +117,21 @@ final class BindingsInOneMapTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryIntegrationsServiceImplementsItsContract(): void {
-		foreach (IntegrationWiring::BINDINGS as $contract => $service) {
+		foreach (IntegrationWiring::bindings() as $contract => $service) {
 			$this->assertTrue(is_a($service, $contract, true), $service . ' implements ' . $contract);
 		}
 	}//end testEveryIntegrationsServiceImplementsItsContract()
+
+	/**
+	 * The audit entry writer port is bound by Compliance, next to the writer's other two ports.
+	 *
+	 * @return void
+	 */
+	public function testTheAuditEntryWriterIsBoundByCompliance(): void {
+		$contract = \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class;
+		$this->assertSame(\OCA\OpenRegister\Service\Audit\AuditEntryWriter::class, ComplianceServiceBindings::BINDINGS[$contract]);
+		$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
+	}//end testTheAuditEntryWriterIsBoundByCompliance()
 
 	/**
 	 * The link services are bound by Integrations, the area whose work they do.
@@ -135,8 +146,8 @@ final class BindingsInOneMapTest extends TestCase {
 			\OCA\OpenRegister\Service\XwikiLinkServiceInterface::class => \OCA\OpenRegister\Service\XwikiLinkService::class,
 		];
 		foreach ($moved as $contract => $service) {
-			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
-			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+			$this->assertSame($service, IntegrationWiring::bindings()[$contract]);
+			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 	}//end testTheLinkServicesAreBoundByIntegrations()
 
@@ -153,8 +164,8 @@ final class BindingsInOneMapTest extends TestCase {
 			\OCA\OpenRegister\Service\Credential\ProviderCatalogueInterface::class         => \OCA\OpenRegister\Service\Credential\ProviderCatalogue::class,
 		];
 		foreach ($moved as $contract => $service) {
-			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
-			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+			$this->assertSame($service, IntegrationWiring::bindings()[$contract]);
+			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 	}//end testTheCredentialServicesAreBoundByIntegrations()
 
@@ -173,26 +184,27 @@ final class BindingsInOneMapTest extends TestCase {
 			\OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface::class               => \OCA\OpenRegister\Service\Sync\SourceFetcherRegistry::class,
 		];
 		foreach ($moved as $contract => $service) {
-			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
-			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+			$this->assertSame($service, IntegrationWiring::bindings()[$contract]);
+			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 	}//end testTheOtherIntegrationServicesAreBoundByIntegrations()
 
 	/**
-	 * The bindings whose contract counts to Core stay in ContractBindings.
+	 * The deep-link and relation-cleanup bindings are bound by Integrations, which owns their services.
 	 *
-	 * Their contracts are Core files outside lib/Kernel/Contracts, so IntegrationWiring
-	 * naming them would be a new module edge to a non-Kernel component (ADR-013 rule 1).
+	 * Their contracts count to Kernel (scripts/component-map.csv), so IntegrationWiring may name
+	 * them, and ContractBindings (Configuration) no longer names the Integrations services.
 	 *
 	 * @return void
 	 */
-	public function testTheBindingsOfCoreContractsStayInContractBindings(): void {
-		$kept = [
+	public function testTheDeepLinkAndCleanupBindingsAreBoundByIntegrations(): void {
+		$moved = [
 			\OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface::class      => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
 			\OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface::class => \OCA\OpenRegister\Service\ObjectRelationCleanupService::class,
 		];
-		foreach ($kept as $contract => $service) {
-			$this->assertSame($service, ContractBindings::BINDINGS[$contract]);
+		foreach ($moved as $contract => $service) {
+			$this->assertSame($service, IntegrationWiring::bindings()[$contract]);
+			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
-	}//end testTheBindingsOfCoreContractsStayInContractBindings()
+	}//end testTheDeepLinkAndCleanupBindingsAreBoundByIntegrations()
 }//end class

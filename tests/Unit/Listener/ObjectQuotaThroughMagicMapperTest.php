@@ -51,6 +51,7 @@ use RuntimeException;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 
 /**
  * Live (5 Oct): cap 2, three creates, three 201s. The count went through
@@ -137,9 +138,7 @@ class ObjectQuotaThroughMagicMapperTest extends TestCase {
 			)
 		);
 		foreach (['tableHandler' => $tables, 'searchHandler' => $search] as $property => $value) {
-			$reflection = new \ReflectionProperty(MagicMapper::class, $property);
-			$reflection->setAccessible(true);
-			$reflection->setValue($mapper, $value);
+			MagicMapperFields::set(name: $property, mapper: $mapper, value: $value);
 		}
 
 		return new ObjectQuotaListener(

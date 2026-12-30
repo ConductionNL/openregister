@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Closure;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Exists;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Minus;
@@ -70,8 +71,36 @@ final class PlanJoins {
 			return $this->minus(minus: $node);
 		}
 
+		if ($node instanceof Exists) {
+			return $this->exists(exists: $node);
+		}
+
 		return $this->joined(join: $node);
 	}//end compile()
+
+	/**
+	 * The left scan's rows that have a visible match on the right, under the left scan's alias.
+	 *
+	 * Without pairs a row is kept when the right side yields any row at all.
+	 *
+	 * @param Exists $exists The exists.
+	 *
+	 * @return CompiledScan|null The matching rows as a derived table, or null when a side cannot be compiled.
+	 *
+	 * @throws InvalidPlan When the left side is not a single scan, or a column is not composable.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-E.2
+	 */
+	private function exists(Exists $exists): ?CompiledScan {
+		$scan  = self::leftScan(minus: $exists);
+		$left  = ($this->source)($scan);
+		$right = ($this->source)($exists->right);
+		if ($left === null || $right === null) {
+			return null;
+		}
+
+		return $this->withoutMatches(minus: $exists, sides: [$left, $right, $scan->alias]);
+	}//end exists()
 
 	/**
 	 * Two sources joined on their pairs of equal columns; each side keeps its own scan rules.
@@ -117,17 +146,17 @@ final class PlanJoins {
 	}//end minus()
 
 	/**
-	 * The left side of a Minus, which must be a single scan for now.
+	 * The left side of a Minus or an Exists, which must be a single scan for now.
 	 *
-	 * @param Minus $minus The minus.
+	 * @param Minus|Exists $minus The minus or exists.
 	 *
 	 * @return Scan The left scan.
 	 *
 	 * @throws InvalidPlan When the left side is not a single scan.
 	 */
-	private static function leftScan(Minus $minus): Scan {
+	private static function leftScan(Minus|Exists $minus): Scan {
 		if ($minus->left instanceof Scan === false) {
-			throw new InvalidPlan(message: 'The plan composer composes a Minus over a single scan only, for now');
+			throw new InvalidPlan(message: 'The plan composer composes a Minus or an Exists over a single scan only, for now');
 		}
 
 		return $minus->left;
@@ -150,23 +179,38 @@ final class PlanJoins {
 	}//end unlessUncompiled()
 
 	/**
-	 * The left rows that have no match on the right, as a derived table under the left scan's alias.
+	 * The left rows that have no match on the right (Minus) or a match (Exists), as a derived table under the left scan's alias.
 	 *
-	 * @param Minus                                    $minus The minus, with its pairs.
+	 * @param Minus|Exists                              $minus The minus or exists, with its pairs.
 	 * @param array{CompiledScan, CompiledScan, string} $sides The compiled left and right sides, and the left alias.
 	 *
 	 * @return CompiledScan The remaining rows.
 	 *
 	 * @throws InvalidPlan When a column is not composable.
 	 */
-	private function withoutMatches(Minus $minus, array $sides): CompiledScan {
+	private function withoutMatches(Minus|Exists $minus, array $sides): CompiledScan {
 		[$left, $right, $leftAlias] = $sides;
 		$alias = $this->dialect->quoted(column: $leftAlias);
-		$sql   = '(SELECT '.$alias.'.* FROM '.$left->sql.' WHERE NOT EXISTS (SELECT 1 FROM '.$right->sql;
+		$sql   = '(SELECT '.$alias.'.* FROM '.$left->sql.' WHERE '.self::existence(node: $minus).' (SELECT 1 FROM '.$right->sql;
 		$sql  .= ' WHERE '.$this->joinCondition(pairs: $minus->pairs).')) AS '.$alias;
 
 		return new CompiledScan(sql: $sql, bindings: array_merge($left->bindings, $right->bindings));
 	}//end withoutMatches()
+
+	/**
+	 * EXISTS for an Exists, NOT EXISTS for a Minus.
+	 *
+	 * @param Minus|Exists $node The node.
+	 *
+	 * @return string
+	 */
+	private static function existence(Minus|Exists $node): string {
+		if ($node instanceof Exists) {
+			return 'EXISTS';
+		}
+
+		return 'NOT EXISTS';
+	}//end existence()
 
 	/**
 	 * The keyword of a join, with its spaces.

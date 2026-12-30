@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  * afterAll. The page's own total is read from the "Showing x of y" summary, so
  * the test does not depend on what else the instance holds.
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'

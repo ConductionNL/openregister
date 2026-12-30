@@ -26,15 +26,15 @@ use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each query, as the builder calls it records; parameters show as ":value[:type]".
- *
- * @covers \OCA\OpenRegister\Service\MailTableQueries
- * @covers \OCA\OpenRegister\Service\MailboxPage
  */
+#[CoversClass(\OCA\OpenRegister\Service\MailTableQueries::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MailboxPage::class)]
 class MailTableQueriesTest extends TestCase {
 
 	/**

@@ -32,17 +32,18 @@ use OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder;
 use OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException;
 use OCA\OpenRegister\Service\Connection\ConnectionRegistryReader;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the connection report's content.
- *
- * @covers \OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder
- * @covers \OCA\OpenRegister\Service\Connection\ConnectionHealthParts
- * @covers \OCA\OpenRegister\Service\Connection\ConnectionRunWindow
- * @uses   \OCA\OpenRegister\Service\Connection\ConnectionHealthReport
- * @uses \OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionHealthParts::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionRunWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionHealthReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException::class)]
 final class ConnectionHealthReportBuilderTest extends TestCase {
 
 	/**
@@ -191,6 +192,29 @@ final class ConnectionHealthReportBuilderTest extends TestCase {
 		);
 		$this->assertContains('No scheduled pulls ran in this period.', $report->lines);
 	}//end testASynchronizationThatStoppedRunning()
+
+	/**
+	 * The lookback includes a run that started at its first second and leaves out one that started at its end.
+	 *
+	 * @return void
+	 */
+	public function testTheLookbackIncludesItsStartAndExcludesItsEnd(): void {
+		$atStart = $this->build(
+			array_merge(
+				$this->names(),
+				['synchronization_run' => [$this->runRow(sync: 'sync-1', status: 'success', started: '2026-11-12T07:00:00+00:00')]]
+			)
+		);
+		$this->assertNotContains('No scheduled pulls ran in this period.', $atStart->lines);
+
+		$atEnd = $this->build(
+			array_merge(
+				$this->names(),
+				['synchronization_run' => [$this->runRow(sync: 'sync-1', status: 'success', started: self::NOW)]]
+			)
+		);
+		$this->assertContains('No scheduled pulls ran in this period.', $atEnd->lines);
+	}//end testTheLookbackIncludesItsStartAndExcludesItsEnd()
 
 	/**
 	 * A run still running after six hours is stuck; one running for five is not.

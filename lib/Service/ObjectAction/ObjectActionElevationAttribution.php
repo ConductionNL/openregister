@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\ElevationAttributionInterface;
 /**
  * Answers the audit trail's elevation question from the request-scoped frame the action run opened.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 final class ObjectActionElevationAttribution implements ElevationAttributionInterface {
 
@@ -41,14 +41,12 @@ final class ObjectActionElevationAttribution implements ElevationAttributionInte
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionElevationScope is the request-scoped frame the run opened.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	#[\Override]
 	public function attributionFor(AuditTrail $row): ?array {
 		return ObjectActionElevationScope::attributionFor(
-			registerId: $row->getRegister(),
-			schemaId: $row->getSchema(),
-			verb: (string)$row->getAction()
+			write: new ElevatedWrite(schemaId: $row->getSchema(), registerId: $row->getRegister(), verb: (string)$row->getAction())
 		);
 	}//end attributionFor()
 }//end class

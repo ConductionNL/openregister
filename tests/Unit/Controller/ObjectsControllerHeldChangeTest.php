@@ -40,7 +40,7 @@ use ReflectionMethod;
 /**
  * The create, update and patch actions share one refusal mapping; this drives it directly.
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
  */
 class ObjectsControllerHeldChangeTest extends TestCase {
 

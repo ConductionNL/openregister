@@ -92,9 +92,24 @@ class ContentReportRemovalListener implements IEventListener {
 			return;
 		}
 
-		// The removal record names the copy, which is the half of the
-		// requirement the report row alone does not satisfy: somebody
-		// reading the TRAIL has to be able to get to the evidence too.
+		$this->recordRemoval(object: $object, copies: $copies);
+	}//end onObjectDeleted()
+
+	/**
+	 * Write the removal record that names the copies taken at filing time.
+	 *
+	 * The removal record names the copy, which is the half of the
+	 * requirement the report row alone does not satisfy: somebody
+	 * reading the TRAIL has to be able to get to the evidence too.
+	 *
+	 * @param ObjectEntity      $object The removed object.
+	 * @param array<int, mixed> $copies The copies named on its reports.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function recordRemoval(ObjectEntity $object, array $copies): void {
 		$this->auditTrail->writeObjectEvent(
 			entry: new ObjectAuditEntry(
 				object: $object,
@@ -105,7 +120,7 @@ class ContentReportRemovalListener implements IEventListener {
 				]
 			)
 		);
-	}//end onObjectDeleted()
+	}//end recordRemoval()
 
 	/**
 	 * Warn that the copies could not be named; the removal itself stands.

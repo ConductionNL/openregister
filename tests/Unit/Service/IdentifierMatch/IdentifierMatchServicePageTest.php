@@ -29,16 +29,16 @@ use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService
- * @uses   \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions
- * @uses   \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads
- */
+#[CoversClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads::class)]
 class IdentifierMatchServicePageTest extends TestCase {
 
 	/**

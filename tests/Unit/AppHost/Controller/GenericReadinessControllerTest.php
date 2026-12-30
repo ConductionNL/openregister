@@ -20,15 +20,15 @@ use OCA\OpenRegister\AppHost\Controller\GenericReadinessController;
 use OCA\OpenRegister\AppHost\Observability\StorageHealthChecks;
 use OCP\App\IAppManager;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Ready once migrations ran and the database answers; 503 with one reason otherwise; a check that cannot tell is not ready.
- *
- * @covers \OCA\OpenRegister\AppHost\Controller\GenericReadinessController
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Controller\GenericReadinessController::class)]
 final class GenericReadinessControllerTest extends TestCase {
 
 	private IAppManager&MockObject $apps;

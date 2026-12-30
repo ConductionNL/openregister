@@ -38,29 +38,30 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Page links on AuditTrailController::objectLogs() for an administrator.
- *
- * @covers \OCA\OpenRegister\Controller\AuditTrailController
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailLog
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailMappers
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailPlatform
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailReaders
- * @uses \OCA\OpenRegister\Controller\Support\ResultWindow
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailQuery
- * @uses   \OCA\OpenRegister\Service\Audit\TrailPageOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
+#[CoversClass(\OCA\OpenRegister\Controller\AuditTrailController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailLog::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ResultWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TrailPageOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 class AuditTrailObjectLogsPageLinksTest extends TestCase {
 	use AdminFollowsGroups;
 

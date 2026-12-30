@@ -27,13 +27,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
 use OCA\OpenRegister\Service\Flow\Timer\ServiceHours;
 use OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @covers \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
 class ServiceHoursGoldenTest extends TestCase {
 
 	/**

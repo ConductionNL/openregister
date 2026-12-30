@@ -22,10 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use Opis\JsonSchema\Parsers\Drafts\Draft06;
-use Opis\JsonSchema\Parsers\Drafts\Draft07;
-use Opis\JsonSchema\Parsers\Drafts\Draft201909;
-use Opis\JsonSchema\Parsers\Drafts\Draft202012;
 use Opis\JsonSchema\Parsers\SchemaParser;
 use Opis\JsonSchema\Parsers\Vocabulary;
 
@@ -45,50 +41,10 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 	#[\Override]
 	protected function getDrafts(?Vocabulary $extraVocabulary): array {
 		return [
-			'06' => new class($extraVocabulary) extends Draft06 {
-				/**
-				 * The draft's keyword parsers with the exact multipleOf parser.
-				 *
-				 * @return array<array-key, \Opis\JsonSchema\Parsers\KeywordParser> The keyword parsers.
-				 */
-				#[\Override]
-				protected function getKeywordParsers(): array {
-					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
-				}
-			},
-			'07' => new class($extraVocabulary) extends Draft07 {
-				/**
-				 * The draft's keyword parsers with the exact multipleOf parser.
-				 *
-				 * @return array<array-key, \Opis\JsonSchema\Parsers\KeywordParser> The keyword parsers.
-				 */
-				#[\Override]
-				protected function getKeywordParsers(): array {
-					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
-				}
-			},
-			'2019-09' => new class($extraVocabulary) extends Draft201909 {
-				/**
-				 * The draft's keyword parsers with the exact multipleOf parser.
-				 *
-				 * @return array<array-key, \Opis\JsonSchema\Parsers\KeywordParser> The keyword parsers.
-				 */
-				#[\Override]
-				protected function getKeywordParsers(): array {
-					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
-				}
-			},
-			'2020-12' => new class($extraVocabulary) extends Draft202012 {
-				/**
-				 * The draft's keyword parsers with the exact multipleOf parser.
-				 *
-				 * @return array<array-key, \Opis\JsonSchema\Parsers\KeywordParser> The keyword parsers.
-				 */
-				#[\Override]
-				protected function getKeywordParsers(): array {
-					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
-				}
-			},
+			'06'      => new ExactDecimalDraft06(extraVocabulary: $extraVocabulary),
+			'07'      => new ExactDecimalDraft07(extraVocabulary: $extraVocabulary),
+			'2019-09' => new ExactDecimalDraft201909(extraVocabulary: $extraVocabulary),
+			'2020-12' => new ExactDecimalDraft202012(extraVocabulary: $extraVocabulary),
 		];
 	}//end getDrafts()
 }//end class

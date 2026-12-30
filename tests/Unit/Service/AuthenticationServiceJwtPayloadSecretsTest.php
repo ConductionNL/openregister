@@ -8,6 +8,7 @@
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\AuthenticationService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use Twig\Loader\ArrayLoader;
@@ -15,9 +16,8 @@ use Twig\Loader\ArrayLoader;
 /**
  * Pins SEC-SVC-4: the JWT payload template sees the configuration without any
  * credential-bearing key, and sees every other key.
- *
- * @covers \OCA\OpenRegister\Service\AuthenticationService
  */
+#[CoversClass(\OCA\OpenRegister\Service\AuthenticationService::class)]
 class AuthenticationServiceJwtPayloadSecretsTest extends TestCase {
 
 	/**

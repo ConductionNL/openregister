@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -28,6 +28,7 @@
  *
  * @spec openspec/specs/schema-import/spec.md
  */
+
 import { expect, test } from '@playwright/test'
 import { execSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'

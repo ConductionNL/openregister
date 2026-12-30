@@ -1,4 +1,4 @@
-/**
+/*!
  * The organisation modal's remove-member confirmation: opening it for a
  * member, refusing without an organisation or member, and cancelling it.
  * Runs on the options object against a synthetic `this`.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditOrganisation from './EditOrganisation.vue'
 
 jest.mock('../../store/store.js', () => ({

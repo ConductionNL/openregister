@@ -41,6 +41,8 @@ use OCA\OpenRegister\Service\ObjectSource\TalkObjectSourceProvider;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -96,19 +98,18 @@ class DeckTalkSourcesGoldenTestBag {
 
 /**
  * The Deck and Talk object sources, recorded.
- *
- * @covers \OCA\OpenRegister\Service\ObjectSource\DeckObjectSourceProvider
- * @covers \OCA\OpenRegister\Service\ObjectSource\TalkObjectSourceProvider
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\ObjectSource\AtomMoment
- * @uses \OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge
- * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
- * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedTable
- * @uses \OCA\OpenRegister\Service\ObjectSource\TalkRoomViewer
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\DeckObjectSourceProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\TalkObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\AtomMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TalkRoomViewer::class)]
 class DeckTalkSourcesGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/deck-talk-sources-golden.json';

@@ -22,6 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\Files\BackgroundJob\CronExtractionRun;
 use OCA\OpenRegister\Files\BackgroundJob\CronFileTextExtractionJob;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -29,10 +31,9 @@ use ReflectionMethod;
 
 /**
  * Golden outcome lines of the cron text extraction job.
- *
- * @covers \OCA\OpenRegister\Files\BackgroundJob\CronFileTextExtractionJob
- * @uses \OCA\OpenRegister\Files\BackgroundJob\CronExtractionRun
  */
+#[CoversClass(\OCA\OpenRegister\Files\BackgroundJob\CronFileTextExtractionJob::class)]
+#[UsesClass(\OCA\OpenRegister\Files\BackgroundJob\CronExtractionRun::class)]
 final class CronFileTextExtractionOutcomeGoldenTest extends TestCase {
 
 	/**

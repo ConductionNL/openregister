@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IAppConfig;
  * @category Service
  * @package  OCA\OpenRegister\Service\Anonymisation
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
  */
 final class DetectorVersionHistory {
 
@@ -53,7 +53,7 @@ final class DetectorVersionHistory {
 	 *
 	 * @param IAppConfig $appConfig Where the history is kept.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -69,7 +69,7 @@ final class DetectorVersionHistory {
 	 *
 	 * @return DetectorVersion The record with its `changedAt`.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
 	 */
 	public function observe(string $backend, DetectorVersion $record, string $now): DetectorVersion {
 		$all     = $this->all();
@@ -97,7 +97,7 @@ final class DetectorVersionHistory {
 	 *
 	 * @return array<int, array{record: array<string, mixed>, firstSeen: string}>
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
 	 */
 	public function entries(string $backend): array {
 		return ($this->all()[$backend] ?? []);
@@ -120,16 +120,27 @@ final class DetectorVersionHistory {
 				continue;
 			}
 
-			$all[$backend] = array_values(
-				array_filter(
-					$entries,
-					static fn (mixed $entry): bool => is_array($entry) === true
-						&& is_array($entry['record'] ?? null) === true
-						&& is_string($entry['firstSeen'] ?? null) === true
-				)
-			);
+			$all[$backend] = self::wellFormed(entries: $entries);
 		}
 
 		return $all;
 	}//end all()
+
+	/**
+	 * The entries of one backend that hold a record and the moment it was first seen; others are dropped.
+	 *
+	 * @param array<mixed> $entries The stored entries.
+	 *
+	 * @return array<int, array{record: array<string, mixed>, firstSeen: string}>
+	 */
+	private static function wellFormed(array $entries): array {
+		return array_values(
+			array_filter(
+				$entries,
+				static fn (mixed $entry): bool => is_array($entry) === true
+					&& is_array($entry['record'] ?? null) === true
+					&& is_string($entry['firstSeen'] ?? null) === true
+			)
+		);
+	}//end wellFormed()
 }//end class

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
  * Declares only what callers outside the component use; the rest of the
  * class stays its own.
  */
-interface GitLabHandlerInterface {
+interface GitLabHandlerInterface extends GitLabFileReaderInterface {
 
 	/**
 	 * Get the configured GitLab API base URL
@@ -59,39 +59,6 @@ interface GitLabHandlerInterface {
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
 	public function getBranches(int $projectId): array;
-
-	/**
-	 * Get file content from a project
-	 *
-	 * @param int $projectId GitLab project ID
-	 * @param string $path File path in project
-	 * @param string $ref Branch or tag name (default: main)
-	 *
-	 * @return array Decoded JSON content
-	 * @throws \Exception If file cannot be fetched or parsed
-	 *
-	 * @since 0.2.10
-	 *
-	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
-	 */
-	public function getFileContent(int $projectId, string $path, string $ref = 'main'): array;
-
-	/**
-	 * Get project information by namespace/project path
-	 *
-	 * Converts owner/repo format to GitLab project ID
-	 *
-	 * @param string $namespace Project namespace (username or group)
-	 * @param string $project Project name
-	 *
-	 * @return array Project information including ID
-	 * @throws \Exception If project not found
-	 *
-	 * @since 0.2.10
-	 *
-	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
-	 */
-	public function getProjectByPath(string $namespace, string $project): array;
 
 	/**
 	 * List OpenRegister configuration files in a project directory, read from the repository tree.

@@ -1,0 +1,13 @@
+{
+  "change": "broker-refusal-audit",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17231,
+  "feature_branch": "feature/17231/broker-app-and-owner-fail-closed",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "Confirm the nonce refusal and the fail-closed vault owner are already built", "status": "done"},
+    {"id": 2, "title": "Log a nonce refusal and test it", "status": "done"}
+  ]
+}

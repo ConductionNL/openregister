@@ -394,6 +394,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			\OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface::class => $this->partyService(),
 			ObjectOperationsInterface::class => $this->objectLayer(),
 			ContactLinkMapperInterface::class => $this->contactLinks(),
+			\OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkPresenceInterface::class => new \OCA\OpenRegister\Db\ContactLink\PartyLinkPresence(links: $this->contactLinks()),
 			ICommentsManager::class   => $this->commentsManager(),
 			ObjectReadStateMapperInterface::class => $this->readStateMapper(),
 			\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class => $this->readStateReader(),
@@ -404,9 +405,11 @@ abstract class ExampleSetTestCase extends TestCase {
 			TaskAuditMapperInterface::class => $this->taskAuditMapper(),
 			\OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface::class => new \OCA\OpenRegister\Service\Task\TaskSeeds(
 				tasks: $this->taskService(),
-				mapper: $this->taskMapper(),
-				audit: $this->taskAuditMapper(),
-				calendar: $this->taskProjector(),
+				rows: new \OCA\OpenRegister\Service\Task\TaskSeedRows(
+					mapper: $this->taskMapper(),
+					audit: $this->taskAuditMapper(),
+					calendar: $this->taskProjector()
+				),
 				runs: new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->flowRunMapper(), flows: $this->flowMapper())
 			),
 			\OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface::class => new \OCA\OpenRegister\Service\Case\CasePlanSeeds(
@@ -423,6 +426,9 @@ abstract class ExampleSetTestCase extends TestCase {
 			ExampleSetTalkStore::class => $this->talkStore(),
 			TalkLinkMapperInterface::class => $this->talkLinkMapper(),
 			AuditTrailMapperInterface::class => $this->auditTrailMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\Audit\ObjectActionsInterface::class => $this->auditTrailMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface::class => $this->auditTrailMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface::class => $this->auditTrailMapper(),
 			\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class => new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($this->auditTrailMapper()),
 			TimelineEntryMapper::class => $this->timelineEntryMapper(),
 			TimelineKindService::class => $this->timelineKindService(),
@@ -1007,7 +1013,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			return $entry;
 		});
 		$mapper->method('findForObject')->willReturnCallback(
-			fn (string $objectUuid, ?string $visibility = null, int $limit = 50, int $offset = 0): array => array_values(
+			fn (string $objectUuid): array => array_values(
 				array_filter($this->timelineEntries, static fn (TimelineEntry $row): bool => $row->getObjectUuid() === $objectUuid)
 			)
 		);
@@ -1162,7 +1168,8 @@ abstract class ExampleSetTestCase extends TestCase {
 			$found = $find('stacks', 'board', $board, $title);
 			return $found !== null ? ['id' => $found, 'created' => false] : ['id' => $add('stacks', ['board' => $board, 'title' => $title]), 'created' => true];
 		});
-		$store->method('label')->willReturnCallback(function (int $board, string $title, string $color) use ($find, $add): array {
+		$store->method('label')->willReturnCallback(function (int $board, array $label) use ($find, $add): array {
+			[$title, $color] = [$label['title'], $label['color']];
 			$found = $find('labels', 'board', $board, $title);
 			return $found !== null ? ['id' => $found, 'created' => false] : ['id' => $add('labels', ['board' => $board, 'title' => $title, 'color' => $color]), 'created' => true];
 		});
@@ -1238,7 +1245,8 @@ abstract class ExampleSetTestCase extends TestCase {
 	private function casePlans(): CasePlanService {
 		$service = $this->createMock(CasePlanService::class);
 		$service->method('ensureItems')->willReturnCallback(
-			function (string $objectUuid, ?int $registerId, ?int $schemaId, array $definition, array $history, string $app): array {
+			function (\OCA\OpenRegister\Service\Case\CaseAnchor $anchor, array $definition, array $history, string $app): array {
+				$objectUuid = $anchor->objectUuid;
 				$this->casePlanActors[] = $app;
 				$created = [];
 				$walk    = function (array $nodes) use (&$walk, &$created, $objectUuid): void {
@@ -1483,7 +1491,7 @@ abstract class ExampleSetTestCase extends TestCase {
 	private function readStateReader(): \OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface {
 		$reader = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
 		$reader->method('markSeen')->willReturnCallback(
-			function (string $userId, string $objectUuid, ?string $register = null, ?string $schema = null, ?\DateTime $seenAt = null): void {
+			function (string $userId, string $objectUuid, ?string $register=null, ?string $schema=null, ?\DateTime $seenAt=null): void {
 				$this->readStates[$userId.' '.$objectUuid] = ($seenAt ?? new \DateTime());
 			}
 		);

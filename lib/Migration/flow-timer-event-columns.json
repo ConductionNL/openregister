@@ -1,0 +1,42 @@
+{
+    "columns_by_table": {
+        "openregister_flow_timers": {
+            "roll_to_working_day": [
+                "string",
+                {
+                    "notnull": false,
+                    "length": 16
+                },
+                "Added roll_to_working_day to openregister_flow_timers"
+            ],
+            "unrolled_at": [
+                "datetime",
+                {
+                    "notnull": false
+                }
+            ],
+            "rolled_by": [
+                "string",
+                {
+                    "notnull": false,
+                    "length": 255
+                }
+            ]
+        },
+        "openregister_flow_timer_events": {
+            "unrolled_at": [
+                "datetime",
+                {
+                    "notnull": false
+                }
+            ],
+            "rolled_by": [
+                "string",
+                {
+                    "notnull": false,
+                    "length": 255
+                }
+            ]
+        }
+    }
+}

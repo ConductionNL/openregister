@@ -20,14 +20,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\RelatedObjectSet;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * withFallback: only missing rows are added, and only those the filter admits.
- *
- * @covers \OCA\OpenRegister\Service\Object\RelatedObjectSet
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelatedObjectSet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class RelatedObjectSetFallbackTest extends TestCase {
 
 	/**

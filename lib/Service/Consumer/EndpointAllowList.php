@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\IUser;
  * Empty lists allow every authenticated user; otherwise the user must be named
  * (uid or e-mail address) or be in one of the groups.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class EndpointAllowList {
 
@@ -40,7 +40,7 @@ class EndpointAllowList {
 	 *
 	 * @param IGroupManager|null $groupManager Group lookups; without it only the users list can admit.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function __construct(
 		private readonly ?IGroupManager $groupManager = null,
@@ -57,7 +57,7 @@ class EndpointAllowList {
 	 *
 	 * @throws AuthenticationException When the user is in neither list.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function assertAdmits(IUser $user, EndpointAudience $audience): void {
 		if ($audience->isOpen() === true) {
@@ -83,7 +83,7 @@ class EndpointAllowList {
 	 *
 	 * @return array<string> The group ids.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function groupIds(IUser $user): array {
 		if ($this->groupManager === null) {

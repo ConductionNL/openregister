@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 /**
  * The mappers and repositories of the import preview API.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ImportPreviewMappers {
 	/**
@@ -39,7 +39,7 @@ final class ImportPreviewMappers {
 	 * @param ImportPreviewRowMapperInterface $rowMapper      Per-row decision persistence.
 	 * @param RegisterMapperInterface         $registerMapper Register lookup.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly ImportPreviewMapperInterface $previewMapper,

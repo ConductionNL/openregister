@@ -34,24 +34,21 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifier
- * @covers \OCA\OpenRegister\BackgroundJob\ExternalGrantLapseJob
- * @uses \OCA\OpenRegister\Service\Rbac\ExternalGrantGuard
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\LapseWindow
- * @uses \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
- * @uses   \OCA\OpenRegister\Service\Rbac\LapseWindow
- * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses   \OCA\OpenRegister\Service\Rbac\RbacChecks
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifier::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ExternalGrantLapseJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExternalGrantGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\LapseWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacChecks::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExternalGrantLapseNotifierTest extends TestCase {
 
 	/**

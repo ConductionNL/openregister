@@ -106,6 +106,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GrantObject;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\SchemaGrantEvaluator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -222,13 +223,13 @@ class RbacComprehensiveTest extends TestCase {
 	/**
 	 * Test all 64 RBAC scenarios systematically
 	 *
-	 * @dataProvider rbacScenarioProvider
 	 * @param string $schemaType Schema configuration type
 	 * @param string $userType User/group type
 	 * @param string $operation CRUD operation
 	 * @param bool $expectedResult Expected permission result
 	 * @param string $description Test description
 	 */
+	#[DataProvider('rbacScenarioProvider')]
 	public function testRbacScenario(
 		string $schemaType,
 		string $userType,
@@ -270,9 +271,8 @@ class RbacComprehensiveTest extends TestCase {
 
 	/**
 	 * Test owner privilege override across all schema types
-	 *
-	 * @dataProvider ownerPrivilegeProvider
 	 */
+	#[DataProvider('ownerPrivilegeProvider')]
 	public function testOwnerPrivilegeOverride(
 		string $schemaType,
 		string $userType,

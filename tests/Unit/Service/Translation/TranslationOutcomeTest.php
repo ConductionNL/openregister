@@ -20,11 +20,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Translation;
 
 use OCA\OpenRegister\Service\Translation\TranslationOutcome;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Translation\TranslationOutcome
- */
+#[CoversClass(\OCA\OpenRegister\Service\Translation\TranslationOutcome::class)]
 class TranslationOutcomeTest extends TestCase {
 
 	/**

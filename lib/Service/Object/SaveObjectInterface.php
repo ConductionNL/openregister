@@ -28,8 +28,7 @@ namespace OCA\OpenRegister\Service\Object;
  */
 interface SaveObjectInterface extends
 	SaveObjectRelationScannerInterface,
-	SaveObjectWriterInterface,
-	SaveObjectRelatedUpdateGuardInterface,
+	SaveObjectWriteBackInterface,
 	SaveObjectUpdaterInterface,
 	SaveObjectRunStateInterface,
 	SaveObjectDefaultsInterface,

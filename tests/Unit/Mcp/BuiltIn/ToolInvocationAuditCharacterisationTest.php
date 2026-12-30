@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget;
 use OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,16 +36,15 @@ use RuntimeException;
 /**
  * Pins what ToolInvocationAudit records for a succeeding invocation, a
  * failing invocation and a failing audit write.
- *
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome
- * @uses \OCA\OpenRegister\Db\AuditTrail
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class ToolInvocationAuditCharacterisationTest extends TestCase
 {
 

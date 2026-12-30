@@ -21,6 +21,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ArchivalHeldBackController;
+use OCA\OpenRegister\Controller\Support\ArchivalHeldBackCaller;
+use OCA\OpenRegister\Controller\Support\ArchivalHeldBackRecords;
+use OCA\OpenRegister\Controller\Support\ArchivalHeldBackServices;
 use OCA\OpenRegister\Service\Archival\DestructionDryRun;
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use OCP\AppFramework\Http;
@@ -39,6 +42,9 @@ use PHPUnit\Framework\TestCase;
  */
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ArchivalHeldBackController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalHeldBackCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalHeldBackRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalHeldBackServices::class)]
 class ArchivalHeldBackControllerTest extends TestCase {
 
 	/**
@@ -86,12 +92,17 @@ class ArchivalHeldBackControllerTest extends TestCase {
 		);
 
 		$this->controller = new ArchivalHeldBackController(
-			'openregister',
-			$this->createMock(IRequest::class),
-			$this->dryRun,
-			$this->session,
-			$this->groups,
-			$l10n
+			request: $this->createMock(IRequest::class),
+			services: new ArchivalHeldBackServices(
+				caller: new ArchivalHeldBackCaller(
+					userSession: $this->session,
+					groupManager: $this->groups
+				),
+				records: new ArchivalHeldBackRecords(
+					dryRun: $this->dryRun,
+					l10n: $l10n
+				)
+			)
 		);
 	}//end setUp()
 

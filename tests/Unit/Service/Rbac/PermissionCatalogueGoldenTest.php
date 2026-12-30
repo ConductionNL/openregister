@@ -57,7 +57,7 @@ class PermissionCatalogueGoldenTest extends TestCase {
 			$all['read']
 		);
 		$this->assertSame('openregister', $all['delete']['app']);
-		$this->assertSame('readGrants', array_keys($all)[count($all) - 2]);
+		$this->assertSame('noteAs', array_keys($all)[count($all) - 2]);
 		$this->assertSame('publish', array_key_last($all));
 		$this->assertSame(['verb' => 'publish', 'app' => 'opencatalogi', 'description' => 'Publish it.', 'levels' => ['schema'], 'canonical' => false], $all['publish']);
 		$this->assertSame(

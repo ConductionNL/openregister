@@ -219,22 +219,28 @@ class PublicPageResolver {
 	 *
 	 * @return string|null
 	 */
-	private static function publicRouteOf(mixed $page): ?string {
+	private static function publicRouteOf(mixed $page): string|null {
 		if (is_array($page) === false || is_string($page['route'] ?? null) === false) {
 			return null;
 		}
 
-		$config = ($page['config'] ?? []);
-		if (is_array($config) === false || ($config['mode'] ?? null) !== self::PUBLIC_MODE) {
-			return null;
-		}
-
-		if (str_starts_with($page['route'], self::PUBLIC_PREFIX) === false) {
+		if (self::isPublicMode(config: ($page['config'] ?? [])) === false || str_starts_with($page['route'], self::PUBLIC_PREFIX) === false) {
 			return null;
 		}
 
 		return $page['route'];
 	}//end publicRouteOf()
+
+	/**
+	 * Whether a page's config sets the public mode.
+	 *
+	 * @param mixed $config The page's config.
+	 *
+	 * @return bool True when it is an array whose mode is the public mode.
+	 */
+	private static function isPublicMode(mixed $config): bool {
+		return is_array($config) === true && ($config['mode'] ?? null) === self::PUBLIC_MODE;
+	}//end isPublicMode()
 
 	/**
 	 * Whether a manifest route pattern matches a concrete path.
@@ -297,16 +303,23 @@ class PublicPageResolver {
 	 * @return array<string, mixed> The decoded manifest.
 	 */
 	private function loadManifest(string $appId): array {
-		$file = $this->manifestFile(appId: $appId);
-		if ($file === null) {
+		$raw = $this->manifestSource(appId: $appId);
+		if ($raw === null) {
 			return [];
 		}
 
-		$raw = file_get_contents($file);
-		if ($raw === false) {
-			return [];
-		}
+		return $this->decodeManifest(appId: $appId, raw: $raw);
+	}//end loadManifest()
 
+	/**
+	 * The decoded manifest, or [] with a warning when it is not valid JSON.
+	 *
+	 * @param string $appId The app the manifest belongs to.
+	 * @param string $raw   The manifest file's contents.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function decodeManifest(string $appId, string $raw): array {
 		$decoded = json_decode($raw, associative: true);
 		if (is_array($decoded) === false) {
 			$this->manifests->logger->warning('[PublicPageResolver] The manifest of ' . $appId . ' is not valid JSON');
@@ -314,7 +327,28 @@ class PublicPageResolver {
 		}
 
 		return $decoded;
-	}//end loadManifest()
+	}//end decodeManifest()
+
+	/**
+	 * The text of the app's bundled manifest; null when there is none or it cannot be read.
+	 *
+	 * @param string $appId The leaf app id.
+	 *
+	 * @return string|null
+	 */
+	private function manifestSource(string $appId): ?string {
+		$file = $this->manifestFile(appId: $appId);
+		if ($file === null) {
+			return null;
+		}
+
+		$raw = file_get_contents($file);
+		if ($raw === false) {
+			return null;
+		}
+
+		return $raw;
+	}//end manifestSource()
 
 	/**
 	 * The path of the app's readable bundled manifest; null when there is none.

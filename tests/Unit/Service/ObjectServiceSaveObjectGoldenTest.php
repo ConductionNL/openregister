@@ -306,7 +306,7 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 			getHandler: $this->recorder(GetObject::class, 'getHandler', []),
 			permissionHandler: $this->recorder(PermissionHandler::class, 'permissions', []),
 			renderHandler: $this->recorder(RenderObject::class, 'render', [
-				'renderEntity' => function (array $a) use ($case): ObjectEntity {
+				'render' => function (array $a) use ($case): ObjectEntity {
 					if (($case['renderThrows'] ?? false) === true) {
 						throw new Exception('render broke');
 					}
@@ -420,6 +420,17 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 		if ($method === 'permissions.checkPermission' && ($args[2] ?? null) instanceof PermissionCheckOptions) {
 			$options = $args[2];
 			$args    = [$args[0], $args[1], $options->userId, $options->objectOwner, $args[3], $options->object, $options->register];
+		}
+
+		if ($method === 'render.render' && ($args[1] ?? null) instanceof \OCA\OpenRegister\Service\Object\RenderRequest) {
+			// Recorded in renderEntity()'s positional shape, so the golden file stays as it was before render() (#19121).
+			$request = $args[1];
+			$method  = 'render.renderEntity';
+			$args    = [
+				$args[0], $request->selection->extend, $request->path->depth, $request->selection->filter, $request->selection->fields,
+				$request->selection->unset, $request->preloads->registers, $request->preloads->schemas, $request->preloads->objects,
+				$request->path->visitedIds, ($args[2] ?? true), ($args[3] ?? true),
+			];
 		}
 
 		if ($method === 'saveHandler.saveObject') {

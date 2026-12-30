@@ -231,16 +231,21 @@ final class SearchTermNode {
 			return '%' . $escaped . '%';
 		}
 
-		$prefix = '';
-		if ($this->leadingWildcard === true) {
-			$prefix = '%';
-		}
-
-		$suffix = '';
-		if ($this->trailingWildcard === true) {
-			$suffix = '%';
-		}
-
-		return $prefix . $escaped . $suffix;
+		return self::wildcard(open: $this->leadingWildcard) . $escaped . self::wildcard(open: $this->trailingWildcard);
 	}//end likePattern()
+
+	/**
+	 * The LIKE wildcard for one open end of the term, or nothing for a closed end.
+	 *
+	 * @param bool $open Whether that end is open.
+	 *
+	 * @return string `%` or the empty string.
+	 */
+	private static function wildcard(bool $open): string {
+		if ($open === true) {
+			return '%';
+		}
+
+		return '';
+	}//end wildcard()
 }//end class
