@@ -2534,3 +2534,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T12:11:38Z bb-8 end ConductionNL/openregister#22291 FIXED (phpstan DeckCardBackLink), larpinq#1688 APPROVE, openregister#21666 spec change + nextcloud-vue#3848 + stacked filters/View error + files manifest entry
 - 2026-12-30T12:11:38Z bb-8 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/openregister#21666,ConductionNL/openregister#22291,ConductionNL/larpinq#1688,ConductionNL/nextcloud-vue#3848
+- 2026-12-30T12:22:48Z bb-3 end ConductionNL/dossiq#11042 PR #11043 opened (flow runs dialog lists sync runs); ConductionNL/workspace-demo#436 found why pins were dropped (fix 651182a), next failure documented
+- 2026-12-30T12:22:48Z bb-3 run-end 40m reason:other: 45-minute budget used stories:ConductionNL/dossiq#11042,ConductionNL/workspace-demo#436
