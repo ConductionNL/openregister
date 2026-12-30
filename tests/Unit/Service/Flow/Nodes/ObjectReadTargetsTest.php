@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadTargets;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
@@ -40,6 +41,10 @@ use UnexpectedValueException;
  * A slug resolves only inside the register; a numeric id resolves directly; a miss is refused.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeSources::class)]
 final class ObjectReadTargetsTest extends TestCase {
 
 	private RegisterMapperInterface $registers;

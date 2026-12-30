@@ -56,6 +56,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner::class)]
 final class ObjectReadNodeTest extends TestCase {
 
 	/**

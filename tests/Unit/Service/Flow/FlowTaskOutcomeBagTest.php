@@ -24,9 +24,11 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
 use OCA\OpenRegister\Service\Flow\FlowTaskOutcomeBag;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTaskOutcomeBag::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 final class FlowTaskOutcomeBagTest extends TestCase {
 
 	/**

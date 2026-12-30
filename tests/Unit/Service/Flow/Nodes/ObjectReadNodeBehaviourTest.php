@@ -67,6 +67,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadRun::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner::class)]
 class ObjectReadNodeBehaviourTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;

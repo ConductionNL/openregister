@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Flow\FlowStreamWalk;
 use OCA\OpenRegister\Service\Flow\FlowWalkParts;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
@@ -37,6 +38,10 @@ use Symfony\Component\Workflow\Workflow;
  * @spec openspec/specs/flow-parallel-streams/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStreamPassWalker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkParts::class)]
 class FlowStreamPassWalkerTest extends TestCase {
 
 	/**

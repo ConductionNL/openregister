@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskMatchAudit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskRound::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 final class PortalTaskMatchAuditTest extends TestCase {
 
 	public function testTheEntryNamesTheTaskTheRoleTheCaseTheMatchedPartyAndTheCycle(): void {

@@ -53,6 +53,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerChange::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers::class)]
 class FlowRunMigrationTimerFailureBehaviourTest extends TestCase {
 
 	private function timer(string $uuid, string $nodeId): FlowTimer {

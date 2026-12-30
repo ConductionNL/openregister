@@ -84,6 +84,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\FlowStream::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers::class)]
 final class FlowRunMigrationServiceTest extends TestCase {
 
 	private const FLOW = 'flow-1111';

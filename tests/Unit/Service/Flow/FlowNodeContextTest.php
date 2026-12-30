@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGuardClock::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowState::class)]
 final class FlowNodeContextTest extends TestCase {
 
 	/**

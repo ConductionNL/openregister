@@ -58,6 +58,7 @@ use UnexpectedValueException;
 #[CoversClass(\OCA\OpenRegister\Service\Sync\SourceHarvester::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\SourceHarvestRefused::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SourceSyncLedger::class)]
 class HarvestSourceNodeTest extends TestCase {
 
 	/** @var SourceMapperInterface&MockObject */

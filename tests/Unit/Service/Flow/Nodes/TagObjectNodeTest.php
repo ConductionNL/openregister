@@ -73,6 +73,7 @@ use UnexpectedValueException;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TagPorts::class)]
 class TagObjectNodeTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;

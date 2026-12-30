@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowState::class)]
 final class FlowStoredContextTest extends TestCase {
 
 	/**

@@ -53,6 +53,7 @@ use stdClass;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAdvanceRecording::class)]
 final class FlowRunAdvancerResolutionGoldenTest extends TestCase {
 	/**
 	 * The flow locator.
