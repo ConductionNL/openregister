@@ -119,30 +119,10 @@ final class TransitionEngineParts {
 		$this->permission = new LifecycleCallerPermission(permissionHandler: $services->permissionHandler, userSession: $platform->userSession);
 		$this->words      = new LifecycleActionWords(l10nFactory: $platform->l10nFactory);
 		$this->inputs     = new TransitionInputs();
-		$this->announcer  = new TransitionAnnouncer(
-			eventDispatcher: $dispatch->eventDispatcher,
-			userSession: $platform->userSession,
-			writeBoundary: $dispatch->writeBoundary,
-			scope: new TransitionEventScope(
-				registerMapper: $subjects->catalog->registers(),
-				schemaMapper: $subjects->catalog->schemas(),
-				appConfig: $platform->appConfig,
-				logger: $platform->logger
-			),
-			logger: $platform->logger
-		);
+		$this->announcer  = self::announcer(services: $services);
 
 		$announce = $this->announcer->announce(...);
-		$this->providerMode = new LifecycleProviderMode(
-			move: new LifecycleProviderMove(
-				registry: $dispatch->providerRegistry,
-				objectService: $subjects->objectService,
-				userSession: $platform->userSession,
-				logger: $platform->logger
-			),
-			inputs: $this->inputs,
-			announce: $announce
-		);
+		$this->providerMode = $this->newProviderMode(services: $services, announce: $announce);
 		$this->graphMode    = new LifecycleGraphMode(
 			candidates: new LifecycleGraphCandidates(
 				objectService: $subjects->objectService,
@@ -154,4 +134,55 @@ final class TransitionEngineParts {
 			announce: $announce
 		);
 	}//end __construct()
+
+	/**
+	 * The provider mode, which lets the app that owns a schema answer its moves.
+	 *
+	 * @param TransitionEngineServices $services The subjects, the dispatch and the platform.
+	 * @param \Closure                 $announce The announcer's announce, called after a move.
+	 *
+	 * @return LifecycleProviderMode The provider mode.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function newProviderMode(TransitionEngineServices $services, \Closure $announce): LifecycleProviderMode {
+		$platform = $services->platform;
+
+		return new LifecycleProviderMode(
+			move: new LifecycleProviderMove(
+				registry: $services->dispatch->providerRegistry,
+				objectService: $services->subjects->objectService,
+				userSession: $platform->userSession,
+				logger: $platform->logger
+			),
+			inputs: $this->inputs,
+			announce: $announce
+		);
+	}//end newProviderMode()
+
+	/**
+	 * The announcer of transitions, over the engine's event dispatch and event scope.
+	 *
+	 * @param TransitionEngineServices $services The subjects, the dispatch and the platform.
+	 *
+	 * @return TransitionAnnouncer The announcer.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function announcer(TransitionEngineServices $services): TransitionAnnouncer {
+		$platform = $services->platform;
+
+		return new TransitionAnnouncer(
+			eventDispatcher: $services->dispatch->eventDispatcher,
+			userSession: $platform->userSession,
+			writeBoundary: $services->dispatch->writeBoundary,
+			scope: new TransitionEventScope(
+				registerMapper: $services->subjects->catalog->registers(),
+				schemaMapper: $services->subjects->catalog->schemas(),
+				appConfig: $platform->appConfig,
+				logger: $platform->logger
+			),
+			logger: $platform->logger
+		);
+	}//end announcer()
 }//end class

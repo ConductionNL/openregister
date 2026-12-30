@@ -2121,21 +2121,11 @@ class SaveObject implements SaveObjectInterface {
 		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
 
 		$call = new ObjectSaveCall();
-		$call->flags = new ObjectSaveFlags();
+		$call->flags = $this->saveFlags(options: $options, guards: $guards);
 		$call->data = $data;
 		$call->selfData = $selfData;
 		$call->uuid = $uuid;
-		$call->flags->rbac = $guards->rbac;
-		$call->flags->multitenancy = $guards->multitenancy;
-		$call->flags->persist = $guards->persist;
 		$call->stored = $guards->stored;
-		$call->flags->silent = $options->policy->silent;
-		$call->flags->currentUser = $options->actor->currentUser;
-		$call->flags->failIfExists = $options->policy->failIfExists;
-		$call->flags->unowned = $options->actor->unowned;
-		$call->flags->dedupOverride = $options->policy->dedupOverride;
-		$call->flags->owner = $options->actor->owner;
-		$call->flags->organisation = $options->actor->organisation;
 		$this->takeDedupOverrideFromBody(call: $call);
 		$this->readClientCauseAttempt(call: $call);
 
@@ -2147,6 +2137,32 @@ class SaveObject implements SaveObjectInterface {
 
 		return $this->saveInNestedTransaction(call: $call);
 	}//end saveObject()
+
+	/**
+	 * The flags of one save, read from its options and guards.
+	 *
+	 * @param ObjectSaveOptions $options The save's policy and actor.
+	 * @param ObjectSaveGuards  $guards  Whether RBAC and multitenancy apply and whether the object is persisted.
+	 *
+	 * @return ObjectSaveFlags The flags the save runs with.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function saveFlags(ObjectSaveOptions $options, ObjectSaveGuards $guards): ObjectSaveFlags {
+		$flags = new ObjectSaveFlags();
+		$flags->rbac = $guards->rbac;
+		$flags->multitenancy = $guards->multitenancy;
+		$flags->persist = $guards->persist;
+		$flags->silent = $options->policy->silent;
+		$flags->currentUser = $options->actor->currentUser;
+		$flags->failIfExists = $options->policy->failIfExists;
+		$flags->unowned = $options->actor->unowned;
+		$flags->dedupOverride = $options->policy->dedupOverride;
+		$flags->owner = $options->actor->owner;
+		$flags->organisation = $options->actor->organisation;
+
+		return $flags;
+	}//end saveFlags()
 
 	/**
 	 * Save an object; a persisting save runs as one transaction.
