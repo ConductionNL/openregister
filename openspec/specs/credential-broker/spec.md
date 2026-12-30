@@ -536,6 +536,7 @@ A provider catalogue entry MAY carry a `kind` field and, when that kind is `oaut
 
 - **WHEN** a caller supplies a token endpoint in a request body
 - **THEN** the broker ignores it and uses the catalogue's value
+- @e2e exclude a broker rule with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerOAuth2Test::testATokenEndpointSuppliedByTheCallerOrTheObjectIsIgnored (the refresh target carries the catalogue's endpoint, not the object's or the request's)
 
 #### Scenario: An entry missing its oauth2 block cannot act as a token set
 
