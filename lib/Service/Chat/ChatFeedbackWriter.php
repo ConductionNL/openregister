@@ -48,15 +48,16 @@ class ChatFeedbackWriter {
 	 * The conversation lookup is a closure rather than the message mapper, so this Platform class does not
 	 * depend on the Integrations message storage (ComponentDependencyRulesTest, story 21505).
 	 *
-	 * @param FeedbackMapperInterface   $feedbackMapper       Feedback persistence.
-	 * @param Closure(int): ?int        $conversationOfMessage The conversation id of a message, null when it has none; throws DoesNotExistException for an unknown one.
-	 * @param LoggerInterface           $logger               Logger.
+	 * @param FeedbackMapperInterface $feedbackMapper      Feedback persistence.
+	 * @param Closure(int): ?int      $messageConversation The conversation id of a message, null when it has none;
+	 *                                                     throws DoesNotExistException for an unknown one.
+	 * @param LoggerInterface         $logger              Logger.
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function __construct(
 		private readonly FeedbackMapperInterface $feedbackMapper,
-		private readonly Closure $conversationOfMessage,
+		private readonly Closure $messageConversation,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -73,7 +74,7 @@ class ChatFeedbackWriter {
 	 */
 	public function messageInConversation(Entity&ConversationInterface $conversation, int $messageId): bool {
 		try {
-			return ($this->conversationOfMessage)($messageId) === $conversation->getId();
+			return ($this->messageConversation)($messageId) === $conversation->getId();
 		} catch (DoesNotExistException) {
 			return false;
 		}
