@@ -2977,3 +2977,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T03:35:22Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:44:56Z dd-8 end ConductionNL/openregister#21505 PR #22031 removes the SchemaListingInterface to SchemaMapper edge; reviewed #22005 (approve) and promotion #19871 (approve)
 - 2026-12-30T03:44:56Z dd-8 run-end 41m reason:other: 45-minute run used, story progress commented stories:ConductionNL/openregister#21505
+2026-12-30T03:42:27Z dd-5 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
