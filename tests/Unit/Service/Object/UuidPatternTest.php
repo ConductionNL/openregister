@@ -84,7 +84,8 @@ final class UuidPatternTest extends TestCase
     #[DataProvider('accepted')]
     public function testAcceptsAUuid(string $value): void
     {
-        $this->assertSame(1, preg_match(UuidPattern::ANY, $value));
+        $matches = preg_match(pattern: UuidPattern::ANY, subject: $value);
+        $this->assertSame(1, $matches);
     }//end testAcceptsAUuid()
 
     /**
@@ -97,6 +98,7 @@ final class UuidPatternTest extends TestCase
     #[DataProvider('refused')]
     public function testRefusesAnythingElse(string $value): void
     {
-        $this->assertSame(0, preg_match(UuidPattern::ANY, $value));
+        $matches = preg_match(pattern: UuidPattern::ANY, subject: $value);
+        $this->assertSame(0, $matches);
     }//end testRefusesAnythingElse()
 }//end class
