@@ -1457,6 +1457,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T03:49:30Z jc-8 run-end 39m reason:other: promotion fixes done, next queue items too large or taken for the minutes left stories:ConductionNL/stackiq#3676
 - 2026-12-30T03:46:10Z jc-4 start
   pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:22:06Z jc-4 end ConductionNL/openregister#16959 slices ReferentialIntegrityService, TokenGrantRateLimiter, RegisterConfigurationLocator, ClassificationFloorCheck, FileService, PdfTextLayerWords (PRs 22042 22046 22047 22049 22051 22054); ConductionNL/keepiq#2459 slices ShareExpiryService, SecretVersionController (PRs 3046 3047); reviews approved buildiq#2904, decidiq#3572, openregister#22037
+- 2026-12-30T04:22:06Z jc-4 run-end 37m reason:other: queue siblings held remaining reviews, 8 refactoring slices opened, run ended with the time used stories:ConductionNL/openregister#16959,ConductionNL/keepiq#2459
 2026-12-30T03:56:25Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:07:30Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:14:05Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
