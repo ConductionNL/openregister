@@ -1398,6 +1398,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:58:11Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:38:28Z cb-4 end ConductionNL/integriq#5159 two coverage slices as PRs 5945 and 5946; reviews posted on humaniq#2131, decidiq#3581, integriq#5944, learniq#4302, openregister#22147 and #20247 (approved), openregister#20618 (conflict fixed, handed back); shillinq#4933 read but review not posted (safety check refused, claim released)
+- 2026-12-30T07:38:28Z cb-4 run-end 45m reason:other: no more reviewable PRs in the queue and no story left that fits the time; stories:ConductionNL/integriq#5159
 2026-12-30T07:25:10Z cb-2 end ConductionNL/launchpad#4672 slices OrphanRowQueries (PR 5267) and ColumnMatchQueries (PR 5268); closed openregister#18118 (already on main); reviewed humaniq#2139
 - 2026-12-30T07:25:10Z cb-2 run-end 40m reason:time-used stories:ConductionNL/dossiq#10431,ConductionNL/launchpad#4672,ConductionNL/openregister#18118
 2026-12-30T07:06:41Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
