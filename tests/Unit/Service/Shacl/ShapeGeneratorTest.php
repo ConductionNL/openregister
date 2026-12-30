@@ -54,7 +54,7 @@ final class ShapeGeneratorTest extends TestCase {
 	 * @param array<string, Schema> $targets The schemas the register carries, by reference.
 	 */
 	private function generator(array $targets): ShapeGenerator {
-		$contexts = $this->createMock(originalClassName: JsonLdContextServiceInterface::class);
+		$contexts = $this->createMock(type: JsonLdContextServiceInterface::class);
 		$contexts->method('buildSchemaContext')->willReturnCallback(
 			static fn (Register $register, Schema $schema): array => match ($schema->getSlug()) {
 				'persoon' => [
@@ -71,7 +71,7 @@ final class ShapeGeneratorTest extends TestCase {
 				default => [],
 			}
 		);
-		$schemas = $this->createMock(originalClassName: RegisterScopedSchemaResolver::class);
+		$schemas = $this->createMock(type: RegisterScopedSchemaResolver::class);
 		$schemas->method('resolveSchemaWithin')->willReturnCallback(
 			static fn (Register $register, int|string $schemaRef): Schema => ($targets[(string) $schemaRef] ?? throw new RuntimeException('not in register'))
 		);

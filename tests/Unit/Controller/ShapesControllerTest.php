@@ -61,14 +61,14 @@ final class ShapesControllerTest extends TestCase {
 	private array $headers = [];
 
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(type: IRequest::class);
 		$this->request->method('getParam')->willReturnCallback(fn (string $key): mixed => ($this->params[$key] ?? null));
 		$this->request->method('getHeader')->willReturnCallback(fn (string $name): string => ($this->headers[$name] ?? ''));
-		$this->registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
-		$this->schemaMapper   = $this->createMock(originalClassName: SchemaMapper::class);
-		$this->userSession    = $this->createMock(originalClassName: IUserSession::class);
-		$this->permissions    = $this->createMock(originalClassName: PermissionCheckInterface::class);
-		$this->generator      = $this->createMock(originalClassName: ShapeGenerator::class);
+		$this->registerMapper = $this->createMock(type: RegisterMapper::class);
+		$this->schemaMapper   = $this->createMock(type: SchemaMapper::class);
+		$this->userSession    = $this->createMock(type: IUserSession::class);
+		$this->permissions    = $this->createMock(type: PermissionCheckInterface::class);
+		$this->generator      = $this->createMock(type: ShapeGenerator::class);
 		$this->generator->method('forSchema')->willReturnCallback(static function (Schema $schema, Register $register, string $shapeUrl): Graph {
 			$graph = new Graph(uri: $shapeUrl);
 			$graph->addResource($shapeUrl.'#Shape', 'rdf:type', 'http://www.w3.org/ns/shacl#NodeShape');
@@ -90,13 +90,13 @@ final class ShapesControllerTest extends TestCase {
 	}//end setUp()
 
 	private function controller(): ShapesController {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturn(self::URL);
 
 		return new ShapesController(
 			request: $this->request,
 			services: new ShapesControllerServices(
-				catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(originalClassName: MagicMapperInterface::class)),
+				catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(type: MagicMapperInterface::class)),
 				userSession: $this->userSession,
 				permissions: $this->permissions,
 				generator: $this->generator,
@@ -139,12 +139,12 @@ final class ShapesControllerTest extends TestCase {
 	public function testLinkHeaderAndDereference(): void {
 		$this->anonymous(published: true);
 		$this->params = ['register' => 'personen', 'schema' => 'persoon'];
-		$urls         = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls         = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => '/index.php/apps/openregister/api/shapes/'.$parameters['register'].'/'.$parameters['schema']
 		);
 		$objectRead = (new ShapesGraphLinkMiddleware(request: $this->request, urls: $urls))
-			->afterController($this->createPartialMock(originalClassName: ObjectsController::class, methods: []), 'show', new DataResponse(['id' => 'abc']));
+			->afterController($this->createPartialMock(type: ObjectsController::class, methods: []), 'show', new DataResponse(['id' => 'abc']));
 
 		$link = self::headersOf(response: $objectRead)['Link'];
 		$this->assertMatchesRegularExpression(pattern: '~^<([^>]+)>; rel="http://www\\.w3\\.org/ns/shacl\\#shapesGraph"$~', string: $link);
@@ -165,7 +165,7 @@ final class ShapesControllerTest extends TestCase {
 	}//end testUnpublishedIs404ForAnonymous()
 
 	public function testASignedInCallerSeesAnUnpublishedSchemaPrivately(): void {
-		$this->userSession->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->userSession->method('getUser')->willReturn($this->createMock(type: IUser::class));
 		$this->permissions->expects($this->never())->method('hasPermission');
 
 		$response = $this->controller()->show('personen', 'persoon');
@@ -223,9 +223,9 @@ final class ShapesControllerTest extends TestCase {
 	}//end schemaWithSlice()
 
 	private function sliceController(Schema $schema, bool $mayRead): ShapesController {
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$this->schemaMapper = $this->createMock(type: SchemaMapper::class);
 		$this->schemaMapper->method('find')->willReturn($schema);
-		$this->userSession->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->userSession->method('getUser')->willReturn($this->createMock(type: IUser::class));
 		$this->permissions->method('hasPermission')->willReturn($mayRead);
 
 		return $this->controller();
@@ -268,7 +268,7 @@ final class ShapesControllerTest extends TestCase {
 
 	public function testAnUnknownRegisterIs404(): void {
 		$this->anonymous(published: true);
-		$registers = $this->createMock(originalClassName: RegisterMapper::class);
+		$registers = $this->createMock(type: RegisterMapper::class);
 		$registers->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
 		$this->registerMapper = $registers;
 

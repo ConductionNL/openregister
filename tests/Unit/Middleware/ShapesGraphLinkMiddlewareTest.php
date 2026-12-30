@@ -32,9 +32,9 @@ final class ShapesGraphLinkMiddlewareTest extends TestCase {
 	private array $params = ['register' => 'personen', 'schema' => 'persoon'];
 
 	private function middleware(): ShapesGraphLinkMiddleware {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key): mixed => ($this->params[$key] ?? null));
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => ($route === 'openregister.shapes.show')
 				? '/index.php/apps/openregister/api/shapes/'.$parameters['register'].'/'.$parameters['schema']
@@ -54,9 +54,9 @@ final class ShapesGraphLinkMiddlewareTest extends TestCase {
 	public function testObjectReadListAndContextCarryTheShapesLink(): void {
 		$expected = '<'.self::SHAPES.'>; rel="http://www.w3.org/ns/shacl#shapesGraph"';
 		$cases    = [
-			[$this->createPartialMock(originalClassName: ObjectsController::class, methods: []), 'show'],
-			[$this->createPartialMock(originalClassName: ObjectsController::class, methods: []), 'index'],
-			[$this->createPartialMock(originalClassName: ContextsController::class, methods: []), 'schema'],
+			[$this->createPartialMock(type: ObjectsController::class, methods: []), 'show'],
+			[$this->createPartialMock(type: ObjectsController::class, methods: []), 'index'],
+			[$this->createPartialMock(type: ContextsController::class, methods: []), 'schema'],
 		];
 		foreach ($cases as [$controller, $method]) {
 			$response = $this->middleware()->afterController($controller, $method, new DataResponse([]));
@@ -66,11 +66,11 @@ final class ShapesGraphLinkMiddlewareTest extends TestCase {
 	}//end testObjectReadListAndContextCarryTheShapesLink()
 
 	public function testOtherActionsFailuresAndMissingParametersCarryNoLink(): void {
-		$objects = $this->createPartialMock(originalClassName: ObjectsController::class, methods: []);
+		$objects = $this->createPartialMock(type: ObjectsController::class, methods: []);
 		$cases   = [
 			[$objects, 'update', new DataResponse([])],
-			[$this->createPartialMock(originalClassName: ContextsController::class, methods: []), 'register', new DataResponse([])],
-			[$this->createMock(originalClassName: SchemasController::class), 'show', new DataResponse([])],
+			[$this->createPartialMock(type: ContextsController::class, methods: []), 'register', new DataResponse([])],
+			[$this->createMock(type: SchemasController::class), 'show', new DataResponse([])],
 			[$objects, 'show', new DataResponse([], Http::STATUS_NOT_FOUND)],
 		];
 		foreach ($cases as [$controller, $method, $response]) {
@@ -89,7 +89,7 @@ final class ShapesGraphLinkMiddlewareTest extends TestCase {
 			}
 		};
 
-		$this->middleware()->afterController($this->createPartialMock(originalClassName: ObjectsController::class, methods: []), 'index', $response);
+		$this->middleware()->afterController($this->createPartialMock(type: ObjectsController::class, methods: []), 'index', $response);
 
 		$this->assertSame(
 			expected: '</next>; rel="next", <'.self::SHAPES.'>; rel="http://www.w3.org/ns/shacl#shapesGraph"',
