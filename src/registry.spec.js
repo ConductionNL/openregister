@@ -133,6 +133,10 @@ jest.mock('./dialogs/avg/EditActivityDialog.vue', () => ({
 	__esModule: true,
 	default: { name: 'EditActivityDialog' },
 }))
+jest.mock('./dialogs/avg/ArchiveActivityDialog.vue', () => ({
+	__esModule: true,
+	default: { name: 'ArchiveActivityDialog' },
+}))
 jest.mock('./views/reports/ReportsIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'ReportsIndex' },
@@ -206,6 +210,7 @@ const EXPECTED = [
 	['AvgDsarWidget', 'AvgDsarWidget'],
 	['AvgCasesWidget', 'AvgCasesWidget'],
 	['EditActivityDialog', 'EditActivityDialog'],
+	['ArchiveActivityDialog', 'ArchiveActivityDialog'],
 	['ReportsIndex', 'ReportsIndex'],
 	['ReportView', 'ReportView'],
 	['FeaturesRoadmapIndex', 'FeaturesRoadmapIndex'],
@@ -226,6 +231,7 @@ const KINDS = {
 	AvgDsarWidget: 'widget',
 	AvgCasesWidget: 'widget',
 	EditActivityDialog: 'modal',
+	ArchiveActivityDialog: 'modal',
 }
 
 describe('page registry', () => {

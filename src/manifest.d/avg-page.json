@@ -58,7 +58,7 @@
 							"rowActionsLabel": "Actions for this processing activity",
 							"rowActions": [
 								{ "label": "Edit", "type": "open-modal", "target": "EditActivityDialog" },
-								{ "label": "Archive", "endpoint": "/apps/openregister/api/v1/avg/processing-activities/{uuid}", "method": "DELETE" }
+								{ "label": "Archive", "type": "open-modal", "target": "ArchiveActivityDialog" }
 							],
 							"emptyText": "No processing activities yet",
 							"errorText": "The processing activities could not be read"

@@ -129,6 +129,8 @@ export default {
 	AvgCasesWidget: widget(() => import('./views/avg/widgets/AvgCasesWidget.vue')),
 	// Create and edit a processing activity from the declared AVG page.
 	EditActivityDialog: modal(() => import('./dialogs/avg/EditActivityDialog.vue')),
+	// Asks before a processing activity is archived from the declared AVG page.
+	ArchiveActivityDialog: modal(() => import('./dialogs/avg/ArchiveActivityDialog.vue')),
 	ReportsIndex: page(() => import('./views/reports/ReportsIndex.vue')),
 	ReportView: page(() => import('./views/reports/ReportView.vue')),
 	FeaturesRoadmapIndex: page(

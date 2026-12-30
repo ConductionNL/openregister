@@ -59,10 +59,10 @@ describe('the AVG page', () => {
 
 		const [edit, archive] = activities.content.rowActions
 		expect(edit).toMatchObject({ type: 'open-modal', target: 'EditActivityDialog' })
-		expect(archive).toMatchObject({
-			method: 'DELETE',
-			endpoint: `${API}/processing-activities/{uuid}`,
-		})
+		// Archiving asks first: the row action opens the confirm dialog, which
+		// does the DELETE itself.
+		expect(archive).toMatchObject({ type: 'open-modal', target: 'ArchiveActivityDialog' })
+		expect(archive.endpoint).toBeUndefined()
 	})
 
 	it('opens an activity on its detail page, read from its own endpoint', () => {
