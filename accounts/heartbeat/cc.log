@@ -1710,3 +1710,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T05:38:59Z cc-6 run-end 26m reason:other: queue claimed by siblings, three slices duplicated existing tests and were closed; stopped early after a mistaken start-time estimate, work continues next run stories:ConductionNL/learniq#3614
 2026-12-30T05:40:55Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:17:57Z cc-1 end ConductionNL/nextcloud-vue#3771 built, PR #3837 up for review; reviewed thematiq#4201 and hermiq#3046 (both approved)
+- 2026-12-30T06:17:57Z cc-1 run-end 39m reason:other: story built and PR open; review queue items all claimed by siblings stories:ConductionNL/nextcloud-vue#3771
