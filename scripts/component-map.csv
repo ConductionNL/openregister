@@ -1416,6 +1416,7 @@ Files/Db/RegisterFolderRecorder.php,37,Files,Files,Files/Db/RegisterFolderRecord
 Files/FilesBootstrap.php,,Files,,,,,Files
 Files/FilesRegistrar.php,37,Files,Files,Files/FilesRegistrar.php,0,,Files
 Files/Repair/MoveObjectFilesToOpenRegisterAccount.php,43,Files,Files,Files/Repair/MoveObjectFilesToOpenRegisterAccount.php,0,,Files
+Files/Service/File/AnonymisationLogWriter.php,213,Files,Files,Files/Service/File/AnonymisationLogWriter.php,0,,Files
 Files/Service/File/AttachNodeHandler.php,46,Files,Files,Files/Service/File/AttachNodeHandler.php,0,,Files
 Files/Service/File/ChunkTextMatcher.php,137,Files,Files,Files/Service/File/ChunkTextMatcher.php,0,,Files
 Files/Service/File/DocumentProcessingHandler.php,556,Files,Files,Files/Service/File/DocumentProcessingHandler.php,4,34,Files
@@ -3104,6 +3105,7 @@ Service/Flow/Nodes/MapNode.php,111,Service,Flows,Flows/Service/Flow/Nodes/MapNod
 Service/Flow/Nodes/MergeNode.php,110,Service,Flows,Flows/Service/Flow/Nodes/MergeNode.php,0,,Processes
 Service/Flow/Nodes/ObjectReadNode.php,235,Service,Flows,Flows/Service/Flow/Nodes/ObjectReadNode.php,0,,Processes
 Service/Flow/Nodes/ObjectWriteItem.php,16,Service,Flows,Flows/Service/Flow/Nodes/ObjectWriteItem.php,0,,Processes
+Service/Flow/Nodes/ObjectWriteItemOwner.php,,Service,,,,,Processes
 Service/Flow/Nodes/ObjectWriteNode.php,1172,Service,Flows,Flows/Service/Flow/Nodes/ObjectWriteNode.php,0,,Processes
 Service/Flow/Nodes/ObjectWritePlan.php,28,Service,Flows,Flows/Service/Flow/Nodes/ObjectWritePlan.php,0,,Processes
 Service/Flow/Nodes/PortalTaskConfig.php,227,Service,Flows,Flows/Service/Flow/Nodes/PortalTaskConfig.php,0,,Processes
@@ -7555,3 +7557,4 @@ Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
 Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations
 Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
+Service/File/PdfTextLineWidths.php,,Service,,,,,Files

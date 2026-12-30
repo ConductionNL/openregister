@@ -4375,7 +4375,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return array|null The stored business data, or null when this is not an update.
      *
-     * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+     * @spec openspec/specs/object-lifecycle/spec.md
      */
     private function storedDataForWriteRules(array $object, string $uuid, ?ObjectEntity $stored=null): ?array
     {
@@ -4408,7 +4408,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return string The sentence.
      *
-     * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+     * @spec openspec/specs/object-lifecycle/spec.md
      */
     private function describeViolations(array $violations, string $verb): string
     {
@@ -5001,7 +5001,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws SharedMasterDataWriteException When the caller's organisation only consumes either.
      *
-     * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+     * @spec openspec/specs/saas-multi-tenant/spec.md
      */
     private function rejectSharedMasterDataDelete(?int $registerId, ?int $schemaId): void
     {
@@ -5035,7 +5035,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @throws SharedMasterDataWriteException When the caller's organisation only consumes the row's register or schema.
      * @throws RuntimeException When the row's schema cannot be resolved, so no right can be asked of it.
      *
-     * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+     * @spec openspec/specs/saas-multi-tenant/spec.md
      */
     private function scopeUnscopedDeleteToRow(ObjectDeleteRequest $request, ObjectEntity $row): void
     {
@@ -8467,7 +8467,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
      *
-     * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+     * @spec openspec/specs/runtime-schema-api/spec.md
      */
     #[\Override]
     public function deleteObjectsOfTable(RegisterSchemaRef $table): array
@@ -8488,7 +8488,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
      *
-     * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+     * @spec openspec/specs/runtime-schema-api/spec.md
      */
     #[\Override]
     public function hardDeleteObjectsOfTable(RegisterSchemaRef $table): array

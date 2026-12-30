@@ -35,7 +35,7 @@ use OCP\IDBConnection;
  * Split out of FlowRunMapper so the mapper stays within phpmd's coupling
  * limit; the mapper keeps the methods of its interface and hands them here.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 final class FlowRunProgressReads {
 	/**
@@ -60,7 +60,7 @@ final class FlowRunProgressReads {
 	 *
 	 * @return array<string, array<string, int>> Run counts by status, keyed by flow id; flows without runs are absent.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function countByStatus(array $flowIds, FlowRunWindow $window): array {
 		if ($flowIds === []) {
@@ -85,7 +85,7 @@ final class FlowRunProgressReads {
 	 *
 	 * @return array<string, DateTime> Creation moment keyed by run uuid.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function completedStarts(string $flowId, FlowRunWindow $window): array {
 		$qb = $this->db->getQueryBuilder();

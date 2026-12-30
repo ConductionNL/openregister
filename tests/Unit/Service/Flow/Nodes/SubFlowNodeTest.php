@@ -288,7 +288,7 @@ class SubFlowNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	public function testASlugNamesTheSubFlowOfTheCallingFlowsOrganisation(): void {
 		$this->resolvers->expects($this->once())->method('resolveFlowReference')
