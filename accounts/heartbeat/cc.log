@@ -1651,3 +1651,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:48:30Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:24:32Z cc-2 end ConductionNL/portaliq#5930 reviewed 12 PRs, all approved (portaliq#5930, pipelinq#6563, keepiq#3046, thematiq#4195, openregister#21795, opencatalogi#4166, openregister#22002, decidiq#3573, openregister#22038, planninq#2013, buildiq#2901 earlier head)
+- 2026-12-30T04:24:32Z cc-2 run-end 41m reason:no-ready-review-left stories:none
