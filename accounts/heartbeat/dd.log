@@ -3063,6 +3063,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T06:55:01Z dd-1 end reviews: approved openregister#22130, #22002, #20359
 - 2026-12-30T06:55:01Z dd-1 run-end 41m reason:other: review queue held by siblings, story done stories:ConductionNL/.github#1339
 2026-12-30T06:35:29Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:11:46Z dd-4 end ConductionNL/openregister#19436 FlowFromObject and FlowObjectLookup pushed (f36d9e54), claim kept; also merged main into #20915 (red ratchet) and #20609 (conflict), approved #22002
+- 2026-12-30T07:11:46Z dd-4 run-end 40m reason:other: run time used (FIXED review on #20609 refused by auto mode, unclaimed) stories:ConductionNL/openregister#19436
 - 2026-12-30T06:41:58Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:49:04Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:56:21Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -3070,3 +3072,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T07:06:42Z dd-3 end ConductionNL/portaliq#5229 first signed-in render of PtAccount/PtTeam (route written on the story); PR portaliq#5939 adds the board's four team rail links; remaining gaps listed (seat line, four-role model, top-menu Team, pipelinq data)
 - 2026-12-30T07:06:42Z dd-3 end ConductionNL/thematiq#4209 reviewed, APPROVE
 - 2026-12-30T07:06:42Z dd-3 run-end 40m reason:other: 45-minute run nearly used, story continued with claim kept until #5939 merges stories:ConductionNL/portaliq#5229,ConductionNL/thematiq#4209
+2026-12-30T07:13:59Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
