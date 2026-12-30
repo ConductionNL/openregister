@@ -57,6 +57,7 @@ anonymous caller.
 - **GIVEN** the schema `meldingen` with a maintainer, a contact and `updateFrequency: daily`
 - **WHEN** opencatalogi requests `GET /api/schemas/{id}` as a signed-in user
 - **THEN** the response carries the `catalogue` block with all six fields
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerCatalogueTest.php::testASignedInReaderOfASchemaReadsAllSixCatalogueFields (phpunit)
 
 #### Scenario: An anonymous reader does not see the contact person
 
