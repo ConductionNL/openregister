@@ -3078,3 +3078,9 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T07:13:59Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:21:03Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:28:00Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:04:29Z dd-3 end ConductionNL/openregister#22089 merged main in (class-alias conflict resolved, compiled alias file regenerated)
+- 2026-12-30T08:04:29Z dd-3 end ConductionNL/learniq#3641 export slice up as PR learniq#4307 (csv/xlsx/ods/html/pdf from the engine, unit and Playwright tests pass); claim kept until #4280 and #4307 merge
+- 2026-12-30T08:04:29Z dd-3 end ConductionNL/learniq#4308 new story and PR learniq#4309: stale listViewLoads assertion that is red on main
+- 2026-12-30T08:04:29Z dd-3 end ConductionNL/openregister#20623 conflict resolved, reviewed, FIXED
+- 2026-12-30T08:04:29Z dd-3 end ConductionNL/openregister#20668 conflict resolved, reviewed, FIXED
+- 2026-12-30T08:04:29Z dd-3 run-end 37m reason:other: 45-minute run nearly used after two reviews; stories continued with claims kept stories:ConductionNL/learniq#3641,ConductionNL/learniq#4308,ConductionNL/openregister#22089,ConductionNL/openregister#20623,ConductionNL/openregister#20668
