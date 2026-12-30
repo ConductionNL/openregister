@@ -1899,3 +1899,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T13:13:03Z cc-2 run-end 26m reason:other: remaining coverage scenarios checked and found not built, drifted or browser-only; queue held only same-login PRs stories:ConductionNL/shillinq#5109,ConductionNL/dossiq#11016,ConductionNL/openregister#22279,ConductionNL/pipelinq#6595
 2026-12-30T13:09:30Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:22:58Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T14:03:21Z cc-7 end ConductionNL/openregister#22340 CHANGES (PHPUnit 236 errors from stream tests vs main, gate-46); ConductionNL/keepiq#2733 conflict on #3102 resolved, PHPUnit 13 fixes, Service notices 161->0 on -2 branch
+- 2026-12-30T14:03:21Z cc-7 run-end 41m reason:other: 45-minute window nearly used stories:ConductionNL/keepiq#2733,ConductionNL/openregister#22340
