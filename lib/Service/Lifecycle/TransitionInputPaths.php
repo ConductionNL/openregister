@@ -171,7 +171,7 @@ final class TransitionInputPaths {
 		$unknown = [];
 		foreach ($data as $key => $value) {
 			if (in_array((string)$key, $paths, true) === false) {
-				$unknown = array_merge($unknown, $this->undeclaredAt(paths: $paths, key: (string)$key, value: $value));
+				$unknown = array_merge($unknown, $this->undeclaredAt(paths: $paths, entry: [(string)$key => $value]));
 			}
 		}
 
@@ -179,23 +179,23 @@ final class TransitionInputPaths {
 	}//end undeclaredUnder()
 
 	/**
-	 * The undeclared paths of one key that is not itself declared: the key for a leaf, else the dotted paths below it.
+	 * The undeclared paths of one payload entry whose key is not itself declared: the key for a leaf, else the dotted paths below it.
 	 *
 	 * @param array<int, string> $paths The declared paths, relative to this level.
-	 * @param string             $key   The payload key.
-	 * @param mixed              $value The payload value under the key.
+	 * @param array<string, mixed> $entry One payload key and its value.
 	 *
 	 * @return array<int, string> The undeclared paths, dotted from this level.
 	 */
-	private function undeclaredAt(array $paths, string $key, mixed $value): array {
+	private function undeclaredAt(array $paths, array $entry): array {
+		$key      = (string)array_key_first($entry);
 		$children = $this->childPaths(paths: $paths, parent: $key);
-		if (self::isLeaf(children: $children, value: $value) === true) {
+		if (self::isLeaf(children: $children, value: $entry[$key]) === true) {
 			return [$key];
 		}
 
 		return array_map(
 			static fn (string $below): string => $key.'.'.$below,
-			$this->undeclaredUnder(paths: array_keys($children), data: $value)
+			$this->undeclaredUnder(paths: array_keys($children), data: $entry[$key])
 		);
 	}//end undeclaredAt()
 
