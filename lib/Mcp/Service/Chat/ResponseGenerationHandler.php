@@ -296,8 +296,9 @@ class ResponseGenerationHandler {
 	 */
 	private function conversation(array $messageHistory, array $turn): array {
 		$systemPrompt = ($turn['agent']?->getPrompt() ?? 'You are a helpful AI assistant that helps users find and understand their data.');
-		$systemPrompt .= $this->appContextPrompt(cnAiContext: $turn['cnAiContext']);
-		$systemPrompt .= $this->ragContextPrompt(contextText: $turn['context']['text']);
+		$prompts       = new ChatContextPrompts();
+		$systemPrompt .= $prompts->appContext(cnAiContext: $turn['cnAiContext']);
+		$systemPrompt .= $prompts->ragContext(contextText: $turn['context']['text']);
 		array_unshift($messageHistory, LLPhantMessage::system($systemPrompt));
 		$messageHistory[] = LLPhantMessage::user($turn['userMessage']);
 		return $messageHistory;
@@ -423,58 +424,6 @@ class ResponseGenerationHandler {
 		);
 		return $chatProvider;
 	}//end chatProvider()
-
-	/**
-	 * Render the CnAiContext snapshot the widget sends with each message for the system prompt.
-	 *
-	 * Without it the LLM has no idea which app the user is in, and calls
-	 * another app's tools. The snapshot is small and free-form (typically
-	 * {app, slug, view, objectId}); it is rendered as a bullet list so the
-	 * model can quote individual fields.
-	 *
-	 * @param array $cnAiContext The app context snapshot.
-	 *
-	 * @return string The prompt section, or an empty string without a snapshot.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function appContextPrompt(array $cnAiContext): string {
-		if (empty($cnAiContext) === true) {
-			return '';
-		}
-
-		$prompt = "\n\nCURRENT APP CONTEXT (this is where the user is RIGHT NOW — prefer tools that match this app):\n";
-		foreach ($cnAiContext as $key => $value) {
-			if (is_scalar($value) === true) {
-				$prompt .= "- {$key}: " . (string)$value . "\n";
-				continue;
-			}
-
-			$prompt .= "- {$key}: " . json_encode($value, JSON_UNESCAPED_SLASHES) . "\n";
-		}
-
-		return $prompt;
-	}//end appContextPrompt()
-
-	/**
-	 * Render the retrieved RAG context for the system prompt.
-	 *
-	 * @param mixed $contextText The retrieved context text.
-	 *
-	 * @return string The prompt section, or an empty string without context.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function ragContextPrompt(mixed $contextText): string {
-		if (empty($contextText) === true) {
-			return '';
-		}
-
-		$prompt = "\n\nUse the following context to answer the user's question:\n\n";
-		$prompt .= "CONTEXT:\n" . $contextText . "\n\n";
-		$prompt .= "If the context doesn't contain relevant information, say so honestly. ";
-		return $prompt . 'Always cite which sources you used when answering.';
-	}//end ragContextPrompt()
 
 	/**
 	 * Send the conversation to the provider's chat client.

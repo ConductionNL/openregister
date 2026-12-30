@@ -7552,3 +7552,4 @@ Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
 Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations
 Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
+Mcp/Service/Chat/ChatContextPrompts.php,,Mcp,,,,,Integrations
