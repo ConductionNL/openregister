@@ -157,12 +157,12 @@ final class ReportGroupedColumnsTest extends TestCase {
 		$section = ['groupBy' => 'query', 'metrics' => self::columns(), 'orderBy' => [['as' => 'clicks', 'direction' => 'asc']]];
 		$data    = self::section(rows: self::ROWS)->data(section: $section, filter: []);
 
-		$this->assertSame(['b', 'a'], array_keys(self::rows(data: $data)));
+		$this->assertSame(expected: ['b', 'a'], actual: array_keys(self::rows(data: $data)));
 	}
 
 	public function testALimitBelowOneIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('`limit` MUST be a whole number of 1 or more');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: '`limit` MUST be a whole number of 1 or more');
 
 		self::section(rows: [])->assertValid(section: ['groupBy' => 'query', 'metrics' => self::columns(), 'orderBy' => ['clicks'], 'limit' => 0]);
 	}
