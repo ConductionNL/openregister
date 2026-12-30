@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Shacl;
 
 use EasyRdf\Graph;
+use EasyRdf\RdfNamespace;
 use EasyRdf\Resource;
 use OCA\OpenRegister\Db\Schema;
 
@@ -90,11 +91,13 @@ final class ShapeGraphBuilder {
 	 *
 	 * @return Graph The graph with one node shape, `{shapeUrl}#Shape`.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ContextTermIri is a stateless reader of a context.
+	 * @SuppressWarnings(PHPMD.StaticAccess) RdfNamespace holds EasyRdf's prefixes; setting one is idempotent.
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
 	public function build(Schema $schema, array $context, string $classIri, string $shapeUrl, array $relationClasses=[]): Graph {
+		RdfNamespace::set(prefix: 'sh', long: PropertyShapeTerms::SH);
+		RdfNamespace::set(prefix: 'or', long: self::OR);
 		$graph = new Graph(uri: $shapeUrl);
 		$shape = $graph->resource(uri: $shapeUrl.'#Shape', types: PropertyShapeTerms::SH.'NodeShape');
 		$shape->addResource(property: PropertyShapeTerms::SH.'targetClass', resource2: $classIri);

@@ -23,6 +23,7 @@ use OCA\OpenRegister\Service\Shacl\ContextTermIri;
 use OCA\OpenRegister\Service\Shacl\PropertyShapeTerms;
 use OCA\OpenRegister\Service\Shacl\ShapeGenerator;
 use OCA\OpenRegister\Service\Shacl\ShapeGraphBuilder;
+use OCA\OpenRegister\Service\Shacl\ShapePropertyScope;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use RuntimeException;
 #[UsesClass(PropertyShapeTerms::class)]
 #[UsesClass(JsonLdRelationProperties::class)]
 #[UsesClass(JsonLdRouteSlug::class)]
+#[UsesClass(ShapePropertyScope::class)]
 final class ShapeGeneratorTest extends TestCase {
 	private const SH = 'http://www.w3.org/ns/shacl#';
 
@@ -60,6 +62,10 @@ final class ShapeGeneratorTest extends TestCase {
 					'persoon' => 'schema:Person',
 					'address' => ['@id' => 'https://data.example/def/address', '@type' => '@id'],
 					'buddy'   => 'https://data.example/def/buddy',
+					'givenName' => 'schema:givenName',
+					'birthDate' => ['@id' => 'schema:birthDate', '@type' => 'xsd:date'],
+					'email'     => 'schema:email',
+					'tags'      => 'https://data.example/def/tags',
 				],
 				'adres' => ['adres' => 'https://data.example/def/Adres'],
 				default => [],
@@ -115,4 +121,31 @@ final class ShapeGeneratorTest extends TestCase {
 			actual: $graph->resource(uri: self::URL.'#Shape')->getResource(property: '<'.self::SH.'targetClass'.'>')->getUri()
 		);
 	}//end testASchemaWithoutAClassTermTargetsItsFragmentClass()
+
+	/**
+	 * The story's person schema: the Turtle equals the golden fixture, five property shapes.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
+	 */
+	public function testPersonSchemaBecomesAShape(): void {
+		$persoon = self::schema(
+			slug: 'persoon',
+			properties: [
+				'givenName' => ['type' => 'string', 'maxLength' => 100],
+				'birthDate' => ['type' => 'string', 'format' => 'date'],
+				'email'     => ['type' => 'string', 'format' => 'email', 'pattern' => '^[^@\\s]+@[^@\\s]+$'],
+				'address'   => ['type' => 'string', 'format' => 'uuid', '$ref' => 'adres'],
+				'tags'      => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 5],
+			]
+		);
+		$persoon->setRequired(['givenName']);
+
+		$turtle = $this->generator(targets: ['adres' => self::schema(slug: 'adres', properties: [])])
+			->forSchema(schema: $persoon, register: new Register(), shapeUrl: self::URL)
+			->serialise(format: 'turtle');
+
+		$fixture = __DIR__.'/fixtures/persoon-shape.ttl';
+		self::assertSame(expected: (string) file_get_contents($fixture), actual: $turtle);
+		self::assertSame(expected: 5, actual: substr_count($turtle, 'sh:path'), message: 'five property shapes');
+	}//end testPersonSchemaBecomesAShape()
 }//end class
