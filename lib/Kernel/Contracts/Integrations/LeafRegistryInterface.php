@@ -33,7 +33,7 @@ interface LeafRegistryInterface {
 	 *
 	 * @return array<int, LeafDescriptor> The descriptors.
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public function getDescriptors(): array;
 
@@ -49,7 +49,7 @@ interface LeafRegistryInterface {
 	 *
 	 * @return array<int, array<string,mixed>> The discovery rows.
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-discovery-parity/spec.md
+	 * @spec openspec/specs/leaf-discovery-parity/spec.md
 	 */
 	public function describeForCapabilities(): array;
 }//end interface

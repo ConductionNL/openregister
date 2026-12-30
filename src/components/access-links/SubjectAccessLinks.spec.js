@@ -1,10 +1,11 @@
-/**
+/*!
  * The access-link panel over each subject type, and the holder page.
  *
  * @spec openspec/specs/public-access-links/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import AccessLinkPage from '../../views/accessLink/AccessLinkPage.vue'
 import ObjectAccessLinks from './ObjectAccessLinks.vue'

@@ -1,4 +1,4 @@
-/**
+/*!
  * The GitLab publish request: a "group/project" path splits at its last slash,
  * subgroups stay in the namespace, empty optional values are left to the
  * server's defaults, and a path that names no project is refused.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { gitlabProject, gitlabPublishBody } from './gitlabPublish.js'
 
 describe('gitlabProject', () => {

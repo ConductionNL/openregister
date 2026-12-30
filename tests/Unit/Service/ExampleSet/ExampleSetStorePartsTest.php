@@ -182,12 +182,13 @@ class ExampleSetStorePartsTest extends TestCase {
 		$create = new ExampleSetCreate(writes: new ExampleSetRowWrites(objectService: static fn (): ?ObjectOperationsInterface => null));
 		$draft  = ['title' => 'A', '@self' => ['status' => 'draft', 'owner' => 'portal:abc']];
 
+		$table = new RegisterSchemaRef(register: 'zaken', schema: 'zaak');
 		$this->assertSame(
 			['id' => '', 'error' => 'a draft names its own owner; it may not also name an owner from the cast'],
-			$create->create(register: 'zaken', schema: 'zaak', data: $draft, owner: 'jan')
+			$create->create(table: $table, data: $draft, owner: 'jan')
 		);
-		$this->assertSame(['id' => '', 'error' => '@self status may only be "draft"'], $create->create(register: 'zaken', schema: 'zaak', data: ['@self' => ['status' => 'published']]));
-		$this->assertSame(['id' => '', 'error' => 'OpenRegister\'s object service is not available'], $create->create(register: 'zaken', schema: 'zaak', data: $draft));
+		$this->assertSame(['id' => '', 'error' => '@self status may only be "draft"'], $create->create(table: $table, data: ['@self' => ['status' => 'published']]));
+		$this->assertSame(['id' => '', 'error' => 'OpenRegister\'s object service is not available'], $create->create(table: $table, data: $draft));
 	}//end testACreateRefusesAContradictingOrBadDraftBeforeWriting()
 
 	/**

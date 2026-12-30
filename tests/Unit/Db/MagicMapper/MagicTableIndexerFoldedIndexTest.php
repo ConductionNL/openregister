@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
  */
 
 declare(strict_types=1);
@@ -102,7 +102,7 @@ class MagicTableIndexerFoldedIndexTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties($properties);
 
-		(new MagicTableIndexer($db, $logger, $trgmProbe, new MagicPostgresIndexes(db: $db, logger: $logger, trgm: $trgmProbe, unaccent: $unaccent)))->create(new MagicTableIndexRun('t', 'oc_t'), $schema);
+		(new MagicTableIndexer(new MagicPostgresIndexes($db, $logger, $trgmProbe, $unaccent)))->create(new MagicTableIndexRun('t', 'oc_t'), $schema);
 
 		return array_values(array_filter($this->statements, static fn (string $sql): bool => str_contains($sql, MagicTableIndexer::FOLDED_TRIGRAM_SUFFIX)));
 	}//end folded()

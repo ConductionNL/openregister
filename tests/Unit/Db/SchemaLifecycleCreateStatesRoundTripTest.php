@@ -27,7 +27,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator::class)]

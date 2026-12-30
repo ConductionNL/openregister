@@ -1,4 +1,4 @@
-/**
+/*!
  * The webhook log modal's display: the log copied from the transfer data
  * with a request body derived from the payload, the webhook list, and the
  * name, date and JSON formatting. Methods run against a plain `this` with
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import ViewWebhookLog, { withRequestBody } from './ViewWebhookLog.vue'
 

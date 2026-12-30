@@ -119,8 +119,8 @@ final class FlowRunResultWriter {
 		// terminal ones — is what makes "pause and continue later" keep the
 		// values the run had already gathered.
 		$result['context'] = $this->withSerialisedToken(context: (array)($result['context'] ?? []));
-		$storedContext = new FlowStoredContext(stateMapper: $this->stores->stateMapper, logger: $this->logger);
-		$context       = $storedContext->storable(run: $run, result: $result, secretRef: $secretRef);
+		$storedContext = (new FlowStoredContext(stateMapper: $this->stores->stateMapper, logger: $this->logger))->withSecretRef(secretRef: $secretRef);
+		$context       = $storedContext->storable(run: $run, result: $result);
 		$this->applyResult(run: $run, result: $result);
 		$run->setContext($context);
 		$this->applyCorrelationKey(run: $run, secretRef: $secretRef);

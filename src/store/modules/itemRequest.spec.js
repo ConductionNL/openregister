@@ -1,4 +1,4 @@
-/**
+/*!
  * itemRequest: the loading flag, the stored error and the error clearing the
  * application and webhook stores rely on.
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of client-side request state plumbing.
  */
+
 import { itemRequest } from './itemRequest.js'
 
 describe('itemRequest', () => {

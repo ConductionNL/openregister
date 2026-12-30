@@ -61,7 +61,7 @@ final class DeclarationChecksThroughPortTest extends TestCase {
 			'unique hint'    => ['unique-hint', [SchemaDeclarationOrder::UNIQUE_HINT]],
 			'mcp'            => ['mcp', [SchemaDeclarationOrder::MCP]],
 			'aggregations'   => ['aggregations', [SchemaDeclarationOrder::AGGREGATIONS]],
-			'widgets'        => ['widgets', [SchemaDeclarationOrder::WIDGETS]],
+			'widgets'        => ['widgets', [SchemaDeclarationOrder::WIDGETS, SchemaDeclarationOrder::GEO_FENCES]],
 		];
 	}//end listeners()
 
@@ -73,14 +73,14 @@ final class DeclarationChecksThroughPortTest extends TestCase {
 	 * @return IEventListener<Event>
 	 */
 	private function listener(string $which): IEventListener {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		return match ($which) {
 			'archival'       => new ArchivalDeclarationChecksListener(logger: $logger, retention: new RetentionAnnotationValidator()),
 			'reference-card' => new ReferenceCardDeclarationCheckListener(),
 			'unique-hint'    => new UniqueHintDeclarationCheckListener(),
 			'mcp'            => new McpDeclarationChecksListener(),
 			'aggregations'   => new AggregationDeclarationCheckListener(logger: $logger),
-			'widgets'        => new SearchDeclarationChecksListener(widgets: $this->createMock(WidgetAnnotationValidatorInterface::class)),
+			'widgets'        => new SearchDeclarationChecksListener(widgets: $this->createMock(originalClassName: WidgetAnnotationValidatorInterface::class)),
 		};
 	}//end listener()
 
@@ -111,7 +111,20 @@ final class DeclarationChecksThroughPortTest extends TestCase {
 				$this->positions[] = $position;
 			}//end addAt()
 
-			public function addContributedAt(int $position, \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule $rule, \Psr\Log\LoggerInterface $logger): void {
+			/**
+			 * Add contributed at.
+			 *
+			 * @param int $position The position.
+			 * @param \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule $rule The rule.
+			 * @param \Psr\Log\LoggerInterface $logger The logger.
+			 *
+			 * @return void
+			 */
+			public function addContributedAt(
+				int $position,
+				\OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule $rule,
+				\Psr\Log\LoggerInterface $logger,
+			): void {
 				$this->positions[] = $position;
 			}//end addContributedAt()
 
@@ -148,7 +161,7 @@ final class DeclarationChecksThroughPortTest extends TestCase {
 		$port = self::port();
 		$this->listener(which: $which)->handle($port);
 
-		$this->assertSame($positions, $port->positions);
+		$this->assertSame(expected: $positions, actual: $port->positions);
 	}//end testTheListenerAddsItsChecksThroughThePort()
 
 	/**
@@ -162,6 +175,6 @@ final class DeclarationChecksThroughPortTest extends TestCase {
 	public function testAnEventWithoutThePortIsIgnored(string $which): void {
 		$this->listener(which: $which)->handle(new Event());
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}//end testAnEventWithoutThePortIsIgnored()
 }//end class

@@ -262,7 +262,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	 *
 	 * @return Schema The schema, saved when it had drifted.
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
 	 */
 	private function reconcileReadOnly(Schema $schema, bool $readOnly): Schema {
 		$configuration = ($schema->getConfiguration() ?? []);
@@ -287,7 +287,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	 *
 	 * @return Schema The saved schema, or the given one when the save failed or returned none.
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
 	 */
 	private function saveReadOnly(Schema $schema, bool $readOnly): Schema {
 		try {
@@ -321,7 +321,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	 *
 	 * @return string The line up to the reason.
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
 	 */
 	private function readOnlyNotSaved(Schema $schema, bool $readOnly): string {
 		return sprintf(
@@ -339,7 +339,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	 *
 	 * @return string The log line.
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
 	 */
 	private function readOnlySaved(Schema $schema, bool $readOnly): string {
 		return sprintf(
@@ -356,7 +356,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	 *
 	 * @return string The label, lowercase; `ucfirst()` it for sentence position.
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
 	 */
 	private function readOnlyLabel(bool $readOnly): string {
 		if ($readOnly === true) {

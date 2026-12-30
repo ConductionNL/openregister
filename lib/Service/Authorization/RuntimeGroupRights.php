@@ -73,7 +73,7 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 	#[\Override]
 	public function declare(string $appId, string $kind, string $slug, array $authorization): void {
 		$slug = strtolower(trim($slug));
-		if (self::isDeclarable(appId: $appId, kind: $kind, slug: $slug) === false) {
+		if ($slug === '' || self::isDeclarable(appId: $appId, kind: $kind) === false) {
 			throw new InvalidArgumentException('A runtime group-rights declaration needs an app id, a kind (schema or register) and a slug');
 		}
 
@@ -88,16 +88,15 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 	}//end declare()
 
 	/**
-	 * Whether an app id, kind and (normalised) slug can carry a declaration.
+	 * Whether an app id and kind can carry a declaration; the caller checks the slug.
 	 *
 	 * @param string $appId The declaring app.
 	 * @param string $kind  `schema` or `register`.
-	 * @param string $slug  The lower-cased, trimmed slug.
 	 *
-	 * @return bool False when any of the three is unusable.
+	 * @return bool False when either is unusable.
 	 */
-	private static function isDeclarable(string $appId, string $kind, string $slug): bool {
-		return preg_match('/^[a-z0-9_.-]+$/D', $appId) === 1 && isset(self::KINDS[$kind]) === true && $slug !== '';
+	private static function isDeclarable(string $appId, string $kind): bool {
+		return preg_match('/^[a-z0-9_.-]+$/D', $appId) === 1 && isset(self::KINDS[$kind]) === true;
 	}//end isDeclarable()
 
 	/**
@@ -186,7 +185,8 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 		foreach (['schemas', 'registers'] as $kind) {
 			foreach ($runtime[$kind] as $slug => $actions) {
 				foreach ($actions as $action => $rules) {
-					$current = $this->withManagedRules(current: ($rights[$kind][$slug][$action] ?? []), rules: $rules, managed: $managed);
+					$own     = $this->ofGroups(rules: $rules, groups: $managed);
+					$current = $this->withNewRules(current: ($rights[$kind][$slug][$action] ?? []), rules: $own);
 					if ($current !== []) {
 						$rights[$kind][$slug][$action] = $current;
 					}
@@ -198,19 +198,37 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 	}//end addTo()
 
 	/**
-	 * The declared rules of one action with the runtime rules of managed groups added once.
+	 * The runtime rules of the given groups only, in their order.
+	 *
+	 * @param list<mixed> $rules  The rules the app declared at runtime.
+	 * @param string[]    $groups The groups the app declares.
+	 *
+	 * @return list<mixed> The rules whose group is one of them.
+	 */
+	private function ofGroups(array $rules, array $groups): array {
+		$own = [];
+		foreach ($rules as $rule) {
+			if (in_array($this->rights->groupOf(rule: $rule), $groups, true) === true) {
+				$own[] = $rule;
+			}
+		}
+
+		return $own;
+	}//end ofGroups()
+
+	/**
+	 * The declared rules of one action with the runtime rules added once.
 	 *
 	 * @param list<mixed> $current The rules the configuration declares.
-	 * @param list<mixed> $rules   The rules the app declared at runtime.
-	 * @param string[]    $managed The groups the app declares.
+	 * @param list<mixed> $rules   The runtime rules of the app's own groups.
 	 *
 	 * @return list<mixed> The declared rules followed by the new runtime ones.
 	 */
-	private function withManagedRules(array $current, array $rules, array $managed): array {
+	private function withNewRules(array $current, array $rules): array {
 		$present = array_map($this->rights->ruleKey(...), $current);
 		foreach ($rules as $rule) {
 			$key = $this->rights->ruleKey(rule: $rule);
-			if (in_array($this->rights->groupOf(rule: $rule), $managed, true) === false || in_array($key, $present, true) === true) {
+			if (in_array($key, $present, true) === true) {
 				continue;
 			}
 
@@ -219,5 +237,5 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 		}
 
 		return $current;
-	}//end withManagedRules()
+	}//end withNewRules()
 }//end class
