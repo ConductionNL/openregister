@@ -29,7 +29,10 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\SchemaDocumentAccess;
 use OCA\OpenRegister\Controller\Support\ShapesControllerServices;
+use EasyRdf\Graph;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -144,6 +147,115 @@ class ShapesController extends Controller {
 			]
 		);
 	}//end show()
+
+	/**
+	 * Download one slice attached to a schema, as Turtle or JSON-LD.
+	 *
+	 * The slice is served as stored when the caller asks for its own format,
+	 * else it is parsed and written in the requested one.
+	 *
+	 * @param int|string $id    The schema id, uuid or slug.
+	 * @param string     $shape The slice's uuid in `configuration.shacl.shapes`.
+	 *
+	 * @return Response The slice, or 404 when the schema or slice is not readable.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
+	 */
+	#[UserRateLimit(limit: 600, period: 60)]
+	public function slice(int|string $id, string $shape): Response {
+		try {
+			$schema = $this->services->catalog->schemas()->find($id);
+		} catch (\Exception $e) {
+			return new DataResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($this->mayRead(schema: $schema) === false) {
+			return new DataResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$slice = self::sliceOf(schema: $schema, uuid: $shape);
+		if ($slice === null) {
+			return new DataResponse(['error' => 'Shape not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$mediaType = $this->mediaType();
+		$format    = 'turtle';
+		$extension = 'ttl';
+		if ($mediaType === self::JSON_LD) {
+			$format    = 'jsonld';
+			$extension = 'jsonld';
+		}
+
+		$body = $slice['body'];
+		if ($slice['format'] !== $format) {
+			$graph = new Graph();
+			$graph->parse(data: $slice['body'], format: $slice['format']);
+			$body = (string) $graph->serialise(format: $format);
+		}
+
+		$response = new DataDisplayResponse(
+			data: $body,
+			statusCode: Http::STATUS_OK,
+			headers: [
+				'Content-Type'  => $mediaType,
+				'Cache-Control' => 'private, max-age=0',
+				'Vary'          => 'Accept',
+			]
+		);
+		// DataDisplayResponse sets an inline disposition of its own after the given headers.
+		$response->addHeader('Content-Disposition', 'attachment; filename="'.rawurlencode($shape).'.'.$extension.'"');
+
+		return $response;
+	}//end slice()
+
+	/**
+	 * Whether the caller holds the read right on the schema; a check that fails refuses.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return bool True when the schema may be read.
+	 */
+	private function mayRead(Schema $schema): bool {
+		try {
+			return $this->services->permissions->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}//end mayRead()
+
+	/**
+	 * The attached slice with this uuid and a body, or null.
+	 *
+	 * @param Schema $schema The schema.
+	 * @param string $uuid   The slice's uuid.
+	 *
+	 * @return array{body: string, format: string}|null The slice.
+	 */
+	private static function sliceOf(Schema $schema, string $uuid): ?array {
+		$shapes = (($schema->getConfiguration() ?? [])['shacl']['shapes'] ?? []);
+		if (is_array($shapes) === false) {
+			return null;
+		}
+
+		foreach ($shapes as $slice) {
+			if (is_array($slice) === false || ($slice['uuid'] ?? null) !== $uuid || is_string($slice['body'] ?? null) === false) {
+				continue;
+			}
+
+			$format = ($slice['format'] ?? 'turtle');
+			if ($format !== 'jsonld') {
+				$format = 'turtle';
+			}
+
+			return ['body' => $slice['body'], 'format' => $format];
+		}
+
+		return null;
+	}//end sliceOf()
 
 	/**
 	 * The media type the caller asked for: JSON-LD by `_format=jsonld` or an

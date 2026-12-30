@@ -82,7 +82,7 @@ Depends on: L1 (union with attached slices), L2 (shape model). Can start on the 
 
 - [x] 7.1 `ShapeGenerator::forSchema()` per the table of design 10, including nested shapes, relations, translatable properties, declared messages, `closedShape`, `or:notExpressed`. REQ-SHX-001. 3 pt
 - [x] 7.2 `ShapeUnion`: generated plus attached slices, no duplicate constraint per path. REQ-SHX-002. 1 pt
-- [ ] 7.3 `ShapesController`: `GET /api/shapes/{register}/{schema}` (posture as `contexts#schema`, Turtle default, JSON-LD, `ETag`, `Vary`), CORS; `Link rel=sh:shapesGraph` header on `objects#show`, `objects#index`, `contexts#schema`; `GET /api/schemas/{id}/shacl/shapes/{shape}` download. REQ-SHX-002, REQ-SHX-003. 2 pt
+- [x] 7.3 `ShapesController`: `GET /api/shapes/{register}/{schema}` (posture as `contexts#schema`, Turtle default, JSON-LD, `ETag`, `Vary`), CORS; `Link rel=sh:shapesGraph` header on `objects#show`, `objects#index`, `contexts#schema`; `GET /api/schemas/{id}/shacl/shapes/{shape}` download. REQ-SHX-002, REQ-SHX-003. 2 pt
 - [ ] 7.4 Round-trip golden: generate from the `persoon` fixture, import through the RDF importer, compare. Lands after L8; until then the test is marked incomplete with the reason. REQ-SHX-004. 1 pt
 
 Acceptance: the shapes URL of a published schema answers Turtle anonymously and 404 when unpublished; the golden Turtle fixture matches.

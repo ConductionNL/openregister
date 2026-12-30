@@ -206,6 +206,66 @@ final class ShapesControllerTest extends TestCase {
 		$this->assertSame('Accept', self::headersOf($response)['Vary']);
 	}//end testAMatchingEtagAnswers304WithoutGenerating()
 
+	private const SLICE_TURTLE = '@prefix sh: <http://www.w3.org/ns/shacl#> .
+<https://data.example/shapes#Adres> a sh:NodeShape ; sh:targetClass <https://data.example/def/Adres> .
+';
+
+	private function schemaWithSlice(): Schema {
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setSlug('persoon');
+		$schema->setConfiguration(['shacl' => ['shapes' => [
+			['uuid' => 'other', 'format' => 'turtle', 'body' => '<https://x.example/a> <https://x.example/b> "c" .'],
+			['uuid' => 'slice-1', 'format' => 'turtle', 'body' => self::SLICE_TURTLE],
+		]]]);
+
+		return $schema;
+	}//end schemaWithSlice()
+
+	private function sliceController(Schema $schema, bool $mayRead): ShapesController {
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
+		$this->permissions->method('hasPermission')->willReturn($mayRead);
+
+		return $this->controller();
+	}//end sliceController()
+
+	public function testASliceDownloadsAsStoredTurtle(): void {
+		$response = $this->sliceController(schema: $this->schemaWithSlice(), mayRead: true)->slice(1, 'slice-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(self::SLICE_TURTLE, $response->getData());
+		$headers = self::headersOf($response);
+		$this->assertSame('text/turtle', $headers['Content-Type']);
+		$this->assertSame('attachment; filename="slice-1.ttl"', $headers['Content-Disposition']);
+	}//end testASliceDownloadsAsStoredTurtle()
+
+	public function testASliceIsWrittenAsJsonLdOnRequest(): void {
+		$this->params = ['_format' => 'jsonld'];
+
+		$response = $this->sliceController(schema: $this->schemaWithSlice(), mayRead: true)->slice(1, 'slice-1');
+
+		$this->assertSame('application/ld+json', self::headersOf($response)['Content-Type']);
+		$decoded = json_decode($response->getData(), true);
+		$this->assertIsArray($decoded);
+		$this->assertStringContainsString('https://data.example/shapes#Adres', $response->getData());
+		$this->assertStringContainsString('https://data.example/def/Adres', $response->getData());
+	}//end testASliceIsWrittenAsJsonLdOnRequest()
+
+	public function testAnUnknownSliceOrAnUnreadableSchemaIs404(): void {
+		$this->assertSame(
+			Http::STATUS_NOT_FOUND,
+			$this->sliceController(schema: $this->schemaWithSlice(), mayRead: true)->slice(1, 'missing')->getStatus()
+		);
+
+		$this->setUp();
+		$this->assertSame(
+			Http::STATUS_NOT_FOUND,
+			$this->sliceController(schema: $this->schemaWithSlice(), mayRead: false)->slice(1, 'slice-1')->getStatus()
+		);
+	}//end testAnUnknownSliceOrAnUnreadableSchemaIs404()
+
 	public function testAnUnknownRegisterIs404(): void {
 		$this->anonymous(published: true);
 		$registers = $this->createMock(RegisterMapper::class);
