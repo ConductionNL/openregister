@@ -4,7 +4,7 @@
  * Unit tests for SchemaSearchConditions.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Db\SchemaMapper
+ * @package  OCA\OpenRegister\Tests\Unit\Db\SchemaListing
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -15,13 +15,13 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\SchemaListing;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions::class)]
 class SchemaSearchConditionsTest extends TestCase {
 	public function testNoConditionIsEmptyEvenWithParameters(): void {
 		$this->assertTrue((new SchemaSearchConditions())->isEmpty());

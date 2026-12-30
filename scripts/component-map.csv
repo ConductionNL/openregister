@@ -6928,7 +6928,7 @@ Service/Sync/SyncQueueFilter.php,,Service,,,,,Integrations
 Service/Form/JourneyStepInput.php,,Service,,,,,Processes
 Service/Form/JourneyRunLookup.php,,Service,,,,,Processes
 Service/Rules/RelativeTimeSweepTarget.php,,Service,,,,,Processes
-Db/SchemaMapper/SchemaSearchConditions.php,,Db,,,,,Kernel
+Db/SchemaListing/SchemaSearchConditions.php,,Db,,,,,Kernel
 BackgroundJob/TokenGrantLapseSources.php,,BackgroundJob,,,,,Core
 Db/MagicMapper/MagicTableAlreadyExists.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBuildLock.php,,Db,,,,,Core
@@ -7444,7 +7444,7 @@ Search/Service/ViewPresentationRules.php,,Search,,,,,Search
 Search/SearchProviderClaim.php,,Search,,,,,Search
 Search/SearchProviderDisplay.php,,Search,,,,,Search
 Db/ApiCall/ApiCallTally.php,,Db,,,,,Integrations
-Db/SchemaMapper/SchemaPage.php,,Db,,,,,Kernel
+Db/SchemaListing/SchemaPage.php,,Db,,,,,Kernel
 Notifications/Db/ReminderSighting.php,,Notifications,,,,,Notifications
 Controller/Support/ResourceWrite.php,,Controller,,,,,Kernel
 Db/FlowRun/FlowRunProgressReads.php,,Db,,,,,Processes
