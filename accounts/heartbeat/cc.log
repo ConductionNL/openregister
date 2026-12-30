@@ -2047,3 +2047,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T19:39:24Z cc-4 run-end 43m reason:other: ladder steps 0 to 2 worked; remaining queue items too large for the time left stories:ConductionNL/integriq#5608,ConductionNL/openregister#22340
 2026-12-30T19:41:02Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:08:43Z cc-8 end ConductionNL/openregister#19377 reviews: learniq#4392 APPROVE, openregister#20926 CHANGES (superseded by #19553), openregister#16492 FIXED (conflict, modularity row, CsvOutcome test, PHPUnit 13 mock), keepiq#3137 APPROVE; slice PRs openregister#22705 (Migration) and #22709 (small dirs), fix story #22706 with PR #22707; Architecture slice pushed without PR (suite too slow to finish)
+- 2026-12-30T20:08:43Z cc-8 run-end 40m reason:other: time nearly used, Architecture slice pushed with progress comment stories:ConductionNL/openregister#19377,ConductionNL/openregister#22706
