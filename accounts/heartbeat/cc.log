@@ -2192,3 +2192,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T01:55:23Z cc-3 start
 - pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T02:18:01Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T02:47:05Z cc-6 end ConductionNL/learniq#3614 16 coverage slices opened (#4433-#4450), 3 reviews posted (pipelinq#6709, #6708, thematiq#4445)
+- 2026-12-31T02:47:05Z cc-6 run-end 30m reason:other: ladder worked through, review queue empty or unreadable, no ready story left that fit stories:ConductionNL/learniq#3614
