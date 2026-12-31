@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the initial component state that data() returns for the
  * components whose state is a plain literal, and proof that every call hands
  * out its own copy.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), post: jest.fn() },

@@ -268,6 +268,31 @@ final class BulkJobsControllerTest extends TestCase {
 		$this->assertSame('the object already carries these values', $data['results'][0]['reason']);
 	}
 
+	public function testACompletedReversalListsEachSkippedMemberWithItsReason(): void {
+		$this->signIn('coordinator');
+		$reversal = $this->job();
+		$reversal->setAction('openregister:restore-prior-values');
+		$reversal->setState(BulkJob::STATE_COMPLETED);
+		$reversal->setReversesJobId(4);
+		$this->jobMapper->method('find')->willReturn($reversal);
+		$this->params['outcome'] = 'skipped';
+		$this->service->method('members')->willReturn(
+			[
+				$this->member('zaak-7', BulkJobMember::OUTCOME_SKIPPED, 'not reversible: status was changed after the original job'),
+				$this->member('zaak-9', BulkJobMember::OUTCOME_SKIPPED, 'the original job never wrote this object'),
+			]
+		);
+
+		$data = $this->controller()->members(5)->getData();
+
+		$this->assertSame(['zaak-7', 'zaak-9'], array_column($data['results'], 'objectUuid'));
+		$this->assertSame(['skipped', 'skipped'], array_column($data['results'], 'outcome'));
+		$this->assertSame(
+			['not reversible: status was changed after the original job', 'the original job never wrote this object'],
+			array_column($data['results'], 'reason')
+		);
+	}
+
 	public function testTheOutcomeFileNamesEveryMemberAndItsReason(): void {
 		$this->signIn('coordinator');
 		$this->jobMapper->method('find')->willReturn($this->job());

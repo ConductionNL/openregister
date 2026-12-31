@@ -21,18 +21,18 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 use OCA\OpenRegister\Service\Flow\FlowStop;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\Nodes\EndNode;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\EndNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStop
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\EndNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
 class EndNodeBehaviourTest extends TestCase {
 
 	/**

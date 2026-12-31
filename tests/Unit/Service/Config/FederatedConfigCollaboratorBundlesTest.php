@@ -16,6 +16,7 @@ use OCA\OpenRegister\Service\Config\FederatedConfigRepoTools;
 use OCA\OpenRegister\Service\Config\FederatedConfigRuntime;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
 use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
+use OCA\OpenRegister\Service\Config\GitHubFileSelection;
 use OCA\OpenRegister\Service\Config\GitHubRepoRead;
 use OCA\OpenRegister\Service\Config\GitHubRepoReader;
 use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry;
@@ -39,9 +40,11 @@ class FederatedConfigCollaboratorBundlesTest extends TestCase {
 		$reader = $this->createMock(GitHubRepoReader::class);
 		$reader->expects($this->once())->method('files')->with(
 			$this->callback(static fn (GitHubRepoRead $read): bool => $read->owner === 'acme' && $read->name === 'skill'),
-			['a.md'],
-			FederatedConfigService::MAX_PACKAGE_BYTES,
-			FederatedConfigService::MAX_PACKAGE_FILES
+			$this->callback(
+				static fn (GitHubFileSelection $selection): bool => $selection->paths === ['a.md']
+					&& $selection->budget->maxBytes === FederatedConfigService::MAX_PACKAGE_BYTES
+					&& $selection->budget->maxFiles === FederatedConfigService::MAX_PACKAGE_FILES
+			)
 		)->willReturn(['files' => ['a.md' => '# A'], 'truncated' => false, 'source' => 'archive']);
 
 		$service = new FederatedConfigService(

@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use JsonSerializable;
 use OCA\OpenRegister\Controller\Support\ListingSyncParams;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\ListingSyncParams
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ListingSyncParams::class)]
 class ListingSyncParamsRowsTest extends TestCase {
 
 	/**

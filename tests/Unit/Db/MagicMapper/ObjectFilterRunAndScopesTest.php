@@ -36,20 +36,21 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 use OCA\OpenRegister\Db\Schema;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ObjectFilterRun::fieldFilter/rootColumn, AuditStatisticsScope::createdInWindow and RbacFilterCall::denyAll.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun
- * @covers \OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacFilterCall
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacFilterCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectFilterRunAndScopesTest extends TestCase {
 
 	private function filters(array $properties, bool $isPostgres=true, ?IQueryBuilder $qb=null): ObjectFilterRun {

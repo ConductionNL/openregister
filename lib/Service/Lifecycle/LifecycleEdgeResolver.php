@@ -140,15 +140,36 @@ final class LifecycleEdgeResolver {
 	private function resolve(array $edges, LifecycleDefinitionLookup $lookup): array {
 		$matches = $this->definitionsFor(lookup: $lookup);
 		if (count($matches) !== 1) {
-			$refusal = self::NO_DEFINITION;
-			if (count($matches) > 1) {
-				$refusal = self::AMBIGUOUS;
-			}
-
-			return ['transitions' => [], 'refusal' => $refusal];
+			return ['transitions' => [], 'refusal' => $this->matchCountRefusal(count: count($matches))];
 		}
 
-		$definition = $matches[0];
+		return $this->readDefinition(definition: $matches[0], edges: $edges);
+	}//end resolve()
+
+	/**
+	 * The refusal for a lookup that did not find exactly one definition.
+	 *
+	 * @param int $count How many definitions matched.
+	 *
+	 * @return string AMBIGUOUS for more than one, NO_DEFINITION otherwise.
+	 */
+	private function matchCountRefusal(int $count): string {
+		if ($count > 1) {
+			return self::AMBIGUOUS;
+		}
+
+		return self::NO_DEFINITION;
+	}//end matchCountRefusal()
+
+	/**
+	 * Read the one matching definition's edge list, logging the positions it skipped.
+	 *
+	 * @param ObjectEntity         $definition The matching definition.
+	 * @param array<string, mixed> $edges      The `edges` block.
+	 *
+	 * @return array{transitions: array<string, array<string, mixed>>, refusal: string|null}
+	 */
+	private function readDefinition(ObjectEntity $definition, array $edges): array {
 		$read = $this->list->read(definition: $definition->getObject(), edges: $edges);
 		if ($read['skipped'] !== []) {
 			$this->logger->warning(
@@ -162,7 +183,7 @@ final class LifecycleEdgeResolver {
 		}
 
 		return ['transitions' => $read['transitions'], 'refusal' => null];
-	}//end resolve()
+	}//end readDefinition()
 
 	/**
 	 * What every matching definition must hold: `match` read off the object, `where` as declared.

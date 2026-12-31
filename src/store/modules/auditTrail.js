@@ -127,8 +127,8 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		 *
 		 * @param {string} category - The category
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
-		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+		 * @spec openspec/specs/audit-trail-immutable/spec.md
+		 * @spec openspec/specs/apphost-settings-plane/spec.md
 		 */
 		setAuditTrailCategory(category) {
 			this.auditTrailCategory = ['administrative', 'settings'].includes(
@@ -144,7 +144,7 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		 *
 		 * @return {object} The filters
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
+		 * @spec openspec/specs/audit-trail-immutable/spec.md
 		 */
 		listFilters() {
 			if (this.auditTrailCategory === 'settings') {

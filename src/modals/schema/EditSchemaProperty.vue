@@ -1584,7 +1584,7 @@ export default {
 		 * Load the Nextcloud groups the field access editor offers. Without
 		 * them the editor still shows Everyone and Signed-in users.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-modelling-field-access-editor/tasks.md#task-2.1
+		 * @spec openspec/specs/row-field-level-security/spec.md
 		 * @return {Promise<void>}
 		 */
 		async loadAccessGroups() {
@@ -1600,7 +1600,7 @@ export default {
 		 * Keep the editor's authorization block on the property, or drop the
 		 * key when the editor names nothing.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-modelling-field-access-editor/tasks.md#task-2.1
+		 * @spec openspec/specs/row-field-level-security/spec.md
 		 * @param {object|null} block The property's new authorization block
 		 * @return {void}
 		 */

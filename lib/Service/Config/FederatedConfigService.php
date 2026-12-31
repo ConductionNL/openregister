@@ -50,35 +50,6 @@ use UnexpectedValueException;
 class FederatedConfigService implements FederatedConfigServiceInterface {
 
 	/**
-	 * The app its config lives under.
-	 */
-	private const APP_ID = 'openregister';
-
-	/**
-	 * App-config key holding the org's comma-separated source allowlist.
-	 */
-	private const ALLOWLIST_KEY = 'federated_config_source_allowlist';
-
-	/**
-	 * App-config key: `true` lets a bundle in that no trusted key vouches for,
-	 * while the trusted-keys list is empty. Only an administrator can set it.
-	 */
-	private const ALLOW_UNVERIFIED_KEY = 'federated_config_allow_unverified_bundles';
-
-	/**
-	 * Trust-configuration fields → their app-config keys (for the governance API).
-	 *
-	 * @var array<string, string>
-	 */
-	private const TRUST_KEYS = [
-		'sourceAllowlist' => 'federated_config_source_allowlist',
-		'trustedKeys' => 'federated_config_trusted_keys',
-		'publishGroups' => 'federated_config_publish_groups',
-		'installGroups' => 'federated_config_install_groups',
-		'allowUnverifiedBundles' => self::ALLOW_UNVERIFIED_KEY,
-	];
-
-	/**
 	 * Outcome of discoverOutcome(): GitHub answered the search.
 	 *
 	 * @var string
@@ -163,6 +134,20 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private readonly GitHubDiscovery $discovery;
 
 	/**
+	 * The trust settings, and the checks an install passes before a bundle is imported.
+	 *
+	 * @var FederatedConfigTrust
+	 */
+	private readonly FederatedConfigTrust $trust;
+
+	/**
+	 * Reads and decodes one published bundle file.
+	 *
+	 * @var PublishedBundleFetch
+	 */
+	private readonly PublishedBundleFetch $bundleFetch;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FederatedConfigTransport      $transport The credential, signing and HTTP collaborators federated config sharing talks through.
@@ -183,6 +168,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$this->treeCommitter = $repoTools?->treeCommitter;
 		$this->repoSetup     = new BrokeredRepoSetup(transport: $transport, logger: $runtime->logger);
 		$this->discovery     = new GitHubDiscovery(transport: $transport, runtime: $runtime);
+		$this->trust         = new FederatedConfigTrust(appConfig: $runtime->appConfig, signer: $transport->signer);
+		$this->bundleFetch   = new PublishedBundleFetch(discovery: $this->discovery);
 	}//end __construct()
 
 	/**
@@ -238,7 +225,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When a type's install guard refuses the bundle for this caller.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	#[\Override]
 	public function install(string $typeId, array $bundle, string $source = '', ?callable $prepare = null): array {
@@ -285,8 +272,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @throws RuntimeException When the source, signature or trust refuses the bundle.
 	 */
 	private function vouchedBundle(array $bundle, string $source): array {
-		$this->assertSourceAllowed(source: $source);
-		$this->assertBundleVouchedFor(bundle: $bundle);
+		$this->trust->vouchFor(bundle: $bundle, source: $source);
 
 		return $bundle;
 	}//end vouchedBundle()
@@ -311,78 +297,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	}//end prepared()
 
 	/**
-	 * Refuse a bundle from a source outside the org's allowlist.
-	 *
-	 * @param string $source Where the bundle came from (a repo/source id).
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the source is not allowlisted.
-	 */
-	private function assertSourceAllowed(string $source): void {
-		if ($this->isSourceAllowed(source: $source) === false) {
-			throw new RuntimeException(sprintf('Source "%s" is not on this organisation\'s allowlist.', $source));
-		}
-	}//end assertSourceAllowed()
-
-	/**
-	 * Refuse a bundle whose provenance does not hold.
-	 *
-	 * Provenance: a tampered signature is always refused. Anyone can sign with
-	 * a key of their own, so a bundle counts as verified only against a
-	 * non-empty trusted-keys allowlist; without one, an administrator has to
-	 * allow unverified bundles explicitly.
-	 *
-	 * @param array $bundle The bundle to install.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the bundle is tampered, untrusted or unverifiable.
-	 */
-	private function assertBundleVouchedFor(array $bundle): void {
-		$this->assertSignatureAccepted(verdict: $this->transport->signer->verify(bundle: $bundle));
-		$this->assertVerifiableOrAllowed();
-	}//end assertBundleVouchedFor()
-
-	/**
-	 * Refuse a tampered signature, then a publisher key nothing trusts.
-	 *
-	 * @param array<string, mixed> $verdict The signer's verdict on the bundle.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the bundle is tampered or its publisher untrusted.
-	 */
-	private function assertSignatureAccepted(array $verdict): void {
-		if ($verdict['signed'] === true && $verdict['valid'] === false) {
-			throw new RuntimeException('Bundle signature is invalid — refusing to install a tampered bundle.');
-		}
-
-		if ($verdict['trusted'] === false) {
-			throw new RuntimeException('Bundle publisher key is not trusted by this organisation.');
-		}
-	}//end assertSignatureAccepted()
-
-	/**
-	 * Refuse when no trusted-keys allowlist can verify the bundle and an
-	 * administrator has not allowed unverified bundles.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the bundle cannot be verified and that is not allowed.
-	 */
-	private function assertVerifiableOrAllowed(): void {
-		if ($this->transport->signer->enforced() === false
-			&& $this->appConfig->getValueString(self::APP_ID, self::ALLOW_UNVERIFIED_KEY, '') !== 'true'
-		) {
-			throw new RuntimeException(
-				'This organisation has no trusted publisher keys, so this bundle cannot be verified. '
-				.'An administrator can add a trusted key or allow unverified bundles.'
-			);
-		}
-	}//end assertVerifiableOrAllowed()
-
-	/**
 	 * Publish a bundle to a GitHub repository, with the token supplied by the
 	 * broker (Doriath). One file per bundle path via the contents API.
 	 *
@@ -398,6 +312,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @throws RuntimeException When the push fails.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 *
+	 * @deprecated Since this release; removed in the next major. Call publishBundle() with a ConfigPublishRequest instead.
 	 */
 	#[\Override]
 	public function publish(
@@ -425,8 +341,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @return array `{published: true, repo, path, topic, status}`.
 	 *
 	 * @throws RuntimeException When the push fails.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
-	private function publishBundle(ConfigPublishRequest $request): array {
+	#[\Override]
+	public function publishBundle(ConfigPublishRequest $request): array {
 		$type = $this->typeOrFail(typeId: $request->typeId);
 
 		// Make the target repo exist and carry the type's discovery topic, so a
@@ -666,7 +585,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		?string $credentialId = null,
 		?BrokerIdentity $identity = null
 	): array {
-		return $this->fetchPublishedBundle(
+		return $this->bundleFetch->fetch(
 			request: new BundleFetchRequest(
 				repo: trim($repo),
 				path: ltrim(trim($path), '/'),
@@ -711,9 +630,10 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	): array {
 		return $this->repoReader()->files(
 			read: GitHubRepoRead::of(repo: $repo, ref: $ref, credentialId: $credentialId, identity: $identity),
-			paths: $paths,
-			maxBytes: self::MAX_PACKAGE_BYTES,
-			maxFiles: self::MAX_PACKAGE_FILES
+			selection: new GitHubFileSelection(
+				paths: $paths,
+				budget: new GitHubFileBudget(maxBytes: self::MAX_PACKAGE_BYTES, maxFiles: self::MAX_PACKAGE_FILES)
+			)
 		);
 	}//end fetchPackage()
 
@@ -722,7 +642,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @return GitHubRepoReader
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	private function repoReader(): GitHubRepoReader {
 		return ($this->repoReader ?? new GitHubRepoReader(
@@ -732,59 +652,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 			appConfig: $this->appConfig
 		));
 	}//end repoReader()
-
-	/**
-	 * Read and decode the bundle file a fetch request names.
-	 *
-	 * @param BundleFetchRequest $request The repo, the file path and the optional credential.
-	 *
-	 * @return array The decoded bundle.
-	 *
-	 * @throws RuntimeException When the file cannot be fetched or decoded.
-	 */
-	private function fetchPublishedBundle(BundleFetchRequest $request): array {
-		if ($request->repo === '' || $request->path === '') {
-			throw new RuntimeException('Fetching a bundle needs a repo and a path.');
-		}
-
-		$access = new GitHubReadAccess(credentialId: $request->credentialId, identity: $request->identity());
-		try {
-			$body = $this->discovery->get(path: $request->contentsPath(), access: $access);
-		} catch (Throwable $e) {
-			throw new RuntimeException(sprintf('Could not fetch %s from %s: %s', $request->path, $request->repo, $e->getMessage()));
-		}
-
-		return $this->decodeBundle(body: $body, where: $request->where());
-	}//end fetchPublishedBundle()
-
-	/**
-	 * Decode a contents-API response body into the bundle it carries.
-	 *
-	 * @param string $body  The response body.
-	 * @param string $where The file path and repo, as `<path> in <repo>` (for messages).
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws RuntimeException When there is no content, or it is not base64 JSON.
-	 */
-	private function decodeBundle(string $body, string $where): array {
-		$meta = json_decode($body, true);
-		if (is_array($meta) === false || isset($meta['content']) === false) {
-			throw new RuntimeException(sprintf('No bundle at %s.', $where));
-		}
-
-		$decoded = base64_decode((string)$meta['content'], true);
-		if ($decoded === false) {
-			throw new RuntimeException(sprintf('Bundle at %s is not valid base64.', $where));
-		}
-
-		$bundle = json_decode($decoded, true);
-		if (is_array($bundle) === false) {
-			throw new RuntimeException(sprintf('Bundle at %s is not valid JSON.', $where));
-		}
-
-		return $bundle;
-	}//end decodeBundle()
 
 	/**
 	 * This instance's signing public key (base64) for others to trust.
@@ -807,12 +674,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function getTrustConfig(): array {
-		$out = [];
-		foreach (self::TRUST_KEYS as $field => $key) {
-			$out[$field] = $this->appConfig->getValueString(self::APP_ID, $key, '');
-		}
-
-		return $out;
+		return $this->trust->config();
 	}//end getTrustConfig()
 
 	/**
@@ -829,36 +691,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function setTrustValue(string $field, string $value): void {
-		if (isset(self::TRUST_KEYS[$field]) === false) {
-			throw new UnexpectedValueException(sprintf('Unknown trust setting "%s".', $field));
-		}
-
-		$value = trim($value);
-		if ($field === 'allowUnverifiedBundles') {
-			$value = $this->allowanceValue(value: $value);
-		}
-
-		$this->appConfig->setValueString(self::APP_ID, self::TRUST_KEYS[$field], $value);
-
+		$this->trust->set(field: $field, value: $value);
 	}//end setTrustValue()
-
-	/**
-	 * The stored form of the unverified-bundle allowance: 'true' or ''.
-	 *
-	 * A JSON `true` arrives as "1" after the controller's string cast, so
-	 * "1" and "true" (any case) both turn it on and anything else turns it off.
-	 *
-	 * @param string $value The value as sent.
-	 *
-	 * @return string 'true' when the allowance is on, '' otherwise.
-	 */
-	private function allowanceValue(string $value): string {
-		if (in_array(strtolower($value), ['1', 'true'], true) === true) {
-			return 'true';
-		}
-
-		return '';
-	}//end allowanceValue()
 
 	/**
 	 * Add a base64 public key to the trusted-keys allowlist (a convenience over
@@ -872,18 +706,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function trustPublisherKey(string $publicKey): void {
-		$publicKey = trim($publicKey);
-		if ($publicKey === '') {
-			return;
-		}
-
-		$current = array_filter(array_map('trim', explode(',', $this->appConfig->getValueString(self::APP_ID, self::TRUST_KEYS['trustedKeys'], ''))));
-		if (in_array($publicKey, $current, true) === false) {
-			$current[] = $publicKey;
-		}
-
-		$this->appConfig->setValueString(self::APP_ID, self::TRUST_KEYS['trustedKeys'], implode(',', $current));
-
+		$this->trust->trustKey(publicKey: $publicKey);
 	}//end trustPublisherKey()
 
 	/**
@@ -900,33 +723,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function isSourceAllowed(string $source): bool {
-		$raw = trim($this->appConfig->getValueString(self::APP_ID, self::ALLOWLIST_KEY, ''));
-		if ($raw === '' || $source === '') {
-			return false;
-		}
-
-		$allow = array_filter(array_map('trim', explode(',', $raw)));
-		foreach ($allow as $entry) {
-			if (self::entryCovers(entry: $entry, source: $source) === true) {
-				return true;
-			}
-		}
-
-		return false;
+		return $this->trust->allows(source: $source);
 	}//end isSourceAllowed()
-
-	/**
-	 * Whether an allowlist entry covers a source: an exact match, or a prefix match so an org
-	 * entry covers its repos (e.g. `ConductionNL` allows `ConductionNL/anything`).
-	 *
-	 * @param string $entry  The allowlist entry.
-	 * @param string $source The source asked for.
-	 *
-	 * @return bool True when the entry allows the source.
-	 */
-	private static function entryCovers(string $entry, string $source): bool {
-		return $source === $entry || str_starts_with($source, $entry . '/') === true;
-	}//end entryCovers()
 
 	/**
 	 * Resolve a type or fail loudly.

@@ -170,7 +170,7 @@ class SeedVocabularyRegister implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/tasks.md#3-the-dictionary
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-maintains-synonyms-and-stopwords-per-language-req-shd-003
 	 */
 	private function seedDictionarySchemes(IOutput $output): void {
 		foreach (self::DICTIONARY_SCHEMES as $scheme) {

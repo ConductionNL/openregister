@@ -23,6 +23,7 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -30,9 +31,8 @@ use Psr\Log\LoggerInterface;
  * Asserts the shape of the read the service sends, not a simulated table:
  * the filter on tenant and status, newest id first, one row, and that the
  * row's ciphertext goes through ICrypto::decrypt().
- *
- * @covers \OCA\OpenRegister\Service\TenantKeyService
  */
+#[CoversClass(\OCA\OpenRegister\Service\TenantKeyService::class)]
 class TenantKeyActiveRowQueryTest extends TestCase {
 
 	/**

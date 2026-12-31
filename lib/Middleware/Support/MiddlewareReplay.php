@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Psr\Container\ContainerInterface;
  * for an action the app runs inside another request. MiddlewareReplayTest
  * keeps order() equal to MiddlewareWiring.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 
@@ -68,7 +68,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	 *
 	 * @param ContainerInterface $container The container the dispatcher takes the middlewares from.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -82,7 +82,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	 *
 	 * @return list<class-string<Middleware>> The middleware classes, first registered first.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public static function order(): array {
 		static $order = null;
@@ -98,7 +98,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	 *
 	 * @return list<class-string<Middleware>> Every middleware but the transport recorders.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public static function replayed(): array {
 		return array_values(array_diff(self::order(), self::TRANSPORT_RECORDERS));
@@ -113,7 +113,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	 *
 	 * @return Response|null The response, or null when the exception was not answered.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): ?Response {
@@ -137,7 +137,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	 *
 	 * @return Response The shaped response.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
@@ -155,7 +155,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	 *
 	 * @return string|null What keeps the inner actions out, or null.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-read-the-batch-cannot-answer-like-its-get-is-sent-as-its-get
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-read-the-batch-cannot-answer-like-its-get-is-sent-as-its-get
 	 */
 	#[\Override]
 	public function refusesInnerActions(IRequest $request): ?string {
@@ -173,7 +173,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	 *
 	 * @return Middleware The instance.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	private function middleware(string $class): Middleware {
 		return $this->container->get($class);

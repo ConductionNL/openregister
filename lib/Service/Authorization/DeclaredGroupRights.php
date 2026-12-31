@@ -148,10 +148,6 @@ final class DeclaredGroupRights implements DeclaredGroupRightsInterface {
 
 		$rights = [];
 		foreach ($owners as $key => $definition) {
-			if (is_array($definition) === false) {
-				continue;
-			}
-
 			// Every register or schema the app ships is listed, an empty block
 			// included: a right added there to a declared group is reverted too.
 			$slug = self::slugOf(key: $key, definition: $definition);
@@ -167,11 +163,15 @@ final class DeclaredGroupRights implements DeclaredGroupRightsInterface {
 	 * The lower-cased slug a register or schema definition is listed under: its `slug`, else its key.
 	 *
 	 * @param int|string           $key        The definition's key.
-	 * @param array<string, mixed> $definition The definition.
+	 * @param mixed                $definition The definition; anything but an array has no slug.
 	 *
 	 * @return string The slug, or '' when there is none.
 	 */
-	private static function slugOf(int|string $key, array $definition): string {
+	private static function slugOf(int|string $key, mixed $definition): string {
+		if (is_array($definition) === false) {
+			return '';
+		}
+
 		$slug = $definition['slug'] ?? $key;
 		if (is_string($slug) === true && $slug !== '') {
 			return strtolower($slug);

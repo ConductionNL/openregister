@@ -31,15 +31,15 @@ use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Listener\CollectionHint;
 use OCA\OpenRegister\Listener\RecentlyActiveUsers;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * CollectionHint, TriggerLookup::subjectColumns and AggregationQueryShape::groupByFields.
- *
- * @covers \OCA\OpenRegister\Listener\CollectionHint
- * @covers \OCA\OpenRegister\Db\Flow\TriggerLookup
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
  */
+#[CoversClass(\OCA\OpenRegister\Listener\CollectionHint::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Flow\TriggerLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
 class CollectionHintAndShapesTest extends TestCase {
 
 	private function queue(): object {

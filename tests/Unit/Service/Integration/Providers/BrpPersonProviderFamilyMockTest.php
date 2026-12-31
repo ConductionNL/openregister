@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-11-30-brp-family-members-lookup/tasks.md
+ * @spec openspec/specs/integration-person-lookup/spec.md
  */
 
 declare(strict_types=1);
@@ -25,6 +25,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -33,16 +35,15 @@ use Psr\Log\LoggerInterface;
 /**
  * The seeded family of BSN 999990627 answers through the same method and shape
  * as the real BRP, and the mock is read only when the source says `mock`.
- *
- * @covers \OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider
- * @covers \OCA\OpenRegister\Service\Integration\Providers\BrpMockRegister
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Exception\ProviderUnavailableException
- * @uses   \OCA\OpenRegister\Service\Integration\UpstreamRequest
- * @uses \OCA\OpenRegister\Service\Integration\Providers\BrpResidentScope
- * @uses \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\BrpMockRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ProviderUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\BrpResidentScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BrpPersonProviderFamilyMockTest extends TestCase {
 
 	/**

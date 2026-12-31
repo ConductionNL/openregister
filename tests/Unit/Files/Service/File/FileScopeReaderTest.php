@@ -24,13 +24,13 @@ use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\File\FileScopeReader;
 use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The Files answer to the Search file-scope port.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\FileScopeReader
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\FileScopeReader::class)]
 final class FileScopeReaderTest extends TestCase
 {
 

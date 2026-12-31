@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Controller\Support;
 
 
 use OCA\OpenRegister\AppHost\Controller\Support\ResolvedStoreItem;
-use OCA\OpenRegister\AppHost\Controller\Support\StoreInstallPlan;
+use OCA\OpenRegister\AppHost\Store\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Service\StoreListing;
 use OCA\OpenRegister\AppHost\Service\StoreSharing;
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The install plan keeps the store and the choice; a resolved item knows whether it is federated.
  *
- * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+ * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
  */
 class StoreInstallPlanTest extends TestCase {
 

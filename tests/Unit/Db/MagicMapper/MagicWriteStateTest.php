@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicWriteState;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -23,10 +24,9 @@ use ReflectionMethod;
 /**
  * A fresh write state reports no write, and a mapper built without its constructor still has one.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicWriteState
- *
  * @spec openspec/specs/object-events/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class)]
 class MagicWriteStateTest extends TestCase {
 
 	public function testAFreshStateReportsNoWriteAndHoldsNothingBack(): void {
@@ -34,9 +34,9 @@ class MagicWriteStateTest extends TestCase {
 
 		$this->assertSame('', $state->lastWriteAction);
 		$this->assertNull($state->replacedByLastInsert);
-		$this->assertFalse($state->deferNextAnnouncement);
+		$this->assertFalse($state->holdNextInsert);
 		$this->assertFalse($state->holdThisInsert);
-		$this->assertSame([], $state->deferredInsertAnnouncements);
+		$this->assertSame([], $state->heldAnnouncements);
 		$this->assertSame([], $state->liveRowOnlyWrites);
 	}//end testAFreshStateReportsNoWriteAndHoldsNothingBack()
 

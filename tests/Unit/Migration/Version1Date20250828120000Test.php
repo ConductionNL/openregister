@@ -18,8 +18,6 @@ use PHPUnit\Framework\TestCase;
  *
  * An index is added only when it is missing and every column it covers exists.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250828120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20250828120000Test extends TestCase {

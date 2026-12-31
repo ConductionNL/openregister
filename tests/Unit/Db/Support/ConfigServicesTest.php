@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Support;
 use OCA\OpenRegister\Db\Support\ConfigServices;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Support\ConfigServices
- */
+#[CoversClass(\OCA\OpenRegister\Db\Support\ConfigServices::class)]
 final class ConfigServicesTest extends TestCase {
 	/**
 	 * The bundle hands back exactly the services it was built with.

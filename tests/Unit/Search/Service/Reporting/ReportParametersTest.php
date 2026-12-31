@@ -90,6 +90,29 @@ final class ReportParametersTest extends TestCase {
 		(new ReportParameters())->bind(template: $this->template(), values: $values);
 	}
 
+	public function testAParameterIsBoundIntoARollUpsFilters(): void {
+		$template               = $this->template();
+		$template['sections'][] = [
+			'type'   => 'grouped',
+			'rollUp' => ['schema' => 'account', 'key' => 'code', 'filters' => ['administrationId' => ['$param' => 'caseType'], 'active' => true]],
+		];
+
+		$bound = (new ReportParameters())->bind(template: $template, values: ['caseType' => 'A']);
+
+		$this->assertSame(['administrationId' => 'A', 'active' => true], $bound['sections'][2]['rollUp']['filters']);
+		$this->assertSame(['schema' => 'account', 'key' => 'code'], array_diff_key($bound['sections'][2]['rollUp'], ['filters' => true]));
+	}
+
+	public function testAMarkerForAnUndeclaredParameterInARollUpIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Parameter `ghost`');
+
+		(new ReportParameters())->bind(
+			template: ['sections' => [['type' => 'grouped', 'rollUp' => ['key' => 'code', 'filters' => ['a' => ['$param' => 'ghost']]]]]],
+			values: []
+		);
+	}
+
 	public function testAMarkerForAnUndeclaredParameterIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Parameter `ghost`');
