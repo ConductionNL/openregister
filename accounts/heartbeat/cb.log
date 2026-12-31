@@ -1936,3 +1936,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T04:40:23Z cb-5 end ConductionNL/shillinq#5109 nine slices (PRs 5286-5294 and one more) plus five reviews
 - 2026-12-31T04:40:23Z cb-5 run-end 36m reason:context-full stories:ConductionNL/shillinq#5109
 2026-12-31T04:51:42Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:58:16Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
