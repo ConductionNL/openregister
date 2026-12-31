@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
  */
 
 declare(strict_types=1);
@@ -25,15 +25,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Schemas\RandomSequenceCode;
 use OverflowException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-GID-004: every number of the counter gets its own code, codes do not
  * follow the counter, and the code space is bounded.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\RandomSequenceCode
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\RandomSequenceCode::class)]
 final class RandomSequenceCodeTest extends TestCase {
 
 	/**

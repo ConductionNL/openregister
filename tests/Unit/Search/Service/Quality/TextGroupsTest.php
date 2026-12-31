@@ -45,36 +45,36 @@ use OCA\OpenRegister\Search\Service\Quality\TextGroupFinder;
 use OCA\OpenRegister\Search\Service\Quality\TextGroups;
 use OCA\OpenRegister\Service\Quality\TextSignature;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Quality\TextGroups
- * @covers \OCA\OpenRegister\Search\Service\Quality\TextGroupFinder
- * @covers \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::findTextGroups
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
- * @uses   \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
- * @uses   \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Service\Quality\TextSignature
- * @uses   \OCA\OpenRegister\Db\TextSignature
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRunSources
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupTextSources
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\TextGroups::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)]
+#[CoversMethod(\OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::class, 'findTextGroups')]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupScoringSources::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\PayloadComparator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRunSources::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupTextSources::class)]
 final class TextGroupsTest extends TestCase {
 
 	/**
@@ -229,6 +229,33 @@ final class TextGroupsTest extends TestCase {
 		$this->store(20, $text);
 		$this->assertSame(20, $this->service()->findTextGroups([40, 20])['groups'][0]['representative']);
 	}//end testTheEarliestFileRepresents()
+
+	/**
+	 * A pair exactly as alike as the threshold is grouped: the threshold is a lower bound, inclusive.
+	 *
+	 * @return void
+	 */
+	public function testAPairExactlyAtTheThresholdIsGrouped(): void {
+		$signer = new TextSignature();
+		$text   = NearDuplicateTexts::letter(seed: 41);
+		$first  = $signer->sign($text)['signature'];
+		$second = $signer->sign(NearDuplicateTexts::edited(text: $text, positions: [40]))['signature'];
+		$files  = [
+			1 => ['signature' => $first, 'textSha256' => 'a', 'created' => null],
+			2 => ['signature' => $second, 'textSha256' => 'b', 'created' => null],
+		];
+
+		$alike = $signer->estimate($first, $second);
+		$this->assertGreaterThanOrEqual(0.5, $alike);
+		$this->assertLessThan(1.0, $alike);
+
+		$groups = (new TextGroups())->group($files, $alike);
+		$this->assertCount(1, $groups);
+		$this->assertSame([1, 2], array_column($groups[0]['members'], 'fileId'));
+
+		$copies = (new TextGroups())->group([1 => $files[1], 3 => $files[1]], 1.0);
+		$this->assertSame([1, 3], array_column($copies[0]['members'], 'fileId'));
+	}//end testAPairExactlyAtTheThresholdIsGrouped()
 
 	/**
 	 * Among 1000 distinct signatures banding compares a handful of pairs, not all 499500, and still finds the copies.

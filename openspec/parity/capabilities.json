@@ -4507,7 +4507,7 @@
    "built": {
     "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "lib/Service/Query/ReferenceFilterParser.php (_ref[property][field]) turned into forward filters by lib/Service/Query/RelatedRowQueryApplier.php::referenceFiltersIn, applied in lib/Db/MagicMapper/MagicSearchHandler.php::applyRelatedRowFilters under the referenced schema's access predicate; list references, another register and facets (lib/Db/MagicMapper/ReferenceFacetConfig.php); Newman tests/integration/openregister-query-filter-through-a-reference.postman_collection.json green on MariaDB (2026-11-25) and PostgreSQL (2026-11-30)",
+    "evidence": "lib/Service/Query/ReferenceFilterParser.php (_ref[property][field]) turned into forward filters by lib/Service/Query/RelatedRowQueryFilters.php::referenceFiltersIn (through lib/Service/Query/RelatedRowQueryApplier.php::apply), applied in lib/Db/MagicMapper/MagicSearchHandler.php::applyRelatedRowFilters under the referenced schema's access predicate; list references, another register and facets (lib/Db/MagicMapper/ReferenceFacetConfig.php); Newman tests/integration/openregister-query-filter-through-a-reference.postman_collection.json green on MariaDB (2026-11-25) and PostgreSQL (2026-11-30)",
     "change": "query-filter-through-a-reference",
     "readOn": "2026-10-07",
     "requirement": "openspec/specs/zoeken-filteren :: The object query filters on a field of a referenced object",

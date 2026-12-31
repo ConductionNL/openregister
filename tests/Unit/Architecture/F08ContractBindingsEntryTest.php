@@ -45,7 +45,7 @@ final class F08ContractBindingsEntryTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		ContractBindingsRegistrar::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
-		$this->assertSame(ContractBindings::BINDINGS, $aliases);
+		$this->assertSame(ContractBindings::bindings(), $aliases);
 	}//end testTheRegistrarRegistersEveryBinding()
 
 	/**

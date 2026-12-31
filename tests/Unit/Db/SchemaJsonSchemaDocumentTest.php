@@ -29,31 +29,32 @@ use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An outside tool reads the document `Schema::getSchemaObject()` serves and decides as the API does.
- *
- * @covers \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses \OCA\OpenRegister\Formats\FormatFactory
- * @uses \OCA\OpenRegister\Formats\IbanFormat
- * @uses \OCA\OpenRegister\Formats\UserFormat
- * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
- * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
- * @uses \OCA\OpenRegister\Service\Object\ExtendedFieldCheck
- * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
- * @uses \OCA\OpenRegister\Service\Object\ValidateObject
- * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
- * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
- * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\IbanFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UserFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExtendedFieldCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SchemaJsonSchemaDocumentTest extends TestCase {
 
 	/**

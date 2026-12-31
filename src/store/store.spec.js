@@ -1,10 +1,11 @@
-/**
+/*!
  * The app-wide store registry: every exported store is the one its module
  * defines, bound to the app's single pinia instance.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import pinia from '../pinia.js'
 import { useApplicationStore } from './modules/application.js'
 import { useNavigationStore } from './modules/navigation.js'

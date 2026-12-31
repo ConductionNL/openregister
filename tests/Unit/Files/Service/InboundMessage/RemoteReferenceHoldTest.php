@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\InboundMessage;
 
 use OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold::class)]
 class RemoteReferenceHoldTest extends TestCase {
 
 	/**

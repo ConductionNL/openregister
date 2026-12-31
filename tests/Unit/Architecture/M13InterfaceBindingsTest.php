@@ -49,7 +49,7 @@ final class M13InterfaceBindingsTest extends TestCase {
 	public static function bindings(): array {
 		return [
 			'FileAuditHandlerInterface' => [
-				FilesRegistrar::BINDINGS,
+				FilesRegistrar::bindings(),
 				FileAuditHandlerInterface::class,
 				FileAuditHandler::class,
 				['Service/FileService.php', 'Service/FileHandlerAccessInterface.php', 'Service/File/FileHistoryHandlers.php'],

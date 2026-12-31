@@ -22,14 +22,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Capability;
 
 use OCA\OpenRegister\Service\Capability\ToolGrantResolutionException;
 use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The refusal is a 422 that names the dead grants and the explicit no-tools sentinel.
- *
- * @covers \OCA\OpenRegister\Service\Capability\ToolGrantResolutionException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Capability\ToolGrantResolutionException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ToolGrantResolutionExceptionTest extends TestCase {
 
 	/**

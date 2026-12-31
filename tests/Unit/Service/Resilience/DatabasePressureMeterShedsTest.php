@@ -20,6 +20,7 @@ use OCA\OpenRegister\Service\Resilience\Sheddable;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -50,9 +51,7 @@ final class ShedsFixtureController {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Service\Resilience\DatabasePressureMeter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\DatabasePressureMeter::class)]
 final class DatabasePressureMeterShedsTest extends TestCase {
 
 	/**

@@ -22,17 +22,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 use OCA\OpenRegister\Service\Rules\DeclaredRuleDescriptors;
 use OCA\OpenRegister\Service\Rules\RuleDescriptor;
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\DeclaredRuleDescriptors
- * @uses \OCA\OpenRegister\Service\Rules\RuleDescriptor
- * @uses \OCA\OpenRegister\Service\Rules\RuleDescriptorJson
- * @uses \OCA\OpenRegister\Service\Rules\RuleEffect
- * @uses \OCA\OpenRegister\Service\Rules\RuleOrigin
- * @uses \OCA\OpenRegister\Service\Rules\RuleScope
- * @uses \OCA\OpenRegister\Service\Rules\RuleVocabulary
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\DeclaredRuleDescriptors::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleDescriptorJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleEffect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleVocabulary::class)]
 final class DeclaredRuleDescriptorsTest extends TestCase {
 
 	private function fields(RuleDescriptor $descriptor): array {

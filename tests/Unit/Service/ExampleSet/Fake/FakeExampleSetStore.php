@@ -243,7 +243,9 @@ class FakeExampleSetStore extends ExampleSetStore {
 		return ['row' => $this->withLenses(type: $ref->register.' '.$ref->schema, row: ($this->rows[$ref->register.' '.$ref->schema][$ref->id] ?? null)), 'error' => ''];
 	}
 
-	public function create(string $register, string $schema, array $data, ?string $owner = null): array {
+	public function create(RegisterSchemaRef $table, array $data, ?string $owner = null): array {
+		$register = (string) $table->register;
+		$schema   = (string) $table->schema;
 		$this->createdFor[] = (new OrganisationContext())->current();
 		if ($this->offers(register: $register, schema: $schema) === false) {
 			return ['id' => '', 'error' => 'no such schema'];

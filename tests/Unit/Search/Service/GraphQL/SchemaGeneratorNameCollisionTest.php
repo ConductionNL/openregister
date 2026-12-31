@@ -65,7 +65,7 @@ class SchemaGeneratorNameCollisionTest extends TestCase {
 	private function fieldNames(array $schemas, ?RegisterMapperInterface $registers): array {
 		$mapper = $this->createMock(SchemaMapper::class);
 		$mapper->method('findAll')->willReturn($schemas);
-		$generated = (new SchemaGenerator($mapper, $this->createMock(IUserSession::class), $this->createMock(PropertyRbacHandler::class), new RegisterQualifiedNames(registerMapper: $registers)))->generate();
+		$generated = (new SchemaGenerator($mapper, $this->createMock(IUserSession::class), \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class)), new RegisterQualifiedNames(registerMapper: $registers)))->generate();
 
 		return [
 			array_keys($generated->getQueryType()->getFields()),

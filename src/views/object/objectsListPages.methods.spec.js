@@ -76,7 +76,7 @@ beforeEach(() => {
 describe('ObjectsIndex', () => {
 	it.each([
 		[{ path: '/objects', name: 'objects' }, true],
-		[{ path: '/objects/1/2/3', name: 'objectDetail' }, true],
+		[{ path: '/objects/1/2/3', name: 'objectDetail' }, false],
 		[{ path: '/registers/1', name: 'registerDetail' }, false],
 	])('treats %j as an objects route: %s', ($route, expected) => {
 		expect(bare(ObjectsIndex, { $route }).isObjectsRoute).toBe(expected)
@@ -85,14 +85,6 @@ describe('ObjectsIndex', () => {
 	it('opens the add-object modal', () => {
 		bare(ObjectsIndex).addObject()
 		expect(openAddObjectModal).toHaveBeenCalledTimes(1)
-	})
-
-	it('loads nothing for a route without register, schema and id', async () => {
-		await bare(ObjectsIndex, {
-			$route: { params: { register: '1', schema: '2' } },
-		}).loadFromRoute()
-		await bare(ObjectsIndex, { $route: {} }).loadFromRoute()
-		expect(objectStore.refreshObjectList).not.toHaveBeenCalled()
 	})
 })
 

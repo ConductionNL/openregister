@@ -35,30 +35,30 @@ use OCA\OpenRegister\Tests\Support\AuditChangeCalls;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ArchiveHandler
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Exception\ArchiveNotOfferedException
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Db\FreezeTerms
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- * @uses \OCA\OpenRegister\Service\Object\ObjectStateRequest
- * @uses \OCA\OpenRegister\Service\Object\ObjectStateTransition
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ArchiveHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ArchiveNotOfferedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FreezeTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectStateRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectStateTransition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ArchiveHandlerTest extends TestCase {
 
 	private const OBJ = 'obj-11111111-2222-3333-4444-555555555555';
@@ -141,7 +141,7 @@ final class ArchiveHandlerTest extends TestCase {
 		$register->setId(1);
 		$register->setSlug('zaken');
 
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			[
 				'object' => $object,
 				'register' => $register,
@@ -452,7 +452,7 @@ final class ArchiveHandlerTest extends TestCase {
 	/**
 	 * An object in another register cannot be archived through this one's url.
 	 *
-	 * `findAcrossAllSources()` resolves a uuid wherever it lives, which is
+	 * `findAcross()` resolves a uuid wherever it lives, which is
 	 * right for a lookup and wrong for an authorization boundary. Without the
 	 * scope check the `update` gate would be asked about the wrong schema, and
 	 * an object would be archivable from an address it is not at.
@@ -580,7 +580,7 @@ final class ArchiveHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvedSchemaRefuses(): void {
-		$this->magic->method('findAcrossAllSources')->willReturn(['object' => $this->object(), 'register' => new Register(), 'schema' => null]);
+		$this->magic->method('findAcross')->willReturn(['object' => $this->object(), 'register' => new Register(), 'schema' => null]);
 
 		$this->expectException(ArchiveNotOfferedException::class);
 		$this->expectExceptionMessage('its register and schema could not be resolved');

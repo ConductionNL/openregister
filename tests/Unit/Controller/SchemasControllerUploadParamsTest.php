@@ -16,12 +16,11 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SchemasController;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Controller\SchemasController
- */
+#[CoversClass(\OCA\OpenRegister\Controller\SchemasController::class)]
 class SchemasControllerUploadParamsTest extends TestCase {
 
 	public function testAFilePartJoinsTheParametersAsFile(): void {

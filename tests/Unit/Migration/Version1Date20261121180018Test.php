@@ -30,8 +30,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The migration.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261121180018
  */
 class Version1Date20261121180018Test extends TestCase {
 	use SchemaTableMockTrait;

@@ -1,4 +1,4 @@
-/**
+/*!
  * The bulk delete and validate requests of the schema object modals: what
  * they send, what they keep, and every way they fail.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DeleteSchemaObjects from './DeleteSchemaObjects.vue'
 import ValidateSchema from './ValidateSchema.vue'
 import { registerStore, schemaStore } from '../../store/store.js'

@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-the-rule-must-be-kept-by-a-test-not-by-attention
+ * @spec openspec/specs/object-events/spec.md#requirement-the-rule-must-be-kept-by-a-test-not-by-attention
  */
 
 declare(strict_types=1);

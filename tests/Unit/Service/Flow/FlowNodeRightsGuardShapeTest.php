@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Service\Flow\FlowDocumentEdit;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(FlowNodeRightsGuard::class)]
 #[UsesClass(FlowNodeRightRefused::class)]
+#[UsesClass(FlowDocumentEdit::class)]
 final class FlowNodeRightsGuardShapeTest extends TestCase {
 
 	/**
@@ -79,7 +81,7 @@ final class FlowNodeRightsGuardShapeTest extends TestCase {
 	 */
 	private function refusedStep(array $nodes): ?string {
 		try {
-			$this->guard(may: false)->assertMayAuthor($this->createMock(IUser::class), ['nodes' => $nodes]);
+			$this->guard(may: false)->assertMayAuthor($this->createMock(IUser::class), new FlowDocumentEdit(document: ['nodes' => $nodes]));
 		} catch (FlowNodeRightRefused $refused) {
 			return $refused->step;
 		}
@@ -108,7 +110,7 @@ final class FlowNodeRightsGuardShapeTest extends TestCase {
 		$this->assertNull($this->refusedStep(['broken', ['type' => '  '], ['id' => 'x']]));
 		$this->assertSame('second', $this->refusedStep(['broken', ['type' => ' t ', 'id' => 'second']]));
 
-		$this->guard(may: false, asked: 0)->assertMayAuthor($this->createMock(IUser::class), ['nodes' => 'nope', 'edges' => 7]);
+		$this->guard(may: false, asked: 0)->assertMayAuthor($this->createMock(IUser::class), new FlowDocumentEdit(document: ['nodes' => 'nope', 'edges' => 7]));
 	}//end testUntypedAndMalformedEntriesAreSkipped()
 
 	/**
@@ -119,8 +121,7 @@ final class FlowNodeRightsGuardShapeTest extends TestCase {
 	public function testOneRightIsAskedForOnce(): void {
 		$this->guard(may: true, asked: 1)->assertMayAuthor(
 			$this->createMock(IUser::class),
-			['nodes' => [['type' => 'a'], ['type' => 'b']]],
-			['edges' => [['type' => 'c']]]
+			new FlowDocumentEdit(document: ['nodes' => [['type' => 'a'], ['type' => 'b']]], stored: ['edges' => [['type' => 'c']]])
 		);
 	}//end testOneRightIsAskedForOnce()
 

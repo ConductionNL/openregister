@@ -25,18 +25,15 @@ use OCA\OpenRegister\Exception\AnalyzeRequestRejectedException;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCP\App\IAppManager;
-use OCP\Http\Client\IClientService;
-use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Single source of truth for anonymisation backend selection and availability.
  *
- * Owns the only implementation of the effectiveMethod precedence rule, the
- * AppAPI/IAppManager-based detection for OpenAnonymiser, the HTTP probes for
- * Presidio, and the probe-result cache. All consumers (in-process callers, the
+ * Composes the effectiveMethod precedence rule (BackendMethodRule), the
+ * AppAPI/IAppManager-based detection for OpenAnonymiser (OpenAnonymiserExApp),
+ * the HTTP probe for Presidio (PresidioHealthProbe) and the probe-result cache. All consumers (in-process callers, the
  * OCS controller, the admin UI) MUST obtain state via getState().
  *
  * @category Service
@@ -46,11 +43,6 @@ use Throwable;
  */
 class AnonymisationBackendService implements AnonymisationBackendServiceInterface, AnonymiserRequestInterface, AnonymisationInterface {
 	/**
-	 * App id of the AppAPI app required for ExApp detection.
-	 */
-	private const APP_API = 'app_api';
-
-	/**
 	 * The file-settings key the anonymisation block is stored under
 	 * (FileSettingsHandler::ANONYMISATION_KEY; read here through the
 	 * FileSettingsReaderInterface port, so the value is restated).
@@ -58,19 +50,37 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	private const ANONYMISATION_SETTINGS_KEY = 'anonymisation';
 
 	/**
-	 * App id of the full OpenAnonymiser ExApp (preferred variant).
-	 */
-	private const EXAPP_FULL = 'openanonymiser';
-
-	/**
-	 * App id of the light OpenAnonymiser ExApp.
-	 */
-	private const EXAPP_LIGHT = 'openanonymiser_light';
-
-	/**
 	 * Probe errors under which an installed OpenAnonymiser ExApp still counts as configured.
 	 */
 	private const EXAPP_CONFIGURED_ERRORS = [null, ProbeResult::ERROR_HTTP_5XX, ProbeResult::ERROR_HTTP_4XX];
+
+	/**
+	 * The OpenAnonymiser ExApp: detection and signed requests through AppAPI.
+	 *
+	 * @var OpenAnonymiserExApp
+	 */
+	private readonly OpenAnonymiserExApp $exApp;
+
+	/**
+	 * Probes the configured Presidio endpoint.
+	 *
+	 * @var PresidioHealthProbe
+	 */
+	private readonly PresidioHealthProbe $presidio;
+
+	/**
+	 * Reports an OpenAnonymiser connection test to integriq's connection registry.
+	 *
+	 * @var OpenAnonymiserConnectionReport
+	 */
+	private readonly OpenAnonymiserConnectionReport $openAnonymiserReport;
+
+	/**
+	 * The active and effective method precedence rule.
+	 *
+	 * @var BackendMethodRule
+	 */
+	private readonly BackendMethodRule $methodRule;
 
 	/**
 	 * The cached probe result of each backend.
@@ -108,13 +118,6 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	private readonly IAppConfig $appConfig;
 
 	/**
-	 * HTTP client factory for endpoint probes.
-	 *
-	 * @var IClientService
-	 */
-	private readonly IClientService $clientService;
-
-	/**
 	 * Reads the stored entity-recognition settings.
 	 *
 	 * @var FileSettingsReaderInterface
@@ -129,21 +132,6 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Reports an OpenAnonymiser connection test to integriq's connection registry.
-	 *
-	 * @var OpenAnonymiserConnectionReport
-	 */
-	private readonly OpenAnonymiserConnectionReport $connectionReport;
-
-	/**
-	 * Signed requests to the active OpenAnonymiser ExApp.
-	 *
-	 * @var OpenAnonymiserExAppClient
-	 */
-	private readonly OpenAnonymiserExAppClient $exAppClient;
-
-
-	/**
 	 * Constructor.
 	 *
 	 * @param AnonymisationBackendPlatform      $platform      App manager, app config, cache factory and HTTP clients.
@@ -155,15 +143,16 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	) {
 		$this->appManager          = $platform->appManager;
 		$this->appConfig           = $platform->appConfig;
-		$this->clientService       = $platform->clientService;
 		$this->fileSettingsHandler = $collaborators->fileSettingsHandler;
 		$this->logger              = $collaborators->logger;
-		$this->connectionReport    = new OpenAnonymiserConnectionReport(connectionReporter: $collaborators->connectionReporter);
-		$this->exAppClient         = new OpenAnonymiserExAppClient(appManager: $this->appManager, logger: $this->logger);
 
 		$this->probeCache = $platform->probeCache(logger: $this->logger);
 		$this->detectorVersions = new DetectorVersionReader(appManager: $this->appManager, patterns: $collaborators->patterns);
 		$this->detectorHistory  = new DetectorVersionHistory(appConfig: $this->appConfig);
+		$this->exApp            = new OpenAnonymiserExApp(appManager: $this->appManager, logger: $this->logger);
+		$this->presidio         = new PresidioHealthProbe(clientService: $platform->clientService, fileSettingsHandler: $this->fileSettingsHandler);
+		$this->methodRule       = new BackendMethodRule();
+		$this->openAnonymiserReport = new OpenAnonymiserConnectionReport(connectionReporter: $collaborators->connectionReporter);
 	}//end __construct()
 
 	/**
@@ -195,10 +184,10 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 		// Hybrid availability is the logical AND of its composed backends.
 		$backends[BackendState::METHOD_HYBRID] = $this->buildHybridInfo(backends: $backends);
 
-		$activeMethod    = $this->resolveActiveMethod(stored: $stored, backends: $backends);
+		$activeMethod    = $this->methodRule->activeMethod(stored: $stored, backends: $backends);
 		$effectiveMethod = BackendState::METHOD_REGEX;
 		if ($enabled === true) {
-			$effectiveMethod = $this->resolveEffectiveMethod(activeMethod: $activeMethod, backends: $backends);
+			$effectiveMethod = $this->methodRule->effectiveMethod(activeMethod: $activeMethod, backends: $backends);
 		}
 
 		return new BackendState(
@@ -259,7 +248,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 		$this->probeCache->write(method: $method, result: $result);
 
 		if ($method === BackendState::METHOD_OPENANONYMISER) {
-			$this->connectionReport->report(result: $result);
+			$this->openAnonymiserReport->report(result: $result);
 		}
 
 		return $result;
@@ -326,52 +315,13 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * @return ProbeResult Reachable when a healthy ExApp is detected, else an error code.
 	 */
 	private function detectOpenAnonymiser(): ProbeResult {
-		// AppAPI must be present for any ExApp detection.
-		if ($this->appManager->isEnabledForUser(self::APP_API) === false) {
-			return $this->unreachable(error: ProbeResult::ERROR_APPAPI_MISSING);
+		$error = $this->exApp->absenceError();
+		if ($error !== null) {
+			return $this->unreachable(error: $error);
 		}
-
-		$fullEnabled = $this->appManager->isEnabledForUser(self::EXAPP_FULL);
-		$lightEnabled = $this->appManager->isEnabledForUser(self::EXAPP_LIGHT);
-
-		if ($fullEnabled !== true && $lightEnabled !== true) {
-			return $this->unreachable(error: $this->exAppAbsenceError());
-		}
-
-		$this->noteBothVariants(fullEnabled: $fullEnabled, lightEnabled: $lightEnabled);
 
 		return $this->reachableNow();
 	}//end detectOpenAnonymiser()
-
-	/**
-	 * Log, at debug level, that both OpenAnonymiser variants are enabled and full is used.
-	 *
-	 * @param bool $fullEnabled  Whether the full variant is enabled.
-	 * @param bool $lightEnabled Whether the light variant is enabled.
-	 *
-	 * @return void
-	 */
-	private function noteBothVariants(bool $fullEnabled, bool $lightEnabled): void {
-		if ($fullEnabled === true && $lightEnabled === true) {
-			$this->logger->debug('[AnonymisationBackendService] both OpenAnonymiser variants enabled; using full, light also-detected');
-		}
-	}//end noteBothVariants()
-
-	/**
-	 * Why no OpenAnonymiser variant is enabled: installed-but-disabled, or not installed.
-	 *
-	 * @return string ProbeResult::ERROR_EXAPP_DISABLED or ProbeResult::ERROR_EXAPP_NOT_INSTALLED.
-	 */
-	private function exAppAbsenceError(): string {
-		$anyInstalled = ($this->appManager->isInstalled(self::EXAPP_FULL) === true
-			|| $this->appManager->isInstalled(self::EXAPP_LIGHT) === true);
-
-		if ($anyInstalled === true) {
-			return ProbeResult::ERROR_EXAPP_DISABLED;
-		}
-
-		return ProbeResult::ERROR_EXAPP_NOT_INSTALLED;
-	}//end exAppAbsenceError()
 
 	/**
 	 * Resolve the app id of the active OpenAnonymiser ExApp.
@@ -384,7 +334,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function resolveActiveExAppId(): ?string {
-		return $this->exAppClient->activeId();
+		return $this->exApp->activeAppId();
 	}//end resolveActiveExAppId()
 
 	/**
@@ -405,76 +355,17 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 */
 	#[\Override]
 	public function requestOpenAnonymiser(AnonymiserCall $call): ?array {
-		return $this->exAppClient->request(call: $call);
+		return $this->exApp->request(call: $call);
 	}//end requestOpenAnonymiser()
 
 	/**
 	 * Probe the configured Presidio endpoint over HTTP.
 	 *
 	 * @return ProbeResult Reachable with latency on success, else a mapped error code.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ProbeResult::errorFromHttpMessage is a stateless mapper over its argument.
 	 */
 	private function probePresidio(): ProbeResult {
-		$settings = $this->fileSettingsHandler->getFileSettingsOnly();
-		$endpoint = trim((string)($settings['presidioApiEndpoint'] ?? ''));
-
-		if ($endpoint === '') {
-			return $this->unreachable(error: ProbeResult::ERROR_NOT_CONFIGURED);
-		}
-
-		$start = microtime(true);
-		try {
-			$response = $this->requestPresidioHealth(endpoint: $endpoint);
-			$latency  = (int)round((microtime(true) - $start) * 1000.0);
-
-			return $this->presidioHealthResult(latency: $latency, statusCode: $response->getStatusCode());
-		} catch (Throwable $e) {
-			return $this->unreachable(error: ProbeResult::errorFromHttpMessage(message: $e->getMessage()));
-		}
+		return $this->presidio->probe();
 	}//end probePresidio()
-
-	/**
-	 * Ask the Presidio endpoint for its health.
-	 *
-	 * Follows the instance's outbound rules: a Presidio on a local or private
-	 * address answers only when the administrator set `allow_local_remote_servers`.
-	 *
-	 * @param string $endpoint The configured endpoint, trimmed and non-empty.
-	 *
-	 * @return IResponse The health answer.
-	 */
-	private function requestPresidioHealth(string $endpoint): IResponse {
-		$client = $this->clientService->newClient();
-
-		return $client->get(
-			rtrim($endpoint, '/') . '/health',
-			[
-				'timeout' => 10,
-				'connect_timeout' => 5,
-			]
-		);
-	}//end requestPresidioHealth()
-
-	/**
-	 * Read a Presidio health answer: reachable on a 2xx, else a 5xx or 4xx error, with the latency either way.
-	 *
-	 * @param int $latency    The round trip in milliseconds.
-	 * @param int $statusCode The HTTP status of the answer.
-	 *
-	 * @return ProbeResult The probe result.
-	 */
-	private function presidioHealthResult(int $latency, int $statusCode): ProbeResult {
-		if ($statusCode >= 200 && $statusCode < 300) {
-			return new ProbeResult(reachable: true, latencyMs: $latency, error: null, probedAt: $this->now());
-		}
-
-		if ($statusCode >= 500) {
-			return $this->unreachable(error: ProbeResult::ERROR_HTTP_5XX, latencyMs: $latency);
-		}
-
-		return $this->unreachable(error: ProbeResult::ERROR_HTTP_4XX, latencyMs: $latency);
-	}//end presidioHealthResult()
 
 	/**
 	 * An unreachable probe result, probed now.
@@ -521,7 +412,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 *
 	 * @return BackendInfo The availability/configuration record.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	private function buildBackendInfo(string $method, ProbeResult $probe): BackendInfo {
 		$detector = $this->detectorFor(method: $method, probe: $probe);
@@ -546,8 +437,8 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 *
 	 * @return DetectorVersion
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
 	 */
 	private function detectorFor(string $method, ProbeResult $probe): DetectorVersion {
 		$exAppId = null;
@@ -572,7 +463,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 *
 	 * @return BackendStatement
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BackendStatement is a stateless helper over its arguments; there is nothing to inject.
 	 */
@@ -643,53 +534,6 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 		// LLM is deferred and hybrid or unknown methods carry no configuration of their own.
 		return false;
 	}//end isConfigured()
-
-	/**
-	 * Resolve the active method, applying the first-run auto-select rule.
-	 *
-	 * @param string $stored The stored method (may be the `auto` sentinel).
-	 * @param array<string, BackendInfo> $backends The per-method availability records.
-	 *
-	 * @return string The resolved active method enum value.
-	 */
-	private function resolveActiveMethod(string $stored, array $backends): string {
-		if ($stored === BackendState::METHOD_AUTO) {
-			// Auto-select a detected OpenAnonymiser ExApp on first run, else fall back to regex.
-			if (($backends[BackendState::METHOD_OPENANONYMISER]->available ?? false) === true) {
-				return BackendState::METHOD_OPENANONYMISER;
-			}
-
-			return BackendState::METHOD_REGEX;
-		}
-
-		// Operator intent wins. Guard against an unknown stored value.
-		if (in_array($stored, BackendState::METHODS, true) === true) {
-			return $stored;
-		}
-
-		return BackendState::METHOD_REGEX;
-	}//end resolveActiveMethod()
-
-	/**
-	 * Apply the effectiveMethod precedence rule while recognition is enabled.
-	 *
-	 * @param string $activeMethod The resolved active method.
-	 * @param array<string, BackendInfo> $backends The per-method availability records.
-	 *
-	 * @return string The method that will actually be used.
-	 */
-	private function resolveEffectiveMethod(string $activeMethod, array $backends): string {
-		if ($activeMethod === BackendState::METHOD_REGEX) {
-			return BackendState::METHOD_REGEX;
-		}
-
-		$info = ($backends[$activeMethod] ?? null);
-		if ($info !== null && $info->available === true && $info->configured === true) {
-			return $activeMethod;
-		}
-
-		return BackendState::METHOD_REGEX;
-	}//end resolveEffectiveMethod()
 
 	/**
 	 * Current time as an ISO-8601 string.

@@ -33,7 +33,7 @@ use Throwable;
  *
  * Split out of {@see InstanceSetLoader}.
  *
- * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+ * @spec openspec/specs/data-import-export/spec.md#requirement-field-encrypted-values-leave-the-instance-only-inside-encryption
  */
 class InstanceSetUnlistedObjects {
 
@@ -65,7 +65,7 @@ class InstanceSetUnlistedObjects {
 	 *
 	 * @return array<string, true|string> Per uuid, true when saved or the error.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-field-encrypted-values-leave-the-instance-only-inside-encryption
 	 */
 	public function save(array $export, array $result, string $name, ?int $registerId=null): array {
 		$registerId ??= $this->registerIdOf(slug: $name);

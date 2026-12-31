@@ -19,18 +19,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
+use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\TimeTrackerLinkMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * FileDigestMapper findOpenAfter/flagMismatch/findOpenForFile; TimeTrackerLinkMapper deleteByObjectAndEntryId/findAll.
- *
- * @covers \OCA\OpenRegister\Db\FileDigestMapper
- * @covers \OCA\OpenRegister\Db\TimeTrackerLinkMapper
- * @uses   \OCA\OpenRegister\Db\FileDigest
  */
+#[CoversClass(\OCA\OpenRegister\Db\FileDigestMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TimeTrackerLinkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
 final class FileDigestAndTimeTrackerLinkMappersTest extends TestCase {
 	use RecordsQueries;
 
@@ -49,8 +51,13 @@ final class FileDigestAndTimeTrackerLinkMappersTest extends TestCase {
 		$moment = new DateTime('2026-12-06 12:00:00');
 		$mapper = new FileDigestMapper($this->recordingDb());
 
-		$this->assertSame(1, $mapper->flagMismatch(8, $moment, 'abc'));
-		$this->assertSame(0, $mapper->flagMismatch(8, $moment, 'abc'), 'already flagged');
+		$found = new FileDigest();
+		$found->setId(8);
+		$found->setMismatchAt($moment);
+		$found->setMismatchSha256('abc');
+
+		$this->assertSame(1, $mapper->flagMismatch($found));
+		$this->assertSame(0, $mapper->flagMismatch($found), 'already flagged');
 
 		$this->assertSame(
 			'update(openregister_file_digests) set(mismatch_at, :p0) set(mismatch_sha256, :p1) where(eq(id, :p2)) andWhere(isNull(mismatch_at)) executeStatement()',

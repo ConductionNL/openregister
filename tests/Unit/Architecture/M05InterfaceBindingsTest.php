@@ -65,7 +65,7 @@ final class M05InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('bindings')]
 	public function testTheBindingIsPresent(string $contract, string $service): void {
-		$this->assertSame($service, FlowWiring::BINDINGS[$contract] ?? null);
+		$this->assertSame($service, FlowWiring::bindings()[$contract] ?? null);
 
 		$context = new RecordingRegistrationContext();
 		FlowWiring::register(context: $context);

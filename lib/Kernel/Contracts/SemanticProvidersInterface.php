@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * capability advertises them. Implemented in Core by the cached catalogue,
  * so a Platform caller names no Core class.
  *
- * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 interface SemanticProvidersInterface {
 
@@ -38,7 +38,7 @@ interface SemanticProvidersInterface {
 	 *
 	 * @return list<array<string, mixed>> One row per (semantic type, schema), ordered by uri then schema slug.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 */
 	public function list(): array;
 }//end interface

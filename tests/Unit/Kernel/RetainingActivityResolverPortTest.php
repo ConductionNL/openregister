@@ -27,11 +27,13 @@ use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ComplianceMapperBindings;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -39,20 +41,19 @@ use ReflectionNamedType;
 
 /**
  * The port is bound to the mapper that already answered, and the clocks read through it alone.
- *
- * @covers \OCA\OpenRegister\Service\Deletion\RetentionClockService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class RetainingActivityResolverPortTest extends TestCase {
 
 	public function testComplianceBindsThePortToTheProcessingActivityMapper(): void {
-		$this->assertSame(VerwerkingsactiviteitMapper::class, ComplianceMapperBindings::BINDINGS[RetainingActivityResolverInterface::class]);
-		$this->assertSame(VerwerkingsactiviteitMapper::class, ComplianceMapperBindings::BINDINGS[VerwerkingsactiviteitMapperInterface::class]);
+		$this->assertSame(ProcessingActivityMapper::class, ComplianceMapperBindings::BINDINGS[RetainingActivityResolverInterface::class]);
+		$this->assertSame(ProcessingActivityMapper::class, ComplianceMapperBindings::BINDINGS[ProcessingActivityMapperInterface::class]);
 	}
 
 	public function testTheMapperInterfaceIsThePort(): void {
-		$this->assertTrue(is_subclass_of(VerwerkingsactiviteitMapperInterface::class, RetainingActivityResolverInterface::class));
-		$this->assertTrue(is_subclass_of(VerwerkingsactiviteitMapper::class, RetainingActivityResolverInterface::class));
+		$this->assertTrue(is_subclass_of(ProcessingActivityMapperInterface::class, RetainingActivityResolverInterface::class));
+		$this->assertTrue(is_subclass_of(ProcessingActivityMapper::class, RetainingActivityResolverInterface::class));
 	}
 
 	public function testTheClocksTypeAgainstThePort(): void {

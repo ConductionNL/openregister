@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md
+ * @spec openspec/specs/tenant-isolation-audit/spec.md
  */
 
 declare(strict_types=1);
@@ -76,51 +76,6 @@ class TenantLogRedactor implements TenantLogRedactorInterface {
 	private const FALLBACK_SALT = 'openregister-tenant-log';
 
 	/**
-	 * Context keys whose VALUE is a secret, matched case-insensitively as a substring.
-	 *
-	 * Substring rather than exact, because the names that carry secrets are not
-	 * a closed set: `token`, `access_token`, `refreshToken` and
-	 * `x-openregister-token` are all the same thing wearing four spellings, and
-	 * a list of exact names goes stale the first time somebody adds a fifth.
-	 *
-	 * @var array<int, string>
-	 */
-	private const SECRET_KEY_FRAGMENTS = [
-		'token',
-		'password',
-		'passwd',
-		'secret',
-		'credential',
-		'authorization',
-		'apikey',
-		'api_key',
-		'private_key',
-		'privatekey',
-		'client_secret',
-		'clientsecret',
-		'bearer',
-		'session_key',
-		'signature',
-	];
-
-	/**
-	 * Value patterns that are a secret whatever the key is called.
-	 *
-	 * A token pasted into a `message` or a `url` is still a token.
-	 *
-	 * @var array<int, string>
-	 */
-	private const SECRET_VALUE_PATTERNS = [
-		// An Authorization header value, however it was captured.
-		'/\bBearer\s+[A-Za-z0-9\-._~+\/]{8,}=*/i',
-		'/\bBasic\s+[A-Za-z0-9+\/]{8,}=*/i',
-		// A JWT: three base64url segments separated by dots.
-		'/\beyJ[A-Za-z0-9\-_]{4,}\.[A-Za-z0-9\-_]{4,}\.[A-Za-z0-9\-_]{4,}\b/',
-		// A credential in a URL, e.g. https://user:secret@host.
-		'/:\/\/[^\/\s:@]+:[^\/\s@]+@/',
-	];
-
-	/**
 	 * How deep a context may nest before it is dropped rather than walked.
 	 *
 	 * Depth is a refusal, not a truncation: a payload this class stopped
@@ -151,7 +106,7 @@ class TenantLogRedactor implements TenantLogRedactorInterface {
 	 *
 	 * @return array<string, mixed>|null The cleaned context, or null when the line must be dropped.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	#[\Override]
 	public function line(array $context): ?array {
@@ -181,7 +136,7 @@ class TenantLogRedactor implements TenantLogRedactorInterface {
 	 *
 	 * @return array<string, mixed> The cleaned context, or an explicit refusal marker.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	public function redact(array $context): array {
 		$clean = $this->line(context: $context);
@@ -199,7 +154,7 @@ class TenantLogRedactor implements TenantLogRedactorInterface {
 	 *
 	 * @return integer The count.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	public function droppedLines(): int {
 		if ($this->appConfig === null) {
@@ -221,7 +176,7 @@ class TenantLogRedactor implements TenantLogRedactorInterface {
 	 *
 	 * @return string The pseudonymous reference.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	#[\Override]
 	public function pseudonym(?string $userId): string {
@@ -346,7 +301,7 @@ class TenantLogRedactor implements TenantLogRedactorInterface {
 		}
 
 		$redacted = $value;
-		foreach (self::SECRET_VALUE_PATTERNS as $pattern) {
+		foreach (self::secrets(list: 'valuePatterns') as $pattern) {
 			$result = preg_replace($pattern, self::REDACTED, $redacted);
 			if ($result === null) {
 				throw new RuntimeException('redaction pattern failed against this value');
@@ -369,7 +324,7 @@ class TenantLogRedactor implements TenantLogRedactorInterface {
 	private function isSecretKey(string $key): bool {
 		$normalised = strtolower($key);
 
-		foreach (self::SECRET_KEY_FRAGMENTS as $fragment) {
+		foreach (self::secrets(list: 'keyFragments') as $fragment) {
 			if (str_contains($normalised, $fragment) === true) {
 				return true;
 			}
@@ -444,4 +399,31 @@ class TenantLogRedactor implements TenantLogRedactorInterface {
 		return $salt;
 
 	}//end storedSalt()
+	/**
+	 * One of the secret lists, read once per process from tenant-log-secrets.json
+	 * beside this class.
+	 *
+	 * - `keyFragments`: context keys whose VALUE is a secret, matched
+	 *   case-insensitively as a substring. Substring rather than exact, because
+	 *   the names that carry secrets are not a closed set: `token`,
+	 *   `access_token`, `refreshToken` and `x-openregister-token` are all the
+	 *   same thing wearing four spellings, and a list of exact names goes stale
+	 *   the first time somebody adds a fifth.
+	 * - `valuePatterns`: value patterns that are a secret whatever the key is
+	 *   called, because a token pasted into a `message` or a `url` is still a
+	 *   token. In order: an Authorization header value (Bearer, then Basic),
+	 *   however it was captured; a JWT, three base64url segments separated by
+	 *   dots; a credential in a URL, such as https://user:secret@host.
+	 *
+	 * @param string $list The list's key in the JSON file
+	 *
+	 * @return array<int, string> The list
+	 */
+	private static function secrets(string $list): array {
+		static $lists = null;
+		$lists ??= json_decode((string) file_get_contents(__DIR__ . '/tenant-log-secrets.json'), true, 3, JSON_THROW_ON_ERROR);
+
+		return $lists[$list];
+	}//end secrets()
+
 }//end class

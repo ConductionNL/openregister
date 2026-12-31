@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+ * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
  */
 
 declare(strict_types=1);

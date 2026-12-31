@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluator;
 use OCA\OpenRegister\Service\Interaction\UnreadCountCalculator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,13 +39,13 @@ use RuntimeException;
 
 /**
  * The anonymous, uuid-less and failing-mapper branches ReadStateServiceTest leaves open.
- *
- * @covers \OCA\OpenRegister\Service\Interaction\ReadStateService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\ObjectReadState
- * @uses \OCA\OpenRegister\Service\Interaction\UnreadCountCalculator
- * @uses \OCA\OpenRegister\Service\Interaction\AddressedObject
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\ReadStateService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectReadState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\UnreadCountCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ReadStateServiceGuardsTest extends TestCase {
 
 	/**

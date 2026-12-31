@@ -27,18 +27,20 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Ref\ReferencePlan;
 use OCA\OpenRegister\Service\SchemaImport\Ref\SchemaBoundLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SIE-003: an undecided reference blocks the import; bound and imported references become
  * relation properties; a schema imported earlier is found by its upstream URL or its source.
  *
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\ReferencePlan
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\SchemaBoundLookup
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException
- *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
  */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\ReferencePlan::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\SchemaBoundLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ReferencePlanTest extends TestCase {
 
 	private const ORG = 'https://static.developer.overheid.nl/schemas/don/organisation';

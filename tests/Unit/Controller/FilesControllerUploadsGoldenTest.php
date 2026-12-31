@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use Exception;
 use OCA\OpenRegister\Files\Controller\FilesController;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -20,9 +21,8 @@ use ReflectionClass;
  * Every case feeds the request's `files` and `file` uploads and parameters and
  * compares the normalized files, or the failure, with
  * fixtures/files-uploads-golden.json. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Files\Controller\FilesController
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FilesController::class)]
 class FilesControllerUploadsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/files-uploads-golden.json';
 

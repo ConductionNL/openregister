@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Schema\SchemaChangeNote;
 use OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins SchemaChangeNote::of and that SchemaChangeNoticeService answers the same.
- *
- * @covers \OCA\OpenRegister\Service\Schema\SchemaChangeNote
- * @covers \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNote::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService::class)]
 final class SchemaChangeNoteTest extends TestCase {
 
 	/**

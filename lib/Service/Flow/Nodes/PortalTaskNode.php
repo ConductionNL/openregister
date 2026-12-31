@@ -22,7 +22,7 @@
  * lands on the case) all differ from the user task's, and a mode flag would
  * make half of each node's config keys invalid depending on the flag. The
  * shared mechanics (suspension, terminality read, outcome placement,
- * cancellation propagation) are REUSED through {@see FlowTaskBridge}, not
+ * cancellation propagation) are REUSED through {@see \OCA\OpenRegister\Service\Flow\FlowTaskBridge}, not
  * copied.
  *
  * THE MATCH IS FROZEN (design D-3). The party role is resolved against the
@@ -75,11 +75,11 @@ use OCA\OpenRegister\Db\PortalTaskDelivery;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
-use OCA\OpenRegister\Service\Flow\FlowRunContext;
+use OCA\OpenRegister\Service\Flow\FlowRunContextInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
-use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
-use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
+use OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface;
+use OCA\OpenRegister\Service\Flow\FlowTaskOutcomeBag;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
@@ -95,7 +95,7 @@ use RuntimeException;
  * Matches the party, creates one external task, delivers it, suspends until
  * it is terminal, places the answer, and re-asks with a reason on re-entry.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FlowTaskBridge::outcomeBagFor is a
+ * @SuppressWarnings(PHPMD.StaticAccess) FlowTaskOutcomeBag::of is a
  * stateless helper over a value; a factory to call it would add a dependency
  * to say the same thing.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The node joins the graph
@@ -116,9 +116,9 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	/**
 	 * Creates and reads the node's task.
 	 *
-	 * @var FlowTaskBridge
+	 * @var FlowTaskNodeBridgeInterface
 	 */
-	private readonly FlowTaskBridge $bridge;
+	private readonly FlowTaskNodeBridgeInterface $bridge;
 
 	/**
 	 * Resolves the party role against the case.
@@ -369,7 +369,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
 	 */
 	private function taskUuidIn(FlowNodeResumeState $resume): string {
-		return trim((string)$resume->get(key: FlowTaskBridge::SLOT_TASK_UUID, default: ''));
+		return trim((string)$resume->get(key: FlowTaskNodeBridgeInterface::SLOT_TASK_UUID, default: ''));
 	}//end taskUuidIn()
 
 	/**
@@ -518,13 +518,12 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 */
 	private function ask(PortalTaskRound $round, array $context): array {
 		$runUuid  = $this->requireRunUuid(context: $context);
-		$caseUuid = $this->requireCaseUuid(round: $round);
+		$match    = ['caseUuid' => $this->requireCaseUuid(round: $round), 'role' => $this->config->partyRole(config: $round->config)];
 
 		// Matched ONCE, here. PortalPartyNotFoundException is a RuntimeException
 		// naming the role and the case, and it fails the firing: an ask nobody
 		// can perform must not be parked in a suspended run.
-		$role = $this->config->partyRole(config: $round->config);
-		$round = $round->withParty(partyReference: $this->parties->resolveFromObject(objectUuid: $caseUuid, role: $role));
+		$round = $round->withParty(partyReference: $this->parties->resolveFromObject(objectUuid: $match['caseUuid'], role: $match['role']));
 
 		$actor = $this->actingIdentity(context: $context);
 		$task = $this->bridge->createTask(
@@ -534,14 +533,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 			actor: $actor
 		);
 
-		$this->bridge->record(
-			entry: new TaskAuditEntry(
-				uuid: (string)$task->getUuid(),
-				action: 'match',
-				actor: $actor,
-				reason: sprintf("Matched party role '%s' on case '%s' to '%s' (cycle %d).", $role, $caseUuid, $round->partyReference(), $round->cycle())
-			)
-		);
+		$this->bridge->record(entry: (new PortalTaskMatchAudit(round: $round, actor: $actor))->entry(task: $task, match: $match));
 
 		$this->deliver(round: $round, task: $task);
 
@@ -558,7 +550,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 * @throws RuntimeException When the run has no uuid.
 	 */
 	private function requireRunUuid(array $context): string {
-		$runUuid = trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		$runUuid = trim((string)($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 		if ($runUuid === '') {
 			throw new RuntimeException('openregister.portal-task cannot create a task outside a persisted run: the task must carry the run uuid.');
 		}
@@ -624,7 +616,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
 	 */
 	private function placeOutcome(PortalTaskRound $round, Task $task): array {
-		$bag = FlowTaskBridge::outcomeBagFor(task: $task);
+		$bag = FlowTaskOutcomeBag::of(task: $task);
 		$metadata = ($task->getMetadata() ?? []);
 		// `answers` now comes from the bridge, which is where it always
 		// belonged: this node placing it and the user-task node not placing

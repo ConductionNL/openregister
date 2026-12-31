@@ -30,7 +30,7 @@ use OCP\IConfig;
 /**
  * What the metrics engine reads from the running instance.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final readonly class MetricsRuntime {
 	/**

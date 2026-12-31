@@ -26,26 +26,27 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\NamedConditionCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Schema save refuses a named condition it cannot resolve (REQ-RCT-001, task 1.3b).
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\NamedConditionCheck
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses   \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
- * @uses   \OCA\OpenRegister\Service\Rules\DeclaredRuleDescriptors
- * @uses   \OCA\OpenRegister\Service\Rules\RuleDescriptor
- * @uses   \OCA\OpenRegister\Service\Rules\RuleVocabulary
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionGraph
- * @uses \OCA\OpenRegister\Service\Rules\RuleEffect
- * @uses \OCA\OpenRegister\Service\Rules\RuleOrigin
- * @uses \OCA\OpenRegister\Service\Rules\RuleScope
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\NamedConditionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\DeclaredRuleDescriptors::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleEffect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class NamedConditionCheckTest extends TestCase {
 
 	/**

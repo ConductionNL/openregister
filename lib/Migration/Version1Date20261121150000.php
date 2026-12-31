@@ -84,20 +84,27 @@ class Version1Date20261121150000 extends TargetedMigrationStep {
 
 		$prefix = $this->config->getSystemValueString('dbtableprefix', 'oc_');
 		if ($schemaClosure()->hasTable('openregister_chunks') === true) {
-			$this->statement(
-				output: $output,
-				sql: 'CREATE INDEX IF NOT EXISTS idx_or_chunks_text_search_'.$config.'_gin ON '.$prefix.'openregister_chunks'
-					." USING gin (to_tsvector('".$config."', text_content))"
-			);
+			$this->statement(output: $output, sql: self::chunksIndexSql(config: $config, prefix: $prefix));
 		}
 
 		foreach ($this->magicTables(prefix: $prefix) as $tableName) {
-			$this->statement(
-				output: $output,
-				sql: TextSearchSql::metadataIndexSql(config: $config, tableName: $tableName, fullTableName: $prefix.$tableName)
-			);
+			$sql = TextSearchSql::metadataIndexSql(config: $config, tableName: $tableName, fullTableName: $prefix.$tableName);
+			$this->statement(output: $output, sql: $sql);
 		}
 	}//end afterTargetedSchemaChange()
+
+	/**
+	 * The stemmed full-text index on the chunks table for one text-search configuration.
+	 *
+	 * @param string $config The text-search configuration.
+	 * @param string $prefix The instance's table prefix.
+	 *
+	 * @return string The CREATE INDEX statement.
+	 */
+	private static function chunksIndexSql(string $config, string $prefix): string {
+		return 'CREATE INDEX IF NOT EXISTS idx_or_chunks_text_search_'.$config.'_gin ON '.$prefix.'openregister_chunks'
+			." USING gin (to_tsvector('".$config."', text_content))";
+	}//end chunksIndexSql()
 
 	/**
 	 * The magic tables that exist, without the prefix.
@@ -109,22 +116,15 @@ class Version1Date20261121150000 extends TargetedMigrationStep {
 	private function magicTables(string $prefix): array {
 		$pattern = str_replace('_', '\\_', $prefix.MagicMapperInterface::TABLE_PREFIX).'%';
 		try {
-			$result = $this->connection->executeQuery(
-				'SELECT tablename FROM pg_catalog.pg_tables WHERE tablename LIKE :pattern ORDER BY tablename',
-				['pattern' => $pattern]
-			);
+			$sql    = 'SELECT tablename FROM pg_catalog.pg_tables WHERE tablename LIKE :pattern ORDER BY tablename';
+			$result = $this->connection->executeQuery($sql, ['pattern' => $pattern]);
 			$names  = $result->fetchAll(\PDO::FETCH_COLUMN);
 			$result->closeCursor();
 		} catch (Exception $e) {
 			return [];
 		}
 
-		$tables = [];
-		foreach ($names as $name) {
-			$tables[] = substr((string) $name, strlen($prefix));
-		}
-
-		return $tables;
+		return array_map(static fn ($name): string => substr((string) $name, strlen($prefix)), $names);
 	}//end magicTables()
 
 	/**

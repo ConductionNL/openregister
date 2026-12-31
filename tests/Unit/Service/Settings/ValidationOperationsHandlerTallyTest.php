@@ -16,10 +16,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSchemaValidatorInterface;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -32,14 +34,13 @@ use RuntimeException;
  *
  * validateAllObjects() never reaches these helpers (its ObjectService is always null),
  * so they are driven directly.
- *
- * @covers \OCA\OpenRegister\Service\Settings\ValidationOperationsHandler
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\ValidationOperationsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ValidationOperationsHandlerTallyTest extends TestCase {
 
-	/** @var ObjectWriterInterface&MockObject */
-	private ObjectWriterInterface $writer;
+	/** @var ObjectSchemaValidatorInterface&MockObject */
+	private ObjectSchemaValidatorInterface $writer;
 
 	/** @var SchemaMapperInterface&MockObject */
 	private SchemaMapperInterface $schemaMapper;
@@ -56,7 +57,7 @@ class ValidationOperationsHandlerTallyTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->writer = $this->createMock(ObjectWriterInterface::class);
+		$this->writer = $this->createMock(ObjectSchemaValidatorInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapperInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->handler = new ValidationOperationsHandler(

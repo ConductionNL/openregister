@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the configuration store's source actions: discovering
  * configurations, listing branches and files, and importing from GitHub,
  * GitLab or a URL. Records the requests, what each returns or throws and
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { useConfigurationStore } from './configuration.js'
 

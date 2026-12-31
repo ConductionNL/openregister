@@ -43,16 +43,37 @@ final class SearchTrailRecorder
      *
      * @param SearchQueryHandler $searchQueryHandler Decides the mode and buffers the entry.
      * @param LoggerInterface    $logger             Logs a failed recording.
-     * @param float              $startTime          The microtime(true) captured at search entry.
      *
      * @spec openspec/specs/search-trail-recording/spec.md
      */
     public function __construct(
         private readonly SearchQueryHandler $searchQueryHandler,
         private readonly LoggerInterface $logger,
-        private readonly float $startTime,
     ) {
     }//end __construct()
+
+    /**
+     * The microtime(true) captured at search entry; the response time is measured from it.
+     *
+     * @var float
+     */
+    private float $startTime = 0.0;
+
+    /**
+     * A copy of this recorder that measures the response time from the given start.
+     *
+     * @param float $startTime The microtime(true) captured at search entry.
+     *
+     * @return self
+     *
+     * @spec openspec/specs/search-trail-recording/spec.md
+     */
+    public function startedAt(float $startTime): self
+    {
+        $copy            = clone $this;
+        $copy->startTime = $startTime;
+        return $copy;
+    }//end startedAt()
 
     /**
      * Record the search. Never throws: a recording failure must not affect the search response.
@@ -109,19 +130,28 @@ final class SearchTrailRecorder
      */
     private function write(array $query, array $result): void
     {
+        $this->searchQueryHandler->logSearchTrail(_query: $query, _measured: $this->measurement(result: $result));
+    }//end write()
+
+    /**
+     * What the search took: result counts, response time and whether the index answered.
+     *
+     * @param array $result The paginated search result.
+     *
+     * @return SearchMeasurement The measurement.
+     */
+    private function measurement(array $result): SearchMeasurement
+    {
         $executionType = 'database';
         if (($result['@self']['source'] ?? 'database') === 'index') {
             $executionType = 'index';
         }
 
-        $this->searchQueryHandler->logSearchTrail(
-            _query: $query,
-            _measured: new SearchMeasurement(
-                resultCount: count($result['results'] ?? []),
-                totalResults: (int) ($result['total'] ?? 0),
-                responseTime: (float) ((microtime(true) - $this->startTime) * 1000.0),
-                executionType: $executionType
-            )
+        return new SearchMeasurement(
+            resultCount: count($result['results'] ?? []),
+            totalResults: (int) ($result['total'] ?? 0),
+            responseTime: (float) ((microtime(true) - $this->startTime) * 1000.0),
+            executionType: $executionType
         );
-    }//end write()
+    }//end measurement()
 }//end class

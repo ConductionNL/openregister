@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -33,6 +34,8 @@ use OCP\IGroupManager;
 use OCP\IMemcache;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -45,27 +48,20 @@ use ReflectionProperty;
  * user's own; another session user is a scenario of its own. Set OR_GOLDEN_RECORD=1 to rewrite
  * the fixture.
  *
- * @covers \OCA\OpenRegister\Service\Object\CacheHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerRuntime
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerStores
- * @uses \OCA\OpenRegister\Service\Object\CacheNameScopeSources
- * @uses \OCA\OpenRegister\Service\Object\CachedName
- * @uses \OCA\OpenRegister\Service\Object\NameVisibilityRun
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerRuntime
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerStores
- * @uses \OCA\OpenRegister\Service\Object\CacheNameScopeSources
- * @uses \OCA\OpenRegister\Service\Object\CachedName
- * @uses \OCA\OpenRegister\Service\Object\NameVisibilityRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\CacheHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheHandlerRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheHandlerStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheNameScopeSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CachedName::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\NameVisibilityRun::class)]
 class CacheHandlerSingleNameGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/cache-handler-single-name-golden.json';
@@ -302,8 +298,10 @@ class CacheHandlerSingleNameGoldenTest extends TestCase {
 		);
 
 		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findAcrossAllSources')->willReturnCallback(
-			function (...$args) use ($objects, $objectsThrow): array {
+		$objectMapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find, bool $rbac, bool $multitenancy) use ($objects, $objectsThrow): array {
+				// Recorded in the shape of the old five-argument call, so the fixture keeps its recording.
+				$args = [$find->identifier, $find->includeDeleted, $rbac, $multitenancy, $find->registerIdScope];
 				$this->calls[] = ['objects.findAcrossAllSources' => $args];
 				if ($objectsThrow === true) {
 					throw new Exception('magic tables down');

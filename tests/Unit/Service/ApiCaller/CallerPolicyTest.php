@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ApiCaller;
 
 use OCA\OpenRegister\Service\ApiCaller\CallerPolicy;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ApiCaller\CallerPolicy
- * @uses \OCA\OpenRegister\Service\ApiCaller\IpRange
- */
+#[CoversClass(\OCA\OpenRegister\Service\ApiCaller\CallerPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\IpRange::class)]
 class CallerPolicyTest extends TestCase {
 
 	/**
