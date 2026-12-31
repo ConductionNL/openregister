@@ -2905,3 +2905,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T04:32:23Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T04:42:57Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T04:50:32Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T05:26:45Z bb-2 end ConductionNL/openregister#22271 reviewed 6 PRs (shillinq#5301, #5303, stackiq#3705, #3706, portaliq#6017, pipelinq#6714, thematiq#4499), opened 3 coverage slices #22962 #22964 #22965
+- 2026-12-31T05:26:45Z bb-2 run-end 38m reason:other: review queue list command stopped answering after 170s; remaining time too short for a next slice stories:ConductionNL/openregister#22271
