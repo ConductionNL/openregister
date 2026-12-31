@@ -111,8 +111,7 @@ class LifecycleConditionEvaluator implements LifecycleConditionEvaluatorInterfac
 			return $this->unresolvedRefusal(attempt: $attempt, refused: $refused);
 		}
 
-		$context = ['schema' => $attempt->write->schemaSlug, 'action' => $attempt->move->action, 'field' => $attempt->write->field];
-		$this->logMiss(condition: $condition, context: $context);
+		$this->logMiss(condition: $condition, attempt: $attempt);
 
 		return $this->refusalFor(spec: $spec, attempt: $attempt);
 	}//end refusalOf()
@@ -147,14 +146,17 @@ class LifecycleConditionEvaluator implements LifecycleConditionEvaluatorInterfac
 	 * all because a mistyped `var` path resolves to null and is
 	 * indistinguishable, in the response, from an honest refusal.
 	 *
-	 * @param mixed $condition The condition that did not hold.
-	 * @param array<string, string> $context Schema, action and field.
+	 * @param mixed             $condition The condition that did not hold.
+	 * @param TransitionAttempt $attempt   The attempt whose schema, action and field are logged.
 	 *
 	 * @return void
 	 */
-	private function logMiss(mixed $condition, array $context): void {
+	private function logMiss(mixed $condition, TransitionAttempt $attempt): void {
 		if (is_array($condition) === true && $condition !== []) {
-			$this->reporting->logger->debug('[LifecycleConditionEvaluator] Transition condition did not hold.', $context);
+			$this->reporting->logger->debug(
+				'[LifecycleConditionEvaluator] Transition condition did not hold.',
+				['schema' => $attempt->write->schemaSlug, 'action' => $attempt->move->action, 'field' => $attempt->write->field]
+			);
 		}
 	}//end logMiss()
 
