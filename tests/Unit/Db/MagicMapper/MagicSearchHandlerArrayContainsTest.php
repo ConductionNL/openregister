@@ -13,15 +13,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\JsonArrayContainment
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\JsonArrayContainment::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class MagicSearchHandlerArrayContainsTest extends TestCase {
 
 	/**
@@ -43,8 +44,15 @@ final class MagicSearchHandlerArrayContainsTest extends TestCase {
 	}//end filters()
 
 	/**
-	 * @dataProvider filters
+	 * Each filter value gives the expected condition on both databases.
+	 *
+	 * @param mixed  $value    The filter value.
+	 * @param string $postgres The expected PostgreSQL condition.
+	 * @param string $mysql    The expected MySQL condition.
+	 *
+	 * @return void
 	 */
+	#[DataProvider('filters')]
 	public function testTheConditionContainsAnyOfTheValues(mixed $value, string $postgres, string $mysql): void {
 		self::assertSame(expected: $postgres, actual: self::condition(value: $value, isPostgres: true));
 		self::assertSame(expected: $mysql, actual: self::condition(value: $value, isPostgres: false));

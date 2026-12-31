@@ -87,6 +87,7 @@ class ReportSectionQuery {
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
 		(new ReportInstanceRoute())->runner(instance: $this->readers?->instance, source: $source)?->assertCountable(source: $source, section: $section);
+		$this->assertConditionFields(source: $source, section: $section);
 		$answered = $this->answeredByReader(source: $source, call: ['section' => $section, 'period' => $period]);
 		if ($answered !== null) {
 			return $answered;
@@ -232,6 +233,101 @@ class ReportSectionQuery {
 
 		return $this->objects->statusHistory(span: new ReportSectionSpan(source: $source, period: $period), section: $section);
 	}//end statusHistoryGroups()
+
+	/**
+	 * Refuse an expression whose condition reads a field the section's schema does not have, before any object is read.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a condition names a field the schema lacks.
+	 *
+	 * @spec openspec/changes/report-grouped-calculated-columns/specs/rapportage-bi-export/spec.md
+	 */
+	private function assertConditionFields(ReportSectionSource $source, array $section): void {
+		$fields = self::conditionFieldsOf(section: $section);
+		if ($fields === [] || $source->schema === '') {
+			return;
+		}
+
+		$properties = $this->services->runner->findSchema(schemaRef: $source->schema, registerRef: $source->register)->getProperties();
+		foreach ($fields as $field) {
+			self::assertKnownField(field: $field, properties: $properties);
+		}
+	}//end assertConditionFields()
+
+	/**
+	 * The fields the conditions of a section's expression and calculated columns read.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function conditionFieldsOf(array $section): array {
+		$fields = [];
+		foreach (array_merge([(string)($section['expression'] ?? '')], self::columnExpressions(section: $section)) as $text) {
+			$fields = array_merge($fields, self::fieldsOfText(text: $text));
+		}
+
+		return array_values(array_unique($fields));
+	}//end conditionFieldsOf()
+
+	/**
+	 * The condition fields of one expression text; none for an empty text or another grammar.
+	 *
+	 * @param string $text The expression.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function fieldsOfText(string $text): array {
+		if ($text === '') {
+			return [];
+		}
+
+		try {
+			return (new ReportMetricExpression(expression: $text))->conditionFields();
+		} catch (InvalidArgumentException) {
+			// Not this grammar (a per-object SUMEXPR expression); its own reader refuses it when malformed.
+			return [];
+		}
+	}//end fieldsOfText()
+
+	/**
+	 * Refuse a condition field whose first segment is not a schema property; `@self.` metadata is never refused.
+	 *
+	 * @param string               $field      The condition field, possibly a dotted path.
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the property is missing.
+	 */
+	private static function assertKnownField(string $field, array $properties): void {
+		$name = explode('.', $field)[0];
+		if ($name !== '@self' && isset($properties[$name]) === false) {
+			throw new InvalidArgumentException(sprintf('A condition reads "%s", which the schema does not have', $field));
+		}
+	}//end assertKnownField()
+
+	/**
+	 * The expressions of a grouped section's calculated columns.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function columnExpressions(array $section): array {
+		$texts = [];
+		foreach ((array)($section['metrics'] ?? []) as $entry) {
+			if (is_array($entry) === true && is_string($entry['expression'] ?? null) === true) {
+				$texts[] = $entry['expression'];
+			}
+		}
+
+		return $texts;
+	}//end columnExpressions()
 
 	/**
 	 * Refuse a grouped section whose grouping, metric list or ordering options are malformed, before anything is read.
