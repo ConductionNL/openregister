@@ -23,14 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Export;
 use OCA\OpenRegister\Service\Gdpr\Export\PadesSigner;
 use OCA\OpenRegister\Service\Gdpr\Export\SignedBundle;
 use OCA\OpenRegister\Service\Gdpr\Export\UnsignedPadesSigner;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Until a PAdES library is wired in, the bundle is returned unchanged, hashed and marked unsigned.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Export\UnsignedPadesSigner
- * @covers \OCA\OpenRegister\Service\Gdpr\Export\SignedBundle
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Export\UnsignedPadesSigner::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Export\SignedBundle::class)]
 final class UnsignedPadesSignerTest extends TestCase {
 
 	/**

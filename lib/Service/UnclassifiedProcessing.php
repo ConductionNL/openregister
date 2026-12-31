@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 
 /**
  * Counts processing-log entries attributed to the flagged fallback activity
@@ -40,13 +40,13 @@ class UnclassifiedProcessing {
 	 * Constructor.
 	 *
 	 * @param ProcessingLogMapperInterface|null         $logMapper Read-log mapper; null when the read log is unavailable.
-	 * @param VerwerkingsactiviteitMapperInterface|null $vrwMapper Activity resolver; null when the register is unavailable.
+	 * @param ProcessingActivityMapperInterface|null $vrwMapper Activity resolver; null when the register is unavailable.
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	public function __construct(
 		private readonly ?ProcessingLogMapperInterface $logMapper = null,
-		private readonly ?VerwerkingsactiviteitMapperInterface $vrwMapper = null,
+		private readonly ?ProcessingActivityMapperInterface $vrwMapper = null,
 	) {
 	}//end __construct()
 

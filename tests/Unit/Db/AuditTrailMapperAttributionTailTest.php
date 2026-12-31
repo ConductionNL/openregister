@@ -28,8 +28,8 @@ use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IDBConnection;
@@ -45,7 +45,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditFlowAttribution::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrailPayloadHelper::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeAttribution::class)]
@@ -142,14 +142,14 @@ final class AuditTrailMapperAttributionTailTest extends TestCase {
 	 * @return \OCA\OpenRegister\Db\AuditTrail
 	 */
 	private function buildFor(string $override, array $known): \OCA\OpenRegister\Db\AuditTrail {
-		$vrw = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$vrw = $this->createMock(ProcessingActivityMapper::class);
 		$vrw->method('resolveReference')->willReturnCallback(
-			static function (string $reference) use ($known): ?Verwerkingsactiviteit {
+			static function (string $reference) use ($known): ?ProcessingActivity {
 				if (array_key_exists($reference, $known) === false) {
 					return null;
 				}
 
-				$activity = new Verwerkingsactiviteit();
+				$activity = new ProcessingActivity();
 				$activity->setUuid($known[$reference]);
 				return $activity;
 			}
@@ -158,7 +158,7 @@ final class AuditTrailMapperAttributionTailTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($vrw): object {
-				if ($id === VerwerkingsactiviteitMapper::class) {
+				if ($id === ProcessingActivityMapper::class) {
 					return $vrw;
 				}
 

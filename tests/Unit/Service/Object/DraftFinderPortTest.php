@@ -33,17 +33,18 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Each method of the drafts port delegates without changing order or outcome.
  *
- * @covers \OCA\OpenRegister\Service\Object\DraftFinder
- * @covers \OCA\OpenRegister\Service\Object\DraftFinderLifecycle
- *
  * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\Object\DraftFinderLifecycle::class)]
 class DraftFinderPortTest extends TestCase {
 
 	protected function tearDown(): void {

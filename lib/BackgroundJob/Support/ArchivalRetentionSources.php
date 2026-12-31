@@ -32,7 +32,7 @@ use OCP\IDBConnection;
 /**
  * The database and the register, schema and magic-table lookups the archival sweep scans rows through.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 final readonly class ArchivalRetentionSources {
 	/**
@@ -57,7 +57,7 @@ final readonly class ArchivalRetentionSources {
 	 * @param ObjectTablesInterface          $tables  Whether a register and schema have their magic table.
 	 * @param ObjectReaderInterface          $objects Loads a swept row as an object.
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function __construct(
 		public IDBConnection $db,

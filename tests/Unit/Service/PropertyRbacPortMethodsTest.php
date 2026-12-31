@@ -33,27 +33,28 @@ use OCA\OpenRegister\Service\PropertyRbacRules;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The port's write check and field-rules read, run through a real PropertyRbacHandler.
- *
- * @covers \OCA\OpenRegister\Service\PropertyRbacPortMethods
- * @uses   \OCA\OpenRegister\Service\PropertyRbacHandler
- * @uses   \OCA\OpenRegister\Service\PropertyRbacCaller
- * @uses   \OCA\OpenRegister\Service\PropertyRbacRules
- * @uses   \OCA\OpenRegister\Service\PropertyWriteCheck
- * @uses   \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses   \OCA\OpenRegister\Service\SchemaProperty
- * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite
- * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyWriteCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\PropertyRbacPortMethods::class)]
 final class PropertyRbacPortMethodsTest extends TestCase {
 
 	/**

@@ -24,15 +24,16 @@ use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
 use OCA\OpenRegister\Service\Anonymisation\PersonCapacity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * forBatch gives a callable that answers only the capacity and where it came from.
- *
- * @covers \OCA\OpenRegister\Service\Anonymisation\PersonCapacity
- * @uses \OCA\OpenRegister\Service\Anonymisation\CapacitySuggester
- * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  */
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\CapacitySuggester::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\PersonCapacity::class)]
 final class PersonCapacityTest extends TestCase {
 	/**
 	 * Without settings or officials the context decides, and nothing known is unknown.

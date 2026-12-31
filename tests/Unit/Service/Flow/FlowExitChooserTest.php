@@ -24,22 +24,24 @@ use OCA\OpenRegister\Service\Flow\FlowExitChooser;
 use OCA\OpenRegister\Service\Flow\FlowExitPlaces;
 use OCA\OpenRegister\Service\Flow\FlowNodeExits;
 use OCA\OpenRegister\Service\Flow\FlowStepOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\FlowExitChooser
- * @uses   \OCA\OpenRegister\Service\Flow\FlowExitPlaces
- * @uses   \OCA\OpenRegister\Service\Flow\FlowExitChoice
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeExits
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepOutput
- * @uses   \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses   \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- * @uses   \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItemShape
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExitPlaces::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExitChoice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeExits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepOutput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowExitChooser::class)]
 class FlowExitChooserTest extends TestCase {
 
 	private const CANDIDATES = ['p-big', 'p-small', 'p-left', 'p-right'];

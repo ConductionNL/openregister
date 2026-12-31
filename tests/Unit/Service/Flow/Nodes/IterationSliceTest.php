@@ -26,18 +26,19 @@ use OCA\OpenRegister\Service\Flow\FlowResumeState;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\Nodes\IterationSlice;
 use OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\IterationSlice
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
- * @uses   \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses   \OCA\OpenRegister\Service\Flow\FlowPageCursor
- * @uses   \OCA\OpenRegister\Service\Flow\FlowSuspension
- *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPageCursor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\IterationSlice::class)]
 final class IterationSliceTest extends TestCase {
 
 	/**

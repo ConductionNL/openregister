@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 73276,
+	'jsonSize' => 73590,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -387,6 +387,8 @@ return [
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextDomain' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextDomain', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextMappers' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextMappers', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextPlatform' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Db\\Verwerkingsactiviteit' => ['class' => 'OCA\\OpenRegister\\Db\\ProcessingActivity', 'eager' => true, 'service' => true],
+		'OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper' => ['class' => 'OCA\\OpenRegister\\Db\\ProcessingActivityMapper', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Operations\\JobRunStart' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunStart', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Operations\\JobRunContext' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunContext', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Support\\NullFilter' => ['class' => 'OCA\\OpenRegister\\Db\\MagicMapper\\NullFilter', 'eager' => false, 'service' => true],

@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 
 /**
  * Resolves the activity a read is logged against, or the organisation's flagged fallback activity.
@@ -41,9 +41,9 @@ final class ProcessingAttribution {
 	/**
 	 * Constructor.
 	 *
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper Activity resolver + fallback seed.
+	 * @param ProcessingActivityMapperInterface $vrwMapper Activity resolver + fallback seed.
 	 */
-	public function __construct(private readonly VerwerkingsactiviteitMapperInterface $vrwMapper) {
+	public function __construct(private readonly ProcessingActivityMapperInterface $vrwMapper) {
 	}//end __construct()
 
 	/**
@@ -77,11 +77,11 @@ final class ProcessingAttribution {
 	 * `retired`/`archived` activities remain resolvable for history but
 	 * MUST NOT accept new processing — they fall back instead.
 	 *
-	 * @param Verwerkingsactiviteit $activity Candidate activity.
+	 * @param ProcessingActivity $activity Candidate activity.
 	 *
 	 * @return bool
 	 */
-	private function isAttributable(Verwerkingsactiviteit $activity): bool {
+	private function isAttributable(ProcessingActivity $activity): bool {
 		$status = (string)$activity->getStatus();
 		return in_array($status, ['retired', 'archived'], true) === false;
 	}//end isAttributable()
@@ -99,7 +99,7 @@ final class ProcessingAttribution {
 			return (string)$existing->getUuid();
 		}
 
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setCode(ProcessingLogService::FALLBACK_CODE);
 		$activity->setName('Niet-geclassificeerde verwerking');
 		$activity->setPurpose('Catch-all for processing whose activity attribution did not resolve (AVG accountability gap marker).');

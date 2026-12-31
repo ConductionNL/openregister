@@ -17,20 +17,19 @@ use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCA\OpenRegister\Mcp\MethodScanRun;
 use OCA\OpenRegister\Mcp\ToolDescriptorBuilder;
 use OCA\OpenRegister\Mcp\ToolScanSubject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\ToolDescriptorBuilder
- *
- * @uses \OCA\OpenRegister\Mcp\Attribute\McpTool
- * @uses \OCA\OpenRegister\Mcp\MethodScanRun
- * @uses \OCA\OpenRegister\Mcp\ReflectionJsonType
- * @uses \OCA\OpenRegister\Mcp\ToolDescriptorExtras
- * @uses \OCA\OpenRegister\Mcp\ToolDocblock
- * @uses \OCA\OpenRegister\Mcp\ToolScanSubject
- */
+#[UsesClass(\OCA\OpenRegister\Mcp\Attribute\McpTool::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\MethodScanRun::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ReflectionJsonType::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDescriptorExtras::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDocblock::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolScanSubject::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\ToolDescriptorBuilder::class)]
 final class ToolDescriptorBuilderTest extends TestCase {
 
 	/**

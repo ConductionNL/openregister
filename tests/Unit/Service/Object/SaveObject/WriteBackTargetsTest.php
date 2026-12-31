@@ -40,7 +40,7 @@ final class WriteBackTargetsTest extends TestCase {
 	 * @return void
 	 */
 	public function testIdsKeepsOnlyObjectIdentifiers(): void {
-		$targets = new WriteBackTargets(saver: $this->createMock(originalClassName: SaveObjectWriterInterface::class));
+		$targets = new WriteBackTargets(saver: $this->createMock(type: SaveObjectWriterInterface::class));
 
 		self::assertSame(
 			expected: [0 => self::TARGET, 2 => '42'],
@@ -60,7 +60,7 @@ final class WriteBackTargetsTest extends TestCase {
 		$target->setUuid(self::TARGET);
 		$target->setObject(['title' => 'Case', 'related' => 'other-id']);
 
-		$saver = $this->createMock(originalClassName: SaveObjectWriterInterface::class);
+		$saver = $this->createMock(type: SaveObjectWriterInterface::class);
 		$saver->expects($this->once())->method('saveObject')->with(
 			['id' => self::TARGET, 'title' => 'Case', 'related' => ['other-id', self::SOURCE]],
 			$this->callback(
@@ -87,7 +87,7 @@ final class WriteBackTargetsTest extends TestCase {
 		$target->setObject(['related' => [self::SOURCE]]);
 
 		$saved = [];
-		$saver = $this->createMock(originalClassName: SaveObjectWriterInterface::class);
+		$saver = $this->createMock(type: SaveObjectWriterInterface::class);
 		$saver->method('saveObject')->willReturnCallback(
 			static function (array $data) use (&$saved, $target): ObjectEntity {
 				$saved[] = $data;

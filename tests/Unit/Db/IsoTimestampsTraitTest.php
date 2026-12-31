@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\IsoTimestampsTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An entity's created and updated times format as ISO 8601, or null when unset.
- *
- * @covers \OCA\OpenRegister\Db\IsoTimestampsTrait
  */
+#[CoversTrait(\OCA\OpenRegister\Db\IsoTimestampsTrait::class)]
 class IsoTimestampsTraitTest extends TestCase {
 
 	/**

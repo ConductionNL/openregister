@@ -15,16 +15,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowStepCondition;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowStepCondition
- * @uses   \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses   \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepReport
- */
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepReport::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStepCondition::class)]
 class FlowStepConditionCoverageTest extends TestCase {
 
 	/**

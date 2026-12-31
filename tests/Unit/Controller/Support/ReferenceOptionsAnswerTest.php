@@ -43,8 +43,6 @@ use RuntimeException;
  * An unknown property or one without a target schema is 422; otherwise the target table is searched one page at a time.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ReferenceOptionsAnswer::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ReferenceOptionsAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]

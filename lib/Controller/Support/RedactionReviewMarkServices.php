@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
  * What the review-mark API reads and writes: whether the caller may open the
  * file, the file's detections and the stored marks.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
  */
 final class RedactionReviewMarkServices {
 
@@ -43,7 +43,7 @@ final class RedactionReviewMarkServices {
 	 * @param EntityRelationMapperInterface $relations  The file's detections.
 	 * @param RedactionReviewMarkMapper     $marks      Where marks are kept.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
 	 */
 	public function __construct(
 		public readonly CallerFileAccess $fileAccess,

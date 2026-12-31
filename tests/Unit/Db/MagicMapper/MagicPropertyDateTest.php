@@ -40,7 +40,7 @@ final class MagicPropertyDateTest extends TestCase {
 	 * @return MagicPropertyDate
 	 */
 	private function date(?DateTimeNormalizerInterface $normalizer=null): MagicPropertyDate {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		if ($normalizer === null) {
 			$container->expects($this->never())->method('get');
 		} else {
@@ -83,7 +83,7 @@ final class MagicPropertyDateTest extends TestCase {
 	 * @return void
 	 */
 	public function testTextGoesThroughTheNormalizer(): void {
-		$normalizer = $this->createMock(originalClassName: DateTimeNormalizerInterface::class);
+		$normalizer = $this->createMock(type: DateTimeNormalizerInterface::class);
 		$normalizer->expects($this->once())->method('formatDateForDatabase')->with('27-12-2026')->willReturn('2026-12-27');
 		$normalizer->expects($this->once())->method('formatForDatabase')->with('2026-12-27T10:30:00+01:00')->willReturn('2026-12-27 09:30:00');
 		$date = $this->date(normalizer: $normalizer);

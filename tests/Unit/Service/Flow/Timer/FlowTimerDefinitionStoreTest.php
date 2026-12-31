@@ -39,7 +39,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
 class FlowTimerDefinitionStoreTest extends TestCase {
 
 	private ObjectService&MockObject $objects;

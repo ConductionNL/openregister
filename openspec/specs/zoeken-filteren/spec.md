@@ -1612,6 +1612,7 @@ dictionary SHALL take effect on the next query, with no index rebuild.
 - **GIVEN** a search that returns nothing for a term
 - **WHEN** an administrator adds that term to a synonym group and the search is repeated
 - **THEN** the results include the group's other members
+- @e2e exclude covered by tests/Unit/Service/Search/SearchDictionaryProviderTest.php::testAnEditTakesEffectOnTheNextRequest (phpunit; the dictionary is read once per request and kept nowhere longer, so an edit is searched with on the next request)
 
 #### Scenario: the dictionary is per language
 

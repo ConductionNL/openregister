@@ -27,21 +27,22 @@ use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals;
 use OCA\OpenRegister\Service\Consent\ConsentDeclarationException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A wrongly declared consent property or registry annotation refuses a schema save; a schema without either passes.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\Consent\ConsentAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Consent\ConsentDeclarationException
- * @uses \OCA\OpenRegister\Service\Registry\RegistryAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consent\ConsentAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consent\ConsentDeclarationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals::class)]
 class SubjectDeclarationRefusalsTest extends TestCase {
 
 	/**

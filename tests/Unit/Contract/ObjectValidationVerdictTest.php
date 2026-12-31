@@ -22,12 +22,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Contract;
 
 use OCA\OpenRegister\Contract\ObjectValidationVerdict;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  */
-#[CoversClass(\OCA\OpenRegister\Contract\ObjectValidationVerdict::class)]
 class ObjectValidationVerdictTest extends TestCase {
 
 	public function testAVerdictWithoutErrorsIsValid(): void {

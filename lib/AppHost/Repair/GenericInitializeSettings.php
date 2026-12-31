@@ -72,7 +72,7 @@ use Throwable;
  *   lazily resolves its collaborators via `OCP\Server::get` when the Bootstrap
  *   factory did not inject them, preserving the degrade-don't-throw posture.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.3
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class GenericInitializeSettings implements IRepairStep {
 	/**

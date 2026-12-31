@@ -512,22 +512,21 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 			$errors[] = $this->fault(fault: 'talk-no-token', args: [$name]);
 		}
 
-		return array_merge($errors, $this->validateSmsTarget(name: $name, spec: $spec, channels: $channels));
+		return array_merge($errors, $this->validateSmsTarget(name: $name, spec: $spec));
 	}//end validateChannelTargets()
 
 	/**
 	 * Errors for the `source` and `phoneField` a declared `sms` channel needs.
 	 *
-	 * @param string               $name     The rule key.
-	 * @param array<string, mixed> $spec     The rule declaration.
-	 * @param array<int|string, mixed> $channels The rule's declared channels.
+	 * @param string               $name The rule key.
+	 * @param array<string, mixed> $spec The rule declaration.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
 	 */
-	private function validateSmsTarget(string $name, array $spec, array $channels): array {
-		if (in_array('sms', $channels, true) === false) {
+	private function validateSmsTarget(string $name, array $spec): array {
+		if (in_array('sms', $this->declaredChannels(spec: $spec), true) === false) {
 			return [];
 		}
 

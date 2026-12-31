@@ -26,7 +26,6 @@ use ReflectionParameter;
 #[UsesClass(\OCA\OpenRegister\Service\Object\SearchPaging::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SearchResponseReports::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SearchRenderNeed::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\QueryHandlers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\QueryPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\QueryRefinements::class)]

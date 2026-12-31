@@ -582,6 +582,7 @@
   "lib/Kernel/Contracts/Core/StoredViewQueriesInterface.php",
   "lib/Kernel/Contracts/Core/TableCatalogueInterface.php",
   "lib/Kernel/Contracts/Core/TablesSchemaRetirementInterface.php",
+  "lib/Kernel/Contracts/Core/TemporalValuesInterface.php",
   "lib/Kernel/Contracts/Core/TenancyInterface.php",
   "lib/Kernel/Contracts/Core/TenancyUserOrganisationsInterface.php",
   "lib/Kernel/Contracts/Core/TenantKeyRotationInterface.php",
@@ -1122,9 +1123,9 @@
   "lib/Service/ObjectSource/TablesSchemaReconcilerInterface.php",
   "lib/Service/ObjectTranslationRequest.php",
   "lib/Service/Operations/MaintenanceModeHoldInterface.php",
+  "lib/Service/OperationsConsoleFlowRuns.php",
   "lib/Service/OrganisationContext.php",
   "lib/Service/PersonLinkRef.php",
-  "lib/Service/Photos/PhotoGpsSweep.php",
   "lib/Service/PropertyAccessRequest.php",
   "lib/Service/Quality/QualityListingRequest.php",
   "lib/Service/Quality/QualityListingWindow.php",
@@ -1185,13 +1186,13 @@
  "exposed_loc": {
   "Compliance": 241,
   "Configuration": 46,
-  "Core": 3245,
+  "Core": 3266,
   "Files": 70,
-  "Integrations": 717,
-  "Kernel": 13382,
-  "Notifications": 279,
+  "Integrations": 734,
+  "Kernel": 13370,
+  "Notifications": 281,
   "Platform": 0,
-  "Processes": 184,
+  "Processes": 208,
   "Search": 196
  },
  "kernel_files": [
@@ -2047,7 +2048,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16361,
- "total_loc": 633208,
+ "kernel_loc": 16349,
+ "total_loc": 634941,
  "violation_degree": 0.0013
 }

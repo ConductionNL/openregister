@@ -58,10 +58,10 @@ final class OutboundClientFactoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testItWrapsThePlatformClientWithProxyAndBreakers(): void {
-		$inner    = $this->createMock(originalClassName: IClient::class);
-		$service  = $this->createMock(originalClassName: IClientService::class);
-		$proxy    = $this->createMock(originalClassName: ProxySettingsInterface::class);
-		$breakers = $this->createMock(originalClassName: OutboundBreakerInterface::class);
+		$inner    = $this->createMock(type: IClient::class);
+		$service  = $this->createMock(type: IClientService::class);
+		$proxy    = $this->createMock(type: ProxySettingsInterface::class);
+		$breakers = $this->createMock(type: OutboundBreakerInterface::class);
 		$service->expects($this->once())->method('newClient')->willReturn($inner);
 
 		$client = (new OutboundClientFactory(clientService: $service, proxy: $proxy, breakers: $breakers))->newClient();
@@ -78,11 +78,11 @@ final class OutboundClientFactoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHandlerIsIgnoredAndBreakersStayOptional(): void {
-		$inner   = $this->createMock(originalClassName: IClient::class);
-		$service = $this->createMock(originalClassName: IClientService::class);
+		$inner   = $this->createMock(type: IClient::class);
+		$service = $this->createMock(type: IClientService::class);
 		$service->expects($this->once())->method('newClient')->with()->willReturn($inner);
 
-		$factory = new OutboundClientFactory(clientService: $service, proxy: $this->createMock(originalClassName: ProxySettingsInterface::class));
+		$factory = new OutboundClientFactory(clientService: $service, proxy: $this->createMock(type: ProxySettingsInterface::class));
 		$client  = $factory->newClient(handler: static fn () => null);
 
 		$this->assertSame(expected: $inner, actual: self::field(client: $client, name: 'inner'));

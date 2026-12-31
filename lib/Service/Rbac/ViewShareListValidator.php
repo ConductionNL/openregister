@@ -76,12 +76,8 @@ class ViewShareListValidator {
 				continue;
 			}
 
-			$findings = array_merge(
-				$findings,
-				self::modeFindings(share: $share, id: $target['id']),
-				self::duplicateFindings(target: $target, seen: $seen),
-				self::existenceFindings(target: $target, exists: $exists)
-			);
+			$findings = array_merge($findings, self::modeFindings(share: $share, id: $target['id']), self::duplicateFindings(target: $target, seen: $seen));
+			$findings = array_merge($findings, self::existenceFindings(target: $target, exists: $exists));
 			$seen[$target['kind'].':'.$target['id']] = true;
 		}
 

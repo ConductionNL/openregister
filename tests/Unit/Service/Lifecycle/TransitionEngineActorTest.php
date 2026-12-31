@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.1
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);

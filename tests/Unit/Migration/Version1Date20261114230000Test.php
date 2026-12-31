@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261114230000: the nullable person-match columns on entity relations.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114230000
  */
 class Version1Date20261114230000Test extends TestCase {
 	use SchemaTableMockTrait;

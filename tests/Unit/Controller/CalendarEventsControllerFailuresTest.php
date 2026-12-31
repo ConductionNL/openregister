@@ -40,11 +40,10 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Controller\CalendarEventsController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\CalendarEventsControllerServices::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
-#[UsesClass(\OCA\OpenRegister\Service\CalendarPickerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]

@@ -24,23 +24,23 @@ use OCA\OpenRegister\Service\Party\PartyMergeRules;
 use OCA\OpenRegister\Service\Party\PartyPropertyNames;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
 use OCA\OpenRegister\Service\PersonLinkRef;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Party\PartyMergeCarry
- * @uses   \OCA\OpenRegister\Service\Party\PartyAddressUnion
- * @uses   \OCA\OpenRegister\Service\Party\PartyDefinition
- * @uses   \OCA\OpenRegister\Service\Party\PartyMergeRules
- * @uses   \OCA\OpenRegister\Service\Party\PartyPropertyNames
- * @uses   \OCA\OpenRegister\Listener\Support\PartyCarryOver
- * @uses   \OCA\OpenRegister\Listener\Support\PartyMergeMemos
- * @uses   \OCA\OpenRegister\Listener\Support\PartyMergeReversal
- * @uses   \OCA\OpenRegister\Service\PersonLinkRef
- * @uses   \OCA\OpenRegister\Event\ObjectsMergedEvent
- * @uses   \OCA\OpenRegister\Db\ContactLink
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyAddressUnion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyMergeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyNames::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\PartyCarryOver::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\PartyMergeMemos::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\PartyMergeReversal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkRef::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectsMergedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyMergeCarry::class)]
 final class PartyMergeCarryTest extends TestCase {
 
 	/** @var ContactLinkMapperInterface&MockObject */

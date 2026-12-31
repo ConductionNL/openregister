@@ -54,7 +54,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ObjectSourceBinding::class)]
 #[UsesClass(ObjectFindRequest::class)]
 #[UsesClass(ObjectListRequest::class)]
-#[UsesClass(ObjectSelection::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(PermissionAsk::class)]
 #[UsesClass(ReadScope::class)]

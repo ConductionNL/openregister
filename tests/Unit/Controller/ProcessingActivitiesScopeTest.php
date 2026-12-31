@@ -29,10 +29,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
-use OCA\OpenRegister\Controller\VerwerkingsactiviteitenController;
+use OCA\OpenRegister\Controller\ProcessingActivitiesController;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
@@ -65,12 +65,12 @@ final class ProcessingActivitiesScopeTest extends TestCase {
 	/**
 	 * The catalog: two activities of org-a, one of org-b, one without an organisation.
 	 *
-	 * @return array<int, Verwerkingsactiviteit> The activities.
+	 * @return array<int, ProcessingActivity> The activities.
 	 */
 	private function catalog(): array {
 		$rows = [];
 		foreach ([[1, 'va-a1', 'org-a'], [2, 'va-a2', 'org-a'], [3, 'va-b1', 'org-b'], [4, 'va-none', null]] as [$id, $uuid, $org]) {
-			$activity = new Verwerkingsactiviteit();
+			$activity = new ProcessingActivity();
 			$activity->setId($id);
 			$activity->setUuid($uuid);
 			$activity->setCode('VA-' . $id);
@@ -103,11 +103,11 @@ final class ProcessingActivitiesScopeTest extends TestCase {
 	 * @param string $uid   The caller.
 	 * @param array  $world `admin` (bool), `active` (?string), `memberOf` (string[]), `params` (array).
 	 *
-	 * @return VerwerkingsactiviteitenController The controller.
+	 * @return ProcessingActivitiesController The controller.
 	 */
-	private function controller(string $uid, array $world = []): VerwerkingsactiviteitenController {
+	private function controller(string $uid, array $world = []): ProcessingActivitiesController {
 		$catalog = $this->catalog();
-		$mapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$mapper = $this->createMock(ProcessingActivityMapper::class);
 		$mapper->method('findAll')->willReturnCallback(
 			function (?string $organisationId = null) use ($catalog): array {
 				$this->catalogReads++;
@@ -115,12 +115,12 @@ final class ProcessingActivitiesScopeTest extends TestCase {
 					return $catalog;
 				}
 
-				return array_values(array_filter($catalog, static fn (Verwerkingsactiviteit $a): bool => $a->getOrganisationId() === $organisationId));
+				return array_values(array_filter($catalog, static fn (ProcessingActivity $a): bool => $a->getOrganisationId() === $organisationId));
 			}
 		);
-		$mapper->method('find')->willReturnCallback(static fn (int $id): Verwerkingsactiviteit => $catalog[$id - 1]);
+		$mapper->method('find')->willReturnCallback(static fn (int $id): ProcessingActivity => $catalog[$id - 1]);
 		$mapper->method('resolveReference')->willReturnCallback(
-			static function (string $reference) use ($catalog): ?Verwerkingsactiviteit {
+			static function (string $reference) use ($catalog): ?ProcessingActivity {
 				foreach ($catalog as $activity) {
 					if ($activity->getUuid() === $reference || $activity->getCode() === $reference) {
 						return $activity;
@@ -150,9 +150,9 @@ final class ProcessingActivitiesScopeTest extends TestCase {
 			array_map(fn (string $uuid): Organisation => $this->organisation($uuid), ($world['memberOf'] ?? []))
 		);
 
-		return new VerwerkingsactiviteitenController(
+		return new ProcessingActivitiesController(
 			$request,
-			new \OCA\OpenRegister\Controller\Support\VerwerkingsactiviteitenControllerServices(
+			new \OCA\OpenRegister\Controller\Support\ProcessingActivitiesControllerServices(
 				$mapper,
 				new \OCA\OpenRegister\Controller\Support\ControllerSession($session, $groups, $this->createMock(\Psr\Log\LoggerInterface::class)),
 				$this->createMock(IDBConnection::class),
@@ -208,7 +208,7 @@ final class ProcessingActivitiesScopeTest extends TestCase {
 			)->show($identifier);
 
 			self::assertSame(404, $response->getStatus(), 'organisation=org-b opened ' . $identifier);
-			self::assertSame(['error' => 'Verwerkingsactiviteit not found', 'identifier' => $identifier], $response->getData());
+			self::assertSame(['error' => 'ProcessingActivity not found', 'identifier' => $identifier], $response->getData());
 		}
 	}//end testAnOrganisationParameterDoesNotOpenAnotherOrganisationsActivity()
 

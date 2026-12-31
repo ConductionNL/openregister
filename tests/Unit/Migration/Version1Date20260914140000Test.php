@@ -18,8 +18,6 @@ use ReflectionMethod;
 /**
  * The object read-state table and the widened notification history.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260914140000
- *
  * @spec openspec/specs/object-read-state/spec.md
  */
 class Version1Date20260914140000Test extends TestCase {

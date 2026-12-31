@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
+use OCA\OpenRegister\Service\Credential\AdmittedCredential;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialFieldReader;
@@ -30,11 +31,13 @@ use OCA\OpenRegister\Service\Credential\InjectableSecretRead;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCP\Http\Client\IClientService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\AdmittedCredential::class)]
 class InjectableSecretReadTest extends TestCase {
 
 	/**
@@ -93,7 +96,7 @@ class InjectableSecretReadTest extends TestCase {
 		$reader = $this->reader();
 		$this->store->method('get')->willReturn('s3cret');
 
-		$secret = $reader->secret(data: self::DATA, credentialId: 'c-1', kind: new CredentialKind(provider: ['inject_only' => true]));
+		$secret = $reader->secret(credential: new AdmittedCredential(data: self::DATA, credentialId: 'c-1', kind: new CredentialKind(provider: ['inject_only' => true])));
 
 		$this->assertSame(expected: 's3cret', actual: $secret);
 	}//end testAPlainInjectOnlyCredentialAnswersItsSecret()
@@ -107,7 +110,7 @@ class InjectableSecretReadTest extends TestCase {
 		$reader = $this->reader();
 		$this->store->expects($this->never())->method('get');
 
-		$this->assertNull(actual: $reader->secret(data: self::DATA, credentialId: 'c-1', kind: new CredentialKind(provider: [])));
+		$this->assertNull(actual: $reader->secret(credential: new AdmittedCredential(data: self::DATA, credentialId: 'c-1', kind: new CredentialKind(provider: []))));
 	}//end testAProxyCredentialAnswersNullWithoutReadingTheStore()
 
 	/**
@@ -122,7 +125,7 @@ class InjectableSecretReadTest extends TestCase {
 
 		$kind = new CredentialKind(provider: ['inject_only' => true, 'kind' => 'oauth2-token-set']);
 
-		$this->assertNull(actual: $reader->secret(data: self::DATA, credentialId: 'c-1', kind: $kind));
+		$this->assertNull(actual: $reader->secret(credential: new AdmittedCredential(data: self::DATA, credentialId: 'c-1', kind: $kind)));
 	}//end testATokenSetStaysInCustody()
 
 	/**
@@ -135,7 +138,7 @@ class InjectableSecretReadTest extends TestCase {
 		$this->expectException(exception: CredentialAccessDeniedException::class);
 
 		$kind = new CredentialKind(provider: ['inject_only' => true, 'kind' => 'outside-vault']);
-		$reader->secret(data: self::DATA, credentialId: 'c-1', kind: $kind);
+		$reader->secret(credential: new AdmittedCredential(data: self::DATA, credentialId: 'c-1', kind: $kind));
 	}//end testAnOutsideVaultConnectionIsRefused()
 
 	/**
@@ -148,7 +151,7 @@ class InjectableSecretReadTest extends TestCase {
 		$this->store->method('get')->willReturn(null);
 		$this->expectException(exception: CredentialAccessDeniedException::class);
 
-		$reader->secret(data: self::DATA, credentialId: 'c-1', kind: new CredentialKind(provider: ['inject_only' => true]));
+		$reader->secret(credential: new AdmittedCredential(data: self::DATA, credentialId: 'c-1', kind: new CredentialKind(provider: ['inject_only' => true])));
 	}//end testAnInjectOnlyCredentialWithoutASecretIsRefused()
 
 	/**
@@ -162,7 +165,7 @@ class InjectableSecretReadTest extends TestCase {
 		$this->expectException(exception: CredentialAccessDeniedException::class);
 
 		$kind = new CredentialKind(provider: ['inject_only' => true, 'kind' => 'github-app-installation']);
-		$reader->secret(data: self::DATA, credentialId: 'c-1', kind: $kind);
+		$reader->secret(credential: new AdmittedCredential(data: self::DATA, credentialId: 'c-1', kind: $kind));
 	}//end testAGitHubAppKeyWithoutAMinterIsRefused()
 
 	/**
@@ -174,7 +177,7 @@ class InjectableSecretReadTest extends TestCase {
 		$reader = $this->reader();
 		$this->store->method('get')->willReturn('s3cret');
 
-		$fields = $reader->fields(data: self::DATA, credentialId: 'c-1', kind: new CredentialKind(provider: ['inject_only' => true]));
+		$fields = $reader->fields(credential: new AdmittedCredential(data: self::DATA, credentialId: 'c-1', kind: new CredentialKind(provider: ['inject_only' => true])));
 
 		$this->assertSame(expected: [CredentialFieldReader::FIELD_KEY => ['value' => 's3cret', 'secret' => true]], actual: $fields);
 	}//end testASingleValueStoreAnswersTheKeyField()
@@ -190,12 +193,12 @@ class InjectableSecretReadTest extends TestCase {
 		$reader = $this->reader(fieldStore: true);
 		$this->store->method('getFields')->willReturn($stored);
 
-		$this->assertSame(expected: $stored, actual: $reader->fields(data: self::DATA, credentialId: 'c-1', kind: $kind));
+		$this->assertSame(expected: $stored, actual: $reader->fields(credential: new AdmittedCredential(data: self::DATA, credentialId: 'c-1', kind: $kind)));
 
 		$empty = $this->reader(fieldStore: true);
 		$this->store->method('getFields')->willReturn([]);
 		$this->expectException(exception: CredentialAccessDeniedException::class);
-		$empty->fields(data: self::DATA, credentialId: 'c-1', kind: $kind);
+		$empty->fields(credential: new AdmittedCredential(data: self::DATA, credentialId: 'c-1', kind: $kind));
 	}//end testAFieldStoreAnswersItsFieldsAndRefusesWhenEmpty()
 
 	/**
@@ -207,7 +210,7 @@ class InjectableSecretReadTest extends TestCase {
 		$reader = $this->reader(fieldStore: true);
 		$this->store->expects($this->never())->method('getFields');
 
-		$this->assertNull(actual: $reader->fields(data: self::DATA, credentialId: 'c-1', kind: new CredentialKind(provider: [])));
+		$this->assertNull(actual: $reader->fields(credential: new AdmittedCredential(data: self::DATA, credentialId: 'c-1', kind: new CredentialKind(provider: []))));
 	}//end testAProxyCredentialInAFieldStoreAnswersNull()
 
 	/**
@@ -224,7 +227,7 @@ class InjectableSecretReadTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')
 			->with($this->stringContains(string: 'outside-vault'), ['credential' => 'c-1']);
 		try {
-			$fieldStore->fields(data: self::DATA, credentialId: 'c-1', kind: $kind);
+			$fieldStore->fields(credential: new AdmittedCredential(data: self::DATA, credentialId: 'c-1', kind: $kind));
 			$this->fail(message: 'A field store answered an outside-vault connection.');
 		} catch (CredentialAccessDeniedException $denied) {
 			$this->assertSame(expected: 'Request not permitted', actual: $denied->getMessage());
@@ -233,6 +236,6 @@ class InjectableSecretReadTest extends TestCase {
 		$single = $this->reader();
 		$this->store->expects($this->never())->method('get');
 		$this->expectException(exception: CredentialAccessDeniedException::class);
-		$single->fields(data: self::DATA, credentialId: 'c-1', kind: $kind);
+		$single->fields(credential: new AdmittedCredential(data: self::DATA, credentialId: 'c-1', kind: $kind));
 	}//end testAnOutsideVaultConnectionIsRefusedOnTheFieldPath()
 }//end class

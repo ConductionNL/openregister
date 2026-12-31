@@ -125,7 +125,7 @@ class FilesControllerObjectAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function testAListedOfficeDocumentCarriesItsOfficeUrl(): void {
 		$office = $this->createMock(OfficeSessionService::class);

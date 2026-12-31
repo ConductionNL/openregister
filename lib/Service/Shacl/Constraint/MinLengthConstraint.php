@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 
@@ -62,9 +61,7 @@ final class MinLengthConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param Graph                                            $data       The data graph.
-	 * @param Resource|Literal                                 $focus      The focus node.
-	 * @param array<int, Resource|Literal>                     $values     The value nodes.
+	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
@@ -72,17 +69,10 @@ final class MinLengthConstraint implements ConstraintComponent {
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
-		$bound = (int)($parameters[$this->parameters()[0]][0]['value'] ?? 0);
+	public function validate(ConstraintInput $input, array $parameters): array {
+		$minimum = (int)($parameters[$this->parameters()[0]][0]['value'] ?? 0);
+		$text    = new TermText();
 
-		return array_values(
-			array_filter(
-				$values,
-				static function (Resource|Literal $value) use ($bound): bool {
-					$text = (new TermText())->of(node: $value);
-					return $text === null || mb_strlen($text) < $bound;
-				}
-			)
-		);
+		return array_values(array_filter($input->values(), static fn (Resource|Literal $value): bool => ($text->length(node: $value) ?? -INF) < $minimum));
 	}//end validate()
 }//end class

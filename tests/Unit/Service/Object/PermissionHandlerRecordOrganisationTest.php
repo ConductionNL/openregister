@@ -67,7 +67,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]

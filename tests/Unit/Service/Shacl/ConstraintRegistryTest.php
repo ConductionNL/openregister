@@ -52,7 +52,7 @@ class ConstraintRegistryTest extends TestCase
 	 */
 	private function component(string $iri, array $parameters): ConstraintComponent
 	{
-		$component = $this->createMock(originalClassName: ConstraintComponent::class);
+		$component = $this->createMock(type: ConstraintComponent::class);
 		$component->method('iri')->willReturn($iri);
 		$component->method('parameters')->willReturn($parameters);
 

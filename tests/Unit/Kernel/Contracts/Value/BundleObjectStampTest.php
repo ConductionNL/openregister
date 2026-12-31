@@ -20,12 +20,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Value;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp::class)]
 final class BundleObjectStampTest extends TestCase {
 
 	/**

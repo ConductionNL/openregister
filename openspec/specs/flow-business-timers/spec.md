@@ -877,6 +877,7 @@ API documentation SHALL name the register and schema.
 - **GIVEN** an administrator's API credentials and a calendar `gemeente-x`
 - **WHEN** the script PUTs the calendar with three added `exceptions`
 - **THEN** the next timer armed for that organisation skips the three dates
+- @e2e exclude timer arithmetic with no screen of its own; asserted by phpunit:Service\Flow\Timer\CalendarPushedExceptionsTest::testThePushedExceptionsAreSkippedWhenATimerIsArmed (a calendar with three pushed exceptions moves a one business day timer past them; seen red with the exceptions dropped)
 
 ### Requirement: A working calendar resolves per record type, unit and instance (REQ-WCA-005)
 
