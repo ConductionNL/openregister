@@ -339,6 +339,7 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** the user provides a mapping: `{"Titel": "title", "Omschrijving": "description", "Locatie": "location"}`
 - **THEN** the system SHALL apply the mapping before creating objects
 - **AND** unmapped CSV columns SHALL be ignored
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineColumnMappingTest::testDutchColumnsBecomeEnglishPropertiesAndUnmappedColumnsAreIgnored (Titel, Omschrijving and Locatie become title, description and location; a column the mapping does not name is left out)
 
 #### Scenario: Default values for unmapped properties
 - **GIVEN** the CSV has no `status` column
