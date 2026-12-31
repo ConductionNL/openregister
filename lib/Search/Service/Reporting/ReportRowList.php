@@ -175,14 +175,22 @@ final class ReportRowList {
 			return null;
 		}
 
-		return [
-			'title' => (string) $title,
-			'field' => $field,
-			'classifier' => null,
-			'object' => self::namesObjectField(column: $column),
-			'last' => new ReportLastItem(column: $column),
-		];
+		return self::withColumnOptions(column: $column, shown: ['title' => (string) $title, 'field' => $field, 'classifier' => null]);
 	}//end fieldColumn()
+
+	/**
+	 * A field column with the options its configuration names: `object` and `last`.
+	 *
+	 * @param mixed                                           $column The configured column.
+	 * @param array{title: string, field: string, classifier: null} $shown  The title and field it shows.
+	 *
+	 * @return array{title: string, field: string, classifier: null, object: bool, last: ReportLastItem}
+	 *
+	 * @throws InvalidArgumentException When its `last` or `otherwise` is malformed.
+	 */
+	private static function withColumnOptions(mixed $column, array $shown): array {
+		return $shown + ['object' => self::namesObjectField(column: $column), 'last' => new ReportLastItem(column: $column)];
+	}//end withColumnOptions()
 
 	/**
 	 * Whether a column is `{object, title}`: a field of the object an item sits in.
