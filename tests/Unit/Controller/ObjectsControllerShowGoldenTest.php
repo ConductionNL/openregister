@@ -87,7 +87,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\VerbListing::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\DraftVersionRead::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
@@ -95,6 +94,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class ObjectsControllerShowGoldenTest extends TestCase {
 	use AdminFollowsGroups;
 

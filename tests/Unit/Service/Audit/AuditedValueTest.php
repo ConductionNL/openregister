@@ -8,7 +8,7 @@ use OCA\OpenRegister\Service\Audit\AuditedValue;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 class AuditedValueTest extends TestCase {
 

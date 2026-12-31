@@ -76,15 +76,13 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ClientWrite::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\MalformedJsonBody::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RawRequestBody::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class ObjectsControllerUniqueHintWarningsTest extends TestCase {
 	use AdminFollowsGroups;
 

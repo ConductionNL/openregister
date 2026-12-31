@@ -80,6 +80,8 @@ class OwnSettingsChangeRecorder {
 		'@flow_kill_switch',
 		'@audit.readEventsVisibleTo',
 		'@audit.administrativeRetention',
+		'@audit.domainRetentionFloor',
+		'@audit.domainRetentionFloorReason',
 	];
 
 	/**

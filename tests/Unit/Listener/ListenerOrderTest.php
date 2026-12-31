@@ -28,7 +28,6 @@ use PHPUnit\Framework\TestCase;
  * registrar (ConfigurationServiceRegistrar), not by ListenerRegistrar, so the
  * app's listeners are ListenerRegistrar's plus that registrar's.
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\ListenerRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Registrar\AccessListenerRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar::class)]
@@ -42,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Listener\CoreListenerRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class ListenerOrderTest extends TestCase {
 
 	/**

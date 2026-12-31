@@ -34,8 +34,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Each change is made only when its table exists and it is still missing.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250829120000
  */
 final class Version1Date20250829120000SchemaTest extends TestCase {
 	use SchemaTableMockTrait;

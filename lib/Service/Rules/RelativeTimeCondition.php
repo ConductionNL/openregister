@@ -43,7 +43,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use Throwable;
 /**
  * Compiles a relative-time condition into one indexed comparison.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class RelativeTimeCondition {
 
@@ -195,7 +195,7 @@ class RelativeTimeCondition {
 	 *
 	 * @return bool True when it is.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function isRelativeTime(mixed $node): bool {
 		return (is_array($node) === true && array_key_exists(self::KEY, $node) === true);
@@ -209,7 +209,7 @@ class RelativeTimeCondition {
 	 *
 	 * @return string|null The reason.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function refusalFor(mixed $node, ?WorkingCalendar $calendar): ?string {
 		if ($this->isRelativeTime(node: $node) === false) {
@@ -255,7 +255,7 @@ class RelativeTimeCondition {
 	 *
 	 * @return string|null The comparison key, or null.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function comparisonIn(array $declaration): ?string {
 		foreach (self::COMPARISONS as $candidate) {
@@ -274,7 +274,7 @@ class RelativeTimeCondition {
 	 *
 	 * @return string|null The reason, or null when the offset is well formed.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function offsetShapeRefusal(array $declaration): ?string {
 		$comparison = (string)$this->comparisonIn(declaration: $declaration);
@@ -361,7 +361,7 @@ class RelativeTimeCondition {
 	 *
 	 * @throws ConditionRefusedException When the condition cannot be compiled.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function compile(mixed $node, RelativeTimeMoment $moment): ?array {
 		if ($this->isRelativeTime(node: $node) === false) {
@@ -412,7 +412,7 @@ class RelativeTimeCondition {
 	 *
 	 * @throws ConditionRefusedException When the condition or the value cannot be read.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function holds(mixed $node, RelativeTimeCheck $check): bool {
 		$compiled = $this->compile(node: $node, moment: $check->moment);

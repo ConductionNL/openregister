@@ -122,7 +122,7 @@ class FlowSmallUncalledMethodsDirectTest extends TestCase {
 			[FlowItems::JSON => ['uuid' => 'b']],
 			[FlowItems::JSON => ['uuid' => 'a']],
 		];
-		$this->assertSame(['a', 'b'], $this->lockContext()->targets($items, [], 'no target'));
+		$this->assertSame(['a', 'b'], $this->lockContext()->targets($items, []));
 	}//end testTargetsReadsEachItemsUuidOnceInOrder()
 
 	public function testTargetsRendersAConfiguredUuidAgainstEachItem(): void {
@@ -130,18 +130,16 @@ class FlowSmallUncalledMethodsDirectTest extends TestCase {
 			[FlowItems::JSON => ['uuid' => 'self', 'case' => 'c-1']],
 			[FlowItems::JSON => ['case' => 'c-2']],
 		];
-		$this->assertSame(['c-1', 'c-2'], $this->lockContext()->targets($items, ['uuid' => '{{ case }}'], 'no target'));
-		$this->assertSame(['self'], $this->lockContext()->targets([$items[0]], ['uuid' => '   '], 'no target'));
+		$this->assertSame(['c-1', 'c-2'], $this->lockContext()->targets($items, ['uuid' => '{{ case }}']));
+		$this->assertSame(['self'], $this->lockContext()->targets([$items[0]], ['uuid' => '   ']));
 	}//end testTargetsRendersAConfiguredUuidAgainstEachItem()
 
-	public function testTargetsRefusesAnItemWithoutAUuid(): void {
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('no target');
-		$this->lockContext()->targets([[FlowItems::JSON => ['uuid' => 'a']], [FlowItems::JSON => 'not a record']], [], 'no target');
-	}//end testTargetsRefusesAnItemWithoutAUuid()
+	public function testTargetsIsNullForAnItemWithoutAUuid(): void {
+		$this->assertNull($this->lockContext()->targets([[FlowItems::JSON => ['uuid' => 'a']], [FlowItems::JSON => 'not a record']], []));
+	}//end testTargetsIsNullForAnItemWithoutAUuid()
 
 	public function testTargetsOfNoItemsIsEmpty(): void {
-		$this->assertSame([], $this->lockContext()->targets([], ['uuid' => '{{ x }}'], 'no target'));
+		$this->assertSame([], $this->lockContext()->targets([], ['uuid' => '{{ x }}']));
 	}//end testTargetsOfNoItemsIsEmpty()
 
 	public function testExtensionCarriesTheRequestAndTheGivenBasis(): void {

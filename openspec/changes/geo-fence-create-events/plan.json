@@ -1,0 +1,12 @@
+{
+    "change": "geo-fence-create-events",
+    "tracking_issue": 17334,
+    "feature_branch": "feature/17334/geo-fence-create-events",
+    "tasks": [
+        {"id": 1, "title": "Write the OpenSpec change geo-fence-create-events"},
+        {"id": 2, "title": "Add the schema-level geo-fence declaration and its validation (closure, area above 100 m2)"},
+        {"id": 3, "title": "Fire ObjectCreatedInGeoFence from the object-created path, one per matching geo-fence"},
+        {"id": 4, "title": "Unit tests for every scenario"},
+        {"id": 5, "title": "Document the declaration"}
+    ]
+}

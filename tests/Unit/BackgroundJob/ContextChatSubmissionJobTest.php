@@ -46,7 +46,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredListenerContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredEntryStore::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ContextChatEntrySync::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ContextChatEntrySync::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\Support\OrganisationDriftLog::class)]
 class ContextChatSubmissionJobTest extends TestCase {
 	private IUserSession&MockObject $userSession;
 	private IUserManager&MockObject $userManager;
@@ -180,7 +182,7 @@ class ContextChatSubmissionJobTest extends TestCase {
 		$forwarded = $this->createMock(ActorForwardedRunInterface::class);
 		$argument = ['userId' => 'alice', 'entries' => [['uuid' => 'a', 'schemaId' => '7']]];
 		$forwarded->expects($this->once())->method('runForwarded')
-			->with($argument, ContextChatSubmissionJob::class, $this->isType('callable'))
+			->with($argument, ContextChatSubmissionJob::class, $this->isCallable())
 			->willReturnCallback(function (mixed $argument, string $job, callable $work): void {
 				$work([['uuid' => 'a', 'schemaId' => '7']]);
 			});

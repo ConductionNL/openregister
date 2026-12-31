@@ -33,18 +33,10 @@ use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimer\FlowTimerFieldTypes;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersion\FlowVersionFieldTypes;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(ApplicationFieldTypes::class)]
-#[CoversClass(BulkJobFieldTypes::class)]
-#[CoversClass(CaseItemFieldTypes::class)]
-#[CoversClass(ExportRunFieldTypes::class)]
-#[CoversClass(FlowFieldTypes::class)]
-#[CoversClass(FlowTimerFieldTypes::class)]
-#[CoversClass(FlowVersionFieldTypes::class)]
 #[UsesClass(Application::class)]
 #[UsesClass(BulkJob::class)]
 #[UsesClass(CaseItem::class)]

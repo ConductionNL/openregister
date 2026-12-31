@@ -1,4 +1,4 @@
-/**
+/*!
  * The items a run carried, for the run page: an exact count, the sample the
  * API serves, and that sample in pages.
  *
@@ -20,7 +20,7 @@ export const ITEM_PAGE_SIZE = 10
  *
  * @param {object} run The run record.
  * @return {{items: Array, count: number, truncated: boolean}} The items.
- * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample
+ * @spec openspec/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample-req-frls-003
  */
 export function runItemSample(run) {
 	const items = Array.isArray(run?.items) ? run.items : []
@@ -34,7 +34,7 @@ export function runItemSample(run) {
  * @param {Array} items The list.
  * @param {number} page The page asked for, counted from 1.
  * @return {{items: Array, page: number, pages: number}} The page.
- * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample
+ * @spec openspec/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample-req-frls-003
  */
 export function itemPage(items, page) {
 	const pages = Math.max(1, Math.ceil(items.length / ITEM_PAGE_SIZE))
@@ -52,7 +52,7 @@ export function itemPage(items, page) {
  *
  * @param {object} run The run record.
  * @return {Array<{place: string, items: Array}>} The places with items.
- * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample
+ * @spec openspec/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample-req-frls-003
  */
 export function placeSamples(run) {
 	const places = run?.placeItems

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,8 +6,9 @@
  * task 3.2): the form, the bulk-translate call, and the answer listed as
  * translated, saved as a draft for a missing glossary term, and not translated.
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  */
+
 // Stub Nextcloud's ESM-only component package so jest can require the .vue
 // file — the same idiom as BrowserNotificationsSection.spec.js. Both
 // `jest.mock` calls are hoisted above these imports by babel-jest.

@@ -32,6 +32,17 @@ final class K27InterfaceBindingsTest extends TestCase {
 		$this->assertTrue(is_subclass_of(MdiIconSvg::class, MdiIconSvgInterface::class));
 	}
 
+	public function testTheContractLivesInTheCoreKernelContracts(): void {
+		$this->assertSame('OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MdiIconSvgInterface', MdiIconSvgInterface::class);
+		$this->assertFileExists(self::LIB . '/Kernel/Contracts/Core/MdiIconSvgInterface.php');
+		$this->assertFileDoesNotExist(self::LIB . '/Service/MdiIconSvgInterface.php');
+	}
+
+	public function testTheFormerNameStillNamesTheContract(): void {
+		$this->assertTrue(interface_exists('OCA\\OpenRegister\\Service\\MdiIconSvgInterface'));
+		$this->assertTrue(is_subclass_of(MdiIconSvg::class, 'OCA\\OpenRegister\\Service\\MdiIconSvgInterface'));
+	}
+
 	public function testIconControllerNamesOnlyTheInterface(): void {
 		$source = (string) file_get_contents(self::LIB . '/Controller/IconController.php');
 		$this->assertDoesNotMatchRegularExpression('/\bMdiIconSvg\b/', $source);

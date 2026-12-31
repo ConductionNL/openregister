@@ -37,8 +37,9 @@ use OCA\OpenRegister\Db\TalkLinkMapper;
 use OCA\OpenRegister\Db\XwikiLinkMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\AnalyticsLinkMapper::class)]
@@ -56,12 +57,12 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\AnalyticsLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MapLink::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ObjectLinkTypesTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\ObjectLinkTypesTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\PhotoLink::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TalkLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
-#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\OpenProjectLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\PollLink::class)]
 final class ObjectKeyLinkMappersMigratedTest extends TestCase {

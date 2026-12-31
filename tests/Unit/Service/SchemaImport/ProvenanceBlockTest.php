@@ -27,21 +27,22 @@ use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading;
 use OCA\OpenRegister\Service\SchemaImport\ProvenanceBlock;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Provenance: a provider import records dialect, provider, reference, upstream, licence, who and
  * when, the chosen properties and the reference plan; the schema's source is upstream.url.
  *
- * @covers \OCA\OpenRegister\Service\SchemaImport\ProvenanceBlock
- * @covers \OCA\OpenRegister\Service\SchemaImport\ImportedSchema
- * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading
- * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
- *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#requirement-imported-schemas-must-record-provenance-and-support-guarded-update-from-source
  */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ProvenanceBlock::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets::class)]
 class ProvenanceBlockTest extends TestCase {
 
 	private const URL = 'https://static.developer.overheid.nl/schemas/don/api';

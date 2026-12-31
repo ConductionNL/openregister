@@ -45,11 +45,11 @@ final class CospendTables {
 	 * Constructor.
 	 *
 	 * @param IDBConnection      $db      DB connection for the Cospend tables.
-	 * @param LinkServiceRuntime $runtime Supplies the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Supplies the logger.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 

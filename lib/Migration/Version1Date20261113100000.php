@@ -31,7 +31,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -40,6 +39,12 @@ use OCP\Migration\IOutput;
  * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
 class Version1Date20261113100000 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/file-digests-table.json';
 
 	/**
 	 * Change the database schema.
@@ -54,36 +59,17 @@ class Version1Date20261113100000 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_file_digests') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_file_digests');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('file_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('sha256', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('size', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('etag', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('published_at', Types::DATETIME, ['notnull' => true]);
-		$table->addColumn('unpublished_at', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('audit_trail_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'idx_or_fdigest_uuid');
-		$table->addIndex(['file_id', 'unpublished_at'], 'idx_or_fdigest_file_open');
-		$table->addIndex(['object_uuid'], 'idx_or_fdigest_object');
-
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_file_digests');
 		$output->info('Created openregister_file_digests table');
 
 		return $schema;
-
 	}//end changeTargetedSchema()
 }//end class

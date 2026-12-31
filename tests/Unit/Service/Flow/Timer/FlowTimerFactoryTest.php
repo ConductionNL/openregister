@@ -288,6 +288,82 @@ class FlowTimerFactoryTest extends TestCase {
 		);
 	}//end testAnOutcomeOnAnAdvisoryExpiryTimerIsRefused()
 
+	/**
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	public function testALifecycleArmedExpiryTimerEnforcesATransitionWithoutLegalEffect(): void {
+		$timer = $this->factory->build(
+			config: $this->config(['purpose' => 'expiry', 'onExpiry' => 'transition:close-booking']),
+			act: FlowTimerAct::lifecycle(now: $this->at('2026-03-02 09:00:00'))
+		);
+
+		self::assertSame(FlowTimer::LEGAL_NONE, $timer->getLegalEffect());
+		self::assertSame('transition:close-booking', $timer->getOnExpiry());
+		self::assertSame(FlowTimerAct::ACTOR_LIFECYCLE, $timer->getCreatedBy());
+	}//end testALifecycleArmedExpiryTimerEnforcesATransitionWithoutLegalEffect()
+
+	/**
+	 * The same configuration without the lifecycle origin is refused, as any advisory timer.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	public function testTheSameTimerArmedByAPersonIsRefused(): void {
+		$this->expectException(FlowTimerValidationException::class);
+		$this->expectExceptionMessage("legal effect 'none' is advisory");
+
+		$this->factory->build(
+			config: $this->config(['purpose' => 'expiry', 'onExpiry' => 'transition:close-booking']),
+			act: $this->act()
+		);
+	}//end testTheSameTimerArmedByAPersonIsRefused()
+
+	/**
+	 * The lifecycle origin opens only `transition:` outcomes on expiry timers.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	public static function lifecycleRefusals(): array {
+		return [
+			'skip outcome' => ['expiry', 'skip', "legal effect 'none' is advisory"],
+			'due timer' => ['due', 'transition:close-booking', "only an expiry timer enforces"],
+		];
+	}//end lifecycleRefusals()
+
+	/**
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	#[DataProvider('lifecycleRefusals')]
+	public function testTheLifecycleOriginOpensOnlyTransitionsOnExpiryTimers(string $purpose, string $outcome, string $fragment): void {
+		$this->expectException(FlowTimerValidationException::class);
+		$this->expectExceptionMessage($fragment);
+
+		$this->factory->build(
+			config: $this->config(['purpose' => $purpose, 'onExpiry' => $outcome]),
+			act: FlowTimerAct::lifecycle(now: $this->at('2026-03-02 09:00:00'))
+		);
+	}//end testTheLifecycleOriginOpensOnlyTransitionsOnExpiryTimers()
+
+	/**
+	 * Only the lifecycle reconciler may mark a timer with the transition it moves its object through.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	public function testOnlyALifecycleActKeepsTheLifecycleTransitionMark(): void {
+		$config = $this->config([
+			'subjectType' => 'object',
+			'purpose' => 'expiry',
+			'legalEffect' => 'wettelijk',
+			'onExpiry' => 'transition:close-booking',
+			'metadata' => ['lifecycleTransition' => 'close-booking', 'basis' => 'Awb 4:13'],
+		]);
+
+		$byPerson = $this->factory->build(config: $config, act: $this->act());
+		$byLifecycle = $this->factory->build(config: $config, act: FlowTimerAct::lifecycle(now: $this->at('2026-03-02 09:00:00')));
+
+		self::assertSame(['basis' => 'Awb 4:13'], $byPerson->getMetadata(), 'the mark is dropped, the rest kept');
+		self::assertSame('close-booking', $byLifecycle->getMetadata()['lifecycleTransition']);
+	}//end testOnlyALifecycleActKeepsTheLifecycleTransitionMark()
+
 	public function testAnAnchorEventAtAnchorsTheTimerInsteadOfTheClock(): void {
 		$timer = $this->factory->build(
 			config: $this->config(['anchorEventAt' => '2026-02-20T10:30:00+01:00', 'anchorEvent' => 'ontvangst']),

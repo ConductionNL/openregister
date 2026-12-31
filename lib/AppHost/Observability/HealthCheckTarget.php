@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
 /**
  * The subject of one health check; every field is null for a check that needs none.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class HealthCheckTarget {
 

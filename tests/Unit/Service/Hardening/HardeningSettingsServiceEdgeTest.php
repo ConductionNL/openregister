@@ -47,6 +47,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPosture::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningSettingsStore::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue::class)]
 class HardeningSettingsServiceEdgeTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;
