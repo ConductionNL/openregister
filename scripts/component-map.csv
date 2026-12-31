@@ -6922,6 +6922,7 @@ Kernel/Contracts/Search/PersonalStateSectionInterface.php,,Kernel,,,,,Search
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/TrimmedRequestParam.php,,Kernel,,,,,Core
 Db/SchemaMapper/SchemaAnnotation.php,,Db,,,,,Kernel
 Db/SchemaMapper/AnnotationFaults.php,,Db,,,,,Kernel
 Service/Object/DraftAddress.php,,Service,,,,,Kernel
