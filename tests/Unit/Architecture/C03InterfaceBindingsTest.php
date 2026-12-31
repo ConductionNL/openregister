@@ -33,14 +33,13 @@ use OCA\OpenRegister\Service\Rbac\ReachRevocationService;
 use OCA\OpenRegister\Service\Rbac\ReachRevocationServiceInterface;
 use OCA\OpenRegister\Service\Rbac\ScopeAudit;
 use OCA\OpenRegister\Service\Rbac\ScopeAuditInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C03InterfaceBindingsTest extends TestCase {
 
 	/**

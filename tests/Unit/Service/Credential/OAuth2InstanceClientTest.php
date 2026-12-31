@@ -59,7 +59,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class OAuth2InstanceClientTest extends TestCase {
 	/** @var array<int, string> Every URL the service POSTed to. */
 	private array $posts = [];

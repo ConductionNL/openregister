@@ -52,7 +52,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\HeldTalkCall::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectLinkSeeds::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetTalkConversationsBehaviourTest extends TestCase {

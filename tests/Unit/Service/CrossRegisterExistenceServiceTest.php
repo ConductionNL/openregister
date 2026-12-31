@@ -52,8 +52,6 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\CrossRegisterExistenceService::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 final class CrossRegisterExistenceServiceTest extends TestCase {
 
 	private ObjectService&MockObject $objects;

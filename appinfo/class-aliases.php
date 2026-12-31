@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 73795,
+	'jsonSize' => 73984,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -104,6 +104,7 @@ return [
 		'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesControllerServices' => ['class' => 'OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesControllerServices', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesDomain' => ['class' => 'OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesDomain', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesVisibility' => ['class' => 'OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesVisibility', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Controller\\Support\\TrimmedRequestParam' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TrimmedRequestParam', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\TimelineAdminController' => ['class' => 'OCA\\OpenRegister\\Notifications\\Controller\\TimelineAdminController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\TimelineEntriesController' => ['class' => 'OCA\\OpenRegister\\Notifications\\Controller\\TimelineEntriesController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\WebPushController' => ['class' => 'OCA\\OpenRegister\\Notifications\\Controller\\WebPushController', 'eager' => false, 'service' => true],
