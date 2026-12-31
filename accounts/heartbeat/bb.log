@@ -2829,3 +2829,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T00:32:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:44:09Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:07:39Z bb-1 end ConductionNL/openregister#22274 slice flow-store PR #22863; reviewed keepiq#3173, thematiq#4427; portaliq#5245 progress comment
+- 2026-12-31T01:07:39Z bb-1 run-end 40m reason:tool-limit stories:ConductionNL/portaliq#5245,ConductionNL/openregister#22274
