@@ -2134,3 +2134,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T13:04:51Z cb-7 run-end 44m reason:other: review queue down to large conflicts held by other accounts, time used stories:ConductionNL/openregister#21082,ConductionNL/pipelinq#6540
 2026-12-31T13:13:04Z cb-6 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T13:21:15Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T13:27:03Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
