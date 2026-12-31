@@ -78,11 +78,7 @@ final class PropertyTranslator {
 			return ['translated' => false, 'text' => 'provider-returned-empty'];
 		}
 
-		$status = TranslationStatus::MACHINE_TRANSLATED;
-		if ($outcome->keptTheGlossary() === false) {
-			$status = TranslationStatus::DRAFT;
-		}
-
+		$status = ($outcome->keptTheGlossary() === false) ? TranslationStatus::DRAFT : TranslationStatus::MACHINE_TRANSLATED;
 		$this->mirrorTranslation(translation: $translation, value: $outcome->text, status: $status);
 		return ['translated' => true, 'text' => $outcome->text, 'draft' => $outcome->reason()];
 	}//end translate()
