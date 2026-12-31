@@ -43,6 +43,7 @@ A central register of all processing activities (verwerkingsactiviteiten) MUST b
 - **THEN** the processing activity MUST be stored as an object in the verwerkingsactiviteiten schema
 - **AND** a UUID MUST be generated for cross-referencing from audit trail entries
 - **AND** the `created` and `updated` timestamps MUST be set automatically
+- @e2e exclude covered in part by VerwerkingsactiviteitMapperMigratedTest::testAnActivityWithAllArticle30FieldsIsStoredWhole (phpunit): an activity with the scenario's purpose, data subject and personal data categories, recipients, retention period and technical measures is stored and read back whole, with a generated uuid and both timestamps set. Not asserted here: the legal basis note, organisational measures, controller and dpiaVereist fields, and creation through the API by an administrator or privacy officer
 
 #### Scenario: Reject processing activity without mandatory fields
 - **GIVEN** an administrator attempts to create a verwerkingsactiviteit
@@ -50,6 +51,7 @@ A central register of all processing activities (verwerkingsactiviteiten) MUST b
 - **THEN** the system MUST reject the creation with HTTP 400
 - **AND** the response MUST list which mandatory Art 30 fields are missing
 - **AND** the error message MUST reference the specific GDPR article (e.g., "Art 30 lid 1 sub b vereist het doel van de verwerking")
+- @e2e exclude covered in part by VerwerkingsactiviteitMapperMigratedTest::testAMissingNameOrPurposeIsRefusedNamingTheArt30Subparagraph (phpunit): a missing name or purpose is refused with the Art 30 sub-paragraph named and nothing stored. Not built: refusal of missing `dataSubjectCategories`, the HTTP 400 and the list of all missing fields
 
 #### Scenario: List all processing activities with filtering
 - **GIVEN** 25 verwerkingsactiviteiten exist across multiple organisational units
@@ -71,6 +73,7 @@ A central register of all processing activities (verwerkingsactiviteiten) MUST b
 - **THEN** the activity MUST remain in the register with status `archived` (MUST NOT be deleted per Art 30 accountability principle)
 - **AND** schemas linked to this activity MUST display a warning that the processing activity is inactive
 - **AND** the deactivation MUST be recorded in the audit trail
+- @e2e exclude covered in part by VerwerkingsactiviteitMapperMigratedTest::testAnArchivedActivityStaysInTheRegister (phpunit): after the status is set to `archived` the activity is still found by id and in the listing, and only under the archived filter. Not built or not asserted here: the warning on linked schemas, the audit trail entry and the refusal to delete
 
 ### Requirement: Processing activities MUST be linked to schemas containing personal data
 Each schema in OpenRegister that contains personal data MUST be linked to one or more verwerkingsactiviteiten, establishing the legal basis and purpose for all operations on objects in that schema. This link enforces the purpose limitation principle (doelbinding) of Art 5(1)(b) AVG.

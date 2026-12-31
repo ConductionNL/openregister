@@ -1146,6 +1146,7 @@ The system MUST support pagination through `_limit`, `_offset`, and `_page` para
 The search system MUST operate exclusively on the database (Magic-Tables) backend using SQL `ILIKE`/`pg_trgm` on PostgreSQL and the JSON path on MariaDB. There is no external search engine, no `SearchBackendInterface` and no `IndexService` facade. `MagicSearchHandler` and `MagicMapper` MUST own all search execution, indexing-free, querying the live dynamic tables. `GET /api/settings/search-backend` MUST stay available as a read-only report and MUST answer `{ active: "database", available: ["database"] }`; there is no endpoint to select another backend.
 
 #### Scenario: Database-backed search is the only path
+- @e2e exclude covered by tests/Unit/Db/MagicSearchDutchTest.php::testPostgresOrsTheStemmedArmOnTheUnionPath (phpunit; the full-text search compiles to an `ILIKE '%term%'` condition on the dynamic table) and tests/Unit/Service/Object/SearchPagingQueriesResponseTest.php::testTheResponseCountsThePagesAndEchoesTheWindow (phpunit; the answer carries `results`, `total`, `page` and `pages`); the response-time figure is a timing and is not asserted
 - **GIVEN** an OpenRegister instance (no external search engine can be configured)
 - **WHEN** the user performs a full-text search
 - **THEN** `MagicSearchHandler` MUST execute SQL queries with ILIKE patterns against the dynamic tables
@@ -1647,6 +1648,8 @@ SHALL be used unchanged.
 - **GIVEN** a synonym group larger than the administered cap
 - **WHEN** a query matching it runs
 - **THEN** the expansion stops at the cap and the response reports it as capped
+
+- @e2e exclude covered in part by tests/Unit/Service/Search/SearchDictionaryTest.php::testThePerGroupCapBoundsOneWord and ::testThePerQueryCapBoundsTheWholeTerm (phpunit; the expansion stops at the per-group and per-query caps). Not covered: the response reporting the cap, since the dictionary report carries only original, searched, added and removedStopwords
 
 #### Scenario: a query of only stopwords still searches
 
