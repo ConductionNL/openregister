@@ -4783,19 +4783,19 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function insertClaimedRow(MagicRowWrite $write): string {
 		// Inside the save's transaction the insert runs in a savepoint: on PostgreSQL a
 		// failed statement aborts the whole transaction, and the lost race must still update.
-		$savepoint = $this->openSavepoint();
+		$write->savepoint = $this->openSavepoint();
 
 		try {
 			$write->insertedId = $this->insertObjectInRegisterSchemaTable(data: $write->row, tableName: $write->tableName);
 		} catch (\Throwable $e) {
-			if ($this->settleFailedWrite(write: $write, error: $e, savepoint: $savepoint) === true) {
+			if ($this->settleFailedWrite(write: $write, error: $e) === true) {
 				return $this->insertClaimedRow(write: $write);
 			}
 
 			return $this->raceOrRethrow(write: $write, error: $e);
 		}
 
-		$this->closeSavepoint(open: $savepoint, keep: true);
+		$this->closeSavepoint(open: $write->savepoint, keep: true);
 		$this->logInserted(write: $write);
 		$this->writeState()->lastWriteAction = 'create';
 		return $write->uuid;
@@ -5557,18 +5557,18 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return int The number of rows changed.
 	 */
 	private function updateObjectInRegisterSchemaTable(MagicRowWrite $write, ?string $onlyFromStatus = null): int {
-		$savepoint = $this->openSavepoint();
+		$write->savepoint = $this->openSavepoint();
 		try {
 			$changed = $this->runRowUpdate(write: $write, onlyFromStatus: $onlyFromStatus);
 		} catch (\Throwable $e) {
-			if ($this->settleFailedWrite(write: $write, error: $e, savepoint: $savepoint) === true) {
+			if ($this->settleFailedWrite(write: $write, error: $e) === true) {
 				return $this->updateObjectInRegisterSchemaTable(write: $write, onlyFromStatus: $onlyFromStatus);
 			}
 
 			throw $e;
 		}
 
-		$this->closeSavepoint(open: $savepoint, keep: true);
+		$this->closeSavepoint(open: $write->savepoint, keep: true);
 		return $changed;
 	}//end updateObjectInRegisterSchemaTable()
 
@@ -5593,14 +5593,13 @@ class MagicMapper extends AbstractObjectMapper implements
 	/**
 	 * Roll back the savepoint of a failed write and mend the table when a missing column caused the failure.
 	 *
-	 * @param MagicRowWrite $write     The failed write.
-	 * @param \Throwable    $error     The failure.
-	 * @param bool          $savepoint True when the write opened a savepoint.
+	 * @param MagicRowWrite $write The failed write, holding whether it opened a savepoint.
+	 * @param \Throwable    $error The failure.
 	 *
 	 * @return bool True when the table was mended and the write should run again.
 	 */
-	private function settleFailedWrite(MagicRowWrite $write, \Throwable $error, bool $savepoint): bool {
-		$this->closeSavepoint(open: $savepoint, keep: false);
+	private function settleFailedWrite(MagicRowWrite $write, \Throwable $error): bool {
+		$this->closeSavepoint(open: $write->savepoint, keep: false);
 		return $this->columnHealing()->mends(error: $error, write: $write);
 	}//end settleFailedWrite()
 

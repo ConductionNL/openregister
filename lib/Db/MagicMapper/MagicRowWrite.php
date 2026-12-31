@@ -53,6 +53,13 @@ final class MagicRowWrite {
 	public bool $healed = false;
 
 	/**
+	 * Whether the write opened a savepoint inside the save's transaction.
+	 *
+	 * @var boolean
+	 */
+	public bool $savepoint = false;
+
+	/**
 	 * The prepared column values, filled by the save.
 	 *
 	 * @var array<string, mixed>
