@@ -2253,3 +2253,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T15:09:51Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T15:15:25Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T15:40:23Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T16:01:46Z jc-3 end ConductionNL/openregister#23166 PR #23175 opened; reviewed openregister#23150, launchpad#5362, openregister#23162, nextcloud-vue#3886, #3887 (all APPROVE)
+- 2026-12-31T16:01:46Z jc-3 run-end 33m reason:other: review queue empty after 5 reviews, one story built and PR opened, then context of the remaining time went to CI waits stories:openregister#23166
