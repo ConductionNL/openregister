@@ -26,14 +26,20 @@ use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunViewer;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowRunViewer
- * @uses   \OCA\OpenRegister\Db\FlowRunMapper
- * @uses \OCA\OpenRegister\Db\FlowRunFilter
- * @uses \OCA\OpenRegister\Db\FlowRunListing
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunFlowCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunRetentionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunStoredColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunTableParts::class)]
 class FlowRunViewerScopeTest extends TestCase {
 	use RecordsQueries;
 
@@ -55,6 +61,11 @@ class FlowRunViewerScopeTest extends TestCase {
 		$this->assertSame([], $this->filtersFor(null, ['f1']));
 	}//end testWithoutARequesterEveryRunIsVisible()
 
+	/**
+	 * A recipient of a shared flow owns nothing, so the history is only the runs they triggered.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#scenario-recipient-sees-only-their-own-runs
+	 */
 	public function testARequesterSeesOnlyRunsTheyTriggered(): void {
 		$this->assertSame(["andWhere(orX(eq(triggered_by, 'ann')))"], $this->filtersFor('ann', []));
 	}//end testARequesterSeesOnlyRunsTheyTriggered()

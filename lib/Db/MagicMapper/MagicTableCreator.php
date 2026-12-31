@@ -130,22 +130,9 @@ final class MagicTableCreator {
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function definition(MagicTableDdl $ddl, array $column): string {
-		$sql = new MagicColumnSql(
-			isPostgres: $ddl->isPostgres,
-			jsonAsText: $ddl->isMariaDb,
-			orderedJsonAsText: $ddl->reordersJsonKeys,
-			isSqlite: $ddl->isSqlite
-		);
+		$sql = self::columnSql(ddl: $ddl);
 		$colName = $sql->quote(name: $column['name']);
-		$def = $colName . ' ' . $sql->type(type: $column['type'], column: $column);
-
-		if (($column['nullable'] ?? true) === false) {
-			$def .= ' NOT NULL';
-		}
-
-		if (isset($column['default']) === true) {
-			$def .= ' DEFAULT ' . $this->defaultLiteral(ddl: $ddl, value: $column['default']);
-		}
+		$def = $colName . ' ' . $sql->type(type: $column['type'], column: $column) . $this->nullAndDefault(ddl: $ddl, column: $column);
 
 		if (($column['autoincrement'] ?? false) === true) {
 			return $this->autoincrementColumn(ddl: $ddl, colName: $colName) ?? $def . ' AUTO_INCREMENT';
@@ -153,6 +140,43 @@ final class MagicTableCreator {
 
 		return $def . $sql->check(type: $column['type'], name: $column['name']);
 	}//end definition()
+
+	/**
+	 * The column SQL writer for the platform of the statement being built.
+	 *
+	 * @param MagicTableDdl $ddl The statement being built.
+	 *
+	 * @return MagicColumnSql The writer.
+	 */
+	private static function columnSql(MagicTableDdl $ddl): MagicColumnSql {
+		return new MagicColumnSql(
+			isPostgres: $ddl->isPostgres,
+			jsonAsText: $ddl->isMariaDb,
+			orderedJsonAsText: $ddl->reordersJsonKeys,
+			isSqlite: $ddl->isSqlite
+		);
+	}//end columnSql()
+
+	/**
+	 * The NOT NULL and DEFAULT clauses of one column, each only when the column declares it.
+	 *
+	 * @param MagicTableDdl $ddl    The statement being built.
+	 * @param array         $column The column definition.
+	 *
+	 * @return string The clauses, each with its leading space; empty when there are none.
+	 */
+	private function nullAndDefault(MagicTableDdl $ddl, array $column): string {
+		$clauses = '';
+		if (($column['nullable'] ?? true) === false) {
+			$clauses .= ' NOT NULL';
+		}
+
+		if (isset($column['default']) === true) {
+			$clauses .= ' DEFAULT ' . $this->defaultLiteral(ddl: $ddl, value: $column['default']);
+		}
+
+		return $clauses;
+	}//end nullAndDefault()
 
 	/**
 	 * The SQL literal of a column default.

@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A background caller finds a flow in a named organisation, and only there.
  *
- * @spec openspec/changes/flow-lookup-without-session/specs/flow-engine/spec.md#requirement-a-flow-is-found-in-an-organisation-without-a-session
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-is-found-in-an-organisation-without-a-session
  */
 class FlowOrganisationLookupTest extends TestCase {
 
@@ -73,7 +73,7 @@ class FlowOrganisationLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingFlowIsNoSuchFlow(): void {
-		$mapper = $this->createMock(originalClassName: FlowMapperInterface::class);
+		$mapper = $this->createMock(type: FlowMapperInterface::class);
 		$mapper->method('findByUuid')->willThrowException(new DoesNotExistException('No such flow'));
 
 		$this->expectException(exception: DoesNotExistException::class);
@@ -101,7 +101,7 @@ class FlowOrganisationLookupTest extends TestCase {
 	 * @return FlowOrganisationLookup
 	 */
 	private function lookup(Flow $flow): FlowOrganisationLookup {
-		$mapper = $this->createMock(originalClassName: FlowMapperInterface::class);
+		$mapper = $this->createMock(type: FlowMapperInterface::class);
 		$mapper->method('findByUuid')->with('flow-1')->willReturn($flow);
 		return new FlowOrganisationLookup(mapper: $mapper);
 	}//end lookup()

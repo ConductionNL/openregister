@@ -44,6 +44,8 @@ use Symfony\Component\Workflow\Transition;
 /**
  * One run's streams, for one worker pass.
  *
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) The engine's per-hop protocol —
  * schedule, claim, commit, park, end, finalize — is one method each on purpose,
  * so the walk in FlowEngine reads as the walk.
@@ -100,7 +102,7 @@ class FlowStreamWalk {
 		private readonly FlowStreamWalkParts $parts,
 		private readonly FlowStreamWalkLimits $limits,
 	) {
-		$this->entries = new FlowStreamEntries(runUuid: (string)$run->getUuid());
+		$this->entries = new FlowStreamEntries(runUuid: (string)$run->getUuid(), owner: $limits->owner);
 		$this->visits  = new FlowStreamVisits(onlyStream: $limits->onlyStream);
 	}//end __construct()
 
@@ -181,15 +183,15 @@ class FlowStreamWalk {
 	 * are how the caller says what its commit is about to change.
 	 *
 	 * @param array<int, object> $transitions The enabled transitions.
-	 * @param array<int, string> $produced The places the commit is about to put tokens on.
-	 * @param string|null $settling A stream whose current place is about to stop counting: it is parking, or ending.
+	 * @param FlowPendingCommit  $commit      The places the commit is about to put tokens on, and the stream whose
+	 *                                        current place is about to stop counting: it is parking, or ending.
 	 *
 	 * @return bool True when an unparked stream has an enabled transition.
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
-	public function workRemains(array $transitions, array $produced = [], ?string $settling = null): bool {
-		return $this->anyEnabledFrom(transitions: $transitions, live: $this->livePlacesAfter(produced: $produced, settling: $settling));
+	public function workRemains(array $transitions, FlowPendingCommit $commit=new FlowPendingCommit()): bool {
+		return $this->anyEnabledFrom(transitions: $transitions, live: $this->livePlacesAfter(commit: $commit));
 	}//end workRemains()
 
 	/**
@@ -218,17 +220,16 @@ class FlowStreamWalk {
 	 * the parked streams' — see {@see self::workRemains()} for why the answer
 	 * cannot be read off the walk's own picture.
 	 *
-	 * @param array<int, string> $produced The places the commit is about to mark.
-	 * @param string|null $settling A stream whose place stops counting.
+	 * @param FlowPendingCommit $commit The places the commit is about to mark, and the stream whose place stops counting.
 	 *
 	 * @return array<string, true> The places, as a set.
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
-	private function livePlacesAfter(array $produced, ?string $settling): array {
-		$live = array_fill_keys(array_map('strval', $produced), true);
+	private function livePlacesAfter(FlowPendingCommit $commit): array {
+		$live = $commit->producedPlaces();
 		foreach ($this->streams as $id => $stream) {
-			if ($stream['place'] !== null && $this->holdsWork(id: $id, settling: $settling) === true) {
+			if ($stream['place'] !== null && $this->holdsWork(id: $id, settling: $commit->settling) === true) {
 				$live[$stream['place']] = true;
 			}
 		}
@@ -313,7 +314,7 @@ class FlowStreamWalk {
 	 *
 	 * @return array<string, int> Place => streams.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	public function tokensOn(array $places): array {
 		$tokens = [];
@@ -354,30 +355,14 @@ class FlowStreamWalk {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	public function claim(string $id, Transition $transition): ?array {
-		$places = array_map('strval', array_merge($transition->getFroms(), $transition->getTos()));
-
-		return $this->claimFiring(
-			firing: new FiringClaim(runUuid: (string)$this->run->getUuid(), streamId: $id, transition: $transition->getName(), places: $places)
-		);
-	}//end claim()
-
-	/**
-	 * Claim one firing's places for this pass; a refused stream is not walked again this pass.
-	 *
-	 * @param FiringClaim $firing The run, the stream, the transition and the places it touches.
-	 *
-	 * @return array<int, string>|null The claimed places, or null when refused.
-	 *
-	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
-	 */
-	private function claimFiring(FiringClaim $firing): ?array {
-		$claimed = $this->parts->claims->claim(firing: $firing, pass: new ClaimPass(owner: $this->limits->owner, runCap: $this->limits->runCap));
+		$firing  = $this->entries->firingClaim(id: $id, transition: $transition);
+		$claimed = $this->parts->claims->claim(firing: $firing, pass: $this->limits->claimPass());
 		if ($claimed === null) {
-			$this->visits->refuse(id: $firing->streamId);
+			$this->visits->refuse(id: $id);
 		}
 
 		return $claimed;
-	}//end claimFiring()
+	}//end claim()
 
 	/**
 	 * Release claims without firing (an oversight refusal, a run-level end).
@@ -412,7 +397,7 @@ class FlowStreamWalk {
 			->withTokensTaken(tokensTaken: $this->tokensOn(places: $firing->froms))
 			->withStreamPath(path: $stream->path, parent: $stream->parent);
 
-		$result = $this->parts->commit->commitFiring(run: $this->run, firing: new FlowPassFiring(firing: $placed, owner: $this->limits->owner));
+		$result = $this->parts->commit->commitFiring(run: $this->run, firing: $this->limits->passFiring(firing: $placed));
 		$this->fired++;
 
 		// The commit is the authority on lineage, and a sibling pass may have
@@ -438,7 +423,7 @@ class FlowStreamWalk {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function park(FlowStreamHalt $halt, ?DateTime $resumeAt): void {
-		$closure = $this->closure(halt: $halt, status: FlowRun::STATUS_SUSPENDED);
+		$closure = $this->entries->closure(entries: $this->streams, halt: $halt->ending(status: FlowRun::STATUS_SUSPENDED));
 		$this->parts->commit->closeStream(run: $this->run, closure: $closure->wakingAt(resumeAt: $resumeAt));
 		$id = $halt->streamId;
 		$this->visits->park(id: $id);
@@ -458,26 +443,10 @@ class FlowStreamWalk {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	public function endStream(FlowStreamHalt $halt, string $status): void {
-		$this->parts->commit->closeStream(run: $this->run, closure: $this->closure(halt: $halt, status: $status));
+		$closure = $this->entries->closure(entries: $this->streams, halt: $halt->ending(status: $status));
+		$this->parts->commit->closeStream(run: $this->run, closure: $closure);
 		unset($this->streams[$halt->streamId]);
 	}//end endStream()
-
-	/**
-	 * The closure the commit writes for a halted stream.
-	 *
-	 * @param FlowStreamHalt $halt   The halt.
-	 * @param string         $status The stream's status.
-	 *
-	 * @return FlowStreamClosure The closure.
-	 *
-	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
-	 */
-	private function closure(FlowStreamHalt $halt, string $status): FlowStreamClosure {
-		$stream = $this->entries->ref(entries: $this->streams, id: $halt->streamId);
-		$closure = new FlowStreamClosure(stream: $stream, status: $status, release: $halt->releaseFor(owner: $this->limits->owner));
-
-		return $closure->because(error: $halt->reason());
-	}//end closure()
 
 	/**
 	 * The pass's last word: release what this pass still holds and derive the
@@ -493,7 +462,7 @@ class FlowStreamWalk {
 	public function finalize(bool $enabled, ?string $forcedTerminal = null): string {
 		return $this->parts->commit->end(
 			run: $this->run,
-			ending: new FlowRunEnding(owner: $this->limits->owner, enabled: $enabled, forcedTerminal: $forcedTerminal, endedAt: new DateTime())
+			ending: $this->limits->ending(enabled: $enabled, forcedTerminal: $forcedTerminal)
 		);
 	}//end finalize()
 

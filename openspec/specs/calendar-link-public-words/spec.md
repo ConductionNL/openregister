@@ -17,6 +17,7 @@ linked object is about reads. A link without a public summary MUST be treated as
 - GIVEN a calendar link written before this change
 - THEN its public summary and public location are null
 - AND it is not among the object's public events
+- @e2e exclude a stored-data default with no screen of its own; asserted by phpunit:Service\Calendar\PublicLinkedEventsTest::testAnExistingLinkStaysInternal (a link written without public words reads null for both and yields no public event)
 
 ### Requirement: An example-set appointment may be public
 

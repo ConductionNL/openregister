@@ -26,18 +26,20 @@ use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Service\Decision\DecisionOwnership;
 use OCA\OpenRegister\Service\Decision\DecisionService;
+use OCA\OpenRegister\Service\Decision\RelationDecisionGuards;
 use OCA\OpenRegister\Service\Decision\RelationDecisionService;
 use OCA\OpenRegister\Service\Decision\RelationDecisionStores;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Decision\RelationDecisionService
- * @uses   \OCA\OpenRegister\Service\Decision\RelationDecisionStores
- * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\RelationDecisionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\RelationDecisionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\RelationDecisionGuards::class)]
 class RelationDecisionCapacityRuleTest extends TestCase
 {
     private function service(?CapacityPolicyReaderInterface $settings = null): RelationDecisionService
@@ -50,7 +52,7 @@ class RelationDecisionCapacityRuleTest extends TestCase
             ),
             $this->createMock(DecisionOwnership::class),
             $this->createMock(ReviewPolicyResolver::class),
-            $settings
+            new RelationDecisionGuards(fileSettings: $settings)
         );
     }//end service()
 

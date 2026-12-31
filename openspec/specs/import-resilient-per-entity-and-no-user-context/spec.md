@@ -52,6 +52,7 @@ The `importSeedData()` invocation in `importFromJson()` SHALL be wrapped so a th
 - **THEN** seed objects for the resolvable schema SHALL still be imported
 - **AND** the unresolvable schema's seed objects SHALL be skipped with a logged WARNING
 - **AND** the overall import SHALL not throw
+- @e2e exclude a seed import with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\ImportHandlerSeedDataGoldenTest::testSeedDataMatchesGolden (the corpus seeds an 'unknown' schema next to resolvable ones; the golden records its warning and the other schemas' objects; seen red with the unresolvable schema rethrown)
 
 ### Requirement: No-user-context acting-user fallback
 When `IUserSession::getUser()` is null at import time (the `occ`/installer/cron path), the handler SHALL resolve a fallback system acting user — the first member of the `admin` group via `IGroupManager`, otherwise the first enabled user via `IUserManager` — and forward it as the explicit `currentUser` argument to `saveObject()` so folder/object operations that require an acting user succeed. When a real user session IS present, the handler SHALL NOT change behaviour (it MUST NOT override the session user). When no fallback user is resolvable, the handler SHALL log a WARNING and skip only the user-dependent operation, never the whole import.
@@ -78,6 +79,7 @@ The result returned by `importFromJson()` (and surfaced through `importFromApp()
 - **WHEN** `importFromJson()` returns
 - **THEN** `result['skipped']['registers']` and `result['skipped']['objects']` SHALL each be at least one
 - **AND** entity kinds with no skips SHALL report zero
+- @e2e exclude an import result with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\ImportHandlerResilienceTest::testOneBadRegisterDoesNotAbortSiblingRegisterOrSchemas and ::testNameMissingObjectIsSkippedNotFatal (one skipped register and one skipped object are counted, the other kinds report zero; seen red with the register skip counter removed)
 
 ### Requirement: Seed-data `$ref` properties MUST resolve to the target UUID, not the raw seed slug
 `ImportHandler::importSeedDataObjects()` MUST resolve a seed object's `$ref` property value (scalar

@@ -19,15 +19,15 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatcher
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectWriteMatcherInsertUuidTest extends TestCase {
 
 	private const UUID = '0b6f1f2a-6a4c-4c3e-9d6e-6c3b2a1f0e9d';

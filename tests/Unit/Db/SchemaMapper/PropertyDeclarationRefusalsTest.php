@@ -24,13 +24,15 @@ use OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals;
 use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyException;
 use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A schema carrying a form declaration passes the save check, or is refused naming the role.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class PropertyDeclarationRefusalsTest extends TestCase {
 
 	/**

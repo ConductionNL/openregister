@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-person-draws-parallel-paths-and-waits-in-the-flow-editor-and-the-flow-runs-as-drawn
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

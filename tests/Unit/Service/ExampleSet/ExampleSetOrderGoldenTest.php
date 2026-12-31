@@ -27,14 +27,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\FragmentOrdering;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrderPath
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentOrdering
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrderPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentOrdering::class)]
 class ExampleSetOrderGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-order-golden.json';
 

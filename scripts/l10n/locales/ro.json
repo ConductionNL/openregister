@@ -77,9 +77,12 @@
 		"Context": "Same spelling and meaning in Romanian.",
 		"Concept": "Same spelling and meaning in Romanian; the SKOS term is used unchanged in Romanian thesaurus language.",
 		"Important:": "Native Romanian word \"important\" (adjective), spelled as in English; the colon is part of the source.",
-		"Audit": "Menu section label for the audit area. 'Audit' is the established Romanian term (used for audits and audit trails), spelled the same as the English."
+		"Audit": "Menu section label for the audit area. 'Audit' is the established Romanian term (used for audits and audit trails), spelled the same as the English.",
+		"beta": "Release-stage label spelled 'beta' in this language.",
+		"Objecttypen API": "Proper name of the Dutch Objecttypen API standard, not translatable."
 	},
 	"corrections": {
+		"Import flows": "Pre-existing informal value in a formal (dumneavoastra) locale; corrected to the imperative plural form.",
 		"Add application": "Informal imperative 'Adaugă aplicație' replaced with the formal 'Adăugați aplicația'. The measured register for ro in this bundle is FORMAL and detectors/ro.js flags the 2nd-person-singular imperative; every other imperative here already uses the -ați/-eți form, so this was inconsistent with its own bundle.",
 		"Save anyway": "Informal 2nd-person-singular imperative replaced with the formal -ați/-eți form. The measured register for ro in this bundle is FORMAL and detectors/ro.js flags the singular imperative; the rest of the bundle already uses the formal form.",
 		"Save flow settings": "Informal 2nd-person-singular imperative replaced with the formal -ați/-eți form. The measured register for ro in this bundle is FORMAL and detectors/ro.js flags the singular imperative; the rest of the bundle already uses the formal form.",

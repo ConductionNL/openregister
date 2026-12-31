@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlots;
 
@@ -41,12 +41,12 @@ final class GroupRuleEntries {
 	/**
 	 * Create the reader.
 	 *
-	 * @param ConditionMatcher $conditionMatcher The shared match evaluator.
+	 * @param ConditionMatcherInterface $conditionMatcher The shared match evaluator.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function __construct(
-		private readonly ConditionMatcher $conditionMatcher,
+		private readonly ConditionMatcherInterface $conditionMatcher,
 	) {
 	}//end __construct()
 
@@ -86,26 +86,37 @@ final class GroupRuleEntries {
 	 * not part of {@see grants()}: that one is asked once per group, and the
 	 * slot is asked once per question.
 	 *
-	 * @param mixed              $entry     One entry of the action's rule list.
-	 * @param GroupRuleRequest   $request   The question; its user is the caller.
-	 * @param array<int, string> $heldRoles The roles the caller occupies on the object.
+	 * @param mixed                                                         $entry  One entry of the action's rule list.
+	 * @param array{request: GroupRuleRequest, heldRoles: array<int, string>} $caller The question (its user is the caller) and the caller's roles.
 	 *
 	 * @return bool True only for a well-formed slot the caller occupies, whose clause passes.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
-	public function slotGrants(mixed $entry, GroupRuleRequest $request, array $heldRoles): bool {
-		$role = PartyRoleSlots::slotOf(entry: $entry);
-		if ($role === null || is_array($entry) === false || $request->userId === null || $request->userId === '') {
+	public function slotGrants(mixed $entry, array $caller): bool {
+		$request = $caller['request'];
+		$role    = PartyRoleSlots::slotOf(entry: $entry);
+		if ($role === null || is_array($entry) === false || self::hasCaller(request: $request) === false) {
 			return false;
 		}
 
-		if (in_array($role, $heldRoles, true) === false) {
+		if (in_array($role, $caller['heldRoles'], true) === false) {
 			return false;
 		}
 
 		return $this->overrideClausePasses(clause: ($entry['match'] ?? null), request: $request);
 	}//end slotGrants()
+
+	/**
+	 * Whether the question names a caller: a user id that is not empty.
+	 *
+	 * @param GroupRuleRequest $request The question.
+	 *
+	 * @return bool
+	 */
+	private static function hasCaller(GroupRuleRequest $request): bool {
+		return $request->userId !== null && $request->userId !== '';
+	}//end hasCaller()
 
 	/**
 	 * Whether the entry is a user-level override that grants the caller the action.

@@ -23,14 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\TenantUsage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Counters serialise as integers and dates as ISO 8601, or null when unset.
- *
- * @covers \OCA\OpenRegister\Db\TenantUsage
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\TenantUsage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class TenantUsageSerialisationTest extends TestCase {
 
 	/**

@@ -150,7 +150,7 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testIndexHandsTheTotalsOnlyFlagToTheService(): void {
 		$this->request->method('getParams')->willReturn(['_totals' => '1', 'registerId' => 5]);
@@ -165,7 +165,7 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testIndexWithoutTheFlagAsksForTheFullAnswer(): void {
 		$this->request->method('getParams')->willReturn([]);
@@ -203,7 +203,7 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testTotalsOnlyAcceptsTheUsualTruthyWords(): void {
 		foreach (['1', 'true', 'TRUE', 'yes', ' on '] as $yes) {
@@ -415,6 +415,31 @@ class DashboardControllerTest extends TestCase {
 		$this->auditReads->method('getMostActiveObjects')
 			->willThrowException(new \Exception('Error'));
 
+		$result = $this->controller->getMostActiveObjects();
+
+		$this->assertEquals(500, $result->getStatus());
+	}
+
+	/**
+	 * A failed most-active read logs the scope, the limit and the look-back, then answers 500.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#scenario-audit-statistics-and-most-active-objects-over-a-look-back-window
+	 *
+	 * @return void
+	 */
+	public function testAFailedMostActiveReadLogsItsContextBeforeTheFiveHundred(): void {
+		$this->auditReads->method('getMostActiveObjects')->willThrowException(new \Exception('Error'));
+		$this->logger->expects($this->once())->method('error')->with(
+			$this->stringContains('Error retrieving most active objects'),
+			$this->callback(
+				fn (array $context): bool => $context['register_id'] === 1
+					&& $context['schema_id'] === 2
+					&& $context['limit'] === 5
+					&& $context['hours'] === 96
+			)
+		);
+
+		$this->params = ['registerId' => '1', 'schemaId' => '2', 'limit' => '5', 'hours' => '96'];
 		$result = $this->controller->getMostActiveObjects();
 
 		$this->assertEquals(500, $result->getStatus());

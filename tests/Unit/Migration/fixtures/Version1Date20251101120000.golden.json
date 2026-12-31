@@ -1,0 +1,268 @@
+{
+    "table absent": [
+        [
+            "output",
+            "info",
+            "🔧 Creating applications table..."
+        ],
+        [
+            "openregister_applications",
+            "createTable"
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "comment": "Primary key"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 255,
+                "comment": "Unique identifier for the application"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "name",
+            "string",
+            {
+                "notnull": true,
+                "length": 255,
+                "comment": "Application name"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "description",
+            "text",
+            {
+                "notnull": false,
+                "comment": "Application description"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "version",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "comment": "Application version"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "organisation",
+            "bigint",
+            {
+                "notnull": false,
+                "comment": "Organisation ID this application belongs to"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "active",
+            "boolean",
+            {
+                "notnull": true,
+                "default": true,
+                "comment": "Whether the application is active"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "configurations",
+            "json",
+            {
+                "notnull": false,
+                "comment": "Array of configuration IDs"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "registers",
+            "json",
+            {
+                "notnull": false,
+                "comment": "Array of register IDs"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "schemas",
+            "json",
+            {
+                "notnull": false,
+                "comment": "Array of schema IDs"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "storage_quota",
+            "bigint",
+            {
+                "notnull": false,
+                "comment": "Storage quota in bytes (NULL = unlimited)"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "bandwidth_quota",
+            "bigint",
+            {
+                "notnull": false,
+                "comment": "Bandwidth quota in bytes per month (NULL = unlimited)"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "request_quota",
+            "integer",
+            {
+                "notnull": false,
+                "comment": "API request quota per day (NULL = unlimited)"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "owner",
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "comment": "User ID of the application owner"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "created",
+            "datetime",
+            {
+                "notnull": true,
+                "comment": "Creation timestamp"
+            }
+        ],
+        [
+            "openregister_applications",
+            "addColumn",
+            "updated",
+            "datetime",
+            {
+                "notnull": true,
+                "comment": "Last update timestamp"
+            }
+        ],
+        [
+            "openregister_applications",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_applications",
+            "addIndex",
+            [
+                "uuid"
+            ],
+            "applications_uuid_index"
+        ],
+        [
+            "openregister_applications",
+            "addIndex",
+            [
+                "name"
+            ],
+            "applications_name_index"
+        ],
+        [
+            "openregister_applications",
+            "addIndex",
+            [
+                "organisation"
+            ],
+            "applications_organisation_index"
+        ],
+        [
+            "openregister_applications",
+            "addIndex",
+            [
+                "owner"
+            ],
+            "applications_owner_index"
+        ],
+        [
+            "openregister_applications",
+            "addIndex",
+            [
+                "active"
+            ],
+            "applications_active_index"
+        ],
+        [
+            "output",
+            "info",
+            "✅ Created openregister_applications table"
+        ],
+        [
+            "output",
+            "info",
+            "🎯 Applications support:"
+        ],
+        [
+            "output",
+            "info",
+            "   • Grouping of configurations, registers, and schemas"
+        ],
+        [
+            "output",
+            "info",
+            "   • Multi-tenancy via organisation assignment"
+        ],
+        [
+            "output",
+            "info",
+            "   • Resource allocation quotas (storage, bandwidth, requests)"
+        ],
+        [
+            "output",
+            "info",
+            "   • Version tracking and activation status"
+        ]
+    ],
+    "table present": [
+        [
+            "output",
+            "info",
+            "🔧 Creating applications table..."
+        ],
+        [
+            "output",
+            "info",
+            "ℹ️  Applications table already exists, skipping..."
+        ]
+    ]
+}

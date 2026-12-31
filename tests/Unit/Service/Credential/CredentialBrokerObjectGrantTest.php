@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/tasks.md#8.4
+ * @spec openspec/changes/archive/2026-12-26-object-level-sharing-and-private-scope/tasks.md#8.4
  */
 
 declare(strict_types=1);
@@ -137,9 +137,14 @@ final class CredentialBrokerObjectGrantTest extends TestCase {
 
 		return new CredentialBrokerService(
 			sources: new CredentialSources(objectService: $objects, credentialStore: $store, catalogue: $catalogue),
-			principals: new CredentialPrincipals(userSession: $session, organisationService: $organisations, groupManager: null, userManager: null),
-			outbound: new CredentialOutbound(clientService: $clients, logger: ($logger ?? $this->createMock(LoggerInterface::class))),
-			objectGrants: $grants
+			principals: new CredentialPrincipals(
+				userSession: $session,
+				organisationService: $organisations,
+				groupManager: null,
+				userManager: null,
+				objectGrants: $grants
+			),
+			outbound: new CredentialOutbound(clientService: $clients, logger: ($logger ?? $this->createMock(LoggerInterface::class)))
 		);
 	}//end broker()
 

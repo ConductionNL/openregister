@@ -36,30 +36,30 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Service\Object\ObjectVersionHandler
- * @uses \OCA\OpenRegister\Db\CatalogueScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata
- * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectVersionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicBulkHandlerBulkUpsertGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/magic-bulk-upsert-golden.json';
 

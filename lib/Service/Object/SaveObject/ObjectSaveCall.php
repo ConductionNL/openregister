@@ -22,8 +22,10 @@
 
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * The state of one SaveObject::saveObject() call once its register and schema are resolved.
@@ -87,4 +89,28 @@ final class ObjectSaveCall {
 	 * @var ObjectSaveFlags|null
 	 */
 	public ?ObjectSaveFlags $flags = null;
+
+	/**
+	 * The stored row the caller already found for the uuid, if any (openregister#21028).
+	 *
+	 * @var ObjectEntity|null
+	 */
+	public ?ObjectEntity $stored = null;
+
+	/**
+	 * The stored row the uuid names, once the save has looked it up.
+	 *
+	 * The translation merge and the update both need it; the second reads
+	 * this instead of finding the same row again (openregister#21028).
+	 *
+	 * @var ObjectEntity|null
+	 */
+	public ?ObjectEntity $storedRow = null;
+
+	/**
+	 * The miss of that lookup, when the uuid names no stored row.
+	 *
+	 * @var DoesNotExistException|null
+	 */
+	public ?DoesNotExistException $storedMiss = null;
 }//end class

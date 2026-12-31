@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
@@ -59,8 +60,8 @@ final class SchemaDeclarationOrderTest extends TestCase {
 			[
 				'LIFECYCLE', 'DECLARED_ACTIONS', 'MDTO_MAPPING', 'AGGREGATIONS', 'CALCULATIONS', 'CONSENT', 'RELATIONS',
 				'DEPENDENT_VALUES', 'REFERENCE_LOOPS', 'NAMED_CONDITIONS', 'ADMINISTERED_VALIDATIONS', 'RELATIVE_TIME_CALENDARS',
-				'QUALITY', 'DEDUP', 'UNIQUE_HINT', 'IDENTITY', 'HINGE', 'SURVIVORSHIP', 'MERGE', 'PARTY', 'NOTIFICATIONS',
-				'WIDGETS', 'ARCHIVAL', 'REFERENCE_CARD', 'SEARCH_RESULT', 'TEAM_RESOURCES', 'RETENTION',
+				'QUALITY', 'DEDUP', 'UNIQUE_HINT', 'IDENTITY', 'HINGE', 'SURVIVORSHIP', 'MERGE', 'PROCESSING', 'PARTY', 'NOTIFICATIONS',
+				'WIDGETS', 'GEO_FENCES', 'ARCHIVAL', 'REFERENCE_CARD', 'SEARCH_RESULT', 'TEAM_RESOURCES', 'RETENTION',
 				'HANDOFF', 'HANDOFF_CONTRACT', 'MCP', 'REGISTRY', 'EXTERNAL_LINKS', 'EXTENDING_FORM',
 				'AUTHORIZATION', 'HIERARCHY', 'DEPARTMENT_MATRIX', 'REVEAL_AUDIT', 'CLASSIFICATION', 'BREAK_GLASS', 'RELATIONSHIP_GRANTS', 'CONFIDENTIALITY',
 				'ORGANISATION', 'REVERSIBILITY', 'REVIEW',
@@ -427,9 +428,9 @@ final class SchemaDeclarationOrderTest extends TestCase {
 		$check = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationCheckInterface::class);
 		$check->method('position')->willReturn($position);
 		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
-		$dispatcher->method('dispatchTyped')->willReturnCallback(
-			static function (object $event) use ($check): void {
-				if ($event instanceof SchemaDeclarationChecksEvent) {
+		$dispatcher->method('dispatch')->willReturnCallback(
+			static function (string $eventName, object $event) use ($check): void {
+				if ($eventName === SchemaDeclarationChecksInterface::class && $event instanceof SchemaDeclarationChecksEvent) {
 					$event->add($check);
 				}
 			}

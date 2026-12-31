@@ -16,20 +16,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Consent;
 
-use OCA\OpenRegister\Service\Consent\ConsentEvidenceSource;
-use OCA\OpenRegister\Service\Consent\ConsentPropertyWrite;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEvidenceSource;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite;
 use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator;
 use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluatorInterface;
 use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluators;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluators
- * @uses \OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator
- * @uses \OCA\OpenRegister\Service\Consent\ConsentEvidenceSource
- * @uses \OCA\OpenRegister\Service\Consent\ConsentEvidenceStamp
- * @uses \OCA\OpenRegister\Service\Consent\ConsentPropertyWrite
- */
+#[CoversClass(\OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ConsentEvidenceSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consent\ConsentEvidenceStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite::class)]
 final class ConsentEnvelopeEvaluatorsTest extends TestCase {
 
 	/**
@@ -61,12 +61,14 @@ final class ConsentEnvelopeEvaluatorsTest extends TestCase {
 	}//end testItAnswersAsTheEvaluatorDoes()
 
 	/**
-	 * The consent on-save listener does not name the evaluator class.
+	 * The consent on-save listener and its property evaluation do not name the evaluator class.
 	 *
 	 * @return void
 	 */
 	public function testTheListenerDoesNotNameTheEvaluatorClass(): void {
-		$source = (string) file_get_contents(__DIR__ . '/../../../../lib/Listener/ConsentEnvelopeOnSaveListener.php');
-		$this->assertDoesNotMatchRegularExpression('/\bConsentEnvelopeEvaluator\b(?!Interface|s\b)/', $source);
+		foreach (['ConsentEnvelopeOnSaveListener', 'ConsentPropertyEvaluation'] as $file) {
+			$source = (string) file_get_contents(__DIR__ . '/../../../../lib/Listener/' . $file . '.php');
+			$this->assertDoesNotMatchRegularExpression('/\bConsentEnvelopeEvaluator\b(?!Interface|s\b)/', $source);
+		}
 	}//end testTheListenerDoesNotNameTheEvaluatorClass()
 }//end class

@@ -32,19 +32,19 @@ use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternValidator;
 use OCA\OpenRegister\Service\Schemas\RandomSequenceCode;
 use OCA\OpenRegister\Service\Schemas\SchemaCatalogue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternValidator
- * @covers \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
- * @covers \OCA\OpenRegister\Service\Schemas\RandomSequenceCode
- * @covers \OCA\OpenRegister\Service\Object\DraftService
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql
- * @covers \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
- * @covers \OCA\OpenRegister\Service\Audit\ReadEventVisibility
- * @covers \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\OpenRegister\Service\Audit\StoredGroupIds
- */
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\RandomSequenceCode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\SchemaCatalogue::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadEventVisibility::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\StoredGroupIds::class)]
 final class SmallStaticHelpersTest extends TestCase {
 
 	public function testMatchAllBoundedReturnsCountErrorAndOffsets(): void {

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#3.2
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 
 declare(strict_types=1);

@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for FlowRun::failedWrites() and FlowRunTerminalEvent's failed-write count.
  *
- * @spec openspec/changes/flow-run-failed-writes/specs/flow-runs/spec.md#requirement-a-run-end-names-its-failed-writes
+ * @spec openspec/specs/flow-runs/spec.md#requirement-a-run-end-names-its-failed-writes-req-frfw-001
  */
 class FlowRunFailedWritesTest extends TestCase {
 	/**

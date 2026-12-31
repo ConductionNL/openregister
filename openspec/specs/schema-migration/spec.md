@@ -177,6 +177,7 @@ validate against.
 - WHEN the first uncastable value is hit
 - THEN the run stops in state `failed`
 - AND the report identifies the failing object and how many objects were already migrated
+- @e2e exclude covered by tests/Unit/Service/Schema/SchemaMigrationServiceTest.php::testStopOnErrorReportsTheFailingObjectAndTheMigratedCount (phpunit)
 
 ### Requirement: Migration runs MUST be rollback-capable via content versioning
 
@@ -248,6 +249,7 @@ entry.
 - GIVEN an update adding an optional property
 - WHEN it is submitted without `acknowledgeBreaking`
 - THEN it succeeds
+- @e2e exclude schema change classification with no screen of its own; asserted by phpunit:Service\Schema\SchemaVersioningServiceTest::testAddingAnOptionalPropertyNeedsNoAcknowledgement (an added optional property classifies as compatible from the two definitions and passes the gate unacknowledged; the same property made required is breaking)
 
 ### Requirement: Migrations are reachable from the schema page
 

@@ -34,23 +34,24 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Controller\FileSearchController
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileSearchControllerServices
- * @uses   \OCA\OpenRegister\Files\Db\ChunkMapper
- * @uses   \OCA\OpenRegister\Files\Db\Chunk
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScope
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeRules
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeTree
- * @uses   \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileSearchController::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileSearchControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\ChunkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\ChunkKeywordSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeTree::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FileSearchTextSearchedTest extends TestCase {
 
 	/**

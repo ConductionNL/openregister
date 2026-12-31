@@ -1,4 +1,4 @@
-/**
+/*!
  * The schemas list page: its ordering, header filters, paging, empty-state
  * label, row classes, mount-time load and the refresh, paging and selection
  * handlers. Hooks, computed values and methods run against a plain `this` and
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SchemasIndex from './SchemasIndex.vue'
 
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexPage: {} }))
@@ -238,6 +239,19 @@ describe('SchemasIndex row state', () => {
 		)
 		expect(vm.getRowClass({ id: 5, stats: { objects: { total: 0 } } })).toBe('')
 		expect(vm.hasObjects({ id: 5 })).toBe(false)
+	})
+
+	it('flags a schema only when the nightly check found a source update', () => {
+		const vm = page()
+		const checked = (updateAvailable) => ({
+			id: 5,
+			configuration: { importSource: { lastCheck: { updateAvailable } } },
+		})
+
+		expect(vm.hasSourceUpdate(checked(true))).toBe(true)
+		expect(vm.hasSourceUpdate(checked(false))).toBe(false)
+		expect(vm.hasSourceUpdate({ id: 5, configuration: {} })).toBe(false)
+		expect(vm.hasSourceUpdate({ id: 5 })).toBe(false)
 	})
 
 	it('finds no managing configuration for a schema without an id', () => {

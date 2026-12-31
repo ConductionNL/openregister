@@ -32,17 +32,18 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\ExampleSet\DeckBoardRequest;
 
 /**
  * Golden pins for the Deck rows an example set removes.
- *
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\DeckBoardRequest
- * @uses \OCA\OpenRegister\Service\ExampleSet\DeckColumn
- * @uses \OCA\OpenRegister\Service\ExampleSet\DeckTitled
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\DeckBoardRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\DeckColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\DeckTitled::class)]
 class ExampleSetDeckStoreWritesGoldenTest extends TestCase {
 
 	/**
@@ -203,8 +204,8 @@ class ExampleSetDeckStoreWritesGoldenTest extends TestCase {
 	public function testLabel(): void {
 		$store         = $this->store();
 		$this->answers = [9, false];
-		$this->assertSame(['id' => 9, 'created' => false], $store->label(board: 2, title: 'Urgent', color: 'ff0000'));
-		$this->assertSame(['id' => 100, 'created' => true], $store->label(board: 2, title: 'Later', color: '00ff00'));
+		$this->assertSame(['id' => 9, 'created' => false], $store->label(board: 2, label: ['title' => 'Urgent', 'color' => 'ff0000']));
+		$this->assertSame(['id' => 100, 'created' => true], $store->label(board: 2, label: ['title' => 'Later', 'color' => '00ff00']));
 
 		$find = static fn (string $title): array => [
 			'new', 'select(id)', 'from(deck_labels)', 'where(board_id = 2/1)', "andWhere(title = '".$title."'/2)",

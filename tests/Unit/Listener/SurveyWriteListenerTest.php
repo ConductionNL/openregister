@@ -67,7 +67,6 @@ class SurveyWriteListenerTest extends TestCase {
 		$this->records = $this->createMock(SurveyRecords::class);
 		$this->listener = new SurveyWriteListener(
 			records: $this->records,
-			rules: new SurveyRules(),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()

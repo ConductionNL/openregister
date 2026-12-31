@@ -1,11 +1,11 @@
-/**
+/*!
  * The migration-pack draft: the stored definition to an editable draft and back.
  *
  * The round trip is the contract. A pack saved without an edit must come back
  * exactly as stored, including keys the editor does not model, a lookup's
  * `default: null`, rows that share a source or a target, and the row order.
  *
- * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -221,6 +221,11 @@ describe('rows that share a source or a target', () => {
 			(m) => m.source === 'Applicatiesoort',
 		)
 		expect(saved).toHaveLength(2)
+		// Saved in the stored order: the earlier row first.
+		expect(saved.map((m) => m.target)).toEqual([
+			'applicationType',
+			'cloudDienstverleningsmodel',
+		])
 	})
 
 	it('keeps both rows of a target two columns write, in order, and names them', () => {

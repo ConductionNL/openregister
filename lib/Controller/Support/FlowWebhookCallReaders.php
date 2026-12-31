@@ -50,7 +50,7 @@ final class FlowWebhookCallReaders {
 	 *
 	 * @return IncomingRequestParts
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function incoming(): IncomingRequestParts {
 		return ($this->parts ?? new IncomingRequestParts());

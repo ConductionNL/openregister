@@ -112,7 +112,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 */
 	#[\Override]
 	public function configKeys(): array {
-		return ['set', 'compute', 'rename', 'remove', 'keepOnlySet'];
+		return ['set', 'compute', 'rename', 'remove', 'keepOnlySet', 'count'];
 	}//end configKeys()
 
 	/**
@@ -124,7 +124,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
 	#[\Override]
@@ -167,6 +167,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 		$this->assertPathsAreNamed(bag: (array)($config['set'] ?? []), key: 'set');
 		$this->assertPathsAreNamed(bag: $compute, key: 'compute');
 		$this->assertExpressionsAreValid(compute: $compute);
+		$this->assertExpressionsAreValid(compute: (array)($config['count'] ?? []));
 
 	}//end validateConfig()
 
@@ -239,8 +240,10 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 		$config = $call->config;
 		$context = $call->context;
 		$plan = new SetFieldsPlan(config: $config, context: $context, itemCount: count($items));
+		$out = $this->reshapeEach(plan: $plan, items: $items);
+		$plan->count(items: $out);
 
-		return $this->reshapeEach(plan: $plan, items: $items);
+		return $out;
 	}//end execute()
 
 	/**

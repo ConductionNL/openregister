@@ -14,11 +14,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Bpmn;
 use DOMDocument;
 use DOMXPath;
 use OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout::class)]
 final class BpmnDiagramPositionsCharacterisationTest extends TestCase {
 
 	/**

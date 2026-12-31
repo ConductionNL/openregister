@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 
 /**
  * The batch mode of NotifyPushListener, as the import path drives it.
@@ -140,7 +139,7 @@ final class NotifyPushBatch implements NotifyPushBatchInterface {
 	 */
 	#[\Override]
 	public function flushBatch(object $queue): void {
-		$this->hint->flush(queue: $queue, prefix: MessageChannelsInterface::PUSH_COLLECTION, entries: array_values(self::$batchedCollections));
+		$this->hint->flush(queue: $queue, entries: array_values(self::$batchedCollections));
 
 		self::$batchedCollections = [];
 		self::$seen = [];

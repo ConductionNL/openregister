@@ -20,11 +20,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Listener;
 
+use Closure;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\NotificationAnnotationCheck;
-use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
  * warns about one (a configuration import, or a save that keeps the stored block);
  * every other fault is a warning.
  *
- * @template-implements IEventListener<SchemaDeclarationChecksEvent>
+ * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/notificatie-engine/spec.md
  */
@@ -61,24 +61,30 @@ final class NotificationDeclarationCheckListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
+		if (($event instanceof SchemaDeclarationChecksInterface) === false) {
 			return;
 		}
 
-		$logger = $this->logger;
-		$event->add(
-			check: new PositionedDeclarationCheck(
-				position: SchemaDeclarationOrder::NOTIFICATIONS,
-				check: static function (Schema $schema) use ($logger, $event): void {
-					$check = new NotificationAnnotationCheck(logger: $logger);
-					if ($event->warnsOnUnlinkableNotificationActions() === true) {
-						$check->warn(schema: $schema);
-						return;
-					}
-
-					$check->check(schema: $schema);
-				}
-			)
-		);
+		$event->addAt(position: SchemaDeclarationOrder::NOTIFICATIONS, check: self::checkFor(logger: $this->logger, event: $event));
 	}//end handle()
+
+	/**
+	 * The check for one schema: it warns about unlinkable notification actions when the event asks, else refuses them.
+	 *
+	 * @param LoggerInterface                  $logger The logger the check reports to.
+	 * @param SchemaDeclarationChecksInterface $event  The collection event.
+	 *
+	 * @return Closure(Schema): void
+	 */
+	private static function checkFor(LoggerInterface $logger, SchemaDeclarationChecksInterface $event): Closure {
+		return static function (Schema $schema) use ($logger, $event): void {
+			$check = new NotificationAnnotationCheck(logger: $logger);
+			if ($event->warnsOnUnlinkableNotificationActions() === true) {
+				$check->warn(schema: $schema);
+				return;
+			}
+
+			$check->check(schema: $schema);
+		};
+	}//end checkFor()
 }//end class

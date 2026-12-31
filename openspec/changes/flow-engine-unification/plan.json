@@ -1,0 +1,196 @@
+{
+  "change": "flow-engine-unification",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17004,
+  "feature_branch": "feature/17004/flow-engine-unification",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Migration: `oc_openregister_flows` (uuid, name, description, app, enabled, trigger, trigger_register, trigger_schema, cron, execution_mode, nodes, edges, limits, retention_days, owner, organisation, notes, created, u",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Migration: `oc_openregister_flow_run_steps` (run_uuid, flow_id, node_id, node_type, sequence, status, started, finished, duration_ms, output, error) + indexes on (run_uuid, sequence), (node_type, status), (flow_id). ",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 `lib/Db/Flow.php` + `lib/Db/FlowMapper.php` — organisation-scoped queries, `app` filter, `findByTrigger`. (verified: lib/Db/FlowMapper.php, tests/Unit/Db/FlowMapperApplicationSlugTest.php)",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.4 `lib/Db/FlowRunStep.php` + `lib/Db/FlowRunStepMapper.php` — `findByRun`, `findByNodeType`, `deleteOlderThan`. (verified: lib/Db/FlowRunStepMapper.php, tests/Unit/Db/FlowRunStepMapperSequenceTest.php)",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "1.5 `lib/Service/Flow/FlowService.php` — the surface apps consume (find/findAll/save/delete/run), owner + organisation stamping, ownerless-flow dispatch refusal. (verified: lib/Service/Flow/FlowService.php, tests/Unit/Se",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "1.6 `FlowController` CRUD + `/api/flows/{id}/run`; per-flow guard on run/update/delete (do not repeat the `retry()` IDOR, or#2290). (verified: lib/Controller/FlowController.php, tests/Unit/Controller/FlowControllerTest.p",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "1.7 Point `OpenRegisterFlowResolver` at `FlowMapper`; delete `IFlowResolver`, `FlowResolverRegistry`, `RegisterFlowResolversEvent`. (verified: lib/Service/Flow/FlowLocator.php, tests/Unit/Service/Flow/FlowLocatorTest.php",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "1.8 Enforce namespaced node ids end to end: an unresolvable node type fails its step visibly instead of being skipped. (verified: lib/Service/Flow/FlowNodeRegistry.php, tests/Unit/Service/Flow/FlowUnresolvableNodeTypeTes",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "2.1 `FlowEngine`/`FlowRunService` write a step row per node execution (output, error, timing, sequence); appended, not replaced, across a resume. (verified: lib/Service/Flow/FlowStepHistory.php, tests/Unit/Service/Flow/F",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "2.2 `flow_run_retention_days` admin app setting, default 31; `retention_days` per-flow override honoured shorter **and** longer. (verified: lib/Service/Settings/ConfigurationSettingsHandler.php, tests/Unit/BackgroundJob/",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "2.3 `FlowRunRetentionJob` daily `TimedJob` sweeping runs + their step rows (model on `ExecutionHistoryCleanupJob`). (verified: lib/BackgroundJob/FlowRunRetentionJob.php, tests/Unit/BackgroundJob/FlowRunRetentionJobTest.p",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "2.4 Admin settings UI section for flow log retention (admin only — not personal settings). (verified: src/views/settings/sections/FlowConfiguration.vue, src/views/settings/sections/FlowConfiguration.spec.js)",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "3.1 Delete `FlowActionService`, `FlowActionListener`, `EventCatalogListener`'s dispatch into it, `WorkflowEngine/RunFlowOperation`.",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "3.2 Delete `CnEditFlowsModal` + its OpenBuild wiring; ensure `CnFlowCanvas`/`CnFlowCanvasModal` on `codeberg/feat/vue-3` are not merged to `beta`. (verified 5 Dec 2026: none of `CnEditFlowsModal`, `CnFlowCanvas`, `CnFlow",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "3.3 Delete hermiq `Service/Graph/GraphExecutor`, `Controller/GraphController`, `Flow/HermiqFlowResolver` + listener, `AgentFlow`/`AgentFlowRun` schemas. Keep `HermiqAgentNode`, `HermiqWorkloadNode`, `HermiqFlowNodeListen",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "title": "3.4 Port GraphExecutor's advances into the engine as ENGINE-WIDE but OPTIONAL behaviour (admin default + nullable per-flow override, mirroring retention):",
+      "status": "done"
+    },
+    {
+      "id": 17,
+      "title": "3.4a Per-hop audit trail for every node type. `flow_audit_enabled` default **off** (write volume; step rows already carry operational history). `FlowHopAudit`, fed the step row from `FlowStepHistory::record()` and `FlowR",
+      "status": "done"
+    },
+    {
+      "id": 18,
+      "title": "3.4b `RegisterFlowOversightEvent` + `IFlowOversightCheck`: apps contribute checks the way they contribute nodes. The engine hardcodes none. (verified: lib/Service/Flow/FlowOversightRegistry.php, tests/Unit/Service/Flow/F",
+      "status": "done"
+    },
+    {
+      "id": 19,
+      "title": "3.4c Oversight gate consulted before each hop. `flow_oversight_enabled` default **on** (a safety rail that defaults off protects only the flows someone configured). A veto STOPS the run with its reason; a check that thro",
+      "status": "done"
+    },
+    {
+      "id": 20,
+      "title": "3.4d hermiq's kill-switch and budget become registered checks, not engine branches. (hermiq: `lib/Flow/OrganisationKillSwitchCheck.php` and `lib/Flow/OrganisationBudgetCheck.php`, registered by `lib/Listener/FlowOversigh",
+      "status": "done"
+    },
+    {
+      "id": 21,
+      "title": "3.4e State-delta trace onto the step row's `output`.",
+      "status": "done"
+    },
+    {
+      "id": 22,
+      "title": "3.5 Retire the `visual-flow-builder` change and `flow_register.json` + `ImportFlowRegister`.",
+      "status": "done"
+    },
+    {
+      "id": 23,
+      "title": "4.1 Import path: a schema's `x-openregister-flows` seeds engine flows into `oc_openregister_flows` on register import, scoped to declaring app + schema. (verified: lib/Listener/SchemaFlowImportListener.php, tests/Unit/Li",
+      "status": "done"
+    },
+    {
+      "id": 24,
+      "title": "4.2 Amend ADR-031: add `x-openregister-flows` to the extension table; record the action-list dialect as removed. (verified 5 Dec 2026 in hydra main `openspec/architecture/adr-031-schema-declarative-business-logic.md`: `x",
+      "status": "done"
+    },
+    {
+      "id": 25,
+      "title": "5.1 `useFlowStore` (from hermiq `graphEditor.js`), talking to `/api/flows`. (verified 5 Dec 2026 in nextcloud-vue development: `src/composables/useFlowStore.js`, exported from `src/index.js`.)",
+      "status": "done"
+    },
+    {
+      "id": 26,
+      "title": "5.2 `CnFlowDetail` + `CnFlowSidebar` (from `GraphBuilder.vue`/`GraphSidebar.vue`) on `CnGraphCanvas`; config panes keyed by catalogue id. (verified 5 Dec 2026 in nextcloud-vue development: `src/components/CnFlowDetail/Cn",
+      "status": "done"
+    },
+    {
+      "id": 27,
+      "title": "5.3 `CnFlowIndexPage` — index over `/api/flows` with an `app` prop. (verified 5 Dec 2026 in nextcloud-vue development: `src/components/CnFlowDetail/CnFlowIndexPage.vue`.)",
+      "status": "done"
+    },
+    {
+      "id": 28,
+      "title": "5.4 `CnFlowEditModal` — `NcDialog size=\"full\"` wrapping the same `CnFlowDetail` internals. (verified 5 Dec 2026 in nextcloud-vue development: `src/dialogs/CnFlowEditModal.vue`.)",
+      "status": "done"
+    },
+    {
+      "id": 29,
+      "title": "5.5 Run/trace panel reads step rows, so a past run is inspectable per node. (verified 5 Dec 2026 in nextcloud-vue development: `src/components/CnFlowDetail/CnRunDetailSidebar.vue` lists the run's step rows from `useFlowS",
+      "status": "done"
+    },
+    {
+      "id": 30,
+      "title": "6.1 OpenRegister: `/flows` + `/flows/:id` pages, menu entry, no app filter. (verified: `src/manifest.json` page `flows` is an index over the named source `flows` with no app filter and an `app` column, page `flowDetail` ",
+      "status": "done"
+    },
+    {
+      "id": 31,
+      "title": "6.2 OpenConnector: `/flows` + `/flows/:id` pages, menu entry, `app=openconnector`. Live-verified 2026-08-16: list + detail (shared CnFlowDetail canvas), real run against openwoo.zaaksysteme.net, hard-reload survives the ",
+      "status": "done"
+    },
+    {
+      "id": 32,
+      "title": "6.3 hermiq: `/graphs` → `/flows` on the shared components, `app=hermiq`, old route kept as alias. (Already on hermiq development, hermiq lane HANDBACK 5 Dec 08:57Z: FlowIndex `/flows` over the named source flows with app",
+      "status": "done"
+    },
+    {
+      "id": 33,
+      "title": "6.4 OpenBuild: \"Edit flows…\" opens `CnFlowEditModal`. Live-verified 2026-08-16: button gated on an app selection, modal opens the shared canvas scoped to the selected app.",
+      "status": "done"
+    },
+    {
+      "id": 34,
+      "title": "7.1 `composer check:strict` green in openregister and hermiq.",
+      "status": "pending"
+    },
+    {
+      "id": 35,
+      "title": "7.2 Hydra gates green (spec-coverage, route-auth, no-admin-idor, modal-isolation, redundant-controller).",
+      "status": "pending"
+    },
+    {
+      "id": 36,
+      "title": "7.3 Live UI verification per surface in a fresh browser context — API-green is not UI-green. (live pass, decision 139)",
+      "status": "done"
+    },
+    {
+      "id": 37,
+      "title": "7.4 Positive control on the node-dispatch fix: a flow authored from the palette must change observable state, proving the run is not a no-op. (Live 5 Dec, Nextcloud 34 + PostgreSQL 16: `tests/e2e/flow-engine.spec.ts` 26 ",
+      "status": "done"
+    }
+  ]
+}

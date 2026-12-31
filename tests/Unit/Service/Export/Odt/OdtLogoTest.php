@@ -26,13 +26,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Export\Odt;
 
 use OCA\OpenRegister\Service\Export\Odt\OdtLogo;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The logo check: size and type caps, SVG safety, and the frame size.
- *
- * @covers \OCA\OpenRegister\Service\Export\Odt\OdtLogo
  */
+#[CoversClass(\OCA\OpenRegister\Service\Export\Odt\OdtLogo::class)]
 class OdtLogoTest extends TestCase {
 
 	/**

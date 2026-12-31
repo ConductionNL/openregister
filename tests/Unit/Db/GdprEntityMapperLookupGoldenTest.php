@@ -22,15 +22,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Golden query, result and warning of the catalogue lookup.
- *
- * @covers \OCA\OpenRegister\Db\GdprEntityMapper
- * @uses \OCA\OpenRegister\Db\GdprEntity
  */
+#[CoversClass(\OCA\OpenRegister\Db\GdprEntityMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
 final class GdprEntityMapperLookupGoldenTest extends TestCase {
 	use RecordsQueries;
 

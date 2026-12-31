@@ -70,14 +70,9 @@ class ReportGenerationFailures {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function response(string $templateId, \Throwable $error): JSONResponse {
-		if ($error instanceof OfficeServerRequiredException) {
-			return new JSONResponse(data: $error->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
-		}
-
-		foreach (self::STATUS as $class => $status) {
-			if ($error instanceof $class) {
-				return new JSONResponse(data: ['error' => $error->getMessage()], statusCode: $status);
-			}
+		$known = self::known(error: $error);
+		if ($known !== null) {
+			return $known;
 		}
 
 		$this->logger->error(
@@ -90,4 +85,40 @@ class ReportGenerationFailures {
 			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
 		);
 	}//end response()
+
+	/**
+	 * The answer to a failure of a known kind, with its own status, or null for any other failure.
+	 *
+	 * @param \Throwable $error Why it failed.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private static function known(\Throwable $error): ?JSONResponse {
+		if ($error instanceof OfficeServerRequiredException) {
+			return new JSONResponse(data: $error->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
+		}
+
+		foreach (self::STATUS as $class => $status) {
+			if ($error instanceof $class) {
+				return new JSONResponse(data: ['error' => $error->getMessage()], statusCode: $status);
+			}
+		}
+
+		return null;
+	}//end known()
+
+	/**
+	 * The 400 answer to a request the controller refuses before generating.
+	 *
+	 * Same body as response() gives an InvalidArgumentException.
+	 *
+	 * @param string $message Why the request is refused.
+	 *
+	 * @return JSONResponse 400 with the message.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 */
+	public function badRequest(string $message): JSONResponse {
+		return new JSONResponse(data: ['error' => $message], statusCode: Http::STATUS_BAD_REQUEST);
+	}//end badRequest()
 }//end class

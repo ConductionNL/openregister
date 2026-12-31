@@ -1,10 +1,11 @@
-/**
+/*!
  * TokensSection: lists the signed-in user's app passwords that carry a grant
  * and opens the grant editor on one, or to find one.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import TokensSection from './TokensSection.vue'
@@ -136,6 +137,9 @@ describe('TokensSection', () => {
 			const wrapper = mount(TokensSection)
 			await flushPromises()
 			expect(wrapper.text()).toContain('No app password carries a grant yet.')
+			// The failed read is not an error line: nothing on the section says error.
+			expect(wrapper.findAll('[class*="error"]')).toHaveLength(0)
+			expect(wrapper.text()).not.toMatch(/error|could not/i)
 		})
 
 		it('opens the editor to find a token, and on a granted one', async () => {

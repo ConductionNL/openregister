@@ -27,8 +27,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Consent;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator;
-use OCA\OpenRegister\Service\Consent\ConsentEvidenceSource;
-use OCA\OpenRegister\Service\Consent\ConsentPropertyWrite;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEvidenceSource;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite;
 use PHPUnit\Framework\TestCase;
 
 final class ConsentAppendOnlyRefusalGoldenTest extends TestCase {

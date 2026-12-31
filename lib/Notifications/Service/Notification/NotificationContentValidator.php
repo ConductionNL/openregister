@@ -194,7 +194,7 @@ final class NotificationContentValidator {
 			return $this->urlTargetErrors(href: (string)($target['href'] ?? ''), where: $where);
 		}
 
-		return [];
+		return (new ObjectDetailSection())->targetErrors(target: $target, where: $where);
 	}//end actionTargetErrors()
 
 	/**
@@ -412,7 +412,7 @@ final class NotificationContentValidator {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	public function undeclaredDefaultLocale(array $map): ?string {
+	public function undeclaredDefaultLocale(array $map): string|null {
 		if (isset($map['defaultLocale']) === false) {
 			return null;
 		}

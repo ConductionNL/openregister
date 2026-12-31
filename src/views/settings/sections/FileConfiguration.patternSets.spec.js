@@ -1,12 +1,13 @@
-/**
+/*!
  * The file configuration section's jurisdiction pattern sets: the stored
  * codes are taken over on load, shown as options, sent back on save, and
  * left out of a save made before the load so the server keeps its default.
  *
- * @spec openspec/changes/detection-dutch-licence-plates
+ * @spec openspec/specs/pii-entity-detection/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import FileConfiguration from './FileConfiguration.vue'
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: {} }))

@@ -238,7 +238,7 @@ final class ObjectWriteSync {
 	 */
 	public function recordOf(ObjectWriteItem $item): array {
 		$outcomes = new FlowWriteOutcomes();
-		$record = $outcomes->record(outcome: $item->outcome, uuid: $item->uuid(), error: $item->error);
+		$record = $outcomes->withError(record: $outcomes->record(outcome: $item->outcome, uuid: $item->uuid()), error: $item->error);
 		if ($item->kept === true) {
 			$record = $outcomes->kept(record: $record);
 		}
@@ -247,8 +247,31 @@ final class ObjectWriteSync {
 			$record['changed'] = $item->changed;
 		}
 
-		return $record;
+		return $this->withOwner(record: $record, item: $item);
 	}//end recordOf()
+
+	/**
+	 * The record with the owner the step set or would set, whether it moved, or the owner that did not resolve.
+	 *
+	 * @param array<string, mixed> $record The `_write` record.
+	 * @param ObjectWriteItem      $item   The item.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	private function withOwner(array $record, ObjectWriteItem $item): array {
+		if ($item->ownership->uid !== null) {
+			$record['owner'] = $item->ownership->uid;
+			$record['ownerChanged'] = $item->ownership->changed;
+		}
+
+		if ($item->ownership->unresolved !== null) {
+			$record['ownerUnresolved'] = $item->ownership->unresolved;
+		}
+
+		return $record;
+	}//end withOwner()
 
 	/**
 	 * Count an item's outcome, and put it on the output item under `_write` when the step asks for item outcomes.
@@ -302,7 +325,7 @@ final class ObjectWriteSync {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-step-report-keeps-the-reason-of-every-failed-write
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-step-report-keeps-the-reason-of-every-failed-write-req-frls-005
 	 */
 	private function reportFailures(FlowStepReport $handle): void {
 		if ($this->failures !== []) {

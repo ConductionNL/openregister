@@ -115,6 +115,45 @@ class DuplicateDetectionServiceTest extends TestCase {
 		$this->assertContains('name', $pairs[0]['matchedOn']);
 	}
 
+	/**
+	 * Pairs of differing strength come back strongest first, each naming both objects, its score and the matched fields.
+	 *
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-candidate-pairs-highest-score-first
+	 */
+	public function testCandidatePairsHighestScoreFirst(): void {
+		$this->objectService->method('findAll')->willReturn(
+			[
+				$this->makeObject('a', ['name' => 'Acme', 'email' => 'x@acme.test']),
+				$this->makeObject('c', ['name' => 'Acme', 'email' => 'other@acme.test']),
+				$this->makeObject('d', ['name' => 'Zeta', 'email' => 'x@acme.test']),
+				$this->makeObject('b', ['name' => 'Acme', 'email' => 'x@acme.test']),
+			]
+		);
+
+		$rules = [
+			['field' => 'email', 'method' => 'exact', 'weight' => 0.6],
+			['field' => 'name', 'method' => 'normalized', 'weight' => 0.4],
+		];
+
+		$pairs = $this->service->findDuplicates(request: new DedupRun(register: 1, schema: 1, matchRules: $rules, threshold: 0.3));
+
+		$scores = array_column($pairs, 'score');
+		$sorted = $scores;
+		rsort($sorted);
+		$this->assertSame($sorted, $scores, 'descending similarity score');
+		$this->assertGreaterThan(end($scores), $scores[0], 'the pairs differ in strength');
+		$this->assertSame(1.0, $scores[0]);
+		$strongest = [$pairs[0]['objectA'], $pairs[0]['objectB']];
+		sort($strongest);
+		$this->assertSame(['a', 'b'], $strongest, 'the identical pair leads');
+		foreach ($pairs as $pair) {
+			$this->assertNotSame('', (string)$pair['objectA']);
+			$this->assertNotSame('', (string)$pair['objectB']);
+			$this->assertIsArray($pair['matchedOn']);
+			$this->assertNotSame([], $pair['matchedOn']);
+		}
+	}
+
 	public function testBelowThresholdReturnsEmpty(): void {
 		$a = $this->makeObject('a', ['name' => 'Acme', 'email' => 'a@x.test']);
 		$b = $this->makeObject('b', ['name' => 'Globex', 'email' => 'b@y.test']);
@@ -129,12 +168,47 @@ class DuplicateDetectionServiceTest extends TestCase {
 		$this->assertSame([], $this->service->findDuplicates(request: new DedupRun(register: 1, schema: 1, matchRules: $rules, threshold: 0.85)));
 	}
 
+	/**
+	 * The candidate set is the caller's own: one read of the register and schema, with RBAC and multitenancy left on.
+	 *
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-authenticated-caller-sees-only-authorised-data
+	 */
+	public function testCandidatesAreLoadedWithTheCallersRbacAndTenantScope(): void {
+		$calls = [];
+		$this->objectService->method('findAll')->willReturnCallback(
+			static function (array $config, bool $rbac = true, bool $multitenancy = true) use (&$calls): array {
+				$calls[] = [$config['filters'], $rbac, $multitenancy];
+				return [];
+			}
+		);
+
+		$rules = [['field' => 'name', 'method' => 'exact']];
+		$this->service->findDuplicates(request: new DedupRun(register: 3, schema: 4, matchRules: $rules, threshold: 0.85));
+
+		$this->assertSame([[['register' => 3, 'schema' => 4], true, true]], $calls);
+	}
+
+	/**
+	 * @spec openspec/specs/duplicate-detection/spec.md#scenario-fewer-than-two-candidates-returns-empty
+	 */
+	public function testEmptyWhenTheSchemaHoldsNoObjects(): void {
+		$this->objectService->method('findAll')->willReturn([]);
+		$rules = [['field' => 'name', 'method' => 'exact']];
+		$this->assertSame([], $this->service->findDuplicates(request: new DedupRun(register: 1, schema: 1, matchRules: $rules, threshold: 0.85)));
+	}
+
+	/**
+	 * @spec openspec/specs/duplicate-detection/spec.md#scenario-fewer-than-two-candidates-returns-empty
+	 */
 	public function testEmptyWhenFewerThanTwoObjects(): void {
 		$this->objectService->method('findAll')->willReturn([$this->makeObject('a', ['name' => 'x'])]);
 		$rules = [['field' => 'name', 'method' => 'exact']];
 		$this->assertSame([], $this->service->findDuplicates(request: new DedupRun(register: 1, schema: 1, matchRules: $rules, threshold: 0.85)));
 	}
 
+	/**
+	 * @spec openspec/specs/duplicate-detection/spec.md#scenario-match-rules-fall-back-to-the-schema-annotation
+	 */
 	public function testRulesFromAnnotationWhenNoneSupplied(): void {
 		$a = $this->makeObject('a', ['name' => 'Acme', 'email' => 'same@x.test']);
 		$b = $this->makeObject('b', ['name' => 'acme', 'email' => 'same@x.test']);

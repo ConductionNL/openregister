@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\SystemUserId;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
@@ -134,7 +135,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 *
 	 * @see self::getSystemUserId()
 	 */
-	public const CONFIG_SYSTEM_USER_ID = 'systemUserId';
+	public const CONFIG_SYSTEM_USER_ID = SystemUserId::CONFIG_KEY;
 
 	/**
 	 * Configuration key for the comma-separated list of Nextcloud groups that
@@ -149,7 +150,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * active. The double-underscore prefix is rejected by Nextcloud's user-ID
 	 * validator, guaranteeing this identifier cannot collide with a real user.
 	 */
-	public const SYSTEM_USER_ID_DEFAULT = '__system__';
+	public const SYSTEM_USER_ID_DEFAULT = SystemUserId::DEFAULT_ID;
 
 	/**
 	 * Static cache for default organisation (shared across all instances)
@@ -961,10 +962,43 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			$this->assertNotLastOrganisation();
 		}
 
+		$this->assertNotLastMember(organisationUuid: $organisationUuid, userId: $userId);
+
 		$this->removeMembership(organisationUuid: $organisationUuid, userId: $userId);
 
 		return true;
 	}//end leaveOrganisation()
+
+	/**
+	 * Refuse a non-administrator removing the only member of an organisation.
+	 *
+	 * An organisation with no members cannot be reached by anyone but an administrator, so its
+	 * objects would turn invisible to everyone else. An administrator may still empty it.
+	 *
+	 * @param string $organisationUuid The organisation.
+	 * @param string $userId           The member about to be removed.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the member is the organisation's only one and the caller is no administrator.
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	private function assertNotLastMember(string $organisationUuid, string $userId): void {
+		if ($this->callerIsAdmin() === true) {
+			return;
+		}
+
+		try {
+			$members = $this->organisationMapper->findByUuid($organisationUuid)->getUserIds();
+		} catch (DoesNotExistException) {
+			throw new Exception('Organisation not found');
+		}
+
+		if ($members === [$userId]) {
+			throw new Exception('Cannot remove the last member of an organisation');
+		}
+	}//end assertNotLastMember()
 
 	/**
 	 * Prevent the current user from leaving all organisations.
@@ -1882,16 +1916,17 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * config forever, so every later read pays the walk. Persisting the survivor
 	 * once makes the walk a one-off per user per merge.
 	 *
-	 * @param string       $userId       The user whose setting is being corrected.
-	 * @param string       $storedUuid   The UUID currently in user config.
-	 * @param Organisation $organisation The organisation the merge resolved to.
+	 * @param string                          $userId The user whose setting is being corrected.
+	 * @param array{from: string, to: string} $merge  The UUID currently in user config (`from`) and the
+	 *                                                UUID of the organisation the merge resolved to (`to`).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/consolidate-organisation-on-or/tasks.md#3-merge-resolution
 	 */
-	private function persistFollowedMerge(string $userId, string $storedUuid, Organisation $organisation): void {
-		$survivorUuid = (string) $organisation->getUuid();
+	private function persistFollowedMerge(string $userId, array $merge): void {
+		$storedUuid   = $merge['from'];
+		$survivorUuid = $merge['to'];
 		if ($survivorUuid === '' || $survivorUuid === $storedUuid) {
 			return;
 		}
@@ -1996,7 +2031,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return 'invalid';
 		}
 
-		$this->persistFollowedMerge(userId: $userId, storedUuid: $activeUuid, organisation: $organisation);
+		$this->persistFollowedMerge(userId: $userId, merge: ['from' => $activeUuid, 'to' => (string) $organisation->getUuid()]);
 		return $organisation;
 	}//end storedMembershipOrReason()
 

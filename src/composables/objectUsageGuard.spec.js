@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 import { mount } from '@vue/test-utils'
 import { reactive } from 'vue'
 import { objectUsageGuard } from './objectUsageGuard.js'

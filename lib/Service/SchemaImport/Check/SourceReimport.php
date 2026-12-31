@@ -36,7 +36,9 @@ use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
  *
  * Merges the fresh mapping three-way against the baseline and the current
  * properties, keeps excluded properties out unless the request adds them,
- * refuses unconfirmed conflicts (409 conflicts_unresolved) and an
+ * refuses unconfirmed conflicts (409 conflicts_unresolved), a confirmed or
+ * kept name that is no conflict (422 unknown_conflict), a name both
+ * confirmed and kept (422 conflicting_decision) and an
  * unacknowledged breaking merge (409 breaking_change), and writes through
  * the schema update gate. A relink points the schema at another reference
  * of the same provider: every current property stays and the baseline is
@@ -71,8 +73,9 @@ class SourceReimport {
 	public function reimport(Schema $schema, ReimportRequest $request): array {
 		$importSource = $this->sourceOf(schema: $schema, request: $request);
 		$merge = $this->merge(schema: $schema, inputs: ['importSource' => $importSource, 'request' => $request]);
-		if ($request->apply === false || ($merge['conflicts'] !== [] && $request->relink === '')) {
-			return $this->unwritten(schema: $schema, merge: $merge);
+		$unwritten = $this->unwrittenAnswer(schema: $schema, merge: $merge);
+		if ($unwritten !== null) {
+			return $unwritten;
 		}
 
 		$fresh = ['draft' => $merge['draft'], 'incoming' => $merge['incoming'], 'include' => $merge['include']];
@@ -96,15 +99,113 @@ class SourceReimport {
 		$included = new IncludedProperties(importSource: $inputs['importSource'], request: $inputs['request']);
 		$properties = (array) $draft['properties'];
 		$incoming = $included->taken(properties: $properties);
+		$instruction = $this->instruction(schema: $schema, inputs: $inputs + ['incoming' => $incoming]);
+		$merger = new ThreeWayMerge();
+		$extra = ['draft' => $draft, 'incoming' => $incoming, 'include' => $included->names, 'excluded' => $included->excluded(properties: $properties)];
+		$extra['unknown'] = $merger->unknownSettled(merge: $instruction);
+		return $merger->compute(merge: $instruction) + $extra + ['request' => $inputs['request']];
+	}//end merge()
+
+	/**
+	 * The merge instruction: baseline, current and taken fresh properties with the request's confirmed and kept conflicts.
+	 *
+	 * @param Schema               $schema The schema.
+	 * @param array<string, mixed> $inputs importSource, request and incoming.
+	 *
+	 * @return MergeInstruction
+	 */
+	private function instruction(Schema $schema, array $inputs): MergeInstruction {
 		$instruction = new MergeInstruction(
 			baseline: (array) ($inputs['importSource']['baseline'] ?? []),
 			current: $schema->getProperties(),
-			incoming: $incoming,
+			incoming: $inputs['incoming'],
 			resolved: $inputs['request']->resolvedConflicts
 		);
-		$extra = ['draft' => $draft, 'incoming' => $incoming, 'include' => $included->names, 'excluded' => $included->excluded(properties: $properties)];
-		return (new ThreeWayMerge())->compute(merge: $instruction) + $extra + ['request' => $inputs['request']];
-	}//end merge()
+		return $instruction->withKept(kept: $inputs['request']->keptConflicts);
+	}//end instruction()
+
+	/**
+	 * The answer that writes nothing (refusal or preview), or null when the update is written.
+	 *
+	 * @param Schema               $schema The schema.
+	 * @param array<string, mixed> $merge  The merge result with unknown and the request.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}|null
+	 */
+	private function unwrittenAnswer(Schema $schema, array $merge): ?array {
+		$both = $this->conflictingDecisions(request: $merge['request']);
+		if ($both !== []) {
+			return $this->conflictingDecision(names: $both);
+		}
+
+		if ($this->refusesUnknown(merge: $merge) === true) {
+			return $this->unknownConflicts(unknown: $merge['unknown']);
+		}
+
+		if ($this->writes(merge: $merge) === false) {
+			return $this->unwritten(schema: $schema, merge: $merge);
+		}
+
+		return null;
+	}//end unwrittenAnswer()
+
+	/**
+	 * The names an applied update both takes from the source and keeps local.
+	 *
+	 * The merge checks the confirmed names first, so without this refusal a
+	 * name in both lists would silently take the source over the local definition.
+	 *
+	 * @param ReimportRequest $request The request.
+	 *
+	 * @return list<string> The names in both lists; empty when there are none or nothing is applied.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	private function conflictingDecisions(ReimportRequest $request): array {
+		if ($request->apply === false || $request->relink !== '') {
+			return [];
+		}
+
+		return array_values(array_intersect($request->resolvedConflicts, $request->keptConflicts));
+	}//end conflictingDecisions()
+
+	/**
+	 * The refusal of names that are both taken from the source and kept local.
+	 *
+	 * @param list<string> $names The names.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	private function conflictingDecision(array $names): array {
+		$message = 'Take these properties from the source or keep them local, not both: '.implode(', ', $names).'.';
+		return ['status' => 422, 'body' => ['error' => 'conflicting_decision', 'message' => $message, 'detail' => ['conflicting' => $names]]];
+	}//end conflictingDecision()
+
+	/**
+	 * Whether an applied update names a confirmed or kept conflict that does not exist.
+	 *
+	 * @param array<string, mixed> $merge The merge result with unknown and the request.
+	 *
+	 * @return bool
+	 */
+	private function refusesUnknown(array $merge): bool {
+		$request = $merge['request'];
+		return $request->apply === true && $request->relink === '' && $merge['unknown'] !== [];
+	}//end refusesUnknown()
+
+	/**
+	 * Whether the update is written: applied, and every conflict settled or a relink.
+	 *
+	 * @param array<string, mixed> $merge The merge result with the request.
+	 *
+	 * @return bool
+	 */
+	private function writes(array $merge): bool {
+		$request = $merge['request'];
+		return $request->apply === true && ($merge['conflicts'] === [] || $request->relink !== '');
+	}//end writes()
 
 	/**
 	 * The stored importSource, pointed at the relink reference when the request names one.
@@ -154,10 +255,22 @@ class SourceReimport {
 			return ['status' => 200, 'body' => $preview];
 		}
 
-		$message = 'Confirm each conflicting property in resolvedConflicts before applying.';
+		$message = 'Take each conflicting property from the source (resolvedConflicts) or keep it local (keptConflicts) before applying.';
 		$body = ['error' => 'conflicts_unresolved', 'message' => $message, 'detail' => ['conflicts' => $merge['conflicts']]];
 		return ['status' => 409, 'body' => $body];
 	}//end unwritten()
+
+	/**
+	 * The refusal of confirmed or kept names that are no conflict of this update.
+	 *
+	 * @param list<string> $unknown The names.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 */
+	private function unknownConflicts(array $unknown): array {
+		$message = 'These properties are no conflict of this update: '.implode(', ', $unknown).'.';
+		return ['status' => 422, 'body' => ['error' => 'unknown_conflict', 'message' => $message, 'detail' => ['unknown' => $unknown]]];
+	}//end unknownConflicts()
 
 	/**
 	 * Write the plan, or answer the breaking gate's refusal.

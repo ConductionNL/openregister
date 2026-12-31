@@ -29,11 +29,10 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds::class)]
 class ExampleSetAppRowKindsTest extends TestCase {
 	/**
 	 * Without writers every part is there, without a writer.

@@ -101,6 +101,26 @@ final class SqliteCatalogue {
 	}//end tablesLike()
 
 	/**
+	 * The lower-cased column names of every table whose name matches a LIKE pattern.
+	 *
+	 * @param string $pattern The LIKE pattern, with the prefix.
+	 *
+	 * @return array<string, list<string>> Table name => lower-cased column names.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
+	 */
+	public function columnNamesByTable(string $pattern): array {
+		$tables = [];
+		foreach ($this->tablesLike(pattern: $pattern) as $table) {
+			foreach ($this->columns(fullTableName: $table['table_name']) as $column) {
+				$tables[$table['table_name']][] = strtolower($column['column_name']);
+			}
+		}
+
+		return $tables;
+	}//end columnNamesByTable()
+
+	/**
 	 * A table's columns, in the shape of `information_schema.columns` rows; none when the table does not exist.
 	 *
 	 * `data_type` is the declared type without its size, lower-cased; the size
@@ -156,11 +176,6 @@ final class SqliteCatalogue {
 
 		[$length, $precision, $scale] = self::sizes(type: $type, declared: $declared);
 
-		$nullable = 'YES';
-		if ((int)($row['required'] ?? 0) === 1) {
-			$nullable = 'NO';
-		}
-
 		return [
 			'column_name' => (string)$row['name'],
 			'data_type' => $type,
@@ -168,10 +183,25 @@ final class SqliteCatalogue {
 			'character_maximum_length' => $length,
 			'numeric_precision' => $precision,
 			'numeric_scale' => $scale,
-			'is_nullable' => $nullable,
+			'is_nullable' => self::nullable(row: $row),
 			'column_default' => ($row['dflt_value'] ?? null),
 		];
 	}//end column()
+
+	/**
+	 * Whether a column takes NULL, in information_schema's words.
+	 *
+	 * @param array<string, mixed> $row One PRAGMA table_info row.
+	 *
+	 * @return string 'NO' for a NOT NULL column, else 'YES'.
+	 */
+	private static function nullable(array $row): string {
+		if ((int)($row['required'] ?? 0) === 1) {
+			return 'NO';
+		}
+
+		return 'YES';
+	}//end nullable()
 
 	/**
 	 * The length, or the precision and scale, a declared column type carries in parentheses.
