@@ -947,3 +947,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-31T21:43:09Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T21:53:40Z rc-3 end ConductionNL/openregister#21665 groundwork only; one review posted (integriq#6223), two later review posts refused by auto mode
 - 2026-12-31T21:53:40Z rc-3 run-end 20m reason:other: auto mode refused review posts; no node_modules for the story stories:ConductionNL/openregister#21665
+2026-12-31T22:43:11Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T22:53:06Z rc-3 end ConductionNL/openregister#16962 slice AnonymisationLogWriter PR 23308; reviewed openregister#23298 (approved); pipelinq#6328 review post refused by auto mode, unclaimed
+- 2026-12-31T22:53:06Z rc-3 run-end 9m reason:other: review post refused by auto mode on pipelinq#6328; budget-limited session stories:ConductionNL/openregister#16962,ConductionNL/openregister#23298
