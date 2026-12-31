@@ -1134,3 +1134,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T23:05:01Z ag-7 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:11:28Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:22:50Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:05:55Z ag-1 end ConductionNL/shillinq#5113 PRs #5245 and #5246 were duplicates of #5243 and #5239 and are closed; #5247 closed as superseded by #5242; 9 reviews approved (workspace-demo#457, integriq#6040 #6043 #6044 #6048, thematiq#4405, .github#1427, humaniq#2208, openregister#22827)
+- 2026-12-31T00:05:55Z ag-1 run-end 45m reason:other: review queue emptied by sibling claims, slices duplicated siblings (no slice lock taken) stories:ConductionNL/shillinq#5113,ConductionNL/.github#1425
