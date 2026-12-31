@@ -2997,3 +2997,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:13:04Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T09:45:59Z bb-5 end ConductionNL/openregister#22271 three coverage slices (PRs 23051, 23057, 23058), ConductionNL/openregister#19377 two annotation slices (PRs 23061, 23065); reviewed thematiq#4553 and nextcloud-vue#3854 (approved)
+- 2026-12-31T09:45:59Z bb-5 run-end 34m reason:other: ladder exhausted for cheap slices (review queue empty but a claimed promotion conflict; learniq#3997 waits on nextcloud-vue#3713; nextcloud-vue#3877 waits on #3736) stories:ConductionNL/openregister#22271,ConductionNL/openregister#19377
