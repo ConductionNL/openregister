@@ -2831,3 +2831,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T00:45:09Z bb-5 run-end 38m reason:other: review claims lost to siblings; rendered portaliq#5242, approved thematiq#4421 stories:ConductionNL/portaliq#5242
 2026-12-31T00:44:09Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:51:13Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T01:06:59Z bb-2 end ConductionNL/larpinq#1453 slice staff-roles, PR #1705; reviewed openregister#22858, #22857, integriq#6079
+- 2026-12-31T01:06:59Z bb-2 run-end 41m reason:other: GitHub calls slow, review queue emptied, one coverage slice opened stories:ConductionNL/larpinq#1453
