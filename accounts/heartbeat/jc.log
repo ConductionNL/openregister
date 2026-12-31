@@ -2246,3 +2246,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T14:49:34Z jc-3 end ConductionNL/thematiq#4556 approved; progress comments on decidiq#3650, openregister#23052
 - 2026-12-31T14:49:34Z jc-3 run-end 37m reason:other: queue claims held by siblings, remaining stories need a stack or wait on merges stories:thematiq#4556,decidiq#3650,openregister#23052
 2026-12-31T14:58:46Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T15:04:35Z jc-5 end reviewed hermiq#3259, stackiq#3719, shillinq#5385, shillinq#5384 (APPROVE); openregister#23150 held by a sibling
+- 2026-12-31T15:04:35Z jc-5 run-end 19m reason:other: queue left only large conflicting PRs (portaliq#5803/#5805, nextcloud-vue#3822/#3837/#3839), not started; stories:none
+2026-12-31T15:01:06Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T15:06:50Z jc-6 run-end 12m reason:other: auto mode refused the review post on nextcloud-vue#3822; merge conflict resolved and pushed (f2535dd), review unclaimed stories:nextcloud-vue#3822
+2026-12-31T15:09:51Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T15:15:25Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
