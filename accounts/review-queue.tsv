@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-31T06:53:08Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-31T07:53:48Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/humaniq#2219	ab015151e4a047eba9d945966f5f481fafa4ad50	-	2026-12-31	feature/refactoring<-feature/1913/phpmd-slice	fix(retro): the retro classes read a row id through an injected RegisterRows (sl	review
-ConductionNL/openregister#22978	eb427451ca8c59eb070bb003a97e62ed320b45cf	-	2026-12-31	feature/refactoring<-feature/16959/u07-token-grant-preview	refactor(rbac): TokenGrantPreview::preview under the unit size bound (U07 slice)	review
+ConductionNL/pipelinq#6731	ec02a5e18f85ad130bf934ec98751f2dec7e3a7d	-	2026-12-31	feature/test-coverage<-feature/6584/cov-unit-organisation-employees	test(contact-relationship): an organisation reads all its employees (slice of #6	review
+ConductionNL/shillinq#5343	a36615a8329c69942d5dc67b5528094f4815f927	-	2026-12-31	feature/test-coverage<-feature/5115/inventory-lot-coverage	test(inventory-lot): schema annotation and parent product reference	review
