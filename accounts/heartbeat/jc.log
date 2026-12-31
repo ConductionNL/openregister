@@ -2143,3 +2143,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T09:27:18Z jc-5 run-end 35m reason:other: review queue empty and remaining open scenarios need browser tests or the gate-122 tool; claimed a stale-looking nextcloud-vue#3849 hand-back could not be accepted by jc-5 (author jc-7) stories:ConductionNL/openregister#20760,ConductionNL/thematiq#3757
 2026-12-31T09:39:26Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:51:22Z jc-7 end ConductionNL/openregister#23052 parts 1-2 opened (#23063, #23066), part 3 pushed; reviews: shillinq#5366, learniq#4499, shillinq#5367 approved, nextcloud-vue#3830 conflict fixed, nextcloud-vue#3849 accepted
+- 2026-12-31T09:51:22Z jc-7 run-end 45m reason:other: time used stories:ConductionNL/openregister#23052
