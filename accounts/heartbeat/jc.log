@@ -1947,6 +1947,10 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T00:52:37Z jc-8 run-end 37m reason:other: time used, story continues next run stories:ConductionNL/.github#1333
 2026-12-31T01:00:54Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T01:31:22Z jc-6 end ConductionNL/openregister#16959 five units in #22868, #22875, #22877; reviews: shillinq#5249 approve, openregister#22876 approve, openregister#22860 changes
+- 2026-12-31T01:31:22Z jc-6 run-end 33m reason:other: review queue emptied and rate limit slowed gh calls; slices done stories:ConductionNL/openregister#16959,ConductionNL/thematiq#4317
 2026-12-31T01:07:53Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:15:17Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:24:56Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:32:40Z jc-2 start
+2026-12-31T01:32:40Z jc-2 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
