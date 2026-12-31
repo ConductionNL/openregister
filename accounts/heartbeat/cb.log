@@ -1876,3 +1876,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T02:23:32Z cb-6 run-end 40m reason:other: reviews done, one coverage slice pushed, then ended with the environment's setup slow stories:ConductionNL/integriq#5159,ConductionNL/pipelinq#6562
 2026-12-31T02:21:13Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T02:27:14Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:47:51Z cb-5 end ConductionNL/openregister#22702 merge conflicts resolved (71f737dd4); review post refused by auto mode, claim released; also integriq#5608 PR #6107 #6108, learniq#4433 approved
+- 2026-12-31T02:47:51Z cb-5 run-end 41m reason:other: auto mode refused the FIXED review post on openregister#22702, claim released stories:ConductionNL/.github#1423,ConductionNL/design-system#1643,ConductionNL/design-system#1642,ConductionNL/integriq#5608
