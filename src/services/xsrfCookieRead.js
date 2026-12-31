@@ -1,4 +1,4 @@
-/**
+/*!
  * The XSRF cookie read switch, apart from any axios client, so the global
  * script's axios shim (src/shims/nextcloud-axios-global.js) can apply it
  * without importing `@nextcloud/axios` through its own alias.

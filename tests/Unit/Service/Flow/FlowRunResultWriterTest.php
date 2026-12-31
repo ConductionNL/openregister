@@ -35,6 +35,8 @@ use OCA\OpenRegister\Service\Flow\FlowRunStores;
 use OCA\OpenRegister\Service\Flow\FlowStepHistory;
 use OCA\OpenRegister\Service\Flow\FlowToken;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -44,21 +46,20 @@ use Psr\Log\LoggerInterface;
  * The run gets the walk's status, items, appended log and error; a resume time
  * and a correlation key only while suspended; the token as JSON; secrets
  * redacted; and a terminal run's outcome lands on its flow.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunResultWriter
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStoredContext
- * @uses   \OCA\OpenRegister\Service\Flow\FlowLastRunRecorder
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStateBinding
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepHistory
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStores
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
- * @uses   \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunMode
- * @uses   \OCA\OpenRegister\Service\Flow\FlowToken
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Db\Flow
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunResultWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStoredContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLastRunRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStreamStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowToken::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 final class FlowRunResultWriterTest extends TestCase {
 
 	/**

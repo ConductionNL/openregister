@@ -18,15 +18,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\SeedVersionLedger;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The shipped version of each seed is written once per import, not once per seed.
  *
- * @covers \OCA\OpenRegister\Service\Configuration\SeedVersionLedger
- *
  * @spec openspec/specs/data-import-export/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\SeedVersionLedger::class)]
 class SeedVersionLedgerTest extends TestCase {
 
 	/**

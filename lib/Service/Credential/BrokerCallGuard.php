@@ -28,7 +28,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Checks the outbound path, matches it against the provider's allow-rules and locks the URL to the provider host.
  *
- * Moved out of CredentialBrokerService unchanged. A refusal is logged with its real reason and thrown as the
+ * Moved out of the credential broker unchanged. A refusal is logged with its real reason and thrown as the
  * static CredentialAccessDeniedException, exactly as the broker did.
  *
  * @spec openspec/specs/credential-broker/spec.md
@@ -265,7 +265,7 @@ final class BrokerCallGuard {
 	 */
 	private function deny(string $reason, string $credentialId): never {
 		$this->logger->warning(
-			'[CredentialBrokerService] request denied: ' . $reason,
+			CredentialAccessDeniedException::LOG_PREFIX . $reason,
 			['credential' => $credentialId]
 		);
 		throw new CredentialAccessDeniedException(message: 'Request not permitted');

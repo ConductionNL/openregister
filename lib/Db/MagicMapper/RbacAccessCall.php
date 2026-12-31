@@ -143,17 +143,28 @@ class RbacAccessCall {
 	 * @return (\Closure(string): bool)|null The check, or null when the columns are not known.
 	 */
 	private function tableHas(?\Closure $tableColumns): ?\Closure {
-		if ($tableColumns === null || $this->tableName === null || $this->tableName === '') {
-			return null;
-		}
-
-		$known = $tableColumns($this->tableName);
+		$known = $this->knownColumns(tableColumns: $tableColumns);
 		if ($known === []) {
 			return null;
 		}
 
 		return fn (string $column): bool => isset($known[strtolower($column)]);
 	}//end tableHas()
+
+	/**
+	 * The columns of this call's table, or none when the table or its columns are not known.
+	 *
+	 * @param (\Closure(string): array<string, bool>)|null $tableColumns A table's columns, by table name.
+	 *
+	 * @return array<string, bool> The columns, by lower-case name.
+	 */
+	private function knownColumns(?\Closure $tableColumns): array {
+		if ($tableColumns === null || $this->tableName === null || $this->tableName === '') {
+			return [];
+		}
+
+		return $tableColumns($this->tableName);
+	}//end knownColumns()
 
 	/**
 	 * Whether the caller is an administrator.

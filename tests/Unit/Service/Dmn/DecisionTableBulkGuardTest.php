@@ -37,52 +37,47 @@ use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The bulk writer dispatches no ObjectCreatingEvent, so the decision-table rules run through this guard.
  *
- * @covers \OCA\OpenRegister\Service\Dmn\DecisionTableBulkGuard
- * @covers \OCA\OpenRegister\Listener\DecisionTableValidationListener
- *
  * @spec openspec/specs/flow-decision-tables/spec.md
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableValidator
- * @uses \OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator
- * @uses \OCA\OpenRegister\Service\Object\BulkRowRules
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableColumns
- * @uses \OCA\OpenRegister\Service\Dmn\TableValidationRun
- * @uses \OCA\OpenRegister\Service\Dmn\UnaryTestValue
- * @uses \OCA\OpenRegister\Service\Object\BulkRowChecks
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveReporting
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveSession
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveStores
- * @uses \OCA\OpenRegister\Service\Object\SafeguardBatchRun
- * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
- * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
+#[CoversClass(\OCA\OpenRegister\Service\Dmn\DecisionTableBulkGuard::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\DecisionTableValidationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkRowRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\TableValidationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkRowChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SafeguardBatchRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SafeguardRejection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkDroppedProperties::class)]
 class DecisionTableBulkGuardTest extends TestCase {
 
 	/**

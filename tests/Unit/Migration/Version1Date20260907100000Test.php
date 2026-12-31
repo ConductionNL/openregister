@@ -17,8 +17,6 @@ use ReflectionMethod;
 /**
  * The semver and semver_source columns on flows and flow versions.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260907100000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260907100000Test extends TestCase {

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/property-source-vocabulary/specs/schema-vocabulaire/spec.md
+ * @spec openspec/specs/schema-vocabulaire/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use stdClass;
  * That is the same shape as the concept-scheme binding, which was accepted for
  * months and could not be forwarded because nothing published it.
  *
- * @spec openspec/changes/property-source-vocabulary/specs/schema-vocabulaire/spec.md
+ * @spec openspec/specs/schema-vocabulaire/spec.md
  */
 final class PropertySourceDeclaration {
 
@@ -140,7 +140,7 @@ final class PropertySourceDeclaration {
 	 *
 	 * @throws PropertySourceException When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/property-source-vocabulary/specs/schema-vocabulaire/spec.md
+	 * @spec openspec/specs/schema-vocabulaire/spec.md
 	 */
 	public static function fromProperty(array $property, string $path = ''): ?self {
 		$raw = self::declaredBlock(property: $property, path: $path);
@@ -221,7 +221,7 @@ final class PropertySourceDeclaration {
 	 *
 	 * @throws PropertySourceException When no usable provider is named.
 	 *
-	 * @spec openspec/changes/property-source-vocabulary/specs/schema-vocabulaire/spec.md
+	 * @spec openspec/specs/schema-vocabulaire/spec.md
 	 */
 	private static function validProvider(array $raw, string $path): string {
 		$provider = ($raw['provider'] ?? null);
@@ -251,7 +251,7 @@ final class PropertySourceDeclaration {
 	 *
 	 * @throws PropertySourceException When the mode is not one of the two.
 	 *
-	 * @spec openspec/changes/property-source-vocabulary/specs/schema-vocabulaire/spec.md
+	 * @spec openspec/specs/schema-vocabulaire/spec.md
 	 */
 	private static function validMode(array $raw, string $path): string {
 		$mode = ($raw['mode'] ?? self::MODE_LIVE);
@@ -289,7 +289,7 @@ final class PropertySourceDeclaration {
 	 *
 	 * @throws PropertySourceException When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/property-source-vocabulary/specs/schema-vocabulaire/spec.md
+	 * @spec openspec/specs/schema-vocabulaire/spec.md
 	 */
 	public static function assert(array $property, string $path = ''): void {
 		self::fromProperty(property: $property, path: $path);

@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Files\Service\File;
  * array, so the caller's own mode decides how they are checked, exactly as
  * when they were passed to logBulkDownload() one by one.
  *
- * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-4
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 final class BulkDownloadArchive {
 	/**
@@ -38,7 +38,7 @@ final class BulkDownloadArchive {
 	 * @param string   $zipName    The generated ZIP filename.
 	 * @param int|null $totalBytes Total uncompressed bytes across included files (best-effort).
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-4
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function __construct(
 		public readonly array $fileIds,

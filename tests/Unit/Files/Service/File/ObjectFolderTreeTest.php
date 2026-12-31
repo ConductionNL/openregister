@@ -123,8 +123,6 @@ class ObjectFolderTreeTest extends TestCase {
 		];
 	}//end escapingPaths()
 
-	/**
-	 */
 	#[DataProvider('escapingPaths')]
 	public function testAPathThatCouldLeaveTheFolderIsRefusedWithBadPath(string $path): void {
 		$this->root->expects($this->never())->method('get');
@@ -156,8 +154,6 @@ class ObjectFolderTreeTest extends TestCase {
 		];
 	}//end unusableNames()
 
-	/**
-	 */
 	#[DataProvider('unusableNames')]
 	public function testAnUnusableNameIsRefusedWithBadName(string $name): void {
 		try {
@@ -205,8 +201,6 @@ class ObjectFolderTreeTest extends TestCase {
 		];
 	}//end nodesOutsideTheFolder()
 
-	/**
-	 */
 	#[DataProvider('nodesOutsideTheFolder')]
 	public function testANodeOutsideTheFolderIsNotFound(int $nodeId, ?string $path): void {
 		$node = null;

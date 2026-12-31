@@ -1,4 +1,4 @@
-/**
+/*!
  * The record form's per-property helpers: which editor and input type a
  * property gets, its enum options, translation values, picking a file, its
  * display name, tooltip, bounds and step, and the value it shows. Runs on the
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ViewObject from './ViewObject.vue'
 
 jest.mock('../../store/store.js', () => ({

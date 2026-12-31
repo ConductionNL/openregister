@@ -22,11 +22,11 @@ use PHPUnit\Framework\TestCase;
 final class ReportGroupedTableTest extends TestCase {
 
 	public function testAPlainGroupedSectionNeedsNoTable(): void {
-		$this->assertFalse(ReportGroupedTable::applies(section: ['groupBy' => 'status']));
+		$this->assertFalse(condition: ReportGroupedTable::applies(section: ['groupBy' => 'status']));
 	}
 
 	public function testAMetricListNeedsATable(): void {
-		$this->assertTrue(ReportGroupedTable::applies(section: ['groupBy' => 'type', 'metrics' => [['metric' => 'count']]]));
+		$this->assertTrue(condition: ReportGroupedTable::applies(section: ['groupBy' => 'type', 'metrics' => [['metric' => 'count']]]));
 	}
 
 	/**
@@ -50,8 +50,8 @@ final class ReportGroupedTableTest extends TestCase {
 	 */
 	#[DataProvider('refusals')]
 	public function testAMalformedSectionIsRefused(array $section, string $message): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage($message);
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: $message);
 
 		ReportGroupedTable::metrics(section: $section);
 	}
@@ -63,8 +63,8 @@ final class ReportGroupedTableTest extends TestCase {
 			['metric' => 'sum', 'field' => 'amount', 'as' => 'total'],
 		]]);
 
-		$this->assertSame(['count', 'avg_duration', 'total'], array_column($metrics, 'as'));
-		$this->assertSame(['Cases', 'avg_duration', 'total'], array_column($metrics, 'label'));
+		$this->assertSame(expected: ['count', 'avg_duration', 'total'], actual: array_column($metrics, 'as'));
+		$this->assertSame(expected: ['Cases', 'avg_duration', 'total'], actual: array_column($metrics, 'label'));
 	}
 
 	public function testSeveralMetricsPerGroupAreOneRowWithOneColumnPerMetric(): void {
@@ -74,22 +74,22 @@ final class ReportGroupedTableTest extends TestCase {
 			['key' => 'web', 'values' => ['count' => 1]],
 		]);
 
-		$this->assertSame(['Channel', 'count', 'avg_duration'], $table['columns']);
-		$this->assertSame([['mail', 4, 2.5], ['web', 1, null]], $table['rows']);
+		$this->assertSame(expected: ['Channel', 'count', 'avg_duration'], actual: $table['columns']);
+		$this->assertSame(expected: [['mail', 4, 2.5], ['web', 1, null]], actual: $table['rows']);
 	}
 
 	public function testACountReadsNoFieldEvenWhenOneIsNamed(): void {
 		$metrics = ReportGroupedTable::metrics(section: ['groupBy' => 'a', 'metrics' => [['metric' => 'count', 'field' => 'amount']]]);
 
-		$this->assertSame([['metric' => 'count', 'field' => null, 'as' => 'count', 'label' => 'count']], $metrics);
+		$this->assertSame(expected: [['metric' => 'count', 'field' => null, 'as' => 'count', 'label' => 'count']], actual: $metrics);
 	}
 
 	public function testOnlyAGroupedSectionWithMetricsIsAMetricsSection(): void {
 		$grouped = new ReportGroupedSection(run: static fn (): array => []);
 
-		$this->assertTrue($grouped->applies(section: ['groupBy' => 'a', 'metrics' => [['metric' => 'count']]]));
-		$this->assertTrue($grouped->applies(section: ['type' => 'grouped', 'groupBy' => 'a', 'metrics' => [['metric' => 'count']]]));
-		$this->assertFalse($grouped->applies(section: ['type' => 'metric', 'metrics' => [['metric' => 'count']]]));
-		$this->assertFalse($grouped->applies(section: ['groupBy' => 'a']));
+		$this->assertTrue(condition: $grouped->applies(section: ['groupBy' => 'a', 'metrics' => [['metric' => 'count']]]));
+		$this->assertTrue(condition: $grouped->applies(section: ['type' => 'grouped', 'groupBy' => 'a', 'metrics' => [['metric' => 'count']]]));
+		$this->assertFalse(condition: $grouped->applies(section: ['type' => 'metric', 'metrics' => [['metric' => 'count']]]));
+		$this->assertFalse(condition: $grouped->applies(section: ['groupBy' => 'a']));
 	}
 }

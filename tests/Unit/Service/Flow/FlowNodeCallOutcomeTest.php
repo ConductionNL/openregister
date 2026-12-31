@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\Flow\FlowNodeHop;
 use OCA\OpenRegister\Service\Flow\FlowStepHistory;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,15 +40,14 @@ use Psr\Log\LoggerInterface;
 /**
  * A completed node puts its items and a step on the run; a thrown error fails
  * the run with its message; a suspension fails it as unsupported.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeCallOutcome
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeCallRun
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeHop
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepHistory
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepReport
- * @uses   \OCA\OpenRegister\Service\Flow\FlowSuspension
- * @uses   \OCA\OpenRegister\Db\FlowRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeCallOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCallRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 final class FlowNodeCallOutcomeTest extends TestCase {
 
 	/**

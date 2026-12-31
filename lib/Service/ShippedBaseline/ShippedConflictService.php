@@ -41,6 +41,13 @@ use OCP\IUserSession;
 class ShippedConflictService implements ShippedConflictServiceInterface {
 
 	/**
+	 * Moves the baseline to an accepted shipped part.
+	 *
+	 * @var ShippedConflictSettlement
+	 */
+	private readonly ShippedConflictSettlement $settlement;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface     $schemas   Reads and writes the schema.
@@ -54,6 +61,7 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 		private readonly ShippedAuditTrail $trail,
 		private readonly IUserSession $session,
 	) {
+		$this->settlement = new ShippedConflictSettlement(baselines: $baselines);
 	}//end __construct()
 
 	/**
@@ -104,7 +112,7 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 
 		$leaf = new LeafReset(segments: explode(DescriptorParts::SEPARATOR, $path), to: ($conflict['shipped'] ?? null));
 		$from = $this->applyLeaf(entity: $entity, leaf: $leaf);
-		$this->settle(slug: $outcome['schema'], leaf: $leaf, record: (array)$record);
+		$this->settle(pending: new PendingConflictRecord(slug: $outcome['schema'], record: (array)$record), leaf: $leaf);
 		$this->trail->recordAcceptedConflict(slug: $outcome['schema'], accepted: new PartReset(path: $path, from: $from, to: $leaf->to));
 
 		return array_merge($outcome, ['applied' => true, 'from' => $from, 'to' => $leaf->to]);
@@ -157,45 +165,19 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 	/**
 	 * Move the baseline at the accepted path to the shipped definition and drop the conflict from the pending list.
 	 *
-	 * @param string               $slug   The schema slug.
-	 * @param LeafReset            $leaf   The accepted path and shipped definition.
-	 * @param array<string, mixed> $record The pending conflicts record.
+	 * @param PendingConflictRecord $pending The schema slug and its pending conflicts record.
+	 * @param LeafReset             $leaf    The accepted path and shipped definition.
 	 *
 	 * @return void
 	 */
-	private function settle(string $slug, LeafReset $leaf, array $record): void {
+	private function settle(PendingConflictRecord $pending, LeafReset $leaf): void {
 		$path = implode(DescriptorParts::SEPARATOR, $leaf->segments);
-		$this->moveBaseline(slug: $slug, leaf: $leaf);
+		$this->settlement->moveBaseline(slug: $pending->slug, leaf: $leaf);
 		$this->baselines->recordConflicts(
-			slug: $slug,
-			conflicts: new ShippedDefinition(
-				definition: ['conflicts' => self::remainingConflicts(record: $record, path: $path)],
-				app: (string)($record['app'] ?? ''),
-				appVersion: (string)($record['appVersion'] ?? '')
-			)
+			slug: $pending->slug,
+			conflicts: $pending->keeping(remaining: self::remainingConflicts(record: $pending->record, path: $path))
 		);
 	}//end settle()
-
-	/**
-	 * Move the schema's baseline at the leaf to the shipped definition; nothing when it has no baseline.
-	 *
-	 * @param string    $slug The schema slug.
-	 * @param LeafReset $leaf The accepted path and shipped definition.
-	 *
-	 * @return void
-	 */
-	private function moveBaseline(string $slug, LeafReset $leaf): void {
-		$baseline = $this->baselines->read(subject: $this->baselines->schemaSubject(slug: $slug));
-		if ($baseline === null) {
-			return;
-		}
-
-		$definition = (new SchemaPartWriter())->into(tree: $baseline['definition'], leaf: $leaf);
-		$this->baselines->record(
-			subject: $this->baselines->schemaSubject(slug: $slug),
-			shipped: new ShippedDefinition(definition: (array)$definition, app: $baseline['app'], appVersion: $baseline['appVersion'])
-		);
-	}//end moveBaseline()
 
 	/**
 	 * The conflicts of a record other than the one at a path.

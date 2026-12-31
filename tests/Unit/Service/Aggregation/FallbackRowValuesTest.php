@@ -30,7 +30,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- *
  * @spec openspec/specs/aggregation-api/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Aggregation\FallbackRowValues::class)]

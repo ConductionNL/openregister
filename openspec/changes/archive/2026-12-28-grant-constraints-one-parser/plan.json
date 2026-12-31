@@ -1,0 +1,31 @@
+{
+  "change": "grant-constraints-one-parser",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 20469,
+  "feature_branch": "feature/20469/grant-constraints-one-parser",
+  "created": "2026-12-28",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Check whether coordinatesFor receives a waived grant",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Move the waiver split into ToolGrantCodec; resolver reads through the codec",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Extend the architecture test",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Link the requirement's scenarios to the tests",
+      "status": "done"
+    }
+  ]
+}

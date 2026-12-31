@@ -49,6 +49,7 @@ use OCA\OpenRegister\Service\Flow\Timer\TimerExtensionRequest;
 use OCA\OpenRegister\Service\Flow\Timer\TimerSuspension;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerStorage;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerSubjects;
+use OCA\OpenRegister\Service\Flow\Timer\LifecycleTimerOutcome;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
@@ -57,71 +58,71 @@ use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCA\OpenRegister\Service\Task\TimerOutcome;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerService
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerDeadlines
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerProjection
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService
- * @covers \OCA\OpenRegister\Db\FlowTimer
- * @covers \OCA\OpenRegister\Db\FlowTimerEvent
- * @covers \OCA\OpenRegister\Db\FlowTimerEventMapper
- * @covers \OCA\OpenRegister\Db\FlowTimerFireMapper
- * @covers \OCA\OpenRegister\Db\FlowTimerMapper
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @covers \OCA\OpenRegister\Event\FlowTimerFiredEvent
- * @covers \OCA\OpenRegister\Exception\TaskConflictException
- * @covers \OCA\OpenRegister\Service\Flow\Timer\EscalationLadderService
- * @covers \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @covers \OCA\OpenRegister\Db\FlowTimerFire
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerLedgerEntry
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationRule
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaAddition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarSpan
- * @uses \OCA\OpenRegister\Db\FlowTimer\TimerSubject
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerChange
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarRoll
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationAudience
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationNotice
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerExtension
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerStorage
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSubjects
- * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
- * @uses \OCA\OpenRegister\Service\Flow\Timer\RollRule
- * @uses \OCA\OpenRegister\Service\Flow\Timer\RungTimeline
- * @uses \OCA\OpenRegister\Service\Flow\Timer\RungPass
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerDecision
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerExtensionGrant
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerExtensionRequest
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerFiring
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerSuspension
- * @uses \OCA\OpenRegister\Service\Flow\Timer\UnitConversion
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
- * @uses \OCA\OpenRegister\Service\Task\TimerOutcome
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerSuccession
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerDeadlines::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerEventMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerFireMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FlowTimerFiredEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskConflictException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationLadderService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\SlaCalculator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerFire::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerLedgerEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaAddition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarSpan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer\TimerSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarRoll::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\RollRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\RungTimeline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\RungPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerDecision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerExtensionGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerExtensionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\UnitConversion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TimerOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerSuccession::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowTimerServiceTest extends TestCase {
 
 	private InMemoryTimerStore $store;
@@ -136,6 +137,13 @@ class FlowTimerServiceTest extends TestCase {
 	 * @var array<int, FlowTimerFiredEvent>
 	 */
 	private array $dispatched = [];
+
+	/**
+	 * Applies lifecycle timers' transitions to their objects; null leaves object subjects advisory.
+	 *
+	 * @var LifecycleTimerOutcome|null
+	 */
+	private ?LifecycleTimerOutcome $objectOutcome = null;
 
 	/**
 	 * Run after each dispatched event, to let a test act as a concurrent pass.
@@ -257,7 +265,7 @@ class FlowTimerServiceTest extends TestCase {
 
 		return new FlowTimerService(
 			storage: new FlowTimerStorage(timers: $this->store->timerMapper(), fires: $this->store->fireMapper(), events: $this->store->eventMapper(), db: $this->createMock(IDBConnection::class)),
-			subjects: new FlowTimerSubjects(tasks: $this->store->taskMapper(), taskService: $this->taskService, dispatcher: $dispatcher),
+			subjects: new FlowTimerSubjects(tasks: $this->store->taskMapper(), taskService: $this->taskService, dispatcher: $dispatcher, objects: $this->objectOutcome),
 			arithmetic: new FlowTimerArithmetic(
 				calendars: $this->calendars,
 				calculator: $this->calculator,
@@ -507,6 +515,30 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertSame('alice', $this->store->events[0]->getActor());
 		$this->assertInvariants($timer);
 	}//end testArmStoresTheAnchorAndProjectsOntoTheTask()
+
+	/**
+	 * A timer armed on a subject with no run and no node is accepted, and its
+	 * clock is the one a run-bound timer on the same subject gets.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-run-is-not-required
+	 *
+	 * @return void
+	 */
+	public function testATimerWithoutARunOrNodeIsArmedLikeARunBoundOne(): void {
+		$this->task();
+		$act        = FlowTimerAct::of(actor: 'alice', now: $this->at('2026-09-01 09:00'));
+		$standalone = $this->service->arm(config: $this->config(), act: $act);
+		$runBound   = $this->service->arm(config: $this->config(['runUuid' => 'run-1', 'nodeId' => 'decide', 'purpose' => 'expiry']), act: $act);
+
+		self::assertNull($standalone->getRunUuid());
+		self::assertNull($standalone->getNodeId());
+		self::assertSame('run-1', $runBound->getRunUuid());
+		self::assertSame(FlowTimer::STATE_ARMED, $standalone->getState());
+		self::assertSame($runBound->getState(), $standalone->getState());
+		self::assertSame($runBound->getFireAt()->format('Y-m-d H:i'), $standalone->getFireAt()->format('Y-m-d H:i'));
+		self::assertSame($runBound->getNextRungAt()->format('Y-m-d H:i'), $standalone->getNextRungAt()->format('Y-m-d H:i'));
+		$this->assertInvariants($standalone);
+	}//end testATimerWithoutARunOrNodeIsArmedLikeARunBoundOne()
 
 	/**
 	 * @spec openspec/specs/flow-business-timers/spec.md#the-clock-starts-after-the-window-closes
@@ -977,6 +1009,75 @@ class FlowTimerServiceTest extends TestCase {
 	}//end testTheFourExpiryOutcomesAreAppliedAsDistinctNamedTaskActions()
 
 	/**
+	 * A lifecycle timer on an object fires once its date passes and moves the object
+	 * through its transition; before the date the sweep leaves it alone.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	public function testAnExpiredLifecycleTimerMovesItsObjectAndNotATask(): void {
+		$this->objectOutcome = $this->createMock(LifecycleTimerOutcome::class);
+		$this->objectOutcome->method('appliesTo')->willReturn(true);
+		$this->service = $this->buildService();
+		$start = $this->at('2026-09-01 09:00');
+
+		$this->service->arm(
+			config: $this->config([
+				'subjectType' => 'object',
+				'subjectUuid' => 'round-1',
+				'purpose' => 'expiry',
+				'legalEffect' => 'none',
+				'onExpiry' => 'transition:close-booking',
+				'ladder' => null,
+				'sla' => ['value' => 14, 'unit' => 'calendarDays'],
+			]),
+			act: FlowTimerAct::lifecycle(now: $start)
+		);
+
+		self::assertSame([], $this->store->timerMapper()->findDueExpiries(now: $start->modify('+13 days'), limit: 10), 'a date in the future leaves the object alone');
+
+		$this->taskService->expects(self::never())->method('applyTimerOutcome');
+		$this->objectOutcome->expects(self::once())
+			->method('apply')
+			->with(self::callback(static fn (FlowTimer $timer): bool => $timer->getSubjectUuid() === 'round-1'
+				&& $timer->getOnExpiry() === 'transition:close-booking'))
+			->willReturn(true);
+
+		$due = $this->store->timerMapper()->findDueExpiries(now: $start->modify('+15 days'), limit: 10);
+		self::assertCount(1, $due);
+		self::assertTrue($this->service->fireExpiry(timer: $due[0], now: $start->modify('+15 days')));
+	}//end testAnExpiredLifecycleTimerMovesItsObjectAndNotATask()
+
+	/**
+	 * cancelTimer() cancels exactly one open timer with its reason and leaves the subject's others armed;
+	 * a second call on the same timer changes nothing.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
+	 */
+	public function testCancelTimerCancelsOneTimerAndLeavesTheOthers(): void {
+		$start = $this->at('2026-09-01 09:00');
+		$config = [
+			'subjectType' => 'object',
+			'subjectUuid' => 'round-1',
+			'purpose' => 'expiry',
+			'legalEffect' => 'none',
+			'ladder' => null,
+			'sla' => ['value' => 14, 'unit' => 'calendarDays'],
+		];
+		$first = $this->service->arm(config: $this->config(array_merge($config, ['onExpiry' => 'transition:close-booking'])), act: FlowTimerAct::lifecycle(now: $start));
+		$second = $this->service->arm(config: $this->config(array_merge($config, ['onExpiry' => 'transition:archive'])), act: FlowTimerAct::lifecycle(now: $start));
+
+		$change = new TimerChange(reason: 'fallback reason', actor: FlowTimerAct::ACTOR_LIFECYCLE, now: $start->modify('+1 day'));
+		self::assertTrue($this->service->cancelTimer(new TimerDecision(uuid: (string)$first->getUuid(), reason: 'The object left the source state.'), $change));
+		self::assertFalse($this->service->cancelTimer(new TimerDecision(uuid: (string)$first->getUuid(), reason: null), $change), 'a cancelled timer stays as it is');
+
+		$cancelled = $this->store->timerMapper()->findByUuid((string)$first->getUuid());
+		self::assertSame(FlowTimer::STATE_CANCELLED, $cancelled->getState());
+		self::assertSame('The object left the source state.', $cancelled->getCancelReason());
+		self::assertNull($cancelled->getFireAt());
+		self::assertSame(FlowTimer::STATE_ARMED, $this->store->timerMapper()->findByUuid((string)$second->getUuid())->getState());
+	}//end testCancelTimerCancelsOneTimerAndLeavesTheOthers()
+
+	/**
 	 * @spec openspec/specs/flow-business-timers/spec.md#passing-the-due-date-does-not-close-the-work
 	 *
 	 * @return void
@@ -1216,6 +1317,13 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertSame('2026-09-01 09:00', $timer->getAnchorAt()->format('Y-m-d H:i'));
 	}//end testAnAnchorlessTimerRunsFromNow()
 
+	/**
+	 * A non-enforcing expiry timer applies the task's own declared onTimeout.
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#scenario-the-tasks-behaviour-applies-when-the-timer-cannot-enforce
+	 *
+	 * @return void
+	 */
 	public function testANonEnforcingExpiryFallsBackToTheTasksDeclaredTimeout(): void {
 		// A servicenorm expiry timer may not carry onExpiry (only wettelijk
 		// enforces), but the SUBJECT TASK declares its own onTimeout — the

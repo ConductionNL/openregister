@@ -17,17 +17,17 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RelationCascadeHandlerCoverageTest extends TestCase {
 
 	/**
@@ -56,7 +56,7 @@ class RelationCascadeHandlerCoverageTest extends TestCase {
 	public function testSingleNestedInversedByObjectIsKeptWhenNothingIsCreated(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
-			->with('[RelationCascadeHandler] Cascade object creation not yet implemented in extracted handler', $this->isType('array'));
+			->with('[RelationCascadeHandler] Cascade object creation not yet implemented in extracted handler', $this->isArray());
 
 		$schema = new Schema();
 		$schema->setProperties(['child' => ['inversedBy' => 'parent']]);
@@ -73,7 +73,7 @@ class RelationCascadeHandlerCoverageTest extends TestCase {
 	public function testInverseWriteBackReturnsDataUnchanged(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
-			->with('[RelationCascadeHandler] Inverse relation write-back not yet implemented in extracted handler', $this->isType('array'));
+			->with('[RelationCascadeHandler] Inverse relation write-back not yet implemented in extracted handler', $this->isArray());
 
 		$data = ['a' => 1, 'b' => ['c']];
 		$this->assertSame($data, $this->handler(logger: $logger)->handleInverseRelationsWriteBack($data));

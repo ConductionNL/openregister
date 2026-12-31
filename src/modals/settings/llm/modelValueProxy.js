@@ -1,4 +1,4 @@
-/**
+/*!
  * A writable `model` computed over the `modelValue` prop, so a field
  * component can pass its v-model straight on to the input it wraps.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 export default {
 	emits: ['update:modelValue'],
 

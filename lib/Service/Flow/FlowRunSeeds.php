@@ -153,9 +153,23 @@ class FlowRunSeeds implements FlowRunSeedInterface {
 			return;
 		}
 
-		$run     = $this->runs->findByUuid(uuid: $slot['run']);
-		$context = (array) $run->getContext();
-		$slots   = (array) ($context[FlowResumeState::CONTEXT_KEY] ?? []);
+		$run = $this->runs->findByUuid(uuid: $slot['run']);
+		$run->setContext($this->contextHoldingTask(context: (array) $run->getContext(), slot: $slot));
+		$run->setResumeAt((new DateTime())->modify('+'.self::HEARTBEAT_MINUTES.' minutes'));
+		$run->setUpdated(new DateTime());
+		$this->runs->update($run);
+	}//end holdTask()
+
+	/**
+	 * The run context with the task recorded in the slot of the step that waits on it.
+	 *
+	 * @param array<string, mixed>                           $context The run's context.
+	 * @param array{run: string, node: string, task: string} $slot    The run uuid, the step it waits on and the task uuid.
+	 *
+	 * @return array<string, mixed> The context; what the slot already held is kept.
+	 */
+	private function contextHoldingTask(array $context, array $slot): array {
+		$slots = (array) ($context[FlowResumeState::CONTEXT_KEY] ?? []);
 
 		$slots[$slot['node']] = [
 			FlowTaskNodeBridgeInterface::SLOT_TASK_UUID => $slot['task'],
@@ -163,11 +177,8 @@ class FlowRunSeeds implements FlowRunSeedInterface {
 		] + (array) ($slots[$slot['node']] ?? []);
 		$context[FlowResumeState::CONTEXT_KEY] = $slots;
 
-		$run->setContext($context);
-		$run->setResumeAt((new DateTime())->modify('+'.self::HEARTBEAT_MINUTES.' minutes'));
-		$run->setUpdated(new DateTime());
-		$this->runs->update($run);
-	}//end holdTask()
+		return $context;
+	}//end contextHoldingTask()
 
 	/**
 	 * Park a run on a step, as the engine leaves one that waits on a user task.

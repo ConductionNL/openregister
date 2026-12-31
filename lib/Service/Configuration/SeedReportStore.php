@@ -78,7 +78,8 @@ class SeedReportStore {
 	}//end lastReport()
 
 	/**
-	 * Whether this digest is the one the last run remembered.
+	 * Whether this digest is the one the last run remembered, and that run left a
+	 * report; without one the directory is imported again so the console has one.
 	 *
 	 * @param string $digest The directory's digest now.
 	 *
@@ -87,11 +88,19 @@ class SeedReportStore {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
 	public function isLastDigest(string $digest): bool {
+		if ($this->lastReport() === null) {
+			return false;
+		}
+
 		return $digest === $this->appConfig->getValueString('openregister', self::DIGEST_KEY, '');
 	}//end isLastDigest()
 
 	/**
 	 * Store the report, and the digest when the directory was read.
+	 *
+	 * The report is stored first and encoded so that a file name or message that
+	 * is not valid UTF-8 cannot blank it: a blank report with a remembered digest
+	 * made the console say no seed had run while the job ran every five minutes.
 	 *
 	 * @param SeedReport  $report The report.
 	 * @param string|null $digest The digest to remember; null when the directory was not read.
@@ -101,11 +110,16 @@ class SeedReportStore {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
 	public function remember(SeedReport $report, ?string $digest): void {
+		$encoded = json_encode($report->toArray(), (JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR));
+		if ($encoded === false) {
+			return;
+		}
+
+		$this->appConfig->setValueString('openregister', self::REPORT_KEY, $encoded, lazy: true);
+
 		if ($digest !== null) {
 			$this->appConfig->setValueString('openregister', self::DIGEST_KEY, $digest);
 		}
-
-		$this->appConfig->setValueString('openregister', self::REPORT_KEY, (string)json_encode($report->toArray()), lazy: true);
 	}//end remember()
 
 	/**

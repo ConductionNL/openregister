@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the files table header: its cells, the sort indicator and
  * what a header click asks the API for.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import FilesIndex from './FilesIndex.vue'
