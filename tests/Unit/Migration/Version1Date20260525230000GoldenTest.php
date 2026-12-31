@@ -9,7 +9,6 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 
 use OCA\OpenRegister\Migration\Version1Date20260525230000;
 use OCA\OpenRegister\Tests\Support\RecordsSchemaCalls;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -22,7 +21,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260525230000::class)]
 class Version1Date20260525230000GoldenTest extends TestCase {
 	use RecordsSchemaCalls;
 

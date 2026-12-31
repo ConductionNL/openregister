@@ -14,7 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Db\CalendarLinkMapper;
-use OCA\OpenRegister\Service\CalendarEventKey;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey;
 use OCA\OpenRegister\Service\CalendarEventService;
 use OCA\OpenRegister\Service\CalendarLinkService;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
@@ -36,10 +36,11 @@ use OCA\OpenRegister\Service\LinkTarget;
  */
 #[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
 #[UsesClass(\OCA\OpenRegister\Db\CalendarLink::class)]
-#[UsesClass(\OCA\OpenRegister\Service\CalendarEventKey::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey::class)]
 #[UsesClass(\OCA\OpenRegister\Service\CalendarObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarVeventReader::class)]
 class CalendarLinkServiceWriteGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/calendar-link-write-golden.json';

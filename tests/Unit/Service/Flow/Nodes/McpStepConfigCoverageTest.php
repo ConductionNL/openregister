@@ -25,15 +25,15 @@ use OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
- * @uses   \OCA\OpenRegister\Kernel\Contracts\McpEndpoint
- * @uses   \OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused
- *
  * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
  */
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig::class)]
 final class McpStepConfigCoverageTest extends TestCase {
 

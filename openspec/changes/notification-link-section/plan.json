@@ -1,0 +1,14 @@
+{
+  "change": "notification-link-section",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 19028,
+  "feature_branch": "feature/19028/notification-link-section",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "1. Optional `section` on the object-detail target in the dialect and its validator", "status": "done"},
+    {"id": 2, "title": "2. Resolve it in ObjectDetailLinks for the triggering object and a relation target", "status": "done"},
+    {"id": 3, "title": "3. OpenCatalogi publication page scrolls to pub-tables; table-import-failed rule names the section", "status": "todo"}
+  ]
+}

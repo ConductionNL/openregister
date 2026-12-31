@@ -131,7 +131,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ExampleSetInstalledEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectLinkSeeds::class)]
 class ExampleSetDeckCardsTest extends ExampleSetTestCase {
 	/**

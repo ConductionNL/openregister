@@ -1861,6 +1861,16 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Db\\Verwerkingsactiviteit": {
+			"class": "OCA\\OpenRegister\\Db\\ProcessingActivity",
+			"eager": true,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper": {
+			"class": "OCA\\OpenRegister\\Db\\ProcessingActivityMapper",
+			"eager": true,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Operations\\JobRunStart": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\JobRunStart",
 			"eager": false,

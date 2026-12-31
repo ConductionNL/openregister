@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);

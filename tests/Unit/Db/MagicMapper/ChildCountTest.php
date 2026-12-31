@@ -47,7 +47,6 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableSearch::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander::class)]
-#[UsesClass(\OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]

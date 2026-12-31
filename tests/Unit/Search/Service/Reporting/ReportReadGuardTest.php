@@ -21,12 +21,11 @@ use OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaPermissionCheckInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadGuard;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @uses   \OCA\OpenRegister\Search\Service\Reporting\ReportRowFields
- */
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowFields::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadGuard::class)]
 final class ReportReadGuardTest extends TestCase {
 

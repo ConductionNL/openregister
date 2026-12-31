@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterActionStepGuard;
 use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -36,9 +37,8 @@ use stdClass;
  * The action steps a register declares are checked against the node rights, with the stored configuration as the
  * before-state. Without node rights a command-line save passes (a web save that changes them is refused, which a
  * PHPUnit run, itself on the command line, cannot reach).
- *
- * @uses \OCA\OpenRegister\Db\Register
  */
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[CoversClass(\OCA\OpenRegister\Db\RegisterActionStepGuard::class)]
 class RegisterActionStepGuardTest extends TestCase {
 

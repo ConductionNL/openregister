@@ -388,16 +388,8 @@ final class LifecycleGraphCandidates
 			return [];
 		}
 
-		return [
-			[
-				'published' => $this->moveForms->withForm(
-					action: $this->reopenAction(target: $target, reopen: $reopen),
-					form: $reopen['form']
-				),
-				'write' => [$at['field'] => (string)$target->getUuid()],
-				'form' => $reopen['form'],
-			],
-		];
+		$published = $this->moveForms->withForm(action: $this->reopenAction(target: $target, reopen: $reopen), form: $reopen['form']);
+		return [['published' => $published, 'write' => [$at['field'] => (string)$target->getUuid()], 'form' => $reopen['form']]];
 	}//end reopenCandidates()
 
 	/**

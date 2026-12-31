@@ -410,20 +410,35 @@ class SharerFolderAccess implements SharerViewsEndingInterface {
 		$view->setSharedWith($uid);
 		$view->setPermissions($held);
 		self::markAsSharerView(view: $view);
+		if ($this->createAccepted(view: $view, uid: $uid) === false) {
+			return;
+		}
 
+		$this->viewMount->mountFor(uid: $uid, folder: $folder);
+	}//end openView()
+
+	/**
+	 * Create a sharer view and accept it for the user.
+	 *
+	 * @param IShare $view The new share.
+	 * @param string $uid  The user it is shared with.
+	 *
+	 * @return bool False when the user already reaches the folder, so no view was created.
+	 */
+	private function createAccepted(IShare $view, string $uid): bool {
 		try {
 			$created = $this->shareManager->createShare($view);
 		} catch (AlreadySharedException $e) {
 			// The user already reaches the folder through a grant of their own,
 			// which core weighs when the share is created.
-			return;
+			return false;
 		}
 
 		// A view is not an offer for the user to accept: without it they cannot share.
 		$this->shareManager->acceptShare($created, $uid);
 
-		$this->viewMount->mountFor(uid: $uid, folder: $folder);
-	}//end openView()
+		return true;
+	}//end createAccepted()
 
 	/**
 	 * Make a new share a sharer view: a user share carrying the sharer-access attribute.

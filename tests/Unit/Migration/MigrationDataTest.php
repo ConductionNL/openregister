@@ -7,7 +7,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use JsonException;
 use OCA\OpenRegister\Migration\MigrationData;
@@ -20,7 +19,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec exclude Refactoring helper without behaviour of its own (#19399).
  */
-#[CoversClass(\OCA\OpenRegister\Migration\MigrationData::class)]
 class MigrationDataTest extends TestCase {
 	/**
 	 * Temporary files written by a test.

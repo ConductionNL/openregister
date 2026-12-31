@@ -40,6 +40,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -92,7 +93,7 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\StagedDenial::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
-#[UsesClass(\OCA\OpenRegister\Event\EvaluatedSchemaActionAccessors::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\EvaluatedSchemaActionAccessors::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]

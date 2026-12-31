@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\MigrationPackService;
 /**
  * How a source row becomes a candidate object: the match lookup, the saved column mapping and the row transform.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final readonly class ImportPreviewMatching {
 

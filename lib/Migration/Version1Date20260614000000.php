@@ -14,7 +14,7 @@
  *
  *  - id (bigint, PK, autoincrement)
  *  - uuid (string 36, not null) — VNG resource identity
- *  - activity_id (string 36, not null) — Verwerkingsactiviteit uuid
+ *  - activity_id (string 36, not null) — ProcessingActivity uuid
  *  - action (string 16, not null) — `read` | `export`
  *  - actor (string 191, not null) — NC user id or API-client identifier
  *  - channel (string 16, not null) — ui | api | graphql | mcp | public | background

@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
 use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
+use OCA\OpenRegister\Service\Webhook\WebhookAttemptRunner;
 use OCA\OpenRegister\Service\Webhook\WebhookDeliveryQueue;
 use OCA\OpenRegister\Service\Webhook\WebhookInterception;
 use OCA\OpenRegister\Service\Webhook\WebhookInterceptionMatcher;
@@ -462,29 +463,14 @@ class WebhookService implements WebhookServiceInterface {
 			return false;
 		}
 
-		$webhookPayload = $this->payloadBuilder()->build(delivery: $delivery);
-		$attempt = $this->startAttempt(delivery: $delivery, webhookPayload: $webhookPayload);
-		$recorder = $this->deliveryRecorder();
-
-		$breaker    = $this->receiverBreaker();
-		$breakerKey = $breaker->key(webhook: $delivery->webhook);
-		$refusal    = $breaker->refusal(key: $breakerKey);
-		if ($refusal !== null) {
-			return $breaker->defer(delivery: $attempt, refusal: $refusal);
-		}
-
-		try {
-			$response = $this->timedRequest(delivery: $delivery, payload: $webhookPayload, log: $attempt->log);
-			$breaker->count(key: $breakerKey, statusCode: (int) $response['status_code']);
-			return $recorder->recordResponse(delivery: $attempt, response: $response);
-		} catch (RequestException | ConnectException $e) {
-			// A ConnectException is not a RequestException in Guzzle 7, but a failed delivery all the
-			// same: counted as the receiver's failure and retried while the webhook has retries left.
-			$breaker->count(key: $breakerKey, statusCode: self::failureStatus(exception: $e));
-			return $recorder->recordRequestFailure(delivery: $attempt, exception: $e);
-		} catch (\Exception $e) {
-			return $recorder->recordUnexpectedFailure(delivery: $attempt, exception: $e);
-		}
+		$payload = $this->payloadBuilder()->build(delivery: $delivery);
+		$attempt = $this->startAttempt(delivery: $delivery, webhookPayload: $payload);
+		$send    = fn (): array => $this->timedRequest(delivery: $delivery, payload: $payload, log: $attempt->log);
+		return (new WebhookAttemptRunner(
+			recorder: $this->deliveryRecorder(),
+			breaker: $this->receiverBreaker(),
+			failureStatus: self::failureStatus(...)
+		))->run(attempt: $attempt, send: $send);
 	}//end deliverWebhook()
 
 	/**
@@ -557,11 +543,8 @@ class WebhookService implements WebhookServiceInterface {
 	private function timedRequest(WebhookDelivery $delivery, array $payload, WebhookLog $log): array {
 		$started = hrtime(true);
 		try {
-			$sender = new WebhookRequestSender(
-				client: $this->client,
-				guard: $this->urlGuard(),
-				capBody: fn (string $body): string => $this->deliveryRecorder()->capResponseBody(body: $body)
-			);
+			$cap    = $this->deliveryRecorder()->capResponseBody(...);
+			$sender = new WebhookRequestSender(client: $this->client, guard: $this->urlGuard(), capBody: $cap);
 			return $sender->send(
 				delivery: $delivery,
 				payload: $payload,
@@ -596,12 +579,7 @@ class WebhookService implements WebhookServiceInterface {
 			return null;
 		}
 
-		return new WebhookDelivery(
-			webhook: $delivery->webhook,
-			event: $event,
-			attempt: $delivery->attempt,
-			timeoutCapSeconds: $delivery->timeoutCapSeconds
-		);
+		return $delivery->withEvent(event: $event);
 	}//end ownerView()
 
 	/**

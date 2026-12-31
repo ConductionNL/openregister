@@ -259,6 +259,13 @@ SHALL be refused whether or not that property's table holds rows.
 - **THEN** the answer SHALL be an empty page with total 0
 - @e2e exclude {a search result with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperUnionRowProbeTest::testASearchOverTablesWithoutRowsIsEmptyWithoutAUnion (no table holds a row: the page is empty and the total 0, and only the row probe ran)}
 
+#### Scenario: a global text search where most tables are empty
+- **GIVEN** the same tables, 31 of them without rows
+- **WHEN** the caller searches `GET /api/objects?_search=e` without a register or schema
+- **THEN** the registers and schemas of the 31 empty tables SHALL be neither loaded nor listed in the answer
+- **AND** the probe SHALL run before the registers and schemas are loaded, and a failed probe or a query key outside the plain search keys SHALL keep every table
+- @e2e exclude {no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperGlobalSearchEmptyTablesTest}
+
 ### Requirement: A request that writes nothing in bulk does not read the packet size
 
 OpenRegister SHALL read the database's `max_allowed_packet` only when a bulk

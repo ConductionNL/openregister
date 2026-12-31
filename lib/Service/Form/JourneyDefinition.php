@@ -218,6 +218,24 @@ final class JourneyDefinition {
 	}//end writesOf()
 
 	/**
+	 * The first write any step declares: where a part-way run is saved as a draft.
+	 *
+	 * @return array<string, mixed>|null The write; null when no step writes.
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 */
+	public function firstWrite(): ?array {
+		foreach ($this->stepIds() as $stepId) {
+			$writes = $this->writesOf(stepId: $stepId);
+			if ($writes !== []) {
+				return $writes[0];
+			}
+		}
+
+		return null;
+	}//end firstWrite()
+
+	/**
 	 * The field names one step declares: its `fields` and its write mappings' fields.
 	 *
 	 * A repeating write's `item.<key>` fields are read from each item of its

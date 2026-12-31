@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-4
+ * @spec openspec/specs/computed-fields/spec.md
  */
 class ReferenceResolverTest extends TestCase {
 	/** @var ObjectService&MockObject */

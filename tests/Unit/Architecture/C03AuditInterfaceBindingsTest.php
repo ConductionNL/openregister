@@ -29,8 +29,8 @@ use OCA\OpenRegister\Db\ProcessingPurposeMapper;
 use OCA\OpenRegister\Db\ProcessingPurposeMapperInterface;
 use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\Audit\PurposeRegistry;
@@ -80,7 +80,7 @@ final class C03AuditInterfaceBindingsTest extends TestCase {
 		StateHistoryProjector::class => [StateHistoryProjectorInterface::class, CoreServiceBindings::class],
 		SubjectExportService::class => [SubjectExportServiceInterface::class, ComplianceServiceBindings::class],
 		UniqueHintWarnings::class => [UniqueHintWarningsInterface::class, CoreServiceBindings::class],
-		VerwerkingsactiviteitMapper::class => [VerwerkingsactiviteitMapperInterface::class, ComplianceMapperRegistrar::class],
+		ProcessingActivityMapper::class => [ProcessingActivityMapperInterface::class, ComplianceMapperRegistrar::class],
 		ViewerReachResolver::class => [ViewerReachResolverInterface::class, CoreServiceBindings::class],
 	];
 
@@ -98,7 +98,7 @@ final class C03AuditInterfaceBindingsTest extends TestCase {
 		ProcessingPurposeMapper::class => [],
 		PurposeGuard::class => [],
 		SearchTrailMapper::class => [],
-		VerwerkingsactiviteitMapper::class => [],
+		ProcessingActivityMapper::class => [],
 	];
 
 	/**
