@@ -2974,3 +2974,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T08:11:57Z bb-8 run-end 39m reason:other: review queue and slice done, too little left for a Dependabot major bump stories:ConductionNL/versioniq#1207
 - 2026-12-31T08:26:30Z bb-7 start
   pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T09:09:21Z bb-7 end reviews: thematiq#4463 FIXED (conflict), thematiq#4478 FIXED (conflict), thematiq#4491 FIXED (conflict), thematiq#4492 unclaimed (closed by author mid-review), buildiq#2937 APPROVE (promo, one direct commit read), nextcloud-vue#3847 APPROVE, nextcloud-vue#3844 APPROVE, nextcloud-vue#3845 FIXED (spec for idParam), nextcloud-vue#3846 FIXED (section url could leak request token), learniq#4492 APPROVE, thematiq#4543 APPROVE
+- 2026-12-31T09:09:21Z bb-7 run-end 44m reason:other: 45 minutes used, review queue worked stories:none
