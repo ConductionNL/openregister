@@ -2251,3 +2251,13 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T04:23:53Z cc-7 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T04:28:52Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:40:49Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:55:11Z cc-1 end ConductionNL/stackiq#3027 five slice PRs (#3703-#3707) linking 26 scenarios to existing unit tests
+- 2026-12-31T04:55:11Z cc-1 run-end 15m reason:other: stopped early by the session, not by lack of work; larpinq#1713 review was held by another worker; stackiq#3027 slices continue stories:ConductionNL/stackiq#3027
+2026-12-31T04:53:53Z cc-3 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:59:04Z cc-7 end ConductionNL/shillinq#5108 reviews: shillinq#5286 approved, portaliq#6014 fixed (maintainability gate) and handed back; openregister#21505: PR #22958 renames the last attempt() helper on feature/refactoring; openregister#22272 and #22277 moved to in-review; shillinq#5108 slices #5298 #5299 #5300 #5301 #5302; hotfix shillinq#5303 for a red Accountantsdossier test on main
+- 2026-12-31T04:59:04Z cc-7 run-end 35m reason:story-done-next-taken stories:ConductionNL/openregister#21505,ConductionNL/shillinq#5108,ConductionNL/openregister#22272,ConductionNL/openregister#22277
+2026-12-31T05:01:23Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
