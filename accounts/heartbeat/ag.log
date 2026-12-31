@@ -1342,3 +1342,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T09:28:03Z ag-6 end ConductionNL/workspace-demo#454 PR #460 opened (restart policy)
 2026-12-31T09:28:03Z ag-6 end ConductionNL/dossiq#11150 slice PR #11151 opened, claim kept
 2026-12-31T09:28:03Z ag-6 run-end 36m reason:other: review-post refused once by auto mode (nextcloud-vue#3873 unclaimed), then ladder continued; stories:ConductionNL/workspace-demo#454,ConductionNL/dossiq#11150
+2026-12-31T09:24:01Z ag-1 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
