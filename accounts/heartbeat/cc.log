@@ -2132,3 +2132,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T23:23:59Z cc-6 run-end 25m reason:review queue claimed by others, one slice built stories:ConductionNL/thematiq#4343
 2026-12-30T23:23:35Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:29:35Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:42:22Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:53:12Z cc-1 end ConductionNL/pipelinq#6704 fixed gate 122 on its branch (head 4af4821f), waiting on CI
+- 2026-12-31T00:21:29Z cc-1 run-end 40m reason:other: state push slow; ran pipelinq#6704 gate-122 fix, 3 reviews, burndown measurement stories:ConductionNL/pipelinq#6704,ConductionNL/.github#1185
