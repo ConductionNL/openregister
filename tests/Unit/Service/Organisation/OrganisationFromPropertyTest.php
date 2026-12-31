@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationAnnotation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class OrganisationFromPropertyTest extends TestCase {
 
 	/**
