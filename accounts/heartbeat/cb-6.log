@@ -334,3 +334,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T10:11:44Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T10:24:25Z cb-6 end thematiq#4573 conflict resolved and handed back (FIXED); integriq#5159 dead-letter-replay slice (4 scenario links) written but not committed: the safety check refused the commit, push and PR call twice
 - 2026-12-31T10:24:25Z cb-6 run-end 33m reason:other: safety check refused the slice commit/push/PR call twice, not retried stories:ConductionNL/integriq#5159
+2026-12-31T11:12:38Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
