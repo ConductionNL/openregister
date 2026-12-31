@@ -28,17 +28,19 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableSync
- * @uses   \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCache
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableTarget
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableSyncColumns
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSync::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableSyncColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class MagicTableSyncTest extends TestCase {
 
 	private const CACHE_KEY = 'table-sync-test_1_2';

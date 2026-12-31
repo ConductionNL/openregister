@@ -16,11 +16,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 use OCA\OpenRegister\Service\Form\JourneyListItem;
 use OCA\OpenRegister\Service\Form\JourneyRepeatItem;
 use OCA\OpenRegister\Service\Form\JourneyRepeatItemTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\JourneyRepeatItemTarget
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRepeatItemTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyListItem::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatItem::class)]
 final class JourneyRepeatItemTargetTest extends TestCase {
 
 	/**

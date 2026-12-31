@@ -16,20 +16,21 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 
 /**
  * The vocabularies are read from the configuration only; a top-level spelling, as the
  * parties documentation shows it, used to be dropped in silence on save.
- *
- * @covers \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\VocabularyEntries::class)]
 final class SchemaTopLevelVocabulariesTest extends TestCase {
 
 	private const KINDS = [['key' => 'person', 'label' => 'Persoon', 'roles' => ['aanvrager', 'gemachtigde']]];

@@ -14,6 +14,8 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Webhook;
 use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventAttributes;
 use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatter;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,10 +33,10 @@ interface RawBodyRequest extends IRequest
 
 /**
  * Pins the envelope key order and the request data CloudEventFormatter builds.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatter
- * @uses \OCA\OpenRegister\Notifications\Service\Webhook\CloudEventAttributes
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Webhook\CloudEventAttributes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CloudEventFormatterCharacterisationTest extends TestCase
 {
 

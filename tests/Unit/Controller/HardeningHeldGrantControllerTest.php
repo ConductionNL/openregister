@@ -171,7 +171,8 @@ class HardeningHeldGrantControllerTest extends TestCase {
 				schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
 				registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
 				changeLog: new HeldGrantChangeLog(
-					accessLog: ($schemaLog ?? $registerLog),
+					registerLog: ($schemaLog ?? $registerLog),
+					schemaLog: ($schemaLog ?? $registerLog),
 					logger: ($logger ?? $this->createMock(LoggerInterface::class))
 				)
 			)
@@ -361,6 +362,27 @@ class HardeningHeldGrantControllerTest extends TestCase {
 		$this->assertSame(['id' => 'h2', 'confirmed' => true, 'kind' => 'schema', 'targetId' => 8], $response->getData());
 		$this->assertSame([], $this->writes);
 	}//end testAConfirmedSchemaGrantIsWrittenToTheSchema()
+
+	/**
+	 * A held grant whose schema was deleted meanwhile is answered 404, not a server error, and is neither applied nor settled.
+	 *
+	 * @return void
+	 */
+	public function testASchemaGrantWhoseSchemaIsGoneIsNotFound(): void {
+		$held = ['id' => 'h3', 'kind' => 'schema', 'targetId' => 9, 'name' => 'Verwijderd', 'authorization' => ['read' => ['iedereen']], 'requestedBy' => 'anna'];
+		$hold = $this->createMock(GrantHold::class);
+		$hold->method('all')->willReturn(['h3' => $held]);
+		$hold->expects($this->never())->method('confirm');
+
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->with(9)->willThrowException(new DoesNotExistException('gone'));
+		$schemas->expects($this->never())->method('updateFromArray');
+
+		$response = $this->controller(hold: $hold, userId: 'bert', schemas: $schemas)->confirm(id: 'h3');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'The register or schema this grant targets no longer exists.'], $response->getData());
+	}//end testASchemaGrantWhoseSchemaIsGoneIsNotFound()
 
 	/**
 	 * A failing access change log never undoes the applied grant; it is logged as a warning.

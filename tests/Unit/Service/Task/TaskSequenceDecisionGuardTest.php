@@ -28,15 +28,15 @@ use OCA\OpenRegister\Db\TaskSequenceMapper;
 use OCA\OpenRegister\Exception\TaskSeparationOfDutiesException;
 use OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard
- * @covers \OCA\OpenRegister\Exception\TaskSeparationOfDutiesException
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskSequence
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskSeparationOfDutiesException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
 class TaskSequenceDecisionGuardTest extends TestCase {
 
 	private TaskSequenceMapper&MockObject $sequences;

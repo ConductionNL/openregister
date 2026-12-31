@@ -23,14 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\BlobGroup;
 use OCA\OpenRegister\BackgroundJob\ProcessingLogPrune;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Small value objects of the background jobs: a blob group key and a prune record.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\BlobGroup
- * @covers \OCA\OpenRegister\BackgroundJob\ProcessingLogPrune
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\BlobGroup::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ProcessingLogPrune::class)]
 class BlobGroupTest extends TestCase {
 
 	/**

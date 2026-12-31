@@ -30,13 +30,13 @@ use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Notifications\Listener\Registrar\NotificationEntityEvents;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each list names exactly its events, in registration order, and every entry is a real class.
- *
- * @covers \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationEntityEvents
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationEntityEvents::class)]
 final class NotificationEntityEventsTest extends TestCase {
 
 	/**

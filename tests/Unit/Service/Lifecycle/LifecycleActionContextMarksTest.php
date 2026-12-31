@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Marks nest per object; leaving an object that holds no mark is a no-op and touches no other object.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
 class LifecycleActionContextMarksTest extends TestCase {
 
 	/**

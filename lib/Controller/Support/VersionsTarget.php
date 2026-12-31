@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Object\DraftAccess;
 /**
  * The object a versions route works on, its schema, and the signed-in caller who may read it.
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+ * @spec openspec/specs/content-versioning/spec.md
  */
 final class VersionsTarget {
 	/**

@@ -34,23 +34,15 @@ use DateTimeZone;
 final class NotificationDigestValidator {
 
 	/**
-	 * Every diagnostic this class reports, read once from notification-digest-faults.json:
-	 * `faults` maps fault => [error code, sprintf format].
-	 *
-	 * @var array<string, array<string, array{0: string, 1: string}>>|null
-	 */
-	private static ?array $faultTables = null;
-
-	/**
 	 * One error as the annotation reports it.
 	 *
-	 * @param string $fault A key of the `faults` table.
+	 * @param string $fault A key of the `digest` table in notification-faults.json.
 	 * @param string $name  The rule key the format interpolates.
 	 *
 	 * @return array{code: string, message: string}
 	 */
 	private function fault(string $fault, string $name): array {
-		[$code, $format] = self::faultTable(name: 'faults')[$fault];
+		[$code, $format] = NotificationFaults::describe(table: 'digest', fault: $fault);
 
 		return ['code' => $code, 'message' => sprintf($format, $name)];
 	}//end fault()
@@ -177,22 +169,4 @@ final class NotificationDigestValidator {
 			return false;
 		}
 	}//end isValidTimezone()
-
-	/**
-	 * One of the tables read from notification-digest-faults.json.
-	 *
-	 * @param string $name The table: faults.
-	 *
-	 * @return array<string, array{0: string, 1: string}> The table.
-	 *
-	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
-	 */
-	private static function faultTable(string $name): array {
-		if (self::$faultTables === null) {
-			$json = (string) file_get_contents(__DIR__.'/notification-digest-faults.json');
-			self::$faultTables = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
-		}
-
-		return self::$faultTables[$name];
-	}//end faultTable()
 }//end class

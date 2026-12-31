@@ -45,6 +45,11 @@
             "type": "openregister.end",
             "note": ""
         },
+        "errorEndEvent": {
+            "verdict": "mapped",
+            "type": "openregister.end",
+            "note": ""
+        },
         "userTask": {
             "verdict": "approximated",
             "type": "openregister.await-signal",

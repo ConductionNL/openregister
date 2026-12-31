@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Calculation\TemporalSweep;
 /**
  * The state one sweep run carries from schema to schema.
  *
- * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 final class SweepPass {
 
@@ -54,7 +54,7 @@ final class SweepPass {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function takeOffset(): int {
 		$offset       = $this->offset;
@@ -69,7 +69,7 @@ final class SweepPass {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function add(array $counts): void {
 		foreach ($counts as $counter => $count) {

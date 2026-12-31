@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Exception;
 use OCA\OpenRegister\Db\Schema;
-use OCP\IDBConnection;
-use Psr\Log\LoggerInterface;
 
 /**
  * Create the base, platform and property indexes of a magic table.
@@ -62,13 +60,6 @@ final class MagicTableIndexer {
 	public const FOLDED_TRIGRAM_SUFFIX = 'foldgin_idx';
 
 	/**
-	 * Creates the PostgreSQL-only indexes.
-	 *
-	 * @var MagicPostgresIndexes
-	 */
-	private readonly MagicPostgresIndexes $postgres;
-
-	/**
 	 * Creates the equality, composite and MySQL owner indexes.
 	 *
 	 * @var MagicPlainIndexes
@@ -92,21 +83,16 @@ final class MagicTableIndexer {
 	/**
 	 * Build the indexer.
 	 *
-	 * @param IDBConnection             $db       The connection.
-	 * @param LoggerInterface           $logger   Receives the outcome.
-	 * @param MagicPgTrgmProbe          $trgm     Says whether trigram indexes can be made.
-	 * @param MagicPostgresIndexes|null $postgres The PostgreSQL-only indexes, with the unaccent probe and the text search
-	 *                                            configuration they need; null builds them with neither (no stemmed-match index).
+	 * @param MagicPostgresIndexes $postgres Creates the PostgreSQL-only indexes; its connection, logger
+	 *                                       and trigram probe serve the other index kinds too.
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly LoggerInterface $logger,
-		private readonly MagicPgTrgmProbe $trgm,
-		?MagicPostgresIndexes $postgres = null,
+		private readonly MagicPostgresIndexes $postgres,
 	) {
-		$this->postgres     = ($postgres ?? new MagicPostgresIndexes(db: $db, logger: $logger, trgm: $trgm));
+		$db     = $postgres->db;
+		$logger = $postgres->logger;
 		$this->plain        = new MagicPlainIndexes(db: $db, logger: $logger);
-		$this->dropper      = new MagicIndexDropper(db: $db, logger: $logger, trgm: $trgm);
+		$this->dropper      = new MagicIndexDropper(db: $db, logger: $logger, trgm: $postgres->trgm);
 		$this->declarations = new MagicIndexDeclarations();
 	}//end __construct()
 
@@ -129,7 +115,7 @@ final class MagicTableIndexer {
 			$this->createCompositeIndexes(run: $run, schema: $schema);
 			$this->logCreated(run: $run);
 		} catch (Exception $e) {
-			$this->logger->warning(
+			$this->postgres->logger->warning(
 				message: '[MagicMapper] Failed to create some table indexes',
 				context: ['tableName' => $run->tableName, 'error' => $e->getMessage()]
 			);
@@ -155,7 +141,7 @@ final class MagicTableIndexer {
 			$context['identityIndex'] = $run->identityIndex;
 		}
 
-		$this->logger->debug(message: '[MagicMapper] Created table indexes', context: $context);
+		$this->postgres->logger->debug(message: '[MagicMapper] Created table indexes', context: $context);
 	}//end logCreated()
 
 	/**
@@ -180,12 +166,12 @@ final class MagicTableIndexer {
 				array_keys($indexes),
 				array_values($indexes)
 			);
-			$this->db->executeStatement("ALTER TABLE {$run->fullTableName} " . implode(', ', $additions));
+			$this->postgres->db->executeStatement("ALTER TABLE {$run->fullTableName} " . implode(', ', $additions));
 			return;
 		}
 
 		foreach ($indexes as $index => $columns) {
-			$this->db->executeStatement("CREATE {$index} ON {$run->fullTableName} ({$columns})");
+			$this->postgres->db->executeStatement("CREATE {$index} ON {$run->fullTableName} ({$columns})");
 		}
 	}//end createBaseIndexes()
 
@@ -215,7 +201,7 @@ final class MagicTableIndexer {
 	 * @return void
 	 */
 	private function createPlatformIndexes(MagicTableIndexRun $run): void {
-		$platform = $this->db->getDatabasePlatform();
+		$platform = $this->postgres->db->getDatabasePlatform();
 		$run->isPostgres = stripos($platform::class, 'PostgreSQL') !== false;
 		if ($run->isPostgres === true) {
 			$this->postgres->create(run: $run);
@@ -345,7 +331,7 @@ final class MagicTableIndexer {
 	 * @return void
 	 */
 	private function createSearchIndexes(MagicTableIndexRun $run): void {
-		if ($this->trgm->available() === true) {
+		if ($this->postgres->trgm->available() === true) {
 			$this->createSearchableIndex(run: $run);
 		}
 
@@ -381,9 +367,9 @@ final class MagicTableIndexer {
 
 		$index = $run->columnIndexName(suffix: 'lower_idx');
 		try {
-			$this->db->executeStatement("CREATE INDEX IF NOT EXISTS {$index} ON {$run->fullTableName} (LOWER(CAST({$run->quotedColumn} AS TEXT)))");
+			$this->postgres->db->executeStatement("CREATE INDEX IF NOT EXISTS {$index} ON {$run->fullTableName} (LOWER(CAST({$run->quotedColumn} AS TEXT)))");
 		} catch (Exception $e) {
-			$this->logger->debug(
+			$this->postgres->logger->debug(
 				message: '[MagicMapper] Skipped lower() ordering index',
 				context: ['tableName' => $run->tableName, 'column' => $run->column, 'error' => $e->getMessage()]
 			);
@@ -426,7 +412,7 @@ final class MagicTableIndexer {
 		}
 
 		try {
-			$this->db->executeStatement(
+			$this->postgres->db->executeStatement(
 				"CREATE INDEX IF NOT EXISTS {$run->columnIndexName(suffix: $suffix)} ON {$run->fullTableName} {$using}({$run->quotedColumn})"
 			);
 			return true;
@@ -480,12 +466,12 @@ final class MagicTableIndexer {
 	 */
 	private function createSearchableIndex(MagicTableIndexRun $run): void {
 		try {
-			$this->db->executeStatement(
+			$this->postgres->db->executeStatement(
 				"CREATE INDEX IF NOT EXISTS {$run->columnIndexName(suffix: 'trgm_idx')} ON {$run->fullTableName} USING GIN ({$run->quotedColumn} gin_trgm_ops)"
 			);
 			$run->searchableIndexes[] = $run->column;
 		} catch (Exception $e) {
-			$this->logger->warning(
+			$this->postgres->logger->warning(
 				message: '[MagicMapper] Skipped searchable trgm index (incompatible column or already present)',
 				context: ['tableName' => $run->tableName, 'column' => $run->column, 'error' => $e->getMessage()]
 			);

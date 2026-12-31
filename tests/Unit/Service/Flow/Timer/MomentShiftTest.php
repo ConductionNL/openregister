@@ -21,13 +21,13 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\MomentShift;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A parseable modifier shifts the moment; an unparseable one is refused by name.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Timer\MomentShift
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
 class MomentShiftTest extends TestCase {
 
 	/**

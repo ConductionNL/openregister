@@ -24,12 +24,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Rbac\RoleBlockExpander;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RoleBlockExpander
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RoleBlockExpander::class)]
 class RoleBlockExpanderTest extends TestCase {
 
 	private const NOTHING = ['read' => [], 'create' => [], 'update' => [], 'delete' => []];

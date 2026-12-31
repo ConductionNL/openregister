@@ -11,20 +11,21 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
 use OCA\OpenRegister\Service\Rules\AdministeredValidations;
 use OCA\OpenRegister\Service\Rules\ValidationInput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Built without an evaluator (the schema save path), the declaration checks work
  * and evaluation fails closed: every validation refuses, whatever its severity.
  *
- * @covers \OCA\OpenRegister\Service\Rules\AdministeredValidations
- * @uses   \OCA\OpenRegister\Service\Rules\ValidationInput
- * @uses   \OCA\OpenRegister\Service\Rules\ConditionRefusedException
- * @uses \OCA\OpenRegister\Service\Rules\RuleAttachment
- * @uses \OCA\OpenRegister\Service\Rules\TransitionDocument
- *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\AdministeredValidations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ValidationInput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\TransitionDocument::class)]
 class AdministeredValidationsWithoutEvaluatorTest extends TestCase {
 
 	private const ANNOTATION = [

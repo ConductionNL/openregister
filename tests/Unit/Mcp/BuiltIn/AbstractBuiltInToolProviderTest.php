@@ -26,13 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Mcp\BuiltIn\AbstractBuiltInToolProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * AbstractBuiltInToolProvider.
- *
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\AbstractBuiltInToolProvider
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\AbstractBuiltInToolProvider::class)]
 class AbstractBuiltInToolProviderTest extends TestCase {
 
 	private function provider(): AbstractBuiltInToolProvider {

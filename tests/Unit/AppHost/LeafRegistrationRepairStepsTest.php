@@ -17,16 +17,16 @@ use OCA\OpenRegister\AppHost\Service\AppHostSettingsService;
 use OCA\OpenRegister\Service\Credential\CredentialAppTokenServiceInterface;
 use OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrarInterface;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\LeafRegistration
- * @uses   \OCA\OpenRegister\AppHost\Repair\GenericInitializeSettings
- * @uses   \OCA\OpenRegister\AppHost\Repair\CredentialOnboarding
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\LeafRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Repair\GenericInitializeSettings::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Repair\CredentialOnboarding::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class LeafRegistrationRepairStepsTest extends TestCase {
 
 	/**
