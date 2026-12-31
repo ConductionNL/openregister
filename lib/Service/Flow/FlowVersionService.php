@@ -268,8 +268,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 
 		return $this->transaction->run(
 			work: fn (): FlowVersion => $this->publishRun(run: $run),
-			flowId: $flowId,
-			failure: 'Publish failed for flow "' . $flowId . '"'
+			failure: ['flow' => $flowId, 'message' => 'Publish failed for flow "' . $flowId . '"']
 		);
 	}//end publishWith()
 
@@ -415,8 +414,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 
 		return $this->transaction->run(
 			work: fn (): FlowVersion => $this->storeDraft(flow: $flow),
-			flowId: $flowId,
-			failure: 'Could not create a draft of flow "' . $flowId . '"'
+			failure: ['flow' => $flowId, 'message' => 'Could not create a draft of flow "' . $flowId . '"']
 		);
 
 	}//end createDraft()
@@ -493,8 +491,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 
 		return $this->transaction->run(
 			work: fn (): FlowVersion => $this->storeDeprecation(flow: $flow, published: $published),
-			flowId: $flowId,
-			failure: 'Could not deprecate flow "' . $flowId . '"'
+			failure: ['flow' => $flowId, 'message' => 'Could not deprecate flow "' . $flowId . '"']
 		);
 
 	}//end deprecate()
