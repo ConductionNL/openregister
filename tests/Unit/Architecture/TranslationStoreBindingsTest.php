@@ -36,7 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
 use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationProjectionServiceInterface;
 use OCA\OpenRegister\Service\TranslationStatusService;
-use OCA\OpenRegister\Service\TranslationStatusServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
