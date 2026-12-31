@@ -1840,3 +1840,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T01:03:29Z cb-3 end ConductionNL/openregister#22798 PR #22860 opened; also approved thematiq#4426 and #4425
 2026-12-31T01:12:52Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:25:40Z cb-6 end ConductionNL/openregister#22276 reviewed 2 PRs (openregister#22871 approved, hermiq#3168 approved); no buildable slice found, findings commented
+- 2026-12-31T01:25:40Z cb-6 run-end 50m reason:other: reviews posted, coverage slices checked and found not built or taken; pipelinq#6562 waits on workspace-demo#455 merge stories:ConductionNL/openregister#22276,ConductionNL/pipelinq#6562
