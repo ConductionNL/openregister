@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Exception;
 use OCA\OpenRegister\Db\LockTerms;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -106,7 +108,7 @@ class MagicMapperClaimRetryExhaustedTest extends TestCase {
 		);
 
 		foreach (['userSession' => $session, 'eventDispatcher' => $events, 'logger' => new NullLogger(), 'db' => $this->db()] as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;
@@ -188,7 +190,7 @@ class MagicMapperClaimRetryExhaustedTest extends TestCase {
 		$this->rows   = [0, 0];
 		$this->stored = false;
 		try {
-			$this->mapper(user: 'anna')->lockObjectEntity($entity, $register, $schema, 60);
+			$this->mapper(user: 'anna')->lockIn(new RegisterSchema($register, $schema), new MagicObjectLock($entity, 60));
 			$this->fail('A lock that could not be stored must be refused.');
 		} catch (Exception $e) {
 			$this->assertSame('Object is locked by another holder', $e->getMessage());

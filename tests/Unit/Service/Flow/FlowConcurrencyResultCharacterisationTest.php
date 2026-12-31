@@ -18,13 +18,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use GuzzleHttp\Promise\Create;
 use LogicException;
 use OCA\OpenRegister\Service\Flow\FlowConcurrency;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowConcurrency
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowConcurrency::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowConcurrencyResultCharacterisationTest extends TestCase {
 
 	/**

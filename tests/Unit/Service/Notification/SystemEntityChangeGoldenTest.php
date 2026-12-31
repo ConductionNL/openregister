@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Notifications\Service\Notification\SystemEntityChange;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the comparable form of a fixed set of values, and isReal() on pairs
  * that differ only in bookkeeping, emptiness, order or type.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\SystemEntityChange
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\SystemEntityChange::class)]
 final class SystemEntityChangeGoldenTest extends TestCase {
 
 	/**

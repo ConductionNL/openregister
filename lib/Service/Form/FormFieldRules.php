@@ -108,20 +108,6 @@ class FormFieldRules {
 		'minItems' => -1,
 	];
 
-	/**
-	 * The JSON type of each PHP type a fixed value can have, by get_debug_type().
-	 *
-	 * Anything else is an object, or an array when it is a list.
-	 *
-	 * @var array<string, string>
-	 */
-	private const JSON_TYPES = [
-		'null' => 'null',
-		'bool' => 'boolean',
-		'int' => 'integer',
-		'float' => 'number',
-		'string' => 'string',
-	];
 
 	/**
 	 * Whether the field's type can produce a value of the property's type.
@@ -295,7 +281,7 @@ class FormFieldRules {
 			return true;
 		}
 
-		return $this->acceptsType(type: $this->jsonTypeOf(value: $value), accepts: $accepts);
+		return $this->acceptsType(type: (new JsonValueType())->of(value: $value), accepts: $accepts);
 	}//end fixedValueFits()
 
 	/**
@@ -314,28 +300,40 @@ class FormFieldRules {
 	 */
 	private function isOutsideBounds(mixed $value, array $property): bool {
 		if (is_string($value) === true) {
-			return $this->breaks(measure: mb_strlen($value), low: ($property['minLength'] ?? null), high: ($property['maxLength'] ?? null));
+			return $this->lengthBreaks(value: $value, property: $property);
 		}
 
 		if (is_int($value) === true || is_float($value) === true) {
-			return $this->breaks(measure: $value, low: ($property['minimum'] ?? null), high: ($property['maximum'] ?? null));
+			return $this->breaks(measure: $value, bounds: [($property['minimum'] ?? null), ($property['maximum'] ?? null)]);
 		}
 
 		return false;
 	}//end isOutsideBounds()
 
 	/**
+	 * Whether a string is shorter than `minLength` or longer than `maxLength`.
+	 *
+	 * @param string               $value    The string.
+	 * @param array<string, mixed> $property The schema property.
+	 *
+	 * @return bool
+	 */
+	private function lengthBreaks(string $value, array $property): bool {
+		return $this->breaks(measure: mb_strlen($value), bounds: [($property['minLength'] ?? null), ($property['maxLength'] ?? null)]);
+	}//end lengthBreaks()
+
+	/**
 	 * Whether a measure is below a numeric low bound or above a numeric high bound.
 	 *
-	 * @param int|float $measure The length or the number.
-	 * @param mixed     $low     The lower bound, or anything that is not a number.
-	 * @param mixed     $high    The upper bound, or anything that is not a number.
+	 * @param int|float          $measure The length or the number.
+	 * @param array{mixed, mixed} $bounds  The lower and upper bound; one that is not a number is no bound.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-the-validator-must-report-bounds-and-fixed-values-the-property-refuses
 	 */
-	private function breaks(int|float $measure, mixed $low, mixed $high): bool {
+	private function breaks(int|float $measure, array $bounds): bool {
+		[$low, $high] = $bounds;
 		if (is_numeric($low) === true && $measure < (float) $low) {
 			return true;
 		}
@@ -418,21 +416,6 @@ class FormFieldRules {
 		return ((float) $direction * (float)$fieldBound) > ((float) $direction * (float)$propertyBound);
 	}//end isLooser()
 
-	/**
-	 * The JSON type of a PHP value.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string The JSON type name.
-	 */
-	private function jsonTypeOf(mixed $value): string {
-		$type = (self::JSON_TYPES[get_debug_type($value)] ?? 'object');
-		if (is_array($value) === true && array_is_list($value) === true) {
-			return 'array';
-		}
-
-		return $type;
-	}//end jsonTypeOf()
 
 	/**
 	 * One spelling per format.

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  *
  * ⚠️ SCOPE NAV SELECTORS TO `[data-testid="cn-nav"]` (see app-chrome.spec.ts).
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

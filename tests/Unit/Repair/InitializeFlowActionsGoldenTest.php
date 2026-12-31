@@ -75,7 +75,7 @@ final class InitializeFlowActionsGoldenTest extends TestCase {
 	 * @return OpenRegisterActionAuthService
 	 */
 	private function actionAuth(bool $admin, array $groups): OpenRegisterActionAuthService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->store[$app . '/' . $key] ?? $default)
 		);
@@ -86,7 +86,7 @@ final class InitializeFlowActionsGoldenTest extends TestCase {
 			}
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($admin);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
@@ -106,16 +106,16 @@ final class InitializeFlowActionsGoldenTest extends TestCase {
 		mkdir(directory: $this->appDir . '/lib', permissions: 0777, recursive: true);
 		file_put_contents(filename: $this->appDir . '/lib/actions.seed.json', data: json_encode(value: ['actions' => $actions]));
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appDir);
 
 		$step = new InitializeFlowActions(
 			actionAuth: $this->actionAuth(admin: false, groups: []),
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$this->assertSame(expected: 'Initialize openregister action-authorization matrix (ADR-023)', actual: $step->getName());
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 	}//end runSeed()
 
@@ -129,7 +129,7 @@ final class InitializeFlowActionsGoldenTest extends TestCase {
 	 * @return bool
 	 */
 	private function can(bool $admin, array $groups, string $action): bool {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		return $this->actionAuth(admin: $admin, groups: $groups)->can(user: $user, action: $action);
 

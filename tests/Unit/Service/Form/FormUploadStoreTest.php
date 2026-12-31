@@ -23,24 +23,25 @@ use OCA\OpenRegister\Tests\Unit\Service\Form\Fakes\MemoryAppData;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Issue, refuse, materialise, claim and purge.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormUploadStore
- * @uses \OCA\OpenRegister\Service\File\FilePropertyRules
- * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses \OCA\OpenRegister\Service\Form\FormUploadClaims
- * @uses \OCA\OpenRegister\Service\Form\FormFileStorage
- * @uses \OCA\OpenRegister\Service\Form\FormFinding
- * @uses \OCA\OpenRegister\Service\Form\FormUploadClaim
- * @uses \OCA\OpenRegister\Service\Form\FormUploadPurgeRun
- * @uses \OCA\OpenRegister\Service\Form\FormUploadTarget
- * @uses \OCA\OpenRegister\Service\Form\FormUploadIntake
- * @uses \OCA\OpenRegister\Service\Form\FormUploadPurge
- * @uses \OCA\OpenRegister\Service\Form\FormUploadTokenFiles
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormUploadStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFileStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadPurgeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadPurge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTokenFiles::class)]
 class FormUploadStoreTest extends TestCase {
 
 	private int $now = 1_760_000_000;
@@ -72,7 +73,7 @@ class FormUploadStoreTest extends TestCase {
 			static fn (string $text, array $parameters = []): string => $parameters === [] ? $text : vsprintf($text, $parameters)
 		);
 
-		$this->store = new FormUploadStore(storage: new FormFileStorage(appData: $this->appData, time: $time), temp: $temp, rules: new FilePropertyRules(), l10n: $l10n);
+		$this->store = new FormUploadStore(storage: new FormFileStorage(appData: $this->appData, time: $time), temp: $temp, l10n: $l10n);
 	}//end setUp()
 
 	protected function tearDown(): void {

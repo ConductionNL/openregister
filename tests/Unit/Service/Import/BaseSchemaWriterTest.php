@@ -31,11 +31,14 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCA\OpenRegister\Service\Import\BaseImportRun;
 use OCA\OpenRegister\Service\Import\BaseSchemaWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\BaseSchemaWriter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\BaseSchemaWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class BaseSchemaWriterTest extends TestCase {
 
 	/** @var array<string, mixed>|null */

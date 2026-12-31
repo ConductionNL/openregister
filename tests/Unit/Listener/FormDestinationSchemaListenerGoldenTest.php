@@ -29,7 +29,9 @@ use OCA\OpenRegister\Listener\FormDestinationSchemaListener;
 use OCA\OpenRegister\Service\Form\FormDependentsCheck;
 use OCA\OpenRegister\Service\Form\FormDependentsCheckInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -38,11 +40,10 @@ use stdClass;
 
 /**
  * Pins every call the listener makes on the container, the check and the logger.
- *
- * @covers \OCA\OpenRegister\Listener\FormDestinationSchemaListener
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
  */
+#[CoversClass(\OCA\OpenRegister\Listener\FormDestinationSchemaListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
 class FormDestinationSchemaListenerGoldenTest extends TestCase {
 
 	/**

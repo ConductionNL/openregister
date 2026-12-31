@@ -19,6 +19,8 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\RelationHandlerStores;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -28,19 +30,18 @@ use RuntimeException;
  * Pins bulkLoadRelationshipsBatched(): the 200-id cap, the batches of 50, the
  * index by uuid and id, a failing batch, and the log calls (timings removed),
  * against fixtures/relation-handler-bulk-load-golden.json. UPDATE_GOLDEN=1 rewrites it.
- *
- * @covers \OCA\OpenRegister\Service\Object\RelationHandler
- * @uses   \OCA\OpenRegister\Service\Object\RelationLoadRun
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\RelatedObjectSet
- * @uses \OCA\OpenRegister\Service\Object\RelatedReadFilter
- * @uses \OCA\OpenRegister\Service\Object\RelationHandlerStores
- * @uses \OCA\OpenRegister\Service\Object\RelationLookup
- * @uses \OCA\OpenRegister\Service\Object\RelationTables
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationLoadRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelatedObjectSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelatedReadFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationHandlerStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationTables::class)]
 class RelationHandlerBulkLoadGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/relation-handler-bulk-load-golden.json';
 

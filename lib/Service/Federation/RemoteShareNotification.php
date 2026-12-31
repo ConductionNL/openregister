@@ -100,7 +100,7 @@ class RemoteShareNotification {
 			throw new BadRequestException(['sharedSecret']);
 		}
 
-		$share = $this->shareFor(secret: $secret, providerId: $providerId, direction: $transition['direction']);
+		$share = $this->shareFor(secret: $secret, notified: ['providerId' => $providerId, 'direction' => $transition['direction']]);
 		if (in_array($share->getStatus(), self::FINAL_STATUSES, true) === true) {
 			return $share;
 		}
@@ -116,30 +116,43 @@ class RemoteShareNotification {
 	 * An outgoing share is named by its id here; an incoming one by the id the
 	 * sender gave it.
 	 *
-	 * @param string $secret     The share secret.
-	 * @param string $providerId The id the notification names.
-	 * @param string $direction  The direction the notification concerns.
+	 * @param string                                       $secret   The share secret.
+	 * @param array{providerId: string, direction: string} $notified The id the notification names and the direction it concerns.
 	 *
 	 * @return FederatedShare The share.
 	 *
 	 * @throws AuthenticationFailedException When no such share exists.
 	 */
-	private function shareFor(string $secret, string $providerId, string $direction): FederatedShare {
+	private function shareFor(string $secret, array $notified): FederatedShare {
+		['providerId' => $providerId, 'direction' => $direction] = $notified;
 		try {
 			$share = $this->shareMapper->findByToken(shareToken: $secret);
 		} catch (Throwable $e) {
 			throw new AuthenticationFailedException();
 		}
 
-		$named = (string)$share->getRemoteProviderId();
-		if ($direction === 'outgoing') {
-			$named = (string)$share->getId();
-		}
-
+		$named = self::namedId(share: $share, direction: $direction);
 		if ($share->getDirection() !== $direction || $providerId === '' || hash_equals($named, $providerId) === false) {
 			throw new AuthenticationFailedException();
 		}
 
 		return $share;
 	}//end shareFor()
+
+	/**
+	 * The id a notification must name for this share: our own share id for an outgoing
+	 * share, the id the sender gave for an incoming one.
+	 *
+	 * @param FederatedShare $share     The share.
+	 * @param string         $direction The direction the notification concerns.
+	 *
+	 * @return string The id.
+	 */
+	private static function namedId(FederatedShare $share, string $direction): string {
+		if ($direction === 'outgoing') {
+			return (string)$share->getId();
+		}
+
+		return (string)$share->getRemoteProviderId();
+	}//end namedId()
 }//end class

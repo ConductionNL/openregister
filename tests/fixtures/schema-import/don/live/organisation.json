@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.developer.overheid.nl/schemas/don/organisation",
+  "title": "Organisation",
+  "description": "A government organisation, identified by its TOOI URI",
+  "type": "object",
+  "required": [ "uri" ],
+  "properties": {
+    "uri": {
+      "description": "The TOOI identifier of the organisation",
+      "examples": [
+        "https://identifier.overheid.nl/tooi/id/gemeente/gm0518",
+        "https://identifier.overheid.nl/tooi/id/gemeente/gm0142"
+      ],
+      "type": "string",
+      "format": "uri"
+    },
+    "label": {
+      "description": "The label of the organisation. This is a human-readable name of the organisation, derived from the TOOI identifier.",
+      "examples": [ "gemeente Ambt Delden", "KOOP", "developer.overheid.nl" ],
+      "type": "string"
+    }
+  }
+}

@@ -156,6 +156,7 @@ that both transports are configured on the OpenConnector source.
 - GIVEN any BRP lookup (success or degraded)
 - WHEN the provider or controller writes a log line
 - THEN the log line contains neither the raw BSN nor the request/response body
+- @e2e exclude log content with no screen of its own; asserted by phpunit:Service\Integration\Providers\BrpPersonProviderLogTest::testAFailedLookupIsLoggedWithoutTheBsnOrTheBody (a failure whose error carries the BSN and the body logs one line holding neither) and ::testASuccessfulLookupLogsNothing
 
 ### Requirement: BRP count of residents at an address object
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the transient save message of the file configuration and
  * API token sections: it shows the message with its type and clears the text
  * after three seconds, leaving the type as it was.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 const { stubModule } = require('../../__mocks__/goldenDom.js')
 
 const ICONS = [

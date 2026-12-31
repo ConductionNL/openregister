@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/form-answers-land-in-the-extending-array/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclarationInterface;
  * property: the answer lands as an entry in that array instead. Nothing here
  * knows which app declared it.
  *
- * @spec openspec/changes/form-answers-land-in-the-extending-array/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
  */
 final class ExtendingFormValues {
 
@@ -102,8 +102,7 @@ final class ExtendingFormValues {
 		}
 
 		[$arrayKey, $nameKey, $valueKey] = $keys;
-		$target    = $properties[$arrayKey];
-		$valueType = ($target['items']['properties'][$valueKey]['type'] ?? null);
+		$valueType = ($properties[$arrayKey]['items']['properties'][$valueKey]['type'] ?? null);
 
 		return new self(
 			arrayKey: $arrayKey,
@@ -126,13 +125,24 @@ final class ExtendingFormValues {
 			return null;
 		}
 
-		$keys = [(string)($values['arrayKey'] ?? ''), (string)($values['nameKey'] ?? ''), (string)($values['valueKey'] ?? '')];
+		$keys = self::namedKeys(values: $values);
 		if (in_array('', [$keys[1], $keys[2]], true) === true) {
 			return null;
 		}
 
 		return $keys;
 	}//end declaredKeys()
+
+	/**
+	 * The array, name and value keys an array-mode declaration names; blank for one it leaves out.
+	 *
+	 * @param array<string, mixed> $values The declaration.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function namedKeys(array $values): array {
+		return [(string)($values['arrayKey'] ?? ''), (string)($values['nameKey'] ?? ''), (string)($values['valueKey'] ?? '')];
+	}//end namedKeys()
 
 	/**
 	 * Whether a schema property is declared an array.
@@ -177,7 +187,7 @@ final class ExtendingFormValues {
 				continue;
 			}
 
-			$entries = $this->withEntry(entries: $entries, name: (string)$name, value: $value);
+			$entries = $this->withEntry(entries: $entries, answer: [(string)$name, $value]);
 			unset($object[$name]);
 			$moved = true;
 		}
@@ -208,14 +218,14 @@ final class ExtendingFormValues {
 	/**
 	 * The entries with one answer set.
 	 *
-	 * @param array<int, mixed> $entries The entries so far.
-	 * @param string            $name    The definition name.
-	 * @param mixed             $value   The answer.
+	 * @param array<int, mixed>    $entries The entries so far.
+	 * @param array{string, mixed} $answer  The definition name and the answer.
 	 *
 	 * @return array<int, mixed>
 	 */
-	private function withEntry(array $entries, string $name, mixed $value): array {
-		$value = $this->stored(value: $value);
+	private function withEntry(array $entries, array $answer): array {
+		[$name, $value] = $answer;
+		$value          = $this->stored(value: $value);
 		foreach ($entries as $index => $entry) {
 			if (is_array($entry) === true && ($entry[$this->nameKey] ?? null) === $name) {
 				$entries[$index][$this->valueKey] = $value;

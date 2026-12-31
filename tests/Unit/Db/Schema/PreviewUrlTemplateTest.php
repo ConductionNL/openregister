@@ -27,17 +27,17 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\PreviewUrlTemplate;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\PreviewUrlTemplate
- * @covers \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @covers \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\PreviewUrlTemplate::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 final class PreviewUrlTemplateTest extends TestCase {
 
 	private const TEMPLATE = 'https://www.voorbeeld.nl/preview/{uuid}?versie={version}&token={token}';
@@ -79,7 +79,7 @@ final class PreviewUrlTemplateTest extends TestCase {
 	public function testFillingEncodesEachValue(): void {
 		self::assertSame(
 			'https://www.voorbeeld.nl/preview/9a1e?versie=her%20ziening&token=a%26b',
-			PreviewUrlTemplate::fill(template: self::TEMPLATE, uuid: '9a1e', version: 'her ziening', token: 'a&b')
+			PreviewUrlTemplate::fill(template: self::TEMPLATE, values: ['uuid' => '9a1e', 'version' => 'her ziening', 'token' => 'a&b'])
 		);
 	}
 

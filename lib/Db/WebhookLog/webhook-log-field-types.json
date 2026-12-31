@@ -1,0 +1,16 @@
+{
+    "webhook": "integer",
+    "eventClass": "string",
+    "payload": "string",
+    "url": "string",
+    "method": "string",
+    "success": "boolean",
+    "statusCode": "integer",
+    "requestBody": "string",
+    "responseBody": "string",
+    "errorMessage": "string",
+    "attempt": "integer",
+    "nextRetryAt": "datetime",
+    "created": "datetime",
+    "durationMs": "integer"
+}

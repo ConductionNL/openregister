@@ -349,16 +349,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 			// Stored disabled, owned by nobody personally, in the organisation a new entity gets.
 			$this->definitions()->install(definition: (['uuid' => $uuid] + $this->definition(data: $data, uuid: $uuid)), owner: $row->app);
 			$installed = true;
-			$version   = null;
-			if (($data['publish'] ?? true) === true) {
-				$version = $this->definitions()->publish(uuid: $uuid, shippedUpdate: false);
-			}
-
-			if (($data['enabled'] ?? false) === true) {
-				// Switched on only once published, so it runs the frozen graph.
-				$this->definitions()->update(uuid: $uuid, definition: ['enabled' => true]);
-			}
-
+			$version   = $this->publishAndSwitchOn(uuid: $uuid, data: $data);
 			$entry = ['uuid' => $uuid] + $this->runs()->write(
 				write: new ExampleSetRunsWrite(
 					flowUuid: $uuid,
@@ -377,6 +368,28 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 
 		return ['error' => '', 'entry' => $entry];
 	}//end write()
+
+	/**
+	 * Publish the stored flow unless the fragment says not to, then switch it on when it says so.
+	 *
+	 * @param string               $uuid The stored flow's uuid.
+	 * @param array<string, mixed> $data The row's filled fields (`publish`, `enabled`).
+	 *
+	 * @return int|null The published version, or null when it was not published.
+	 */
+	private function publishAndSwitchOn(string $uuid, array $data): ?int {
+		$version = null;
+		if (($data['publish'] ?? true) === true) {
+			$version = $this->definitions()->publish(uuid: $uuid, shippedUpdate: false);
+		}
+
+		if (($data['enabled'] ?? false) === true) {
+			// Switched on only once published, so it runs the frozen graph.
+			$this->definitions()->update(uuid: $uuid, definition: ['enabled' => true]);
+		}
+
+		return $version;
+	}//end publishAndSwitchOn()
 
 	/**
 	 * A refresh updates a held flow where it is, so its uuid (and the pages that

@@ -14,12 +14,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 use Exception;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\ObjectRetentionHandler
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\ObjectRetentionHandler::class)]
 final class ObjectRetentionHandlerArchivalFailureTest extends TestCase {
 
 	/**

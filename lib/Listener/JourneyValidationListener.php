@@ -41,7 +41,7 @@ use Throwable;
  * attached. An object whose schema or register cannot be read is refused
  * rather than written unchecked.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
  */
 class JourneyValidationListener implements IEventListener {
 
@@ -123,30 +123,66 @@ class JourneyValidationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	protected function validate(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		$schema = $this->schemaSlug(object: $object);
-		if ($schema !== null && $schema !== self::SCHEMA) {
+		if (self::isOtherSchema(schema: $schema) === true) {
 			return;
 		}
 
 		$register = $this->registerSlug(object: $object);
-		if ($schema !== null && $register !== null && $register !== self::REGISTER) {
+		if (self::isOtherRegister(schema: $schema, register: $register) === true) {
 			return;
 		}
 
 		if ($schema === null || $register === null) {
-			$this->refuse(
-				event: $event,
-				message: 'The object could not be checked against the journey rules, so it was not saved: its schema or register could not be read.',
-				findings: []
-			);
+			$this->refuseUnreadable(event: $event);
 			return;
 		}
 
 		$this->judge(event: $event, object: $object);
 	}//end validate()
+
+	/**
+	 * Refuse a write whose schema or register could not be read, so it cannot be checked.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write event.
+	 *
+	 * @return void
+	 */
+	private function refuseUnreadable(ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
+		$this->refuse(
+			event: $event,
+			refusal: [
+				'message' => 'The object could not be checked against the journey rules, so it was not saved: its schema or register could not be read.',
+				'findings' => [],
+			]
+		);
+	}//end refuseUnreadable()
+
+	/**
+	 * Whether the object's schema is known and is not the journey schema.
+	 *
+	 * @param string|null $schema The schema slug, null when it could not be read.
+	 *
+	 * @return bool
+	 */
+	private static function isOtherSchema(string|null $schema): bool {
+		return $schema !== null && $schema !== self::SCHEMA;
+	}//end isOtherSchema()
+
+	/**
+	 * Whether, with both slugs known, the object's register is not the journey register.
+	 *
+	 * @param string|null $schema   The schema slug, null when it could not be read.
+	 * @param string|null $register The register slug, null when it could not be read.
+	 *
+	 * @return bool
+	 */
+	private static function isOtherRegister(string|null $schema, string|null $register): bool {
+		return $schema !== null && $register !== null && $register !== self::REGISTER;
+	}//end isOtherRegister()
 
 	/**
 	 * The slug of the written object's schema: '' when absent or unknown, null when it cannot be read.
@@ -192,22 +228,20 @@ class JourneyValidationListener implements IEventListener {
 
 		$this->refuse(
 			event: $event,
-			message: 'The journey cannot be saved: ' . implode('; ', array_column($findings, 'message')),
-			findings: $findings
+			refusal: ['message' => 'The journey cannot be saved: ' . implode('; ', array_column($findings, 'message')), 'findings' => $findings]
 		);
 	}//end judge()
 
 	/**
 	 * Stop the write with the refusal.
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event    The pre-write event.
-	 * @param string                                  $message  What is wrong.
-	 * @param list<array<string, mixed>>              $findings The findings.
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent                            $event   The pre-write event.
+	 * @param array{message: string, findings: list<array<string, mixed>>} $refusal What is wrong, and the findings behind it.
 	 *
 	 * @return void
 	 */
-	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, string $message, array $findings): void {
-		$event->setErrors(['code' => self::ERROR_CODE, 'message' => $message, 'findings' => $findings]);
+	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $refusal): void {
+		$event->setErrors(['code' => self::ERROR_CODE, 'message' => $refusal['message'], 'findings' => $refusal['findings']]);
 		$event->stopPropagation();
 	}//end refuse()
 

@@ -30,13 +30,13 @@ use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FileDigestMapper
- * @covers \OCA\OpenRegister\Db\FileDigest
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- */
+#[CoversClass(\OCA\OpenRegister\Db\FileDigestMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class FileDigestMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -48,7 +48,12 @@ class FileDigestMapperTest extends TestCase {
 	}//end mapper()
 
 	public function testPublishingAgainClosesEveryOpenRecordButTheNewOne(): void {
-		$closed = $this->mapper()->closeOpenForFile(fileId: 42, moment: new DateTime('2026-11-13 10:00:00'), keepId: 9);
+		$kept = new FileDigest();
+		$kept->setId(9);
+		$kept->setFileId(42);
+		$kept->setPublishedAt(new DateTime('2026-11-13 10:00:00'));
+
+		$closed = $this->mapper()->closeOthersThan(kept: $kept);
 
 		$this->assertSame(1, $closed);
 		$this->assertSame(
@@ -83,7 +88,12 @@ class FileDigestMapperTest extends TestCase {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function testAMismatchIsMarkedOnTheRecordOnlyOnce(): void {
-		$marked = $this->mapper()->flagMismatch(id: 7, moment: new DateTime('2026-11-26 03:00:00'), current: 'abc');
+		$found = new FileDigest();
+		$found->setId(7);
+		$found->setMismatchAt(new DateTime('2026-11-26 03:00:00'));
+		$found->setMismatchSha256('abc');
+
+		$marked = $this->mapper()->flagMismatch(found: $found);
 
 		$this->assertSame(1, $marked);
 		$this->assertSame(

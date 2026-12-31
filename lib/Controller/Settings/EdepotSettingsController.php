@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Controller\Settings;
 use OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchiveTransferConnectionsInterface;
-use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionReportsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -100,9 +100,9 @@ class EdepotSettingsController extends Controller {
 	/**
 	 * Reports connection test outcomes to integriq's connection registry.
 	 *
-	 * @var ConnectionReporterInterface
+	 * @var ConnectionReportsInterface
 	 */
-	private readonly ConnectionReporterInterface $connectionReporter;
+	private readonly ConnectionReportsInterface $connectionReporter;
 
 	/**
 	 * Constructor.
@@ -171,13 +171,8 @@ class EdepotSettingsController extends Controller {
 	 */
 	public function updateEdepotSettings(): JSONResponse {
 		try {
-			$params = $this->request->getParams();
-			$invalid = $this->invalidProfile(sipProfile: ($params['sipProfile'] ?? 'default'));
-			if ($invalid !== null) {
-				return $invalid;
-			}
-
-			$invalid = $this->invalidPackageFormat(params: $params);
+			$params  = $this->request->getParams();
+			$invalid = ($this->invalidProfile(sipProfile: ($params['sipProfile'] ?? 'default')) ?? $this->invalidPackageFormat(params: $params));
 			if ($invalid !== null) {
 				return $invalid;
 			}
@@ -229,7 +224,7 @@ class EdepotSettingsController extends Controller {
 	 *
 	 * @return string `zip` or `bagit`.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+	 * @spec openspec/specs/edepot-bagit-output/spec.md
 	 */
 	private function packageFormat(): string {
 		$format = $this->appConfig->getValueString('openregister', self::CONFIG_KEYS['packageFormat'], self::PACKAGE_FORMATS[0]);
@@ -247,7 +242,7 @@ class EdepotSettingsController extends Controller {
 	 *
 	 * @return JSONResponse|null The rejection, or null when no format or a known one is asked.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+	 * @spec openspec/specs/edepot-bagit-output/spec.md
 	 */
 	private function invalidPackageFormat(array $params): ?JSONResponse {
 		if (isset($params['packageFormat']) === false
@@ -256,17 +251,28 @@ class EdepotSettingsController extends Controller {
 			return null;
 		}
 
-		$requested = gettype($params['packageFormat']);
-		if (is_scalar($params['packageFormat']) === true) {
-			$requested = (string)$params['packageFormat'];
-		}
-
+		$requested = self::requestedFormat(format: $params['packageFormat']);
 		$available = implode(', ', self::PACKAGE_FORMATS);
 		return new JSONResponse(
 			data: ['error' => "Invalid package format '{$requested}'. Available: {$available}"],
 			statusCode: 400
 		);
 	}//end invalidPackageFormat()
+
+	/**
+	 * A requested package format as text for an error: the value when scalar, else its type.
+	 *
+	 * @param mixed $format The requested format.
+	 *
+	 * @return string
+	 */
+	private static function requestedFormat(mixed $format): string {
+		if (is_scalar($format) === true) {
+			return (string)$format;
+		}
+
+		return gettype($format);
+	}//end requestedFormat()
 
 	/**
 	 * Save every setting the request carries, skipping masked values so secrets are not overwritten with '***'.

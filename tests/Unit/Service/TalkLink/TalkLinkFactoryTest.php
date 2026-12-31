@@ -10,13 +10,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\TalkLink;
 use DateTime;
 use OCA\OpenRegister\Db\TalkLink;
 use OCA\OpenRegister\Service\TalkLink\TalkLinkFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\TalkLink\TalkLinkFactory
- * @uses   \OCA\OpenRegister\Db\TalkLink
- * @uses \OCA\OpenRegister\Db\TalkLink
- */
+#[CoversClass(\OCA\OpenRegister\Service\TalkLink\TalkLinkFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TalkLink::class)]
 class TalkLinkFactoryTest extends TestCase {
 
 	public function testNewLinkCarriesObjectRoomCacheAndLinker(): void {

@@ -118,19 +118,19 @@ scheme MAY declare an exclusive group, and an object holding two concepts
 of one group SHALL be refused.
 
 #### Scenario: a retired value keeps working on old records
-@e2e exclude an HTTP contract (an expired concept still resolves with its label on object read and is left out of GET /api/vocabulary/options) with no screen of its own
 
 - **GIVEN** a concept whose `validUntil` has passed and an object saved with it last year
 - **WHEN** the object is read and the property's options are read
 - **THEN** the object still resolves the concept with its label
 - **AND** the options do not offer it
+- @e2e exclude a save-time guard and an options read with no screen of their own; asserted by phpunit:Service\Vocabulary\CodedValueGuardTest::testARetiredValueIsAbsentFromTheOptionsAndStillResolves
 
 #### Scenario: a retired value cannot be written today
-@e2e exclude a validation rule (422 naming the concept and its validity window when an expired concept is saved on an object) with no screen of its own
 
 - **GIVEN** the same concept
 - **WHEN** a new object is saved with it
 - **THEN** the save fails with 422 naming the concept and its window
+- @e2e exclude a save-time guard with no screen of its own; asserted by phpunit:Service\Vocabulary\CodedValueGuardTest::testARetiredValueCannotBeWrittenToday (422, the concept and its window) and ::testTheSameValueIsAcceptedInsideItsWindow
 
 #### Scenario: a list item carries its own fields
 @e2e exclude an import rule (a concept missing a field its scheme declares is reported invalid, naming the field); no screen exists yet for vocabulary import
@@ -140,11 +140,11 @@ of one group SHALL be refused.
 - **THEN** the import reports that concept as invalid, naming `grondslag`
 
 #### Scenario: two concepts of one exclusive group are refused
-@e2e exclude a validation rule (422 naming the group and both concepts when an object holds two concepts of one exclusive group) with no screen of its own
 
 - **GIVEN** a scheme with concepts `spoed` and `regulier` in one exclusive group
 - **WHEN** an object is saved holding both
 - **THEN** the save fails with 422 naming the group and both concepts
+- @e2e exclude a save-time guard with no screen of its own; asserted by phpunit:Service\Vocabulary\CodedValueGuardTest::testTwoConceptsOfOneExclusiveGroupAreRefused (names the property and both concepts) and Service\Vocabulary\CodedValueRefusalsExclusiveGroupTest::testEachBranchMatchesTheGolden
 
 ### Requirement: A property uses the hierarchy, the context and the weights (REQ-CLH-002)
 
@@ -158,18 +158,17 @@ declare a score rolled up from the weights of the concepts it holds,
 evaluated by the calculation engine.
 
 #### Scenario: filtering by a branch finds the leaves
-@e2e exclude a query rule (a filter on a concept branch matches objects holding a narrower concept); no screen exists yet for filtering the object list by concept branch
 
 - **GIVEN** a scheme where `vergunning` is broader of `kapvergunning` and objects holding the narrower concept
 - **WHEN** the object list is filtered on the branch `vergunning`
 - **THEN** the objects holding `kapvergunning` are returned
 
 #### Scenario: one property serves two case types with different values
-@e2e exclude an HTTP contract (GET /api/vocabulary/options narrowed by the value of a context property such as zaaktype) with no screen of its own
 
 - **GIVEN** a property whose option subset is bound to the value of `zaaktype`
 - **WHEN** the options are read for `zaaktype: bezwaar` and for `zaaktype: melding`
 - **THEN** each read returns only its own subset
+- @e2e exclude an options read with no screen of its own; asserted by phpunit:Service\Vocabulary\CodedValueGuardTest::testOnePropertyServesTwoCaseTypesWithDifferentValues
 
 #### Scenario: a leaf rule refuses a broader value
 @e2e exclude a validation rule (422 naming the concept when a leaf-only property is saved with a concept that has narrower concepts) with no screen of its own
@@ -194,18 +193,18 @@ name how many objects hold it. A concept nothing holds, and that the product
 does not define, SHALL stay deletable.
 
 #### Scenario: a system-defined value cannot be deleted
-@e2e exclude an HTTP contract (DELETE /api/objects/{id} of a system-defined concept is refused, pointing at the validity window) with no screen of its own
 
 - **GIVEN** a concept marked as system-defined
 - **WHEN** it is deleted through the objects API
 - **THEN** the delete is refused and the message points at the validity window
+- @e2e exclude the refusal is asserted below the objects API, with no screen of its own: phpunit:Service\Vocabulary\ConceptDeleteGuardTest::testASystemDefinedValueCannotBeDeleted (the guard flags it and its message points at the validity window)
 
 #### Scenario: a value in use cannot be deleted, and the refusal names the count
-@e2e exclude an HTTP contract (DELETE /api/objects/{id} of a concept objects still hold is refused, naming the holder count) with no screen of its own
 
 - **GIVEN** a concept and objects holding it
 - **WHEN** it is deleted through the objects API
 - **THEN** the delete is refused naming how many objects hold it
+- @e2e exclude the refusal is asserted below the objects API, with no screen of its own: phpunit:Service\Vocabulary\ConceptDeleteGuardTest::testAValueInUseIsCountedOnlyWhereItCouldBeHeld (the count) and Service\Vocabulary\ConceptDeleteGuardRefusalTest::testInUseMessageNamesWhereTheValueIsHeld (the message names the total)
 
 #### Scenario: a value nothing holds stays deletable
 
@@ -289,6 +288,7 @@ can never be filled correctly.
 - **THEN** the save fails with 422 naming the property
 
 #### Scenario: a scheme is a valid source
+@e2e exclude a validation rule with no screen of its own; asserted by phpunit:Service\Schemas\PropertyValidatorHandlerTest::testAConceptSchemeWithoutAnEnumIsAValidSource (a property naming a scheme in `x-openregister-concepts` with no `enum` passes the save-time property check)
 
 - **GIVEN** the same property with `x-openregister-concepts` naming a scheme and no `enum`
 - **WHEN** the schema is saved

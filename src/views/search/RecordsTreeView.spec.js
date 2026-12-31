@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,8 +6,9 @@
  * context: the roots load first, a branch loads when it opens and only then,
  * choosing a record opens it, and going back reopens what was open.
  *
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
+
 import axios from '@nextcloud/axios'
 import RecordsTreeView from './RecordsTreeView.vue'
 import { rememberBranches } from '../../services/recordsTree.js'

@@ -1,4 +1,4 @@
-/**
+/*!
  * The delete-source confirm dialog: it renders only while open, deletes a copy
  * of the selected source, shows the outcome and closes after success.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import DeleteSource from './DeleteSource.vue'
 import { navigationStore, sourceStore } from '../../store/store.js'

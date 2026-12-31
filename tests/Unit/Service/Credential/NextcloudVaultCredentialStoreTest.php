@@ -25,11 +25,10 @@ use OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ICredentialsManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore::class)]
 class NextcloudVaultCredentialStoreTest extends TestCase {
 	/** @var ICredentialsManager&\PHPUnit\Framework\MockObject\MockObject */
 	private $vault;
@@ -123,6 +122,11 @@ class NextcloudVaultCredentialStoreTest extends TestCase {
 		$this->store->put('uuid-1', 'sekret', 'personal');
 	}
 
+	/**
+	 * An organisation-scoped secret is kept under the reserved system identity, whoever writes it.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-a-rotation-stays-in-the-scope-the-credential-was-minted-with
+	 */
 	public function testOrganisationScopePutStoresUnderSystemIdentity(): void {
 		// The reserved system identity is the empty-string user — never 'alice'.
 		$this->vault->expects($this->once())

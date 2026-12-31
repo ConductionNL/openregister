@@ -40,6 +40,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Oas;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement;
+
 /**
  * Builds RFC 7807 problem-details response payloads.
  *
@@ -48,7 +51,7 @@ namespace OCA\OpenRegister\Service\Oas;
  */
 class ProblemDetailsBuilder implements ProblemDetailsBuilderInterface {
 
-	public const DEFAULT_TYPE = 'about:blank';
+	public const DEFAULT_TYPE = ProblemDescription::DEFAULT_TYPE;
 
 	/**
 	 * Build a problem document from a stated problem.
@@ -57,7 +60,7 @@ class ProblemDetailsBuilder implements ProblemDetailsBuilderInterface {
 	 *
 	 * @return array<string, mixed> The problem-json payload.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-10
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	#[\Override]
 	public function build(ProblemStatement $statement): array {
@@ -126,7 +129,7 @@ class ProblemDetailsBuilder implements ProblemDetailsBuilderInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-10
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	#[\Override]
 	public function validationFailed(array $errors, ProblemDescription $description = new ProblemDescription()): array {
@@ -149,7 +152,7 @@ class ProblemDetailsBuilder implements ProblemDetailsBuilderInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-10
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function notFound(string $detail = '', string $instance = ''): array {
 		return $this->build(
@@ -170,7 +173,7 @@ class ProblemDetailsBuilder implements ProblemDetailsBuilderInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-10
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function conflict(string $detail = '', string $instance = ''): array {
 		return $this->build(

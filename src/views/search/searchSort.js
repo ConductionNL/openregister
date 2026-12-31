@@ -1,4 +1,4 @@
-/**
+/*!
  * The Tables page's column sort as the object list query reads it.
  *
  * A header click used to be stored as `sortKey` / `sortOrder` in the search

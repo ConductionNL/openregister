@@ -88,19 +88,30 @@ class FlowRunSubjectRecorder {
 			return;
 		}
 
+		$this->recordOn(run: $run, claim: $claim);
+	}//end record()
+
+	/**
+	 * Record a claim on a run and save it, logging instead of failing.
+	 *
+	 * @param FlowRun          $run   The run.
+	 * @param FlowSubjectClaim $claim The role and the object.
+	 *
+	 * @return void
+	 */
+	private function recordOn(FlowRun $run, FlowSubjectClaim $claim): void {
 		try {
 			$this->subjects->record(run: $run, claim: $claim);
 			$this->runs->update($run);
 		} catch (Throwable $e) {
 			// See the class docblock: the work already landed.
 			$this->logger->warning(
-				message: '[FlowRunSubjectRecorder] Could not record "' . $role . '" on run "'
+				message: '[FlowRunSubjectRecorder] Could not record "' . trim($claim->role) . '" on run "'
 					. (string)$run->getUuid() . '": ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-
-	}//end record()
+	}//end recordOn()
 
 	/**
 	 * Record the one object a step acted on, under the role it named.
@@ -141,16 +152,26 @@ class FlowRunSubjectRecorder {
 			return;
 		}
 
-		$runUuid = trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		$this->logAmbiguous(context: $context, candidates: $candidates);
+	}//end recordOne()
 
+	/**
+	 * Log a step that acted on more than one object under a role that names one.
+	 *
+	 * @param array                 $context    The run context.
+	 * @param FlowSubjectCandidates $candidates The role and the objects acted on.
+	 *
+	 * @return void
+	 */
+	private function logAmbiguous(array $context, FlowSubjectCandidates $candidates): void {
+		$runUuid = trim((string)($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 		$this->logger->info(
 			message: '[FlowRunSubjectRecorder] A step on run "' . $runUuid . '" records its object as "'
-				. $role . '" but acted on ' . (string)count($candidates->uuids) . ' of them, so nothing was recorded. '
+				. trim($candidates->role) . '" but acted on ' . (string)count($candidates->uuids) . ' of them, so nothing was recorded. '
 				. 'A subject role names one object; act on one per step, or split the step.',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $runUuid]
 		);
-
-	}//end recordOne()
+	}//end logAmbiguous()
 
 	/**
 	 * The run a context belongs to, or null when it cannot be read.
@@ -162,7 +183,7 @@ class FlowRunSubjectRecorder {
 	 * @spec openspec/specs/flow-run-subjects/spec.md
 	 */
 	public function runFor(array $context): ?FlowRun {
-		$runUuid = trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		$runUuid = trim((string)($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 		if ($runUuid === '') {
 			return null;
 		}

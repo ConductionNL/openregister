@@ -88,7 +88,7 @@ class ReportJsonCache {
 	public function key(array $template, ReportPeriod $period): string {
 		$reader = $this->userSession->getUser()?->getUID() ?? '';
 
-		return hash('sha256', json_encode([$reader, $template, $period->from, $period->to], JSON_THROW_ON_ERROR));
+		return hash('sha256', json_encode([$reader, $template, $period->from, $period->to, $period->fromMoment, $period->toMoment], JSON_THROW_ON_ERROR));
 	}//end key()
 
 	/**

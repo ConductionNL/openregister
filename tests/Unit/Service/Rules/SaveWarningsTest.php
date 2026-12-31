@@ -38,34 +38,35 @@ use OCA\OpenRegister\Service\Rules\SaveWarnings;
 use OCA\OpenRegister\Service\Rules\Support\AdministeredValidationChecks;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\Rules\SaveWarnings
- * @covers \OCA\OpenRegister\Service\Rules\AdministeredValidationEnforcer
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @uses \OCA\OpenRegister\Service\Rules\AdministeredValidationRunLog
- * @uses \OCA\OpenRegister\Service\Rules\AdministeredValidations
- * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
- * @uses \OCA\OpenRegister\Service\Rules\Support\AdministeredValidationChecks
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Rules\ConditionEvaluation
- * @uses \OCA\OpenRegister\Service\Rules\RuleDescriptor
- * @uses \OCA\OpenRegister\Service\Rules\RuleRunSubject
- * @uses \OCA\OpenRegister\Service\Rules\RuleTrace
- * @uses \OCA\OpenRegister\Service\Rules\TransitionDocument
- * @uses \OCA\OpenRegister\Service\Rules\ValidatedWrite
- * @uses \OCA\OpenRegister\Service\Rules\ValidationInput
- * @uses \OCA\OpenRegister\Service\Rules\ValidationVerdict
- *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\SaveWarnings::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rules\AdministeredValidationEnforcer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\AdministeredValidationRunLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\AdministeredValidations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\Support\AdministeredValidationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleRunSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleTrace::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\TransitionDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ValidatedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ValidationInput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ValidationVerdict::class)]
 class SaveWarningsTest extends TestCase {
 
 	public function testDrainHandsOverInOrderAndForgets(): void {

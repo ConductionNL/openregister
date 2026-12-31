@@ -107,7 +107,7 @@ final class ShellUserReads {
 	 *
 	 * @return array{values: object}|null The carried preferences, or null past the cap.
 	 *
-	 * @spec openspec/changes/user-preferences-in-the-page/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
+	 * @spec openspec/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
 	 */
 	private function userPreferences(IUser $user): array|null {
 		$values = $this->storedPreferences(uid: $user->getUID());

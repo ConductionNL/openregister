@@ -50,6 +50,8 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -57,22 +59,21 @@ use stdClass;
 
 /**
  * RbacCollaborators, AuditTrailCollaborators, TenancyCollaborators and PropertyAccessCollaborators::fieldEncryptionFrom.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\RbacCollaborators
- * @covers \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
- * @covers \OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories
- * @covers \OCA\OpenRegister\Service\Audit\AuditTrailContainerReads
- * @covers \OCA\OpenRegister\Service\TenancyCollaborators
- * @covers \OCA\OpenRegister\Service\PropertyAccessCollaborators
- * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Audit\PurposeAttribution
- * @uses \OCA\OpenRegister\Service\Audit\TokenAttribution
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\SchemaManageGate
- * @uses \OCA\OpenRegister\Service\SharedMasterDataService
- * @uses \OCA\OpenRegister\Service\TenantLogRedactor
- * @uses \OCA\OpenRegister\Db\AuditTrail
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PropertyAccessCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TokenAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaManageGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedMasterDataService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class CollaboratorFactoriesTest extends TestCase {
 
 	/**

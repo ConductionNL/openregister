@@ -26,14 +26,14 @@ use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries;
 use OCA\OpenRegister\Tests\Unit\Db\RecordsQueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries
- * @uses   \OCA\OpenRegister\Db\EmailLink
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EmailLinkAccountQueriesTest extends TestCase {
 	use RecordsQueries;
 
@@ -71,7 +71,7 @@ class EmailLinkAccountQueriesTest extends TestCase {
 	}
 
 	public function testRepointToMessageWritesIdAndUid(): void {
-		$this->assertSame(1, (new EmailLinkAccountQueries(db: $this->recordingDb()))->repointToMessage(7, 91, '15'));
+		$this->assertSame(1, (new EmailLinkAccountQueries(db: $this->recordingDb()))->repointToMessage(linkId: 7, copy: ['id' => 91, 'uid' => '15']));
 		$this->assertSame(
 			'update(openregister_email_links) set(mail_message_id, :p0) set(mail_message_uid, :p1) where(eq(id, :p2)) executeStatement()',
 			$this->sql()

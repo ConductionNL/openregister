@@ -51,15 +51,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ObjectCollectionsControllerTest extends TestCase {
 
 	/**
@@ -164,6 +155,29 @@ class ObjectCollectionsControllerTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['results' => [['id' => 12, 'name' => 'Dossier', 'members' => []]]], $response->getData());
+	}
+
+	/**
+	 * An updater's removal goes to the membership's remove, never its add, and answers the collections after it.
+	 *
+	 * @return void
+	 */
+	public function testARemovalAnswersTheCollectionsAfterTheChange(): void {
+		$caller = $this->createMock(IUser::class);
+		$object = new ObjectEntity();
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->once())->method('find')->with('case-1', $this->isInstanceOf(ObjectFindOptions::class), true, true)->willReturn($object);
+		$membership = $this->createMock(ObjectMembership::class);
+		$membership->expects($this->once())->method('remove')->with($object, 12, $caller)->willReturn(ObjectMembership::CHANGED);
+		$membership->expects($this->never())->method('add');
+		$collections = $this->createMock(ObjectCollections::class);
+		$collections->expects($this->once())->method('forObject')->with($object, $caller)->willReturn([]);
+
+		$response = $this->controller(objects: $objects, collections: $collections, caller: $caller, membership: $membership)
+			->destroy(register: 'zaken', schema: 'zaak', id: 'case-1', collectionId: 12);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['results' => []], $response->getData());
 	}
 
 	/**

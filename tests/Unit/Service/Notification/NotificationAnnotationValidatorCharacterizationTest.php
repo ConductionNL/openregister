@@ -27,8 +27,6 @@ use PHPUnit\Framework\TestCase;
  * Pins the exact error list, in order, for a corpus that reaches every branch
  * of the annotation validator. The expected lists live in
  * `fixtures/notification-annotation-validator-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator
  */
 class NotificationAnnotationValidatorCharacterizationTest extends TestCase {
 

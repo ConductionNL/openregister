@@ -27,17 +27,18 @@ use OCA\OpenRegister\Search\Service\Geo\GeoFilterParser;
 use OCA\OpenRegister\Search\Service\Geo\GeoFilterParserInterface;
 use OCA\OpenRegister\Search\Service\Geo\GeoSpatialEvaluator;
 use OCA\OpenRegister\Search\Service\Geo\SpatialFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Delegation to the parser and the post-filter, the real primitives end to end, and the binding.
- *
- * @covers \OCA\OpenRegister\Search\Service\Geo\SpatialFilter
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoFilter
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoFilterApplier
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoFilterParser
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoSpatialEvaluator
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Geo\SpatialFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoFilterApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoSpatialEvaluator::class)]
 class SpatialFilterTest extends TestCase {
 
 	/**
@@ -126,7 +127,7 @@ class SpatialFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchBindsTheCorePort(): void {
-		$this->assertSame(SpatialFilter::class, SearchWiring::BINDINGS[SpatialFilterInterface::class] ?? null);
+		$this->assertSame(SpatialFilter::class, SearchWiring::bindings()[SpatialFilterInterface::class] ?? null);
 		$this->assertContains(SpatialFilterInterface::class, class_implements(SpatialFilter::class));
 	}//end testSearchBindsTheCorePort()
 }//end class

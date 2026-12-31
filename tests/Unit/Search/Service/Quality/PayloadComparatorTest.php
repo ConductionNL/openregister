@@ -22,16 +22,17 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Quality;
 
 use OCA\OpenRegister\Search\Service\Quality\PayloadComparator;
 use OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reading dotted paths out of two payloads, building blocking tokens and
  * fingerprints from them, and the weighted score of a pair.
- *
- * @covers \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
- * @uses   \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
- * @uses   \OCA\OpenRegister\Search\Service\Quality\ComparedValues
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\PayloadComparator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\ComparedValues::class)]
 class PayloadComparatorTest extends TestCase {
 
 	private PayloadComparator $comparator;

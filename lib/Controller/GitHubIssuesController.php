@@ -106,7 +106,7 @@ class GitHubIssuesController extends Controller {
 	 * @param IRequest $request Current HTTP request
 	 * @param GitHubIssuesControllerServices $services The git hub issues controller services.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -133,10 +133,10 @@ class GitHubIssuesController extends Controller {
 	 * @no-admin-idor-exempt Guarded downstream: GitHubGuards::enforceRepoAllowlist restricts the caller-supplied repo to the
 	 *   admin-configured allowlist (plus feature-flag and rate-limit); takes no OpenRegister object id.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-5
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-7
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-9
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -289,11 +289,11 @@ class GitHubIssuesController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-7
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-8
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-9
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
@@ -314,7 +314,7 @@ class GitHubIssuesController extends Controller {
 	 *
 	 * @return array<callable(): ?JSONResponse> Ordered guard closures.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-5
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function readGuardPipeline(GitHubIssueListing $listing, ?array $labels): array {
 		return [
@@ -337,7 +337,7 @@ class GitHubIssuesController extends Controller {
 	 *
 	 * @return string Cache key (no PII, no token, no user identifier)
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-5
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function buildReadCacheKey(GitHubIssueListing $listing, ?array $labels): string {
 		$key = 'list:' . $listing->repo . ':' . $listing->state . ':' . $listing->sort . ':' . $listing->perPage;
