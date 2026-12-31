@@ -244,3 +244,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T11:02:14Z cc-6 end ConductionNL/learniq#3614 nine slice PRs (#4514,#4515,#4517,#4518,#4519,#4521,#4522,#4523,#4524,#4525) linking scenarios to existing tests; reviews: openregister#23075, keepiq#3206 approved
 - 2026-12-31T11:02:14Z cc-6 run-end 47m reason:other: 45 minutes used stories:ConductionNL/learniq#3614
 2026-12-31T12:16:42Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T12:51:13Z cc-6 end ConductionNL/launchpad#5359 merged main into the promotion (conflict fix pushed, defa42bc); FIXED verdict refused by the safety check, review unclaimed; approved launchpad#5355, integriq#6205, hermiq#3235, hermiq#3238, decidiq#3653, openregister#23132; CHANGES on pipelinq#6540, hermiq#3240
+- 2026-12-31T12:51:13Z cc-6 run-end 44m reason:other: auto mode refused the review post on launchpad#5359 stories:none
