@@ -454,6 +454,7 @@ When an object's retention period expires and its archivering status permits des
 - **AND** the system MUST restrict processing to archival purposes only
 - **AND** the object MUST be flagged as `avgRetentionExpired: true, archiefRetentionActive: true`
 - **AND** access MUST be limited to users with archival roles
+- @e2e exclude in part: behaviour with no screen of its own; that the object is kept and the conflict reported under RETENTION_CLOCKS_DISAGREE is asserted by phpunit:Service\AvgRetentionClockDisagreementScenarioTest::testAnObjectWhoseArchivalClockStillRunsIsKeptAndTheConflictReported (the `avgRetentionExpired` and `archiefRetentionActive` flags and the archival-role access limit are not asserted there)
 
 #### Scenario: Pseudonymization on partial retention expiry
 - **GIVEN** verwerkingsactiviteit `Statistisch onderzoek` requires data retention for 20 years but PII retention for only 2 years
