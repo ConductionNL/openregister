@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -122,6 +123,33 @@ class ObjectServiceRunAsTest extends TestCase {
 
 		$this->assertSame('alice', $seen);
 	}//end testTheCallableRunsAsTheNamedUser()
+
+	/**
+	 * Inside a system scope, a named-user scope reads as that user only: the
+	 * read checks see the named user and no system bypass, and the outer
+	 * scope's access is back once the named scope ends.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/delegated-identity/spec.md
+	 */
+	public function testANamedScopeDoesNotKeepTheAccessOfTheScopeAroundIt(): void {
+		$system = new SystemOperationContext();
+
+		[$inside, $after] = $system->run(
+			function () use ($system): array {
+				$inside = $this->service->runAs(
+					$this->user('alice'),
+					fn (): array => ['subject' => $this->current?->getUID(), 'system' => $system->isActive()]
+				);
+
+				return [$inside, $system->isActive()];
+			}
+		);
+
+		$this->assertSame(['subject' => 'alice', 'system' => false], $inside);
+		$this->assertTrue($after, 'the outer system scope is back after the named scope');
+	}//end testANamedScopeDoesNotKeepTheAccessOfTheScopeAroundIt()
 
 	/**
 	 * The callable's return value is passed through.
