@@ -114,16 +114,27 @@ class AuditTrailExportJob extends RecordedQueuedJob {
 			throw new RuntimeException('An audit export job carries no requester.');
 		}
 
-		$collected = $this->source->pageQuery->collect(
-			criteria: new AuditTrailCriteria(filters: (array)($argument['filters'] ?? []), search: ($argument['search'] ?? null)),
-			ceiling: self::JOB_LIMIT
-		);
+		$collected = $this->collect(argument: $argument);
 		$file = $this->render(argument: $argument, collected: $collected);
 		$this->exportFolderOf(actor: $actor)->newFile($file['filename'], $file['content']);
 		$this->notifyRequester(actor: $actor, subject: $this->subjectOf(filename: $file['filename'], collected: $collected));
 
 		return self::FOLDER . '/' . $file['filename'];
 	}//end deliver()
+
+	/**
+	 * Select the rows the job's filters and search name, up to the job limit.
+	 *
+	 * @param array<string, mixed> $argument The job argument.
+	 *
+	 * @return array{results: array, truncated: bool} The selected rows.
+	 */
+	private function collect(array $argument): array {
+		return $this->source->pageQuery->collect(
+			criteria: new AuditTrailCriteria(filters: (array)($argument['filters'] ?? []), search: ($argument['search'] ?? null)),
+			ceiling: self::JOB_LIMIT
+		);
+	}//end collect()
 
 	/**
 	 * Render the collected rows in the requested format, the filename marked when the rows were cut.

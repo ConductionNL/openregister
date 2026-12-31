@@ -22,22 +22,23 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\AccessLink;
-use OCA\OpenRegister\Db\AccessLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLink;
+use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
  * Checks, mints, proves and deletes the access links of an example set.
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
  */
 class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	/**
@@ -62,7 +63,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	#[\Override]
 	public function part(): string {
@@ -74,7 +75,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	#[\Override]
 	public function noun(): string {
@@ -89,7 +90,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	#[\Override]
 	public function refusal(array $data, array $users): string {
@@ -134,7 +135,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	#[\Override]
 	protected function refusalIn(FilledRow $row, array $context): string {
@@ -152,7 +153,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 			return 'an access link needs an expiry (expiresAt)';
 		}
 
-		return $this->dateRefusal(field: 'expiresAt', value: $data['expiresAt'], context: $context, isEnd: true);
+		return $this->dateRefusal(field: 'expiresAt', date: new ExampleSetDate(value: $data['expiresAt'], notBefore: ($context['today'] ?? null)));
 	}//end refusalIn()
 
 	/**
@@ -162,7 +163,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @return array{error: string, entry: array{id: int, uuid: string, object: string}|null} The record entry, or why the mint failed.
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	#[\Override]
 	public function write(ExampleSetRow $row): array {
@@ -184,13 +185,13 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	#[\Override]
 	public function lost(array $entry): bool {
-		$link = $this->held(entry: $entry);
+		$link = $this->link(entry: $entry);
 
-		return $link === null || $link->getRevokedAt() !== null;
+		return $link === null || $link->revoked === true;
 	}//end lost()
 
 	/**
@@ -200,7 +201,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @return string `removed` (also when it was already gone) or `failed`.
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	#[\Override]
 	public function revert(array $entry): string {
@@ -209,12 +210,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 		}
 
 		try {
-			$link = $this->mapper()->findById(id: (int) ($entry['id'] ?? 0));
-			if ($link === null || $link->getUuid() !== (string) ($entry['uuid'] ?? '')) {
-				return 'removed';
-			}
-
-			$this->mapper()->delete($link);
+			$this->held()->removeLink(id: (int) ($entry['id'] ?? 0), uuid: (string) ($entry['uuid'] ?? ''));
 		} catch (Throwable) {
 			return 'failed';
 		}
@@ -231,7 +227,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @return array<string, array{id: int, uuid: string, url: string}>
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
 	 */
 	public function placeholders(array $fragment, ?array $record): array {
 		$links = [];
@@ -263,15 +259,15 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 			return null;
 		}
 
-		$link = $this->held(entry: $entry);
+		$link = $this->link(entry: $entry);
 		if ($link === null) {
 			return null;
 		}
 
 		return [
-			'id'   => (int) $link->getId(),
-			'uuid' => (string) $link->getUuid(),
-			'url'  => $this->minter()->url(anchor: (string) $link->getAnchor()),
+			'id'   => $link->id,
+			'uuid' => $link->uuid,
+			'url'  => $link->url,
 		];
 	}//end minted()
 
@@ -295,25 +291,19 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	}//end standIn()
 
 	/**
-	 * The live row of a recorded link, or null when there is none under its id and uuid.
+	 * The live link of a recorded entry, or null when there is none under its id and uuid.
 	 *
 	 * @param array<string, mixed> $entry A record entry from write().
 	 *
-	 * @return AccessLink|null
+	 * @return HeldAccessLink|null
 	 */
-	private function held(array $entry): ?AccessLink {
+	private function link(array $entry): ?HeldAccessLink {
 		try {
-			$link = $this->mapper()->findById(id: (int) ($entry['id'] ?? 0));
+			return $this->held()->heldLink(id: (int) ($entry['id'] ?? 0), uuid: (string) ($entry['uuid'] ?? ''));
 		} catch (Throwable) {
 			return null;
 		}
-
-		if ($link === null || $link->getUuid() !== (string) ($entry['uuid'] ?? '')) {
-			return null;
-		}
-
-		return $link;
-	}//end held()
+	}//end link()
 
 	/**
 	 * Why declared capabilities cannot be minted, or ''.
@@ -328,8 +318,8 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 		}
 
 		foreach ($capabilities as $capability) {
-			if (is_string($capability) === false || in_array($capability, AccessLink::CAPABILITIES, true) === false) {
-				return 'capability '.(string) json_encode($capability).' is not one of '.implode(', ', AccessLink::CAPABILITIES);
+			if (is_string($capability) === false || in_array($capability, AccessLinkInterface::CAPABILITIES, true) === false) {
+				return 'capability '.(string) json_encode($capability).' is not one of '.implode(', ', AccessLinkInterface::CAPABILITIES);
 			}
 		}
 
@@ -337,22 +327,22 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	}//end capabilitiesRefusal()
 
 	/**
-	 * The minter of this set's links, over the same container.
+	 * The step that mints a link.
 	 *
-	 * @return ExampleSetLinkMint
+	 * @return ExampleSetAccessLinkMint
 	 */
-	private function minter(): ExampleSetLinkMint {
-		return new ExampleSetLinkMint(container: $this->container);
+	private function minter(): ExampleSetAccessLinkMint {
+		return new ExampleSetAccessLinkMint(container: $this->container);
 	}//end minter()
 
 	/**
-	 * The link mapper.
+	 * The stored links, by id and uuid.
 	 *
-	 * @return AccessLinkMapperInterface
+	 * @return HeldAccessLinksInterface
 	 */
-	private function mapper(): AccessLinkMapperInterface {
-		return $this->container->get(AccessLinkMapperInterface::class);
-	}//end mapper()
+	private function held(): HeldAccessLinksInterface {
+		return $this->container->get(HeldAccessLinksInterface::class);
+	}//end held()
 
 	/**
 	 * The scope that runs a call as a cast account.

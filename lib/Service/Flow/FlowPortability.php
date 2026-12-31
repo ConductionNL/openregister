@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Psr\Log\LoggerInterface;
@@ -44,7 +45,7 @@ use Throwable;
  * the document format, the listing query and the version and flow types in one place; splitting it moves the
  * coupling to a caller rather than removing it.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 class FlowPortability {
 
@@ -62,21 +63,37 @@ class FlowPortability {
 	private const EXPORT_LIMIT = 1000;
 
 	/**
+	 * Matches an imported flow to one of the caller's flows.
+	 *
+	 * @var FlowImportMatcher
+	 */
+	private readonly FlowImportMatcher $matcher;
+
+	/**
+	 * Writes the flows a step names as their slugs on export.
+	 *
+	 * @var FlowReferences
+	 */
+	private readonly FlowReferences $references;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FlowService                 $flows    Reads and writes flows as the caller.
-	 * @param FlowImportDrafts            $drafts   Lists a flow's versions; opens a draft and saves onto it, all or nothing.
-	 * @param FlowImportMatcher           $matcher    Matches an imported flow to one of the caller's flows.
-	 * @param LoggerInterface             $logger     Logs what an import did.
-	 * @param FlowReferences              $references Writes the flows a step names as their slugs on export.
+	 * The matcher and the reference writer only read flows through the mapper, so the service builds them itself.
+	 *
+	 * @param FlowServiceInterface $flows  Reads and writes flows as the caller.
+	 * @param FlowImportDrafts     $drafts Lists a flow's versions; opens a draft and saves onto it, all or nothing.
+	 * @param FlowMapperInterface  $mapper Finds flows by slug, for matching an import and writing references as slugs.
+	 * @param LoggerInterface      $logger Logs what an import did.
 	 */
 	public function __construct(
-		private readonly FlowService $flows,
+		private readonly FlowServiceInterface $flows,
 		private readonly FlowImportDrafts $drafts,
-		private readonly FlowImportMatcher $matcher,
+		FlowMapperInterface $mapper,
 		private readonly LoggerInterface $logger,
-		private readonly FlowReferences $references,
 	) {
+		$this->matcher = new FlowImportMatcher(flows: $flows, identity: new FlowIdentity(mapper: $mapper));
+		$this->references = new FlowReferences(mapper: $mapper);
 	}//end __construct()
 
 	/**
@@ -90,7 +107,7 @@ class FlowPortability {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When a named flow does not exist or is not the caller's.
 	 * @throws InvalidArgumentException When neither flows nor a configuration is named.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
 	 */
 	public function export(array $uuids, ?string $configuration=null): array {
 		$configuration = trim((string)$configuration);
@@ -171,7 +188,7 @@ class FlowPortability {
 	 *
 	 * @throws InvalidArgumentException When the document is not a flow document.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 	 */
 	public function preview(mixed $document, ?string $configuration=null): array {
 		$report = [];
@@ -197,7 +214,7 @@ class FlowPortability {
 	 *
 	 * @throws InvalidArgumentException When the document is not a flow document.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-import-onto-a-published-flow-becomes-a-new-draft-version
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-import-onto-a-published-flow-becomes-a-new-draft-version
 	 */
 	public function import(mixed $document, ?string $configuration=null): array {
 		$report = [];
@@ -234,7 +251,7 @@ class FlowPortability {
 	 *
 	 * @return array{report: array<string, mixed>, flow: Flow|null}
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
 	 */
 	private function planned(int $index, array $entry): array {
 		$report = $this->initialReport(index: $index, entry: $entry);

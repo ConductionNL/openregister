@@ -182,10 +182,9 @@ class FilesUncalledMethodsDirectTest extends TestCase {
 	}//end testHiddenCountsSerialiseEveryCountByName()
 
 	public function testAProvidedTextBodyBecomesARequest(): void {
-		$request = (new ProvidedTextBody())->toRequest(
+		$request = (new ProvidedTextBody(policyContext: ['register' => 'zaken']))->toRequest(
 			42,
-			['text' => 'Jan de Vries', 'entityTypes' => ['person'], 'words' => [['text' => 'Jan', 'page' => 1, 'box' => [0, 0, 1, 1]]]],
-			['register' => 'zaken']
+			['text' => 'Jan de Vries', 'entityTypes' => ['person'], 'words' => [['text' => 'Jan', 'page' => 1, 'box' => [0, 0, 1, 1]]]]
 		);
 
 		$this->assertSame(42, $request->fileId);

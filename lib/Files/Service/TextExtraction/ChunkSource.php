@@ -79,7 +79,7 @@ final class ChunkSource {
 	 *
 	 * @return self A copy that carries the uuid.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	public function forObject(string $objectUuid): self {
 		$copy             = clone $this;
@@ -92,7 +92,7 @@ final class ChunkSource {
 	 *
 	 * @return string|null The uuid.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	public function objectUuid(): ?string {
 		return $this->objectUuid;

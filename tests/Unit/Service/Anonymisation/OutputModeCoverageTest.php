@@ -32,6 +32,8 @@ use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizerInterface;
 use OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode;
 use OCP\Files\IRootFolder;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -39,17 +41,16 @@ use ReflectionMethod;
 
 /**
  * Every output mode has a verifier entry.
- *
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
- * @uses   \OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class OutputModeCoverageTest extends TestCase {
 
 	/**

@@ -149,7 +149,7 @@ class ObjectIndexMapperTest extends TestCase {
 	 * @return ObjectIndexMapper
 	 */
 	private function mapper(?LoggerInterface $logger = null): ObjectIndexMapper {
-		return new ObjectIndexMapper(db: $this->db, appConfig: $this->appConfig, logger: $logger ?? $this->createMock(LoggerInterface::class));
+		return new ObjectIndexMapper(db: $this->db, services: new \OCA\OpenRegister\Db\ObjectIndexMapperServices($this->appConfig, $logger ?? $this->createMock(LoggerInterface::class)));
 	}//end mapper()
 
 	/**

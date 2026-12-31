@@ -1,4 +1,4 @@
-/**
+/*!
  * The audit trail table columns and export, and the search trail details
  * dialog: what they show, request and save, step by step.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import AuditTrailIndex from './AuditTrailIndex.vue'
 import SearchTrailIndex from './SearchTrailIndex.vue'

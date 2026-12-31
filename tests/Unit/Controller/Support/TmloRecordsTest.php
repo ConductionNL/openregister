@@ -34,16 +34,16 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Kernel\Contracts\Core\TmloServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\TmloRecords
- * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
- * @uses \OCA\OpenRegister\Db\Register
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TmloRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 class TmloRecordsTest extends TestCase {
 	private function records(RegisterMapperInterface $registers): TmloRecords {
 		return new TmloRecords(

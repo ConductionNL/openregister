@@ -41,13 +41,12 @@ use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistryInterface;
 use OCA\OpenRegister\Service\Integration\ActivityFeedService;
 use OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\AuditTrailProvider;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class Y22IntegrationsComplianceSeamsTest extends TestCase {
 
 	/**
@@ -92,7 +91,7 @@ final class Y22IntegrationsComplianceSeamsTest extends TestCase {
 		$this->assertSame(ReadableObjectHistoryInterface::class, $this->parameterType(class: ActivityFeedService::class, name: 'history'));
 		$this->assertSame(ReadableObjectHistoryInterface::class, $this->parameterType(class: AuditTrailProvider::class, name: 'history'));
 
-		$this->assertSame(ReadableObjectHistoryInterface::class, BuiltinIntegrationServices::FACTORIES[AuditTrailProvider::class]['history']);
+		$this->assertSame(ReadableObjectHistoryInterface::class, BuiltinIntegrationServices::factories()[AuditTrailProvider::class]['history']);
 	}//end testTheCallersTypeAgainstTheContracts()
 
 	/**

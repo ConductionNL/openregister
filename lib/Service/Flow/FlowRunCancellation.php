@@ -84,13 +84,25 @@ final class FlowRunCancellation {
 			return null;
 		}
 
+		return $this->stopped(run: $run, error: $error);
+	}//end cancel()
+
+	/**
+	 * Stop a run with a reason and store it.
+	 *
+	 * @param FlowRun $run   The run.
+	 * @param string  $error Why it stopped.
+	 *
+	 * @return FlowRun The stored run.
+	 */
+	private function stopped(FlowRun $run, string $error): FlowRun {
 		$run->setStatus(FlowRun::STATUS_STOPPED);
 		$run->setError($error);
 		$run->setResumeAt(null);
 		$run->setUpdated(new DateTime());
 
 		return $this->mapper->update($run);
-	}//end cancel()
+	}//end stopped()
 
 	/**
 	 * Whether the run reads `running` but nothing has touched it for the stale window.

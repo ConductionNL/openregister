@@ -23,6 +23,8 @@ use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,11 +33,10 @@ use RuntimeException;
  * Pins the enriched entries, the queries run and the debug log for every raw-SQL type
  * and for notes, against fixtures/linked-entity-enricher-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\LinkedEntityEnricher
- * @uses \OCA\OpenRegister\Service\Object\LinkedEntityQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\LinkedEntityEnricher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LinkedEntityQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LinkedEntityEnricherGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/linked-entity-enricher-golden.json';
 

@@ -1,0 +1,10 @@
+{
+  "change": "broker-personal-credential-lookup",
+  "tracking_issue": 22478,
+  "feature_branch": "feature/22478/broker-personal-credential-lookup",
+  "tasks": [
+    { "id": 1, "title": "Add the lookup to CredentialBrokerService", "done": true },
+    { "id": 2, "title": "Unit tests", "done": true },
+    { "id": 3, "title": "Spec delta in the credential broker spec", "done": true }
+  ]
+}

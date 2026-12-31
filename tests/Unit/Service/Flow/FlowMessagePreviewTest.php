@@ -24,16 +24,16 @@ use OCA\OpenRegister\Service\Flow\FlowMessagePreview;
 use OCA\OpenRegister\Service\Flow\MessageSend;
 use OCA\OpenRegister\Service\Flow\RecipientLookup;
 use OCA\OpenRegister\Service\Flow\FlowRecipientAddresses;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowMessagePreview
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues
- * @uses \OCA\OpenRegister\Service\Flow\MessageSend
- * @uses \OCA\OpenRegister\Service\Flow\RecipientLookup
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowMessagePreview::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\MessageSend::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RecipientLookup::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowMessagePreviewTest extends TestCase {
 
 	/**

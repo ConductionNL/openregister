@@ -31,15 +31,21 @@ use OCA\OpenRegister\Twig\MappingExtension;
 use OCA\OpenRegister\Twig\MappingRuntime;
 use OCA\OpenRegister\Twig\MappingRuntimeLoader;
 use OCA\OpenRegister\Twig\MappingTwigInstallerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Twig\Environment;
 
 /**
  * The spec's reference, collection-length and schema-change scenarios with the spec's own names.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedPass::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingRuntime::class)]
 class ComputedFieldReferenceScenarioTest extends TestCase {
 
 	/**
@@ -125,6 +131,54 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 	}//end testNullReferenceReturnsEmptyData()
 
 	/**
+	 * A nested value is readable when the referenced object stores it itself.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-nested-cross-reference-within-depth-limit
+	 *
+	 * @return void
+	 */
+	public function testANestedValueIsReadFromTheReferencedObjectItself(): void {
+		$properties = [
+			'customer'     => ['type' => 'string', 'format' => 'uuid'],
+			'organisation' => ['type' => 'string', 'computed' => ['expression' => '{{ _ref.customer.organisation_name }}', 'evaluateOn' => 'save']],
+		];
+		$looked = [];
+		$stored = $this->pass(
+			properties: $properties,
+			data: ['customer' => 'uuid-customer'],
+			stored: ['uuid-customer' => ['organisation_name' => 'North Foundation', 'organisation' => 'uuid-org']],
+			looked: $looked
+		);
+
+		$this->assertSame(['uuid-customer'], $looked);
+		$this->assertSame('North Foundation', $stored['organisation']);
+	}//end testANestedValueIsReadFromTheReferencedObjectItself()
+
+	/**
+	 * The reference held by a referenced object is not followed: one lookup, an empty value.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-cross-reference-exceeding-max_ref_depth
+	 *
+	 * @return void
+	 */
+	public function testAReferenceOfAReferencedObjectIsNotFollowed(): void {
+		$properties = [
+			'customer'        => ['type' => 'string', 'format' => 'uuid'],
+			'organisation'  => ['type' => 'string', 'computed' => ['expression' => '{{ _ref.customer.organisation.name }}', 'evaluateOn' => 'save']],
+		];
+		$looked = [];
+		$stored = $this->pass(
+			properties: $properties,
+			data: ['customer' => 'uuid-customer'],
+			stored: ['uuid-customer' => ['organisation' => 'uuid-org'], 'uuid-org' => ['name' => 'North Foundation']],
+			looked: $looked
+		);
+
+		$this->assertSame(['uuid-customer'], $looked);
+		$this->assertTrue(($stored['organisation'] ?? '') === '' || $stored['organisation'] === null);
+	}//end testAReferenceOfAReferencedObjectIsNotFollowed()
+
+	/**
 	 * The length filter over an array of five UUIDs gives five.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#scenario-count-of-related-objects
@@ -142,6 +196,106 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 
 		$this->assertSame(5, $stored['aantal_taken']);
 	}//end testCountOfRelatedObjects()
+
+	/**
+	 * The schema of a project whose lines are references and whose totals read `_ref_list.lines`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function projectTotals(): array {
+		$sum = '_ref_list.lines|map(r => r.amount)|reduce((c, v) => c + v, 0)';
+
+		$count   = '_ref_list.lines|length';
+		$average = '{{ ('.$count.') > 0 ? ('.$sum.') / ('.$count.') : 0 }}';
+
+		return [
+			'lines'   => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
+			'count'   => ['type' => 'integer', 'computed' => ['expression' => '{{ _ref_list.lines|length }}', 'evaluateOn' => 'save']],
+			'total'   => ['type' => 'integer', 'computed' => ['expression' => '{{ '.$sum.' }}', 'evaluateOn' => 'save']],
+			'average' => ['type' => 'integer', 'computed' => ['expression' => $average, 'evaluateOn' => 'save']],
+		];
+	}//end projectTotals()
+
+	/**
+	 * SUM and AVG of a property across the referenced objects, through `_ref_list`.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-sum-of-a-property-across-related-objects
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-avg-of-a-property-across-related-objects
+	 *
+	 * @return void
+	 */
+	public function testSumAndAverageAcrossRelatedObjects(): void {
+		$looked = [];
+		$stored = $this->pass(
+			properties: self::projectTotals(),
+			data: ['lines' => ['r-1', 'r-2', 'r-3']],
+			stored: ['r-1' => ['amount' => 10], 'r-2' => ['amount' => 20], 'r-3' => ['amount' => 60]],
+			looked: $looked
+		);
+
+		$this->assertSame(['r-1', 'r-2', 'r-3'], array_values(array_unique($looked)));
+		$this->assertSame(3, $stored['count']);
+		$this->assertSame(90, $stored['total']);
+		$this->assertSame(30, $stored['average']);
+	}//end testSumAndAverageAcrossRelatedObjects()
+
+	/**
+	 * A `map` argument that is not an arrow function is refused: the computed value stays empty and the save goes on.
+	 *
+	 * @return void
+	 */
+	public function testAMapArgumentThatIsNotAnArrowFunctionIsRefused(): void {
+		$expression = "{{ _ref_list.lines|map('amount')|reduce((c, v) => c + v, 0) }}";
+		$properties = [
+			'lines' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
+			'total' => ['type' => 'integer', 'computed' => ['expression' => $expression, 'evaluateOn' => 'save']],
+		];
+
+		$stored = $this->pass(
+			properties: $properties,
+			data: ['lines' => ['r-1']],
+			stored: ['r-1' => ['amount' => 10]]
+		);
+
+		$this->assertNull($stored['total'] ?? null);
+	}//end testAMapArgumentThatIsNotAnArrowFunctionIsRefused()
+
+	/**
+	 * An expression that does not read `_ref_list` looks up none of the referenced objects of an array.
+	 *
+	 * @return void
+	 */
+	public function testAnExpressionWithoutRefListLooksUpNoArrayReferences(): void {
+		$properties = [
+			'lines' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid']],
+			'count' => ['type' => 'integer', 'computed' => ['expression' => '{{ lines|length }}', 'evaluateOn' => 'save']],
+		];
+		$looked = [];
+		$stored = $this->pass(
+			properties: $properties,
+			data: ['lines' => ['r-1', 'r-2', 'r-3']],
+			stored: ['r-1' => ['amount' => 10], 'r-2' => ['amount' => 20], 'r-3' => ['amount' => 60]],
+			looked: $looked
+		);
+
+		$this->assertSame([], $looked);
+		$this->assertSame(3, $stored['count']);
+	}//end testAnExpressionWithoutRefListLooksUpNoArrayReferences()
+
+	/**
+	 * An empty collection gives 0 for COUNT, SUM and AVG, without a division by zero.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-empty-collection-returns-zero-for-aggregation
+	 *
+	 * @return void
+	 */
+	public function testEmptyCollectionReturnsZeroForAggregation(): void {
+		$stored = $this->pass(properties: self::projectTotals(), data: ['lines' => []]);
+
+		$this->assertSame(0, $stored['count']);
+		$this->assertSame(0, $stored['total']);
+		$this->assertSame(0, $stored['average']);
+	}//end testEmptyCollectionReturnsZeroForAggregation()
 
 	/**
 	 * A read-time computed field is evaluated for every object of a listing page.

@@ -34,11 +34,11 @@ final readonly class FlowMessagingOverrides {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param FlowRunContext|null $runContext The ambient step frame, for the sending step's node id; null when a caller has no run.
+	 * @param FlowRunContextInterface|null $runContext The ambient step frame, for the sending step's node id; null when a caller has no run.
 	 * @param MailOptOutInterface|null $optOut The opt-out seam; null builds one on the same dispatcher.
 	 */
 	public function __construct(
-		public ?FlowRunContext $runContext = null,
+		public ?FlowRunContextInterface $runContext = null,
 		public ?MailOptOutInterface $optOut = null,
 	) {
 	}//end __construct()

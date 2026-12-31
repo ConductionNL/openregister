@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
+use OCA\OpenRegister\Service\Quality\QualityAuditPassRunner;
 use OCA\OpenRegister\Service\Quality\QualityAuditRefusedException;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
@@ -126,8 +127,11 @@ final class QualityAuditServiceTest extends TestCase {
 	private function service(): QualityAuditService {
 		return new QualityAuditService(
 			new QualityAuditStores($this->audits, $this->runs),
-			new QualityAuditEvaluator(new QualityScorer()),
-			$this->objects,
+			new QualityAuditPassRunner(
+				new QualityAuditEvaluator(new QualityScorer()),
+				new QualityAuditStores($this->audits, $this->runs),
+				$this->objects
+			),
 			new QualityScopeMappers($this->schemas, $this->registers),
 			$this->logger
 		);
@@ -336,6 +340,13 @@ final class QualityAuditServiceTest extends TestCase {
 		$this->assertSame($runs, $this->service()->trend($this->audit(), $query));
 	}
 
+	/**
+	 * The failures export has one row per failing record, naming it and the rules it failed.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#scenario-the-failures-are-workable
+	 *
+	 * @return void
+	 */
 	public function testTheFailuresExportNamesEachRecordAndItsRules(): void {
 		$failure = new QualityAuditFailure();
 		$failure->setRecord('addr-4');

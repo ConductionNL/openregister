@@ -27,6 +27,8 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -34,16 +36,15 @@ use ReflectionProperty;
 
 /**
  * Object field filters on the facet path, recorded per base query.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicFacetFieldLabel
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableTermsFacet
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TermsFacetTable
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Support\FilterParams
- * @uses \OCA\OpenRegister\Db\MagicMapper\FacetColumnFilter
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetFieldLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableTermsFacet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TermsFacetTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FacetColumnFilter::class)]
 class MagicFacetHandlerObjectFieldFiltersGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/facet-object-field-filters-golden.json';

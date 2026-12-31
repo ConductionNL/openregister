@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Settings;
 use DateTime;
 use Exception;
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Object\ObjectCacheMaintenanceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectCacheAdminInterface;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICacheFactory;
 use RuntimeException;
@@ -47,7 +47,6 @@ use RuntimeException;
  *
  * @link https://www.OpenRegister.nl
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex cache management across multiple cache types
  * @SuppressWarnings(PHPMD.LongVariable)             Cache service properties use descriptive names for clarity
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
@@ -179,7 +178,7 @@ class CacheSettingsHandler {
 	 *
 	 * @param ICacheFactory $cacheFactory Cache factory.
 	 * @param SchemaCacheClearers $schemaCaches Schema cache handler and facet result cache clearer.
-	 * @param ObjectCacheMaintenanceInterface|null $objectCacheService Object cache service (optional, lazy-loaded).
+	 * @param ObjectCacheAdminInterface|null $objectCacheService Object cache service (optional, lazy-loaded).
 	 * @param IAppContainer|null $container Container for lazy loading (optional).
 	 *
 	 * @return void
@@ -187,7 +186,7 @@ class CacheSettingsHandler {
 	public function __construct(
 		private readonly ICacheFactory $cacheFactory,
 		private readonly SchemaCacheClearers $schemaCaches,
-		private readonly ?ObjectCacheMaintenanceInterface $objectCacheService = null,
+		private readonly ?ObjectCacheAdminInterface $objectCacheService = null,
 		private readonly ?IAppContainer $container = null,
 	) {
 		$this->reports = new CacheClearReports();
@@ -638,12 +637,12 @@ class CacheSettingsHandler {
 	/**
 	 * Clear and warm the names cache and report how many names it loaded, how long it took, and the statistics either side.
 	 *
-	 * @param ObjectCacheMaintenanceInterface $cache     The object cache.
-	 * @param float                           $startTime When the warm-up was asked for.
+	 * @param ObjectCacheAdminInterface $cache     The object cache.
+	 * @param float                     $startTime When the warm-up was asked for.
 	 *
 	 * @return array<string, mixed> The result.
 	 */
-	private function warmedUp(ObjectCacheMaintenanceInterface $cache, float $startTime): array {
+	private function warmedUp(ObjectCacheAdminInterface $cache, float $startTime): array {
 		$beforeStats = $cache->getStats();
 
 		// A manual warm-up starts empty, so names of objects deleted since the last warm-up do not survive it.
@@ -758,15 +757,15 @@ class CacheSettingsHandler {
 	/**
 	 * The object cache handler: the one injected, else the one the container builds.
 	 *
-	 * @return ObjectCacheMaintenanceInterface The handler.
+	 * @return ObjectCacheAdminInterface The handler.
 	 *
 	 * @throws Exception When neither supplies one.
 	 */
-	private function objectCacheHandler(): ObjectCacheMaintenanceInterface {
+	private function objectCacheHandler(): ObjectCacheAdminInterface {
 		$objectCacheService = $this->objectCacheService;
 		if ($objectCacheService === null && $this->container !== null) {
 			try {
-				$objectCacheService = $this->container->get(ObjectCacheMaintenanceInterface::class);
+				$objectCacheService = $this->container->get(ObjectCacheAdminInterface::class);
 			} catch (Exception $e) {
 				throw new Exception('CacheHandler not available');
 			}

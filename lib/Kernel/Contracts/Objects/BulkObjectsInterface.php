@@ -177,7 +177,7 @@ interface BulkObjectsInterface
      *
      * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
      *
-     * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+     * @spec openspec/specs/runtime-schema-api/spec.md
      */
     public function deleteObjectsOfTable(RegisterSchemaRef $table): array;
 
@@ -203,7 +203,7 @@ interface BulkObjectsInterface
      *
      * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
      *
-     * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+     * @spec openspec/specs/runtime-schema-api/spec.md
      */
     public function hardDeleteObjectsOfTable(RegisterSchemaRef $table): array;
 

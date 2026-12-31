@@ -1,0 +1,156 @@
+{
+    "table": "openregister_cospend_links",
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "register_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            }
+        ],
+        "entry_type": [
+            "string",
+            {
+                "notnull": true,
+                "length": 16
+            }
+        ],
+        "project_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "bill_id": [
+            "integer",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "amount": [
+            "float",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "currency": [
+            "string",
+            {
+                "notnull": false,
+                "length": 16,
+                "default": null
+            }
+        ],
+        "linked_by": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "linked_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "idx_cospend_unique": [
+            [
+                "object_uuid",
+                "entry_type",
+                "project_id",
+                "bill_id"
+            ],
+            true
+        ],
+        "idx_cospend_object": [
+            [
+                "object_uuid"
+            ],
+            false
+        ],
+        "idx_cospend_register": [
+            [
+                "register_id"
+            ],
+            false
+        ],
+        "idx_cospend_schema": [
+            [
+                "schema_id"
+            ],
+            false
+        ]
+    },
+    "added": {
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            },
+            "idx_cospend_schema"
+        ],
+        "bill_id": [
+            "integer",
+            {
+                "notnull": false,
+                "default": null
+            },
+            null
+        ],
+        "amount": [
+            "float",
+            {
+                "notnull": false,
+                "default": null
+            },
+            null
+        ],
+        "currency": [
+            "string",
+            {
+                "notnull": false,
+                "length": 16,
+                "default": null
+            },
+            null
+        ]
+    }
+}

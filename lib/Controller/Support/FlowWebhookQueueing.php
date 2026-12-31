@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowWebhookRequest;
-use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Throwable;
@@ -33,7 +32,7 @@ use Throwable;
 /**
  * Starts the run, answers a repeated delivery with the first run's id, and answers the caller.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowWebhookQueueing {
 
@@ -77,26 +76,18 @@ final class FlowWebhookQueueing {
 	/**
 	 * Queue the run of an admitted call and answer the caller.
 	 *
-	 * @param array  $target  The admitted trigger and node.
-	 * @param string $token   The address token.
-	 * @param string $path    What follows the token in the address.
-	 * @param mixed  $input   The parsed body.
-	 * @param array  $headers The call's headers.
+	 * @param array           $target   The admitted trigger and node.
+	 * @param FlowWebhookCall $received The address token, the path after it, the parsed body and the headers.
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public function accept(array $target, string $token, string $path, mixed $input, array $headers): JSONResponse {
+	public function accept(array $target, FlowWebhookCall $received): JSONResponse {
 		$config = (array)($target['node']['config'] ?? []);
 		$queued = $this->queue(
 			trigger: $target['trigger'],
-			token: $token,
-			input: $input,
-			call: [
-				'request' => FlowWebhookRequest::bind(parts: $this->call->incoming(), path: $path, body: $input),
-				'delivery' => WebhookTriggerOptions::deliveryIdOf(config: $config, call: ['headers' => $headers, 'body' => $input]),
-			]
+			call: ['token' => $received->token, 'payload' => $received->input] + $this->boundCall(received: $received, config: $config)
 		);
 		if (($queued instanceof FlowRun) === false) {
 			return $queued;
@@ -106,43 +97,112 @@ final class FlowWebhookQueueing {
 	}//end accept()
 
 	/**
+	 * The bound request and the delivery id of a received call.
+	 *
+	 * @param FlowWebhookCall $received The address token, the path after it, the parsed body and the headers.
+	 * @param array           $config   The webhook node's config, which names the delivery id header.
+	 *
+	 * @return array{request: array<string, mixed>, delivery: string} The bound request and the delivery id.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess)
+	 */
+	private function boundCall(FlowWebhookCall $received, array $config): array {
+		return [
+			'request' => FlowWebhookRequest::bind(parts: $this->call->incoming(), path: $received->path, body: $received->input),
+			'delivery' => $received->deliveryId(config: $config),
+		];
+	}//end boundCall()
+
+	/**
 	 * Queue the run unless this delivery id was seen.
 	 *
-	 * @param array  $trigger The stored trigger.
-	 * @param string $token   The address token.
-	 * @param mixed  $input   The parsed body.
-	 * @param array  $call    The bound request and the delivery id.
+	 * @param array                                                                 $trigger The stored trigger.
+	 * @param array{token: string, payload: mixed, request: mixed, delivery: string} $call    The address token, the parsed body,
+	 *                                                                                        the bound request and the delivery id.
 	 *
 	 * @return JSONResponse|FlowRun The 202 of a repeat, the 404 of a refused run, or the queued run.
 	 */
-	private function queue(array $trigger, string $token, mixed $input, array $call): JSONResponse|FlowRun {
-		$delivery    = $call['delivery'];
-		$deliveryKey = md5($token . '|' . $delivery);
-		if ($delivery !== '') {
-			$seen = $this->seenDelivery(token: $token, deliveryKey: $deliveryKey);
-			if ($seen !== null) {
-				return new JSONResponse(['runId' => $seen], Http::STATUS_ACCEPTED);
-			}
+	private function queue(array $trigger, array $call): JSONResponse|FlowRun {
+		['token' => $token, 'delivery' => $delivery] = $call;
+		$repeat   = $this->repeatOf(token: $token, delivery: $delivery);
+		if ($repeat !== null) {
+			return $repeat;
 		}
 
-		$run = $this->startRun(
-			flowId: $trigger['flow'],
-			context: [
-				'payload' => $input,
-				FlowWebhookRequest::KEY => $call['request'],
-				'webhook' => ['nodeId' => $trigger['node'], 'deliveryId' => $delivery],
-			]
-		);
+		$run = $this->startRun(flowId: $trigger['flow'], context: self::runContext(trigger: $trigger, call: $call));
 		if ($run === null) {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		if ($delivery !== '') {
-			$this->rememberDelivery(token: $token, deliveryKey: $deliveryKey, runId: (string)$run->getUuid());
-		}
-
+		$this->rememberRun(delivery: ['token' => $token, 'id' => $delivery], run: $run);
 		return $run;
 	}//end queue()
+
+	/**
+	 * Remember the run a delivery id started, so a repeat answers 202 with it; a call without one is not remembered.
+	 *
+	 * @param array{token: string, id: string} $delivery The address token and the delivery id, '' when the call carries none.
+	 * @param FlowRun                          $run      The queued run.
+	 *
+	 * @return void
+	 */
+	private function rememberRun(array $delivery, FlowRun $run): void {
+		if ($delivery['id'] === '') {
+			return;
+		}
+
+		$key = ['token' => $delivery['token'], 'key' => self::deliveryKey(token: $delivery['token'], delivery: $delivery['id'])];
+		$this->rememberDelivery(delivery: $key, runId: (string)$run->getUuid());
+	}//end rememberRun()
+
+	/**
+	 * The 202 of a delivery id already seen at this address, or null.
+	 *
+	 * @param string $token    The address token.
+	 * @param string $delivery The delivery id, '' when the call carries none.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function repeatOf(string $token, string $delivery): ?JSONResponse {
+		if ($delivery === '') {
+			return null;
+		}
+
+		$seen = $this->seenDelivery(token: $token, deliveryKey: self::deliveryKey(token: $token, delivery: $delivery));
+		if ($seen === null) {
+			return null;
+		}
+
+		return new JSONResponse(['runId' => $seen], Http::STATUS_ACCEPTED);
+	}//end repeatOf()
+
+	/**
+	 * The key a delivery is remembered under: its id, scoped to the address.
+	 *
+	 * @param string $token    The address token.
+	 * @param string $delivery The delivery id.
+	 *
+	 * @return string
+	 */
+	private static function deliveryKey(string $token, string $delivery): string {
+		return md5($token . '|' . $delivery);
+	}//end deliveryKey()
+
+	/**
+	 * The context of a webhook run: the body, the bound request and the node and delivery it came through.
+	 *
+	 * @param array $trigger The stored trigger.
+	 * @param array $call    The parsed body under `payload`, the bound request and the delivery id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function runContext(array $trigger, array $call): array {
+		return [
+			'payload' => $call['payload'],
+			FlowWebhookRequest::KEY => $call['request'],
+			'webhook' => ['nodeId' => $trigger['node'], 'deliveryId' => $call['delivery']],
+		];
+	}//end runContext()
 
 	/**
 	 * Queue the run of a flow, or null when it is refused.
@@ -209,23 +269,34 @@ final class FlowWebhookQueueing {
 	/**
 	 * Remember the run a delivery started.
 	 *
-	 * @param string $token       The address token.
-	 * @param string $deliveryKey The delivery key.
-	 * @param string $runId       The run uuid.
+	 * @param array{token: string, key: string} $delivery The address token and the delivery key.
+	 * @param string                            $runId    The run uuid.
 	 *
 	 * @return void
 	 */
-	private function rememberDelivery(string $token, string $deliveryKey, string $runId): void {
+	private function rememberDelivery(array $delivery, string $runId): void {
 		if ($this->deliveries->caches->isAvailable() === true || $this->deliveries->durable === null) {
-			$this->deliveries->caches->createDistributed('openregister-flow-hooks')->set($deliveryKey, $runId, self::DELIVERY_TTL);
+			$this->deliveries->caches->createDistributed('openregister-flow-hooks')->set($delivery['key'], $runId, self::DELIVERY_TTL);
 			return;
 		}
 
+		$this->rememberDurably(delivery: $delivery, runId: $runId);
+	}//end rememberDelivery()
+
+	/**
+	 * Remember the run a delivery started in the durable store; a failure is logged, not thrown.
+	 *
+	 * @param array{token: string, key: string} $delivery The address token and the delivery key.
+	 * @param string                            $runId    The run uuid.
+	 *
+	 * @return void
+	 */
+	private function rememberDurably(array $delivery, string $runId): void {
 		try {
 			$this->deliveries->durable->remember(
 				scope: self::DELIVERY_SCOPE,
-				key: $deliveryKey,
-				binding: self::deliveryBinding(token: $token),
+				key: $delivery['key'],
+				binding: self::deliveryBinding(token: $delivery['token']),
 				answer: ['runId' => $runId]
 			);
 		} catch (Throwable $e) {
@@ -234,7 +305,7 @@ final class FlowWebhookQueueing {
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-	}//end rememberDelivery()
+	}//end rememberDurably()
 
 	/**
 	 * What a durable delivery record is bound to.

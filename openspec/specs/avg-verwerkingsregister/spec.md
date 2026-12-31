@@ -479,6 +479,7 @@ In multi-tenant deployments, personal data and the verwerkingsregister MUST be s
 - **WHEN** the export is generated
 - **THEN** the export MUST contain only `Gemeente Amersfoort`'s processing activities
 - **AND** no data, schema references, or processor information from other organisations MUST be included
+- @e2e exclude covered by Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testTheAccountabilityReportIsTenantScoped (phpunit)
 
 ### Requirement: An audit trail specifically for privacy operations MUST be maintained
 All privacy-specific operations (data subject requests, consent changes, DPIA actions, erasure operations) MUST be tracked in a dedicated privacy audit trail that is separate from the general object audit trail, ensuring privacy operations cannot be obscured in high-volume general logs.
@@ -793,10 +794,23 @@ fallback for dynamic attribution.
 - **THEN** the existing activity MUST be left unmodified (matched by `code`, no field overwritten, no duplicate created)
 - @e2e exclude a backend import path with no screen of its own; asserted by phpunit:Service\Gdpr\ProcessingCatalogueSeederTest::testAnExistingActivityIsKeptAsItIs
 
+#### Scenario: Malformed annotation rejected at save time
+- **GIVEN** a schema annotation whose catalogue entry has `rechtsgrond: "marketing"`, or whose `logReads` is the string `"yes"`
+- **WHEN** the schema is saved
+- **THEN** the save MUST fail with HTTP 422 and a structured error naming the offending block and field
+- @e2e exclude a schema save refusal with no screen of its own; asserted by phpunit:Db\SchemaProcessingAnnotationRefusalTest::testAnUnknownLegalBasisFailsTheSaveAndNamesTheField and Db\SchemaProcessingAnnotationRefusalTest::testALogReadsThatIsNotABooleanFailsTheSave
+
+#### Scenario: Legacy string annotation keeps working
+- **GIVEN** a schema carrying only the legacy `x-openregister-processing-activity: "<uuid>"`
+- **WHEN** the schema is saved
+- **THEN** the save MUST succeed as before
+- @e2e exclude a schema save with no screen of its own; asserted by phpunit:Db\SchemaProcessingAnnotationRefusalTest::testAValidLegacyOrAbsentAnnotationSaves
+
 #### Scenario: Schema attribution stamps write audit entries
 - **GIVEN** a schema whose annotation sets `attribution.default` to a resolvable activity
 - **WHEN** an object in that schema is updated
 - **THEN** the audit-trail entry's `processingActivityId` MUST reference that activity
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\AuditTrailMapperReadPathGoldenTest::testSchemaAttributionDefaultTagsWrites
 
 #### Scenario: Per-operation attribution override
 - **GIVEN** a schema with `attribution.default: "act-a"` and `attribution.export: "act-b"`
@@ -914,6 +928,7 @@ list rendering.
 - **AND** the spooled entries MUST be retained for the next retry
 
 #### Scenario: One request flushes as one batch
+@e2e exclude covered by tests/Unit/Service/Interaction/ReadHistoryServiceTest.php::testOneRequestFlushesTheProcessingLogOnceAfterRendering (phpunit): three reads of one request record three entries and write nothing; the one end-of-request flush writes the batch.
 - **GIVEN** a request that triggers entries for a detail read and two relation reads on opted-in schemas
 - **WHEN** the response has been sent
 - **THEN** the entries MUST be persisted in a single batched flush, not one synchronous insert per entry during rendering
@@ -946,6 +961,7 @@ result, including the per-subject extract.
 - **WHEN** a non-FG administrator queries the log or generates a per-subject extract
 - **THEN** those entries MUST be excluded from the results
 - **AND** an FG-role user running the same query MUST see them
+- @e2e exclude {an access rule with no screen of its own; asserted by phpunit:Controller\Support\ProcessingLogAccessTest::testAnAdminReadsEveryOrganisationButNotConfidentialEntries (a non-FG administrator's posture excludes confidential entries), Controller\Support\ProcessingLogAccessTest::testAnAdminInTheOfficerGroupAlsoReadsConfidentialEntries, Controller\ProcessingLogControllerTest::testPrivacyOfficerIsScopedAndSeesConfidential (the FG query includes them), Controller\ProcessingLogControllerA24GoldenTest::testTheExtractWithoutAPeriod (an administrator's per-subject extract runs without them) and Db\ProcessingLogMapperWritesAndCountsTest::testADefaultReadExcludesConfidentialEntries (the excluding query)}
 
 ### Requirement: The register MUST support org-level Art. 30 export and a per-subject extract, scoped and PII-safe (OR-PA-7)
 

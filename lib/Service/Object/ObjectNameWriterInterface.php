@@ -54,7 +54,7 @@ interface ObjectNameWriterInterface {
 	 * Provides ultra-fast name lookup for frontend rendering.
 	 * Falls back to database if not cached.
 	 *
-	 * The database LOOKUP is unscoped (`findAcrossAllSources(..., _rbac: false,
+	 * The database LOOKUP is unscoped (`findAcross(..., _rbac: false,
 	 * _multitenancy: false)`, organisations first), so it can find anything. The
 	 * ANSWER is not: an object's name is only returned when the caller may read
 	 * the object (the object read path decides, see visibleNames()), and an

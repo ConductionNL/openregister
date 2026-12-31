@@ -36,7 +36,7 @@ interface FilePublicationInterface {
 	 *
 	 * @return (int|string)[]
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-file-publication-window/specs/file-publication-window/spec.md#requirement-a-depublication-date-expires-the-public-share-req-fpw-102
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-a-depublication-date-expires-the-public-share-req-fpw-102
 	 *
 	 * @throws \Exception If the share creation fails
 	 *

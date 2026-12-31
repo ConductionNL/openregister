@@ -26,14 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
 use OCA\OpenRegister\Service\Rbac\StoredFolderShares;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\StoredFolderShares
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\StoredFolderShares::class)]
 class StoredFolderSharesTest extends TestCase {
 
 	private function share(int $nodeId): IShare {

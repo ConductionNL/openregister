@@ -1,9 +1,10 @@
-/**
+/*!
  * MultitenancyConfiguration: the status texts for each state, the tenant selects, and saving.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import MultitenancyConfiguration from './MultitenancyConfiguration.vue'
 import { useSettingsStore } from '../../../store/settings.js'

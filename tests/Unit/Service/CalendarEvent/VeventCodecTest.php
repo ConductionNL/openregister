@@ -10,16 +10,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\CalendarEvent;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Service\CalendarEvent\VeventCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Sabre\VObject\Reader;
 use OCA\OpenRegister\Service\CalendarEvent\VeventDraft;
 use OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress;
 
-/**
- * @covers \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
- * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
- * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventDraft
- */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarEvent\VeventCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\VeventDraft::class)]
 class VeventCodecTest extends TestCase {
 
 	public function testWrittenEventReadsBackWithItsLink(): void {

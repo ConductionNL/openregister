@@ -16,20 +16,19 @@ use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionParameter;
 
 /**
  * What QueryHandler::searchObjectsPaginated() hands the database search and how it annotates the answer.
- *
- * @covers \OCA\OpenRegister\Service\Object\QueryHandler
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Service\Object\QueryHandlers
- * @uses \OCA\OpenRegister\Service\Object\QueryPlatform
- * @uses \OCA\OpenRegister\Service\Object\QueryRefinements
- * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\QueryHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryRefinements::class)]
 class QueryHandlerSearchObjectsPaginatedTest extends TestCase {
 
 	/**

@@ -68,18 +68,17 @@ final class BaseImportPass {
 	}//end __construct()
 
 	/**
-	 * Remember which object a source row became.
+	 * Remember which objects source rows of one table became; a row remembered again takes its new object.
 	 *
-	 * @param string $table The table.
-	 * @param string $rowId The source row id.
-	 * @param string $uuid  The object's uuid.
+	 * @param string                $table The table.
+	 * @param array<string, string> $rows  The objects' uuids, by source row id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
-	public function remember(string $table, string $rowId, string $uuid): void {
-		$this->uuids[$table][$rowId] = $uuid;
+	public function remember(string $table, array $rows): void {
+		$this->uuids[$table] = array_replace(($this->uuids[$table] ?? []), $rows);
 	}//end remember()
 
 	/**
@@ -199,28 +198,28 @@ final class BaseImportPass {
 			return $value;
 		}
 
-		return $this->linked(target: (string) $column->linkTable, ids: (array) $value, multiple: $column->multiple);
+		return $this->linked(column: $column, value: $value);
 	}//end cellValue()
 
 	/**
 	 * The uuids a link cell's source ids became; one, or null, for a single link.
 	 *
-	 * @param string            $target   The linked table.
-	 * @param array<int, mixed> $ids      The source row ids.
-	 * @param bool              $multiple Whether the link holds several rows.
+	 * @param BaseColumn $column The link column: its linked table and whether it holds several rows.
+	 * @param mixed      $value  The source cell: one source row id or a list of them.
 	 *
 	 * @return list<string>|string|null
 	 */
-	private function linked(string $target, array $ids, bool $multiple): array|string|null {
-		$uuids = [];
-		foreach ($ids as $id) {
+	private function linked(BaseColumn $column, mixed $value): array|string|null {
+		$target = (string) $column->linkTable;
+		$uuids  = [];
+		foreach ((array) $value as $id) {
 			$uuid = ($this->uuids[$target][(string) $id] ?? null);
 			if ($uuid !== null) {
 				$uuids[] = $uuid;
 			}
 		}
 
-		if ($multiple === true) {
+		if ($column->multiple === true) {
 			return $uuids;
 		}
 

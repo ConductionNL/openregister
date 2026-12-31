@@ -164,15 +164,16 @@ class MemberOfResolver {
 	 * is intersected with the set; other siblings are resolved by the caller's
 	 * own resolver and still apply.
 	 *
-	 * @param array<string, mixed> $operators      The operator object holding `$memberOf`.
-	 * @param string|null          $userId         The current user, or null when nobody is signed in.
-	 * @param callable             $resolveSibling Resolves the dynamic tokens of a sibling operand.
+	 * @param array<string, mixed> $operators The operator object holding `$memberOf`.
+	 * @param array{userId: string|null, resolveSibling: callable} $caller The current user (null when
+	 *        nobody is signed in) and what resolves the dynamic tokens of a sibling operand.
 	 *
 	 * @return array<string, mixed>|null The operators with `$in`, or null (deny) when unresolvable.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public function resolveOperators(array $operators, ?string $userId, callable $resolveSibling): ?array {
+	public function resolveOperators(array $operators, array $caller): ?array {
+		['userId' => $userId, 'resolveSibling' => $resolveSibling] = $caller;
 		$siblings = static fn (): array => array_map($resolveSibling, array_diff_key($operators, [self::OPERATOR => true]));
 		return $this->narrowed(set: $this->valuesFor(operand: ($operators[self::OPERATOR] ?? null), userId: $userId), siblings: $siblings);
 	}//end resolveOperators()
@@ -370,7 +371,7 @@ class MemberOfResolver {
 	 *
 	 * @return string[] The set.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DepartmentMatrixPersonValues::collect() is the one pure reader of a
+	 * @SuppressWarnings(PHPMD.StaticAccess) DepartmentMatrixPersonValues::collectFor() is the one pure reader of a
 	 *      user's values off rows that re-checks the user match; calling it keeps the two readers identical.
 	 */
 	private function setFrom(array $rows, MemberOfLookup $lookup): array {
@@ -382,11 +383,6 @@ class MemberOfResolver {
 			);
 		}
 
-		return DepartmentMatrixPersonValues::collect(
-			persons: $this->filter->countedRows(rows: $rows, spec: $spec),
-			property: $spec['property'],
-			match: $spec['match'],
-			userId: $lookup->userId
-		);
+		return DepartmentMatrixPersonValues::collectFor(persons: $this->filter->countedRows(rows: $rows, spec: $spec), lookup: $lookup);
 	}//end setFrom()
 }//end class

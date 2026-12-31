@@ -14,12 +14,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\SoftDeleteStamp;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SoftDeleteStamp
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SoftDeleteStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class SoftDeleteStampTest extends TestCase {
 
 	/**

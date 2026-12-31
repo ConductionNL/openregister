@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAuthorizationRulesInterface;
 
 /**
  * One register and its stored schemas, judging bundle entries one at a time.
@@ -41,12 +41,14 @@ final readonly class RegisterBundleEntryRules {
 	/**
 	 * Constructor.
 	 *
-	 * @param Register              $register The register the bundle was uploaded to.
-	 * @param array<string, Schema> $own      The stored schemas of the register, by slug.
+	 * @param Register                          $register The register the bundle was uploaded to.
+	 * @param array<string, Schema>             $own      The stored schemas of the register, by slug.
+	 * @param SchemaAuthorizationRulesInterface $rules    Core's authorization rules: whether a block adds a crossing.
 	 */
 	public function __construct(
 		public Register $register,
 		public array $own,
+		private SchemaAuthorizationRulesInterface $rules,
 	) {
 	}//end __construct()
 
@@ -90,8 +92,7 @@ final readonly class RegisterBundleEntryRules {
 			return 'A register manager may only import schemas of this register';
 		}
 
-		$change = new CrossOrganisationMarkerChange();
-		if ($change->widens(old: $this->own[$key]->getAuthorization(), new: ($document['authorization'] ?? null)) === true) {
+		if ($this->rules->widensCrossOrganisation(old: $this->own[$key]->getAuthorization(), new: ($document['authorization'] ?? null)) === true) {
 			return 'Only an administrator may let a rule read across organisations (crossOrganisation: true)';
 		}
 
