@@ -386,6 +386,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	/**
 	 * The spec the schema declares under the run's name.
 	 *
+	 * A `schema` key naming another schema counts that schema, as `from` does; one naming this
+	 * schema stays intra-schema. The validator reads it the same way (aggregation-dialect-repair, Fix 1).
+	 *
 	 * @param NamedAggregationRun $run The run.
 	 *
 	 * @return array<string, mixed>
@@ -393,6 +396,24 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @throws RuntimeException When the schema/aggregation is missing.
 	 */
 	private function declaredSpec(NamedAggregationRun $run): array {
+		$annotation = $this->declaredAnnotation(run: $run);
+
+		return (new CrossSchemaTarget())->resolve(
+			spec: $annotation,
+			ownNames: [$run->schema->getSlug(), $run->schema->getTitle()]
+		);
+	}//end declaredSpec()
+
+	/**
+	 * The raw spec the schema declares under the run's name.
+	 *
+	 * @param NamedAggregationRun $run The run.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the schema/aggregation is missing.
+	 */
+	private function declaredAnnotation(NamedAggregationRun $run): array {
 		$annotation = $this->getAnnotation(schema: $run->schema);
 		if ($annotation === null) {
 			throw new RuntimeException(
@@ -404,14 +425,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			throw new RuntimeException(sprintf('Aggregation "%s" is not declared on this schema.', $run->name));
 		}
 
-		// A `schema` key naming another schema counts that schema, as `from`
-		// does; one naming this schema stays intra-schema. The validator reads
-		// it the same way (aggregation-dialect-repair, Fix 1).
-		return (new CrossSchemaTarget())->resolve(
-			spec: $annotation[$run->name],
-			ownNames: [$run->schema->getSlug(), $run->schema->getTitle()]
-		);
-	}//end declaredSpec()
+		return $annotation[$run->name];
+	}//end declaredAnnotation()
 
 	/**
 	 * Delegate a spec that declares `from` to runCrossSchema(), after the gates of run().
@@ -3688,6 +3703,13 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * A failing statement (missing table or column) answers null, which sends
 	 * the caller to the PHP path.
 	 *
+	 * Inside a caller's transaction (an import saving objects) a failing
+	 * statement aborts that whole transaction on PostgreSQL, catch or not:
+	 * every later statement is refused with SQLSTATE 25P02. A savepoint
+	 * keeps the failure to this query, so the PHP path can take over and
+	 * the caller's transaction goes on. A schema whose table is not created
+	 * yet (a fresh install importing its first objects) is the usual case.
+	 *
 	 * @param NativeAggregationStatement $statement The built query, its aggregate expression and the running-total flag
 	 * @param array<string, mixed>       $spec      The native request's spec (its `dateBucket` and `groupBy`)
 	 *
@@ -3696,17 +3718,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function runNativeQuery(NativeAggregationStatement $statement, array $spec): ?array {
-		// Inside a caller's transaction (an import saving objects) a failing
-		// statement aborts that whole transaction on PostgreSQL, catch or not:
-		// every later statement is refused with SQLSTATE 25P02. A savepoint
-		// keeps the failure to this query, so the PHP path can take over and
-		// the caller's transaction goes on. A schema whose table is not created
-		// yet (a fresh install importing its first objects) is the usual case.
-		$savepoint = $this->db->inTransaction();
-		if ($savepoint === true) {
-			$this->db->beginTransaction();
-		}
-
+		$savepoint = $this->beginSavepoint();
 		try {
 			$result = $this->runNativeQueryForShape(statement: $statement, spec: $spec);
 			$this->commitSavepoint(open: $savepoint);
@@ -3718,6 +3730,20 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return null;
 		}
 	}//end runNativeQuery()
+
+	/**
+	 * Open a savepoint when the caller already holds a transaction.
+	 *
+	 * @return bool True when a savepoint was opened.
+	 */
+	private function beginSavepoint(): bool {
+		$open = $this->db->inTransaction();
+		if ($open === true) {
+			$this->db->beginTransaction();
+		}
+
+		return $open;
+	}//end beginSavepoint()
 
 	/**
 	 * Release the native query's savepoint, when one was opened.
@@ -6086,6 +6112,11 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * caching.  In practice this method is called at most once per
 	 * cross-schema aggregation request.
 	 *
+	 * Metadata-read bypass per auth-system "Schema and register METADATA-READ lookups MUST
+	 * bypass multi-tenancy": this resolves which register contains a given schema definition,
+	 * a metadata read and not an object-data scan. Catalog-wide visibility is consistent with
+	 * loadSchema/loadRegister.
+	 *
 	 * @param Schema $schema The target schema to find a register for.
 	 *
 	 * @return Register|null The first matching register, or null.
@@ -6096,11 +6127,6 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return null;
 		}
 
-		// Metadata-read bypass per auth-system "Schema and register
-		// METADATA-READ lookups MUST bypass multi-tenancy". findRegisterForSchema
-		// resolves which register contains a given schema definition — a
-		// metadata read, not an object-data scan. Catalog-wide visibility
-		// is consistent with loadSchema/loadRegister.
 		$registers = $this->registerMapper->findAll(_multitenancy: false);
 		foreach ($registers as $register) {
 			if (self::registerListsSchema(register: $register, schemaId: (int)$schemaId) === true) {
