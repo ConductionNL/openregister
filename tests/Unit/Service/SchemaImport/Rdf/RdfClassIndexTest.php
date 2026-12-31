@@ -50,29 +50,29 @@ class RdfClassIndexTest extends TestCase {
 	public function testEveryClassIsListedWithItsParentAndPropertyCount(): void {
 		$rows = (new RdfClassIndex())->search($this->graph(), '');
 
-		$this->assertSame(['Boom', 'Loofboom', 'Perceel'], array_column($rows, 'label'));
+		$this->assertSame(expected: ['Boom', 'Loofboom', 'Perceel'], actual: array_column($rows, 'label'));
 		$this->assertSame(
-			['id' => self::EX.'Boom', 'label' => 'Boom', 'description' => 'Een boom in de openbare ruimte.', 'parent' => null, 'propertyCount' => 3],
-			$rows[0]
+			expected: ['id' => self::EX.'Boom', 'label' => 'Boom', 'description' => 'Een boom in de openbare ruimte.', 'parent' => null, 'propertyCount' => 3],
+			actual: $rows[0]
 		);
-		$this->assertSame(self::EX.'Boom', $rows[1]['parent']);
-		$this->assertSame(0, $rows[2]['propertyCount']);
+		$this->assertSame(expected: self::EX.'Boom', actual: $rows[1]['parent']);
+		$this->assertSame(expected: 0, actual: $rows[2]['propertyCount']);
 	}
 
 	public function testSearchMatchesALabelInAnyLanguage(): void {
 		$rows = (new RdfClassIndex())->search($this->graph(), 'deciduous');
 
-		$this->assertSame([self::EX.'Loofboom'], array_column($rows, 'id'));
+		$this->assertSame(expected: [self::EX.'Loofboom'], actual: array_column($rows, 'id'));
 	}
 
 	public function testSearchMatchesTheLocalNameCaseInsensitively(): void {
-		$this->assertSame([self::EX.'Perceel'], array_column((new RdfClassIndex())->search($this->graph(), 'PERCEEL'), 'id'));
+		$this->assertSame(expected: [self::EX.'Perceel'], actual: array_column((new RdfClassIndex())->search($this->graph(), 'PERCEEL'), 'id'));
 	}
 
 	public function testRowsFollowTheLanguageOrder(): void {
-		$rows = (new RdfClassIndex(new RdfLabels(['en'])))->search($this->graph(), 'boom');
+		$rows = (new RdfClassIndex(labels: new RdfLabels(languages: ['en'])))->search($this->graph(), 'boom');
 
-		$this->assertSame(['Deciduous tree', 'Tree'], array_column($rows, 'label'));
+		$this->assertSame(expected: ['Deciduous tree', 'Tree'], actual: array_column($rows, 'label'));
 	}
 
 	public function testStopClassesAndBlankNodesAreNotParents(): void {
@@ -83,7 +83,7 @@ class RdfClassIndexTest extends TestCase {
 		);
 		$rows = (new RdfClassIndex())->search($graph, '');
 
-		$this->assertCount(1, $rows);
-		$this->assertNull($rows[0]['parent']);
+		$this->assertCount(expectedCount: 1, haystack: $rows);
+		$this->assertNull(actual: $rows[0]['parent']);
 	}
 }

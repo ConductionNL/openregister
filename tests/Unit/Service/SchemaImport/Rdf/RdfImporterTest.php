@@ -72,150 +72,150 @@ class RdfImporterTest extends TestCase {
 
 	private function importer(string $fixture='trees.ttl'): RdfImporter {
 		$body    = (string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/'.$fixture);
-		$fetcher = $this->createMock(SchemaDocumentFetcher::class);
-		$fetcher->method('get')->willReturn(new FetchedDocument([
+		$fetcher = $this->createMock(type: SchemaDocumentFetcher::class);
+		$fetcher->method('get')->willReturn(new FetchedDocument(record: [
 			'url' => self::URL, 'body' => $body, 'contentType' => 'text/turtle',
 			'etag' => '"abc"', 'lastModified' => null, 'source' => 'live',
 		]));
-		return new RdfImporter(new RdfSourceReader($fetcher));
+		return new RdfImporter(reader: new RdfSourceReader(fetcher: $fetcher));
 	}
 
 	public function testDialectIsRdf(): void {
-		$this->assertSame('rdf', $this->importer()->dialect());
+		$this->assertSame(expected: 'rdf', actual: $this->importer()->dialect());
 	}
 
 	public function testProbeCountsClasses(): void {
 		$result = $this->importer()->probe($this->provider());
 
-		$this->assertTrue($result->reachable);
-		$this->assertSame(3, $result->detail['classes']);
+		$this->assertTrue(condition: $result->reachable);
+		$this->assertSame(expected: 3, actual: $result->detail['classes']);
 	}
 
 	public function testBrowseListsClassesAndFilters(): void {
 		$all = $this->importer()->browse($this->provider(), BrowseQuery::fromArray([]));
 		$one = $this->importer()->browse($this->provider(), BrowseQuery::fromArray(['q' => 'perceel']));
 
-		$this->assertCount(3, $all->items);
-		$this->assertCount(1, $one->items);
-		$this->assertSame(self::EX.'Perceel', $one->items[0]['id']);
+		$this->assertCount(expectedCount: 3, haystack: $all->items);
+		$this->assertCount(expectedCount: 1, haystack: $one->items);
+		$this->assertSame(expected: self::EX.'Perceel', actual: $one->items[0]['id']);
 	}
 
 	public function testImportMapsAClassWithProvenance(): void {
-		$source = new SourceReference($this->provider(), self::EX.'Boom');
-		$result = $this->importer()->import($source, new ImportOptions([]));
+		$source = new SourceReference(provider: $this->provider(), reference: self::EX.'Boom');
+		$result = $this->importer()->import($source, new ImportOptions(record: []));
 
-		$this->assertSame('Boom', $result->title);
-		$this->assertArrayHasKey('soort', $result->properties);
-		$this->assertSame('rdf', $result->importSource['dialect']);
-		$this->assertSame(self::EX.'Boom', $result->importSource['reference']);
-		$this->assertSame(hash('sha256', (string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/trees.ttl')), $result->importSource['upstream']['sha256']);
-		$this->assertSame($result->properties, $result->importSource['baseline']);
+		$this->assertSame(expected: 'Boom', actual: $result->title);
+		$this->assertArrayHasKey(key: 'soort', array: $result->properties);
+		$this->assertSame(expected: 'rdf', actual: $result->importSource['dialect']);
+		$this->assertSame(expected: self::EX.'Boom', actual: $result->importSource['reference']);
+		$this->assertSame(expected: hash('sha256', (string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/trees.ttl')), actual: $result->importSource['upstream']['sha256']);
+		$this->assertSame(expected: $result->properties, actual: $result->importSource['baseline']);
 	}
 
 	public function testAShapeMinCountReachesTheImportedSchemaAsRequired(): void {
-		$source = new SourceReference($this->provider(), self::EX.'Boom');
-		$result = $this->importer('trees-shapes.ttl')->import($source, new ImportOptions([]));
+		$source = new SourceReference(provider: $this->provider(), reference: self::EX.'Boom');
+		$result = $this->importer(fixture: 'trees-shapes.ttl')->import($source, new ImportOptions(record: []));
 
-		$this->assertTrue($result->properties['soort']['required'] ?? false);
-		$this->assertArrayNotHasKey('required', $result->properties['plantdatum']);
+		$this->assertTrue(condition: $result->properties['soort']['required'] ?? false);
+		$this->assertArrayNotHasKey(key: 'required', array: $result->properties['plantdatum']);
 	}
 
 	public function testTheClassIriReachesTheSchemaConfiguration(): void {
-		$source = new SourceReference($this->provider(), self::EX.'Boom');
-		$schema = $this->importer()->import($source, new ImportOptions([]))->toSchemaArray();
+		$source = new SourceReference(provider: $this->provider(), reference: self::EX.'Boom');
+		$schema = $this->importer()->import($source, new ImportOptions(record: []))->toSchemaArray();
 
-		$this->assertSame(self::EX.'Boom', $schema['configuration']['x-rdf-class']);
-		$this->assertSame('rdf', $schema['configuration']['importSource']['dialect']);
+		$this->assertSame(expected: self::EX.'Boom', actual: $schema['configuration']['x-rdf-class']);
+		$this->assertSame(expected: 'rdf', actual: $schema['configuration']['importSource']['dialect']);
 	}
 
 	public function testImportAcceptsABareClassName(): void {
-		$result = $this->importer()->import(new SourceReference($this->provider(), 'Boom'), new ImportOptions([]));
+		$result = $this->importer()->import(new SourceReference(provider: $this->provider(), reference: 'Boom'), new ImportOptions(record: []));
 
-		$this->assertSame(self::EX.'Boom', $result->importSource['reference']);
+		$this->assertSame(expected: self::EX.'Boom', actual: $result->importSource['reference']);
 	}
 
 	public function testPropertySubsetReportsUnknownNames(): void {
 		$options = ImportOptions::fromArray(['propertySubset' => ['soort', 'bestaatNiet']]);
-		$result  = $this->importer()->import(new SourceReference($this->provider(), self::EX.'Boom'), $options);
+		$result  = $this->importer()->import(new SourceReference(provider: $this->provider(), reference: self::EX.'Boom'), $options);
 
-		$this->assertSame(['soort'], array_keys($result->properties));
-		$this->assertSame(['bestaatNiet'], $result->unknownRequested);
+		$this->assertSame(expected: ['soort'], actual: array_keys($result->properties));
+		$this->assertSame(expected: ['bestaatNiet'], actual: $result->unknownRequested);
 	}
 
 	public function testUnknownClassIsRefused(): void {
-		$this->expectException(SchemaImportException::class);
+		$this->expectException(exception: SchemaImportException::class);
 
-		$this->importer()->import(new SourceReference($this->provider(), self::EX.'Niets'), new ImportOptions([]));
+		$this->importer()->import(new SourceReference(provider: $this->provider(), reference: self::EX.'Niets'), new ImportOptions(record: []));
 	}
 
 	public function testSyntaxErrorAnswersParseFailedWithTheLine(): void {
 		try {
-			$this->importer('trees-broken-line-42.ttl')->probe($this->provider());
-			$this->fail('A syntax error must be refused.');
+			$this->importer(fixture: 'trees-broken-line-42.ttl')->probe($this->provider());
+			$this->fail(message: 'A syntax error must be refused.');
 		} catch (SchemaFetchException $exception) {
-			$this->assertStringContainsString('42', $exception->getMessage());
+			$this->assertStringContainsString(needle: '42', haystack: $exception->getMessage());
 		}
 	}
 
 	public function testUpstreamVersionFallsBackToTheEtag(): void {
 		$version = $this->importer()->upstreamVersion($this->provider());
 
-		$this->assertNotSame('', $version->version);
-		$this->assertSame(self::URL, $version->url);
+		$this->assertNotSame(expected: '', actual: $version->version);
+		$this->assertSame(expected: self::URL, actual: $version->url);
 	}
 
 	public function testTheSchemaOrgPresetCarriesItsLicenceIntoTheImport(): void {
 		$preset = (new SchemaProviderPresets())->get('schemaorg');
-		$result = $this->importer('trees.jsonld')->import(new SourceReference($preset, self::EX.'Boom'), new ImportOptions([]));
+		$result = $this->importer(fixture: 'trees.jsonld')->import(new SourceReference(provider: $preset, reference: self::EX.'Boom'), new ImportOptions(record: []));
 
-		$this->assertSame('CC-BY-SA-3.0', $result->license['spdx']);
+		$this->assertSame(expected: 'CC-BY-SA-3.0', actual: $result->license['spdx']);
 	}
 
 	public function testTheSchemaOrgPresetPinsLatestToTheReleaseItsReleasePageNames(): void {
 		$fixtures = __DIR__.'/../../../../fixtures/schema-import/rdf/';
-		$fetcher  = $this->createMock(SchemaDocumentFetcher::class);
+		$fetcher  = $this->createMock(type: SchemaDocumentFetcher::class);
 		$fetcher->method('get')->willReturnCallback(
 			static function (SchemaProvider $provider, string $url) use ($fixtures): FetchedDocument {
 				$file = str_ends_with($url, 'releases.html') ? 'schemaorg-releases.html' : 'trees.jsonld';
-				return new FetchedDocument([
+				return new FetchedDocument(record: [
 					'url' => $url, 'body' => (string) file_get_contents($fixtures.$file), 'contentType' => null,
 					'etag' => '"abc"', 'lastModified' => null, 'source' => 'live',
 				]);
 			}
 		);
 
-		$version = (new RdfImporter(new RdfSourceReader($fetcher)))->upstreamVersion((new SchemaProviderPresets())->get('schemaorg'));
+		$version = (new RdfImporter(reader: new RdfSourceReader(fetcher: $fetcher)))->upstreamVersion((new SchemaProviderPresets())->get('schemaorg'));
 
-		$this->assertSame('30.1', $version->version);
-		$this->assertSame('https://schema.org/version/30.1/schemaorg-current-https.jsonld', $version->url);
+		$this->assertSame(expected: '30.1', actual: $version->version);
+		$this->assertSame(expected: 'https://schema.org/version/30.1/schemaorg-current-https.jsonld', actual: $version->url);
 	}
 
 	public function testTheReleaseIndexIsNotAskedWhenTheDocumentNamesItsVersion(): void {
 		$body    = "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n<https://example.org/vocab/trees> a owl:Ontology ; owl:versionInfo \"2.1\" .\n";
-		$fetcher = $this->createMock(SchemaDocumentFetcher::class);
-		$fetcher->expects($this->once())->method('get')->willReturn(new FetchedDocument([
+		$fetcher = $this->createMock(type: SchemaDocumentFetcher::class);
+		$fetcher->expects($this->once())->method('get')->willReturn(new FetchedDocument(record: [
 			'url' => self::URL, 'body' => $body, 'contentType' => 'text/turtle',
 			'etag' => '"abc"', 'lastModified' => null, 'source' => 'live',
 		]));
-		$provider = $this->provider(['versionIndexUrl' => 'https://example.org/releases', 'versionPattern' => '/v([0-9.]+)/']);
+		$provider = $this->provider(config: ['versionIndexUrl' => 'https://example.org/releases', 'versionPattern' => '/v([0-9.]+)/']);
 
-		$version = (new RdfImporter(new RdfSourceReader($fetcher)))->upstreamVersion($provider);
+		$version = (new RdfImporter(reader: new RdfSourceReader(fetcher: $fetcher)))->upstreamVersion($provider);
 
-		$this->assertSame('2.1', $version->version);
+		$this->assertSame(expected: '2.1', actual: $version->version);
 	}
 
 	public function testAnUnreachableProviderPropagatesTheFetchError(): void {
-		$fetcher = $this->createMock(SchemaDocumentFetcher::class);
-		$fetcher->method('get')->willThrowException(new SchemaFetchException([
+		$fetcher = $this->createMock(type: SchemaDocumentFetcher::class);
+		$fetcher->method('get')->willThrowException(new SchemaFetchException(record: [
 			'errorCode' => 'provider_unreachable', 'httpStatus' => 502, 'message' => 'schema.org did not answer.',
 		]));
 
 		try {
-			(new RdfImporter(new RdfSourceReader($fetcher)))->probe($this->provider());
-			$this->fail('An unreachable provider must be refused.');
+			(new RdfImporter(reader: new RdfSourceReader(fetcher: $fetcher)))->probe($this->provider());
+			$this->fail(message: 'An unreachable provider must be refused.');
 		} catch (SchemaFetchException $exception) {
-			$this->assertSame(502, $exception->httpStatus);
-			$this->assertSame('provider_unreachable', $exception->errorCode);
+			$this->assertSame(expected: 502, actual: $exception->httpStatus);
+			$this->assertSame(expected: 'provider_unreachable', actual: $exception->errorCode);
 		}
 	}
 }

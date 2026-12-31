@@ -69,45 +69,45 @@ class XsdDatatypeMapTest extends TestCase {
 	 */
 	#[DataProvider('table')]
 	public function testXsdDatatypesMapThroughTheTable(string $datatype, array $expected): void {
-		$this->assertSame($expected, (new XsdDatatypeMap())->map($datatype));
-		$this->assertTrue((new XsdDatatypeMap())->knows($datatype));
+		$this->assertSame(expected: $expected, actual: (new XsdDatatypeMap())->map($datatype));
+		$this->assertTrue(condition: (new XsdDatatypeMap())->knows($datatype));
 	}
 
 	public function testOtherDatatypesBecomeAStringThatKeepsTheirDatatype(): void {
 		$map = new XsdDatatypeMap();
 
-		$this->assertSame(['type' => 'string', 'x-source-datatype' => self::XSD.'gYear'], $map->map(self::XSD.'gYear'));
-		$this->assertFalse($map->knows(self::XSD.'gYear'));
+		$this->assertSame(expected: ['type' => 'string', 'x-source-datatype' => self::XSD.'gYear'], actual: $map->map(self::XSD.'gYear'));
+		$this->assertFalse(condition: $map->knows(self::XSD.'gYear'));
 	}
 
 	public function testGeometryBecomesAStringWithItsSourceDatatype(): void {
 		$wkt = 'http://www.opengis.net/ont/geosparql#wktLiteral';
 
-		$this->assertSame(['type' => 'string', 'x-source-datatype' => $wkt], (new XsdDatatypeMap())->map($wkt));
+		$this->assertSame(expected: ['type' => 'string', 'x-source-datatype' => $wkt], actual: (new XsdDatatypeMap())->map($wkt));
 	}
 
 	public function testALocalNameOutsideTheXsdNamespaceIsNotMistakenForXsd(): void {
-		$this->assertSame('https://example.org/string', (new XsdDatatypeMap())->map('https://example.org/string')['x-source-datatype']);
+		$this->assertSame(expected: 'https://example.org/string', actual: (new XsdDatatypeMap())->map('https://example.org/string')['x-source-datatype']);
 	}
 
 	public function testEveryFormatTheTableWritesIsAcceptedByOpenRegister(): void {
 		foreach (self::table() as [$datatype]) {
 			$format = (new XsdDatatypeMap())->map($datatype)['format'] ?? '';
-			$this->assertContains($format, PropertyVocabularyTables::stringFormats(), $datatype);
+			$this->assertContains(needle: $format, haystack: PropertyVocabularyTables::stringFormats(), message: $datatype);
 		}
 	}
 
 	public function testSchemaOrgDatatypesMapInBothSchemes(): void {
 		$map = new XsdDatatypeMap();
 
-		$this->assertSame(['type' => 'string'], $map->map('https://schema.org/Text'));
-		$this->assertSame(['type' => 'string', 'format' => 'uri'], $map->map('http://schema.org/URL'));
-		$this->assertSame(['type' => 'string', 'format' => 'date-time'], $map->map('https://schema.org/DateTime'));
-		$this->assertSame(['type' => 'integer'], $map->map('https://schema.org/Integer'));
-		$this->assertTrue($map->knows('https://schema.org/Boolean'));
+		$this->assertSame(expected: ['type' => 'string'], actual: $map->map('https://schema.org/Text'));
+		$this->assertSame(expected: ['type' => 'string', 'format' => 'uri'], actual: $map->map('http://schema.org/URL'));
+		$this->assertSame(expected: ['type' => 'string', 'format' => 'date-time'], actual: $map->map('https://schema.org/DateTime'));
+		$this->assertSame(expected: ['type' => 'integer'], actual: $map->map('https://schema.org/Integer'));
+		$this->assertTrue(condition: $map->knows('https://schema.org/Boolean'));
 	}
 
 	public function testASchemaOrgClassIsNotADatatype(): void {
-		$this->assertFalse((new XsdDatatypeMap())->knows('https://schema.org/PostalAddress'));
+		$this->assertFalse(condition: (new XsdDatatypeMap())->knows('https://schema.org/PostalAddress'));
 	}
 }

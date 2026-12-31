@@ -31,49 +31,49 @@ use PHPUnit\Framework\TestCase;
 class RdfDocumentFactsTest extends TestCase {
 
 	private function document(string $url, string $body): FetchedDocument {
-		return new FetchedDocument([
+		return new FetchedDocument(record: [
 			'url' => $url, 'body' => $body, 'contentType' => null, 'etag' => '"e1"', 'lastModified' => null, 'source' => 'live',
 		]);
 	}
 
 	public function testALatestUrlIsPinnedToTheVersionTheDocumentNames(): void {
 		$body  = "@prefix schema: <https://schema.org/> .\n<https://schema.org/> schema:schemaVersion \"30.1\" .\n";
-		$doc   = $this->document('https://schema.org/version/latest/schemaorg-current-https.jsonld', $body);
+		$doc   = $this->document(url: 'https://schema.org/version/latest/schemaorg-current-https.jsonld', body: $body);
 		$graph = (new RdfDocumentParser())->parse($body);
 
 		$version = (new RdfDocumentFacts())->version($doc, $graph);
 
-		$this->assertSame('30.1', $version->version);
-		$this->assertSame('https://schema.org/version/30.1/schemaorg-current-https.jsonld', $version->url);
+		$this->assertSame(expected: '30.1', actual: $version->version);
+		$this->assertSame(expected: 'https://schema.org/version/30.1/schemaorg-current-https.jsonld', actual: $version->url);
 	}
 
 	public function testWithoutAVersionTheEtagIsTheVersionAndTheUrlStaysFloating(): void {
 		$body  = "@prefix ex: <https://example.org/> .\nex:a ex:b ex:c .\n";
-		$doc   = $this->document('https://schema.org/version/latest/x.jsonld', $body);
+		$doc   = $this->document(url: 'https://schema.org/version/latest/x.jsonld', body: $body);
 		$graph = (new RdfDocumentParser())->parse($body);
 
 		$version = (new RdfDocumentFacts())->version($doc, $graph);
 
-		$this->assertSame('"e1"', $version->version);
-		$this->assertSame('https://schema.org/version/latest/x.jsonld', $version->url);
+		$this->assertSame(expected: '"e1"', actual: $version->version);
+		$this->assertSame(expected: 'https://schema.org/version/latest/x.jsonld', actual: $version->url);
 	}
 
 	public function testAKnownVersionPinsTheLatestUrl(): void {
-		$doc = $this->document('https://schema.org/version/latest/schemaorg-current-https.jsonld', 'x');
+		$doc = $this->document(url: 'https://schema.org/version/latest/schemaorg-current-https.jsonld', body: 'x');
 
 		$version = (new RdfDocumentFacts())->pinnedVersion($doc, '30.1');
 
-		$this->assertSame('30.1', $version->version);
-		$this->assertSame('https://schema.org/version/30.1/schemaorg-current-https.jsonld', $version->url);
+		$this->assertSame(expected: '30.1', actual: $version->version);
+		$this->assertSame(expected: 'https://schema.org/version/30.1/schemaorg-current-https.jsonld', actual: $version->url);
 	}
 
 	public function testWithoutAKnownVersionTheEtagIsTheVersion(): void {
-		$doc = $this->document('https://schema.org/version/latest/x.jsonld', 'x');
+		$doc = $this->document(url: 'https://schema.org/version/latest/x.jsonld', body: 'x');
 
 		$version = (new RdfDocumentFacts())->pinnedVersion($doc, null);
 
-		$this->assertSame('"e1"', $version->version);
-		$this->assertSame('https://schema.org/version/latest/x.jsonld', $version->url);
+		$this->assertSame(expected: '"e1"', actual: $version->version);
+		$this->assertSame(expected: 'https://schema.org/version/latest/x.jsonld', actual: $version->url);
 	}
 
 	public function testClassesAreListedForAProvider(): void {
@@ -82,6 +82,6 @@ class RdfDocumentFactsTest extends TestCase {
 
 		$rows = (new RdfDocumentFacts())->index((new SchemaProviderPresets())->get('schemaorg'))->search($graph, '');
 
-		$this->assertCount(3, $rows);
+		$this->assertCount(expectedCount: 3, haystack: $rows);
 	}
 }

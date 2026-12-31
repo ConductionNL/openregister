@@ -55,49 +55,49 @@ class RdfShapeMapperTest extends TestCase {
 	public function testShaclCardinalityBecomesRequiredAndArray(): void {
 		$draft = (new RdfShapeMapper())->map($this->graph(), self::EX.'Boom');
 
-		$this->assertSame(['soort', 'staatOp'], $draft['required']);
-		$this->assertSame(['type' => 'array', 'items' => ['type' => 'string', 'pattern' => '^[A-Z]+$', 'minLength' => 2]], $draft['properties']['kenmerk']);
-		$this->assertSame('string', $draft['properties']['soort']['type']);
+		$this->assertSame(expected: ['soort', 'staatOp'], actual: $draft['required']);
+		$this->assertSame(expected: ['type' => 'array', 'items' => ['type' => 'string', 'pattern' => '^[A-Z]+$', 'minLength' => 2]], actual: $draft['properties']['kenmerk']);
+		$this->assertSame(expected: 'string', actual: $draft['properties']['soort']['type']);
 	}
 
 	public function testConstraintsAndHeadingsComeFromTheShapeAndThePath(): void {
 		$draft = (new RdfShapeMapper())->map($this->graph(), self::EX.'Boom');
 
 		$this->assertSame(
-			['type' => 'string', 'maxLength' => 40, 'enum' => ['eik', 'beuk', 'linde'], 'title' => 'soort', 'description' => 'De boomsoort.'],
-			$draft['properties']['soort']
+			expected: ['type' => 'string', 'maxLength' => 40, 'enum' => ['eik', 'beuk', 'linde'], 'title' => 'soort', 'description' => 'De boomsoort.'],
+			actual: $draft['properties']['soort']
 		);
-		$this->assertSame(['type' => 'string', 'format' => 'date', 'title' => 'Plantdatum'], $draft['properties']['plantdatum']);
-		$this->assertSame('Boom', $draft['title']);
-		$this->assertSame(['x-rdf-class' => self::EX.'Boom'], $draft['configuration']);
+		$this->assertSame(expected: ['type' => 'string', 'format' => 'date', 'title' => 'Plantdatum'], actual: $draft['properties']['plantdatum']);
+		$this->assertSame(expected: 'Boom', actual: $draft['title']);
+		$this->assertSame(expected: ['x-rdf-class' => self::EX.'Boom'], actual: $draft['configuration']);
 	}
 
 	public function testShClassBecomesASingleReference(): void {
 		$draft = (new RdfShapeMapper())->map($this->graph(), self::EX.'Boom');
 
 		$this->assertSame(
-			[['property' => 'staatOp', 'array' => false, 'ref' => self::EX.'Perceel', 'resolvedUrl' => self::EX.'Perceel', 'title' => 'Perceel', 'suggested' => 'imported']],
-			$draft['references']
+			expected: [['property' => 'staatOp', 'array' => false, 'ref' => self::EX.'Perceel', 'resolvedUrl' => self::EX.'Perceel', 'title' => 'Perceel', 'suggested' => 'imported']],
+			actual: $draft['references']
 		);
-		$this->assertArrayNotHasKey('staatOp', $draft['properties']);
+		$this->assertArrayNotHasKey(key: 'staatOp', array: $draft['properties']);
 	}
 
 	public function testShOrTakesTheFirstMemberWithAWarning(): void {
 		$draft = (new RdfShapeMapper())->map($this->graph(), self::EX.'Boom');
 
-		$this->assertSame(['type' => 'number'], $draft['properties']['hoogte']);
-		$this->assertContains(['path' => 'properties.hoogte', 'message' => 'sh:or offers alternatives; the first is used.'], $draft['warnings']);
+		$this->assertSame(expected: ['type' => 'number'], actual: $draft['properties']['hoogte']);
+		$this->assertContains(needle: ['path' => 'properties.hoogte', 'message' => 'sh:or offers alternatives; the first is used.'], haystack: $draft['warnings']);
 	}
 
 	public function testAComplexPathIsLeftOutWithAWarning(): void {
 		$draft = (new RdfShapeMapper())->map($this->graph(), self::EX.'Boom');
 
-		$this->assertCount(4, $draft['properties']);
-		$this->assertContains(['path' => 'properties', 'message' => 'A property shape with a complex sh:path was left out.'], $draft['warnings']);
+		$this->assertCount(expectedCount: 4, haystack: $draft['properties']);
+		$this->assertContains(needle: ['path' => 'properties', 'message' => 'A property shape with a complex sh:path was left out.'], haystack: $draft['warnings']);
 	}
 
 	public function testAClassWithoutAShapeHasNoShapeDraft(): void {
-		$this->assertNull((new RdfShapeMapper())->map($this->graph(), self::EX.'Perceel'));
+		$this->assertNull(actual: (new RdfShapeMapper())->map($this->graph(), self::EX.'Perceel'));
 	}
 
 	public function testAClassThatIsItselfANodeShapeIsItsOwnShape(): void {
@@ -108,9 +108,9 @@ class RdfShapeMapperTest extends TestCase {
 		);
 		$draft = (new RdfShapeMapper())->map($graph, 'https://example.org/v#A');
 
-		$this->assertSame(['naam'], $draft['required']);
-		$this->assertSame(['type' => 'string'], $draft['properties']['naam']);
-		$this->assertSame('A', $draft['title']);
+		$this->assertSame(expected: ['naam'], actual: $draft['required']);
+		$this->assertSame(expected: ['type' => 'string'], actual: $draft['properties']['naam']);
+		$this->assertSame(expected: 'A', actual: $draft['title']);
 	}
 
 	/**
@@ -122,8 +122,8 @@ class RdfShapeMapperTest extends TestCase {
 
 		$draft = (new RdfShapeMapper())->map($graph, 'https://example.org/vocab/trees#Boom');
 
-		$this->assertSame('https://example.org/vocab/trees#', $draft['jsonld']['@vocab']);
-		$this->assertSame('https://example.org/vocab/trees#Boom', $draft['jsonld']['type']);
-		$this->assertSame('https://example.org/vocab/trees#soort', $draft['jsonld']['properties']['soort']);
+		$this->assertSame(expected: 'https://example.org/vocab/trees#', actual: $draft['jsonld']['@vocab']);
+		$this->assertSame(expected: 'https://example.org/vocab/trees#Boom', actual: $draft['jsonld']['type']);
+		$this->assertSame(expected: 'https://example.org/vocab/trees#soort', actual: $draft['jsonld']['properties']['soort']);
 	}
 }

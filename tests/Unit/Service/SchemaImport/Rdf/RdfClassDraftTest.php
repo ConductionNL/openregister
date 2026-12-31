@@ -55,56 +55,56 @@ class RdfClassDraftTest extends TestCase {
 	}
 
 	private function drafter(RdfDraftOptions $options): RdfClassDraft {
-		return new RdfClassDraft($options);
+		return new RdfClassDraft(options: $options);
 	}
 
 	public function testShapesArePreferredOverRdfsWhenBothArePresent(): void {
-		$both  = $this->graph('trees.ttl');
+		$both  = $this->graph(name: 'trees.ttl');
 		$both->parse((string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/trees-shapes.ttl'), 'turtle');
 		$draft = (new RdfClassDraft())->draft($both, self::EX.'Boom');
 
-		$this->assertSame(['soort', 'staatOp'], $draft['required']);
-		$this->assertArrayHasKey('kenmerk', $draft['properties']);
-		$this->assertSame([], $draft['parents']);
+		$this->assertSame(expected: ['soort', 'staatOp'], actual: $draft['required']);
+		$this->assertArrayHasKey(key: 'kenmerk', array: $draft['properties']);
+		$this->assertSame(expected: [], actual: $draft['parents']);
 	}
 
 	public function testRdfsIsUsedWhenPreferShapesIsOff(): void {
-		$draft = $this->drafter(new RdfDraftOptions(['preferShapes' => false]))->draft($this->graph('trees-shapes.ttl'), self::EX.'Boom');
+		$draft = $this->drafter(options: new RdfDraftOptions(record: ['preferShapes' => false]))->draft($this->graph(name: 'trees-shapes.ttl'), self::EX.'Boom');
 
-		$this->assertSame([], $draft['required']);
-		$this->assertArrayNotHasKey('kenmerk', $draft['properties']);
+		$this->assertSame(expected: [], actual: $draft['required']);
+		$this->assertArrayNotHasKey(key: 'kenmerk', array: $draft['properties']);
 	}
 
 	public function testRdfsIsUsedWhenTheClassHasNoShape(): void {
-		$draft = (new RdfClassDraft())->draft($this->graph('trees.ttl'), self::EX.'Loofboom');
+		$draft = (new RdfClassDraft())->draft($this->graph(name: 'trees.ttl'), self::EX.'Loofboom');
 
-		$this->assertSame([self::EX.'Boom'], $draft['parents']);
-		$this->assertSame([], $draft['required']);
-		$this->assertSame('Loofboom', $draft['title']);
+		$this->assertSame(expected: [self::EX.'Boom'], actual: $draft['parents']);
+		$this->assertSame(expected: [], actual: $draft['required']);
+		$this->assertSame(expected: 'Loofboom', actual: $draft['title']);
 	}
 
 	public function testASeparateShapesGraphIsRead(): void {
-		$draft = $this->drafter(new RdfDraftOptions(['shapes' => $this->graph('trees-shapes.ttl')]))->draft($this->graph('trees.ttl'), self::EX.'Boom');
+		$draft = $this->drafter(options: new RdfDraftOptions(record: ['shapes' => $this->graph(name: 'trees-shapes.ttl')]))->draft($this->graph(name: 'trees.ttl'), self::EX.'Boom');
 
-		$this->assertSame(['soort', 'staatOp'], $draft['required']);
-		$this->assertSame('Boom', $draft['title']);
+		$this->assertSame(expected: ['soort', 'staatOp'], actual: $draft['required']);
+		$this->assertSame(expected: 'Boom', actual: $draft['title']);
 	}
 
 	public function testTheLabelLanguagesReachBothPaths(): void {
-		$english = $this->drafter(new RdfDraftOptions(['labelLanguages' => ['en']]));
+		$english = $this->drafter(options: new RdfDraftOptions(record: ['labelLanguages' => ['en']]));
 
-		$this->assertSame('Tree', $english->draft($this->graph('trees-shapes.ttl'), self::EX.'Boom')['title']);
-		$this->assertSame('Tree', $english->draft($this->graph('trees.ttl'), self::EX.'Boom')['title']);
+		$this->assertSame(expected: 'Tree', actual: $english->draft($this->graph(name: 'trees-shapes.ttl'), self::EX.'Boom')['title']);
+		$this->assertSame(expected: 'Tree', actual: $english->draft($this->graph(name: 'trees.ttl'), self::EX.'Boom')['title']);
 	}
 
 	public function testAncestorsAddTheirPropertiesWhenAskedFor(): void {
-		$direct    = (new RdfClassDraft())->draft($this->graph('trees.ttl'), self::EX.'Loofboom');
-		$inherited = $this->drafter(new RdfDraftOptions(['includeAncestors' => true]))->draft($this->graph('trees.ttl'), self::EX.'Loofboom');
+		$direct    = (new RdfClassDraft())->draft($this->graph(name: 'trees.ttl'), self::EX.'Loofboom');
+		$inherited = $this->drafter(options: new RdfDraftOptions(record: ['includeAncestors' => true]))->draft($this->graph(name: 'trees.ttl'), self::EX.'Loofboom');
 
-		$this->assertSame([], $direct['properties']);
-		$this->assertSame(['plantdatum', 'soort'], array_keys($inherited['properties']));
-		$this->assertSame(['staatOp'], array_column($inherited['references'], 'property'));
-		$this->assertSame([self::EX.'Boom'], $inherited['parents']);
+		$this->assertSame(expected: [], actual: $direct['properties']);
+		$this->assertSame(expected: ['plantdatum', 'soort'], actual: array_keys($inherited['properties']));
+		$this->assertSame(expected: ['staatOp'], actual: array_column($inherited['references'], 'property'));
+		$this->assertSame(expected: [self::EX.'Boom'], actual: $inherited['parents']);
 	}
 
 	public function testAncestorsStopAtTheStopClassesAndAtACycle(): void {
@@ -114,9 +114,9 @@ class RdfClassDraftTest extends TestCase {
 			."ex:b a owl:DatatypeProperty ; rdfs:domain ex:B ; rdfs:range xsd:string .\nex:t a owl:DatatypeProperty ; rdfs:domain owl:Thing ; rdfs:range xsd:string .",
 			['format' => 'turtle']
 		);
-		$draft = $this->drafter(new RdfDraftOptions(['includeAncestors' => true]))->draft($graph, 'https://example.org/v#A');
+		$draft = $this->drafter(options: new RdfDraftOptions(record: ['includeAncestors' => true]))->draft($graph, 'https://example.org/v#A');
 
-		$this->assertSame(['b'], array_keys($draft['properties']));
+		$this->assertSame(expected: ['b'], actual: array_keys($draft['properties']));
 	}
 
 	private function markingProfile(string $mark): RdfDraftProfile {
@@ -132,26 +132,26 @@ class RdfClassDraftTest extends TestCase {
 	}
 
 	public function testProfilesRefineTheRdfsDraftInOrder(): void {
-		$options = new RdfDraftOptions(['profiles' => [$this->markingProfile('first'), 'not a profile', $this->markingProfile('second')]]);
+		$options = new RdfDraftOptions(record: ['profiles' => [$this->markingProfile(mark: 'first'), 'not a profile', $this->markingProfile(mark: 'second')]]);
 
-		$draft = $this->drafter($options)->draft($this->graph('trees.ttl'), self::EX.'Loofboom');
+		$draft = $this->drafter(options: $options)->draft($this->graph(name: 'trees.ttl'), self::EX.'Loofboom');
 
-		$this->assertSame(['first', 'second'], $draft['required']);
+		$this->assertSame(expected: ['first', 'second'], actual: $draft['required']);
 	}
 
 	public function testAShapeWinsOverEveryProfile(): void {
-		$options = new RdfDraftOptions(['profiles' => [$this->markingProfile('mim')]]);
+		$options = new RdfDraftOptions(record: ['profiles' => [$this->markingProfile(mark: 'mim')]]);
 
-		$draft = $this->drafter($options)->draft($this->graph('trees-shapes.ttl'), self::EX.'Boom');
+		$draft = $this->drafter(options: $options)->draft($this->graph(name: 'trees-shapes.ttl'), self::EX.'Boom');
 
-		$this->assertSame(['soort', 'staatOp'], $draft['required']);
+		$this->assertSame(expected: ['soort', 'staatOp'], actual: $draft['required']);
 	}
 
 	public function testProfilesAlsoRunWhenShapesAreNotPreferred(): void {
-		$options = new RdfDraftOptions(['preferShapes' => false, 'profiles' => [$this->markingProfile('mim')]]);
+		$options = new RdfDraftOptions(record: ['preferShapes' => false, 'profiles' => [$this->markingProfile(mark: 'mim')]]);
 
-		$draft = $this->drafter($options)->draft($this->graph('trees-shapes.ttl'), self::EX.'Boom');
+		$draft = $this->drafter(options: $options)->draft($this->graph(name: 'trees-shapes.ttl'), self::EX.'Boom');
 
-		$this->assertSame(['mim'], $draft['required']);
+		$this->assertSame(expected: ['mim'], actual: $draft['required']);
 	}
 }

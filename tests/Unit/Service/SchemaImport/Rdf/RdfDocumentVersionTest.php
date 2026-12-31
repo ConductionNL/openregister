@@ -44,24 +44,24 @@ class RdfDocumentVersionTest extends TestCase {
 	}
 
 	public function testTheOntologyVersionInfoIsTheVersion(): void {
-		$this->assertSame('1.0.0', (new RdfDocumentVersion())->of((new RdfDocumentParser())->parse((string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/trees.ttl'))));
+		$this->assertSame(expected: '1.0.0', actual: (new RdfDocumentVersion())->of((new RdfDocumentParser())->parse((string) file_get_contents(__DIR__.'/../../../../fixtures/schema-import/rdf/trees.ttl'))));
 	}
 
 	public function testVersionInfoWinsOverModified(): void {
-		$this->assertSame('2.1', $this->versionOf("ex: a owl:Ontology ; dct:modified \"2026-12-01\" ; owl:versionInfo \"2.1\" ."));
+		$this->assertSame(expected: '2.1', actual: $this->versionOf(turtle: "ex: a owl:Ontology ; dct:modified \"2026-12-01\" ; owl:versionInfo \"2.1\" ."));
 	}
 
 	public function testModifiedIsUsedWithoutAVersionInfo(): void {
-		$this->assertSame('2026-12-01', $this->versionOf("ex:doc dct:modified \"2026-12-01\" ."));
+		$this->assertSame(expected: '2026-12-01', actual: $this->versionOf(turtle: "ex:doc dct:modified \"2026-12-01\" ."));
 	}
 
 	public function testTheSchemaOrgSchemaVersionIsRead(): void {
 		$jsonld = '{"@context": {"schema": "https://schema.org/"}, "@id": "https://schema.org/", "schema:schemaVersion": "30.1"}';
 
-		$this->assertSame('30.1', (new RdfDocumentVersion())->of((new RdfDocumentParser())->parse($jsonld)));
+		$this->assertSame(expected: '30.1', actual: (new RdfDocumentVersion())->of((new RdfDocumentParser())->parse($jsonld)));
 	}
 
 	public function testADocumentWithoutAVersionHasNone(): void {
-		$this->assertNull($this->versionOf('ex:A a owl:Class .'));
+		$this->assertNull(actual: $this->versionOf(turtle: 'ex:A a owl:Class .'));
 	}
 }

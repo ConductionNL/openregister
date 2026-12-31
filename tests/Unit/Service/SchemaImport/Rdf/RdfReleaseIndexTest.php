@@ -44,11 +44,11 @@ use PHPUnit\Framework\TestCase;
 class RdfReleaseIndexTest extends TestCase {
 
 	private function fetcherReturning(string $body, ?string &$askedUrl=null): SchemaDocumentFetcher {
-		$fetcher = $this->createMock(SchemaDocumentFetcher::class);
+		$fetcher = $this->createMock(type: SchemaDocumentFetcher::class);
 		$fetcher->method('get')->willReturnCallback(
 			static function (SchemaProvider $provider, string $url) use ($body, &$askedUrl): FetchedDocument {
 				$askedUrl = $url;
-				return new FetchedDocument([
+				return new FetchedDocument(record: [
 					'url' => $url, 'body' => $body, 'contentType' => 'text/html',
 					'etag' => null, 'lastModified' => null, 'source' => 'live',
 				]);
@@ -63,16 +63,16 @@ class RdfReleaseIndexTest extends TestCase {
 
 	public function testTheSchemaOrgPresetReadsTheNewestReleaseFromItsReleasePage(): void {
 		$asked = null;
-		$index = new RdfReleaseIndex($this->fetcherReturning($this->recordedIndex(), $asked));
+		$index = new RdfReleaseIndex(fetcher: $this->fetcherReturning(body: $this->recordedIndex(), askedUrl: $asked));
 
 		$version = $index->latest((new SchemaProviderPresets())->get('schemaorg'));
 
-		$this->assertSame('30.1', $version);
-		$this->assertSame('https://schema.org/docs/releases.html', $asked);
+		$this->assertSame(expected: '30.1', actual: $version);
+		$this->assertSame(expected: 'https://schema.org/docs/releases.html', actual: $asked);
 	}
 
 	public function testAProviderWithoutAnIndexAsksNothing(): void {
-		$fetcher = $this->createMock(SchemaDocumentFetcher::class);
+		$fetcher = $this->createMock(type: SchemaDocumentFetcher::class);
 		$fetcher->expects($this->never())->method('get');
 
 		$provider = SchemaProvider::fromArray([
@@ -80,31 +80,31 @@ class RdfReleaseIndexTest extends TestCase {
 			'config' => ['url' => 'https://example.org/trees.ttl', 'versionIndexUrl' => 'https://example.org/releases'],
 		]);
 
-		$this->assertNull((new RdfReleaseIndex($fetcher))->latest($provider));
+		$this->assertNull(actual: (new RdfReleaseIndex(fetcher: $fetcher))->latest($provider));
 	}
 
 	public function testAnUnreachableIndexGivesNoVersion(): void {
-		$fetcher = $this->createMock(SchemaDocumentFetcher::class);
-		$fetcher->method('get')->willThrowException(new SchemaFetchException(['errorCode' => 'provider_unreachable', 'httpStatus' => 502, 'message' => 'down']));
+		$fetcher = $this->createMock(type: SchemaDocumentFetcher::class);
+		$fetcher->method('get')->willThrowException(new SchemaFetchException(record: ['errorCode' => 'provider_unreachable', 'httpStatus' => 502, 'message' => 'down']));
 
-		$this->assertNull((new RdfReleaseIndex($fetcher))->latest((new SchemaProviderPresets())->get('schemaorg')));
+		$this->assertNull(actual: (new RdfReleaseIndex(fetcher: $fetcher))->latest((new SchemaProviderPresets())->get('schemaorg')));
 	}
 
 	public function testAPatternThatDoesNotMatchGivesNoVersion(): void {
-		$index = new RdfReleaseIndex($this->createMock(SchemaDocumentFetcher::class));
+		$index = new RdfReleaseIndex(fetcher: $this->createMock(type: SchemaDocumentFetcher::class));
 
-		$this->assertNull($index->match('/id="v([0-9.]+)"/', '<p>no releases here</p>'));
+		$this->assertNull(actual: $index->match('/id="v([0-9.]+)"/', '<p>no releases here</p>'));
 	}
 
 	public function testAnInvalidPatternGivesNoVersionAndNoWarning(): void {
-		$index = new RdfReleaseIndex($this->createMock(SchemaDocumentFetcher::class));
+		$index = new RdfReleaseIndex(fetcher: $this->createMock(type: SchemaDocumentFetcher::class));
 
-		$this->assertNull($index->match('/id="v([0-9.]+"/', 'id="v30.1"'));
+		$this->assertNull(actual: $index->match('/id="v([0-9.]+"/', 'id="v30.1"'));
 	}
 
 	public function testACaptureThatIsNotAVersionIsRefused(): void {
-		$index = new RdfReleaseIndex($this->createMock(SchemaDocumentFetcher::class));
+		$index = new RdfReleaseIndex(fetcher: $this->createMock(type: SchemaDocumentFetcher::class));
 
-		$this->assertNull($index->match('/id="([^"]+)"/', 'id="../../etc"'));
+		$this->assertNull(actual: $index->match('/id="([^"]+)"/', 'id="../../etc"'));
 	}
 }
