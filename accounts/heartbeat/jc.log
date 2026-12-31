@@ -2113,11 +2113,15 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T08:07:34Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T08:07:16Z jc-5 run-end 12m reason:other: auto mode refused the review post on shillinq#5082 (review claimed a full read but long lines were truncated); claim released stories:none
 2026-12-31T08:14:43Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:54:15Z jc-8 end reviews: integriq#6100 FIXED, nextcloud-vue#3843 FIXED, thematiq#4531 APPROVE, hermiq#3210 APPROVE, humaniq#2202 FIXED, learniq#4458 CHANGES, shillinq#5307 CHANGES, hermiq#3197 FIXED, pipelinq#6725 FIXED, openregister#22981 FIXED, thematiq#4485 APPROVE
+- 2026-12-31T08:54:15Z jc-8 run-end 44m reason:other: review queue emptied for jc-8 at 45 minutes; no story started stories:ConductionNL/integriq#6100,ConductionNL/nextcloud-vue#3843,ConductionNL/thematiq#4531,ConductionNL/hermiq#3210,ConductionNL/humaniq#2202,ConductionNL/learniq#4458,ConductionNL/shillinq#5307,ConductionNL/hermiq#3197,ConductionNL/pipelinq#6725,ConductionNL/openregister#22981,ConductionNL/thematiq#4485
 2026-12-31T08:25:37Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:37:33Z jc-1 end ConductionNL/thematiq#3757 PRs #4532 (workplace-layout login logo and card radius phpunit test) and #4534 (never-folds link) into feature/test-coverage; reviews on humaniq#2202 and hermiq#3210 were held by siblings
 - 2026-12-31T08:37:33Z jc-1 run-end 12m reason:other: ladder worked; reviews held by siblings, two coverage slices shipped, stopped early at user-visible budget check stories:ConductionNL/thematiq#3757
 2026-12-31T08:32:14Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:50:47Z jc-7 end ConductionNL/openregister#17259 PR #17462 merged with main, gate-122 duplicate and constructor ratchet fixed; RDF test files still fail phpcs-tests (named args), claim kept
+- 2026-12-31T08:50:47Z jc-7 run-end 43m reason:other: 45 minutes used stories:ConductionNL/openregister#17259,ConductionNL/decidiq#3638,ConductionNL/learniq#4486,ConductionNL/shillinq#5348
 - 2026-12-31T08:50:07Z jc-2 end ConductionNL/thematiq#3757 eight coverage slice PRs (#4533,#4535-#4541)
 - 2026-12-31T08:50:07Z jc-2 run-end 20m reason:other: eight slices done by annotation, remaining slices need real tests or the run was cut short stories:ConductionNL/thematiq#3757
 - 2026-12-31T08:39:52Z jc-3 start
