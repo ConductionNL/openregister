@@ -29,15 +29,15 @@ class DialectFromConstantTest extends TestCase
 			public const DIALECT = 'second';
 		};
 
-		$this->assertSame('first', $first->dialect());
-		$this->assertSame('second', $second->dialect());
+		$this->assertSame(expected: 'first', actual: $first->dialect());
+		$this->assertSame(expected: 'second', actual: $second->dialect());
 	}
 
 	public function testBothLiveImportersTakeItsDialect(): void {
 		foreach ([JsonSchemaImporter::class => 'json-schema', RdfImporter::class => 'rdf'] as $class => $dialect) {
 			$reflection = new ReflectionClass($class);
-			$this->assertContains(DialectFromConstant::class, $reflection->getTraitNames(), $class);
-			$this->assertSame($dialect, $reflection->getConstant('DIALECT'), $class);
+			$this->assertContains(needle: DialectFromConstant::class, haystack: $reflection->getTraitNames(), message: $class);
+			$this->assertSame(expected: $dialect, actual: $reflection->getConstant(name: 'DIALECT'), message: $class);
 		}
 	}
 }
