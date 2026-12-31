@@ -130,17 +130,32 @@ final class ShapeCompiler {
 				continue;
 			}
 
-			[$patternIri, $flagsIri] = $component->parameters();
-			$pcre = $this->patterns->translate(
-				pattern: (string)($parameters[$patternIri][0]['value'] ?? ''),
-				flags: (string)($parameters[$flagsIri][0]['value'] ?? '')
-			);
+			$pcre = $this->compiledPattern(component: $component, parameters: $parameters);
 			$parameters[PatternConstraint::COMPILED] = [['type' => 'literal', 'value' => $pcre]];
 			$constraints[$index] = [$iri, $parameters];
 		}
 
 		return $constraints;
 	}//end withCompiledPatterns()
+
+	/**
+	 * The PCRE of one sh:pattern constraint, from its pattern and flags parameters.
+	 *
+	 * @param PatternConstraint    $component  The pattern component, which names its parameters.
+	 * @param array<string, mixed> $parameters The constraint's parameters.
+	 *
+	 * @return string
+	 *
+	 * @throws UnsupportedPatternException When the pattern has no PCRE form.
+	 */
+	private function compiledPattern(PatternConstraint $component, array $parameters): string {
+		[$patternIri, $flagsIri] = $component->parameters();
+
+		return $this->patterns->translate(
+			pattern: (string)($parameters[$patternIri][0]['value'] ?? ''),
+			flags: (string)($parameters[$flagsIri][0]['value'] ?? '')
+		);
+	}//end compiledPattern()
 
 	/**
 	 * The `sh:property` objects of a shape that are nodes.
