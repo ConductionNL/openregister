@@ -12,15 +12,17 @@ then configured from a laptop session in Ruben's window (routine changes need hi
 | The review-pr skill is installed and current (it has the verdict marker line from hydra#1003) | `reviewskill:yes` | Automatic: WORKER.md Start refreshes ~/.claude/skills from /opt/conduction-knowledge (needs .github#1435 merged) |
 
 ## Status per account (written by the coordinator round)
+
+`skill` for ag, bb, cb, cc and jc was verified from the routines themselves on 31 Dec 2026 (all 48 pool routines carry `Skill`); a worker's own `skill:` field is self-reported and was `yes` even before the change, so it is not proof on its own.
 | Account | skill | reviewskill | Last seen (UTC) | Needs |
 |---|---|---|---|---|
-| ag | unknown | unknown | | |
-| bb | unknown | unknown | | |
-| cb | unknown | unknown | | |
-| cc | unknown | unknown | | |
+| ag | yes (routines verified 2026-12-31 11:59Z) | see start lines | 2026-12-31 11:59Z | |
+| bb | yes (routines verified 2026-12-31 11:59Z) | see start lines | 2026-12-31 11:59Z | |
+| cb | yes (routines verified 2026-12-31 11:59Z) | see start lines | 2026-12-31 11:59Z | |
+| cc | yes (routines verified 2026-12-31 11:59Z) | see start lines | 2026-12-31 11:59Z | |
 | cx | unknown | unknown | | out of tokens until 2 Jan 04:00 CET |
 | dd | unknown | unknown | | out of tokens until 2 Jan 19:00 CET |
-| jc | unknown | unknown | | |
+| jc | yes (routines verified 2026-12-31 11:59Z) | see start lines | 2026-12-31 11:59Z | |
 | rc | unknown | unknown | | out of tokens until 31 Dec 22:00 CET |
 | rn | unknown | unknown | | out of tokens until 2 Jan 10:00 CET |
 
