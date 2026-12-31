@@ -579,6 +579,78 @@ class AnnotationNotificationDispatcherTest extends TestCase {
 		$this->assertSame('Object demo bijgewerkt', $captured[0]['_text']);
 	}//end testPerLocaleSubjectRendersDutchForDutchUser()
 
+	/**
+	 * An e-mail rule mails a Dutch recipient in Dutch: subject and plain body.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md
+	 */
+	public function testAnEmailToADutchUserIsWrittenInDutch(): void {
+		$schema = $this->schemaWithNotification(
+			[
+				'localized-mail' => [
+					'trigger' => ['type' => 'updated'],
+					'channels' => ['email'],
+					'recipients' => [['kind' => 'users', 'users' => ['nl-user']]],
+					'subject' => [
+						'nl' => 'Object {{title}} bijgewerkt',
+						'en' => 'Object {{title}} updated',
+					],
+				],
+			]
+		);
+		$this->schemaMapper->method('find')->willReturn($schema);
+
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValue')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $default ?? 'http://localhost'
+		);
+		$config->method('getUserValue')->willReturnMap(
+			[
+				['nl-user', 'core', 'lang', '', 'nl_NL'],
+			]
+		);
+
+		$this->userManager->method('get')->willReturnCallback(
+			function (string $uid) {
+				$user = $this->createMock(IUser::class);
+				$user->method('getEMailAddress')->willReturn($uid . '@zuiddrecht.example');
+				$user->method('getDisplayName')->willReturn($uid);
+				return $user;
+			}
+		);
+		$mails = [];
+		$this->mailer->method('createMessage')->willReturnCallback(
+			function () use (&$mails) {
+				$index   = count($mails);
+				$mails[] = [];
+				$message = $this->createMock(\OCP\Mail\IMessage::class);
+				$message->method('setTo')->willReturnSelf();
+				$message->method('setSubject')->willReturnCallback(
+					function (string $subject) use ($message, &$mails, $index) {
+						$mails[$index]['subject'] = $subject;
+						return $message;
+					}
+				);
+				$message->method('setPlainBody')->willReturnCallback(
+					function (string $body) use ($message, &$mails, $index) {
+						$mails[$index]['body'] = $body;
+						return $message;
+					}
+				);
+				return $message;
+			}
+		);
+
+		$this->makeDispatcher(config: $config)->dispatch($this->object($schema), 'updated');
+
+		$this->assertCount(1, $mails);
+		$this->assertSame('Object demo bijgewerkt', $mails[0]['subject']);
+		$this->assertStringContainsString('bijgewerkt', $mails[0]['body']);
+		$this->assertStringNotContainsString('updated', $mails[0]['body']);
+	}//end testAnEmailToADutchUserIsWrittenInDutch()
+
 	public function testPerLocaleSubjectRendersEnglishForEnglishUser(): void {
 		$schema = $this->schemaWithNotification(
 			[
