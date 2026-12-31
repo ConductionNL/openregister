@@ -391,3 +391,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T15:26:09Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2026-12-31T15:46:37Z jc-1 end ConductionNL/openregister#22274 slices up as PRs #23156 #23157 #23158 #23159 #23160 #23161 (Refs) and #23163 (Refs #22273); decidiq#3661 accepted for jc-4
 2026-12-31T17:26:53Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T17:37:51Z jc-1 end ConductionNL/pipelinq#6464 PR #6771 opened; approved dossiq#11167; nextcloud-vue#3820 review read in full but post refused by auto mode, unclaimed
+- 2026-12-31T17:37:51Z jc-1 run-end 18m reason:other: auto mode refused one review post, then one story built; remaining time short stories:ConductionNL/pipelinq#6464
