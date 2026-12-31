@@ -2319,6 +2319,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T07:26:06Z cc-6 run-end 40m reason:other: one slice built; review queue held by other workers stories:ConductionNL/openregister#16984
 2026-12-31T07:23:22Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:30:25Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:12:28Z cc-8 end ConductionNL/learniq#3614 assessment slice PR #4484; 10 reviews posted (8 approve, 3 fixed incl. 2 conflict merges)
+- 2026-12-31T08:12:28Z cc-8 run-end 44m reason:other: run time used stories:ConductionNL/learniq#3614
 2026-12-31T07:48:55Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:54:09Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2327,3 +2329,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T08:02:18Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:26:13Z cc-4 end ConductionNL/learniq#3614 3 coverage slices (PRs 4487, 4488, 4489); 2 conflict reviews FIXED (shillinq 5239, 5242); one APPROVE post refused by auto mode
 2026-12-31T08:26:13Z cc-4 run-end 30m reason:other: auto mode refused a review post and a PR step; stories:ConductionNL/learniq#3614
+- 2026-12-31T08:17:09Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
