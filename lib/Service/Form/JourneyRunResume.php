@@ -55,9 +55,11 @@ class JourneyRunResume {
 	/**
 	 * The run the owner resumes: its draft, its answers and the step it reached.
 	 *
-	 * @param JourneyDefinition    $journey     The journey.
-	 * @param array<string, mixed> $destination The journey's first write.
-	 * @param FormSubmitter        $runner      The subject or token owner, scoped to the run.
+	 * The run is saved under the journey's first write; a journey without a
+	 * write has no runs, so resuming one answers the same 404 as any miss.
+	 *
+	 * @param JourneyDefinition $journey The journey.
+	 * @param FormSubmitter     $runner  The subject or token owner, scoped to the run.
 	 *
 	 * @return array{journey: string, run: string, step: string, fields: list<string>, answers: array<string, mixed>, updatedAt: string} The run.
 	 *
@@ -65,7 +67,12 @@ class JourneyRunResume {
 	 *
 	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
-	public function run(JourneyDefinition $journey, array $destination, FormSubmitter $runner): array {
+	public function run(JourneyDefinition $journey, FormSubmitter $runner): array {
+		$destination = $journey->firstWrite();
+		if ($destination === null) {
+			throw $this->noSuchRun();
+		}
+
 		$draft   = $this->ownDraft(destination: $destination, submitter: $runner);
 		$reached = $this->reachedWith(journey: $journey, answers: self::answersFrom(write: $destination, data: $draft['data']));
 

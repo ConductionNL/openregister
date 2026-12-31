@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
@@ -402,6 +403,7 @@ use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 
 /**
  * Interface => service map of the Core area, registered by ServiceRegistrar.
