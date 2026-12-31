@@ -2974,6 +2974,18 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:11:57Z bb-8 end ConductionNL/versioniq#1207 slice PR #1581 (scenario anchors for the last four scenarios); reviews: openregister#23006 #23003 #23016, learniq#4474, nextcloud-vue#3867 #3864 #3862 #3860 #3742 approved; review-queue search now covers development (nextcloud-vue)
 - 2026-12-31T08:11:57Z bb-8 run-end 39m reason:other: review queue and slice done, too little left for a Dependabot major bump stories:ConductionNL/versioniq#1207
+2026-12-31T08:18:51Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:55:14Z bb-6 end thematiq#4503,4505,4506,4513 learniq#4474,4484 FIXED; thematiq#4469 learniq#4488 APPROVE; thematiq#4507,4508 integriq#6162 CHANGES (superseded by base)
+- 2026-12-31T08:55:14Z bb-6 run-end 38m reason:other: review queue emptied (remaining PRs claimed by siblings; learniq#4490 promotion is dirty vs main, left to coordinator); too little time left for a coverage slice stories:none-built
 - 2026-12-31T08:26:30Z bb-7 start
   pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:32:05Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:44:22Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:55:25Z bb-1 end ConductionNL/hermiq#2604 coverage slices EvalRunRecord #3215, ShareableConfigTypeListener #3216
+- 2026-12-31T08:55:25Z bb-1 run-end 30m reason:other: review queue empty, own PRs approved or waiting on upstream release; two coverage slices built, stopped at tool-budget of this session stories:ConductionNL/hermiq#2604
+2026-12-31T08:50:07Z bb-5 end ConductionNL/hermiq#2604 4 coverage slices as PRs hermiq#3209 #3210 #3211 #3213 (open, awaiting review); reviewed pipelinq#6731 and shillinq#5343 and thematiq#4541 (approved), learniq#4488 and #4489 (fixed, handed back); drafted hermiq#3212
+- 2026-12-31T08:50:07Z bb-5 run-end 46m reason:other: review queue empty of free items and the live queue listing hung; every picked slice done and its claim released stories:ConductionNL/hermiq#2604
+2026-12-31T08:50:40Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:56:34Z bb-1 run-end 25m reason:other: three coverage slices built and pushed; session wrapped up stories:ConductionNL/hermiq#2604
+2026-12-31T08:56:18Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
