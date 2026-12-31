@@ -2295,3 +2295,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T06:28:22Z cc-5 run-end 27m reason:other: review post of thematiq#4517 refused by the safety check (claim released); coverage slices built, remaining listed scenarios are spec drift or already excluded stories:ConductionNL/dossiq#11016,ConductionNL/dossiq#11022,ConductionNL/pipelinq#6584
 2026-12-31T06:22:37Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T06:30:14Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:40:45Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
