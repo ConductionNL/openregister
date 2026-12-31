@@ -7465,7 +7465,7 @@
   "lib/Service/File/ArchiveLevel.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 10, "s": [0, 0, 0], "sha": "034c26b4e68b"},
   "lib/Service/File/ArchiveListing.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 27, "s": [0, 0, 0], "sha": "ed2b4e76bd98"},
   "lib/Service/File/ArchiveMemberEnumerator.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 150, "s": [0, 0, 0], "sha": "bc2a8427fdc6"},
-  "lib/Service/File/ArchiveMemberReader.php": {"c": [0, 0, 0], "i": [9, 0, 0], "lang": "php", "loc": 42, "s": [16, 0, 0], "sha": "7d18ec863b83"},
+  "lib/Service/File/ArchiveMemberReader.php": {"c": [0, 0, 0], "i": [9, 0, 0], "lang": "php", "loc": 40, "s": [0, 0, 0], "sha": "d466f7536cb1"},
   "lib/Service/File/ArchiveMemberVisit.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 21, "s": [0, 0, 0], "sha": "1259d290a514"},
   "lib/Service/File/ArchiveWalk.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 15, "s": [0, 0, 0], "sha": "f69eb36fa8ec"},
   "lib/Service/File/Ascii85Decoder.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 60, "s": [0, 0, 0], "sha": "2269550729d7"},
