@@ -2247,28 +2247,27 @@ class ValidateObject implements ValidateObjectInterface {
 			return;
 		}
 
-		$scope   = new UniqueFieldScope(organisations: $this->lookups->organisations());
-		$unique  = self::uniqueFilters(object: $object, uniqueFields: $uniqueFields);
-		$filters = $scope->countFilters(object: $object, uniqueFilters: $unique);
-		$existing = $this->countSharingUniqueValues(scope: $scope, unique: $unique, filters: $filters, schema: $schema);
+		$existing = $this->countSharingUniqueValues(object: $object, schema: $schema);
 		if ($existing !== 0) {
 			throw self::notUniqueException(object: $object, uniqueFields: $uniqueFields);
 		}
 	}//end validateUniqueFields()
 
 	/**
-	 * How many objects share the unique field values, counted as a system operation.
+	 * How many objects share the object's unique field values, counted as a system operation.
 	 *
 	 * A system operation, so a property read or reveal rule cannot refuse the filter and count 0.
 	 *
-	 * @param UniqueFieldScope $scope   The organisation scope of the write.
-	 * @param array            $unique  The filters on the unique fields alone.
-	 * @param array            $filters The filters scoped to the organisation.
-	 * @param Schema           $schema  The schema of the object.
+	 * @param array  $object The object to check.
+	 * @param Schema $schema The schema of the object, which declares the unique fields.
 	 *
 	 * @return int
 	 */
-	private function countSharingUniqueValues(UniqueFieldScope $scope, array $unique, array $filters, Schema $schema): int {
+	private function countSharingUniqueValues(array $object, Schema $schema): int {
+		$scope   = new UniqueFieldScope(organisations: $this->lookups->organisations());
+		$unique  = self::uniqueFilters(object: $object, uniqueFields: $schema->getConfiguration()['unique']);
+		$filters = $scope->countFilters(object: $object, uniqueFilters: $unique);
+
 		return (new SystemOperationContext())->run(
 			function () use ($scope, $unique, $filters, $schema): int {
 				$count = $this->lookups->objectMapper->countAll(_filters: $filters, schema: $schema);
