@@ -251,6 +251,7 @@ When a run without a parent run and not triggered by a webhook is written with a
 - THEN the stored row holds the first five items and `_itemCount` 10,000
 - AND the caller's run still holds 10,000 items
 - AND `GET /api/flow-runs/{uuid}` serves `itemCount` 10,000 and `itemsTruncated` true
+- @e2e exclude covered by tests/Unit/Db/FlowRun/FlowRunTerminalItemsTest.php::testAFinishedTopLevelRunStoresTheFirstFiveAndTheExactCount (phpunit; the stored row holds five items and `_itemCount` 10,000, the caller keeps all 10,000) and tests/Unit/Controller/FlowRunControllerTest.php::testARunIsReadAsASampleAndWholeOnDemand (phpunit; the read serves `itemCount` 10,000 and `itemsTruncated` true)
 
 #### Scenario: A child run is stored whole
 - GIVEN a run with a parent run that finishes with 20 items
