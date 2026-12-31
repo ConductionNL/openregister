@@ -1532,4 +1532,10 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T21:48:00Z ag-3 end ConductionNL/openregister#21984 resolved alias-map conflict, FIXED review posted (66fc7f96); #21331 refused by safety check on push+post, unclaimed
 - 2026-12-31T21:48:00Z ag-3 run-end 17m reason:other: auto mode refused the combined push-and-post call on openregister#21331 stories:ConductionNL/openregister#21984
 2026-12-31T21:57:30Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T22:12:00Z ag-6 end ConductionNL/shillinq#5416,#5415 approved; integriq#6224 review post refused by auto mode, unclaimed
+- 2026-12-31T22:12:00Z ag-6 run-end 15m reason:other: auto mode refused the review post on integriq#6224 (Undermining Oversight) stories:none
 2026-12-31T22:05:04Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T22:11:45Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T22:32:11Z ag-2 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2026-12-31T22:34:23Z ag-8 end ConductionNL/shillinq#5115 slice PR shillinq#5424; reviewed openregister#21157 and #23283 (APPROVE)
+- 2026-12-31T22:34:23Z ag-8 run-end 37m reason:other: time used, slice PR up stories:ConductionNL/shillinq#5115
