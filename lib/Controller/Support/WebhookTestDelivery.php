@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
-use OCA\OpenRegister\Service\WebhookService;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
@@ -47,9 +47,9 @@ final class WebhookTestDelivery {
 	/**
 	 * Delivers a webhook.
 	 *
-	 * @var WebhookService
+	 * @var WebhookServiceInterface
 	 */
-	private readonly WebhookService $webhookService;
+	private readonly WebhookServiceInterface $webhookService;
 
 	/**
 	 * Logs a failure and answers it.

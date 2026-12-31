@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 302;
+	private const LISTENER_COUNT = 304;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -104,8 +104,14 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * (geo-fence-create-events, #17334: a new object fires an event per geo-fence; 300 -> 301),
 	 * and webhook delivery on ObjectCreatedInGeoFenceEvent, right after its ObjectRevertedEvent
 	 * registration (301 -> 302).
+	 * Then LifecycleScheduleListener on ObjectDeletedEvent, right after the two lifecycle registrations on
+	 * ObjectCreatedEvent and ObjectUpdatedEvent (cancels a deleted object's lifecycle timers; 302 -> 303).
+	 * Then one ObjectNotificationDismissListener registration on ObjectDeletedEvent, right after the
+	 * dedupe prune (a deleted object's notifications leave the bell, #20290; 303 -> 304).
+	 * Then the unique-constraints binding names the contract by its Kernel Core name
+	 * (UniqueConstraintListenerInterface moved to Kernel/Contracts/Core, #17011; count unchanged).
 	 */
-	private const SEQUENCE_SHA256 = '24a6df9b105da1b510875cd9ba0bc12bbfc163f94ef38f8ee3fc6a867e7fe9b8';
+	private const SEQUENCE_SHA256 = 'c3fd58558662615763f8b316a2bd88cca485d132f8f59dfd09170e25faceda8a';
 
 	/**
 	 * The registration calls, in call order, with every argument.

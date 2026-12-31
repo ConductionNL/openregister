@@ -131,7 +131,7 @@ final class PatternTranslator {
 		$out   = '';
 		$count = count($chars);
 		for ($at = 0; $at < $count; $at++) {
-			[$text, $at, $state] = $this->token(chars: $chars, at: $at, state: $state);
+			[$text, $at, $state] = $this->token(cursor: ['chars' => $chars, 'at' => $at], state: $state);
 			$out .= $text;
 		}
 
@@ -145,40 +145,40 @@ final class PatternTranslator {
 	/**
 	 * Translate the token that starts at a position.
 	 *
-	 * @param array<int, string>   $chars The pattern's characters.
-	 * @param int                  $at    The position.
-	 * @param array<string, mixed> $state `pattern`, `dotAll`, `extended`, `inClass`.
+	 * @param array{chars: array<int, string>, at: int} $cursor The pattern's characters and the position.
+	 * @param array<string, mixed>                      $state  `pattern`, `dotAll`, `extended`, `inClass`.
 	 *
 	 * @return array{0: string, 1: int, 2: array<string, mixed>} The PCRE text, the last position read, the state.
 	 *
 	 * @throws UnsupportedPatternException When PCRE cannot express the token.
 	 */
-	private function token(array $chars, int $at, array $state): array {
+	private function token(array $cursor, array $state): array {
+		['chars' => $chars, 'at' => $at] = $cursor;
 		$char = $chars[$at];
 		if ($char === '\\') {
-			[$text, $at] = (new PatternEscapes())->escape(chars: $chars, at: $at, state: $state);
+			[$text, $at] = (new PatternEscapes())->escape(cursor: $cursor, state: $state);
 			return [$text, $at, $state];
 		}
 
 		if ($state['inClass'] === true) {
-			return $this->classToken(chars: $chars, at: $at, state: $state);
+			return $this->classToken(cursor: $cursor, state: $state);
 		}
 
-		return $this->plainToken(chars: $chars, at: $at, state: $state);
+		return $this->plainToken(cursor: $cursor, state: $state);
 	}//end token()
 
 	/**
 	 * A token inside a character class.
 	 *
-	 * @param array<int, string>   $chars The pattern's characters.
-	 * @param int                  $at    The position.
-	 * @param array<string, mixed> $state The state.
+	 * @param array{chars: array<int, string>, at: int} $cursor The pattern's characters and the position.
+	 * @param array<string, mixed>                      $state  The state.
 	 *
 	 * @return array{0: string, 1: int, 2: array<string, mixed>}
 	 *
 	 * @throws UnsupportedPatternException On character class subtraction.
 	 */
-	private function classToken(array $chars, int $at, array $state): array {
+	private function classToken(array $cursor, array $state): array {
+		['chars' => $chars, 'at' => $at] = $cursor;
 		$char = $chars[$at];
 		if ($char === '-' && ($chars[$at + 1] ?? '') === '[') {
 			throw new UnsupportedPatternException(pattern: $state['pattern'], reason: 'character class subtraction has no PCRE form');
@@ -189,7 +189,7 @@ final class PatternTranslator {
 			return [']', $at, $state];
 		}
 
-		if ($char === '[' || $char === '/') {
+		if (in_array($char, ['[', '/'], true) === true) {
 			return ['\\'.$char, $at, $state];
 		}
 
@@ -199,21 +199,21 @@ final class PatternTranslator {
 	/**
 	 * A token outside a character class.
 	 *
-	 * @param array<int, string>   $chars The pattern's characters.
-	 * @param int                  $at    The position.
-	 * @param array<string, mixed> $state The state.
+	 * @param array{chars: array<int, string>, at: int} $cursor The pattern's characters and the position.
+	 * @param array<string, mixed>                      $state  The state.
 	 *
 	 * @return array{0: string, 1: int, 2: array<string, mixed>}
 	 *
 	 * @throws UnsupportedPatternException On a group construct XPath does not have.
 	 */
-	private function plainToken(array $chars, int $at, array $state): array {
+	private function plainToken(array $cursor, array $state): array {
+		['chars' => $chars, 'at' => $at] = $cursor;
 		$char = $chars[$at];
 		if ($state['extended'] === true && in_array($char, [' ', "\t", "\n", "\r"], true) === true) {
 			return ['', $at, $state];
 		}
 
-		if ($char === '(' && ($chars[$at + 1] ?? '') === '?' && ($chars[$at + 2] ?? '') !== ':') {
+		if ($this->opensLookaround(chars: $chars, at: $at) === true) {
 			throw new UnsupportedPatternException(pattern: $state['pattern'], reason: 'XPath has no "(?" group other than "(?:"');
 		}
 
@@ -224,6 +224,20 @@ final class PatternTranslator {
 
 		return [$this->plainChar(char: $char, dotAll: $state['dotAll']), $at, $state];
 	}//end plainToken()
+
+	/**
+	 * Whether a `(` opens a group XPath does not have: `(?` followed by anything but `:`.
+	 *
+	 * @param array<int, string> $chars The pattern's characters.
+	 * @param int                $at    The position of the character.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private function opensLookaround(array $chars, int $at): bool {
+		return $chars[$at] === '(' && ($chars[$at + 1] ?? '') === '?' && ($chars[$at + 2] ?? '') !== ':';
+	}//end opensLookaround()
 
 	/**
 	 * The opening of a class: `[`, or `[^` for a negated class.

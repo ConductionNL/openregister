@@ -26,6 +26,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Audit\ReadableAuditTrailEntries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Audit\TrailPageOptions::class)]
 class ReadableAuditTrailEntriesTest extends TestCase
 {
     public function testEveryPageIsWalkedUnderTheSameUserAndFiltersUntilTheCursorEnds(): void

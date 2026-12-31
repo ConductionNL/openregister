@@ -44,7 +44,7 @@ export function presentationErrorsFrom(message) {
  *
  * @param {Error} error What went wrong.
  * @return {string|null} The message.
- * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.2
+ * @spec openspec/specs/saved-search-views/spec.md
  */
 export function saveFailureMessage(error) {
 	return (

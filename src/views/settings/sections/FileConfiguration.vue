@@ -1323,7 +1323,7 @@ const MEBIBYTE = 1048576
  *
  * @param {object} settings The stored file settings.
  * @return {number} The ceiling in MB
- * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-5
+ * @spec openspec/specs/file-actions/spec.md
  */
 function ceilingMegabytes(settings) {
 	const maxBytes = Number(settings?.textExtraction?.maxBytes)
@@ -1339,7 +1339,7 @@ function ceilingMegabytes(settings) {
  *
  * @param {number} megabytes The ceiling the form holds, in MB; anything but a positive number saves 100.
  * @return {object} The `textExtraction` settings
- * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-5
+ * @spec openspec/specs/file-actions/spec.md
  */
 function ceilingField(megabytes) {
 	const value = Number(megabytes)
@@ -2885,6 +2885,7 @@ export default {
 }
 
 .compatibility-note {
+	position: relative;
 	display: flex;
 	gap: 12px;
 	padding: 12px 16px;
@@ -2896,12 +2897,30 @@ export default {
 
 .compatibility-note.info-note {
 	background: var(--color-primary-element-light);
-	border-left: 3px solid var(--color-primary-element);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.compatibility-note.info-note::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .compatibility-note.success-note {
 	background: rgba(70, 180, 130, 0.1);
-	border-left: 3px solid var(--color-success);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.compatibility-note.success-note::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-success);
+	pointer-events: none;
 }
 
 .compatibility-note ul {
@@ -3068,6 +3087,7 @@ export default {
 }
 
 .backend-status-item {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -3076,8 +3096,14 @@ export default {
 	background-color: var(--color-background-hover);
 }
 
-.backend-status-item.is-active {
-	border-left: 3px solid var(--color-primary-element);
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.backend-status-item.is-active::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .backend-status-item .backend-name {

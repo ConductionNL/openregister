@@ -18,8 +18,6 @@ use ReflectionMethod;
 /**
  * The shared_with column on registers and schemas.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260916094217
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260916094217Test extends TestCase {

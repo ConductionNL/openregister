@@ -63,7 +63,7 @@ class JourneyRunResumeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->submits = $this->createMock(originalClassName: FormSubmitServiceInterface::class);
+		$this->submits = $this->createMock(type: FormSubmitServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -72,7 +72,7 @@ class JourneyRunResumeTest extends TestCase {
 	 * @return JourneyRunResume The resume.
 	 */
 	private function resume(): JourneyRunResume {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new JourneyRunResume(submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n);
@@ -239,4 +239,26 @@ class JourneyRunResumeTest extends TestCase {
 			$this->assertSame(expected: 'not yours', actual: $refused->getMessage());
 		}
 	}//end testANamedRunMissIsTheSame404AndOtherRefusalsPassThrough()
+
+	/**
+	 * A lookup's value passes through, its 404 becomes the one "no such run" and any other refusal stays.
+	 *
+	 * @return void
+	 */
+	public function testALookupMissIsNoSuchRun(): void {
+		$resume = $this->resume();
+		$this->assertSame(expected: 'found', actual: $resume->missIsNoSuchRun(call: static fn (): string => 'found'));
+
+		try {
+			$resume->missIsNoSuchRun(call: static fn (): string => throw new FormSubmitRefusedException(message: 'no journey', status: 404));
+			$this->fail(message: 'A 404 must be refused.');
+		} catch (FormSubmitRefusedException $refused) {
+			$this->assertSame(expected: 404, actual: $refused->getStatus());
+			$this->assertSame(expected: 'This run does not exist.', actual: $refused->getMessage());
+		}
+
+		$this->expectException(exception: FormSubmitRefusedException::class);
+		$this->expectExceptionMessage(message: 'not allowed');
+		$resume->missIsNoSuchRun(call: static fn (): string => throw new FormSubmitRefusedException(message: 'not allowed', status: 403));
+	}//end testALookupMissIsNoSuchRun()
 }//end class
