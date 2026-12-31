@@ -830,6 +830,7 @@ Chunk hits routed through `_content_search=true` MUST NOT leak chunk-shaped fiel
 - AND both calls pass the same `_extend` / `_fields` selection,
 - WHEN both responses' first rows are compared,
 - THEN the rows MUST have the same set of top-level keys and the same nested shape under `@self`.
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testAChunkOnlyRowHasNoChunkFieldsAndTheShapeOfAMetadataRow (phpunit; a chunk-only row is built from the same object as a metadata row and has the same top-level keys and the same keys under `@self`, so a selection applied to the rows afterwards treats both alike). Not covered: the selection itself being applied to a response, which the objects API tests own.
 
 ### Requirement: A like filter matches a substring ignoring case
 
@@ -1779,6 +1780,7 @@ The consistency check SHALL include five index probes: `index-file-missing` (a f
 - **GIVEN** three files in extraction scope that never got chunks and two chunks whose file was deleted
 - **WHEN** the nightly reconciliation has run and an administrator opens the operations console
 - **THEN** it shows three missing files and two orphaned chunks with their ids and the time of the run
+- @e2e exclude covered by tests/Unit/Service/Operations/IndexReconciliationReportTest.php::testAnAdministratorSeesWhatTheIndexIsMissing (phpunit; the stored report carries the run time and each probe's count and sample ids, which is what the operations console lists)
 
 #### Scenario: repairing missing files queues their extraction
 
