@@ -5086,10 +5086,8 @@ Service/BookmarkPeerMappers.php,,Service,,,,,Integrations
 Service/BulkActionRegistryInterface.php,,Service,,,,,Processes
 Kernel/Contracts/Core/BulkTranslationServiceInterface.php,,Kernel,,,,,Core
 Service/CalculationRun.php,,Service,,,,,Configuration
-Service/CalendarEventKey.php,,Service,,,,,Integrations
 Service/CalendarLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CalendarObjectRef.php,,Service,,,,,Integrations
-Service/CalendarPickerWindow.php,,Service,,,,,Integrations
 Service/CalendarScanRun.php,,Service,,,,,Integrations
 Service/CalendarVeventReader.php,,Service,,,,,Integrations
 Service/CaseTokenIssuance.php,,Service,,,,,Integrations
