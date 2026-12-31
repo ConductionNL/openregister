@@ -472,6 +472,7 @@ objects carry one of the common name properties (`naam`, `name`, `title`,
 that name, not by the object's uuid.
 
 #### Scenario: A branch is found by its trade name
+@e2e exclude covered by tests/Unit/Settings/BaseRegisterSearchNamesTest.php::testTheNamesReadAsAPersonAnAddressAndABranch (phpunit): the vestiging name template renders "Bakkerij De Gouden Korst", seen failing with objectNameField changed to vestigingsnummer
 
 - **GIVEN** a `vestiging` object with `eersteHandelsnaam` "Bakkerij De Gouden Korst"
 - **WHEN** a user searches "Gouden Korst" in the top bar
