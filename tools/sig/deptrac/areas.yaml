@@ -1948,10 +1948,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Authorization/TokenGrantCeiling[.]php$'
         - type: directory
-          value: 'lib/Service/BulkJob/BulkJobReversalWindow[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobSchemaVersions[.]php$'
-        - type: directory
           value: 'lib/Service/Confidentiality/[^/]*$'
         - type: directory
           value: 'lib/Service/Consent/[^/]*$'
@@ -5166,65 +5162,7 @@ deptrac:
         - type: directory
           value: 'lib/Service/(ApprovalChainAnnotationInstaller|ApprovalChainPositions|AutomationOutcome|AutomationRecordDraft|AutomationRecordService|AutomationRecordWriter|BulkActionRegistry|BulkActionRegistryInterface|CommentsCollectionCatalog|ContactMatchFormatter|ContactMatchQuery|ContactMatchingMappers|ContactMatchingService|OperationsConsoleJobs|OperationsConsoleRules|OperationsRuns|ProcessesServiceBindings|ProcessesServiceRegistrar|RunningNumbers|SequenceScope|SequenceService|SequenceServiceInterface|StoredTask|TaskService|TaskVtodoDocument)[.]php$'
         - type: directory
-          value: 'lib/Service/BulkJob/BulkJobActionCall[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobActions[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobControlInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobEnvironment[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobExecutor[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobExecutorServices[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobExecutorStores[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobGuards[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobLimitsInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobPass[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobProgressInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobRefusal[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobRequest[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobReversal[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobReversalInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobRules[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobRunRecords[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobSelection[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobService[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobServiceInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobSetupInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobStall[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkJobStore[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/BulkSelectionResolver[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/RehearsedJob[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/ResolvedSelection[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/ReversalRequest[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/ReversibilityAnnotationValidator[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/ReversibilityAnnotationValidatorInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/BulkJob/ReversibilityDeclarationException[.]php$'
+          value: 'lib/Service/BulkJob/[^/]*$'
         - type: directory
           value: 'lib/Service/Calculation/AbsentOperand[.]php$'
         - type: directory
