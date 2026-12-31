@@ -109,6 +109,11 @@ class RenderObjectExtendedReferenceLanguageTest extends TestCase {
 	private const PERSON = '22222222-2222-4222-8222-222222222222';
 	private const DEPARTMENT = '33333333-3333-4333-8333-333333333333';
 	private const TEAM = '44444444-4444-4444-8444-444444444444';
+	private const CATEGORIES = [
+		'55555555-5555-4555-8555-555555555551' => ['nl' => 'Reizen', 'en' => 'Travel'],
+		'55555555-5555-4555-8555-555555555552' => ['nl' => 'Identiteit'],
+		'55555555-5555-4555-8555-555555555553' => ['nl' => 'Wonen', 'en' => 'Housing'],
+	];
 
 	/** @var CacheHandler&MockObject */
 	private CacheHandler $cache;
@@ -131,6 +136,9 @@ class RenderObjectExtendedReferenceLanguageTest extends TestCase {
 			self::DEPARTMENT => self::object(uuid: self::DEPARTMENT, schema: '8', data: ['naam' => ['nl' => 'Burgerzaken', 'en' => 'Civil affairs']]),
 			self::TEAM => self::object(uuid: self::TEAM, schema: '8', data: ['naam' => ['nl' => 'Vergunningen']]),
 		];
+		foreach (self::CATEGORIES as $uuid => $naam) {
+			$this->objects[$uuid] = self::object(uuid: $uuid, schema: '9', data: ['naam' => $naam]);
+		}
 	}
 
 	/**
@@ -161,7 +169,7 @@ class RenderObjectExtendedReferenceLanguageTest extends TestCase {
 		return self::object(
 			uuid: '11111111-1111-4111-8111-111111111111',
 			schema: '1',
-			data: ['naam' => ['nl' => 'Paspoort', 'en' => 'Passport'], 'eigenaar' => self::PERSON]
+			data: ['naam' => ['nl' => 'Paspoort', 'en' => 'Passport'], 'eigenaar' => self::PERSON, 'categorieen' => array_keys(self::CATEGORIES)]
 		);
 	}
 
@@ -208,12 +216,17 @@ class RenderObjectExtendedReferenceLanguageTest extends TestCase {
 		$schemas->method('find')->willReturnCallback(
 			static function ($id): Schema {
 				return match ((string)$id) {
-					'1' => self::schema(1, ['naam' => ['type' => 'string', 'translatable' => true], 'eigenaar' => ['type' => 'string', '$ref' => 'personen']]),
+					'1' => self::schema(1, [
+						'naam' => ['type' => 'string', 'translatable' => true],
+						'eigenaar' => ['type' => 'string', '$ref' => 'personen'],
+						'categorieen' => ['type' => 'array', 'items' => ['type' => 'string', '$ref' => 'categorieen']],
+					]),
 					'7', 'personen' => self::schema(7, [
 						'naam' => ['type' => 'string', 'translatable' => true],
 						'afdelingen' => ['type' => 'array', 'items' => ['type' => 'string', '$ref' => 'afdelingen']],
 					]),
 					'8', 'afdelingen' => self::schema(8, ['naam' => ['type' => 'string', 'translatable' => true]]),
+					'9', 'categorieen' => self::schema(9, ['naam' => ['type' => 'string', 'translatable' => true]]),
 					default => throw new DoesNotExistException('no schema ' . $id),
 				};
 			}
@@ -319,6 +332,12 @@ class RenderObjectExtendedReferenceLanguageTest extends TestCase {
 			'Each extended department is in English, and the one without English falls back to Dutch.'
 		);
 		$this->assertSame(['1', '7', '8'], $this->sortedSchemas(), 'The product, the person and the departments were each resolved.');
+	}
+
+	public function testAListOfReferencesShowsEachInEnglishOrItsDutchFallback(): void {
+		$rendered = $this->renderer()->renderEntity(entity: self::product(), _extend: ['categorieen'])->jsonSerialize();
+
+		$this->assertSame(['Travel', 'Identiteit', 'Housing'], array_column($rendered['categorieen'], 'naam'));
 	}
 
 	/**
