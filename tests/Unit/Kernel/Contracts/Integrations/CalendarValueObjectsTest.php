@@ -15,12 +15,14 @@ use DateTimeImmutable;
 use Error;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey
- * @covers \OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow
+ * The calendar event key and picker window keep their values and refuse writes.
  */
+#[CoversClass(CalendarEventKey::class)]
+#[CoversClass(CalendarPickerWindow::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CalendarValueObjectsTest extends TestCase {
 
