@@ -2006,6 +2006,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T07:38:43Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:45:18Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:28:54Z cb-2 end ConductionNL/learniq#4478 reviews: 4478,6730,23019,4481,6732,3194(+3153 promo),5231,23030,4484,4454 approved; larpinq#1711 FIXED; learniq#4447,#4448 CHANGES(superseded)
+- 2026-12-31T08:28:54Z cb-2 run-end 45m reason:other: review queue worked, no story built; hermiq#3207 promotion unclaimed (promo-check lists 0 PRs, 1 commit, dirty) stories:none
 - 2026-12-31T07:50:51Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T08:01:17Z cb-3 end ConductionNL/shillinq#5115 slice inventory-cycle-count up as PR 5346; reviewed shillinq#5343 and keepiq#3194 (approved); thematiq#3742 released (needs rendered stack)
