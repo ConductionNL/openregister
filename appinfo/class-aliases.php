@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 74774,
+	'jsonSize' => 74980,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
