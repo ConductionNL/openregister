@@ -178,17 +178,31 @@ class PersonalTokenGrantStore {
 
 		$record['issuedBy'] = (string) ($previous['issuedBy'] ?? $issue->actor);
 		$record['issuedAt'] = (string) ($previous['issuedAt'] ?? $at);
-		$record['renewals'] = self::renewalsOf(record: $previous);
-
-		$oldEnd = ($previous['grant']['expiresAt'] ?? null);
-		$newEnd = ($issue->grant['expiresAt'] ?? null);
-		if ($oldEnd !== $newEnd) {
-			$record['renewals'][] = ['by' => $issue->actor, 'at' => $at, 'from' => $oldEnd, 'expiresAt' => $newEnd];
-			$record['renewals']   = array_slice($record['renewals'], -self::MAX_RENEWALS);
-		}
+		$record['renewals'] = self::renewalsAfter(issue: $issue, previous: $previous, at: $at);
 
 		return $record;
 	}//end issuedRecord()
+
+	/**
+	 * The previous record's renewals, with one added when the issue changes the end date; the newest MAX_RENEWALS are kept.
+	 *
+	 * @param TokenGrantWrite      $issue    The issue.
+	 * @param array<string, mixed> $previous The stored record, with a grant.
+	 * @param string               $at       The issue's moment, as ATOM.
+	 *
+	 * @return array<int, mixed> The renewals.
+	 */
+	private static function renewalsAfter(TokenGrantWrite $issue, array $previous, string $at): array {
+		$renewals = self::renewalsOf(record: $previous);
+		$oldEnd   = ($previous['grant']['expiresAt'] ?? null);
+		$newEnd   = ($issue->grant['expiresAt'] ?? null);
+		if ($oldEnd === $newEnd) {
+			return $renewals;
+		}
+
+		$renewals[] = ['by' => $issue->actor, 'at' => $at, 'from' => $oldEnd, 'expiresAt' => $newEnd];
+		return array_slice($renewals, -self::MAX_RENEWALS);
+	}//end renewalsAfter()
 
 	/**
 	 * Remove a token's grant, which gives the token its owner's full rights again.
