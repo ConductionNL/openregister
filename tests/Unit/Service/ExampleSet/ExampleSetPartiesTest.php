@@ -17,8 +17,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetParties::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds::class)]
@@ -139,7 +139,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Party\PartyLinkSeeds::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class ExampleSetPartiesTest extends ExampleSetTestCase {
 	/**
 	 * A case register and the cast.

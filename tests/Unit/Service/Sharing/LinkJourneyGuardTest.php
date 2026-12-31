@@ -25,8 +25,8 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -36,7 +36,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheck::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class LinkJourneyGuardTest extends TestCase {
 

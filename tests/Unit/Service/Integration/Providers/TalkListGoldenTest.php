@@ -39,6 +39,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -49,8 +50,8 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\TalkProvider::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\AppProviderDescription::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\NcAppLinkTableProvider::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\LinkTableAppDescriptor::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\NcAppLinkTableProvider::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\LinkTableAppDescriptor::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TalkLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\TalkRoomScope::class)]
 class TalkListGoldenTest extends TestCase {

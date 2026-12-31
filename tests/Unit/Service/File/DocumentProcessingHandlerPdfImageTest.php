@@ -21,6 +21,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageBurner::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionService::class)]

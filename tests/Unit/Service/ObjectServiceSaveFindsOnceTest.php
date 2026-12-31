@@ -49,8 +49,6 @@ use ReflectionProperty;
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectDeleteRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveAccessRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\AccessFlags::class)]

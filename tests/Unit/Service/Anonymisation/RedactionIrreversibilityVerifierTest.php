@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier;
 use OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute;
 use OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
@@ -41,7 +42,7 @@ use ZipArchive;
 #[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RedactionIrreversibilityVerifierTest extends TestCase {

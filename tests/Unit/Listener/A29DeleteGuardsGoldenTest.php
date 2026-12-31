@@ -43,6 +43,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -60,7 +61,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Party\PartyDefinition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Party\PartyMergeRules::class)]

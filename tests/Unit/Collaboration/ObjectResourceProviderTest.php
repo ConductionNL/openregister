@@ -48,7 +48,6 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

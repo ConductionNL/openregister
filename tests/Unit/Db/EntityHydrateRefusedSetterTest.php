@@ -21,14 +21,15 @@ use OCA\OpenRegister\Db\EndpointLog;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\Consumer::class)]
 #[CoversClass(\OCA\OpenRegister\Db\EndpointLog::class)]
 #[CoversClass(\OCA\OpenRegister\Db\EmptyJsonHydration::class)]
-#[CoversClass(\OCA\OpenRegister\Db\HydrateBySettersTrait::class)]
-#[CoversClass(\OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\HydrateBySettersTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ConfigurationDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

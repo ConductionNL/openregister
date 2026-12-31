@@ -33,8 +33,8 @@ use OCP\IURLGenerator;
 use OCP\Security\IHasher;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -46,7 +46,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkUseLog::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkMintRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTermsValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkIssuing::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkLedger::class)]

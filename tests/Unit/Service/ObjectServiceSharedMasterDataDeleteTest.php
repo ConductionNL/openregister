@@ -30,8 +30,8 @@ use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use ReflectionClass;
 use ReflectionMethod;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
@@ -140,8 +140,6 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectMigration::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 
 	/** @var MockObject&DeleteObject */

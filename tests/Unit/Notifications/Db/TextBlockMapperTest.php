@@ -25,11 +25,12 @@ use OCA\OpenRegister\Notifications\Db\TextBlockScope;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Db\TextBlockMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\TextBlock::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\AdministeredDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\TextBlockScope::class)]

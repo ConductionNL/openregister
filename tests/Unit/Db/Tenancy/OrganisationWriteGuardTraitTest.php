@@ -38,8 +38,9 @@ use OCP\AppFramework\Db\Entity;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -158,8 +159,8 @@ final class WriteGuardHost {
 	}//end call()
 }//end class
 
-#[CoversClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\SharedMasterDataWriteException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DeclaredRow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]

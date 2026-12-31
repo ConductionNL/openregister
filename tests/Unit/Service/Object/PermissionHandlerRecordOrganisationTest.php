@@ -38,8 +38,8 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -67,7 +67,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]

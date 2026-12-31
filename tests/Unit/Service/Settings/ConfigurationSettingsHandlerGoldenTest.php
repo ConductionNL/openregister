@@ -32,14 +32,15 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsSectionDefaults::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Settings\SettingsSectionDefaults::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsDirectory::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\ReadEventVisibility::class)]

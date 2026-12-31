@@ -24,6 +24,7 @@ use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -31,7 +32,7 @@ use ReflectionMethod;
 use ReflectionProperty;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
-#[UsesClass(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator::class)]

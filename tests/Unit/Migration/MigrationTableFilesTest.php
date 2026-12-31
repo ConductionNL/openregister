@@ -7,7 +7,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Migration\MigrationData;
 use OCP\DB\Types;
@@ -20,7 +19,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec exclude Refactoring test without behaviour of its own (#19399).
  */
-#[CoversClass(\OCA\OpenRegister\Migration\MigrationData::class)]
 class MigrationTableFilesTest extends TestCase {
 
 	private static function read(string $name): array {

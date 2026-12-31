@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
-use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
@@ -32,10 +31,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ReindexObjectLoader::class)]
 #[UsesClass(ReindexSelection::class)]
 #[UsesClass(ReindexScope::class)]
-#[UsesClass(SearchOptions::class)]
 #[UsesClass(ReindexRunStore::class)]
 #[UsesClass(ObjectReextraction::class)]
-#[UsesClass(ObjectSelection::class)]
 #[UsesClass(ObjectEntity::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]

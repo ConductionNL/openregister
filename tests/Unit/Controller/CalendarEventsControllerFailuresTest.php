@@ -33,6 +33,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -40,7 +41,7 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Controller\CalendarEventsController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\CalendarEventsControllerServices::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]

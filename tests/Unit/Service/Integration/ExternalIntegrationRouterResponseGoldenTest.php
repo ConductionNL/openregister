@@ -50,7 +50,6 @@ use Psr\Log\AbstractLogger;
 #[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
 #[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class ExternalIntegrationRouterResponseGoldenTest extends TestCase {
 
 	/**

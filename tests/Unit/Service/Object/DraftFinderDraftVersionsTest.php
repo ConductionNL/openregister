@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -41,7 +42,7 @@ use RuntimeException;
  * Same arguments in, same result or failure out; a hand-built finder refuses instead of guessing.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinderLifecycle::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\Object\DraftFinderLifecycle::class)]
 final class DraftFinderDraftVersionsTest extends TestCase {
 
 	/**

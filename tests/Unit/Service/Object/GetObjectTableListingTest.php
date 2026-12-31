@@ -43,7 +43,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(MagicListRequest::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(ObjectListRequest::class)]
-#[UsesClass(ObjectSelection::class)]
 #[UsesClass(ReadScope::class)]
 #[UsesClass(RegisterSchema::class)]
 #[UsesClass(Register::class)]

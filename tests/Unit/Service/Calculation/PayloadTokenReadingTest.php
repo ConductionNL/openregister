@@ -26,8 +26,9 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Service\Calculation\AggregateReferenceResolver;
 use OCA\OpenRegister\Service\Calculation\ReferenceResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -39,7 +40,7 @@ use ReflectionMethod;
 #[CoversClass(\OCA\OpenRegister\Service\Calculation\ReferenceResolver::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Calculation\AggregateReferenceResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationPayload::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Calculation\PayloadPathWalking::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Calculation\PayloadPathWalking::class)]
 class PayloadTokenReadingTest extends TestCase {
 
 	/**

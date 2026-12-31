@@ -34,9 +34,11 @@ use OCA\Tables\Service\TableService;
 use OCA\Tables\Service\ViewService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -44,8 +46,8 @@ use RuntimeException;
 use Stringable;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectSource\TablesTableReader::class)]
-#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\TablesEntityDescriptors::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\ContainerServiceLookup::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\ObjectSource\TablesEntityDescriptors::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\ObjectSource\ContainerServiceLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TablesReadScope::class)]
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]

@@ -33,7 +33,9 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -42,8 +44,8 @@ use OCA\OpenRegister\Db\RegisterMapperServices;
 
 #[CoversClass(\OCA\OpenRegister\Db\RegisterMapper::class)]
 #[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Db\SlugIdLookupTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\SlugIdLookupTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterMapperServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
