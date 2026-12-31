@@ -1915,6 +1915,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T04:02:04Z cb-1 end ConductionNL/shillinq#5111 six coverage slices as PRs 5272-5277 into feature/test-coverage; reviewed openregister#22912 (approve)
 - 2026-12-31T04:02:04Z cb-1 run-end 28m reason:other: review queue listing timed out twice, story pipelinq#6562 waits on workspace-demo#455 merge, portaliq#5229 released (signed-in render impossible in sandbox); coverage slices done stories:ConductionNL/shillinq#5111,ConductionNL/pipelinq#6562
 2026-12-31T03:52:06Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T04:28:37Z cb-3 end ConductionNL/openregister#22922 PR #22933 open; coverage slice PR #22947; reviewed thematiq#4484, #4485
+- 2026-12-31T04:28:37Z cb-3 run-end 42m reason:story-done-next-taken stories:openregister#22922,openregister#22278,pipelinq#6562
 - 2026-12-31T03:58:29Z cb-8 end ConductionNL/portaliq#5229 first signed-in renders at 1440/390 posted; team page answers 403 for a client admin without an organisation, next run links a pipelinq contact. Reviews: thematiq#4470 #4473 #4472 approve, #4475 changes (wrong base), shillinq#5271, pipelinq#6713, openregister#22912 #22913 approve
 - 2026-12-31T03:58:29Z cb-8 run-end 31m reason:other: 45 minutes used stories:ConductionNL/portaliq#5229
 2026-12-31T04:01:15Z cb-4 start
@@ -1922,5 +1924,14 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T04:23:55Z cb-4 end review round: approved openregister#22926 #22931 #22936 #22935, shillinq#5280; thematiq#4488 conflict merged (5dd81b3f), review post refused, unclaimed
 2026-12-31T04:23:55Z cb-4 run-end 33m reason:queue empty, geo coverage slice not buildable by unit tests stories:ConductionNL/openregister#22275
 2026-12-31T04:04:58Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:12:32Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:33:48Z cb-6 end ConductionNL/openregister#22272 5 coverage slices as PRs #22944 #22946 #22950 #22951 #22952; reviewed #22935 (approved); #22227 review not posted (auto mode refused, unclaimed)
+- 2026-12-31T04:33:48Z cb-6 run-end 25m reason:other: session ended after coverage slices, review post for openregister#22227 was refused by auto mode stories:ConductionNL/openregister#22272
 2026-12-31T04:19:01Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T04:26:35Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:37:31Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T04:48:47Z cb-1 end ConductionNL/integriq#5159 slice dead-letter-replay PR 6121; reviewed openregister#22956 (approved)
+- 2026-12-31T04:48:47Z cb-1 run-end 40m reason:story-done-next-taken stories:integriq#5159
+- 2026-12-31T04:40:23Z cb-5 end ConductionNL/shillinq#5109 nine slices (PRs 5286-5294 and one more) plus five reviews
+- 2026-12-31T04:40:23Z cb-5 run-end 36m reason:context-full stories:ConductionNL/shillinq#5109
