@@ -2210,3 +2210,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T18:22:00Z cb-6 end ConductionNL/humaniq#2230 reviewed and approved (6 tests, no findings)
 - 2026-12-31T18:22:00Z cb-6 run-end 25m reason:other: stopped after one review; no story built stories:none
 2026-12-31T18:22:47Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T18:27:05Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T18:39:33Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T18:58:59Z cb-1 end ConductionNL/portaliq#5242 stack built, page not renderable yet (no stackiq/client user), progress comment posted
+- 2026-12-31T18:58:59Z cb-1 run-end 19m reason:other: auto mode refused review post on thematiq#4620 (unclaimed); stories:ConductionNL/portaliq#5242
+2026-12-31T18:45:21Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T18:51:59Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
