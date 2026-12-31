@@ -1210,11 +1210,21 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T02:49:21Z ag-8 end ConductionNL/thematiq#3742 nine reviews posted (6 approve, 3 conflict fixes handed back), voorzieningen slice checked not built
 - 2026-12-31T02:49:21Z ag-8 run-end 39m reason:other: review queue emptied and three conflicting slice PRs resolved; under 6 minutes left stories:ConductionNL/shillinq#5112,ConductionNL/thematiq#3742,ConductionNL/thematiq#4446
 2026-12-31T02:22:48Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:31:40Z ag-2 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:08:08Z ag-2 end ConductionNL/learniq#4436 reviews only: approved learniq#4436,#4442,#4445,#4444,#4451, stackiq#3701, keepiq#3176, hermiq#3171,#3176, integriq#6111, thematiq#4454
+- 2026-12-31T03:08:08Z ag-2 run-end 42m reason:other: review queue emptied; remaining stories are slices held by siblings or in progress with ag-4 stories:none
 - 2026-12-31T02:38:48Z ag-1 run-end 40m reason:other: review queue emptied (3 approvals: learniq#4432, integriq#6102, pipelinq#6710), assigned stories exhausted or waiting on nextcloud-vue#3842, one refactor slice released unbuilt stories:ConductionNL/humaniq#1913
 2026-12-31T02:37:30Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T03:16:26Z ag-3 end openregister#22279,thematiq#3742,decidiq#3477,launchpad#4810 reviews: learniq#4439, openregister#22901, thematiq#4449, portaliq#6011 approved; PRs decidiq#3632 (accepted), #3633, #3635, launchpad#5329
+- 2026-12-31T03:16:26Z ag-3 run-end 38m reason:other: review queue empty and remaining refactor slices held by siblings or needing a decision stories:ConductionNL/decidiq#3477,ConductionNL/launchpad#4810
 2026-12-31T02:43:21Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T02:51:02Z ag-4 end ConductionNL/.github#1433 tables#165 opened (styles fix), screenshot pending
 - 2026-12-31T02:51:02Z ag-4 run-end 28m reason:other: review queue empty, assigned stories done by siblings or waiting on nextcloud-vue#3842, built .github#1433 (tables#165) stories:ConductionNL/.github#1433
 2026-12-31T02:58:30Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T03:27:56Z ag-6 end ConductionNL/thematiq#3742 re-measured step 2, progress comment posted, claim kept; reviewed hermiq#3177,#3176 dossiq#11122,#11121 thematiq#4454 (all approved)
 - 2026-12-31T03:27:56Z ag-6 run-end 40m reason:other: review queue emptied, one story slice measured, no code pushed (rendered stack needed); portaliq Dependabot review post refused by safety check, claims released stories:ConductionNL/thematiq#3742
+2026-12-31T03:03:25Z ag-4 end ConductionNL/decidiq#3477 four psalm slices (PRs 3631, 3634, 3636, 3637); .github#1433 tables#165 opened, screenshot pending
+- 2026-12-31T03:03:25Z ag-4 run-end 20m (corrects the earlier 28m line, written too early) reason:other: review queue held by other workers, coverage stories exhausted by siblings; built .github#1433 and four decidiq refactoring slices stories:ConductionNL/.github#1433,ConductionNL/decidiq#3477
+2026-12-31T03:04:21Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T03:11:27Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
