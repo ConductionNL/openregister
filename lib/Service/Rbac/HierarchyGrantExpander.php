@@ -445,29 +445,47 @@ class HierarchyGrantExpander {
 		$next = [];
 
 		foreach ($children as $childUuid => $parentUuid) {
-			$childUuid = (string)$childUuid;
-			$parentUuid = (string)$parentUuid;
-
-			if (isset($run->descent->seen[$childUuid]) === true) {
-				$this->logRevisit(hierarchy: $run->hierarchy, childUuid: $childUuid);
-				continue;
-			}
-
-			if ($this->passesTheBound(run: $run) === true) {
+			$entry = $this->absorbChild(run: $run, childUuid: (string)$childUuid, parentUuid: (string)$parentUuid);
+			if ($entry === null) {
 				return null;
 			}
 
-			if (isset($run->frontier[$parentUuid]) === false) {
-				continue;
+			if ($entry !== false) {
+				$next[(string)$childUuid] = $entry;
 			}
-
-			$entry = $this->inheritedEntry(run: $run, from: $run->frontier[$parentUuid]);
-			$run->admit(childUuid: $childUuid, entry: $entry);
-			$next[$childUuid] = $entry;
 		}//end foreach
 
 		return $next;
 	}//end absorbLevel()
+
+	/**
+	 * Absorb one child into the run.
+	 *
+	 * @param HierarchyInheritanceRun $run        The hierarchy, the current frontier and what the descent decided so far.
+	 * @param string                  $childUuid  The child.
+	 * @param string                  $parentUuid The child's parent.
+	 *
+	 * @return array{mask: int, root: string}|false|null The child's frontier entry, false when it adds none, or null when the bound was passed.
+	 */
+	private function absorbChild(HierarchyInheritanceRun $run, string $childUuid, string $parentUuid): array|false|null {
+		if (isset($run->descent->seen[$childUuid]) === true) {
+			$this->logRevisit(hierarchy: $run->hierarchy, childUuid: $childUuid);
+			return false;
+		}
+
+		if ($this->passesTheBound(run: $run) === true) {
+			return null;
+		}
+
+		if (isset($run->frontier[$parentUuid]) === false) {
+			return false;
+		}
+
+		$entry = $this->inheritedEntry(run: $run, from: $run->frontier[$parentUuid]);
+		$run->admit(childUuid: $childUuid, entry: $entry);
+
+		return $entry;
+	}//end absorbChild()
 
 	/**
 	 * Count one more descendant, and log and report when that passes the bound.
