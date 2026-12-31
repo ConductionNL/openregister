@@ -2429,3 +2429,10 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T16:56:00Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T17:13:37Z cc-3 end openregister#23185,#21192,#21240,#21296 reviews posted; nextcloud-vue#3804 conflict merged and pushed (5251a50e, schema 2.264.0), review unclaimed after post refusal
 - 2026-12-31T17:13:37Z cc-3 run-end 30m reason:other: auto mode refused a review post stories:ConductionNL/openregister#23185,ConductionNL/openregister#21192,ConductionNL/openregister#21240,ConductionNL/openregister#21296,ConductionNL/nextcloud-vue#3804
+2026-12-31T17:12:10Z cc-8 end ConductionNL/dossiq#10404 e2e check written (branch feature/10404/case-page-type-fields-e2e); it found the case page drew no type fields, fixed in nextcloud-vue#3888; claim kept
+2026-12-31T17:12:10Z cc-8 reviews: accepted openregister#21703 #21705 (cc-3), closed superseded openregister#21675, APPROVE openregister#23175 decidiq#3663 openregister#23190, CHANGES dossiq#11162, FIXED conflicts openregister#21332 #21359 #21334; openregister#21325 unclaimed after auto mode refused the post
+- 2026-12-31T17:12:10Z cc-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/dossiq#10404,ConductionNL/nextcloud-vue#3888
+2026-12-31T16:59:24Z cc-7 end ConductionNL/portaliq#6049 built, PR ConductionNL/portaliq#6062 open for review
+2026-12-31T16:59:24Z cc-7 end ConductionNL/hermiq#3008 guardrail policy pages on feature/3008/guardrail-policy-page (5c09fd19), create path waits on nextcloud-vue#3889, claim kept
+2026-12-31T16:59:24Z cc-7 end ConductionNL/nextcloud-vue#3889 opened as gap story, OpenSpec change pushed (380f4bab), claim kept
+- 2026-12-31T16:59:24Z cc-7 run-end 37m reason:other: 45-minute window nearly used, unfinished work pushed with progress comments stories:ConductionNL/portaliq#6049,ConductionNL/hermiq#3008,ConductionNL/nextcloud-vue#3889
