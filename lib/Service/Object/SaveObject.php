@@ -4371,20 +4371,18 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
 	 */
 	private function newObjectUri(ObjectEntity $objectEntity): string {
-		return $this->urlGenerator->getAbsoluteURL(
-			(new RouteUrlTemplate(
-				urls: $this->urlGenerator,
-				templates: $this->routeTemplates,
-				scope: ($this->routeTemplateSource?->scope() ?? '')
-			))->link(
-				route: self::URL_PATH_IDENTIFIER,
-				params: [
-					'register' => $objectEntity->getRegister(),
-					'schema' => $objectEntity->getSchema(),
-					'id' => $objectEntity->getUuid(),
-				]
-			)
+		$routes = new RouteUrlTemplate(
+			urls: $this->urlGenerator,
+			templates: $this->routeTemplates,
+			scope: ($this->routeTemplateSource?->scope() ?? '')
 		);
+		$params = [
+			'register' => $objectEntity->getRegister(),
+			'schema'   => $objectEntity->getSchema(),
+			'id'       => $objectEntity->getUuid(),
+		];
+
+		return $this->urlGenerator->getAbsoluteURL($routes->link(route: self::URL_PATH_IDENTIFIER, params: $params));
 	}//end newObjectUri()
 
 	/**
