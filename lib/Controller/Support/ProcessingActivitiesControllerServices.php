@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IDBConnection;
 
@@ -31,11 +31,11 @@ use OCP\IDBConnection;
  *
  * @spec openspec/specs/verwerkingsregister-api/spec.md
  */
-final class VerwerkingsactiviteitenControllerServices {
+final class ProcessingActivitiesControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper           Mapper for the catalog.
+	 * @param ProcessingActivityMapperInterface $vrwMapper           Mapper for the catalog.
 	 * @param ControllerSession                    $session             Session, group manager and logger.
 	 * @param IDBConnection                        $db                  DB for the verantwoording aggregation.
 	 * @param TenancyInterface                     $organisationService Org-scoping helper (the Core tenancy port).
@@ -43,7 +43,7 @@ final class VerwerkingsactiviteitenControllerServices {
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	public function __construct(
-		public readonly VerwerkingsactiviteitMapperInterface $vrwMapper,
+		public readonly ProcessingActivityMapperInterface $vrwMapper,
 		public readonly ControllerSession $session,
 		public readonly IDBConnection $db,
 		public readonly TenancyInterface $organisationService,

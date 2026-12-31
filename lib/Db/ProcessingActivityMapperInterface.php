@@ -1,7 +1,7 @@
 <?php
 
 /**
- * VerwerkingsactiviteitMapperInterface: the part of VerwerkingsactiviteitMapper that the verwerkingsactiviteiten controller uses.
+ * ProcessingActivityMapperInterface: the part of ProcessingActivityMapper that the verwerkingsactiviteiten controller uses.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -25,22 +25,22 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
- * The methods of VerwerkingsactiviteitMapper that callers outside its component use.
+ * The methods of ProcessingActivityMapper that callers outside its component use.
  * Callers depend on this interface, not on the class. Core callers ask the
  * narrower RetainingActivityResolverInterface, which this interface extends.
  */
-interface VerwerkingsactiviteitMapperInterface extends RetainingActivityResolverInterface {
+interface ProcessingActivityMapperInterface extends RetainingActivityResolverInterface {
 
 	/**
 	 * Find by primary key.
 	 *
 	 * @param int $id Primary key.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 *
 	 * @throws DoesNotExistException When no row matches the id.
 	 */
-	public function find(int $id): Verwerkingsactiviteit;
+	public function find(int $id): ProcessingActivity;
 
 	/**
 	 * List all activities, optionally filtered by tenant or status.
@@ -48,7 +48,7 @@ interface VerwerkingsactiviteitMapperInterface extends RetainingActivityResolver
 	 * @param string|null $organisationId Optional multi-tenant filter.
 	 * @param string|null $status Optional status filter.
 	 *
-	 * @return Verwerkingsactiviteit[]
+	 * @return ProcessingActivity[]
 	 */
 	public function findAll(?string $organisationId = null, ?string $status = null): array;
 
@@ -57,32 +57,32 @@ interface VerwerkingsactiviteitMapperInterface extends RetainingActivityResolver
 	 *
 	 * @param string $code The activity code.
 	 *
-	 * @return Verwerkingsactiviteit|null Null when no row matches.
+	 * @return ProcessingActivity|null Null when no row matches.
 	 */
-	public function findByCode(string $code): ?Verwerkingsactiviteit;
+	public function findByCode(string $code): ?ProcessingActivity;
 
 	/**
 	 * Insert with vocabulary validation.
 	 *
 	 * Auto-fills `uuid`, `created`, `updated`, and `status` when blank.
 	 *
-	 * @param Verwerkingsactiviteit $entity Entity to insert.
+	 * @param ProcessingActivity $entity Entity to insert.
 	 *
-	 * @return Verwerkingsactiviteit Persisted entity with id populated.
+	 * @return ProcessingActivity Persisted entity with id populated.
 	 *
 	 * @throws InvalidArgumentException When `legalBasis` is unset/invalid
 	 *                                  or `name`/`purpose` are blank.
 	 */
-	public function insert($entity): Verwerkingsactiviteit;
+	public function insert($entity): ProcessingActivity;
 
 	/**
 	 * Update with vocabulary validation. Bumps `updated`.
 	 *
-	 * @param Verwerkingsactiviteit $entity Entity to update.
+	 * @param ProcessingActivity $entity Entity to update.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 */
-	public function update($entity): Verwerkingsactiviteit;
+	public function update($entity): ProcessingActivity;
 
 	/**
 	 * Resolve a `code|uuid` reference to a concrete entity.
@@ -93,8 +93,8 @@ interface VerwerkingsactiviteitMapperInterface extends RetainingActivityResolver
 	 *
 	 * @param string $reference The reference string (code or uuid).
 	 *
-	 * @return Verwerkingsactiviteit|null
+	 * @return ProcessingActivity|null
 	 */
 	#[\Override]
-	public function resolveReference(string $reference): ?Verwerkingsactiviteit;
+	public function resolveReference(string $reference): ?ProcessingActivity;
 }//end interface

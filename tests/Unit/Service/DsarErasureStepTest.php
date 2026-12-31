@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
@@ -93,7 +93,7 @@ final class DsarErasureStepTest extends TestCase {
 		$stores = new DsarStores(
 			db: $this->createMock(IDBConnection::class),
 			access: new DsarObjectAccess(objects: $this->objects, writer: $this->writer),
-			vrwMapper: $this->createMock(VerwerkingsactiviteitMapperInterface::class),
+			vrwMapper: $this->createMock(ProcessingActivityMapperInterface::class),
 			appConfig: $this->createMock(IAppConfig::class)
 		);
 

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Integration tests for `VerwerkingsactiviteitenController` (AVG /
+ * Integration tests for `ProcessingActivitiesController` (AVG /
  * GDPR Art 30 Phase 2a).
  *
  * Locks in:
@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
-use OCA\OpenRegister\Controller\VerwerkingsactiviteitenController;
+use OCA\OpenRegister\Controller\ProcessingActivitiesController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -32,8 +32,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCP\AppFramework\Http;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IRequest;
@@ -45,9 +45,9 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
 #[Group('DB')]
-class VerwerkingsactiviteitenControllerIntegrationTest extends TestCase {
+class ProcessingActivitiesControllerIntegrationTest extends TestCase {
 
-	private VerwerkingsactiviteitMapper $vrwMapper;
+	private ProcessingActivityMapper $vrwMapper;
 
 	private SchemaMapper $schemaMapper;
 
@@ -82,7 +82,7 @@ class VerwerkingsactiviteitenControllerIntegrationTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->vrwMapper = \OC::$server->get(VerwerkingsactiviteitMapper::class);
+		$this->vrwMapper = \OC::$server->get(ProcessingActivityMapper::class);
 		$this->schemaMapper = \OC::$server->get(SchemaMapper::class);
 		$this->registerMapper = \OC::$server->get(RegisterMapper::class);
 		$this->auditMapper = \OC::$server->get(AuditTrailMapper::class);
@@ -108,7 +108,7 @@ class VerwerkingsactiviteitenControllerIntegrationTest extends TestCase {
 		foreach ($this->insertedActivityUuids as $uuid) {
 			try {
 				$qb = $db->getQueryBuilder();
-				$qb->delete('openregister_verwerkingsactiviteiten')
+				$qb->delete('openregister_processing_activities')
 					->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
 				$qb->executeStatement();
 			} catch (\Throwable) {
@@ -328,8 +328,8 @@ class VerwerkingsactiviteitenControllerIntegrationTest extends TestCase {
 
 	}//end loginAsNonAdmin()
 
-	private function insertActivity(string $name, ?string $code = null): Verwerkingsactiviteit {
-		$entity = new Verwerkingsactiviteit();
+	private function insertActivity(string $name, ?string $code = null): ProcessingActivity {
+		$entity = new ProcessingActivity();
 		$entity->setName($name . '-' . uniqid());
 		if ($code !== null) {
 			$entity->setCode($code);
@@ -382,8 +382,8 @@ class VerwerkingsactiviteitenControllerIntegrationTest extends TestCase {
 		return \OC::$server->get(MagicMapper::class)->insert($object);
 	}//end insertObject()
 
-	private function makeController(): VerwerkingsactiviteitenController {
-		return \OC::$server->get(VerwerkingsactiviteitenController::class);
+	private function makeController(): ProcessingActivitiesController {
+		return \OC::$server->get(ProcessingActivitiesController::class);
 	}//end makeController()
 
 	/**
@@ -393,7 +393,7 @@ class VerwerkingsactiviteitenControllerIntegrationTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $payload The body to inject.
 	 */
-	private function makeControllerWithBody(array $payload): VerwerkingsactiviteitenController {
+	private function makeControllerWithBody(array $payload): ProcessingActivitiesController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($payload);
 		$request->method('getParam')->willReturnCallback(
@@ -402,9 +402,9 @@ class VerwerkingsactiviteitenControllerIntegrationTest extends TestCase {
 			}
 		);
 
-		return new VerwerkingsactiviteitenController(
+		return new ProcessingActivitiesController(
 			$request,
-			new \OCA\OpenRegister\Controller\Support\VerwerkingsactiviteitenControllerServices(
+			new \OCA\OpenRegister\Controller\Support\ProcessingActivitiesControllerServices(
 				$this->vrwMapper,
 				new \OCA\OpenRegister\Controller\Support\ControllerSession($this->userSession, \OC::$server->get(\OCP\IGroupManager::class), $this->createMock(\Psr\Log\LoggerInterface::class)),
 				\OC::$server->get(\OCP\IDBConnection::class),

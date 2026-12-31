@@ -47,9 +47,12 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 }
 
 namespace OCA\OpenRegister\Service\Integration {
-	interface LeafRegistryInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface {
-	}
 	interface IntegrationCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Integration {
+	interface LeafRegistryInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface {
 	}
 }
 
@@ -226,6 +229,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineEntryMapper', 'OCA\\OpenRegister\\Db\\TimelineEntryMapper');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineKind', 'OCA\\OpenRegister\\Db\\TimelineKind');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineKindMapper', 'OCA\\OpenRegister\\Db\\TimelineKindMapper');
+	class_alias('OCA\\OpenRegister\\Db\\ProcessingActivity', 'OCA\\OpenRegister\\Db\\Verwerkingsactiviteit');
+	class_alias('OCA\\OpenRegister\\Db\\ProcessingActivityMapper', 'OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper');
 	class_alias('OCA\\OpenRegister\\Search\\Db\\View', 'OCA\\OpenRegister\\Db\\View');
 	class_alias('OCA\\OpenRegister\\Search\\Db\\ViewMapper', 'OCA\\OpenRegister\\Db\\ViewMapper');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\Watcher', 'OCA\\OpenRegister\\Db\\Watcher');
