@@ -4306,22 +4306,32 @@ class SaveObject implements SaveObjectInterface {
 			$objectEntity->setUuid(Uuid::v4()->toRfc4122());
 		}
 
-		// A new uuid misses the router's URL cache, which would load the whole
-		// route table for it on every create: build it from a cached template.
-		$objectEntity->setUri(
-			$this->urlGenerator->getAbsoluteURL(
-				RouteUrlTemplate::link(
-					urls: $this->urlGenerator,
-					route: self::URL_PATH_IDENTIFIER,
-					params: [
-						'register' => $objectEntity->getRegister(),
-						'schema' => $objectEntity->getSchema(),
-						'id' => $objectEntity->getUuid(),
-					]
-				)
+		$objectEntity->setUri($this->identityUri(objectEntity: $objectEntity));
+	}//end stampNewIdentity()
+
+	/**
+	 * The absolute URI of an object, from its register, schema and uuid.
+	 *
+	 * A new uuid misses the router's URL cache, which would load the whole
+	 * route table for it on every create: it is built from a cached template.
+	 *
+	 * @param ObjectEntity $objectEntity The object, with its uuid set.
+	 *
+	 * @return string The absolute URI.
+	 */
+	private function identityUri(ObjectEntity $objectEntity): string {
+		return $this->urlGenerator->getAbsoluteURL(
+			RouteUrlTemplate::link(
+				urls: $this->urlGenerator,
+				route: self::URL_PATH_IDENTIFIER,
+				params: [
+					'register' => $objectEntity->getRegister(),
+					'schema' => $objectEntity->getSchema(),
+					'id' => $objectEntity->getUuid(),
+				]
 			)
 		);
-	}//end stampNewIdentity()
+	}//end identityUri()
 
 	/**
 	 * Hydrate a new object's name and description from the schema, a failure raised as a mismatch.
