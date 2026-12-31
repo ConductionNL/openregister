@@ -309,11 +309,13 @@ SHALL stop the batches.
 - **WHEN** an administrator opens its page
 - **THEN** 24 cards SHALL mount with the page
 - **AND** the other cards SHALL mount in idle-time batches of 24 until all 198 show
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/register/RegisterDetail.logic.spec.js 'mounts 24 cards of a register with 198 schemas and the rest in idle-time batches of 24 until all show'}
 
 #### Scenario: the schema list refreshes
 - **GIVEN** the page shows 60 cards
 - **WHEN** the schema list is read again
 - **THEN** the page SHALL keep showing at least those 60 cards
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/register/RegisterDetail.logic.spec.js 'keeps the cards it had when the schema list is refreshed'}
 
 ### Requirement: The dashboard MUST expose a registers-with-schemas data feed
 

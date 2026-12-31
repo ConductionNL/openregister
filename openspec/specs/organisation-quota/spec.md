@@ -30,6 +30,7 @@ unlimited and a stored 0 is a hard limit of nothing.
 - **GIVEN** Waterland without limits
 - **WHEN** an administrator saves `quota: {storage: 10485760, requests: 0, users: 50, objects: 5000, objectsSchema: "case"}`
 - **THEN** reading Waterland answers storage 10485760, users 50, objects 5000 for schema `case`, and requests null
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\OrganisationControllerTest::testUpdateSavesTheQuotaTabOfAnOrganisationWithoutLimits
 
 ### Requirement: The organisations page shows usage against quota
 
