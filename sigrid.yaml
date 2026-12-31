@@ -2373,6 +2373,7 @@ components:
       - ".*/lib/Service/Sharing/SharePrincipalRepair[.]php"
       - ".*/lib/Service/Sparql/[^/]*"
       - ".*/lib/Service/Sparql/Parser/[^/]*"
+      - ".*/lib/Service/Sparql/Update/[^/]*"
       - ".*/lib/Service/Survivorship/[^/]*"
       - ".*/lib/Service/Urn/[^/]*"
       - ".*/lib/Service/Vectorization/Strategies/[^/]*"
