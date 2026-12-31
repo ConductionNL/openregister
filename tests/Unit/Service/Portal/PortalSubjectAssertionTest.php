@@ -24,16 +24,17 @@ use OCA\OpenRegister\Service\Portal\PortalSubjectAssertion;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see PortalSubjectAssertion}.
- *
- * @covers \OCA\OpenRegister\Service\Portal\PortalSubjectAssertion
- * @covers \OCA\OpenRegister\Service\Portal\PortalSubject
- * @covers \OCA\OpenRegister\Exception\PortalSubjectException
- * @uses \OCA\OpenRegister\Service\Portal\PortalSubjectClaims
  */
+#[CoversClass(\OCA\OpenRegister\Service\Portal\PortalSubjectAssertion::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Portal\PortalSubject::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\PortalSubjectException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalSubjectClaims::class)]
 class PortalSubjectAssertionTest extends TestCase {
 
 	/**

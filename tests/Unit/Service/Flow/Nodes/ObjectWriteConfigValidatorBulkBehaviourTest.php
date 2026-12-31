@@ -22,12 +22,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigValidator;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigValidator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigValidator::class)]
 class ObjectWriteConfigValidatorBulkBehaviourTest extends TestCase {
 
 	private ObjectWriteConfigValidator $validator;

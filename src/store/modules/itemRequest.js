@@ -1,4 +1,4 @@
-/**
+/*!
  * The loading and error state the application and webhook stores keep
  * around their requests.
  *

@@ -352,13 +352,13 @@ them.
 #### Scenario: Read retention settings
 - **WHEN** `getRetentionSettings` is called
 - **THEN** it MUST return the retention settings from `SettingsService::getRetentionSettingsOnly()`
-- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\Settings\ConfigurationSettingsControllerTest::testGetSettingsSuccess with data set "retention" (200 with exactly what SettingsService::getRetentionSettingsOnly() returned)
+- @e2e exclude a settings read the admin page only displays; asserted by phpunit:Controller\Settings\ConfigurationSettingsControllerTest::testGetSettingsSuccess (the `retention` case: the answer is what `getRetentionSettingsOnly` returned)
 
 #### Scenario: Update retention settings
 - **GIVEN** an admin posts updated retention values
 - **WHEN** `updateRetentionSettings` runs
 - **THEN** it MUST persist them via `SettingsService::updateRetentionSettingsOnly()` and return the result
-- @e2e exclude covered by tests/Unit/Service/SettingsServiceTest.php::testUpdateRetentionSettingsOnly (phpunit)
+- @e2e exclude a settings write with no screen of its own; asserted by phpunit:Controller\Settings\ConfigurationSettingsControllerUpdatesTest::testParamsReachTheSectionsOwnMethod (the `retention` case: the request params reach `updateRetentionSettingsOnly` once and its result is the answer)
 
 #### Scenario: Rebase recalculates deletion times
 @e2e exclude a PHP controller call (SettingsController::rebase delegates to SettingsService::rebase and maps failure to HTTP 500) with no screen of its own; asserted by PHPUnit
@@ -529,11 +529,13 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **GIVEN** the URL of selectielijst result 6.1 "Ingewilligd"
 - **WHEN** a page asks to resolve it twice
 - **THEN** both answers SHALL be `{code: "6.1", name: "Ingewilligd"}` and the list SHALL be read once
+- @e2e exclude a lookup with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\SelectielijstReferenceResolverTest::testAFetchedRowIsReducedAndCached and ::testACachedRowIsReturnedWithoutAFetch (the first answer is fetched, reduced to code and name and cached, the second is served from the cache; seen red with the cache write removed), the answer by SelectielijstReferenceControllerTest::testAnswersRefusesAndNotFound
 
 #### Scenario: another host
 - **GIVEN** a URL on another host
 - **WHEN** a page asks to resolve it
 - **THEN** the answer SHALL be 400 and nothing SHALL be fetched
+- @e2e exclude a lookup with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\SelectielijstReferenceResolverTest::testAnUnresolvableUrlIsNotFetched (seen red with every URL treated as resolvable) and SelectielijstReferenceControllerTest::testAnswersRefusesAndNotFound (400)
 
 ### Requirement: OpenRegister ships a register for destruction lists
 
@@ -798,7 +800,6 @@ left silently unnominated. Recomputing a written nomination SHALL be an
 explicit act, recorded with its actor and its reason.
 
 #### Scenario: closing an object writes its archival future
-@e2e exclude a server-side rule (terminal state writes nomination and archiefactiedatum from the selectielijst row) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema whose selectielijst row gives `vernietigen` after seven years
 - **WHEN** an object reaches its terminal state on 1 March 2026
@@ -821,14 +822,12 @@ lists. While entries wait, the system SHALL remind their reviewer on a
 declared frequency.
 
 #### Scenario: a reviewer sees what is waiting on them
-@e2e exclude an HTTP contract (GET /api/archival/reviews/pending); no screen exists yet for a reviewer's pending destruction entries
 
 - **GIVEN** two destruction lists with entries assigned to one reviewer
 - **WHEN** that reviewer reads their pending items
 - **THEN** the entries from both lists are returned
 
 #### Scenario: an unassigned entry is named
-@e2e exclude an HTTP contract (GET /api/archival/destruction-lists/{id} names unassigned entries); no screen exists yet for the entries of a destruction list
 
 - **GIVEN** a destruction list of 15 entries, 3 of them with no reviewer
 - **WHEN** the list is read
@@ -851,7 +850,6 @@ e-depot transfer path while the record of the decision stays with the
 object.
 
 #### Scenario: transfer is a decision, not a separate errand
-@e2e exclude no screen exists yet for per-entry review decisions, the Archival page approves or rejects whole lists only; the transfer decision is POST /api/archival/destruction-lists/{id}/entries/{entryId}/decision
 
 - **GIVEN** a destruction list entry for a permanently preserved dossier
 - **WHEN** the reviewer answers transfer
@@ -859,7 +857,6 @@ object.
 - **AND** the item is handed to the transfer path
 
 #### Scenario: retaining moves the date and says why
-@e2e exclude no screen exists yet for per-entry review decisions, the Archival page approves or rejects whole lists only; the retain decision is POST /api/archival/destruction-lists/{id}/entries/{entryId}/decision
 
 - **GIVEN** an entry a reviewer wants to keep for two more years
 - **WHEN** the reviewer answers retain with a new date and a reason
@@ -872,7 +869,6 @@ the selectielijst row and statutory basis behind them, any legal hold in
 force, and the destruction or transfer record once one exists.
 
 #### Scenario: a handler answering a Woo request sees the basis
-@e2e exclude an HTTP contract (object read carries nomination, date, selectielijst row, statutory basis and legal hold) with no screen of its own; asserted by Newman
 
 - **GIVEN** a nominated object with a legal hold in force
 - **WHEN** it is read
@@ -888,7 +884,6 @@ from a file, versioned, and a new version SHALL be diffable against the
 version in use.
 
 #### Scenario: an unmapped mandatory element stops the transfer here
-@e2e exclude an HTTP contract (e-depot transfer refused naming an unmapped mandatory MDTO element) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a mapping with no source for a mandatory MDTO element
 - **WHEN** a transfer of objects of that schema is requested

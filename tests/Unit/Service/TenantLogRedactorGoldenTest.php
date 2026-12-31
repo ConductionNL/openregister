@@ -9,7 +9,7 @@
  * which values pass, which are redacted, which drop the line, and which salt
  * a pseudonym is derived from in every app-config state.
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+ * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
  */
 
 declare(strict_types=1);

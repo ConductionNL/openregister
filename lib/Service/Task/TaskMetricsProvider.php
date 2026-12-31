@@ -34,7 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 
 /**
  * Publishes `openregister_tasks_overdue_total` and the per-flow open and
@@ -75,13 +75,24 @@ final class TaskMetricsProvider implements TaskMetricsProviderInterface {
 	public const OTHER_FLOWS = 'other';
 
 	/**
+	 * The help text of each gauge, by sample name.
+	 *
+	 * @var array<string, string>
+	 */
+	private const HELP = [
+		self::METRIC_NAME => 'Open tasks whose effective deadline has passed',
+		self::OPEN_BY_FLOW => 'Open tasks per flow; flows beyond the 100 with the most open tasks are summed under flow="other"',
+		self::OVERDUE_BY_FLOW => 'Open tasks past their effective deadline per flow; the flows of tasks_open_by_flow, the rest under flow="other"',
+	];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TaskMapper              $mapper   Counts the overdue open rows.
+	 * @param TaskMapperInterface     $mapper   Counts the overdue open rows.
 	 * @param TaskTemporalProjection  $temporal The one clock overdue is read against.
 	 */
 	public function __construct(
-		private readonly TaskMapper $mapper,
+		private readonly TaskMapperInterface $mapper,
 		private readonly TaskTemporalProjection $temporal,
 	) {
 	}//end __construct()
@@ -105,26 +116,23 @@ final class TaskMetricsProvider implements TaskMetricsProviderInterface {
 		$charted = array_slice(array_keys($openByFlow), 0, self::MAX_FLOW_SERIES);
 
 		return [
-			new MetricSample(
-				name: self::METRIC_NAME,
-				type: 'gauge',
-				help: 'Open tasks whose effective deadline has passed',
-				samples: [['labels' => [], 'value' => $overdue]]
-			),
-			new MetricSample(
-				name: self::OPEN_BY_FLOW,
-				type: 'gauge',
-				help: 'Open tasks per flow; flows beyond the 100 with the most open tasks are summed under flow="other"',
-				samples: $this->perFlow(counts: $openByFlow, charted: $charted)
-			),
-			new MetricSample(
-				name: self::OVERDUE_BY_FLOW,
-				type: 'gauge',
-				help: 'Open tasks past their effective deadline per flow; the flows of tasks_open_by_flow, the rest under flow="other"',
-				samples: $this->perFlow(counts: $overdueByFlow, charted: $charted)
-			),
+			$this->gauge(name: self::METRIC_NAME, samples: [['labels' => [], 'value' => $overdue]]),
+			$this->gauge(name: self::OPEN_BY_FLOW, samples: $this->perFlow(counts: $openByFlow, charted: $charted)),
+			$this->gauge(name: self::OVERDUE_BY_FLOW, samples: $this->perFlow(counts: $overdueByFlow, charted: $charted)),
 		];
 	}//end metrics()
+
+	/**
+	 * A gauge with its help text.
+	 *
+	 * @param string                                                     $name    The sample name, one of the HELP keys.
+	 * @param list<array{labels: array<string, string>, value: int|float}> $samples The samples.
+	 *
+	 * @return MetricSample The gauge.
+	 */
+	private function gauge(string $name, array $samples): MetricSample {
+		return new MetricSample(name: $name, type: 'gauge', help: self::HELP[$name], samples: $samples);
+	}//end gauge()
 
 	/**
 	 * One sample per charted flow, then the rest summed under `flow="other"`
@@ -135,7 +143,7 @@ final class TaskMetricsProvider implements TaskMetricsProviderInterface {
 	 *
 	 * @return array<int, array{labels: array<string, string>, value: int}> The samples.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
 	private function perFlow(array $counts, array $charted): array {
 		$samples = [];

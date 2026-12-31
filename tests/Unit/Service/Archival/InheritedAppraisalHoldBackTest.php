@@ -14,23 +14,24 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\InheritedAppraisal
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\InheritedAppraisal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 final class InheritedAppraisalHoldBackTest extends TestCase {
 
 	/**
@@ -54,8 +55,9 @@ final class InheritedAppraisalHoldBackTest extends TestCase {
 	 */
 	private function appraisal(): InheritedAppraisal {
 		$finder = $this->createMock(MagicObjectFinderInterface::class);
-		$finder->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier): array {
+		$finder->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find): array {
+				$identifier = $find->identifier;
 				$this->reads[] = (string) $identifier;
 				if (isset($this->objects[(string) $identifier]) === false) {
 					throw new DoesNotExistException('gone');

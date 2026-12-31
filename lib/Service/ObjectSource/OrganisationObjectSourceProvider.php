@@ -83,7 +83,7 @@ use Psr\Log\LoggerInterface;
  * Projects each organisation as a virtual object, readable by its members and
  * writable by its owner.
  *
- * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
  */
 class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 
@@ -156,7 +156,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @return string The provider id.
 	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -170,7 +170,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @return bool Always true.
 	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
 	 */
 	#[\Override]
 	public function isEnabled(): bool {
@@ -194,24 +194,24 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $config reserved for future scoping options.
 	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
 	 */
 	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
-		return $this->findOrganisation(binding: $source->binding(), id: $id);
+		return $this->findOrganisation(source: $source, id: $id);
 	}//end find()
 
 	/**
 	 * Read one object for the bound register and schema.
 	 *
-	 * @param SourcedObjectBinding $binding The register and schema the objects belong to.
-	 * @param string               $id      The object id.
+	 * @param SourcedTable $source The register and schema the objects belong to.
+	 * @param string       $id     The object id.
 	 *
 	 * @return ObjectEntity|null The virtual object, or null when absent or denied.
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
-	private function findOrganisation(SourcedObjectBinding $binding, string $id): ?ObjectEntity {
+	private function findOrganisation(SourcedTable $source, string $id): ?ObjectEntity {
 		$organisation = $this->parts->listing->followed(uuid: $id);
 		if ($organisation === null) {
 			return null;
@@ -225,7 +225,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 		// administrator of the organisation may write it (REQ-ORP-105), so a
 		// detail page offers Edit to them alone. One record, one check; the
 		// list path does not pay it per row.
-		$entity   = $this->toObjectEntity(binding: $binding, organisation: $organisation);
+		$entity   = $this->toObjectEntity(source: $source, organisation: $organisation);
 		$mayWrite = $this->parts->access->mayWrite(organisation: $organisation);
 		$entity->setCan(['update' => $mayWrite, 'manage' => $mayWrite]);
 
@@ -246,25 +246,25 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $config reserved for future scoping options.
 	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
 	 */
 	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
-		return $this->listOrganisations(binding: $source->binding(), query: $query);
+		return $this->listOrganisations(source: $source, query: $query);
 	}//end findAll()
 
 	/**
 	 * Read one page of objects for the bound register and schema.
 	 *
-	 * @param SourcedObjectBinding $binding The register and schema the objects belong to.
-	 * @param array<string, mixed> $query   Query (filters/search/limit/offset).
+	 * @param SourcedTable         $source The register and schema the objects belong to.
+	 * @param array<string, mixed> $query  Query (filters/search/limit/offset).
 	 *
 	 * @return ObjectEntity[] The matching virtual objects.
 	 */
-	private function listOrganisations(SourcedObjectBinding $binding, array $query): array {
+	private function listOrganisations(SourcedTable $source, array $query): array {
 		$objects = [];
 		foreach ($this->parts->listing->visible(query: $query) as $organisation) {
-			$objects[] = $this->toObjectEntity(binding: $binding, organisation: $organisation);
+			$objects[] = $this->toObjectEntity(source: $source, organisation: $organisation);
 		}
 
 		return $objects;
@@ -291,13 +291,13 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $config reserved for future scoping options.
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
 	 */
 	#[\Override]
 	public function insert(SourcedTable $source, array $data): ObjectEntity {
 		$organisation = $this->parts->writes->created(data: $data);
 
-		return $this->toObjectEntity(binding: $source->binding(), organisation: $organisation);
+		return $this->toObjectEntity(source: $source, organisation: $organisation);
 	}//end insert()
 
 	/**
@@ -307,9 +307,8 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 * (quota, users, groups, authorization) is not projected and so cannot be
 	 * reached here, which is the same boundary the read side draws.
 	 *
-	 * @param SourcedTable $source The register, the sourced schema and its object-source `config` block.
-	 * @param string               $id       The organisation uuid.
-	 * @param array<string, mixed> $data     The validated object data.
+	 * @param SourcedTable        $source The register, the sourced schema and its object-source `config` block.
+	 * @param SourcedObjectUpdate $update The organisation uuid and the validated object data.
 	 *
 	 * @return ObjectEntity The updated organisation, projected.
 	 *
@@ -318,13 +317,13 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $config reserved for future scoping options.
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
 	#[\Override]
-	public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
-		$organisation = $this->parts->writes->updated(id: $id, data: $data);
+	public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
+		$organisation = $this->parts->writes->updated(id: $update->id, data: $update->data);
 
-		return $this->toObjectEntity(binding: $source->binding(), organisation: $organisation);
+		return $this->toObjectEntity(source: $source, organisation: $organisation);
 	}//end update()
 
 	/**
@@ -347,7 +346,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is the interface's.
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-an-organisation-cannot-be-deleted-through-the-projection-req-orp-106
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-cannot-be-deleted-through-the-projection-req-orp-106
 	 */
 	#[\Override]
 	public function remove(SourcedTable $source, string $id): bool {
@@ -365,7 +364,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @return array<string, mixed> The object body.
 	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-carries-the-identity-facet-only-req-orp-102
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-the-projection-carries-the-identity-facet-only-req-orp-102
 	 */
 	public static function project(Organisation $organisation): array {
 		// Read the SERIALISED entity, not `method_exists()` + a derived getter.
@@ -392,14 +391,14 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	/**
 	 * Map an organisation onto a non-persisted virtual ObjectEntity.
 	 *
-	 * @param SourcedObjectBinding $binding      The register and schema the object belongs to.
-	 * @param Organisation         $organisation The organisation.
+	 * @param SourcedTable $source       The register and schema the object belongs to.
+	 * @param Organisation $organisation The organisation.
 	 *
 	 * @return ObjectEntity The virtual object (never saved).
 	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
 	 */
-	private function toObjectEntity(SourcedObjectBinding $binding, Organisation $organisation): ObjectEntity {
-		return $binding->toEntity(uuid: (string)$organisation->getUuid(), data: self::project(organisation: $organisation));
+	private function toObjectEntity(SourcedTable $source, Organisation $organisation): ObjectEntity {
+		return $source->binding()->toEntity(uuid: (string)$organisation->getUuid(), data: self::project(organisation: $organisation));
 	}//end toObjectEntity()
 }//end class

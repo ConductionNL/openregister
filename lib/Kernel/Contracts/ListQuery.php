@@ -80,21 +80,34 @@ final class ListQuery {
 	 * @spec exclude ADR-011 shared parameter object, not a capability of its own
 	 */
 	public static function fromParams(array $params): self {
-		$limit  = (int)($params['limit'] ?? $params['_limit'] ?? self::DEFAULT_LIMIT);
+		$limit = (int)($params['limit'] ?? $params['_limit'] ?? self::DEFAULT_LIMIT);
+
+		return new self(
+			limit: $limit,
+			offset: self::offsetOf(params: $params, limit: $limit),
+			filters: $params,
+			sort: self::sortOf(order: $params['order'] ?? $params['_order'] ?? []),
+			search: self::searchOf(search: $params['_search'] ?? null)
+		);
+	}//end fromParams()
+
+	/**
+	 * The offset a request asks for: its offset, else the start of its page.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 * @param int                  $limit  The page size.
+	 *
+	 * @return int|null The offset, or null when neither an offset nor a page is given.
+	 */
+	private static function offsetOf(array $params, int $limit): ?int {
 		$offset = self::optionalInt(value: $params['offset'] ?? $params['_offset'] ?? null);
 		$page   = self::optionalInt(value: $params['page'] ?? $params['_page'] ?? null);
 		if ($offset === null && $page !== null) {
 			$offset = (($page - 1) * $limit);
 		}
 
-		return new self(
-			limit: $limit,
-			offset: $offset,
-			filters: $params,
-			sort: self::sortOf(order: $params['order'] ?? $params['_order'] ?? []),
-			search: self::searchOf(search: $params['_search'] ?? null)
-		);
-	}//end fromParams()
+		return $offset;
+	}//end offsetOf()
 
 	/**
 	 * A listing without a page size: every row matching the filters.

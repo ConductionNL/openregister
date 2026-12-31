@@ -20,6 +20,7 @@ use OCA\OpenRegister\Db\FlowStreamMapper;
 use OCA\OpenRegister\Service\Flow\FlowFiring;
 use OCA\OpenRegister\Service\Flow\FlowFiringResult;
 use OCA\OpenRegister\Service\Flow\FlowPlaceClaims;
+use OCA\OpenRegister\Service\Flow\FlowPendingCommit;
 use OCA\OpenRegister\Service\Flow\FlowRunCommit;
 use OCA\OpenRegister\Service\Flow\FlowStreamHalt;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalk;
@@ -75,7 +76,7 @@ class FlowStreamWalkWorkRemainsTest extends TestCase {
 		}
 
 		$enabled = array_map(static fn (array $t): Transition => new Transition($t[0], $t[1], ['out']), $transitions);
-		$this->assertSame($expected, $walk->workRemains(transitions: $enabled, produced: $produced, settling: $settling));
+		$this->assertSame($expected, $walk->workRemains(transitions: $enabled, commit: new FlowPendingCommit(produced: $produced, settling: $settling)));
 	}
 
 	public function testAnInRequestAdvanceOnAnUnknownStreamVisitsNothing(): void {

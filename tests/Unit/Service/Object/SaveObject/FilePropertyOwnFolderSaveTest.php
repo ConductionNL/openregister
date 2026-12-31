@@ -24,6 +24,7 @@ use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCP\Files\File;
@@ -65,7 +66,7 @@ class FilePropertyOwnFolderSaveTest extends TestCase {
 		$write->schema = $schema;
 		$write->data   = ['doc' => $value];
 
-		(new FilePropertyHandler(new NullLogger(), $fileService))->handleFileProperty($write, 'doc');
+		(new FilePropertyHandler(new FilePropertyParts(new NullLogger(), $fileService)))->handleFileProperty($write, 'doc');
 
 		return $write->data;
 	}//end saved()

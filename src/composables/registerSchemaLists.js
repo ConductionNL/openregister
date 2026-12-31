@@ -1,4 +1,4 @@
-/**
+/*!
  * Make sure the register and schema lists are loaded before a picker or a
  * table reads them: each list is fetched only when it is still empty.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { registerStore, schemaStore } from '../store/store.js'
 
 /**

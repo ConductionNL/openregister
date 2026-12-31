@@ -27,7 +27,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Service\Credential\CredentialMinting;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use SensitiveParameter;
@@ -105,9 +106,17 @@ class CredentialMintOptionsRedactionTest extends TestCase {
 	}//end testAMissingSecretStaysNull()
 
 	public function testEveryMethodTakingTheOptionsMarksThemSensitive(): void {
-		foreach (['mintCredential', 'mintData', 'mintScope'] as $method) {
+		$methods = [
+			[CredentialBrokerService::class, 'mintCredential'],
+			[CredentialMinting::class, 'mint'],
+			[CredentialMinting::class, 'mintData'],
+			[CredentialMinting::class, 'mintScope'],
+			[CredentialMinting::class, 'withMintScope'],
+			[CredentialMinting::class, 'storeMintedSecret'],
+		];
+		foreach ($methods as [$class, $method]) {
 			$marked = false;
-			foreach ((new ReflectionMethod(CredentialBrokerService::class, $method))->getParameters() as $parameter) {
+			foreach ((new ReflectionMethod($class, $method))->getParameters() as $parameter) {
 				if ($parameter->getType()?->getName() === CredentialMintOptions::class) {
 					$marked = $parameter->getAttributes(SensitiveParameter::class) !== [];
 				}

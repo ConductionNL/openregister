@@ -20,17 +20,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema\ConfigurationEntryRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck
- * @uses   \OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses   \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses   \OCA\OpenRegister\Db\Schema\VocabularyEntries
- * @uses   \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\VocabularyEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration::class)]
 class ConfigurationEntryRulesBranchesTest extends TestCase {
 
 	/**

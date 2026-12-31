@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Edepot\Transport\SftpTransportInterface;
 /**
  * The transports a transfer can be sent over; the configured one is picked per attempt.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferExecutionTransports {
 	/**
@@ -39,7 +39,7 @@ final class TransferExecutionTransports {
 	 * @param RestApiTransportInterface       $restTransport REST API transport (the default).
 	 * @param OpenConnectorTransportInterface $ocTransport   OpenConnector transport.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	public function __construct(
 		public readonly SftpTransportInterface $sftpTransport,

@@ -25,11 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Settings;
 use Exception;
 use OCA\OpenRegister\Files\Controller\Settings\FileSettingsController;
 use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
-use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
-use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
+use OCA\OpenRegister\Kernel\Contracts\AnonymisationMethodsInterface;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,11 +39,10 @@ use Psr\Log\LoggerInterface;
 
 /**
  * The two answers of testOpenAnonymiserConnection the not-installed case leaves.
- *
- * @covers \OCA\OpenRegister\Files\Controller\Settings\FileSettingsController
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices
- * @uses   \OCA\OpenRegister\Service\Anonymisation\ProbeResult
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Settings\FileSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\ProbeResult::class)]
 class FileSettingsControllerOpenAnonymiserTest extends TestCase {
 
 	/**
@@ -82,11 +83,11 @@ class FileSettingsControllerOpenAnonymiserTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReachableExAppIsDetected(): void {
-		$backend = $this->createMock(AnonymisationBackendServiceInterface::class);
+		$backend = $this->createMock(AnonymisationInterface::class);
 		$backend->expects($this->once())->method('testConnection')
-			->with(BackendMethodsInterface::METHOD_OPENANONYMISER)
+			->with(AnonymisationMethodsInterface::METHOD_OPENANONYMISER)
 			->willReturn(new ProbeResult(reachable: true, latencyMs: 12, error: null, probedAt: '2026-12-07T13:00:00+00:00'));
-		$this->container->method('get')->with(AnonymisationBackendServiceInterface::class)->willReturn($backend);
+		$this->container->method('get')->with(AnonymisationInterface::class)->willReturn($backend);
 
 		$response = $this->controller->testOpenAnonymiserConnection('https://ignored.example');
 
@@ -100,7 +101,7 @@ class FileSettingsControllerOpenAnonymiserTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreachableExAppWithoutAReasonGetsTheGenericOne(): void {
-		$backend = $this->createMock(AnonymisationBackendServiceInterface::class);
+		$backend = $this->createMock(AnonymisationInterface::class);
 		$backend->method('testConnection')
 			->willReturn(new ProbeResult(reachable: false, latencyMs: null, error: null, probedAt: '2026-12-07T13:00:00+00:00'));
 		$this->container->method('get')->willReturn($backend);

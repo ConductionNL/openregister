@@ -31,6 +31,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -39,12 +41,10 @@ use PHPUnit\Framework\TestCase;
  * flags the caller's active one, returns only uuid/name/active, and refuses an
  * anonymous caller with 401.
  *
- * @covers \OCA\OpenRegister\Controller\CredentialOrganisationController
- *
- * @uses \OCA\OpenRegister\Db\Organisation
- *
  * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
  */
+#[CoversClass(\OCA\OpenRegister\Controller\CredentialOrganisationController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 class CredentialOrganisationControllerTest extends TestCase {
 
 	/** @var TenancyInterface&MockObject */

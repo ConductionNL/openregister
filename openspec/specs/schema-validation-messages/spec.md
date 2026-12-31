@@ -27,7 +27,7 @@ invalid language tag, with a 400 that names the property and the key.
 
 ### Requirement: A failed rule returns the declared message in the request language
 
-When a property fails a keyword that has a declared message, the 422 response SHALL
+When a property fails a keyword that has a declared message, the 400 response SHALL
 carry that message, chosen in the language the request resolved to, then `nl`, then
 the first declared language, and SHALL fall back to the generated message when none
 is declared. Each error entry MUST keep its `keyword` and `property`.
@@ -36,15 +36,15 @@ is declared. Each error entry MUST keep its `keyword` and `property`.
 
 - **GIVEN** the `postcode` property with a declared Dutch `pattern` message
 - **WHEN** a caseworker whose browser sends `Accept-Language: nl` saves a melding with postcode `ABCD`
-- **THEN** the response is 422
+- **THEN** the response is 400, the status objects-crud names for an object that fails its schema
 - **AND** the error for `postcode` reads "Vul een postcode in zoals 1234 AB." with keyword `pattern`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\ErrorEntryIdentityTest::testTheResponseEntryKeepsKeywordAndPropertyNextToADeclaredMessage (400, the Dutch message, keyword `pattern` and property `postcode`)
 
 #### Scenario: A field without a message keeps the generated one
 
 - **GIVEN** the property `omschrijving` with `minLength` 10 and no declared message
 - **WHEN** a client saves a melding with a three-letter omschrijving
-- **THEN** the 422 carries the generated message for `minLength`, unchanged from before this change
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\ValidateObjectCustomMessageTest::testAPropertyWithoutAMessageKeepsTheGeneratedOne
+- **THEN** the 400 carries the generated message for `minLength`, unchanged from before this change
 
 ### Requirement: Placeholders are substituted as plain text
 

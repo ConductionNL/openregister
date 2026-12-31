@@ -34,4 +34,20 @@ final class DeferredEventSnapshotsTailTest extends TestCase {
 		$this->assertSame('obj-1', $object->getUuid());
 		$this->assertSame(['id' => 'obj-1'], $object->getObject(), 'Only the id getObject() always adds; nothing from the body.');
 	}
+
+	public function testAKeyOrMetadataBlockOfTheWrongTypeIsLeftOut(): void {
+		$object = DeferredEventSnapshots::objectOf(['self' => 'kapot', 'uuid' => 42, 'id' => '7', 'object' => ['title' => 'Kept']]);
+
+		$this->assertNull($object->getUuid(), 'A uuid that is not a string is not restored.');
+		$this->assertNull($object->getId(), 'A row id that is not an integer is not restored.');
+		$this->assertSame('Kept', $object->getObject()['title']);
+	}
+
+	public function testTheMetadataBlockNeverSetsTheRowId(): void {
+		$object = DeferredEventSnapshots::objectOf(['self' => ['id' => 99, 'name' => 'Snapshot'], 'uuid' => 'obj-2']);
+
+		$this->assertNull($object->getId(), 'The row id comes from the payload, never from the metadata block.');
+		$this->assertSame('obj-2', $object->getUuid());
+		$this->assertSame('Snapshot', $object->getName());
+	}
 }

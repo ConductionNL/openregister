@@ -20,14 +20,14 @@ use OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator;
 use OCA\OpenRegister\Tests\Unit\Support\MergingRequestFake;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReader
- * @uses \OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator
- * @uses \OCA\OpenRegister\Service\MigrationPack\PackTransformValidator
- * @uses \OCA\OpenRegister\Exception\MigrationPackRequestException
- */
+#[CoversClass(\OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\PackTransformValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\MigrationPackRequestException::class)]
 final class MigrationPackRequestReaderDirectTest extends TestCase {
 
 	/**

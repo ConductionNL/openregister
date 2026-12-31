@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use DateTime;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -335,7 +336,7 @@ class MagicMapperPrepareObjectDataTest extends TestCase {
 			'container' => $container,
 		];
 		foreach ($collaborators as $name => $value) {
-			$reflection->getProperty($name)->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

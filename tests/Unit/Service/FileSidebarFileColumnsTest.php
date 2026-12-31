@@ -19,12 +19,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Files\Service\FileSidebarService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\FileSidebarService
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\FileSidebarService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class FileSidebarFileColumnsTest extends TestCase {
 
 	/**

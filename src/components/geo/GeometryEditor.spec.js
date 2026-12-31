@@ -1,4 +1,4 @@
-/**
+/*!
  * The record form's geometry editor: the map with its draw control, the JSON
  * text fallback, what is emitted, and how the map follows the value.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import GeometryEditor from './GeometryEditor.vue'
 import { loadLeaflet } from '../../services/geo/leaflet.js'

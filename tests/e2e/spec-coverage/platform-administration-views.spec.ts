@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  * `page.route()`, so nothing on the instance changes: the LLM settings and the
  * caches are never really written or cleared.
  */
+
 import type { Page, Request } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  *
  * @spec exclude Build tooling: which chunks a page's HTML carries; no OpenSpec requirement covers it.
  */
+
 const fs = require('fs')
 const path = require('path')
 

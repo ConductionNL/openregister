@@ -32,15 +32,15 @@ use OCA\OpenRegister\Service\Edepot\MdtoInputReaders;
 use OCA\OpenRegister\Service\Edepot\MdtoPreconditions;
 use OCA\OpenRegister\Service\Edepot\MdtoSourceReader;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\MdtoPreconditions
- * @uses   \OCA\OpenRegister\Service\Edepot\MdtoInputReaders
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Configuration\AppSettingsAccess
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoPreconditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoInputReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\AppSettingsAccess::class)]
 class MdtoPreconditionsRefusalTest extends TestCase {
 
 	/**

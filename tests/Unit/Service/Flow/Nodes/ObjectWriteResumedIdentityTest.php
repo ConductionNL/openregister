@@ -144,6 +144,8 @@ class ObjectWriteResumedIdentityTest extends TestCase {
 	 * The identity is read again at resumption: enabled before, disabled after.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/delegated-identity/spec.md#scenario-a-resumed-unit-of-work-re-resolves-its-identity
 	 */
 	public function testAnIdentityDisabledWhileSuspendedIsRefusedOnResume(): void {
 		$node = $this->node();
@@ -167,6 +169,8 @@ class ObjectWriteResumedIdentityTest extends TestCase {
 	 * Every write runs with the rights of the identity at that moment, never a bypass.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/delegated-identity/spec.md#scenario-a-resumed-unit-of-work-re-resolves-its-identity
 	 */
 	public function testEveryWriteAppliesTheCurrentRights(): void {
 		$node = $this->node();

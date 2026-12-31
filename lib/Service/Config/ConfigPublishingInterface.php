@@ -47,6 +47,8 @@ interface ConfigPublishingInterface {
 	 * @throws RuntimeException When the push fails.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 *
+	 * @deprecated Since this release; removed in the next major. Call publishBundle() with a ConfigPublishRequest instead.
 	 */
 	public function publish(
 		string $typeId,
@@ -56,6 +58,19 @@ interface ConfigPublishingInterface {
 		?string $appId = null,
 		?string $actingUserId = null
 	): array;
+
+	/**
+	 * Publish one bundle as its request describes.
+	 *
+	 * @param ConfigPublishRequest $request The type, the selection and the brokered target.
+	 *
+	 * @return array `{published: true, repo, path, topic, status}`.
+	 *
+	 * @throws RuntimeException When the push fails.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 */
+	public function publishBundle(ConfigPublishRequest $request): array;
 
 	/**
 	 * Publish many files into a GitHub repository as one Git Data commit on the

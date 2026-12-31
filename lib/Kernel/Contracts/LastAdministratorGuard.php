@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * An organisation's administrator is its owner, and no update path clears the
  * owner, so an organisation needs no guard here.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 final class LastAdministratorGuard {
 
@@ -45,23 +45,25 @@ final class LastAdministratorGuard {
 	/**
 	 * The refusal for an edit that would leave a definition without an administrator.
 	 *
-	 * @param string               $kind     `register` or `schema`.
-	 * @param string               $name     The definition's title or slug, named in the refusal.
-	 * @param array|null           $stored   The stored authorization block.
-	 * @param array<string, mixed> $document The incoming document.
+	 * @param array{kind: string, name: string, stored: array|null} $definition The definition: `register` or `schema`,
+	 *                                                                         its title or slug (named in the refusal)
+	 *                                                                         and its stored authorization block.
+	 * @param array<string, mixed>                                  $document   The incoming document.
 	 *
 	 * @return array<string, string>|null The refusal body, or null when the edit may go on.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
-	public static function refusal(string $kind, string $name, ?array $stored, array $document): ?array {
+	public static function refusal(array $definition, array $document): ?array {
 		if (array_key_exists('authorization', $document) === false) {
 			return null;
 		}
 
-		if (self::removesLastHolder(stored: $stored, incoming: $document['authorization']) === false) {
+		if (self::removesLastHolder(stored: $definition['stored'], incoming: $document['authorization']) === false) {
 			return null;
 		}
+
+		['kind' => $kind, 'name' => $name] = $definition;
 
 		return [
 			'error'  => sprintf("Removing the last administrator of %s '%s' is refused: it would be left without one.", $kind, $name),
@@ -95,7 +97,7 @@ final class LastAdministratorGuard {
 	 *
 	 * @return array<int, string> The named groups, without empty ones.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public static function holders(mixed $rule): array {
 		if (is_array($rule) === false) {

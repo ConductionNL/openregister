@@ -3419,6 +3419,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug або uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "Завдання {id} очікує на ваше підтвердження на сторінці масових завдань.",
         "Last run": "Останній запуск",
+        "Runs this week": "Запуски цього тижня",
         "Leave empty to search every register": "Залиште порожнім, щоб шукати в усіх реєстрах",
         "Never": "Ніколи",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "Жоден рушій не підтримує оператор «{op}». Збереження схеми відхилить це.",

@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Dmn;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Dmn\RuleMatch;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Dmn\RuleMatch
- */
+#[CoversClass(\OCA\OpenRegister\Service\Dmn\RuleMatch::class)]
 class RuleMatchTest extends TestCase {
 
 	public function testRuleIdsFallBackToTheirPosition(): void {

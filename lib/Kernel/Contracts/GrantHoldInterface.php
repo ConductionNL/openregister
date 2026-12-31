@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * The register and schema update paths (Core) ask; instance hardening
  * (Compliance) answers and binds its hold to this contract.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 interface GrantHoldInterface {
 
@@ -38,7 +38,7 @@ interface GrantHoldInterface {
 	 *
 	 * @return array<string, mixed>|null The held grant, or null when the edit may go on.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function hold(RegisterInterface|SchemaInterface $target, array $document, string $requestedBy): ?array;
 }//end interface

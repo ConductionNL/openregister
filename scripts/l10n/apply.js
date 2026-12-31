@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * Gated writer for one locale's l10n/<loc>.js.
  *
  *   node scripts/l10n/apply.js <loc> <patch.json> [--apply]

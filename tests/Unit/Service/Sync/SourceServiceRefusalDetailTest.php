@@ -37,16 +37,16 @@ use OCA\OpenRegister\Service\Sync\SourceRefused;
 use OCA\OpenRegister\Service\Sync\SourceService;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\SourceService
- * @covers \OCA\OpenRegister\Service\Sync\SourceRefused
- * @covers \OCA\OpenRegister\Service\Sync\SourceValidators
- * @uses   \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
- * @uses   \OCA\OpenRegister\Service\Sync\HarvestPipelineService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceRefused::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestTombstonePass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestPipelineService::class)]
 class SourceServiceRefusalDetailTest extends TestCase {
 
 	/** @var SourceFetcherLookupInterface&MockObject */

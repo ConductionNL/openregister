@@ -22,17 +22,17 @@ use OCA\OpenRegister\Service\XwikiPageDraft;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\XwikiLinkService
- * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses   \OCA\OpenRegister\Service\LinkTarget
- * @uses   \OCA\OpenRegister\Service\XwikiPageDraft
- * @uses   \OCA\OpenRegister\Db\XwikiLink
- */
+#[CoversClass(\OCA\OpenRegister\Service\XwikiLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\XwikiPageDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Db\XwikiLink::class)]
 final class XwikiLinkServiceEdgesTest extends TestCase {
 
 	/**

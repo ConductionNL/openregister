@@ -38,27 +38,24 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionBulkInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSelection;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A create saves the body into the resolved table with the caller's controls; a bulk action starts on the selection.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ObjectCreate
- * @covers \OCA\OpenRegister\Controller\Support\ObjectCreateControls
- * @covers \OCA\OpenRegister\Controller\Support\ObjectActionsSelection
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Controller\Support\WriteCaller
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\BulkJob
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSelection
- * @uses \OCA\OpenRegister\Service\Object\ClientWrite
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectCreate::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectCreateControls::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectActionsSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WriteCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ClientWrite::class)]
 class ObjectCreateAndActionsSelectionTest extends TestCase {
 	private function controls(array $params, WriteCaller $caller): ObjectCreateControls {
 		$request = $this->createMock(IRequest::class);

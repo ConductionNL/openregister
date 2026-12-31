@@ -28,12 +28,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\FileLockEnvelope;
 use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\ILockManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\FileLockEnvelope
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileLockEnvelope::class)]
 class FileLockEnvelopeTest extends TestCase {
 
 	public function testNoProviderMeansNoEnvelopeAndNoLookup(): void {
