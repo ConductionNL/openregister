@@ -99,25 +99,50 @@ final class ClassificationReadGate {
 			return null;
 		}
 
+		$refusal = $this->blockRefusal(block: $block, object: $object, caller: $caller);
+		if ($refusal !== null) {
+			$this->logRefusal(refusal: $refusal, object: $object, caller: $caller);
+		}
+
+		return $refusal;
+	}//end refusal()
+
+	/**
+	 * The refusal of a schema's classification block, ceiling first, then the clearance on a read.
+	 *
+	 * @param array<array-key, mixed> $block  The schema's classification block.
+	 * @param ObjectEntity            $object The object.
+	 * @param ClassificationCaller    $caller Who asks, for what.
+	 *
+	 * @return string|null
+	 */
+	private function blockRefusal(array $block, ObjectEntity $object, ClassificationCaller $caller): ?string {
 		$scale = ClassificationScale::fromBlock(block: $block);
-		$data = (array)$object->getObject();
-		$objectId = (string)$object->getUuid();
-		$label = ($data[$scale->property()] ?? null);
+		$label = (((array)$object->getObject())[$scale->property()] ?? null);
 
 		$refusal = $this->ceilingRefusal(limits: ClassificationLimits::fromBlock(scale: $scale, block: $block), label: $label, caller: $caller);
 		if ($refusal === null && $caller->action === 'read') {
 			$refusal = $this->clearanceRefusal(scale: $scale, object: $object, caller: $caller);
 		}
 
-		if ($refusal !== null) {
-			$this->logger->info(
-				'[ClassificationReadGate] ' . $refusal,
-				['object' => $objectId, 'user' => ($caller->userId ?? 'anonymous'), 'action' => $caller->action]
-			);
-		}
-
 		return $refusal;
-	}//end refusal()
+	}//end blockRefusal()
+
+	/**
+	 * Record a refusal with the object, the caller and the action.
+	 *
+	 * @param string               $refusal The refusal.
+	 * @param ObjectEntity         $object  The object.
+	 * @param ClassificationCaller $caller  Who asked.
+	 *
+	 * @return void
+	 */
+	private function logRefusal(string $refusal, ObjectEntity $object, ClassificationCaller $caller): void {
+		$this->logger->info(
+			'[ClassificationReadGate] ' . $refusal,
+			['object' => (string)$object->getUuid(), 'user' => ($caller->userId ?? 'anonymous'), 'action' => $caller->action]
+		);
+	}//end logRefusal()
 
 	/**
 	 * The refusal of a ceiling on the caller's scope, for an anonymous caller.
