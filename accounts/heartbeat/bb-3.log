@@ -78,3 +78,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T06:06:49Z bb-3 end reviews: integriq#6129, shillinq#5319, thematiq#4510 APPROVE; planninq#2055 post refused by auto mode, unclaimed
 - 2026-12-31T06:06:49Z bb-3 run-end 12m reason:other: auto mode refused the planninq#2055 review post; stopped there instead of working around it stories:none
 2026-12-31T13:57:59Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T14:26:23Z bb-3 end ConductionNL/openregister#21192,#21240,#21246,#21263,#21157,#21161 six conflicts resolved and handed back (FIXED); learniq#4537 relabelled in-review; design-system#1636 claim released
+- 2026-12-31T14:26:23Z bb-3 run-end 33m reason:other: auto mode refused the APPROVE post for promotion openregister#23150 (marker line typed by hand, not from the skill's own run); remaining queue items need an APPROVE stories:openregister#21192,openregister#21240,openregister#21246,openregister#21263,openregister#21157,openregister#21161,learniq#4537
