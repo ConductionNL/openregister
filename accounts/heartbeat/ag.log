@@ -1365,6 +1365,11 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T10:30:04Z ag-5 run-end 41m reason:other: review queue emptied and three coverage slices opened; no further story fit before the time limit stories:ConductionNL/stackiq#3027
 2026-12-31T09:57:15Z ag-6 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T10:39:19Z ag-6 end ConductionNL/openregister#21505 verified listed unit tests pass locally; remaining reds are local-bootstrap artefacts
+- 2026-12-31T10:39:19Z ag-6 run-end 46m reason:other: reviews approved thematiq#4580 #4581 learniq#4509; story 21505 verified, claim kept stories:ConductionNL/openregister#21505
 - 2026-12-31T10:04:39Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:11:36Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:22:44Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:28:56Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T10:37:50Z ag-2 run-end 18m reason:other: session clock shows 10:5x; two refactor slices opened, review queue claims all lost to siblings stories:ConductionNL/openregister#16954
+2026-12-31T10:37:06Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

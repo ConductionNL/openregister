@@ -3032,4 +3032,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T10:31:16Z bb-6 run-end 38m reason:context-full stories:ConductionNL/versioniq#1207
 - 2026-12-31T10:19:01Z bb-1 run-end 38m reason:other: GitHub secondary rate limit after review queue emptied (siblings held the rest) and one coverage slice built; stories:ConductionNL/larpinq#1453
 2026-12-31T10:26:02Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:37:13Z bb-6 end ConductionNL/versioniq#1207 slices multi-instance, version-pinning, auto-update-policies, version-management (PRs #1584-#1587)
+- 2026-12-31T10:37:13Z bb-6 run-end 30m reason:other: four coverage slices done, tool refusals interrupted the run; the earlier bb-6 run-end line (38m, context-full) was written in error stories:ConductionNL/versioniq#1207
 2026-12-31T10:32:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
