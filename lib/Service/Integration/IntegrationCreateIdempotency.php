@@ -84,24 +84,24 @@ class IntegrationCreateIdempotency {
 			key: $key,
 			binding: $this->store->bindingFor(subject: $this->subject(), payload: $request->payload)
 		);
-		if ($reservation->reserve() === false) {
-			throw new IdempotencyConflictException(message: 'A create with this Idempotency-Key is still running.');
-		}
-
 		return self::reserved(reservation: $reservation, create: $create);
 	}//end run()
 
 	/**
-	 * Answer a create whose key is reserved, and release the key whatever happens.
+	 * Reserve the key, answer the create, and release the key whatever happens.
 	 *
-	 * @param IdempotencyReservation   $reservation The reserved key.
+	 * @param IdempotencyReservation   $reservation The key to reserve.
 	 * @param callable(): array<mixed> $create      Runs the create and returns its answer.
 	 *
 	 * @return array{answer: array<mixed>, replayed: bool} The answer, and whether it was a remembered one.
 	 *
-	 * @throws IdempotencyConflictException When the key is in use by another user or another payload.
+	 * @throws IdempotencyConflictException When the key is in use by a running create, another user or another payload.
 	 */
 	private static function reserved(IdempotencyReservation $reservation, callable $create): array {
+		if ($reservation->reserve() === false) {
+			throw new IdempotencyConflictException(message: 'A create with this Idempotency-Key is still running.');
+		}
+
 		try {
 			return self::answerOnce(
 				remembered: $reservation->remembered(),
