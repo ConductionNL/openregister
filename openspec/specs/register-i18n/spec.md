@@ -352,6 +352,7 @@ Data import and export operations (CSV, Excel, JSON, XML) MUST handle translatab
 - **WHEN** the user imports this file into a schema with `omschrijving` marked as `translatable: true`
 - **THEN** the system SHALL store both language variants correctly
 - **AND** `TranslationHandler::normalizeTranslationsForSave()` SHALL validate the language keys against the register's configured languages
+- @e2e exclude a save rule with no screen of its own; both language variants are kept by phpunit:Service\Object\TranslationHandlerJsonImportTest::testAnImportedRowKeepsBothLanguageVariants (the register's language validation is not asserted here)
 
 #### Scenario: CSV import with language columns
 - **GIVEN** a CSV file with columns `naam_nl`, `naam_en`, `code`
