@@ -1894,5 +1894,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T02:59:28Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T03:05:11Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-31T03:13:42Z cb-6 start
-pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:35:57Z cb-3 end ConductionNL/design-system#1637 acceptance grep empty, runtime output rebuilt, full board build pending, no PR yet (204fa10)
+- 2026-12-31T03:35:57Z cb-3 run-end 45m reason:other: time used (5 reviews, 1 story slice) stories:ConductionNL/design-system#1637,ConductionNL/pipelinq#6562
