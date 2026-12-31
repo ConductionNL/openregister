@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
-use OCP\Security\ICredentialsManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -69,18 +67,12 @@ class VaultBacklogMigrator {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialStoreResolver $resolver    Says whether Doriath is the active store.
-	 * @param DoriathCredentialStore  $doriath     The store the secrets move into.
-	 * @param ICredentialsManager     $vault       The Nextcloud vault the secrets move out of.
-	 * @param IDBConnection           $db          Lists the vault rows (the vault has no list call).
+	 * @param VaultBacklogStores      $stores      The vault and its row list, Doriath and whether it is active.
 	 * @param OAuth2CredentialObjects $credentials Loads the credential object to check its owner and scope.
 	 * @param LoggerInterface         $logger      Secret-free counts and reasons.
 	 */
 	public function __construct(
-		private readonly CredentialStoreResolver $resolver,
-		private readonly DoriathCredentialStore $doriath,
-		private readonly ICredentialsManager $vault,
-		private readonly IDBConnection $db,
+		private readonly VaultBacklogStores $stores,
 		private readonly OAuth2CredentialObjects $credentials,
 		private readonly LoggerInterface $logger,
 	) {
@@ -97,7 +89,7 @@ class VaultBacklogMigrator {
 	 */
 	public function migrate(int $limit=self::BATCH): array {
 		$tally = ['migrated' => 0, 'cleared' => 0, 'kept' => 0];
-		if ($this->resolver->isDoriathEligible() === false) {
+		if ($this->stores->resolver->isDoriathEligible() === false) {
 			return $tally;
 		}
 
@@ -124,13 +116,13 @@ class VaultBacklogMigrator {
 			return 'kept';
 		}
 
-		$held = $this->doriath->holds(uuid: $uuid);
+		$held = $this->stores->doriath->holds(uuid: $uuid);
 		if ($held === null) {
 			return 'kept';
 		}
 
 		if ($held === true) {
-			$this->vault->delete($owner, $identifier);
+			$this->stores->vault->delete($owner, $identifier);
 			return 'cleared';
 		}
 
@@ -147,13 +139,13 @@ class VaultBacklogMigrator {
 	 */
 	private function moveSecret(array $row, string $scope): string {
 		$uuid   = substr($row['identifier'], strlen(self::KEY_PREFIX));
-		$secret = $this->vault->retrieve($row['owner'], $row['identifier']);
+		$secret = $this->stores->vault->retrieve($row['owner'], $row['identifier']);
 		if (is_string($secret) === false || $secret === '') {
 			return 'kept';
 		}
 
 		try {
-			$this->doriath->put(uuid: $uuid, secret: $secret, scope: $scope);
+			$this->stores->doriath->put(uuid: $uuid, secret: $secret, scope: $scope);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[VaultBacklogMigrator] moving a vault secret failed; vault row kept',
@@ -162,7 +154,7 @@ class VaultBacklogMigrator {
 			return 'kept';
 		}
 
-		$this->vault->delete($row['owner'], $row['identifier']);
+		$this->stores->vault->delete($row['owner'], $row['identifier']);
 
 		return 'migrated';
 	}//end moveSecret()
@@ -252,13 +244,13 @@ class VaultBacklogMigrator {
 	 * @return list<array{owner: string, identifier: string}> The rows, without their secrets.
 	 */
 	protected function vaultRows(int $limit): array {
-		$qb = $this->db->getQueryBuilder();
+		$qb = $this->stores->db->getQueryBuilder();
 		$qb->select('user', 'identifier')
 			->from('credentials')
 			->where(
 				$qb->expr()->like(
 					'identifier',
-					$qb->createNamedParameter($this->db->escapeLikeParameter(self::KEY_PREFIX).'%', IQueryBuilder::PARAM_STR)
+					$qb->createNamedParameter($this->stores->db->escapeLikeParameter(self::KEY_PREFIX).'%', IQueryBuilder::PARAM_STR)
 				)
 			)
 			->orderBy('id', 'ASC')

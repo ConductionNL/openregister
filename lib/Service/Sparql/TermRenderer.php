@@ -149,17 +149,30 @@ final class TermRenderer {
 			return $this->relation(property: $property, value: (string)$value);
 		}
 
-		$format = $property->get(key: 'format');
-		if (self::isIriValue(format: $format, value: (string)$value) === true) {
-			return new RdfTerm(value: (string)$value, type: RdfTerm::IRI);
+		$term = self::formatTerm(format: $property->get(key: 'format'), value: (string)$value);
+
+		return ($term ?? self::literal(type: $property->get(key: 'type'), value: $value));
+	}//end scalar()
+
+	/**
+	 * The term a property's `format` decides: an IRI, or a typed literal; null when the format decides nothing.
+	 *
+	 * @param mixed  $format The property's `format`.
+	 * @param string $value  The scalar value.
+	 *
+	 * @return RdfTerm|null
+	 */
+	private static function formatTerm(mixed $format, string $value): ?RdfTerm {
+		if (self::isIriValue(format: $format, value: $value) === true) {
+			return new RdfTerm(value: $value, type: RdfTerm::IRI);
 		}
 
 		if (is_string($format) === true && isset(self::DATATYPE_BY_FORMAT[$format]) === true) {
-			return self::typed(lexical: (string)$value, xsdType: self::DATATYPE_BY_FORMAT[$format]);
+			return self::typed(lexical: $value, xsdType: self::DATATYPE_BY_FORMAT[$format]);
 		}
 
-		return self::literal(type: $property->get(key: 'type'), value: $value);
-	}//end scalar()
+		return null;
+	}//end formatTerm()
 
 	/**
 	 * Whether a value of a `format: uri` property is an absolute IRI, so it renders as an IRI term.

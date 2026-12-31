@@ -34,12 +34,12 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Exception as DbException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\RunObjectLockMapper
- * @uses \OCA\OpenRegister\Db\RunObjectLock
- */
+#[CoversClass(\OCA\OpenRegister\Db\RunObjectLockMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RunObjectLock::class)]
 class RunObjectLockMapperGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait {
 		renderArgs as private recordedArgs;

@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -50,6 +50,14 @@ class ForeignIdentifierRegistry {
 	public const MAX_VALUE_LENGTH = 191;
 
 	/**
+	 * The longest allowed text per field, keyed by the field's name in messages.
+	 */
+	private const MAX_LENGTHS = [
+		'issuer' => self::MAX_ISSUER_LENGTH,
+		'value'  => self::MAX_VALUE_LENGTH,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ForeignIdentifierMapper $mapper The store.
@@ -76,12 +84,12 @@ class ForeignIdentifierRegistry {
 	 * @throws ForeignIdentifierConflictException When the issuer's value already identifies another object.
 	 * @throws DbException When the store fails for another reason.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
 	public function record(string $objectUuid, string $issuer, string $value): ForeignIdentifier {
 		$identifier = new ForeignIdentifier();
-		$identifier->setIssuer(self::checked(text: $issuer, what: 'issuer', max: self::MAX_ISSUER_LENGTH));
-		$identifier->setValue(self::checked(text: $value, what: 'value', max: self::MAX_VALUE_LENGTH));
+		$identifier->setIssuer(self::checked(text: $issuer, what: 'issuer'));
+		$identifier->setValue(self::checked(text: $value, what: 'value'));
 		$identifier->setObjectUuid(self::checkedObject(objectUuid: $objectUuid));
 
 		$existing = $this->holderOf(identifier: $identifier);
@@ -181,7 +189,7 @@ class ForeignIdentifierRegistry {
 	 *
 	 * @return string|null The object's UUID.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
 	public function resolve(string $issuer, string $value): ?string {
 		$issuer = trim($issuer);
@@ -200,7 +208,7 @@ class ForeignIdentifierRegistry {
 	 *
 	 * @return array<int, array{issuer: string|null, value: string|null, object: string|null, created: string|null}>
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
 	public function forObject(string $objectUuid): array {
 		return array_map(
@@ -213,14 +221,14 @@ class ForeignIdentifierRegistry {
 	 * A trimmed, non-empty text that fits its column.
 	 *
 	 * @param string $text The text.
-	 * @param string $what What it is, for the message.
-	 * @param int    $max  The longest allowed.
+	 * @param string $what Which field it is ('issuer' or 'value'): names it in the message and picks its length.
 	 *
 	 * @return string The trimmed text.
 	 *
 	 * @throws InvalidArgumentException When it is empty or too long.
 	 */
-	private static function checked(string $text, string $what, int $max): string {
+	private static function checked(string $text, string $what): string {
+		$max  = self::MAX_LENGTHS[$what];
 		$text = trim($text);
 		if ($text === '') {
 			throw new InvalidArgumentException(sprintf('A foreign identifier needs a non-empty %s.', $what));

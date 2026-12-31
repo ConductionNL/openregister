@@ -40,7 +40,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+ * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ namespace OCA\OpenRegister\Service\ObjectAction;
  * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionShape and ObjectActionElevation are stateless
  *   readers; the save path and the read path must reach the same answer.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+ * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
  */
 final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 
@@ -264,7 +264,7 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	 *
 	 * @return self The definition.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function fromDeclaration(string $key, array $definition): self {
 		$presentation = new ObjectActionPresentation(
@@ -290,7 +290,7 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	 *
 	 * @return array<string, self> Action key => definition.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function parse(array $configuration, array $lifecycle = []): array {
 		$declarations = self::declarations(configuration: $configuration);
@@ -316,7 +316,7 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	 *
 	 * @return list<string> The refusals, each naming its action; empty when the shape is sound.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function refusals(array $configuration, ?array $authorization = []): array {
 		$lifecycle = ($configuration['x-openregister-lifecycle'] ?? []);
@@ -336,7 +336,7 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	 *
 	 * @return bool True when it carries a body.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	#[\Override]
 	public function isRunnable(): bool {
@@ -363,7 +363,7 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	 *
 	 * @return bool True when `bulk` is among its surfaces.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	public function offersBulk(): bool {
 		return in_array('bulk', $this->surfaces, true);
@@ -422,7 +422,7 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	 *
 	 * @return list<string> The names.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	public function writeOnlyInputs(): array {
 		$names = [];
@@ -443,7 +443,7 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	 *
 	 * @return self The definition without elevation.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public function withoutElevation(): self {
 		$presentation = new ObjectActionPresentation(
@@ -465,7 +465,7 @@ final class ObjectActionDefinition implements ObjectActionDefinitionInterface {
 	 *
 	 * @return list<string> The body keys present.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function bodiesOf(array $definition): array {
 		return ObjectActionDeclarationReader::bodiesOf(definition: $definition);

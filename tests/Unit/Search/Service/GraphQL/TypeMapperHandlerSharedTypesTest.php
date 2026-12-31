@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\GraphQL;
 
 use GraphQL\Type\Definition\CustomScalarType;
+use GraphQL\Type\Definition\ListOfType;
 use GraphQL\Type\Definition\ObjectType;
 use GraphQL\Type\Definition\Type;
 use OCA\OpenRegister\Db\Schema;
@@ -52,7 +53,7 @@ final class TypeMapperHandlerSharedTypesTest extends TestCase {
 		$names = $this->createMock(GraphQLNames::class);
 		$names->method('toFieldName')->willReturnArgument(0);
 		$names->method('toTypeName')->willReturnArgument(0);
-		$rbac = $this->createMock(PropertyRbacHandler::class);
+		$rbac = \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class));
 		$rbac->method('propertyAuthorizations')->willReturn([]);
 		return new TypeMapperHandler($scalars, static fn () => null, $names, $rbac);
 	}//end handler()
@@ -180,4 +181,20 @@ final class TypeMapperHandlerSharedTypesTest extends TestCase {
 		$this->assertSame($scalars['JSON'], $handler->mapPropertyToInputType(['type' => 'object']));
 		$this->assertSame(Type::id(), $handler->mapPropertyToInputType(['type' => 'object', '$ref' => 'x']));
 	}//end testPlainArraysAndObjectsAcceptJsonAsInput()
+
+	/**
+	 * Input mapping: an array of references accepts a list of IDs, and an object
+	 * without a reference does not count as one.
+	 *
+	 * @return void
+	 */
+	public function testAnArrayOfReferencesAcceptsAListOfIds(): void {
+		$scalars = self::scalars();
+		$handler = $this->handler($scalars);
+
+		$input = $handler->mapPropertyToInputType(['type' => 'array', 'items' => ['$ref' => 'x']]);
+		$this->assertInstanceOf(ListOfType::class, $input);
+		$this->assertSame(Type::id(), $input->getWrappedType());
+		$this->assertSame($scalars['JSON'], $handler->mapPropertyToInputType(['type' => 'object', 'items' => ['$ref' => 'x']]));
+	}//end testAnArrayOfReferencesAcceptsAListOfIds()
 }//end class

@@ -47,7 +47,6 @@ use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Mcp\Tool\StreamingToolInstanceWrapper;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 
 /**
@@ -63,7 +62,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   This class is a multi-provider LLM router that
  *   must reference OpenAI, Ollama, and Fireworks config/chat classes plus the streaming
  *   infrastructure (StreamYieldChannel, StreamingToolInstanceWrapper, MissingFeatureException).
@@ -83,6 +81,13 @@ class ResponseGenerationHandler {
 	public array $lastUsage = [];
 
 	/**
+	 * Reads what an LLPhant chat instance keeps to itself: its usage and its registered tools.
+	 *
+	 * @var LlmChatProbe
+	 */
+	private readonly LlmChatProbe $probe;
+
+	/**
 	 * Constructor
 	 *
 	 * @param AppSettingsInterface $settingsService Settings service for LLM config.
@@ -100,6 +105,7 @@ class ResponseGenerationHandler {
 		private readonly LoggerInterface $logger,
 		private readonly ?DependencyBreakerInterface $breakers = null,
 	) {
+		$this->probe = new LlmChatProbe();
 	}//end __construct()
 
 	/**
@@ -297,8 +303,9 @@ class ResponseGenerationHandler {
 	 */
 	private function conversation(array $messageHistory, array $turn): array {
 		$systemPrompt = ($turn['agent']?->getPrompt() ?? 'You are a helpful AI assistant that helps users find and understand their data.');
-		$systemPrompt .= $this->appContextPrompt(cnAiContext: $turn['cnAiContext']);
-		$systemPrompt .= $this->ragContextPrompt(contextText: $turn['context']['text']);
+		$prompts       = new ChatContextPrompts();
+		$systemPrompt .= $prompts->appContext(cnAiContext: $turn['cnAiContext']);
+		$systemPrompt .= $prompts->ragContext(contextText: $turn['context']['text']);
 		array_unshift($messageHistory, LLPhantMessage::system($systemPrompt));
 		$messageHistory[] = LLPhantMessage::user($turn['userMessage']);
 		return $messageHistory;
@@ -331,7 +338,7 @@ class ResponseGenerationHandler {
 			timings: ['total' => microtime(true) - $timings['start'], 'tools' => $timings['tools'], 'llm' => $llmTime]
 		);
 
-		$this->recordUsage(chat: $result['chat'], llmTime: $llmTime);
+		$this->lastUsage = $this->probe->usageOf(chat: $result['chat'], llmTime: $llmTime);
 		return $result['response'];
 	}//end generateWithProvider()
 
@@ -349,23 +356,6 @@ class ResponseGenerationHandler {
 
 		return $this->toolHandler->convertToolsToFunctions($tools);
 	}//end functionsFor()
-
-	/**
-	 * Keep the usage of the last call: the token counts an Ollama chat reports, and the LLM time.
-	 *
-	 * @param mixed $chat    The chat that answered.
-	 * @param float $llmTime The seconds the LLM took.
-	 *
-	 * @return void
-	 */
-	private function recordUsage(mixed $chat, float $llmTime): void {
-		$this->lastUsage = [];
-		if ($chat instanceof OllamaChat) {
-			$this->lastUsage = $chat->lastUsage;
-		}
-
-		$this->lastUsage['llmSeconds'] = round($llmTime, 2);
-	}//end recordUsage()
 
 	/**
 	 * The agent's enabled tools, filtered by the selected tools.
@@ -421,58 +411,6 @@ class ResponseGenerationHandler {
 		);
 		return $chatProvider;
 	}//end chatProvider()
-
-	/**
-	 * Render the CnAiContext snapshot the widget sends with each message for the system prompt.
-	 *
-	 * Without it the LLM has no idea which app the user is in, and calls
-	 * another app's tools. The snapshot is small and free-form (typically
-	 * {app, slug, view, objectId}); it is rendered as a bullet list so the
-	 * model can quote individual fields.
-	 *
-	 * @param array $cnAiContext The app context snapshot.
-	 *
-	 * @return string The prompt section, or an empty string without a snapshot.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function appContextPrompt(array $cnAiContext): string {
-		if (empty($cnAiContext) === true) {
-			return '';
-		}
-
-		$prompt = "\n\nCURRENT APP CONTEXT (this is where the user is RIGHT NOW — prefer tools that match this app):\n";
-		foreach ($cnAiContext as $key => $value) {
-			if (is_scalar($value) === true) {
-				$prompt .= "- {$key}: " . (string)$value . "\n";
-				continue;
-			}
-
-			$prompt .= "- {$key}: " . json_encode($value, JSON_UNESCAPED_SLASHES) . "\n";
-		}
-
-		return $prompt;
-	}//end appContextPrompt()
-
-	/**
-	 * Render the retrieved RAG context for the system prompt.
-	 *
-	 * @param mixed $contextText The retrieved context text.
-	 *
-	 * @return string The prompt section, or an empty string without context.
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function ragContextPrompt(mixed $contextText): string {
-		if (empty($contextText) === true) {
-			return '';
-		}
-
-		$prompt = "\n\nUse the following context to answer the user's question:\n\n";
-		$prompt .= "CONTEXT:\n" . $contextText . "\n\n";
-		$prompt .= "If the context doesn't contain relevant information, say so honestly. ";
-		return $prompt . 'Always cite which sources you used when answering.';
-	}//end ragContextPrompt()
 
 	/**
 	 * Send the conversation to the provider's chat client.
@@ -650,7 +588,7 @@ class ResponseGenerationHandler {
 		// tool-call branch and calls our wrapped FunctionInfo instances.
 		// OpenAI's createStreamedResponse handles tool_calls during the
 		// stream, so it stays on the streaming path.
-		$ollamaWithTools = ($chat instanceof OllamaChat) && $this->chatHasTools(chat: $chat);
+		$ollamaWithTools = ($chat instanceof OllamaChat) && $this->probe->hasTools(chat: $chat);
 
 		if ($channel !== null
 			&& $ollamaWithTools === false
@@ -686,34 +624,6 @@ class ResponseGenerationHandler {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'provider' => $provider, 'error' => $error->getMessage()]
 		);
 	}//end logStreamingUnavailable()
-
-	/**
-	 * Reflect into LLPhant's chat instance to check whether any tools are
-	 * registered. The `tools` property is protected on both OpenAIChat
-	 * and OllamaChat; we read it via reflection to avoid forking LLPhant
-	 * just to add a public getter.
-	 *
-	 * @param OpenAIChat|OllamaChat $chat Configured chat instance
-	 *
-	 * @return bool True when the instance has at least one FunctionInfo registered
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	private function chatHasTools(OpenAIChat|OllamaChat $chat): bool {
-		try {
-			$refl = new ReflectionClass($chat);
-			if ($refl->hasProperty(name: 'tools') === false) {
-				return false;
-			}
-
-			$prop = $refl->getProperty(name: 'tools');
-			$prop->setAccessible(accessible: true);
-			$tools = $prop->getValue($chat);
-			return is_array($tools) && $tools !== [];
-		} catch (\Throwable) {
-			return false;
-		}
-	}//end chatHasTools()
 
 	/**
 	 * Drive the LLPhant streaming surface, forwarding each chunk to the

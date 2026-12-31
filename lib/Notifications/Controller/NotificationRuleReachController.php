@@ -24,7 +24,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\IRequest;
 /**
  * The administrator's view of rules that reached nobody.
  *
- * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
  */
 class NotificationRuleReachController extends Controller {
 
@@ -62,7 +62,7 @@ class NotificationRuleReachController extends Controller {
 	 *
 	 * @return JSONResponse 200 with `rulesReachingNobody`, `ruleCount`, `occurrences` and `needsAPerson`.
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).

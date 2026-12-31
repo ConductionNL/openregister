@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Db\Chunk;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a text chunk, in registration order.
  *
@@ -30,32 +32,13 @@ namespace OCA\OpenRegister\Files\Db\Chunk;
 final class ChunkFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from chunk-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'sourceType' => 'string',
-		'sourceId' => 'integer',
-		'sourceUuid' => 'string',
-		'textContent' => 'string',
-		'startOffset' => 'integer',
-		'endOffset' => 'integer',
-		'chunkIndex' => 'integer',
-		'positionReference' => 'json',
-		'language' => 'string',
-		'languageLevel' => 'string',
-		'languageConfidence' => 'float',
-		'detectionMethod' => 'string',
-		'indexed' => 'boolean',
-		'vectorized' => 'boolean',
-		'embeddingProvider' => 'string',
-		'overlapSize' => 'integer',
-		'owner' => 'string',
-		'organisation' => 'string',
-		'checksum' => 'string',
-		'createdAt' => 'datetime',
-		'updatedAt' => 'datetime',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/chunk-field-types.json');
+	}//end types()
 }//end class

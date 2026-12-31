@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -192,13 +193,39 @@ final class OutsideCustody {
 		}
 
 		$connectionData = $connection->jsonSerialize();
-		$provider = $this->sources->catalogue->get((string)($connectionData['provider'] ?? ''));
-		if ($provider === null || ($provider['kind'] ?? null) !== self::KIND) {
+		if ($this->isVaultConnection(connectionData: $connectionData) === false
+			|| $this->sameHolder(data: $data, connectionData: $connectionData) === false
+		) {
 			return null;
 		}
 
+		return $connectionData;
+	}//end usableConnection()
+
+	/**
+	 * Whether the connection's provider is a vault connection.
+	 *
+	 * @param array<string, mixed> $connectionData The connection's data.
+	 *
+	 * @return bool
+	 */
+	private function isVaultConnection(array $connectionData): bool {
+		$provider = $this->sources->catalogue->get((string)($connectionData['provider'] ?? ''));
+
+		return $provider !== null && ($provider['kind'] ?? null) === self::KIND;
+	}//end isVaultConnection()
+
+	/**
+	 * Whether the connection has the same scope and the same holder (owner, or organisation) as the credential.
+	 *
+	 * @param array<string, mixed> $data           The outside credential's data.
+	 * @param array<string, mixed> $connectionData The connection's data.
+	 *
+	 * @return bool
+	 */
+	private function sameHolder(array $data, array $connectionData): bool {
 		if (self::scopeOf(data: $data) !== self::scopeOf(data: $connectionData)) {
-			return null;
+			return false;
 		}
 
 		$holder = 'owner';
@@ -207,12 +234,9 @@ final class OutsideCustody {
 		}
 
 		$expected = trim((string)($data[$holder] ?? ''));
-		if ($expected === '' || $expected !== trim((string)($connectionData[$holder] ?? ''))) {
-			return null;
-		}
 
-		return $connectionData;
-	}//end usableConnection()
+		return $expected !== '' && $expected === trim((string)($connectionData[$holder] ?? ''));
+	}//end sameHolder()
 
 	/**
 	 * How to reach the vault: the connection's address, login and mount, with its login secret from custody.
@@ -231,17 +255,31 @@ final class OutsideCustody {
 		}
 
 		try {
-			return new OutsideVaultConnection(
-				baseUrl: (string)($connection['instanceBaseUrl'] ?? ''),
-				authMethod: (string)($connection['vaultAuthMethod'] ?? OutsideVaultConnection::AUTH_TOKEN),
-				secret: $secret,
-				roleId: self::stringOrNull(value: ($connection['vaultRoleId'] ?? null)),
-				mount: (string)($connection['vaultMount'] ?? 'secret')
-			);
+			return $this->openVaultConnection(connection: $connection, secret: $secret);
 		} catch (InvalidArgumentException $e) {
 			throw new CredentialUpstreamException('The outside vault connection is not configured correctly.');
 		}
 	}//end vaultConnection()
+
+	/**
+	 * Build the vault connection from the stored settings and its login secret.
+	 *
+	 * @param array<string, mixed> $connection The stored connection.
+	 * @param string               $secret     The login secret.
+	 *
+	 * @return OutsideVaultConnection
+	 *
+	 * @throws InvalidArgumentException When the settings do not make a valid connection.
+	 */
+	private function openVaultConnection(array $connection, string $secret): OutsideVaultConnection {
+		return new OutsideVaultConnection(
+			baseUrl: (string)($connection['instanceBaseUrl'] ?? ''),
+			authMethod: (string)($connection['vaultAuthMethod'] ?? OutsideVaultConnection::AUTH_TOKEN),
+			secret: $secret,
+			roleId: self::stringOrNull(value: ($connection['vaultRoleId'] ?? null)),
+			mount: (string)($connection['vaultMount'] ?? 'secret')
+		);
+	}//end openVaultConnection()
 
 	/**
 	 * A stored credential, past RBAC and multitenancy, or null.
@@ -254,7 +292,7 @@ final class OutsideCustody {
 		try {
 			return (new WriteCause())->asLookup(fn () => $this->sources->objectService->find(
 				id: $credentialId,
-				options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
+				options: new ObjectFindOptions(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
 				_rbac: false,
 				_multitenancy: false
 			));
@@ -277,17 +315,7 @@ final class OutsideCustody {
 				return;
 			}
 
-			$data = $stored->jsonSerialize();
-			unset($data['@self']);
-			$this->sources->objectService->saveObject(
-				object: array_merge($data, ['lastError' => self::READ_FAILED]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
-					uuid: $stored->getUuid()
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->saveCredential(stored: $stored, data: array_merge(self::dataOf(stored: $stored), ['lastError' => self::READ_FAILED]));
 		} catch (Throwable $e) {
 			$this->logger->warning('[CredentialBroker] could not record the outside vault failure on ' . $credentialId);
 		}//end try
@@ -314,33 +342,71 @@ final class OutsideCustody {
 				return;
 			}
 
-			$data = $stored->jsonSerialize();
-			unset($data['@self']);
-			$now = $this->clock->now();
-			if ($this->stampIsFresh(stamp: $data['lastReadAt'] ?? null, now: $now) === true
-				&& ($data['lastError'] ?? null) !== self::READ_FAILED
-			) {
-				return;
+			$stamped = $this->stampedRead(data: self::dataOf(stored: $stored));
+			if ($stamped !== null) {
+				$this->saveCredential(stored: $stored, data: $stamped);
 			}
-
-			$data['lastReadAt'] = $now->format(DATE_ATOM);
-			if (($data['lastError'] ?? null) === self::READ_FAILED) {
-				unset($data['lastError']);
-			}
-
-			$this->sources->objectService->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
-					uuid: $stored->getUuid()
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
 		} catch (Throwable $e) {
 			$this->logger->warning('[CredentialBroker] could not record the outside vault read on ' . $credentialId);
 		}//end try
 	}//end recordRead()
+
+	/**
+	 * A credential's data with `lastReadAt` stamped now and this class's own `lastError` cleared.
+	 *
+	 * @param array<string, mixed> $data The credential's data, without `@self`.
+	 *
+	 * @return array<string, mixed>|null The stamped data, or null when a stamp of the last minute stands and
+	 *                                    no read failure of this class is left to clear.
+	 */
+	private function stampedRead(array $data): ?array {
+		$now    = $this->clock->now();
+		$failed = (($data['lastError'] ?? null) === self::READ_FAILED);
+		if ($failed === false && $this->stampIsFresh(stamp: $data['lastReadAt'] ?? null, now: $now) === true) {
+			return null;
+		}
+
+		$data['lastReadAt'] = $now->format(DATE_ATOM);
+		if ($failed === true) {
+			unset($data['lastError']);
+		}
+
+		return $data;
+	}//end stampedRead()
+
+	/**
+	 * A stored credential's data without its `@self` metadata, ready to save back.
+	 *
+	 * @param ObjectEntity $stored The stored credential.
+	 *
+	 * @return array<string, mixed> The data.
+	 */
+	private static function dataOf(ObjectEntity $stored): array {
+		$data = $stored->jsonSerialize();
+		unset($data['@self']);
+
+		return $data;
+	}//end dataOf()
+
+	/**
+	 * Write the credential's data back under its own uuid, outside RBAC and multitenancy.
+	 *
+	 * @param ObjectEntity         $stored The stored credential.
+	 * @param array<string, mixed> $data   Its data, without `@self`.
+	 *
+	 * @return void
+	 */
+	private function saveCredential(ObjectEntity $stored, array $data): void {
+		$this->sources->objectService->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
+				uuid: $stored->getUuid()
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveCredential()
 
 	/**
 	 * Whether a stored `lastReadAt` is younger than {@see READ_STAMP_INTERVAL}.

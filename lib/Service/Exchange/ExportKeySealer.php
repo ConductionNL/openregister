@@ -85,11 +85,7 @@ final class ExportKeySealer implements CopySealerInterface {
 	 */
 	#[\Override]
 	public function seal(string $plain): string {
-		$source = fopen('php://memory', 'w+b');
-		$target = fopen('php://temp', 'w+b');
-		if ($source === false || $target === false) {
-			throw new RuntimeException('The encrypted copy could not be written.');
-		}
+		[$source, $target] = self::openStreams();
 
 		try {
 			fwrite($source, $plain);
@@ -103,4 +99,21 @@ final class ExportKeySealer implements CopySealerInterface {
 			fclose($target);
 		}
 	}//end seal()
+
+	/**
+	 * Open the in-memory plain stream and the temporary encrypted stream.
+	 *
+	 * @return array{0: resource, 1: resource} The plain and the encrypted stream.
+	 *
+	 * @throws RuntimeException When either stream cannot be opened.
+	 */
+	private static function openStreams(): array {
+		$source = fopen('php://memory', 'w+b');
+		$target = fopen('php://temp', 'w+b');
+		if ($source === false || $target === false) {
+			throw new RuntimeException('The encrypted copy could not be written.');
+		}
+
+		return [$source, $target];
+	}//end openStreams()
 }//end class

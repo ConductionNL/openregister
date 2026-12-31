@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuthRateLimitCeilingInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -43,9 +44,6 @@ use Psr\Log\LoggerInterface;
  * @package  OCA\OpenRegister\Service
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) SecurityService covers a single cohesive
- *   security domain (inbound-API brute-force protection).
- *   Each method serves the inbound authentication path.
  *
  * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
  */
@@ -106,7 +104,7 @@ class SecurityService implements InboundAuthRateLimitInterface, RequestSecurityI
 	 *
 	 * @return array{attemptsPerIdentity: int, attemptsPerAddress: int, windowSeconds: int, lockoutSeconds: int} The ceiling.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function authCeiling(): array {
 		return $this->hardeningPolicy->authRateLimit();
@@ -242,18 +240,29 @@ class SecurityService implements InboundAuthRateLimitInterface, RequestSecurityI
 			ceiling: $this->authCeiling()
 		);
 
-		// Composite (identity+IP) counter — primary gate; coarse per-IP counter — high-ceiling backstop only.
-		$counts = [
-			'attempts'    => $this->countAttempt(key: self::CACHE_PREFIX_AUTH_ATTEMPTS . $run->compositeKey, ttl: $run->ceiling['windowSeconds']),
-			'ip_attempts' => $this->countAttempt(key: self::CACHE_PREFIX_AUTH_IP_ATTEMPTS . $run->who['ip_address'], ttl: $run->ceiling['windowSeconds']),
-		];
-
+		$counts           = $this->countAuthFailure(run: $run);
 		$lockoutTriggered = $this->lockOutAuthAtCeiling(run: $run, counts: $counts);
 		$this->logSecurityEvent(
 			event: 'failed_auth_attempt',
 			context: $run->who + ['reason' => $attempt->reason] + $counts + ['lockout_triggered' => $lockoutTriggered]
 		);
 	}//end recordFailedAuthAttempt()
+
+	/**
+	 * Count one more failed attempt on both counters.
+	 *
+	 * The composite (identity+IP) counter is the primary gate; the coarse per-IP counter is a high-ceiling backstop only.
+	 *
+	 * @param AuthFailureRun $run The composite key, who it was and the ceiling in force.
+	 *
+	 * @return array{attempts: mixed, ip_attempts: mixed} The counts after this attempt.
+	 */
+	private function countAuthFailure(AuthFailureRun $run): array {
+		return [
+			'attempts'    => $this->countAttempt(key: self::CACHE_PREFIX_AUTH_ATTEMPTS . $run->compositeKey, ttl: $run->ceiling['windowSeconds']),
+			'ip_attempts' => $this->countAttempt(key: self::CACHE_PREFIX_AUTH_IP_ATTEMPTS . $run->who['ip_address'], ttl: $run->ceiling['windowSeconds']),
+		];
+	}//end countAuthFailure()
 
 
 	/**

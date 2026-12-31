@@ -29,11 +29,10 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds::class)]
 class ExampleSetWorkRowKindsTest extends TestCase {
 	/**
 	 * Without writers every part is there, without a writer.

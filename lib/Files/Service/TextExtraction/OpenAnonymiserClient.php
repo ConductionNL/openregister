@@ -82,7 +82,7 @@ class OpenAnonymiserClient {
 
 		$transport    = $this->openAnonymiserTransport(fileSettings: $fileSettings);
 		$responseData = $this->sendOpenAnonymiserRequest(
-			call: self::openAnonymiserCall(requestBody: $requestBody, transport: $transport, query: $query),
+			call: $transport->analyzeCall(requestBody: $requestBody, source: $query->source),
 			transport: $transport
 		);
 
@@ -259,25 +259,6 @@ class OpenAnonymiserClient {
 
 		return $this->client->post(call: $call);
 	}//end sendOpenAnonymiserRequest()
-
-	/**
-	 * The call that posts an analyze request to the external OpenAnonymiser endpoint.
-	 *
-	 * @param array                   $requestBody The analyze request body.
-	 * @param OpenAnonymiserTransport $transport   The endpoint and its auth headers.
-	 * @param EntityDetectionQuery    $query       The query; its source is the document the text is from, when known.
-	 *
-	 * @return AnalyzeCall The call.
-	 */
-	private static function openAnonymiserCall(array $requestBody, OpenAnonymiserTransport $transport, EntityDetectionQuery $query): AnalyzeCall {
-		return new AnalyzeCall(
-			url: $transport->endpoint.'/api/v1/analyze',
-			requestBody: $requestBody,
-			serviceName: 'OpenAnonymiser',
-			extraHeaders: $transport->authHeaders,
-			source: $query->source
-		);
-	}//end openAnonymiserCall()
 
 	/**
 	 * The analyze answer from the OpenAnonymiser ExApp, when the internal transport is chosen.

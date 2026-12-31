@@ -285,7 +285,12 @@ class UnlockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-step-takes-a-lock-or-parks-the-run-and-retries
 	 */
 	private function targetsOf(array $items, array $config): array {
-		return $this->lockContext->targets(items: $items, config: $config, refusal: $this->l10n->t(self::REFUSE_NO_TARGET));
+		$targets = $this->lockContext->targets(items: $items, config: $config);
+		if ($targets === null) {
+			throw new RuntimeException($this->l10n->t(self::REFUSE_NO_TARGET));
+		}
+
+		return $targets;
 	}//end targetsOf()
 
 	/**

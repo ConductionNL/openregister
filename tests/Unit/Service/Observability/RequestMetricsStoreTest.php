@@ -27,13 +27,12 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsStore
- * @covers \OCA\OpenRegister\Service\Observability\MetricLabels
- * @covers \OCA\OpenRegister\Service\Observability\MetricTally
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\RequestMetricsStore::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\MetricLabels::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\MetricTally::class)]
 final class RequestMetricsStoreTest extends TestCase {
 
 	/**

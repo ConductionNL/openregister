@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Object\GroupRuleEntries;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 
@@ -67,13 +67,13 @@ final class ReadRuleRequests {
 	 * These requests against one authorization block, judged with the shared `match` evaluator.
 	 *
 	 * @param array<string, mixed> $authorization    The block the entries belong to.
-	 * @param ConditionMatcher     $conditionMatcher The shared `match` evaluator.
+	 * @param ConditionMatcherInterface $conditionMatcher The shared `match` evaluator.
 	 *
 	 * @return self A copy holding one request per principal, in principal order.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
-	public function forBlock(array $authorization, ConditionMatcher $conditionMatcher): self {
+	public function forBlock(array $authorization, ConditionMatcherInterface $conditionMatcher): self {
 		$judged          = clone $this;
 		$judged->matcher = new GroupRuleEntries(conditionMatcher: $conditionMatcher);
 		foreach ($this->caller->principals() as $principal) {
@@ -104,6 +104,21 @@ final class ReadRuleRequests {
 
 		return false;
 	}//end admits()
+
+	/**
+	 * Whether the caller reads without a rule: an administrator, or the object's owner.
+	 *
+	 * @return bool True for a bypass; false for a caller who is not signed in.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 */
+	public function bypassesRules(): bool {
+		if ($this->caller->userId === null) {
+			return false;
+		}
+
+		return $this->caller->isAdministrator() === true || $this->object->getOwner() === $this->caller->userId;
+	}//end bypassesRules()
 
 	/**
 	 * The data a `match` clause reads: the entity's own envelope, as the permission check builds it.

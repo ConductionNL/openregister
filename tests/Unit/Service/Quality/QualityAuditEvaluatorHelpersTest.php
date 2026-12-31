@@ -13,12 +13,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
+use OCA\OpenRegister\Service\Quality\QualityAuditPass;
 use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Quality\QualityAuditEvaluator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\QualityAuditEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\QualityAuditPass::class)]
 final class QualityAuditEvaluatorHelpersTest extends TestCase {
 
 	/**
@@ -32,7 +34,11 @@ final class QualityAuditEvaluatorHelpersTest extends TestCase {
 		$scorer->expects($this->once())->method('score')->with(['a' => 1], [$rule], $this->isInstanceOf(DateTimeImmutable::class))->willReturn(0.0);
 
 		$failed = (new \ReflectionMethod(QualityAuditEvaluator::class, 'failedRules'))
-			->invoke(new QualityAuditEvaluator($scorer), ['a' => 1], ['junk', $rule], new DateTimeImmutable());
+			->invoke(
+				new QualityAuditEvaluator($scorer),
+				['a' => 1],
+				new QualityAuditPass(audit: ['rules' => ['junk', $rule]], now: new DateTimeImmutable(), startedBy: 'admin')
+			);
 
 		$this->assertSame([QualityAuditEvaluator::ruleLabel($rule)], $failed);
 	}//end testAJunkRuleIsNotScored()

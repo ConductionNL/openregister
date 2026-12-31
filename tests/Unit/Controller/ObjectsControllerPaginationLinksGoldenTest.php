@@ -26,17 +26,17 @@ use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Support\ResultWindow;
 use OCP\AppFramework\Controller;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @uses \OCA\OpenRegister\Controller\Support\ResultWindow
- * @uses \OCA\OpenRegister\Service\Object\PaginationLinks
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ResultWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PaginationLinks::class)]
 class ObjectsControllerPaginationLinksGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/objects-pagination-links-golden.json';

@@ -30,34 +30,38 @@ use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
 use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A municipality tightened `level` locally; release 1.5.0 changed it too and the upgrade kept the local one.
- *
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaPartWriter
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\LeafReset
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\LiveDescriptor
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\PartReset
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaPartWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictSettlement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\LeafReset::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\LiveDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\PartReset::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail::class)]
 class ShippedConflictServiceTest extends TestCase {
 
 	/**
@@ -173,14 +177,7 @@ class ShippedConflictServiceTest extends TestCase {
 
 		$parts = new DescriptorParts();
 		$comparator = new DivergenceComparator(parts: $parts);
-		$guard = new ShippedConfigurationGuard(
-			baselines: $store,
-			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			comparator: $comparator,
-			audit: $audit,
-			session: $session,
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$trail = new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(LoggerInterface::class));
 
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturnCallback(
@@ -199,7 +196,7 @@ class ShippedConflictServiceTest extends TestCase {
 			}
 		);
 
-		return new ShippedConflictService(schemas: $schemas, baselines: $store, guard: $guard, session: $session);
+		return new ShippedConflictService(schemas: $schemas, baselines: $store, trail: $trail, session: $session);
 	}//end service()
 
 	/**

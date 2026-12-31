@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
  */
 
 declare(strict_types=1);
@@ -23,6 +23,8 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Utility\IControllerMethodReflector;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -58,12 +60,10 @@ class AddressAllowlistFixtureController extends Controller {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Middleware\AddressAllowlistMiddleware
- * @covers \OCA\OpenRegister\Middleware\AddressNotAllowedException
- * @uses   \OCA\OpenRegister\Middleware\InboundCall
- * @uses   \OCA\OpenRegister\Middleware\DispatchedMethod
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\AddressAllowlistMiddleware::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\AddressNotAllowedException::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\InboundCall::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\DispatchedMethod::class)]
 class AddressAllowlistMiddlewareTest extends TestCase {
 
 	/**
@@ -232,6 +232,8 @@ class AddressAllowlistMiddlewareTest extends TestCase {
 	 * 🔴 A refused address gets a bare 403 naming no address, list or range; the log says which surface.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/instance-hardening/spec.md#scenario-an-address-outside-the-allowlist-is-refused-blankly
 	 */
 	public function testARefusalIsBlankAndLogged(): void {
 		$middleware = $this->middleware(address: '203.0.113.9', path: '/apps/openregister/api/registers', refusing: ['api']);
@@ -257,6 +259,8 @@ class AddressAllowlistMiddlewareTest extends TestCase {
 	 * The administration surface refuses first when both would.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/instance-hardening/spec.md#scenario-an-address-outside-the-allowlist-is-refused-blankly
 	 */
 	public function testTheAdministrationSurfaceRefusesFirst(): void {
 		$this->expectException(AddressNotAllowedException::class);

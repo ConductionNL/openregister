@@ -24,10 +24,7 @@ namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapperInterface;
-use OCA\OpenRegister\Service\Federation\ShareCreatorCheck;
-use OCA\OpenRegister\Service\Federation\ShareGrantorInterface;
-use OCP\IUserManager;
-use OCP\IUserSession;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputInterface;
@@ -44,16 +41,12 @@ class FederationShareRightsCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param FederatedShareMapperInterface $shareMapper Reads every live outgoing share.
-	 * @param ShareGrantorInterface         $grantor     Judges a share for the signed-in user.
-	 * @param IUserManager                  $userManager Finds a share's creator.
-	 * @param IUserSession                  $userSession Signs the creator in while their share is judged.
+	 * @param FederatedShareMapperInterface         $shareMapper  Reads every live outgoing share.
+	 * @param FederationShareCreatorCheckInterface $creatorCheck Judges a share as its creator, signed in while it is judged.
 	 */
 	public function __construct(
 		private readonly FederatedShareMapperInterface $shareMapper,
-		private readonly ShareGrantorInterface $grantor,
-		private readonly IUserManager $userManager,
-		private readonly IUserSession $userSession,
+		private readonly FederationShareCreatorCheckInterface $creatorCheck,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -147,6 +140,6 @@ class FederationShareRightsCommand extends Command {
 	 * @return string|null The finding.
 	 */
 	private function finding(FederatedShare $share): ?string {
-		return (new ShareCreatorCheck(grantor: $this->grantor, userManager: $this->userManager, userSession: $this->userSession))->refusal(share: $share);
+		return $this->creatorCheck->refusal(share: $share);
 	}//end finding()
 }//end class

@@ -32,18 +32,18 @@ use OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\FolderBind;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\CacheHandler
- * @covers \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
- * @covers \OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FolderBind
- * @covers \OCA\OpenRegister\Search\Service\OData\ODataService
- * @covers \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\CacheHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FolderBind::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\OData\ODataService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class SourceAndNameHelpersTest extends TestCase {
 
 	public function testObjectNameSourceNeedsTwoNumericIds(): void {

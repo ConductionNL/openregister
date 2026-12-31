@@ -49,9 +49,6 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Reads and writes plan items.
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) A mapper's public methods
- * are its query vocabulary, one per distinct question the case layer asks of
- * the table (same reasoning as TaskMapper and FlowRunMapper).
  *
  * @template-extends QBMapper<CaseItem>
  *
@@ -132,11 +129,7 @@ class CaseItemMapper extends QBMapper implements CaseItemMapperInterface {
 	 */
 	#[\Override]
 	public function updateIfState(CaseItem $item, string $expectedState): bool {
-		$id = $item->getId();
-		if ($id === null) {
-			throw new InvalidArgumentException('A plan item must be persisted before it can be transitioned.');
-		}
-
+		$id = $this->persistedId(item: $item);
 		$item->setUpdated(new DateTime());
 
 		$qb = $this->db->getQueryBuilder();
@@ -148,6 +141,24 @@ class CaseItemMapper extends QBMapper implements CaseItemMapperInterface {
 
 		return $qb->executeStatement() === 1;
 	}//end updateIfState()
+
+	/**
+	 * The id of a stored plan item; refuses one that was never persisted.
+	 *
+	 * @param CaseItem $item The plan item.
+	 *
+	 * @throws InvalidArgumentException When the item has no id yet.
+	 *
+	 * @return int
+	 */
+	private function persistedId(CaseItem $item): int {
+		$id = $item->getId();
+		if ($id === null) {
+			throw new InvalidArgumentException('A plan item must be persisted before it can be transitioned.');
+		}
+
+		return $id;
+	}//end persistedId()
 
 	/**
 	 * Set every changed field of an item, except its id, on an update.

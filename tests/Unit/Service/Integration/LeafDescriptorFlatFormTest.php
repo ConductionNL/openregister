@@ -14,6 +14,8 @@ use OCA\OpenRegister\Service\Integration\LeafAvailability;
 use OCA\OpenRegister\Service\Integration\LeafDescriptor;
 use OCA\OpenRegister\Service\Integration\LeafIdentity;
 use OCA\OpenRegister\Service\Integration\LeafRendering;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,13 +23,12 @@ use PHPUnit\Framework\TestCase;
  * (hermiq, decidiq, decidesk, portaliq) build the same descriptor as the value objects
  * (a-leaf-that-cannot-render-refuses-to-register 3.1). Without them each call threw
  * "Unknown named parameter $id", the apps caught it, and their leaves never registered.
- *
- * @covers \OCA\OpenRegister\Service\Integration\LeafDescriptor
- * @uses   \OCA\OpenRegister\Service\Integration\LeafIdentity
- * @uses   \OCA\OpenRegister\Service\Integration\LeafAvailability
- * @uses   \OCA\OpenRegister\Service\Integration\LeafRendering
- * @uses \OCA\OpenRegister\Kernel\Contracts\ReleasedArguments
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\LeafDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafAvailability::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafRendering::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReleasedArguments::class)]
 final class LeafDescriptorFlatFormTest extends TestCase {
 
 	public function testHermiqsCallBuildsTheSameDescriptorAsTheValueObjects(): void {

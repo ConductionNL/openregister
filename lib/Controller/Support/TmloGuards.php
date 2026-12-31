@@ -28,7 +28,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Services of the tmlo API.
  *
- * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-1
+ * @spec openspec/specs/tmlo-metadata/spec.md
  */
 final class TmloGuards {
 	/**
@@ -37,7 +37,7 @@ final class TmloGuards {
 	 * @param ExportGuardInterface      $exportGate The export verb, checked before any archival metadata leaves.
 	 * @param LoggerInterface $logger     Logger interface
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-1
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	public function __construct(
 		public readonly ExportGuardInterface $exportGate,

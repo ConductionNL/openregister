@@ -37,6 +37,8 @@ use OCA\OpenRegister\Service\PersonLinkService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ContactsControllerFactory;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,14 +46,13 @@ use RuntimeException;
 
 /**
  * The objects of a contact with their count, and the cases panel when it is wired.
- *
- * @covers \OCA\OpenRegister\Controller\ContactsController
- * @uses \OCA\OpenRegister\Controller\Support\ContactsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ContactsDomain
- * @uses \OCA\OpenRegister\Controller\Support\ContactsPlatform
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ContactsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ContactsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ContactsDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ContactsPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ContactsControllerCasesObjectsTest extends TestCase {
 	/**
 	 * The contact service double.

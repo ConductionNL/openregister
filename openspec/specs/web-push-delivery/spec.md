@@ -140,6 +140,7 @@ OpenRegister SHALL serve, per `originApp`, a cached PNG icon composed of the app
 
 - **WHEN** the hex-icon endpoint is requested for `originApp=pipelinq`
 - **THEN** it returns a cached PNG showing pipelinq's white glyph on the cobalt hexagon, plus a monochrome badge, keyed by `pipelinq`
+- @e2e exclude an image endpoint with no screen of its own; asserted by phpunit:Notifications\Service\WebPush\HexIconCompositeTest::testIconIsAWhiteGlyphOnACobaltHexAndIsCached and ::testBadgeIsTheWhiteGlyphOnTransparencyAndIsCachedUnderTheBadgeKey (the app's glyph in white on the cobalt hexagon, and a white badge, each cached under its own key), Notifications\Service\WebPush\HexIconServiceTest::testCachedIconIsServedAsPngUnderTheIconKey, and Notifications\Controller\WebPushControllerTest::testHexIconServesCachedImageBytes (the endpoint asks the service for the app it was given and serves the PNG with a day's cache)
 
 #### Scenario: Render is cached
 

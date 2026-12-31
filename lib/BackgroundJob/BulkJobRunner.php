@@ -100,26 +100,22 @@ class BulkJobRunner extends QueuedJob {
 	 *
 	 * @param mixed $argument Job arguments.
 	 *
+	 * A cancelled, completed or failed job has nothing left to do, and a
+	 * cancelling one is finished off by the batch that saw the cancel. Either
+	 * way, it is not re-enqueued.
+	 *
 	 * @return BulkJob|null The running job; null when the argument names none,
 	 *                      it cannot be found or it is not running.
 	 */
 	private function runningJob($argument): ?BulkJob {
 		$jobId = ($argument['job_id'] ?? null);
-
 		if ($jobId === null) {
-			$this->logger->error(
-				message: '[BulkJobRunner] Missing job_id argument',
-				context: ['argument' => $argument]
-			);
-
+			$this->logger->error(message: '[BulkJobRunner] Missing job_id argument', context: ['argument' => $argument]);
 			return null;
 		}
 
 		$job = $this->findJob(jobId: $jobId);
 		if ($job === null || $job->getState() !== BulkJob::STATE_RUNNING) {
-			// A cancelled, completed or failed job has nothing left to do,
-			// and a cancelling one is finished off by the batch that saw the
-			// cancel. Either way, do not re-enqueue.
 			return null;
 		}
 
@@ -157,14 +153,10 @@ class BulkJobRunner extends QueuedJob {
 	private function runBatch(BulkJob $job, $argument): void {
 		$jobId     = $argument['job_id'];
 		$batchSize = (int)($argument['batch_size'] ?? $this->bulkJobService->getBatchSize());
-
 		try {
 			$more = $this->bulkJobService->processBatch(job: $job, batchSize: $batchSize);
 		} catch (\Throwable $exception) {
-			$this->logger->error(
-				message: '[BulkJobRunner] Batch failed',
-				context: ['job_id' => $jobId, 'error' => $exception->getMessage()]
-			);
+			$this->logger->error(message: '[BulkJobRunner] Batch failed', context: ['job_id' => $jobId, 'error' => $exception->getMessage()]);
 			$this->markFailed(job: $job, exception: $exception);
 			return;
 		}

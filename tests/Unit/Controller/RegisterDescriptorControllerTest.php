@@ -95,6 +95,7 @@ class RegisterDescriptorControllerTest extends TestCase {
 				$this->row(RegisterDescriptorService::STATE_CURRENT, '1.3.0'),
 				$this->row(RegisterDescriptorService::STATE_ABSENT, null),
 				$this->row(RegisterDescriptorService::STATE_BEHIND, '1.0.0'),
+				$this->row(RegisterDescriptorService::STATE_INCOMPLETE, '1.3.0'),
 			]
 		);
 
@@ -102,7 +103,7 @@ class RegisterDescriptorControllerTest extends TestCase {
 		$body     = $response->getData();
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(3, $body['total']);
+		$this->assertSame(4, $body['total']);
 
 		// 🔴 ABSENT AND BEHIND ARE COUNTS, not something a client derives by
 		// filtering. A consumer that has to compute "is anything wrong" is one
@@ -110,6 +111,7 @@ class RegisterDescriptorControllerTest extends TestCase {
 		// this endpoint exists to end.
 		$this->assertSame(1, $body['absent']);
 		$this->assertSame(1, $body['behind']);
+		$this->assertSame(1, $body['incomplete']);
 	}
 
 	/**
@@ -125,6 +127,7 @@ class RegisterDescriptorControllerTest extends TestCase {
 
 		$this->assertSame(0, $body['absent']);
 		$this->assertSame(0, $body['behind']);
+		$this->assertSame(0, $body['incomplete']);
 	}
 
 	public function testANonAdministratorIsRefusedTheInventory(): void {

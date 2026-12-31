@@ -30,18 +30,19 @@ use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\Capabilities\IInitialStateExcludedCapability;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
- * @covers \OCA\OpenRegister\Capabilities\SearchScopesCapability
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- *
  * @spec openspec/specs/unified-search-provider/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Capabilities\SearchScopesCapability::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 final class SearchScopesCapabilityTest extends TestCase {
 
 	private SearchScopeCatalog&MockObject $catalog;
@@ -253,7 +254,7 @@ final class SearchScopesCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testOffersTheProviderIdentitiesOfTheReadableSchemas(): void {
 		$this->signIn('alice');
@@ -286,7 +287,7 @@ final class SearchScopesCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testOffersNoProviderIdentityWithoutAUser(): void {
 		$this->permissions->expects(self::never())->method('hasPermission');
