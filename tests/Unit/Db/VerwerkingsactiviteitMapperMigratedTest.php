@@ -132,6 +132,26 @@ class VerwerkingsactiviteitMapperMigratedTest extends TestCase {
 	}//end testUpdateStampsAndValidates()
 
 	/**
+	 * Archiving an activity keeps it in the register with status archived, still found by id and in the listing.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-deactivate-a-processing-activity
+	 *
+	 * @return void
+	 */
+	public function testAnArchivedActivityStaysInTheRegister(): void {
+		$stored = $this->mapper->insert(self::activity(name: 'Papieren correspondentie archivering', status: 'published'));
+		$stored->setStatus('archived');
+		$this->mapper->update($stored);
+
+		$expected = ['Papieren correspondentie archivering'];
+
+		$this->assertSame(expected: 'archived', actual: $this->mapper->find(id: (int) $stored->getId())->getStatus());
+		$this->assertSame(expected: $expected, actual: self::names(activities: $this->mapper->findAll(organisationId: '', status: 'archived')));
+		$this->assertSame(expected: $expected, actual: self::names(activities: $this->mapper->findAll(organisationId: '', status: '')));
+		$this->assertSame(expected: [], actual: self::names(activities: $this->mapper->findAll(organisationId: '', status: 'published')));
+	}//end testAnArchivedActivityStaysInTheRegister()
+
+	/**
 	 * Each missing or unknown required field is refused before anything is written.
 	 *
 	 * @return void
