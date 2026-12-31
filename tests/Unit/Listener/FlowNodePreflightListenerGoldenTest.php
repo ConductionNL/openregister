@@ -29,6 +29,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\FlowNodePreflightListener;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -43,7 +44,7 @@ use UnexpectedValueException;
 #[CoversClass(\OCA\OpenRegister\Listener\FlowNodePreflightListener::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 class FlowNodePreflightListenerGoldenTest extends TestCase {

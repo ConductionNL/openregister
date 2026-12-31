@@ -37,7 +37,6 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Files\Controller\Settings\FileSettingsController::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\ServiceHealthProbe::class)]
-#[UsesClass(\OCA\OpenRegister\Tests\Support\FunctionShadow::class)]
 final class FileSettingsControllerHealthCheckFailureTest extends TestCase {
 
 	/**

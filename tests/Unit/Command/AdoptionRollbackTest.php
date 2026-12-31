@@ -40,7 +40,6 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(\OCA\OpenRegister\Command\AdoptionRollback::class)]
 #[CoversClass(\OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
 #[UsesClass(\OCA\OpenRegister\Command\LeafOrganisationStores::class)]
 class AdoptionRollbackTest extends TestCase {
 

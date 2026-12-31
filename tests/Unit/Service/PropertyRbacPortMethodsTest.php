@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\PropertyRbacRules;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses   \OCA\OpenRegister\Db\Schema
  */
-#[CoversClass(\OCA\OpenRegister\Service\PropertyRbacPortMethods::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\PropertyRbacPortMethods::class)]
 final class PropertyRbacPortMethodsTest extends TestCase {
 
 	/**
