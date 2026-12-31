@@ -16,13 +16,11 @@ use OCA\OpenRegister\AppHost\Observability\MetricSourceShape;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- *
- * @uses \OCA\OpenRegister\AppHost\Observability\DescriptorValue
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricDescriptor
- */
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\DescriptorValue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricDescriptor::class)]
 #[CoversClass(\OCA\OpenRegister\AppHost\Observability\MetricSourceShape::class)]
 final class MetricSourceShapeTest extends TestCase {
 

@@ -27,19 +27,20 @@ use OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext;
 use OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase;
 use OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks;
 use OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailSection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The section an object-detail action link opens on.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailSection
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailSection::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ObjectDetailSectionTest extends TestCase {
 
 	/**
