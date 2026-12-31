@@ -151,6 +151,7 @@ degrading to an explained empty result when the source is unavailable.
 - **GIVEN** the seeded `bag-adres` schema bound to a configured BAG source
 - **WHEN** `GET /api/objects/{register}/bag-adres/0363200000006110` is called
 - **THEN** the mapped address is returned as a non-persisted object
+- @e2e exclude a provider read with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\OpenConnectorHttpProviderTest::testFindAsksTheSourceByKeyAndServesTheRecord (the BAG source is asked for /adressen/0363200000006110 and the record is served under that key, read-only) and ::testADeclaredMappingShapesTheRecord (the declared bag-adres mapping shapes it)
 
 #### Scenario: a missing source degrades
 
