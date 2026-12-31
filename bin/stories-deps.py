@@ -100,9 +100,13 @@ def relabel(issue, add, remove, comment=None):
         gh(f"repos/{repo}/issues/{n}/labels/{remove}", "-X", "DELETE")
     except RuntimeError:
         pass
-    gh(f"repos/{repo}/issues/{n}/labels", "-X", "POST", data={"labels": [add]})
-    if comment:
-        gh(f"repos/{repo}/issues/{n}/comments", "-X", "POST", data={"body": comment})
+    try:
+        gh(f"repos/{repo}/issues/{n}/labels", "-X", "POST", data={"labels": [add]})
+        if comment:
+            gh(f"repos/{repo}/issues/{n}/comments", "-X", "POST", data={"body": comment})
+    except RuntimeError as e:
+        # A repo outside the token's scope (31 Dec 2026: crashed every coordinator round); skip this story.
+        print(f"  refused: {e}")
 
 
 def main():
