@@ -2294,3 +2294,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T09:48:34Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:55:28Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:15:49Z cc-3 end ConductionNL/learniq#3614 six coverage-marker PRs #4508-#4513 into feature/test-coverage; accepted #4498
+- 2026-12-31T10:15:49Z cc-3 run-end 21m reason:other: remaining learniq scenarios need a browser, review claims lost to siblings stories:ConductionNL/learniq#3614
