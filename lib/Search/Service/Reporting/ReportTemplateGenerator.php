@@ -353,7 +353,7 @@ class ReportTemplateGenerator {
 		$data = $this->sectionData(run: new ReportSectionRun(source: $source, section: $section, period: $period), sets: $sets);
 		$subtitle = $this->periodLabel(template: $template, section: $section, period: $period);
 		if (($data['note'] ?? null) === ReportMultiValueGroups::NOTE) {
-			$subtitle = ($subtitle === '') ? ReportMultiValueGroups::NOTE : ($subtitle . ' · ' . ReportMultiValueGroups::NOTE);
+			$subtitle = implode(separator: ' · ', array: array_filter([$subtitle, ReportMultiValueGroups::NOTE], static fn (string $part): bool => $part !== ''));
 		}
 
 		$widget = (new ReportSectionWidget())->head(section: $section, source: $source);
