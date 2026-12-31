@@ -3229,3 +3229,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T22:27:19Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T22:34:28Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T23:04:28Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T23:13:36Z bb-4 end ConductionNL/thematiq#3758 slice PR #4631 (HeaderSearchService::inject)
+- 2026-12-31T23:13:36Z bb-4 run-end 28m reason:other: review queue held by siblings, stories pick found little buildable (pipelinq#5616 waits on measure/merge, larpinq coverage complete); one refactor slice shipped stories:ConductionNL/thematiq#3758
