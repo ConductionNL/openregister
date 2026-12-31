@@ -160,7 +160,10 @@ def main():
                 return "merged"
             except RuntimeError as e:
                 print(f"{ref}: merge refused ({str(e)[:120]})")
-                if "not accessible by personal access token" in str(e) and os.environ.get("MERGE_HANDOFF"):
+                # mergingmary's token is refused where it lacks access, and on any PR that touches .github/workflows (no
+                # `workflow` scope, 31 Dec 2026: Dependabot action bumps sat approved); shard 0 merges those.
+                if ("not accessible by personal access token" in str(e) or "without `workflow`" in str(e)) \
+                        and os.environ.get("MERGE_HANDOFF"):
                     with open(os.environ["MERGE_HANDOFF"], "a") as f:
                         f.write(ref + "\n")
         if rq.STREAMS.match(b):
