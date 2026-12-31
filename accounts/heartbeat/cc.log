@@ -2482,3 +2482,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T19:38:18Z cc-6 run-end 22m reason:other: remaining review-queue PRs claimed by siblings, story waits on nextcloud-vue#3897 release stories:ConductionNL/openregister#21762
 2026-12-31T19:22:55Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T19:30:38Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T19:43:43Z cc-8 end ConductionNL/nextcloud-vue#3820 conflict resolved (schema 2.268.0) and FIXED; nextcloud-vue#3896 approved; dossiq#11170 unclaimed unread
+- 2026-12-31T19:43:43Z cc-8 run-end 45m reason:other: run time used stories:ConductionNL/nextcloud-vue#3820,ConductionNL/nextcloud-vue#3896
+2026-12-31T19:40:44Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
