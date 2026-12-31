@@ -1168,6 +1168,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T23:58:57Z ag-4 run-end 20m reason:other: ran out of buildable slices (most scenarios already proven or unbuilt in code); 2 coverage PRs stories:ConductionNL/openregister#22278
 2026-12-31T00:04:02Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:11:22Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:45:42Z ag-7 end ConductionNL/openregister#22837 built and opened PR #22842 (synonym cap reported); #22270 slices PR #22849 (duplicate test fixed) and #22850 (credential upgrade), apphost fresh-install checked not built; #21506 candidates triaged; 7 reviews posted
+- 2026-12-31T00:45:42Z ag-7 run-end 42m reason:other: 45 minutes used stories:ConductionNL/openregister#22837,ConductionNL/openregister#22270,ConductionNL/openregister#21506,ConductionNL/openregister#22279,ConductionNL/design-system#1640
 2026-12-31T00:22:14Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T00:34:16Z ag-1 end ConductionNL/learniq#3614 three coverage slices up (#4420, #4421, #4422), two reviews posted (learniq#4417, integriq#6067)
 - 2026-12-31T00:34:16Z ag-1 run-end 38m reason:other: remaining uncovered learniq classes are data holders or too large for the time left stories:ConductionNL/learniq#3614
@@ -1175,3 +1177,10 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T00:34:36Z ag-2 end ConductionNL/portaliq#5264 analysed the Alles count, no code, claim released
 2026-12-31T00:34:36Z ag-2 run-end 28m reason:remaining ready stories need repos outside this session's GitHub scope or a sandbox stack stories:ConductionNL/openregister#21505,ConductionNL/pipelinq#5660,ConductionNL/portaliq#5264
 2026-12-31T00:38:20Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:50:39Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:52:50Z ag-8 end ConductionNL/humaniq#1913 six phpmd StaticAccess slices into feature/refactoring: humaniq#2209-#2214; reviews APPROVE openregister#22844, openregister#22843, thematiq#4416, integriq#6071, integriq#6075, portaliq#5999; FIXED openregister#21001 (CoversClass for PHPUnit 13); merged main into promotion openregister#22702 (conflict resolved, approval refused by auto mode as self-approval, unclaimed with an explanatory comment); next humaniq slice: RegisterRows::idOf to an instance method (RetroDeltaCalculator, RetroSettlementRuns)
+- 2026-12-31T00:52:50Z ag-8 run-end 41m reason:other: 45-minute run used stories:ConductionNL/humaniq#1913,ConductionNL/openregister#22702
+- 2026-12-31T01:05:06Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:05:55Z ag-3 end ConductionNL/pipelinq#6589 PR #6706 (register-i18n currency locale); reviewed integriq#6072, thematiq#4420, integriq#6079 (approved); checked slices on shillinq#5115, pipelinq#6590, openregister#22270
+- 2026-12-31T01:05:55Z ag-3 run-end 28m reason:other: review claims and coverage slices were taken by siblings or found already built or unbuilt; session ended after the ladder was worked down stories:ConductionNL/pipelinq#6589,ConductionNL/shillinq#5115,ConductionNL/pipelinq#6590,ConductionNL/openregister#22270
