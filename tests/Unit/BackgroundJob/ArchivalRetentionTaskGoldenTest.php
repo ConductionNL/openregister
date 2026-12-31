@@ -67,8 +67,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 #[UsesClass(\OCA\OpenRegister\Service\Archival\AnnotatedRow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\IndexedRule::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionEvaluatorFactory::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalContainment::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalParties::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]

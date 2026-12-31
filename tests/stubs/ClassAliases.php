@@ -46,6 +46,11 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core {
 	}
 }
 
+namespace OCA\OpenRegister\Listener {
+	interface UniqueConstraintListenerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\ApiVersion {
 	interface ApiVersionInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface {
 	}
@@ -53,11 +58,6 @@ namespace OCA\OpenRegister\Service\ApiVersion {
 
 namespace OCA\OpenRegister\Service\ApiVersion {
 	interface ApiVersionNegotiationInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface {
-	}
-}
-
-namespace OCA\OpenRegister\Listener {
-	interface UniqueConstraintListenerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface {
 	}
 }
 
@@ -103,6 +103,11 @@ namespace OCA\OpenRegister\Service\Notification {
 
 namespace OCA\OpenRegister\Service {
 	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Rbac {
+	interface RevealFlusherInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface {
 	}
 }
 
