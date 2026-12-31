@@ -755,6 +755,7 @@ log and audit entries but MUST NOT accept new attribution.
 - **WHEN** it is transitioned to `retired`
 - **THEN** existing log and audit entries referencing it MUST remain intact and resolvable
 - **AND** new processing MUST NOT be attributed to it (attribution resolution treats it as unresolvable, falling back per OR-PA-4)
+- @e2e exclude attribution resolution has no screen; asserted by phpunit:Service\ProcessingAttributionTest::testARetiredActivityFallsBackToTheExistingFallback
 
 #### Scenario: Review-due notification to the owner
 - **GIVEN** an `active` activity with `ownerUserId: fg-user` and `nextReviewAt` within the configured review window

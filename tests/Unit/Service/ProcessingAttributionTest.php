@@ -122,6 +122,38 @@ class ProcessingAttributionTest extends TestCase {
 	}//end testARetiredActivityFallsBackToTheExistingFallback()
 
 	/**
+	 * An archived activity takes no new processing either: the existing fallback activity is used.
+	 *
+	 * @return void
+	 */
+	public function testAnArchivedActivityFallsBackToTheExistingFallback(): void {
+		$mapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$mapper->method('resolveReference')->willReturn(self::activity(uuid: 'uuid-old', status: 'archived'));
+		$mapper->method('findByCode')->with(ProcessingLogService::FALLBACK_CODE)->willReturn(self::activity(uuid: 'uuid-fallback'));
+		$mapper->expects($this->never())->method('insert');
+
+		$run = self::runFor(action: 'read', attribution: ['read' => 'act-old']);
+
+		$this->assertSame('uuid-fallback', (new ProcessingAttribution(vrwMapper: $mapper))->activityUuid($run));
+	}//end testAnArchivedActivityFallsBackToTheExistingFallback()
+
+	/**
+	 * A retired activity with no fallback yet gets the fallback created, never the retired uuid.
+	 *
+	 * @return void
+	 */
+	public function testARetiredActivityCreatesTheFallbackWhenNoneExists(): void {
+		$mapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$mapper->method('resolveReference')->willReturn(self::activity(uuid: 'uuid-old', status: 'retired'));
+		$mapper->method('findByCode')->willReturn(null);
+		$mapper->expects($this->once())->method('insert')->willReturn(self::activity(uuid: 'uuid-new'));
+
+		$run = self::runFor(action: 'read', attribution: ['default' => 'act-d']);
+
+		$this->assertSame('uuid-new', (new ProcessingAttribution(vrwMapper: $mapper))->activityUuid($run));
+	}//end testARetiredActivityCreatesTheFallbackWhenNoneExists()
+
+	/**
 	 * With no attribution map and no fallback yet, the fallback is created for the anchor's organisation.
 	 *
 	 * @return void
