@@ -2090,3 +2090,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:46:59Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:23:33Z jc-4 end ConductionNL/openregister#16959 six slices (PRs 23026, 23028, 23029, 23030, 23031, 23034); reviews: learniq#4479 approve, decidiq#3633 approve, openregister#21700 fixed
+- 2026-12-31T08:23:33Z jc-4 run-end 37m reason:other: GitHub API slow near the limit, remaining ladder items would not complete stories:ConductionNL/openregister#16959
