@@ -3041,3 +3041,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T10:32:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:45:22Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:26:13Z bb-1 end reviews: thematiq#4586 #4594 #4593, integriq#6182 #6200 #6198, pipelinq#6739 #6738, openregister#23079 approved. Note: ran no-new-red.sh without NNR_READONLY on buildiq#2940 (promotion), it merged main into its branch
+- 2026-12-31T11:26:13Z bb-1 run-end 42m reason:other: review queue worked, 9 approvals; no story built stories:none
