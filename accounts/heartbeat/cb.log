@@ -1827,3 +1827,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T00:45:23Z cb-1 end ConductionNL/portaliq#5229 PR #5999 language intro follows board; renders still to do
 - 2026-12-31T00:45:23Z cb-1 run-end 40m reason:other: story slice pushed, signed-in render not possible in sandbox stories:ConductionNL/portaliq#5229
 2026-12-31T00:45:21Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:51:20Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
