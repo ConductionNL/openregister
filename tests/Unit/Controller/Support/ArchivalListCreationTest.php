@@ -94,12 +94,7 @@ final class ArchivalListCreationTest extends TestCase {
 					auditMapper: $this->createMock(AuditTrailMapper::class),
 					schemaMapper: $this->createMock(SchemaMapperInterface::class)
 				),
-				decisions: new ArchivalDecisions(
-					destructionService: $this->createMock(DestructionServiceInterface::class),
-					legalHoldService: $this->createMock(LegalHoldServiceInterface::class),
-					reviews: $this->createMock(DestructionReviewServiceInterface::class),
-					outcomes: $this->createMock(ReviewOutcomeServiceInterface::class)
-				),
+				decisions: new ArchivalDecisions(destruction: new \OCA\OpenRegister\Controller\Support\ArchivalDestruction(destructionService: $this->createMock(DestructionServiceInterface::class), legalHoldService: $this->createMock(LegalHoldServiceInterface::class)), review: new \OCA\OpenRegister\Controller\Support\ArchivalReview(outcomes: new \OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes(reviews: $this->createMock(DestructionReviewServiceInterface::class), outcomes: $this->createMock(ReviewOutcomeServiceInterface::class)))),
 				nomination: new ArchivalNomination(
 					nominations: $this->createMock(ArchivalNominationServiceInterface::class),
 					creator: $this->creator

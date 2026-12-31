@@ -29,11 +29,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\DocumentCopyRun;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
 use OCP\Files\Node;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\DocumentCopyRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentCopyRun::class)]
 class DocumentCopyRunTest extends TestCase
 {
     private function newRun(): DocumentCopyRun
@@ -75,7 +74,7 @@ class DocumentCopyRunTest extends TestCase
         $old = $this->node(10);
         $new = $this->node(20);
 
-        $run->map($old, $new, 'file');
+        $run->map([$old, $new], 'file');
 
         $this->assertSame([10 => 20], $run->moved);
         $this->assertSame([10 => 'file'], $run->kinds);
@@ -90,8 +89,8 @@ class DocumentCopyRunTest extends TestCase
         $fileOld   = $this->node(2);
         $fileNew   = $this->node(102);
 
-        $run->map($folderOld, $folderNew, 'folder');
-        $run->map($fileOld, $fileNew, 'file');
+        $run->map([$folderOld, $folderNew], 'folder');
+        $run->map([$fileOld, $fileNew], 'file');
 
         $this->assertSame([1 => 101, 2 => 102], $run->moved);
         $this->assertSame([1 => 'folder', 2 => 'file'], $run->kinds);

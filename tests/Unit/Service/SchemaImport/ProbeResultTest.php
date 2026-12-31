@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
 use OCA\OpenRegister\Service\SchemaImport\ProbeResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaImport\ProbeResult
- */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ProbeResult::class)]
 class ProbeResultTest extends TestCase {
 
 	public function testARecordWithoutDetailGetsAnEmptyOne(): void {

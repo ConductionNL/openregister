@@ -33,9 +33,9 @@ final class ObjectCountMetricsProviderSqliteCatalogueTest extends TestCase {
 	 * @return array<int, string>
 	 */
 	private function listed(IDBConnection $db, TableCatalogueInterface $catalogue): array {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValue')->willReturn('oc_');
-		$provider = new ObjectCountMetricsProvider($db, $config, $this->createMock(LoggerInterface::class), $catalogue);
+		$provider = new ObjectCountMetricsProvider(db: $db, config: $config, logger: $this->createMock(type: LoggerInterface::class), sqliteCatalogue: $catalogue);
 
 		return (new \ReflectionMethod(ObjectCountMetricsProvider::class, 'listedTables'))->invoke($provider, 'oc_');
 	}//end listed()
@@ -46,13 +46,13 @@ final class ObjectCountMetricsProviderSqliteCatalogueTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnSqliteTheTablesComeFromTheCatalogue(): void {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->never())->method('prepare');
-		$catalogue = $this->createMock(TableCatalogueInterface::class);
+		$catalogue = $this->createMock(type: TableCatalogueInterface::class);
 		$catalogue->method('applies')->willReturn(true);
 		$catalogue->expects($this->once())->method('tableNamesLike')->with('oc_openregister_table_%')->willReturn(['oc_openregister_table_1_5']);
 
-		$this->assertSame(['oc_openregister_table_1_5'], $this->listed(db: $db, catalogue: $catalogue));
+		$this->assertSame(expected: ['oc_openregister_table_1_5'], actual: $this->listed(db: $db, catalogue: $catalogue));
 	}//end testOnSqliteTheTablesComeFromTheCatalogue()
 
 	/**
@@ -61,16 +61,16 @@ final class ObjectCountMetricsProviderSqliteCatalogueTest extends TestCase {
 	 * @return void
 	 */
 	public function testElsewhereInformationSchemaIsStillQueried(): void {
-		$result = $this->createMock(IResult::class);
+		$result = $this->createMock(type: IResult::class);
 		$result->method('fetchAll')->willReturn([['table_name' => 'oc_openregister_table_1_5']]);
-		$statement = $this->createMock(IPreparedStatement::class);
+		$statement = $this->createMock(type: IPreparedStatement::class);
 		$statement->method('execute')->willReturn($result);
-		$db = $this->createMock(IDBConnection::class);
-		$db->expects($this->once())->method('prepare')->with($this->stringContains('information_schema.tables'))->willReturn($statement);
-		$catalogue = $this->createMock(TableCatalogueInterface::class);
+		$db = $this->createMock(type: IDBConnection::class);
+		$db->expects($this->once())->method('prepare')->with($this->stringContains(string: 'information_schema.tables'))->willReturn($statement);
+		$catalogue = $this->createMock(type: TableCatalogueInterface::class);
 		$catalogue->method('applies')->willReturn(false);
 		$catalogue->expects($this->never())->method('tableNamesLike');
 
-		$this->assertSame(['oc_openregister_table_1_5'], $this->listed(db: $db, catalogue: $catalogue));
+		$this->assertSame(expected: ['oc_openregister_table_1_5'], actual: $this->listed(db: $db, catalogue: $catalogue));
 	}//end testElsewhereInformationSchemaIsStillQueried()
 }//end class

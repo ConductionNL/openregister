@@ -100,6 +100,7 @@ class PartyMergeReversalTest extends TestCase {
 
 	public function testAnAbsorbedLinkIsReinsertedForTheOldPartyAndTheSurvivorLosesTheMemo(): void {
 		$inserted = null;
+		$this->links->method('newPartyLink')->willReturnCallback(static fn (): ContactLink => new ContactLink());
 		$this->links->expects($this->once())->method('insert')->willReturnCallback(static function (ContactLink $restored) use (&$inserted): ContactLink {
 			$inserted = $restored;
 			return $restored;

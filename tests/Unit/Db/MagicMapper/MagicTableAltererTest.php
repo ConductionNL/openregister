@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,7 +36,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnAdder::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDefaults::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNullability::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnRetyper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]

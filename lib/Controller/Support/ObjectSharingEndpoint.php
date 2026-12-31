@@ -78,6 +78,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function resolve(ObjectRef $ref): ObjectEntity|JSONResponse {
 		// An unknown register or schema is the caller's 404 like an unknown
 		// object (a made-up path answered 500 before); any other failure of
@@ -219,6 +220,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function run(Closure $operation, string $context): mixed {
 		try {
 			return $operation();

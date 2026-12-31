@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -134,10 +134,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 #[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationFromProperty::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 class SaveObjectArchiveGuardTest extends TestCase {

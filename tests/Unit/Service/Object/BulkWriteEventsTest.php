@@ -58,7 +58,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
 /**
- * @spec openspec/changes/bulk-writes-fire-save-events/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\BulkWriteEvents::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects::class)]
@@ -122,8 +122,6 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BulkWriteEventsTest extends TestCase {
 

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Archival\Appraisal;
 use OCA\OpenRegister\Service\Archival\ArchivalDeclarationReader;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
+use OCA\OpenRegister\Service\Archival\NominationDerivation;
 use OCA\OpenRegister\Service\Archival\RecordState;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleFinalStateResolver;
 use OCA\OpenRegister\Service\RetentionService;
@@ -63,7 +64,7 @@ class ArchivalNominationServiceTest extends TestCase {
 			->getMock();
 
 		$this->service = new ArchivalNominationService(
-			$this->retentionService,
+			new NominationDerivation($this->retentionService),
 			$this->logger,
 			new LifecycleFinalStateResolver($this->objects, $this->logger),
 			new ArchivalDeclarationReader($this->logger)

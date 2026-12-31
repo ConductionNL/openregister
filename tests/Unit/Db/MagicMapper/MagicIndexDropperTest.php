@@ -30,25 +30,27 @@ use OCA\OpenRegister\Db\Schema;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicIndexDropper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicIndexDeclarations
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectHandling
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- *
  * @spec openspec/specs/magic-table-columns/spec.md
  */
+#[UsesTrait(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicIndexDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectHandling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicIndexDropper::class)]
 class MagicIndexDropperTest extends TestCase {
 
 	/**

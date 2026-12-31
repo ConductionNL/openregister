@@ -37,14 +37,14 @@ use OCA\OpenRegister\Service\Task\TaskFormSources;
 use OCP\App\IAppManager;
 use OCP\IGroupManager;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * From the step's configuration to who may answer the task it creates.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig::class)]
 final class UserTaskFallbackGroupScenarioTest extends TestCase {
 
 	/**

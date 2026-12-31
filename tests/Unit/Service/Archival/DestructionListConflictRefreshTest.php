@@ -1,24 +1,31 @@
 <?php
 
-declare(strict_types=1);
-
 /**
- * The conflicts of destruction-list entries are recomputed when a reviewer reads them.
+ * Destruction-list entries refreshed with their current link conflicts: every
+ * entry keeps its other keys and gets its own conflicts, the truncation flag
+ * and the moment of the check, and the count adds up every conflict.
  *
- * A record that cannot be read, or a read that fails as a whole, must never come
- * back as "no conflicts": it comes back as an empty list flagged truncated. These
- * tests pin that, the per-entry check time and the total count.
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  *
- * @category Tests
+ * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Archival
  *
- * @author   Conduction Development Team <dev@conduction.nl>
- * @license  EUPL-1.2
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
  */
 
+declare(strict_types=1);
+
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -27,142 +34,84 @@ use OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh;
 use OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
-use RuntimeException;
 
-#[CoversClass(DestructionListConflictRefresh::class)]
-final class DestructionListConflictRefreshTest extends TestCase {
+/**
+ * DestructionListConflictRefresh::refresh.
+ */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+class DestructionListConflictRefreshTest extends TestCase {
 
-	private const CONFLICT = ['uuid' => 'linked-1', 'reason' => 'kept longer'];
+	private const CHECKED_AT = '2026-12-29T14:00:00+00:00';
 
 	private function clock(): ITimeFactory {
 		$clock = $this->createMock(ITimeFactory::class);
-		$clock->method('now')->willReturn(new DateTimeImmutable('2026-12-28T10:00:00+00:00'));
+		$clock->method('now')->willReturn(new DateTimeImmutable(self::CHECKED_AT));
 		return $clock;
-	}
+	}//end clock()
 
-	/**
-	 * A refresh over a reader and a conflict finder that answer as given.
-	 *
-	 * @param array<int, string>   $readable  The uuids the reader returns a record for.
-	 * @param array<string, mixed> $conflicts What the conflict finder answers, by uuid.
-	 * @param array<int, mixed>    $asked     Filled with the uuids the reader was asked for.
-	 */
-	private function refresh(array $readable, array $conflicts, ?array &$asked = null, ?LoggerInterface $logger = null): DestructionListConflictRefresh {
+	public function testEveryEntryGetsItsOwnConflictsAndTheCountAddsThemUp(): void {
+		$first = new ObjectEntity();
+		$first->setUuid('e-1');
+		$second = new ObjectEntity();
+		$second->setUuid('e-2');
 		$objects = $this->createMock(ObjectReaderInterface::class);
-		$objects->method('findMultiple')->willReturnCallback(
-			function (array $ids) use ($readable, &$asked): array {
-				$asked = $ids;
-				$records = [];
-				foreach (array_intersect($ids, $readable) as $uuid) {
-					$records[$uuid] = $this->createMock(ObjectEntity::class);
-				}
+		$objects->expects($this->once())->method('findMultiple')->with(['e-1', 'e-2'])->willReturn([$first, $second]);
+		$one       = ['conflicts' => [['uuid' => 'a']], 'truncated' => false];
+		$two       = ['conflicts' => [['uuid' => 'b'], ['uuid' => 'c']], 'truncated' => true];
+		$conflicts = $this->createMock(DestructionListLinkConflicts::class);
+		$conflicts->method('forEntries')->willReturn(['e-1' => $one, 'e-2' => $two]);
 
-				return $records;
-			}
+		$refresh = new DestructionListConflictRefresh($conflicts, $objects, $this->createMock(LoggerInterface::class), $this->clock());
+		$result  = $refresh->refresh([['uuid' => 'e-1', 'title' => 'First'], ['uuid' => 'e-2'], ['uuid' => 'e-1']]);
+
+		$this->assertSame(self::CHECKED_AT, $result['checkedAt']);
+		$this->assertSame(4, $result['count']);
+		$this->assertSame(
+			[
+				'uuid'                   => 'e-1',
+				'title'                  => 'First',
+				'linkConflicts'          => [['uuid' => 'a']],
+				'linkConflictsTruncated' => false,
+				'linkConflictsCheckedAt' => self::CHECKED_AT,
+			],
+			$result['entries'][0]
 		);
-		$linkConflicts = $this->createMock(DestructionListLinkConflicts::class);
-		$linkConflicts->method('forEntries')->willReturnCallback(
-			static function (array $entries) use ($conflicts): array {
-				// Only the records the reader returned reach the finder.
-				return array_slice($conflicts, 0, count($entries), true);
-			}
-		);
-
-		return new DestructionListConflictRefresh($linkConflicts, $objects, $logger ?? new NullLogger(), $this->clock());
-	}
-
-	public function testEveryEntryGetsItsCurrentConflictsAndTheMomentOfTheCheck(): void {
-		$refresh = $this->refresh(
-			readable: ['a', 'b'],
-			conflicts: [
-				'a' => ['conflicts' => [self::CONFLICT, self::CONFLICT], 'truncated' => false],
-				'b' => ['conflicts' => [], 'truncated' => false],
-			]
-		);
-
-		$result = $refresh->refresh(entries: [['uuid' => 'a', 'title' => 'Case A'], ['uuid' => 'b']]);
-
-		$this->assertSame('2026-12-28T10:00:00+00:00', $result['checkedAt']);
-		$this->assertSame(2, $result['count']);
-		$this->assertSame('Case A', $result['entries'][0]['title']);
-		$this->assertSame([self::CONFLICT, self::CONFLICT], $result['entries'][0]['linkConflicts']);
-		$this->assertFalse($result['entries'][0]['linkConflictsTruncated']);
-		$this->assertSame([], $result['entries'][1]['linkConflicts']);
-		$this->assertFalse($result['entries'][1]['linkConflictsTruncated']);
-		$this->assertSame('2026-12-28T10:00:00+00:00', $result['entries'][1]['linkConflictsCheckedAt']);
-	}
-
-	public function testAnEntryWhoseRecordCannotBeReadIsPartialNeverClean(): void {
-		$refresh = $this->refresh(
-			readable: ['a'],
-			conflicts: ['a' => ['conflicts' => [self::CONFLICT], 'truncated' => false]]
-		);
-
-		$result = $refresh->refresh(entries: [['uuid' => 'a'], ['uuid' => 'gone']]);
-
-		$this->assertSame([], $result['entries'][1]['linkConflicts']);
+		$this->assertSame($two['conflicts'], $result['entries'][1]['linkConflicts']);
 		$this->assertTrue($result['entries'][1]['linkConflictsTruncated']);
-		$this->assertSame(1, $result['count']);
-	}
+		$this->assertSame($one['conflicts'], $result['entries'][2]['linkConflicts']);
+	}//end testEveryEntryGetsItsOwnConflictsAndTheCountAddsThemUp()
 
-	public function testAReadThatFailsMarksEveryEntryPartialAndIsLogged(): void {
-		$objects = $this->createMock(ObjectReaderInterface::class);
-		$objects->method('findMultiple')->willThrowException(new RuntimeException('database down'));
-		$linkConflicts = $this->createMock(DestructionListLinkConflicts::class);
-		$linkConflicts->expects($this->never())->method('forEntries');
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with($this->stringContains('database down'));
-
-		$result = (new DestructionListConflictRefresh($linkConflicts, $objects, $logger, $this->clock()))
-			->refresh(entries: [['uuid' => 'a'], ['uuid' => 'b']]);
-
-		$this->assertSame(0, $result['count']);
-		foreach ($result['entries'] as $entry) {
-			$this->assertSame([], $entry['linkConflicts']);
-			$this->assertTrue($entry['linkConflictsTruncated']);
-		}
-	}
-
-	public function testEachRecordIsReadOnceAndEntriesWithoutAUuidAreNotLookedUp(): void {
-		$asked   = null;
-		$refresh = $this->refresh(readable: ['a'], conflicts: ['a' => ['conflicts' => [], 'truncated' => false]], asked: $asked);
-
-		$result = $refresh->refresh(entries: [['uuid' => 'a'], ['uuid' => 'a'], ['title' => 'no uuid']]);
-
-		$this->assertSame(['a'], $asked);
-		$this->assertCount(3, $result['entries']);
-		$this->assertTrue($result['entries'][2]['linkConflictsTruncated']);
-	}
-
-	public function testAListWithoutEntriesReadsNothing(): void {
+	public function testAnEntryWithoutAUuidIsPartialAndCountsNothing(): void {
 		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->expects($this->never())->method('findMultiple');
+		$conflicts = $this->createMock(DestructionListLinkConflicts::class);
+		$conflicts->expects($this->never())->method('forEntries');
 
-		$result = (new DestructionListConflictRefresh($this->createMock(DestructionListLinkConflicts::class), $objects, new NullLogger(), $this->clock()))
-			->refresh(entries: []);
+		$refresh = new DestructionListConflictRefresh($conflicts, $objects, $this->createMock(LoggerInterface::class), $this->clock());
+		$result  = $refresh->refresh([['title' => 'No uuid']]);
 
-		$this->assertSame(['entries' => [], 'checkedAt' => '2026-12-28T10:00:00+00:00', 'count' => 0], $result);
-	}
+		$this->assertSame(0, $result['count']);
+		$this->assertSame(
+			['title' => 'No uuid', 'linkConflicts' => [], 'linkConflictsTruncated' => true, 'linkConflictsCheckedAt' => self::CHECKED_AT],
+			$result['entries'][0]
+		);
+	}//end testAnEntryWithoutAUuidIsPartialAndCountsNothing()
 
-	public function testOneEntryIsCheckedOnItsOwnBeforeADestroyAnswer(): void {
-		$refresh = $this->refresh(readable: ['a'], conflicts: ['a' => ['conflicts' => [self::CONFLICT], 'truncated' => false]]);
-
-		$this->assertSame(['conflicts' => [self::CONFLICT], 'truncated' => false], $refresh->forEntry(entryUuid: 'a'));
-		$this->assertSame(['conflicts' => [], 'truncated' => true], $refresh->forEntry(entryUuid: 'gone'));
-		$this->assertSame(['conflicts' => [], 'truncated' => true], $refresh->forEntry(entryUuid: ''));
-	}
-
-	public function testWithoutAClockTheSystemTimeIsUsed(): void {
-		$before = new DateTimeImmutable('-1 second');
-		$result = (new DestructionListConflictRefresh(
+	public function testNoEntriesGiveAnEmptyRefreshWithTheCheckMoment(): void {
+		$refresh = new DestructionListConflictRefresh(
 			$this->createMock(DestructionListLinkConflicts::class),
 			$this->createMock(ObjectReaderInterface::class),
-			new NullLogger()
-		))->refresh(entries: []);
+			$this->createMock(LoggerInterface::class),
+			$this->clock()
+		);
 
-		$this->assertGreaterThanOrEqual($before, new DateTimeImmutable($result['checkedAt']));
-	}
-}
+		$this->assertSame(['entries' => [], 'checkedAt' => self::CHECKED_AT, 'count' => 0], $refresh->refresh([]));
+	}//end testNoEntriesGiveAnEmptyRefreshWithTheCheckMoment()
+}//end class

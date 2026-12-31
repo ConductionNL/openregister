@@ -133,7 +133,7 @@ final class ArchivalReviewDeskTest extends ArchivalSupportTestCase {
 		$list = self::listObject(uuid: 'dl-1', listData: ['decisions' => []]);
 		$this->lists->method('find')->willReturn($list);
 		$this->reviews->method('entry')->willReturn(['uuid' => 'e-1', 'reviewer' => 'els']);
-		$this->reviews->method('assertConflictsAcknowledged')->with('e-1', 'retain', false)->willReturn([]);
+		$this->reviews->method('assertConflictsAcknowledged')->with('e-1', ['answer' => 'retain', 'acknowledged' => false])->willReturn([]);
 		$this->reviews->method('reviewerAnswer')->willReturnCallback(
 			static fn (string $answer, string $reason, ?string $newDate, ?string $reviewer): ReviewerAnswer => new ReviewerAnswer(
 				answer: $answer,

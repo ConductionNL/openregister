@@ -24,12 +24,14 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicIndexDeclarations;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +42,7 @@ use RuntimeException;
  * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
  */
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
@@ -52,6 +54,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicIndexDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes::class)]
 class MagicTableCompositeIndexTest extends TestCase {
 
 	/**
@@ -91,7 +94,7 @@ class MagicTableCompositeIndexTest extends TestCase {
 		$db->method('prepare')->willReturn($prepared);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		return new MagicTableIndexer($db, $logger, new MagicPgTrgmProbe($db, $logger));
+		return new MagicTableIndexer(new MagicPostgresIndexes($db, $logger, new MagicPgTrgmProbe($db, $logger)));
 	}//end indexer()
 
 	/**

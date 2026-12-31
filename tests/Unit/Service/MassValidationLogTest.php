@@ -95,8 +95,7 @@ final class MassValidationLogTest extends TestCase {
 
 	public function testProgressReportsTheBatchAndTheRate(): void {
 		$this->log()->progress(
-			['batchNumber' => 3],
-			['processed' => 250, 'successful' => 240, 'failed' => 10, 'duration' => 0.8],
+			['batchNumber' => 3, 'processed' => 250, 'successful' => 240, 'failed' => 10, 'duration' => 0.8],
 			['batches' => 5, 'processed' => 750]
 		);
 
@@ -117,8 +116,7 @@ final class MassValidationLogTest extends TestCase {
 
 	public function testABatchWithoutDurationHasARateOfZero(): void {
 		$this->log()->progress(
-			['batchNumber' => 1],
-			['processed' => 0, 'successful' => 0, 'failed' => 0, 'duration' => 0],
+			['batchNumber' => 1, 'processed' => 0, 'successful' => 0, 'failed' => 0, 'duration' => 0],
 			['batches' => 1, 'processed' => 0]
 		);
 

@@ -69,7 +69,7 @@ final class RbacWiring {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	private static function registerReadRuleResolver(IRegistrationContext $context): void {
-		(new DirectServiceAliases())->alias(context: $context, alias: ReadRuleResolverInterface::class, target: ReadRuleResolver::class);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: [ReadRuleResolverInterface::class => ReadRuleResolver::class]);
 	}//end registerReadRuleResolver()
 
 	/**

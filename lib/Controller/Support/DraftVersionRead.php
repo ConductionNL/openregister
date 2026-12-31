@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\Object\DraftService;
  * render path as the live object, so relations in the delta resolve the same
  * way. `main`, or no version at all, is the live object.
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+ * @spec openspec/specs/content-versioning/spec.md
  */
 final class DraftVersionRead {
 
@@ -56,7 +56,7 @@ final class DraftVersionRead {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public static function namesADraft(string $version): bool {
 		return $version !== '' && $version !== DraftService::MAIN;
@@ -74,7 +74,7 @@ final class DraftVersionRead {
 	 *
 	 * @return self|null
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public static function of(DraftService $drafts, DraftAccess $access, string $key): ?self {
 		$draft = $drafts->find(access: $access, key: $key);
@@ -98,7 +98,7 @@ final class DraftVersionRead {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function stamped(array $rendered): array {
 		$self = $rendered['@self'] ?? [];

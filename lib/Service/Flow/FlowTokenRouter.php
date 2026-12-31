@@ -130,7 +130,7 @@ class FlowTokenRouter {
 	 *
 	 * @return array<string> The output places that receive the token.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
@@ -220,7 +220,7 @@ class FlowTokenRouter {
 	 *
 	 * @return array<mixed> The items, the untagged ones pointed at the normal place when there is one.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowErrorPolicy is a stateless helper over its arguments; there is nothing to inject. FlowItems
 	 * is a stateless helper over its arguments; there is nothing to inject.

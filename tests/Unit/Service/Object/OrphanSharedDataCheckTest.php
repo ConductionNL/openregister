@@ -58,11 +58,11 @@ class OrphanSharedDataCheckTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->shared  = $this->createMock(originalClassName: SharedMasterDataService::class);
-		$organisations = $this->createMock(originalClassName: OrganisationServiceInterface::class);
+		$this->shared  = $this->createMock(type: SharedMasterDataService::class);
+		$organisations = $this->createMock(type: OrganisationServiceInterface::class);
 		$organisations->method('getUserActiveOrganisations')->willReturn(['org-a', 'org-b']);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				[SharedMasterDataService::class, $this->shared],

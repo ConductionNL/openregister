@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 
@@ -40,6 +39,8 @@ final class NodeKindConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -50,6 +51,8 @@ final class NodeKindConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -59,19 +62,24 @@ final class NodeKindConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param Graph                                            $data       The data graph.
-	 * @param Resource|Literal                                 $focus      The focus node.
-	 * @param array<int, Resource|Literal>                     $values     The value nodes.
+	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
+	public function validate(ConstraintInput $input, array $parameters): array {
 		$kind    = (string)($parameters[$this->parameters()[0]][0]['value'] ?? '');
 		$allowed = self::KINDS[str_replace('http://www.w3.org/ns/shacl#', '', $kind)] ?? [];
 
-		return array_values(array_filter($values, fn (Resource|Literal $value): bool => in_array($this->kindOf(node: $value), $allowed, true) === false));
+		return array_values(
+			array_filter(
+				$input->values(),
+				fn (Resource|Literal $value): bool => in_array($this->kindOf(node: $value), $allowed, true) === false
+			)
+		);
 	}//end validate()
 
 	/**

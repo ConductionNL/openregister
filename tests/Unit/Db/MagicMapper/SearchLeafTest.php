@@ -26,17 +26,18 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\SearchFolding;
 use OCA\OpenRegister\Db\MagicMapper\SearchLeafScope;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A search leaf matches a column case-insensitively in the dialect's own way, null-safe when asked, and scores fuzzy
  * similarity against its quoted literal; with accent folding on, both are left to the folding.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\SearchLeaf
- * @covers \OCA\OpenRegister\Db\MagicMapper\SearchLeafScope
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  */
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeaf::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeafScope::class)]
 class SearchLeafTest extends TestCase {
 
 	/**

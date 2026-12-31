@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
@@ -323,8 +324,7 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 					inAppSender: new NcNotificationSender(
 					notificationManager: $this->notificationManager,
 					logger: $logger,
-					userManager: $this->userManager,
-					jobList: $this->createMock(IJobList::class),
+					webPush: new NcWebPushQueue(userManager: $this->userManager, jobList: $this->createMock(IJobList::class)),
 					channelPolicy: $policy
 				),
 					talkSender: new TalkSender(httpClient: $this->createMock(IClientService::class), logger: $logger),

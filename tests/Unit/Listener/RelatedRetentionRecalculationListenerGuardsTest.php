@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
 class RelatedRetentionRecalculationListenerGuardsTest extends TestCase {
 
 	/**

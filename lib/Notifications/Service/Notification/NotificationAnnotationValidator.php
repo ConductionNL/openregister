@@ -50,63 +50,6 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	private const VALID_CHANNELS = ['nc-notification', 'email', 'activity', 'webhook', 'talk', 'web-push', 'sms'];
 
 	/**
-	 * Every diagnostic this class reports: fault => [error code, sprintf format].
-	 */
-	private const FAULTS = [
-		'notifications-empty'  => ['notifications-empty', 'x-openregister-notifications must declare at least one notification.'],
-		'bad-name'             => ['notification-bad-name', 'Notification names must be non-empty strings.'],
-		'malformed'            => ['notification-malformed', 'Notification "%s" must be an object.'],
-		'channels-empty'       => ['notification-channels-empty', 'Notification "%s" must declare at least one channel.'],
-		'bad-channel'          => ['notification-bad-channel', 'Notification "%s" channel "%s" is not in [%s].'],
-		'bad-origin-app'       => ['notification-bad-origin-app', 'Notification "%s" originApp must be a non-empty string app id.'],
-		'subject-empty'        => ['notification-no-subject', 'Notification "%s" requires a non-empty subject string.'],
-		'subject-type'         => ['notification-no-subject', 'Notification "%s" requires a subject string or per-locale map.'],
-		'subject-no-locale'    => [
-			'notification-no-subject',
-			'Notification "%s" subject map must declare at least one locale (e.g. nl, en).',
-		],
-		'bad-subject-locale'   => [
-			'notification-bad-subject-locale',
-			'Notification "%s" subject for locale "%s" must be a non-empty string.',
-		],
-		'bad-default-locale'   => [
-			'notification-bad-default-locale',
-			'Notification "%s" defaultLocale "%s" is not declared in the subject map.',
-		],
-		'webhook-no-url'       => [
-			'notification-webhook-no-url',
-			'Notification "%s" declares the `webhook` channel but webhook.url is missing or malformed.',
-		],
-		'talk-no-token'        => [
-			'notification-talk-no-token',
-			'Notification "%s" declares the `talk` channel but talk.token is missing or not a string.',
-		],
-		'sms-no-source'        => [
-			'notification-sms-no-source',
-			'Notification "%s" declares the `sms` channel but source is missing or not a string.',
-		],
-		'sms-no-phone-field'   => [
-			'notification-sms-no-phone-field',
-			'Notification "%s" declares the `sms` channel but phoneField is missing or not a string.',
-		],
-		'domain-malformed'     => ['notification-domain-malformed', 'Notification "%s" domain must be a non-empty string.'],
-		'critical-not-boolean' => ['notification-critical-not-boolean', 'Notification "%s" `critical` must be a boolean.'],
-		'organisation-empty'   => ['notification-bad-organisation', 'Notification "%s" organisation must be a non-empty string.'],
-		'organisation-no-entry' => [
-			'notification-bad-organisation',
-			'Notification "%s" organisation array must declare at least one entry.',
-		],
-		'organisation-bad-entry' => [
-			'notification-bad-organisation',
-			'Notification "%s" organisation array entries must be non-empty strings.',
-		],
-		'organisation-type'    => [
-			'notification-bad-organisation',
-			'Notification "%s" organisation must be a string or an array of strings.',
-		],
-	];
-
-	/**
 	 * Validates each rule's `trigger`.
 	 *
 	 * @var NotificationTriggerValidator
@@ -225,13 +168,13 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	/**
 	 * One error as the annotation reports it.
 	 *
-	 * @param string            $fault A key of self::FAULTS.
+	 * @param string            $fault A key of the `annotation` table in notification-faults.json.
 	 * @param array<int, mixed> $args  The values its format interpolates.
 	 *
 	 * @return array{code: string, message: string}
 	 */
 	private function fault(string $fault, array $args=[]): array {
-		[$code, $format] = self::FAULTS[$fault];
+		[$code, $format] = NotificationFaults::describe(table: 'annotation', fault: $fault);
 
 		return ['code' => $code, 'message' => sprintf($format, ...$args)];
 	}//end fault()
@@ -569,36 +512,46 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 			$errors[] = $this->fault(fault: 'talk-no-token', args: [$name]);
 		}
 
-		return array_merge($errors, $this->validateSmsTarget(name: $name, spec: $spec, channels: $channels));
+		return array_merge($errors, $this->validateSmsTarget(name: $name, spec: $spec));
 	}//end validateChannelTargets()
 
 	/**
 	 * Errors for the `source` and `phoneField` a declared `sms` channel needs.
 	 *
-	 * @param string               $name     The rule key.
-	 * @param array<string, mixed> $spec     The rule declaration.
-	 * @param array<int|string, mixed> $channels The rule's declared channels.
+	 * @param string               $name The rule key.
+	 * @param array<string, mixed> $spec The rule declaration.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
 	 */
-	private function validateSmsTarget(string $name, array $spec, array $channels): array {
-		if (in_array('sms', $channels, true) === false) {
+	private function validateSmsTarget(string $name, array $spec): array {
+		if (in_array('sms', $this->declaredChannels(spec: $spec), true) === false) {
 			return [];
 		}
 
 		$errors = [];
-		if (empty($spec['source']) === true || is_string($spec['source']) === false) {
+		if (self::isNonEmptyString(value: ($spec['source'] ?? null)) === false) {
 			$errors[] = $this->fault(fault: 'sms-no-source', args: [$name]);
 		}
 
-		if (empty($spec['phoneField']) === true || is_string($spec['phoneField']) === false) {
+		if (self::isNonEmptyString(value: ($spec['phoneField'] ?? null)) === false) {
 			$errors[] = $this->fault(fault: 'sms-no-phone-field', args: [$name]);
 		}
 
 		return $errors;
 	}//end validateSmsTarget()
+
+	/**
+	 * Whether a declared value is a string that is not empty (and not "0").
+	 *
+	 * @param mixed $value The declared value.
+	 *
+	 * @return bool
+	 */
+	private static function isNonEmptyString(mixed $value): bool {
+		return empty($value) === false && is_string($value) === true;
+	}//end isNonEmptyString()
 
 	/**
 	 * Whether a `webhook` block lacks a valid absolute http or https `url`.

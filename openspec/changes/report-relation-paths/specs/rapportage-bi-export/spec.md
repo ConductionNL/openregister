@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The system MUST support configurable report templates
-Report template sections MUST be able to read a field of a related object through a relation path `<relation>.<field>`, wherever a section names a field: in a condition, as an operand of a metric expression, and as the field a grouped section groups by. The first segment MUST be a relation property of the section's source schema and the rest a field of the related object. The related objects of a render MUST be read in batches per relation, with the reading user's rights, and never with one query per object. An empty relation, a missing related object, or one the user may not read MUST give an empty value: a comparison with that side is false, and in grouping the object counts under the group `unknown`. No field of a related object the user may not read MAY appear in any output. A related schema the user may not see MUST be treated as unreadable: its objects count under `unknown` and the render MUST NOT fail. A relation path MUST read one field of one related object in the source's own register: a path whose related field is itself a path (`person.address.city`), a one-to-many relation, and a relation whose schema lives in another register MUST be refused with a message naming the path or relation and the limit.
+Report template sections MUST be able to read a field of a related object through a relation path `<relation>.<field>`, wherever a section names a field: in a condition, as an operand of a metric expression, and as the field a grouped section groups by. The first segment MUST be a relation property of the section's source schema and the rest a field of the related object. The related objects of a render MUST be read in batches per relation, with the reading user's rights, and never with one query per object. An empty relation, a missing related object, or one the user may not read MUST give an empty value: a comparison with that side is false, and in grouping the object counts under the group `unknown`. No field of a related object the user may not read MAY appear in any output. A related schema the user may not see MUST be treated as unreadable: its objects count under `unknown` and the render MUST NOT fail. A relation path MUST read one field of one related object: a path whose related field is itself a path (`person.address.city`) and a one-to-many relation MUST be refused with a message naming the path or relation and the limit. A relation path MAY cross registers: a relation whose schema lives in another register MUST be followed, reading the related objects in the first register holding that schema that the reading user may see, and only with the reading user's rights. A section's own source is never moved to another register.
 
 #### Scenario: Group by a field of a related object
 - **GIVEN** registrations that relate through `person` to a person who has a `department`
@@ -31,7 +31,8 @@ Report template sections MUST be able to read a field of a related object throug
 #### Scenario: Related schema in another register
 - **GIVEN** a relation whose `$ref` schema is not one of the source register's schemas
 - **WHEN** the template renders
-- **THEN** the template MUST be refused with a message naming the relation
+- **THEN** the related object MUST be read in the first register holding the schema that the reading user may see, provided the reading user may read it
+- **AND** a related object the user may not read MUST match no rule and add nothing to the report
 
 #### Scenario: Unsupported path shapes
 - **GIVEN** a path with a nested related field (`person.address.city`) or over a one-to-many relation

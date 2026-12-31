@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 
@@ -40,6 +39,8 @@ final class UniqueLangConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -50,6 +51,8 @@ final class UniqueLangConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -59,21 +62,21 @@ final class UniqueLangConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param Graph                                            $data       The data graph.
-	 * @param Resource|Literal                                 $focus      The focus node.
-	 * @param array<int, Resource|Literal>                     $values     The value nodes.
+	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
+	public function validate(ConstraintInput $input, array $parameters): array {
 		if (strtolower((string)($parameters[$this->parameters()[0]][0]['value'] ?? '')) !== 'true') {
 			return [];
 		}
 
 		$seen = [];
-		foreach ($values as $value) {
+		foreach ($input->values() as $value) {
 			if ($value instanceof Literal && (string)$value->getLang() !== '') {
 				$tag        = strtolower((string)$value->getLang());
 				$seen[$tag] = (($seen[$tag] ?? 0) + 1);

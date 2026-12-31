@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\File\ImageRegion;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
+use OCA\OpenRegister\Service\File\OfficeDocument;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
@@ -57,6 +58,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\File\ImageRedactionService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\ImageBurner::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\OfficeMediaBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OfficeDocument::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\PdfImageBurner::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\TiffCodec::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\TiffEncoder::class)]
@@ -82,7 +84,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfScanPage::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfTextLayerWords::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory::class)]
-#[UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\TiffLzwDecoder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfImageDecoder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfImageUnreadableException::class)]
@@ -90,6 +92,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionTools::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OfficeDocument::class)]
 final class ImageRedactionServiceTest extends TestCase {
 
 	private ChunkSourceReaderInterface&MockObject $chunks;
@@ -959,7 +962,7 @@ final class ImageRedactionServiceTest extends TestCase {
 		$docx = self::archive(['word/document.xml' => 'x', 'word/media/b.png' => 'b', 'word/media/a.png' => 'a', 'word/styles.xml' => 'y']);
 
 		$burner = new OfficeMediaBurner(new ImageBurner());
-		$parts = $burner->mediaParts($docx, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'a.docx');
+		$parts = $burner->mediaParts(new OfficeDocument($docx, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'), 'a.docx');
 
 		$this->assertSame(['word/media/b.png', 'word/media/a.png'], $parts);
 	}//end testTheMediaPartsAreListedInArchiveOrder()

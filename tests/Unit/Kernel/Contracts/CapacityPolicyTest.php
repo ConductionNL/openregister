@@ -1,77 +1,99 @@
 <?php
 
-declare(strict_types=1);
-
 /**
- * The capacity policy: per capacity in which a person appears, release or withhold, and on which ground.
+ * Tests for CapacityPolicy: which stored rules replace the shipped default.
  *
- * @category Tests
+ * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Kernel\Contracts
  *
- * @author   Conduction Development Team <dev@conduction.nl>
- * @license  EUPL-1.2
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
  */
+
+declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(CapacityPolicy::class)]
+/**
+ * A stored policy replaces only the capacities it states with a release or withhold.
+ */
 final class CapacityPolicyTest extends TestCase {
 
-	public function testNothingStoredGivesTheDefaultPolicy(): void {
-		$this->assertSame(CapacityPolicy::DEFAULT, CapacityPolicy::fromStored(stored: null)->rules());
-		$this->assertSame(CapacityPolicy::DEFAULT, CapacityPolicy::fromStored(stored: 'release everything')->rules());
-		$this->assertSame(CapacityPolicy::DEFAULT, CapacityPolicy::fromStored(stored: [])->rules());
-	}
+	/**
+	 * A stored value that is not a map keeps the whole shipped default.
+	 *
+	 * @return void
+	 */
+	public function testAnythingButAMapKeepsTheDefault(): void {
+		self::assertSame(expected: CapacityPolicy::DEFAULT, actual: CapacityPolicy::fromStored(stored: null)->rules());
+		self::assertSame(expected: CapacityPolicy::DEFAULT, actual: CapacityPolicy::fromStored(stored: 'release')->rules());
+	}//end testAnythingButAMapKeepsTheDefault()
 
-	public function testAStoredRuleReplacesTheDefaultForItsCapacityOnly(): void {
-		$policy = CapacityPolicy::fromStored(stored: [CapacityPolicy::PROFESSIONAL => ['decision' => 'release']]);
+	/**
+	 * A missing capacity, a non-array rule and an unknown decision keep that capacity's default.
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrUnknownRuleKeepsItsDefault(): void {
+		$rules = CapacityPolicy::fromStored(stored: [
+			CapacityPolicy::PROFESSIONAL => 'release',
+			CapacityPolicy::PRIVATE      => ['decision' => 'publish'],
+		])->rules();
 
-		$this->assertSame(['decision' => 'release', 'ground' => null], $policy->ruleFor(capacity: CapacityPolicy::PROFESSIONAL));
-		$this->assertSame(CapacityPolicy::DEFAULT[CapacityPolicy::PRIVATE], $policy->ruleFor(capacity: CapacityPolicy::PRIVATE));
-		$this->assertSame(CapacityPolicy::DEFAULT[CapacityPolicy::PUBLIC_OFFICE], $policy->ruleFor(capacity: CapacityPolicy::PUBLIC_OFFICE));
-	}
+		self::assertSame(expected: CapacityPolicy::DEFAULT, actual: $rules);
+	}//end testAMissingOrUnknownRuleKeepsItsDefault()
 
-	public function testAWithholdKeepsItsOwnGroundTrimmed(): void {
-		$policy = CapacityPolicy::fromStored(stored: [CapacityPolicy::PRIVATE => ['decision' => 'withhold', 'ground' => ' 5.1.1d ']]);
-
-		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.1d'], $policy->ruleFor(capacity: CapacityPolicy::PRIVATE));
-	}
-
-	public function testAWithholdWithoutAGroundFallsBackToTheCapacitysDefaultGround(): void {
+	/**
+	 * A release replaces the default and keeps its own ground, or none.
+	 *
+	 * @return void
+	 */
+	public function testAReleaseReplacesTheDefault(): void {
 		$policy = CapacityPolicy::fromStored(stored: [
-			CapacityPolicy::PRIVATE       => ['decision' => 'withhold', 'ground' => '  '],
-			CapacityPolicy::PUBLIC_OFFICE => ['decision' => 'withhold'],
+			CapacityPolicy::PROFESSIONAL => ['decision' => 'release'],
+			CapacityPolicy::PRIVATE      => ['decision' => 'release', 'ground' => ' note '],
 		]);
 
-		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.2e'], $policy->ruleFor(capacity: CapacityPolicy::PRIVATE));
-		// Public office has no default ground, so its withhold carries none.
-		$this->assertSame(['decision' => 'withhold', 'ground' => null], $policy->ruleFor(capacity: CapacityPolicy::PUBLIC_OFFICE));
-	}
+		self::assertSame(expected: ['decision' => 'release', 'ground' => null], actual: $policy->ruleFor(capacity: CapacityPolicy::PROFESSIONAL));
+		self::assertSame(expected: ['decision' => 'release', 'ground' => 'note'], actual: $policy->ruleFor(capacity: CapacityPolicy::PRIVATE));
+	}//end testAReleaseReplacesTheDefault()
 
-	public function testAReleaseMayNameAGround(): void {
-		$policy = CapacityPolicy::fromStored(stored: [CapacityPolicy::UNKNOWN => ['decision' => 'release', 'ground' => 'consent']]);
-
-		$this->assertSame(['decision' => 'release', 'ground' => 'consent'], $policy->ruleFor(capacity: CapacityPolicy::UNKNOWN));
-	}
-
-	public function testAnUnknownDecisionOrAMalformedRuleKeepsTheDefault(): void {
+	/**
+	 * A withhold keeps its own trimmed ground, and one without a ground takes the default ground.
+	 *
+	 * @return void
+	 */
+	public function testAWithholdWithoutAGroundTakesTheDefaultGround(): void {
 		$policy = CapacityPolicy::fromStored(stored: [
-			CapacityPolicy::PROFESSIONAL  => ['decision' => 'publish'],
-			CapacityPolicy::PRIVATE       => 'release',
-			CapacityPolicy::PUBLIC_OFFICE => ['ground' => 'x'],
-			'celebrity'                   => ['decision' => 'release'],
+			CapacityPolicy::PUBLIC_OFFICE => ['decision' => 'withhold', 'ground' => '  '],
+			CapacityPolicy::PROFESSIONAL  => ['decision' => 'withhold'],
+			CapacityPolicy::PRIVATE       => ['decision' => 'withhold', 'ground' => ' 5.1.1d '],
 		]);
 
-		$this->assertSame(CapacityPolicy::DEFAULT, $policy->rules());
-	}
+		self::assertSame(expected: ['decision' => 'withhold', 'ground' => null], actual: $policy->ruleFor(capacity: CapacityPolicy::PUBLIC_OFFICE));
+		self::assertSame(expected: ['decision' => 'withhold', 'ground' => '5.1.2e'], actual: $policy->ruleFor(capacity: CapacityPolicy::PROFESSIONAL));
+		self::assertSame(expected: ['decision' => 'withhold', 'ground' => '5.1.1d'], actual: $policy->ruleFor(capacity: CapacityPolicy::PRIVATE));
+	}//end testAWithholdWithoutAGroundTakesTheDefaultGround()
 
-	public function testACapacityThePolicyDoesNotKnowGetsTheUnknownRule(): void {
+	/**
+	 * An unknown capacity reads as `unknown`.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownCapacityReadsAsUnknown(): void {
 		$policy = CapacityPolicy::fromStored(stored: [CapacityPolicy::UNKNOWN => ['decision' => 'release']]);
 
-		$this->assertSame(['decision' => 'release', 'ground' => null], $policy->ruleFor(capacity: 'celebrity'));
-	}
-}
+		self::assertSame(expected: ['decision' => 'release', 'ground' => null], actual: $policy->ruleFor(capacity: 'elsewhere'));
+	}//end testAnUnknownCapacityReadsAsUnknown()
+}//end class

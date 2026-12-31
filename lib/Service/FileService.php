@@ -77,20 +77,18 @@ use OCA\OpenRegister\Service\File\FileBatchHandler;
 use OCA\OpenRegister\Service\File\FileOverwrite;
 use OCA\OpenRegister\Service\File\FileContentHandlers;
 use OCA\OpenRegister\Service\File\FileFormattingHandler;
-use OCA\OpenRegister\Service\File\FolderAccessCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck;
 use OCA\OpenRegister\Service\File\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\FileListOptions;
 use OCA\OpenRegister\Service\File\FileMetadataChange;
 use OCA\OpenRegister\Service\File\FileLifecycleHandlers;
 use OCA\OpenRegister\Service\File\FileLockHandler;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
-use OCA\OpenRegister\Service\File\FilePreviewHandler;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\File\FileServicePlatform;
 use OCA\OpenRegister\Files\Service\File\FileSharingHandlerInterface;
 use OCA\OpenRegister\Service\File\FileStorageHandlers;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
-use OCA\OpenRegister\Service\File\FileVersioningHandler;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
@@ -265,13 +263,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	private FilePublishingHandler $filePublishingHandler;
 
 	/**
-	 * File versioning handler (Single Responsibility: Version listing and restore)
-	 *
-	 * @var FileVersioningHandler
-	 */
-	private FileVersioningHandler $fileVersioningHandler;
-
-	/**
 	 * File lock handler (Single Responsibility: File locking and unlocking)
 	 *
 	 * @var FileLockHandler
@@ -284,13 +275,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @var FileBatchHandler
 	 */
 	private FileBatchHandler $fileBatchHandler;
-
-	/**
-	 * File preview handler (Single Responsibility: Preview and thumbnail generation)
-	 *
-	 * @var FilePreviewHandler
-	 */
-	private FilePreviewHandler $filePreviewHandler;
 
 	/**
 	 * File audit handler (Single Responsibility: Download audit logging)
@@ -402,17 +386,15 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	}//end adoptContent()
 
 	/**
-	 * Take the versioning, lock, batch, preview and audit handlers off the lifecycle bundle.
+	 * Take the lock, batch and audit handlers off the lifecycle bundle.
 	 *
 	 * @param FileLifecycleHandlers $lifecycle The lifecycle bundle
 	 *
 	 * @return void
 	 */
 	private function adoptLifecycle(FileLifecycleHandlers $lifecycle): void {
-		$this->fileVersioningHandler = $lifecycle->history->fileVerHandler;
 		$this->fileLockHandler = $lifecycle->history->fileLockHandler;
 		$this->fileBatchHandler = $lifecycle->fileBatchHandler;
-		$this->filePreviewHandler = $lifecycle->filePreviewHandler;
 		$this->fileAuditHandler = $lifecycle->history->fileAuditHandler;
 	}//end adoptLifecycle()
 
@@ -587,18 +569,29 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			// Access denials must propagate to the controller for HTTP 403 with structured body.
 			throw $e;
 		} catch (exception $e) {
-			$this->logger->error(
-				message: '[FileService] Failed to create folder for entity: {message}',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'message' => $e->getMessage(),
-					'exception' => $e,
-				]
-			);
-			return null;
+			return $this->entityFolderFailed(failure: $e);
 		}//end try
 	}//end createEntityFolder()
+
+	/**
+	 * Log a failed entity folder creation and answer null for it.
+	 *
+	 * @param Exception $failure What the creation failed with
+	 *
+	 * @return null Always null: there is no folder
+	 */
+	private function entityFolderFailed(Exception $failure): null {
+		$this->logger->error(
+			message: '[FileService] Failed to create folder for entity: {message}',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'message' => $failure->getMessage(),
+				'exception' => $failure,
+			]
+		);
+		return null;
+	}//end entityFolderFailed()
 
 	/**
 	 * Creates a folder for a Register and stores the folder ID.
@@ -2095,7 +2088,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private static function profileMaskForms(?array $profile): ?array {
 		// A missing profile has no method, so it is no `mask` profile either.
@@ -2173,18 +2166,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	}//end getLastPlaceholderMap()
 
 	/**
-	 * Get the file versioning handler.
-	 *
-	 * @return FileVersioningHandler The versioning handler.
-	 *
-	 * @spec openspec/specs/content-versioning/spec.md
-	 */
-	#[\Override]
-	public function getVersioningHandler(): FileVersioningHandler {
-		return $this->fileVersioningHandler;
-	}//end getVersioningHandler()
-
-	/**
 	 * Get the file lock handler.
 	 *
 	 * @return FileLockHandler The lock handler.
@@ -2193,26 +2174,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	public function getLockHandler(): FileLockHandler {
 		return $this->fileLockHandler;
 	}//end getLockHandler()
-
-	/**
-	 * Get the file batch handler.
-	 *
-	 * @return FileBatchHandler The batch handler.
-	 */
-	#[\Override]
-	public function getBatchHandler(): FileBatchHandler {
-		return $this->fileBatchHandler;
-	}//end getBatchHandler()
-
-	/**
-	 * Get the file preview handler.
-	 *
-	 * @return FilePreviewHandler The preview handler.
-	 */
-	#[\Override]
-	public function getPreviewHandler(): FilePreviewHandler {
-		return $this->filePreviewHandler;
-	}//end getPreviewHandler()
 
 	/**
 	 * Get the file audit handler.

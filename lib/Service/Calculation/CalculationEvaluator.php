@@ -90,13 +90,6 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	];
 
 	/**
-	 * The decoded operator catalogue, null until first read.
-	 *
-	 * @var array<string, array{category: string, arity: string, operands: array<int, string>, result: string, description: string}>|null
-	 */
-	private static ?array $operators = null;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FilterPlaceholdersInterface $placeholders Shared placeholder resolver for literal-string interpolation (Core's port).
@@ -207,7 +200,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 		$op = (string)array_key_first($expression);
 		$this->refuseValueSource(op: $op, args: $expression[$op]);
 
-		return match (self::operators()[$op]['category'] ?? null) {
+		return match (CalculationOperatorTable::all()[$op]['category'] ?? null) {
 			'reference', 'string' => $this->evaluateValueOperator(object: $object, expression: $expression),
 			'logic', 'comparison' => $this->evaluateLogicOperator(object: $object, expression: $expression),
 			'arithmetic' => $this->evaluateArithmeticOperator(object: $object, expression: $expression),
@@ -1124,21 +1117,31 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 		$n = (int)$amount;
 		$magnitude = abs($n);
 
-		$interval = $this->intervalFromDuration(
-			value: match ($unit) {
-				'days' => 'P' . $magnitude . 'D',
-				'weeks' => 'P' . ($magnitude * 7) . 'D',
-				'months' => 'P' . $magnitude . 'M',
-				'years' => 'P' . $magnitude . 'Y',
-				default => null,
-			}
-		);
+		$interval = $this->intervalFromDuration(value: self::durationFor(magnitude: $magnitude, unit: $unit));
 		if ($interval !== null && $n < 0) {
 			$interval->invert = 1;
 		}
 
 		return $interval;
 	}//end intervalFromAmountUnit()
+
+	/**
+	 * The ISO-8601 duration of a magnitude in a unit keyword; null for a unit that is not supported.
+	 *
+	 * @param int    $magnitude The size of the interval, never negative.
+	 * @param string $unit      One of days, weeks, months, years.
+	 *
+	 * @return string|null The duration, such as `P30D`.
+	 */
+	private static function durationFor(int $magnitude, string $unit): ?string {
+		return match ($unit) {
+			'days' => 'P' . $magnitude . 'D',
+			'weeks' => 'P' . ($magnitude * 7) . 'D',
+			'months' => 'P' . $magnitude . 'M',
+			'years' => 'P' . $magnitude . 'Y',
+			default => null,
+		};
+	}//end durationFor()
 
 	/**
 	 * Reserve and zero-pad the next running number for a declared scope.
@@ -1647,7 +1650,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * @return string|null The 64-character hex SHA-256 digest, or null when the operand is null.
 	 *
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-3
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function sha256Of(array $object, mixed $args): ?string {
 		$value = $this->evaluateNode(object: $object, expression: $this->firstOperand(args: $args));
@@ -1770,17 +1773,14 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 * `arity` is a human-readable shape: a count, a range, `N+` for variadic,
 	 * `0` for none, and `dict` for the operators that take a named-key object.
 	 *
-	 * The table lives in calculation-operators.json beside this class, read once per process.
+	 * The table lives in calculation-operators.json, read once per process by CalculationOperatorTable;
+	 * new code reads it there.
 	 *
 	 * @return array<string, array{category: string, arity: string, operands: array<int, string>, result: string, description: string}>
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public static function operators(): array {
-		if (self::$operators === null) {
-			self::$operators = json_decode((string) file_get_contents(__DIR__.'/calculation-operators.json'), true, 8, JSON_THROW_ON_ERROR);
-		}
-
-		return self::$operators;
+		return CalculationOperatorTable::all();
 	}//end operators()
 }//end class

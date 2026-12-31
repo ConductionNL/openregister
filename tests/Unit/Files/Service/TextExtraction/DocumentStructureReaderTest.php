@@ -22,11 +22,11 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\DocumentStructureReader;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\DocumentStructureReader
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackageFile
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\DocumentBodyParser
@@ -36,6 +36,7 @@ use ZipArchive;
  *
  * @spec openspec/specs/text-extraction-word/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\DocumentStructureReader::class)]
 final class DocumentStructureReaderTest extends TestCase {
 
 	private const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';

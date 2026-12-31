@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Consumer;
 /**
  * Who a resolved consumer is: the store that resolved it, its identifier there and its name.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 final class ConsumerIdentity {
 
@@ -36,7 +36,7 @@ final class ConsumerIdentity {
 	 * @param string|null $uuid   The consumer's identifier in that store.
 	 * @param string      $name   The consumer's name (a JWT's `iss`).
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function __construct(
 		public readonly string $source,

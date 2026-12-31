@@ -437,57 +437,8 @@ class FlowRunService implements FlowRunServiceInterface {
 			return $this->kit()->records()->rows()->failUnresolvableVersion(run: $run);
 		}
 
-		return $this->runPinnedNode(pinned: $pinned, config: $config);
+		return $this->kit()->nodeRunner()->run(pinned: $pinned, config: $config);
 	}//end runNode()
-
-	/**
-	 * Run the one published step a queued, pinned run names, with the caller's config overlaid.
-	 *
-	 * @param FlowRunPass          $pinned The queued run and the graph it is pinned to.
-	 * @param array<string, mixed> $config The caller's config.
-	 *
-	 * @return FlowRun The saved run.
-	 */
-	private function runPinnedNode(FlowRunPass $pinned, array $config): FlowRun {
-		$run = $pinned->run;
-		$nodeId = $this->nodeIdOf(run: $run);
-		$step = $this->kit()->callerConfig()->stepById(pinned: $pinned->flow, nodeId: $nodeId);
-		if ($step === null) {
-			return $this->kit()->records()->rows()->failMissingNode(run: $run, nodeId: $nodeId);
-		}
-
-		$this->kit()->records()->rows()->setRunning(run: $run);
-		$this->invokeNode(pinned: $pinned, step: $this->kit()->callerConfig()->withCallerConfig(step: $step, config: $config));
-
-		return $this->kit()->records()->rows()->save(run: $run);
-	}//end runPinnedNode()
-
-	/**
-	 * The node a direct-invoke run targets, from its context.
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return string The node id, or '' when the context names none.
-	 */
-	private function nodeIdOf(FlowRun $run): string {
-		return (string)(($run->getContext() ?? [])[self::NODE_ID_CONTEXT_KEY] ?? '');
-	}//end nodeIdOf()
-
-	/**
-	 * Dispatch one node of a direct-invoke run on the subject and record its outcome on the run.
-	 *
-	 * @param FlowRunPass $pinned The run, its pinned flow document and subject.
-	 * @param array       $step   The node, with the caller's config applied.
-	 *
-	 * @return void
-	 */
-	private function invokeNode(FlowRunPass $pinned, array $step): void {
-		$run = $pinned->run;
-		$guard = $this->kit()->records()->guards()->guardFor(run: $run, flow: $pinned->flow);
-		$context = $this->kit()->startParts()->nodeContext()->forNode(run: $run, guard: $guard);
-		(new FlowRunEvents())->seed(context: $context, flow: $pinned->flow);
-		$this->kit()->startParts()->directNodeCall()->invoke(pinned: $pinned, step: $step, guard: $guard, context: $context);
-	}//end invokeNode()
 
 	/**
 	 * The items a run starts from, read from a seed exactly as a caller sent it.

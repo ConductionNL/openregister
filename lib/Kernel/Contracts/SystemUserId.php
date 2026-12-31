@@ -40,7 +40,12 @@ final class SystemUserId {
 	public const DEFAULT_ID = '__system__';
 
 	/**
-	 * No instances: the class only carries the constant.
+	 * The app-config key under which an admin sets another system identifier.
+	 */
+	public const CONFIG_KEY = 'systemUserId';
+
+	/**
+	 * No instances: the class only carries the constants.
 	 *
 	 * @return void
 	 */

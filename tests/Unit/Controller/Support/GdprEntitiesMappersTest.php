@@ -38,8 +38,8 @@ final class GdprEntitiesMappersTest extends TestCase {
 	 * @return void
 	 */
 	public function testItHoldsTheEntityMapperAndTheMentionDecisions(): void {
-		$entities = $this->createMock(originalClassName: GdprEntityMapperInterface::class);
-		$mentions = $this->createMock(originalClassName: EntityMentionDecisionsInterface::class);
+		$entities = $this->createMock(type: GdprEntityMapperInterface::class);
+		$mentions = $this->createMock(type: EntityMentionDecisionsInterface::class);
 
 		$mappers = new GdprEntitiesMappers(entityMapper: $entities, entityRelationMapper: $mentions);
 
@@ -54,14 +54,14 @@ final class GdprEntitiesMappersTest extends TestCase {
 	 */
 	public function testAMapperCannotBeReplaced(): void {
 		$mappers = new GdprEntitiesMappers(
-			entityMapper: $this->createMock(originalClassName: GdprEntityMapperInterface::class),
-			entityRelationMapper: $this->createMock(originalClassName: EntityMentionDecisionsInterface::class)
+			entityMapper: $this->createMock(type: GdprEntityMapperInterface::class),
+			entityRelationMapper: $this->createMock(type: EntityMentionDecisionsInterface::class)
 		);
 
 		$this->expectException(exception: Error::class);
 		$this->expectExceptionMessage(message: 'readonly');
 
 		// @phpstan-ignore-next-line assign.readOnlyProperty
-		$mappers->entityMapper = $this->createMock(originalClassName: GdprEntityMapperInterface::class);
+		$mappers->entityMapper = $this->createMock(type: GdprEntityMapperInterface::class);
 	}//end testAMapperCannotBeReplaced()
 }//end class

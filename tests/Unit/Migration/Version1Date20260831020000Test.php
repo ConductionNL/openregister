@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The counterparty columns on organisations.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260831020000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260831020000Test extends TestCase {

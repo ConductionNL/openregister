@@ -24,11 +24,11 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportFields;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\TransparencyReportFields
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\TransparencyReportFields::class)]
 final class TransparencyReportFieldsTest extends TestCase {
 
 	public function testNoParametersGiveTheDefaultFieldNames(): void {
@@ -60,9 +60,7 @@ final class TransparencyReportFieldsTest extends TestCase {
 		$this->assertSame(['type', '@self.created', 'due_date', 'name'], [$fields->category, $fields->published, $fields->deadline, $fields->title]);
 	}
 
-	/**
-	 * @dataProvider badNames
-	 */
+	#[DataProvider('badNames')]
 	public function testAnInvalidNameIsRefusedAndNamesItsParameter(string $param, string $name): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('`'.$param.'` must be a property name or @self.<column>');

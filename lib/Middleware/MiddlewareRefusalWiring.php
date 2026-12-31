@@ -117,7 +117,8 @@ final class MiddlewareRefusalWiring {
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\PortalPropertyMiddleware::class);
 
 		// A refused `_where` condition tree answers 400 with the node path of
-		// the refused node (list-query-condition-groups).
+		// the refused node (list-query-condition-groups); so does a filter or
+		// sort on a calculation the query cannot express, naming it.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ConditionGroupMiddleware::class);
 
 		// Register the UnknownMetadataFieldMiddleware: maps

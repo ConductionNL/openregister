@@ -20,9 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
+use OCA\OpenRegister\Service\Rbac\RevealMaskRun;
 use OCA\OpenRegister\Service\Rbac\PropertyReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\RevealRecording;
@@ -193,10 +194,8 @@ final class ExplicitRevealMaskerTest extends TestCase {
 		$this->reveal->grantFor(objectId: '42', reveal: 'bsn');
 		$masker = $this->masker();
 
-		[$object, $masked] = $masker->maskObject(
-			schema: self::schema(),
-			object: ['uuid' => self::UUID, 'bsn' => '123456789'],
-			objectIds: ['mijn-zaak', '42']
+		[$object, $masked] = $masker->mask(
+			run: new RevealMaskRun(schema: self::schema(), object: ['uuid' => self::UUID, 'bsn' => '123456789'], objectIds: ['mijn-zaak', '42'])
 		);
 
 		$this->assertSame('*****6789', $object['bsn']);
@@ -211,10 +210,8 @@ final class ExplicitRevealMaskerTest extends TestCase {
 	public function testAGrantOnAGivenUuidKeepsTheValue(): void {
 		$this->reveal->grantFor(objectId: self::UUID, reveal: 'bsn');
 
-		[$object, $masked] = $this->masker()->maskObject(
-			schema: self::schema(),
-			object: ['bsn' => '123456789'],
-			objectIds: [self::UUID]
+		[$object, $masked] = $this->masker()->mask(
+			run: new RevealMaskRun(schema: self::schema(), object: ['bsn' => '123456789'], objectIds: [self::UUID])
 		);
 
 		$this->assertSame('123456789', $object['bsn']);

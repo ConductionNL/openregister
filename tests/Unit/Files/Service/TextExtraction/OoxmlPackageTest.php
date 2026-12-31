@@ -22,12 +22,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]
 class OoxmlPackageTest extends TestCase {
 
 	private const REL_NS = 'http://schemas.openxmlformats.org/package/2006/relationships';

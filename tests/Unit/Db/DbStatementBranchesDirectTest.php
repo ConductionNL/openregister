@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\SchemaMapper\RelativeTimeCalendarCheck;
 use OCA\OpenRegister\Db\StoredMomentTrait;
 use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -32,7 +33,7 @@ use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 
 #[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
 #[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\RelativeTimeCalendarCheck::class)]
-#[CoversClass(\OCA\OpenRegister\Db\StoredMomentTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\StoredMomentTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]

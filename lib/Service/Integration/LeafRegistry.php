@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Event\RegisterLeafProvidersEvent;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
@@ -316,7 +317,7 @@ class LeafRegistry implements LeafRegistryInterface, LeafClientBundlesInterface 
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	private function ensureLoaded(): void {
 		if ($this->loaded === true) {
@@ -391,7 +392,7 @@ class LeafRegistry implements LeafRegistryInterface, LeafClientBundlesInterface 
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	private function collectLeaf(LeafDescriptor $descriptor, ?IntegrationProvider $provider): void {
 		$refusal = $this->refusal->forLeaf(descriptor: $descriptor, provider: $provider);
@@ -440,7 +441,7 @@ class LeafRegistry implements LeafRegistryInterface, LeafClientBundlesInterface 
 	 *
 	 * @return array<int, LeafDescriptor> The descriptors.
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	#[\Override]
 	public function getDescriptors(): array {
@@ -491,7 +492,7 @@ class LeafRegistry implements LeafRegistryInterface, LeafClientBundlesInterface 
 	 *
 	 * @return LeafDescriptor|null The descriptor, or null when unknown.
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public function getDescriptor(string $id): ?LeafDescriptor {
 		$this->ensureLoaded();
@@ -510,7 +511,7 @@ class LeafRegistry implements LeafRegistryInterface, LeafClientBundlesInterface 
 	 *
 	 * @return array<int, array<string,mixed>> The discovery rows.
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-discovery-parity/spec.md
+	 * @spec openspec/specs/leaf-discovery-parity/spec.md
 	 */
 	#[\Override]
 	public function describeForCapabilities(): array {

@@ -27,14 +27,15 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\MalformedJsonBody;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A write whose JSON body does not decode answers 400 before anything is saved.
- *
- * @covers \OCA\OpenRegister\Controller\Support\MalformedJsonBody
- * @uses   \OCA\OpenRegister\Controller\Support\RawRequestBody
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\MalformedJsonBody::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RawRequestBody::class)]
 class MalformedJsonBodyTest extends TestCase {
 
 	/**
@@ -68,6 +69,7 @@ class MalformedJsonBodyTest extends TestCase {
 		$this->assertNotNull($refusal);
 		$this->assertSame(400, $refusal->getStatus());
 		$this->assertSame(MalformedJsonBody::MESSAGE, $refusal->getData()['error']);
+		$this->assertSame('Syntax error', $refusal->getData()['detail']);
 	}//end testTrailingCommaIsRefused()
 
 	/**

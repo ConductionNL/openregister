@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
+ * @spec openspec/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
  */
 
 declare(strict_types=1);

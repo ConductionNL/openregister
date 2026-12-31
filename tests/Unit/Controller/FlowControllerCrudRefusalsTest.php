@@ -44,6 +44,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -51,7 +52,7 @@ use PHPUnit\Framework\TestCase;
  * Refusal statuses of the flow CRUD and run endpoints.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\FlowController::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\FlowEditRefused::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAccess::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEnd::class)]

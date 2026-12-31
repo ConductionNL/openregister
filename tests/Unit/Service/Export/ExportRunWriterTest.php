@@ -96,8 +96,11 @@ class ExportRunWriterTest extends TestCase {
 		$this->mapper->expects($this->once())->method('insert');
 		$run = $this->writer->record(
 			new ExportRunOrigin(source: 'ui', actor: 'alice', profile: 'monthly'),
-			new ExportRunContent(format: 'csv', rowCount: 12, registerName: 'CRM', schemaName: 'Person'),
-			new ExportRunFile(filename: 'p.csv', fileId: 9, filePath: '/exports/p.csv', downloadCount: 2)
+			[
+				'content'          => new ExportRunContent(format: 'csv', rowCount: 12, registerName: 'CRM', schemaName: 'Person'),
+				'file'             => new ExportRunFile(filename: 'p.csv', fileId: 9, filePath: '/exports/p.csv', downloadCount: 2),
+				'retentionSeconds' => ExportRunWriter::DEFAULT_RETENTION_SECONDS,
+			]
 		);
 
 		$this->assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', $run->getUuid());
@@ -126,7 +129,7 @@ class ExportRunWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOriginStatusIsKept(): void {
-		$run = $this->writer->record(new ExportRunOrigin(source: 'api', actor: 'bob', status: ExportRun::STATUS_SERVED), new ExportRunContent(format: 'json', rowCount: 0));
+		$run = $this->writer->record(new ExportRunOrigin(source: 'api', actor: 'bob', status: ExportRun::STATUS_SERVED), ['content' => new ExportRunContent(format: 'json', rowCount: 0), 'file' => new ExportRunFile(), 'retentionSeconds' => ExportRunWriter::DEFAULT_RETENTION_SECONDS]);
 		$this->assertSame(ExportRun::STATUS_SERVED, $run->getStatus());
 	}
 
@@ -139,17 +142,17 @@ class ExportRunWriterTest extends TestCase {
 		$origin  = new ExportRunOrigin(source: 'ui', actor: 'alice');
 		$content = new ExportRunContent(format: 'csv', rowCount: 1);
 
-		$short = $this->writer->record($origin, $content, new ExportRunFile(), 5);
+		$short = $this->writer->record($origin, ['content' => $content, 'file' => new ExportRunFile(), 'retentionSeconds' => 5]);
 		$this->assertSame(60, $short->getRetentionSeconds());
 		$this->assertSame(60, $this->secondsAfterNow($short->getExpiresAt()));
 
-		$long = $this->writer->record($origin, $content, new ExportRunFile(), 999999999);
+		$long = $this->writer->record($origin, ['content' => $content, 'file' => new ExportRunFile(), 'retentionSeconds' => 999999999]);
 		$this->assertSame(ExportRunWriter::MAX_RETENTION_SECONDS, $long->getRetentionSeconds());
 
-		$exact = $this->writer->record($origin, $content, new ExportRunFile(), 3600);
+		$exact = $this->writer->record($origin, ['content' => $content, 'file' => new ExportRunFile(), 'retentionSeconds' => 3600]);
 		$this->assertSame(3600, $this->secondsAfterNow($exact->getExpiresAt()));
 
-		$forever = $this->writer->record($origin, $content, new ExportRunFile(), null);
+		$forever = $this->writer->record($origin, ['content' => $content, 'file' => new ExportRunFile(), 'retentionSeconds' => null]);
 		$this->assertNull($forever->getRetentionSeconds());
 		$this->assertNull($forever->getExpiresAt());
 	}
@@ -162,7 +165,7 @@ class ExportRunWriterTest extends TestCase {
 	public function testAppendingWithoutAnOpenRunRecordsOne(): void {
 		$this->mapper->expects($this->once())->method('findOpenForFile')->with(9)->willReturn(null);
 		$this->mapper->expects($this->once())->method('insert');
-		$run = $this->writer->recordAppended(new ExportRunOrigin(source: 'flow', actor: 'system'), 'csv', new ExportRunFile(fileId: 9), 3600);
+		$run = $this->writer->recordAppended(new ExportRunOrigin(source: 'flow', actor: 'system'), ['format' => 'csv', 'file' => new ExportRunFile(fileId: 9), 'retentionSeconds' => 3600]);
 		$this->assertSame(1, $run->getRowCount());
 		$this->assertSame('csv', $run->getFormat());
 		$this->assertSame(9, $run->getFileId());
@@ -181,7 +184,7 @@ class ExportRunWriterTest extends TestCase {
 		$this->mapper->expects($this->never())->method('insert');
 		$this->mapper->expects($this->once())->method('update')->with($open);
 
-		$run = $this->writer->recordAppended(new ExportRunOrigin(source: 'flow', actor: 'system'), 'csv', new ExportRunFile(fileId: 9), 3600);
+		$run = $this->writer->recordAppended(new ExportRunOrigin(source: 'flow', actor: 'system'), ['format' => 'csv', 'file' => new ExportRunFile(fileId: 9), 'retentionSeconds' => 3600]);
 
 		$this->assertSame($open, $run);
 		$this->assertSame(5, $run->getRowCount());
@@ -196,6 +199,6 @@ class ExportRunWriterTest extends TestCase {
 	public function testAppendingWithoutAFileIdIsRefused(): void {
 		$this->mapper->expects($this->never())->method('findOpenForFile');
 		$this->expectException(InvalidArgumentException::class);
-		$this->writer->recordAppended(new ExportRunOrigin(source: 'flow', actor: 'system'), 'csv', new ExportRunFile(), 3600);
+		$this->writer->recordAppended(new ExportRunOrigin(source: 'flow', actor: 'system'), ['format' => 'csv', 'file' => new ExportRunFile(), 'retentionSeconds' => 3600]);
 	}
 }

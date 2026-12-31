@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Source;
+use OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\MappingService;
@@ -37,6 +38,7 @@ use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncLocalObjects;
 use OCA\OpenRegister\Service\Sync\SyncObjectRights;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -44,14 +46,14 @@ use PHPUnit\Framework\TestCase;
  * A harvested write saves the payload into the source's target, over the local object when there is one,
  * and answers the uuid of the object written.
  *
- * @covers \OCA\OpenRegister\Service\Sync\SyncLocalObjects
- * @covers \OCA\OpenRegister\Service\Sync\HarvestedWrite
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestImportServices
  * @uses   \OCA\OpenRegister\Service\Sync\SyncObjectRights
  * @uses   \OCA\OpenRegister\Service\Sync\SyncConflictResolver
  * @uses   \OCA\OpenRegister\Db\Source
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SyncLocalObjects::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestedWrite::class)]
 final class SyncLocalObjectsWriteTest extends TestCase {
 
 	/**
@@ -79,7 +81,7 @@ final class SyncLocalObjectsWriteTest extends TestCase {
 			mappingMapper: $this->createMock(MappingMapperInterface::class),
 			mappingService: $this->createMock(MappingService::class),
 			objectService: $this->objects,
-			conflictResolver: new SyncConflictResolver()
+			conflictResolver: new SyncConflictResolver(evaluator: $this->createMock(DecisionTableEvaluatorInterface::class))
 		);
 		$this->locals  = new SyncLocalObjects(
 			import: $import,

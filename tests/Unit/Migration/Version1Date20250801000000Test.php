@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The organisation users, owner and slug columns and the uuid and slug unique constraints.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250801000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20250801000000Test extends TestCase {

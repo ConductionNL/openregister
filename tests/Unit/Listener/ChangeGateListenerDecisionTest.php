@@ -61,7 +61,7 @@ use Psr\Log\LoggerInterface;
  * decision on it is refused for separation of duties.
  *
  *
- * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
+ * @spec openspec/specs/approval-workflow/spec.md
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\HeldChange::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\ChangeGateListener::class)]
@@ -136,7 +136,7 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		$this->installer = $this->createMock(ApprovalChainAnnotationInstaller::class);
 		$this->sequenceService = $this->createMock(TaskSequenceServiceInterface::class);
 		$this->sequenceService->method('chain')->willReturnCallback(fn (array $template, ?array $tierPositions = null): ResolvedChain => new ResolvedChain(template: $template, tierPositions: $tierPositions));
-		$this->sequenceService->method('anchorOf')->willReturnCallback(fn (string $objectUuid, ?string $requesterId, ?int $registerId = null): SequenceAnchor => new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId, registerId: $registerId));
+		$this->sequenceService->method('anchorOf')->willReturnCallback(fn (string $objectUuid, ?string $requesterId): SequenceAnchor => new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId));
 		$this->sequenceService->method('provision')->willReturnCallback(function (ResolvedChain $chain, SequenceAnchor $anchor): TaskSequence {
 			$this->provisioned[] = ['chain' => $chain, 'anchor' => $anchor];
 			return new TaskSequence();

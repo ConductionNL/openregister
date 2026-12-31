@@ -15,11 +15,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\DsarGuards;
 use OCA\OpenRegister\Service\DsarService;
+use OCA\OpenRegister\Service\DsarObjectAccess;
 use OCA\OpenRegister\Service\DsarStores;
 use OCA\OpenRegister\Service\DsarSubjectQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -49,10 +50,11 @@ use Throwable;
 #[CoversClass(\OCA\OpenRegister\Service\DsarService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\DsarErasureRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DsarGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DsarStores::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DsarSubjectQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarObjectAccess::class)]
 class DsarServiceGoldenTest extends TestCase {
 
 	/**
@@ -189,7 +191,7 @@ class DsarServiceGoldenTest extends TestCase {
 			}
 		);
 
-		$activities = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activities = $this->createMock(ProcessingActivityMapper::class);
 		$activities->method('resolveReference')->willReturnCallback(
 			function (string $reference) {
 				$this->log[] = ['resolveReference', $reference];
@@ -197,7 +199,7 @@ class DsarServiceGoldenTest extends TestCase {
 					return null;
 				}
 
-				$activity = new Verwerkingsactiviteit();
+				$activity = new ProcessingActivity();
 				$activity->setUuid('act-' . $reference);
 				return $activity;
 			}
@@ -239,7 +241,7 @@ class DsarServiceGoldenTest extends TestCase {
 		}
 
 		return new DsarService(
-			stores: new DsarStores(db: $db, objects: $objects, writer: $writer, vrwMapper: $activities, appConfig: $config),
+			stores: new DsarStores(db: $db, access: new DsarObjectAccess(objects: $objects, writer: $writer), vrwMapper: $activities, appConfig: $config),
 			guards: new DsarGuards(userSession: $session, groupManager: $groups, archivalGuard: $guard),
 			logger: $logger
 		);

@@ -18,7 +18,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserClient;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCA\OpenRegister\Service\Anonymisation\AnonymiserCall;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -37,8 +37,8 @@ final class OpenAnonymiserClientTest extends TestCase {
 	/** @var FileSettingsReaderInterface&MockObject */
 	private FileSettingsReaderInterface $settings;
 
-	/** @var AnonymiserRequestInterface&MockObject */
-	private AnonymiserRequestInterface $exApp;
+	/** @var AnonymisationInterface&MockObject */
+	private AnonymisationInterface $exApp;
 
 	/** @var AnalyzeServiceClient&MockObject */
 	private AnalyzeServiceClient $http;
@@ -50,7 +50,7 @@ final class OpenAnonymiserClientTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->settings = $this->createMock(FileSettingsReaderInterface::class);
-		$this->exApp    = $this->createMock(AnonymiserRequestInterface::class);
+		$this->exApp    = $this->createMock(AnonymisationInterface::class);
 		$this->http     = $this->createMock(AnalyzeServiceClient::class);
 		$this->logger   = $this->createMock(LoggerInterface::class);
 

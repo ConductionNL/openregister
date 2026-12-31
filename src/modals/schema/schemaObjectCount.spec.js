@@ -1,4 +1,4 @@
-/**
+/*!
  * The object count mixin of the schema modals: loading the count from the
  * stats endpoint and what it shows when that fails.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { schemaObjectCount } from './schemaObjectCount.js'
 
 jest.mock('../../store/store.js', () => ({

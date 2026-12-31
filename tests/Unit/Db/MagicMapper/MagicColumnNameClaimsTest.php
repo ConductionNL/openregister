@@ -24,15 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Two properties that sanitise to the same column name each get their own column: the first keeps it, the next gets
  * the first free numbered suffix, and the collision is logged.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims::class)]
 class MagicColumnNameClaimsTest extends TestCase {
 
 	public function testAFreeColumnIsClaimedAsItIsWithoutAWarning(): void {

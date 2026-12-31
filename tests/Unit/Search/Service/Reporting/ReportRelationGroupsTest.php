@@ -189,11 +189,19 @@ final class ReportRelationGroupsTest extends TestCase
         $this->assertSame([['key' => 'Anna', 'value' => 1]], $data);
     }
 
-    public function testAnotherMetricThanCountIsRefused(): void
+    public function testAFieldMetricWithoutAFieldIsRefused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('its metric must be "count"');
+        $this->expectExceptionMessage('needs a plain "field" of its own objects');
 
         $this->subject(rows: [], filled: [])->groups($this->source(), $this->call(['metric' => 'sum']));
+    }
+
+    public function testAnUnknownMetricIsRefused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('supports the metrics count, sum, avg, min and max');
+
+        $this->subject(rows: [], filled: [])->groups($this->source(), $this->call(['metric' => 'median']));
     }
 }

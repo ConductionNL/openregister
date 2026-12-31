@@ -1,15 +1,12 @@
 <?php
 
-declare(strict_types=1);
-
 /**
- * TranslatedNamePicker Unit Tests.
+ * TranslatedNamePickerTest: the stored object name is swapped for a translation only when a translatable property carries it.
  *
- * Which translated text replaces an object's name for a reader: only a property whose stored
- * language map carries the name counts, the configured name field wins, else the first
- * translation that differs from the stored name.
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Tests
+ * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Object
  *
  * @author    Conduction Development Team <info@conduction.nl>
@@ -17,119 +14,82 @@ declare(strict_types=1);
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://www.OpenRegister.app
- *
- * @spec openspec/specs/object-lifecycle/spec.md
  */
+
+declare(strict_types=1);
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\TranslatedNamePicker;
+use OCA\OpenRegister\Service\Object\TranslatedNameSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for TranslatedNamePicker.
+ * The picker for the object name a reader sees in their own language.
  */
-class TranslatedNamePickerTest extends TestCase {
+#[CoversClass(TranslatedNamePicker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\TranslatedNameSource::class)]
+final class TranslatedNamePickerTest extends TestCase {
 
-	/**
-	 * A schema with the given configuration.
-	 *
-	 * @param array<string, mixed> $configuration The configuration.
-	 *
-	 * @return Schema
-	 */
-	private function schema(array $configuration=[]): Schema {
+	public function testALanguageMapCarryingTheNameGivesItsTranslation(): void {
+		$source = new TranslatedNameSource(
+			maps: ['title' => ['nl' => 'Fiets', 'en' => 'Bicycle']],
+			texts: ['title' => 'Bicycle']
+		);
+
+		$this->assertSame('Bicycle', (new TranslatedNamePicker(name: 'Fiets'))->pick(source: $source, schema: new Schema()));
+	}
+
+	public function testTheNameStaysWhenNoMapCarriesIt(): void {
+		$source = new TranslatedNameSource(
+			maps: ['title' => ['nl' => 'Auto', 'en' => 'Car'], 'plain' => 'Fiets'],
+			texts: ['title' => 'Car', 'plain' => 'Fiets']
+		);
+
+		$this->assertNull((new TranslatedNamePicker(name: 'Fiets'))->pick(source: $source, schema: new Schema()));
+	}
+
+	public function testAnEmptyOrMissingTranslationIsNotAName(): void {
+		$source = new TranslatedNameSource(
+			maps: ['title' => ['nl' => 'Fiets', 'en' => ''], 'subject' => ['nl' => 'Fiets']],
+			texts: ['title' => '']
+		);
+
+		$this->assertNull((new TranslatedNamePicker(name: 'Fiets'))->pick(source: $source, schema: new Schema()));
+	}
+
+	public function testTheConfiguredNameFieldWinsOverAnEarlierProperty(): void {
 		$schema = new Schema();
-		$schema->setConfiguration($configuration);
-		return $schema;
-	}//end schema()
-
-	/**
-	 * The translation of the property whose language map carries the name is picked.
-	 *
-	 * @return void
-	 */
-	public function testPicksTheTranslationOfTheNameProperty(): void {
-		$stored   = ['title' => ['nl' => 'Huis', 'en' => 'House'], 'code' => 'H-1'];
-		$resolved = ['title' => 'House', 'code' => 'H-1'];
-
-		$this->assertSame(
-			'House',
-			(new TranslatedNamePicker())->pick($stored, $resolved, ['title', 'code'], $this->schema(), 'Huis')
+		$schema->setConfiguration(['objectNameField' => 'title']);
+		$source = new TranslatedNameSource(
+			maps: ['subject' => ['nl' => 'Fiets', 'en' => 'Bike'], 'title' => ['nl' => 'Fiets', 'en' => 'Bicycle']],
+			texts: ['subject' => 'Bike', 'title' => 'Bicycle']
 		);
-	}//end testPicksTheTranslationOfTheNameProperty()
 
-	/**
-	 * A property whose map does not carry the name, a map that is not language keyed, or a
-	 * property that is not a map does not count.
-	 *
-	 * @return void
-	 */
-	public function testOnlyMapsCarryingTheNameCount(): void {
-		$stored   = [
-			'subject' => ['nl' => 'Iets anders', 'en' => 'Something else'],
-			'address' => ['street' => 'Huis'],
-			'label'   => 'Huis',
-		];
-		$resolved = ['subject' => 'Something else', 'address' => 'Main street', 'label' => 'House'];
+		$this->assertSame('Bicycle', (new TranslatedNamePicker(name: 'Fiets'))->pick(source: $source, schema: $schema));
+	}
 
-		$this->assertNull(
-			(new TranslatedNamePicker())->pick($stored, $resolved, ['subject', 'address', 'label'], $this->schema(), 'Huis')
+	public function testWithoutANameFieldTheFirstTextThatDiffersFromTheNameWins(): void {
+		$source = new TranslatedNameSource(
+			maps: ['subject' => ['nl' => 'Fiets'], 'title' => ['nl' => 'Fiets', 'en' => 'Bicycle']],
+			texts: ['subject' => 'Fiets', 'title' => 'Bicycle']
 		);
-	}//end testOnlyMapsCarryingTheNameCount()
 
-	/**
-	 * A blank or missing resolved text is no translation.
-	 *
-	 * @return void
-	 */
-	public function testBlankTranslationIsIgnored(): void {
-		$stored = ['title' => ['nl' => 'Huis'], 'name' => ['nl' => 'Huis']];
+		$this->assertSame('Bicycle', (new TranslatedNamePicker(name: 'Fiets'))->pick(source: $source, schema: new Schema()));
+	}
 
-		$this->assertNull(
-			(new TranslatedNamePicker())->pick($stored, ['title' => ''], ['title', 'name'], $this->schema(), 'Huis')
+	public function testEveryCandidateEqualToTheNameKeepsTheStoredName(): void {
+		$source = new TranslatedNameSource(
+			maps: ['title' => ['nl' => 'Fiets', 'en' => 'Fiets']],
+			texts: ['title' => 'Fiets']
 		);
-	}//end testBlankTranslationIsIgnored()
 
-	/**
-	 * The configured name field wins over an earlier property carrying the name.
-	 *
-	 * @return void
-	 */
-	public function testConfiguredNameFieldWins(): void {
-		$stored   = ['subject' => ['nl' => 'Huis'], 'title' => ['nl' => 'Huis', 'en' => 'House']];
-		$resolved = ['subject' => 'Home', 'title' => 'House'];
-
-		$this->assertSame(
-			'House',
-			(new TranslatedNamePicker())->pick($stored, $resolved, ['subject', 'title'], $this->schema(['objectNameField' => 'title']), 'Huis')
-		);
-	}//end testConfiguredNameFieldWins()
-
-	/**
-	 * Without a name field, a property left in the source language is skipped for the next translated one.
-	 *
-	 * @return void
-	 */
-	public function testUntranslatedPropertyIsSkipped(): void {
-		$stored   = ['subject' => ['nl' => 'Huis'], 'title' => ['nl' => 'Huis', 'en' => 'House']];
-		$resolved = ['subject' => 'Huis', 'title' => 'House'];
-
-		$this->assertSame(
-			'House',
-			(new TranslatedNamePicker())->pick($stored, $resolved, ['subject', 'title'], $this->schema(), 'Huis')
-		);
-	}//end testUntranslatedPropertyIsSkipped()
-
-	/**
-	 * When every candidate equals the stored name, the stored name stays.
-	 *
-	 * @return void
-	 */
-	public function testNoOtherTextKeepsTheStoredName(): void {
-		$this->assertNull(
-			(new TranslatedNamePicker())->pick(['title' => ['nl' => 'Huis']], ['title' => 'Huis'], ['title'], $this->schema(), 'Huis')
-		);
-	}//end testNoOtherTextKeepsTheStoredName()
+		$this->assertNull((new TranslatedNamePicker(name: 'Fiets'))->pick(source: $source, schema: new Schema()));
+	}
 }//end class

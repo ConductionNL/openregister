@@ -13,12 +13,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use Exception;
 use OCA\OpenRegister\Service\Schemas\PropertyDeleteAndLanguageRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Schemas\PropertyDeleteAndLanguageRules
  * @uses   \OCA\OpenRegister\Service\Object\ReferenceKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\PropertyDeleteAndLanguageRules::class)]
 final class PropertyDeleteAndLanguageRulesTest extends TestCase {
 
 	/**

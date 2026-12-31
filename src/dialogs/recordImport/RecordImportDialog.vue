@@ -440,7 +440,7 @@ export default {
 		 *
 		 * @param {(onProgress: (fraction: number) => void) => Promise<void>} work Receives the upload-progress callback.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+		 * @spec openspec/specs/widget-record-import/spec.md
 		 */
 		async request(work) {
 			this.busy = true
@@ -553,7 +553,7 @@ export default {
 		/**
 		 * Close the dialog and drop the handed-over file.
 		 *
-		 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+		 * @spec openspec/specs/widget-record-import/spec.md
 		 */
 		close() {
 			if (this.busy) {

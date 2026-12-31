@@ -705,7 +705,7 @@ class PropertyValidatorHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-a-wrong-value-is-refused-at-save
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	public function testAnUnknownPortalLevelIsRefusedNamingThePropertyAndTheValues(): void {
 		$handler = new PropertyValidatorHandler();
@@ -727,7 +727,7 @@ class PropertyValidatorHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	public function testEveryPortalLevelIsAccepted(): void {
 		$handler = new PropertyValidatorHandler();

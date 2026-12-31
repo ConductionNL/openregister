@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
 use OCA\OpenRegister\Files\Service\File\ObjectFileNameClash;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\ObjectFileNameClash
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFileNameClash::class)]
 final class ObjectFileNameClashTest extends TestCase {
 
 	/**

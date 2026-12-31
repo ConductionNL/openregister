@@ -28,17 +28,18 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterDeleteGuard;
 use OCA\OpenRegister\Exception\ValidationException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * A register with objects still attached cannot be deleted; an empty register can.
- *
- * @covers \OCA\OpenRegister\Db\RegisterDeleteGuard
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Exception\ValidationException
  */
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RegisterDeleteGuard::class)]
 class RegisterDeleteGuardTest extends TestCase {
 
 	/**
