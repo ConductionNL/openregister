@@ -1938,3 +1938,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T04:51:42Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T04:58:16Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:15:00Z cb-4 end ConductionNL/design-system#1637 part 2 PR #1653 up; part 3 built but its commit, push and PR call was refused twice by the safety check
+- 2026-12-31T05:15:00Z cb-4 run-end 40m reason:tool-limit (auto mode refused the part 3 commit/push/PR call) stories:ConductionNL/design-system#1637,ConductionNL/pipelinq#6562
