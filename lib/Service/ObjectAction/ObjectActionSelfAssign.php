@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\PropertyAlreadySetException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCP\IUser;
 use OCP\IUserSession;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -84,15 +85,28 @@ class ObjectActionSelfAssign {
 		return $this->writes->fillWhileEmpty(
 			uuid: $uuid,
 			property: $field,
-			write: fn (): ObjectEntity => $this->objects->patchObject(
-				patch: new ObjectPatch(
-					objectId: $uuid,
-					data: [$field => $user->getUID()],
-					target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-					currentUser: $user
-				),
-				_rbac: false
-			)
+			write: fn (): ObjectEntity => $this->patchProperty(object: $object, property: $field, user: $user)
 		);
 	}//end assign()
+
+	/**
+	 * Patch one property of the object to the caller's uid, without RBAC.
+	 *
+	 * @param ObjectEntity $object   The object.
+	 * @param string       $property The property to fill.
+	 * @param IUser        $user     The caller.
+	 *
+	 * @return ObjectEntity The saved object.
+	 */
+	private function patchProperty(ObjectEntity $object, string $property, IUser $user): ObjectEntity {
+		return $this->objects->patchObject(
+			patch: new ObjectPatch(
+				objectId: (string)$object->getUuid(),
+				data: [$property => $user->getUID()],
+				target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
+				currentUser: $user
+			),
+			_rbac: false
+		);
+	}//end patchProperty()
 }//end class
