@@ -2404,3 +2404,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T14:42:03Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T14:52:26Z cc-1 run-end 18m reason:other: stopped early by choice, not a budget stop; approved promotions buildiq#2944 and openregister#23153, CHANGES on design-system#1663 (side stripes); review queue continues stories:none
 2026-12-31T14:48:23Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T14:55:03Z cc-7 note: correction to the end line above: 8 reviews (3 promotions, 4 approvals, 1 conflict fix), not 9
