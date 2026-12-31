@@ -175,22 +175,10 @@ final class ReportRowList {
 			return null;
 		}
 
-		return self::withColumnOptions(column: $column, shown: ['title' => (string) $title, 'field' => $field, 'classifier' => null]);
-	}//end fieldColumn()
+		$options = ['object' => self::namesObjectField(column: $column), 'last' => new ReportLastItem(column: $column)];
 
-	/**
-	 * A field column with the options its configuration names: `object` and `last`.
-	 *
-	 * @param mixed                                           $column The configured column.
-	 * @param array{title: string, field: string, classifier: null} $shown  The title and field it shows.
-	 *
-	 * @return array{title: string, field: string, classifier: null, object: bool, last: ReportLastItem}
-	 *
-	 * @throws InvalidArgumentException When its `last` or `otherwise` is malformed.
-	 */
-	private static function withColumnOptions(mixed $column, array $shown): array {
-		return $shown + ['object' => self::namesObjectField(column: $column), 'last' => new ReportLastItem(column: $column)];
-	}//end withColumnOptions()
+		return ['title' => (string) $title, 'field' => $field, 'classifier' => null] + $options;
+	}//end fieldColumn()
 
 	/**
 	 * Whether a column is `{object, title}`: a field of the object an item sits in.
@@ -365,12 +353,7 @@ final class ReportRowList {
 				continue;
 			}
 
-			$value = $this->itemRows->valueOf(row: $object, column: $column);
-			if (isset($column['last']) === true) {
-				$value = $column['last']->valueOf(list: $value);
-			}
-
-			$cells[] = self::cell(value: $value);
+			$cells[] = self::cell(value: $column['last']->valueOf(list: $this->itemRows->valueOf(row: $object, column: $column)));
 		}
 
 		return $cells;
