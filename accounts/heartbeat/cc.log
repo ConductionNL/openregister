@@ -2218,3 +2218,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T03:13:24Z cc-4 run-end 33m reason:other: review queue empty, own PRs approved, thematiq#4343 waits on a re-review, burndown already measured today, learniq lib classes all tested; no code written stories:ConductionNL/learniq#3614
 2026-12-31T03:16:55Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T03:22:35Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:32:40Z cc-7 end ConductionNL/pipelinq#6588 PR #6713 lead-reassigned-elsewhere slice; openregister#22270 checked and ticked (all scenarios resolved)
+- 2026-12-31T03:32:40Z cc-7 run-end 44m reason:other: 45-minute run used; review queue empty, one coverage slice and one story put right stories:ConductionNL/pipelinq#6588,ConductionNL/openregister#22270
