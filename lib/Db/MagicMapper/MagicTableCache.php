@@ -66,6 +66,32 @@ final class MagicTableCache {
 	}//end existsAt()
 
 	/**
+	 * Whether the table was seen to exist less than $timeout seconds ago.
+	 *
+	 * An expired answer is forgotten, so the next caller checks the database.
+	 *
+	 * @param string $key     Cache key.
+	 * @param int    $timeout How long an answer is trusted, in seconds.
+	 *
+	 * @return bool True for a fresh answer.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
+	 */
+	public function existsWithin(string $key, int $timeout): bool {
+		$cachedTime = $this->existsAt(key: $key);
+		if ($cachedTime === null) {
+			return false;
+		}
+
+		if ((time() - $cachedTime) < $timeout) {
+			return true;
+		}
+
+		$this->forgetExists(key: $key);
+		return false;
+	}//end existsWithin()
+
+	/**
 	 * Remember that the table exists.
 	 *
 	 * @param string $key   Cache key.

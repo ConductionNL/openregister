@@ -27,6 +27,8 @@ use OCA\OpenRegister\Event\OrganisationPublicationRequestedEvent;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationPublication;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,11 +38,10 @@ use RuntimeException;
  * isPublished and publishedOrganisations called by name: the caller's own
  * organisations are left out, nothing to read skips the mapper, and a failing
  * listener or mapper publishes nothing.
- *
- * @covers \OCA\OpenRegister\Service\ObjectSource\OrganisationPublication
- * @uses   \OCA\OpenRegister\Event\OrganisationPublicationRequestedEvent
- * @uses   \OCA\OpenRegister\Db\Organisation
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationPublication::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationPublicationRequestedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 final class OrganisationPublicationDirectTest extends TestCase {
 
 	/**

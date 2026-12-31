@@ -1,4 +1,4 @@
-/**
+/*!
  * The organisation modal decides who may change special rights: an
  * administrator, the organisation's owner, or the creator of a new one.
  * Everybody else sees the Special rights tab read-only.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { getCurrentUser } from '@nextcloud/auth'
 import EditOrganisation from './EditOrganisation.vue'
 

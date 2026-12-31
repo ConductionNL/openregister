@@ -1,4 +1,4 @@
-/**
+/*!
  * The fetcher the bundled GraphQL explorer runs queries through (api-explorer-in-the-app, REQ-APIX-001).
  *
  * The queries go through the app's own HTTP client, so they carry the signed-in
@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-05-api-explorer-in-the-app/tasks.md
+ * @spec openspec/specs/graphql-api/spec.md
  */
 
 /**

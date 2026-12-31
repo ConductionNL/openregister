@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * change gate (Processes) stops the write with them; its own constants are
  * these values.
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
  */
 final class HeldChangeCodes {
 

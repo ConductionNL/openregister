@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
 /**
  * Copies filinq's prohibitions and standing consents into the redaction-policy register's term rules.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
  */
 class ImportFilinqPolicyCommand extends Command {
 
@@ -58,7 +58,7 @@ class ImportFilinqPolicyCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
 	 */
 	#[\Override]
 	protected function configure(): void {
@@ -77,7 +77,7 @@ class ImportFilinqPolicyCommand extends Command {
 	 *
 	 * @return int 0 on success, also without a filinq register; 1 when the import failed.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by Symfony Command::execute().
 	 */
 	#[\Override]
@@ -94,6 +94,20 @@ class ImportFilinqPolicyCommand extends Command {
 			return self::SUCCESS;
 		}
 
+		self::reportImported(output: $output, result: $result);
+
+		return self::SUCCESS;
+	}//end execute()
+
+	/**
+	 * Report the counts of an import that ran, then each filinq object it skipped.
+	 *
+	 * @param OutputInterface                                                                         $output Console output.
+	 * @param array{filinq: bool, created: int, updated: int, unchanged: int, skipped: array<int, string>} $result The import result.
+	 *
+	 * @return void
+	 */
+	private static function reportImported(OutputInterface $output, array $result): void {
 		$output->writeln(
 			sprintf(
 				'Imported filinq\'s lists: %d created, %d updated, %d unchanged, %d skipped.',
@@ -106,7 +120,5 @@ class ImportFilinqPolicyCommand extends Command {
 		foreach ($result['skipped'] as $uuid) {
 			$output->writeln('Skipped ' . $uuid . ': it has no match rule and no name to match on.');
 		}
-
-		return self::SUCCESS;
-	}//end execute()
+	}//end reportImported()
 }//end class

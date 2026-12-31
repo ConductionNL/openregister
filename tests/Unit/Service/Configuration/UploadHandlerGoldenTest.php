@@ -28,14 +28,14 @@ use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Yaml\Exception\ParseException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\UploadHandler
- * @uses \OCA\OpenRegister\Service\Configuration\ArrayStructure
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\UploadHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ArrayStructure::class)]
 class UploadHandlerGoldenTest extends TestCase {
 	/**
 	 * Temporary files written by a test.

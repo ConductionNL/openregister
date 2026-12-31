@@ -32,13 +32,14 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRequiredRegister
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRequiredRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppVersions::class)]
 class ExampleSetPrerequisitesBehaviourTest extends TestCase {
 
 	/**

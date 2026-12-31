@@ -19,6 +19,8 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -26,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
 use OCA\OpenRegister\Service\Consumer\ConsumerGrantListing;
 use OCA\OpenRegister\Service\Flow\CodeRun;
+use OCA\OpenRegister\Service\Flow\CodeRunLimits;
 use OCA\OpenRegister\Service\FormsAppRows;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver;
@@ -35,15 +38,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter
- * @covers \OCA\OpenRegister\Service\FormsAppRows
- * @covers \OCA\OpenRegister\Service\Consumer\ConsumerGrantListing
- * @covers \OCA\OpenRegister\Service\Flow\CodeRun
- * @uses \OCA\OpenRegister\Db\Consumer
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\FormsAppRows::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Consumer\ConsumerGrantListing::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\CodeRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\CodeRunLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Consumer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ErasureFormsConsumerAndCodeObjectsTest extends TestCase {
 
 	public function testScopeCountsReadsFilesAndTimeline(): void {
@@ -125,7 +127,7 @@ final class ErasureFormsConsumerAndCodeObjectsTest extends TestCase {
 	}//end testConsumerGrantsRows()
 
 	public function testCodeRunRequest(): void {
-		$run = new CodeRun(source: 'return items;', mode: 'all', items: [['a' => 1]], timeoutMs: 500, memoryMb: 64, egress: ['x' => 'api.example.org']);
+		$run = new CodeRun(source: 'return items;', mode: 'all', items: [['a' => 1]], limits: new CodeRunLimits(timeoutMs: 500, memoryMb: 64, egress: ['x' => 'api.example.org']));
 
 		$this->assertSame(
 			[

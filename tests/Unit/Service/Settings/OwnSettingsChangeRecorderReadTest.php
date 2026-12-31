@@ -36,15 +36,16 @@ use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
 use OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder;
 use OCA\OpenRegister\Service\Settings\SettingsAuditTrail;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder
- * @uses \OCA\OpenRegister\Service\Settings\SettingsAuditTrail
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsAuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditSettings::class)]
 class OwnSettingsChangeRecorderReadTest extends TestCase {
 
 	private IAppConfig&MockObject $config;

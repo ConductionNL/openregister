@@ -34,21 +34,13 @@ use OCA\OpenRegister\Db\RegistrySubscription;
 use OCA\OpenRegister\Db\RegistrySubscriptionMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCP\AppFramework\Db\DoesNotExistException;
-use Psr\Log\LoggerInterface;
 
 /**
  * Coordinates the registry subscription lifecycle and the inbound update.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md
+ * @spec openspec/specs/registry-subscriptions/spec.md
  */
 class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterface, RegistrySubscriptionServiceInterface {
-
-	/**
-	 * Writes an inbound update onto a subscribed object.
-	 *
-	 * @var RegistryInboundPatcher
-	 */
-	private readonly RegistryInboundPatcher $patcher;
 
 	/**
 	 * Reads the registry annotation and derives the registry identity.
@@ -62,16 +54,13 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *
 	 * @param RegistrySubscriptionMapperInterface $subscriptionMapper Reads/writes the state table.
 	 * @param RegistrySubscriptionNotifier $notifier Dispatches events and writes audit rows.
-	 * @param RegistryInboundServices $inbound Checks and writes inbound updates.
-	 * @param LoggerInterface $logger Structured logging.
+	 * @param RegistryInboundUpdateApplier $inboundUpdates Applies a connector's inbound update.
 	 */
 	public function __construct(
 		private readonly RegistrySubscriptionMapperInterface $subscriptionMapper,
 		private readonly RegistrySubscriptionNotifier $notifier,
-		private readonly RegistryInboundServices $inbound,
-		LoggerInterface $logger,
+		private readonly RegistryInboundUpdateApplier $inboundUpdates,
 	) {
-		$this->patcher = new RegistryInboundPatcher(inbound: $inbound, logger: $logger);
 		$this->identities = new RegistryIdentities();
 	}//end __construct()
 
@@ -83,7 +72,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *
 	 * @return array{registry: string, identity: string, owned: array<int, string>}|null
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
 	 */
 	public function annotationFor(Schema $schema): ?array {
 		return $this->identities->annotationFor(schema: $schema);
@@ -103,7 +92,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 * Refused with an invalid-argument exception (from RegistryIdentities::forRequest()) when the
 	 * schema declares no registry annotation, or the object has no value for the identity property.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	#[\Override]
 	public function requestSubscription(ObjectEntity $object, Schema $schema): RegistrySubscription {
@@ -150,7 +139,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *
 	 * @throws DoesNotExistException When the object never had a subscription row.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	#[\Override]
 	public function endSubscription(ObjectEntity $object): RegistrySubscription {
@@ -191,164 +180,12 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *         applied, so a caller cannot misread a rejected update as a
 	 *         smaller accepted one).
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	#[\Override]
 	public function applyInboundUpdate(InboundUpdate $update): array {
-		$rows = $this->subscriptionMapper->findLiveByIdentity(
-			registry: $update->identity->registry,
-			identityValue: $update->identity->identityValue
-		);
-
-		$run = new InboundUpdateRun(update: $update);
-		foreach ($rows as $row) {
-			if ($this->settleRequested(update: $update, row: $row) === false) {
-				continue;
-			}
-
-			$this->applyToRow(run: $run, row: $row);
-		}
-
-		return ['matched' => count($rows), 'applied' => $run->applied, 'rejected' => $run->rejected];
+		return $this->inboundUpdates->apply(update: $update);
 	}//end applyInboundUpdate()
-
-	/**
-	 * Settle a requested subscription on the connector's answer.
-	 *
-	 * A requested row becomes failed, with the connector's reason, when the
-	 * connector says it could not subscribe; nothing is applied to it then. A
-	 * confirmation (no properties) makes it active here. A change for it is
-	 * applied as for an active row, and recordApplied() makes it active (the
-	 * connector only polls what it subscribed). An active row is left as it is.
-	 *
-	 * @param InboundUpdate        $update The connector's update.
-	 * @param RegistrySubscription $row    A requested or active subscription.
-	 *
-	 * @return bool Whether the update's properties may be applied to the row.
-	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
-	 */
-	private function settleRequested(InboundUpdate $update, RegistrySubscription $row): bool {
-		if ($row->getState() !== RegistrySubscription::STATE_REQUESTED) {
-			return true;
-		}
-
-		if ($update->subscriptionState === RegistrySubscription::STATE_FAILED) {
-			$this->settle(row: $row, state: RegistrySubscription::STATE_FAILED, reason: self::failureReason(update: $update));
-			return false;
-		}
-
-		if (count($update->properties) === 0) {
-			$this->settle(row: $row, state: RegistrySubscription::STATE_ACTIVE, reason: null);
-		}
-
-		return true;
-	}//end settleRequested()
-
-	/**
-	 * Store a requested row's new state and refusal reason.
-	 *
-	 * @param RegistrySubscription $row    The requested subscription.
-	 * @param string               $state  Its new state.
-	 * @param string|null          $reason Why it failed, or null.
-	 *
-	 * @return void
-	 */
-	private function settle(RegistrySubscription $row, string $state, ?string $reason): void {
-		$row->setRefusalReason($reason);
-		$row->moveTo(state: $state);
-		$this->subscriptionMapper->save(subscription: $row);
-	}//end settle()
-
-	/**
-	 * Why the connector could not subscribe: its own error, or a plain default.
-	 *
-	 * @param InboundUpdate $update The connector's update.
-	 *
-	 * @return string The reason.
-	 */
-	private static function failureReason(InboundUpdate $update): string {
-		if ($update->error === '') {
-			return 'The connector could not subscribe.';
-		}
-
-		return $update->error;
-	}//end failureReason()
-
-	/**
-	 * Apply the update to one subscribed object, or record why it was not.
-	 *
-	 * An object that owns a property it was not offered is refused whole: a
-	 * partial write of only the owned subset is never applied, so a caller
-	 * cannot misread a rejected update as a smaller accepted one.
-	 *
-	 * @param InboundUpdateRun     $run The run in progress.
-	 * @param RegistrySubscription $row The subscription the update matched.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
-	 */
-	private function applyToRow(InboundUpdateRun $run, RegistrySubscription $row): void {
-		if ($this->refusedByGuard(run: $run, row: $row) === true) {
-			return;
-		}
-
-		if (count($run->update->properties) === 0) {
-			// An unchanged payload announces nothing (REQ 3): no write,
-			// no audit, and the row's freshness is left untouched.
-			return;
-		}
-
-		$updated = $this->patcher->patch(run: $run, row: $row);
-		if ($updated === null) {
-			return;
-		}
-
-		$this->recordApplied(run: $run, row: $row);
-		// A second, explicit audit row naming the REGISTRY as actor.
-		// saveObject()'s own audit trail already recorded this write
-		// with whichever Nextcloud account the connector's app password
-		// belongs to (the ordinary save path's session-derived actor);
-		// this row is the one `registry-subscriptions` REQ 3 asks for:
-		// "the audit entry names registry `brp` as actor", independent
-		// of which account backs the connector's credential.
-		$this->notifier->auditInboundUpdate(object: $updated, update: $run->update);
-	}//end applyToRow()
-
-	/**
-	 * Whether the update-target guard refuses the update for this object; a refusal is recorded on the run.
-	 *
-	 * @param InboundUpdateRun     $run The run in progress.
-	 * @param RegistrySubscription $row The subscription the update matched.
-	 *
-	 * @return bool True when refused.
-	 */
-	private function refusedByGuard(InboundUpdateRun $run, RegistrySubscription $row): bool {
-		$guardResult = $this->inbound->updateTargetGuard->evaluate(row: $row, properties: $run->update->properties);
-		if ($guardResult['allowed'] === false) {
-			$run->reject(objectUuid: (string)$row->getObjectUuid(), properties: $guardResult['rejected']);
-			return true;
-		}
-
-		return false;
-	}//end refusedByGuard()
-
-	/**
-	 * Stamp the subscription as freshly updated by this event and count it applied.
-	 *
-	 * @param InboundUpdateRun     $run The run in progress.
-	 * @param RegistrySubscription $row The subscription whose object was patched.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
-	 */
-	private function recordApplied(InboundUpdateRun $run, RegistrySubscription $row): void {
-		$row->recordInboundUpdate(source: $run->update->eventReference);
-		$this->subscriptionMapper->save(subscription: $row);
-		$run->applied[] = (string)$row->getObjectUuid();
-	}//end recordApplied()
 
 	/**
 	 * The `@self.registry` render mirror for one object, or null when it has
@@ -358,7 +195,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function stateFor(string $objectUuid): ?array {
 		$row = $this->subscriptionMapper->findForObject(objectUuid: $objectUuid);
@@ -377,7 +214,7 @@ class RegistrySubscriptionService implements RegistrySubscriptionLifecycleInterf
 	 *
 	 * @return array<string, array<string, mixed>> Mirrors, keyed by object uuid.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function statesFor(array $objectUuids): array {
 		$rows = $this->subscriptionMapper->findForObjects(objectUuids: $objectUuids);

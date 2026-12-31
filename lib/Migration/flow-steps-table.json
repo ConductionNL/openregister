@@ -1,0 +1,126 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "length": 20
+            }
+        ],
+        "run_uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "flow_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "node_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "node_type": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "sequence": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 0
+            }
+        ],
+        "status": [
+            "string",
+            {
+                "notnull": true,
+                "length": 32
+            }
+        ],
+        "started": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "finished": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "duration_ms": [
+            "integer",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "output": [
+            "json",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "error": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ]
+    },
+    "indexes": {
+        "or_flowstep_run_idx": [
+            [
+                "run_uuid",
+                "sequence"
+            ],
+            false
+        ],
+        "or_flowstep_type_idx": [
+            [
+                "node_type",
+                "status"
+            ],
+            false
+        ],
+        "or_flowstep_flow_idx": [
+            [
+                "flow_id",
+                "id"
+            ],
+            false
+        ],
+        "or_flowstep_created_idx": [
+            [
+                "created"
+            ],
+            false
+        ]
+    }
+}

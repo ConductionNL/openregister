@@ -46,39 +46,45 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\SearchLeafScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\SearchLeaf
- * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses \OCA\OpenRegister\Db\MagicMapper\SearchTermRun
- * @uses \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
- * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\Service\Search\SearchTermParser
- * @uses \OCA\OpenRegister\Service\Search\SearchTermLiteral
- * @uses \OCA\OpenRegister\Service\Search\SearchTermNode
- * @uses \OCA\OpenRegister\Service\Search\SearchTermSqlCompiler
- * @uses \OCA\OpenRegister\Service\Search\SearchTokenStream
- * @uses \OCA\OpenRegister\Service\Search\TokenizeRun
- *
  * @spec openspec/specs/zoeken-filteren/spec.md
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\Service\Search\TextSearchSql
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeafScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeaf::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchTermRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PropertySearchProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermLiteral::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermSqlCompiler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTokenStream::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TokenizeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchSql::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\PatternedTermRun::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchedProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
 final class MagicSearchDutchTest extends TestCase {
 
 	/** @var PDO|null The live database of the running case, for tearDown. */
@@ -115,15 +121,23 @@ final class MagicSearchDutchTest extends TestCase {
 		}
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: new NullLogger(),
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(new NullLogger()),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
-			searchProfile: new PropertySearchProfile(),
-			textSearch: $textSearch
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: new NullLogger(),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(new NullLogger())
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			),
+			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+				searchProfile: new PropertySearchProfile()
+			),
+			settings: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings(
+				textSearch: $textSearch
+			)
 		);
 	}
 

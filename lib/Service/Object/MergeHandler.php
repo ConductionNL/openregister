@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Service\Object;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -199,9 +200,8 @@ class MergeHandler {
 	 */
 	private function findMergeContext(mixed $identifier): ?array {
 		try {
-			return $this->objectEntityMapper->findAcrossAllSources(
-				identifier: $identifier,
-				includeDeleted: false,
+			return $this->objectEntityMapper->findAcross(
+				find: new MagicIdentifierFind(identifier: $identifier),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -392,7 +392,7 @@ class MergeHandler {
 	 * @return array{objectId: string|null, title: string|null} The updated reference
 	 */
 	private function saveRedirectedReference(string $uuid, MergeRun $run): array {
-		$refContext = $this->objectEntityMapper->findAcrossAllSources(identifier: $uuid, includeDeleted: false, _rbac: false, _multitenancy: false);
+		$refContext = $this->objectEntityMapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid), _rbac: false, _multitenancy: false);
 		$object     = $refContext['object'];
 		$this->redirectReference(object: $object, run: $run);
 		$this->objectEntityMapper->update(entity: $object, register: $refContext['register'], schema: $refContext['schema']);

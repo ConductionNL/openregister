@@ -28,45 +28,45 @@ use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @uses \OCA\OpenRegister\Db\AuditFlowAttribution
- * @uses \OCA\OpenRegister\Db\AuditTrailPayloadHelper
- * @uses \OCA\OpenRegister\Service\Audit\PurposeAttribution
- * @uses \OCA\OpenRegister\Service\Audit\TokenAttribution
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
- * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailContainerReads
- * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
- * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
- * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditFlowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailPayloadHelper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TokenAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\OrganisationContextAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 final class AuditTrailMapperAttributionTailTest extends TestCase {
 
 	/**
@@ -142,14 +142,14 @@ final class AuditTrailMapperAttributionTailTest extends TestCase {
 	 * @return \OCA\OpenRegister\Db\AuditTrail
 	 */
 	private function buildFor(string $override, array $known): \OCA\OpenRegister\Db\AuditTrail {
-		$vrw = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$vrw = $this->createMock(ProcessingActivityMapper::class);
 		$vrw->method('resolveReference')->willReturnCallback(
-			static function (string $reference) use ($known): ?Verwerkingsactiviteit {
+			static function (string $reference) use ($known): ?ProcessingActivity {
 				if (array_key_exists($reference, $known) === false) {
 					return null;
 				}
 
-				$activity = new Verwerkingsactiviteit();
+				$activity = new ProcessingActivity();
 				$activity->setUuid($known[$reference]);
 				return $activity;
 			}
@@ -158,7 +158,7 @@ final class AuditTrailMapperAttributionTailTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($vrw): object {
-				if ($id === VerwerkingsactiviteitMapper::class) {
+				if ($id === ProcessingActivityMapper::class) {
 					return $vrw;
 				}
 

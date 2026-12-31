@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
-use OCA\OpenRegister\Contract\ObjectFindTarget;
 use OCA\OpenRegister\Contract\ObjectSaveOptions;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
@@ -53,8 +52,6 @@ use RuntimeException;
 #[UsesClass(ObjectAuditEvent::class)]
 #[UsesClass(RevertOptions::class)]
 #[UsesClass(HookStoppedException::class)]
-#[UsesClass(ObjectSaveOptions::class)]
-#[UsesClass(ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class DraftPromotionStoreTest extends TestCase {
 

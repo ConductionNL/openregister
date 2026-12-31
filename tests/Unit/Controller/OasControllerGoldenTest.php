@@ -38,9 +38,6 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\OasController
- */
 class OasControllerGoldenTest extends TestCase {
 
 	private const SPEC = ['openapi' => '3.1.0', 'info' => ['title' => 'Golden', 'version' => '1']];

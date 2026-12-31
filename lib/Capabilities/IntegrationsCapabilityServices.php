@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Capabilities;
 
-use OCA\OpenRegister\Service\Integration\LeafRegistryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
 use OCP\App\IAppManager;
 use OCP\ICache;

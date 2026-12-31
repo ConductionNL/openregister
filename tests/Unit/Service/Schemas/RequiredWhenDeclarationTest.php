@@ -27,15 +27,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyException;
 use OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
- * @uses   \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
 class RequiredWhenDeclarationTest extends TestCase {
 
 	/**

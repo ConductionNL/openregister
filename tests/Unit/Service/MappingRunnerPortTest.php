@@ -25,24 +25,25 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
 use OCA\OpenRegister\Service\MappingService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use stdClass;
 
 /**
  * runMapping() is executeMapping() for a mapping the lookup port handed out.
- *
- * @covers \OCA\OpenRegister\Service\MappingService
- * @uses   \OCA\OpenRegister\Db\Mapping
- * @uses   \OCA\OpenRegister\Twig\MappingExtension
- * @uses   \OCA\OpenRegister\Twig\MappingRuntimeLoader
- * @uses   \OCA\OpenRegister\Twig\MappingRuntime
- * @uses   \OCA\OpenRegister\Service\MappingKeyRewrite
- * @uses   \OCA\OpenRegister\Service\MappingTwigSandbox
- * @uses   \OCA\OpenRegister\Twig\MappingTwigInstaller
- * @uses   \OCA\OpenRegister\Service\MappingRun
- * @uses   \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\MappingService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingRuntimeLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingKeyRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingTwigSandbox::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingTwigInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class MappingRunnerPortTest extends TestCase {
 
 	public function testRunMappingGivesWhatExecuteMappingGives(): void {

@@ -31,12 +31,12 @@ use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Db\FileMapper
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Files\Db\FileMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class FileMapperObjectFilesGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

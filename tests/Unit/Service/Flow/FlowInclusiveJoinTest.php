@@ -183,7 +183,7 @@ class FlowInclusiveJoinTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	public function testAnOrdinaryMergeWaitsLikeAJoinAndRunsTheTailOnce(): void {
 		[$recorder, $result] = $this->runFlow(self::splitFlow('pass'), ['n' => 1]);
@@ -226,7 +226,7 @@ class FlowInclusiveJoinTest extends TestCase {
 			new MethodMarkingStore(false, 'marking')
 		);
 
-		$this->assertSame($enabled, (new FlowInclusiveJoin())->ready(enabled: $enabled, flow: $flow, workflow: $workflow, subject: $subject));
+		$this->assertSame($enabled, (new FlowInclusiveJoin(workflow: $workflow, subject: $subject))->ready(enabled: $enabled, flow: $flow));
 	}
 
 	public function testAJoinDoesNotWaitOnTokensItsOwnLoopPutDownstream(): void {
@@ -243,7 +243,7 @@ class FlowInclusiveJoinTest extends TestCase {
 			new MethodMarkingStore(false, 'marking')
 		);
 
-		$ready = (new FlowInclusiveJoin())->ready(enabled: [$transitions[0]], flow: $flow, workflow: $workflow, subject: $subject);
+		$ready = (new FlowInclusiveJoin(workflow: $workflow, subject: $subject))->ready(enabled: [$transitions[0]], flow: $flow);
 
 		$this->assertSame([$transitions[0]], $ready);
 	}
@@ -261,7 +261,7 @@ class FlowInclusiveJoinTest extends TestCase {
 			new MethodMarkingStore(false, 'marking')
 		);
 
-		$ready = (new FlowInclusiveJoin())->ready(enabled: $transitions, flow: $flow, workflow: $workflow, subject: $subject);
+		$ready = (new FlowInclusiveJoin(workflow: $workflow, subject: $subject))->ready(enabled: $transitions, flow: $flow);
 
 		$this->assertSame([$transitions[0]], $ready, 'the upstream step may fire; the join waits');
 	}

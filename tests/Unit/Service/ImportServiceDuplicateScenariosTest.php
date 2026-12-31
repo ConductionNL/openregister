@@ -147,6 +147,8 @@ class ImportServiceDuplicateScenariosTest extends TestCase {
 	 * A run where every row passes ends with an empty errors array and no error report link.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-import-with-zero-errors
 	 */
 	public function testARunWithoutFailuresHasNoErrorsAndNoErrorReportUrl(): void {
 		$sheet = $this->importTwoRows(

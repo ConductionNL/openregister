@@ -1,14 +1,16 @@
-/**
+/*!
  * @spec openspec/specs/record-templates/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import {
 	applyTemplate,
 	belongsToOneRecord,
 	fetchRecordTemplates,
 	fitsProperty,
+	isAllowedValue,
 	saveRecordTemplate,
 	templateFieldChoices,
 	templateSharing,
@@ -73,6 +75,53 @@ describe('record templates', () => {
 			{ field: 'spoed', reason: 'type' },
 			{ field: 'wijk', reason: 'missing' },
 		])
+	})
+
+	/**
+	 * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
+	 */
+	it("leaves out a value that is no longer one of its property's allowed values", () => {
+		const schema = {
+			properties: {
+				prioriteit: { type: 'string', enum: ['laag', 'hoog'] },
+				soort: { type: 'string', const: 'melding' },
+				stap: { type: 'integer', enum: [1, 2] },
+			},
+		}
+
+		const { values, dropped } = applyTemplate(
+			{ values: { prioriteit: 'urgent', soort: 'klacht', stap: 3 } },
+			schema,
+		)
+
+		expect(values).toEqual({})
+		expect(dropped).toEqual([
+			{ field: 'prioriteit', reason: 'enum' },
+			{ field: 'soort', reason: 'enum' },
+			{ field: 'stap', reason: 'enum' },
+		])
+	})
+
+	/**
+	 * @spec openspec/specs/record-templates/spec.md#scenario-a-value-that-no-longer-fits-is-left-out
+	 */
+	it("keeps a value that is still one of its property's allowed values", () => {
+		const schema = {
+			properties: {
+				prioriteit: { type: 'string', enum: ['laag', 'hoog'] },
+				soort: { type: 'string', const: 'melding' },
+				label: { type: 'string', enum: ['a'] },
+			},
+		}
+
+		const { values, dropped } = applyTemplate(
+			{ values: { prioriteit: 'hoog', soort: 'melding', label: null } },
+			schema,
+		)
+
+		expect(values).toEqual({ prioriteit: 'hoog', soort: 'melding', label: null })
+		expect(dropped).toEqual([])
+		expect(isAllowedValue('x', { type: 'string' })).toBe(true)
 	})
 
 	it('reads the type of a value and whether it fits a property', () => {

@@ -3,7 +3,7 @@
 /**
  * Every built-in integration provider factory builds its service from the right container entries.
  *
- * `IntegrationWiring::registerBuiltinIntegrationProviders()` builds these services by
+ * `IntegrationRegistryFactories::registerBuiltinIntegrationProviders()` builds these services by
  * hand, so autowiring does not cover them. This runs each registered factory
  * against a container double and pins which container entries it reads, in
  * which order, and which class it returns.
@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\AppInfo;
 
-use OCA\OpenRegister\Service\Integration\IntegrationWiring;
+use OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -52,7 +52,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface',
 			'OCA\OpenRegister\Db\RegisterMapperInterface',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\ObjectService',
+			'OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface',
 			'OCP\IL10N',
 		],
 		'OCA\OpenRegister\Service\Integration\BuiltinProviders\TagsProvider' => [
@@ -72,7 +72,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		],
 		'OCA\OpenRegister\Service\XwikiLinkService' => [
 			'OCA\OpenRegister\Db\XwikiLinkMapperInterface',
-			'OCA\OpenRegister\Service\LinkServiceRuntime',
+			'OCA\OpenRegister\Service\LinkServiceRuntimeInterface',
 			'OCP\ICacheFactory',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\KvkProvider' => [
@@ -97,7 +97,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Kernel\Contracts\SchemaReadCheckInterface',
 			'Psr\Log\LoggerInterface',
 			'OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider',
-			'OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade',
 			'OCP\ICacheFactory',
 			'OCP\AppFramework\Utility\ITimeFactory',
 		],
@@ -117,7 +116,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Db\OpenProjectLinkMapperInterface',
 			'OCA\OpenRegister\Service\Integration\Providers\OpenProjectProvider',
 			'OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter',
-			'OCA\OpenRegister\Service\LinkServiceRuntime',
+			'OCA\OpenRegister\Service\LinkServiceRuntimeInterface',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\CalendarProvider' => [
 			'OCA\OpenRegister\Service\CalendarEventService',
@@ -184,11 +183,12 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCP\IUserSession',
 			'OCA\OpenRegister\Db\TalkLinkMapperInterface',
 		],
+		// The Talk gateway is the second constructor argument and is built from the runtime, so the runtime is read before IL10N.
 		'OCA\OpenRegister\Service\TalkLinkService' => [
 			'OCA\OpenRegister\Db\TalkLinkMapperInterface',
+			'OCA\OpenRegister\Service\LinkServiceRuntimeInterface',
 			'OCP\IL10N',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\LinkServiceRuntime',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\PollsProvider' => [
 			'OCP\IDBConnection',
@@ -204,7 +204,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		],
 		'OCA\OpenRegister\Service\ActivityFilterService' => [
 			'OCP\IDBConnection',
-			'OCA\OpenRegister\Service\LinkServiceRuntime',
+			'OCA\OpenRegister\Service\LinkServiceRuntimeInterface',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\MapsProvider' => [
 			'OCP\IDBConnection',
@@ -216,7 +216,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		'OCA\OpenRegister\Service\MapLinkService' => [
 			'OCA\OpenRegister\Db\MapLinkMapperInterface',
 			'OCP\IURLGenerator',
-			'OCA\OpenRegister\Service\LinkServiceRuntime',
+			'OCA\OpenRegister\Service\LinkServiceRuntimeInterface',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\PhotosProvider' => [
 			'OCP\IDBConnection',
@@ -228,7 +228,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		'OCA\OpenRegister\Service\PhotoLinkService' => [
 			'OCA\OpenRegister\Db\PhotoLinkMapperInterface',
 			'OCP\IURLGenerator',
-			'OCA\OpenRegister\Service\LinkServiceRuntime',
+			'OCA\OpenRegister\Service\LinkServiceRuntimeInterface',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\CollectivesProvider' => [
 			'OCP\IDBConnection',
@@ -252,17 +252,17 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		],
 		'OCA\OpenRegister\Service\CospendLinkService' => [
 			'OCA\OpenRegister\Db\CospendLinkMapperInterface',
-			'OCA\OpenRegister\Service\LinkServiceRuntime',
+			'OCA\OpenRegister\Service\LinkServiceRuntimeInterface',
 			'OCP\IDBConnection',
 		],
 		'OCA\OpenRegister\Service\CollectiveLinkService' => [
 			'OCA\OpenRegister\Db\CollectiveLinkMapperInterface',
-			'OCA\OpenRegister\Service\LinkServiceRuntime',
+			'OCA\OpenRegister\Service\LinkServiceRuntimeInterface',
 			'OCP\IURLGenerator',
 		],
 		'OCA\OpenRegister\Service\AnalyticsLinkService' => [
 			'OCA\OpenRegister\Db\AnalyticsLinkMapperInterface',
-			'OCA\OpenRegister\Service\LinkServiceRuntime',
+			'OCA\OpenRegister\Service\LinkServiceRuntimeInterface',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\TimeProvider' => [
 			'OCP\IDBConnection',
@@ -275,29 +275,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 		'OCA\OpenRegister\Service\TimeTrackerLinkService' => [
 			'OCA\OpenRegister\Db\TimeTrackerLinkMapperInterface',
 			'OCP\IDBConnection',
-			'OCA\OpenRegister\Service\LinkServiceRuntime',
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaDiffService' => [
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner' => [
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaVersioningService' => [
-			'OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface',
-			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
-			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
-			'OCA\OpenRegister\Db\SchemaMapperInterface',
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaRevalidationService' => [
-			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
-			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
-			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\Object\ValidateObject',
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaMigrationService' => [
-			'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner',
-			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
-			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
-			'OCA\OpenRegister\Db\SchemaMapperInterface',
+			'OCA\OpenRegister\Service\LinkServiceRuntimeInterface',
 		],
 		'OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider' => [
 			'OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface',
@@ -321,7 +299,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			}
 		);
 
-		(new ReflectionMethod(IntegrationWiring::class, 'registerBuiltinIntegrationProviders'))->invoke(null, $context);
+		(new ReflectionMethod(IntegrationRegistryFactories::class, 'registerBuiltinIntegrationProviders'))->invoke(new IntegrationRegistryFactories(), $context);
 
 		return $factories;
 	}//end registeredFactories()

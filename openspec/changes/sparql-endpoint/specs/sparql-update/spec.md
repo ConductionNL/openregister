@@ -26,6 +26,12 @@ SPARQL 1.1 Update writes register data the only way anything writes it: through 
 - THEN the request carries `requesttoken` and succeeds
 - @e2e {sparql-page.spec.ts: run an update}
 
+#### Scenario: Each update operation becomes its own node
+- GIVEN a request with `INSERT DATA`, `DELETE DATA`, `DELETE { } INSERT { } WHERE { }`, `LOAD <https://example.org/data.ttl>` and `CLEAR GRAPH ex:g`, separated by `;`
+- WHEN it is parsed
+- THEN it yields InsertData, DeleteData, Modify, Load and Clear in that order
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/PathAndUpdateParserTest.php}
+
 ### Requirement: Triples MUST map onto objects of the named register (REQ-SPU-002)
 
 Inside `GRAPH </api/ld/{register}>` the adapter MUST group triples by subject and classify each subject: an existing thing IRI of the register is an update; a thing IRI in this instance's IRI space not yet present is a create with that uuid; a blank node with an `rdf:type` mapping to a schema of the register is a create with a minted IRI; a skolem IRI or a blank node that is the object of a nested-object property is a nested node of its parent; anything else is refused `foreign_subject`. Predicates MUST map through the predicate map; object terms MUST convert to the property's JSON type; the result MUST be a JSON patch handed to `ObjectService::saveObject`.

@@ -98,6 +98,38 @@ class GeoFeatureCollectionBuilderTest extends TestCase {
 		$this->assertLessThan(2000000, $area);
 	}//end testPolygonAreaIncluded()
 
+	/**
+	 * The area follows the earth's curvature: a 0.0147 by 0.009 degree cell at
+	 * 52.36 N is R^2 * dLon * (sin(lat2) - sin(lat1)) on the sphere, about
+	 * 998,880 m2. Treating degrees as a flat grid would give about 1.64 km2.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-export-polygons-with-area-calculations
+	 */
+	public function testPolygonAreaIsGeodesicNotPlanar(): void {
+		$rows = [
+			[
+				'id' => 11,
+				'grenzen' => [
+					'type' => 'Polygon',
+					'coordinates' => [[[4.90, 52.36], [4.9147, 52.36], [4.9147, 52.369], [4.90, 52.369], [4.90, 52.36]]],
+				],
+			],
+		];
+
+		$radius = 6371008.8;
+		$expected = $radius * $radius * deg2rad(0.0147) * (sin(deg2rad(52.369)) - sin(deg2rad(52.36)));
+
+		$fc = $this->builder->buildFeatureCollection($rows, new FeatureShape(includeArea: true));
+		$this->assertEqualsWithDelta($expected, $fc['features'][0]['properties']['_area_m2'], $expected * 0.001);
+		$this->assertEqualsWithDelta($expected, $this->builder->geodesicAreaM2($rows[0]['grenzen']), $expected * 0.001);
+
+		// The same cell nearer the equator is larger: the area depends on latitude.
+		$equator = ['type' => 'Polygon', 'coordinates' => [[[4.90, 0.0], [4.9147, 0.0], [4.9147, 0.009], [4.90, 0.009], [4.90, 0.0]]]];
+		$this->assertGreaterThan($expected * 1.5, $this->builder->geodesicAreaM2($equator));
+	}//end testPolygonAreaIsGeodesicNotPlanar()
+
 	public function testGeodesicAreaNullForNonPolygon(): void {
 		$this->assertNull($this->builder->geodesicAreaM2(['type' => 'Point', 'coordinates' => [5, 52]]));
 	}//end testGeodesicAreaNullForNonPolygon()

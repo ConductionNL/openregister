@@ -48,6 +48,8 @@ use OCA\OpenRegister\Service\Flow\EventCatalogService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -62,63 +64,62 @@ use OCA\OpenRegister\Service\Case\CasePlanTrigger;
 /**
  * Coverage of CasePlanService over the real machine, cascade, evaluator,
  * authorization and compiler, with the mappers, realiser and object access faked.
- *
- * @covers \OCA\OpenRegister\Service\Case\CasePlanService
- * @covers \OCA\OpenRegister\Service\Case\CasePlanCascade
- * @covers \OCA\OpenRegister\Service\Case\CasePlanStateMachine
- * @covers \OCA\OpenRegister\Service\Case\CasePlanAuthorizationService
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\CaseItemAudit
- * @uses \OCA\OpenRegister\Db\CaseItemAuditMapper
- * @uses \OCA\OpenRegister\Db\CaseItemMapper
- * @uses \OCA\OpenRegister\Event\CaseItemTransitionedEvent
- * @uses \OCA\OpenRegister\Service\Case\CasePlanDefinition
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTransitions
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTree
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryEvaluator
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryOnPart
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryMoment
- * @uses \OCA\OpenRegister\Service\Flow\EventCatalogService
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Case\CasePlanEnsurer
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Case\AppPlanWrite
- * @uses \OCA\OpenRegister\Service\Case\CaseAdHocAttachment
- * @uses \OCA\OpenRegister\Service\Case\CaseAdHocRequest
- * @uses \OCA\OpenRegister\Service\Case\CaseAnchor
- * @uses \OCA\OpenRegister\Service\Case\CaseCascadeReaders
- * @uses \OCA\OpenRegister\Service\Case\CaseCascadeRun
- * @uses \OCA\OpenRegister\Service\Case\CaseCascadeStep
- * @uses \OCA\OpenRegister\Service\Case\CaseDefinitionNode
- * @uses \OCA\OpenRegister\Service\Case\CaseItemMove
- * @uses \OCA\OpenRegister\Service\Case\CaseItemTransition
- * @uses \OCA\OpenRegister\Service\Case\CasePassState
- * @uses \OCA\OpenRegister\Service\Case\CasePlanAct
- * @uses \OCA\OpenRegister\Service\Case\CasePlanAnchorAccess
- * @uses \OCA\OpenRegister\Service\Case\CasePlanBringOver
- * @uses \OCA\OpenRegister\Service\Case\CasePlanCreation
- * @uses \OCA\OpenRegister\Service\Case\CasePlanInsertion
- * @uses \OCA\OpenRegister\Service\Case\CasePlanMechanics
- * @uses \OCA\OpenRegister\Service\Case\CasePlanMove
- * @uses \OCA\OpenRegister\Service\Case\CasePlanPlacement
- * @uses \OCA\OpenRegister\Service\Case\CasePlanProvenance
- * @uses \OCA\OpenRegister\Service\Case\CasePlanStore
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTrigger
- * @uses \OCA\OpenRegister\Service\Case\CasePlanValidation
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryOccasion
- * @uses \OCA\OpenRegister\Service\Case\CaseStateChange
- * @uses \OCA\OpenRegister\Service\Case\CaseStepCause
- * @uses \OCA\OpenRegister\Service\Case\CaseTransitionCause
- * @uses \OCA\OpenRegister\Service\Case\CaseTransitionEffects
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
- * @uses \OCA\OpenRegister\Service\Case\CaseCompletion
- * @uses \OCA\OpenRegister\Service\Case\CaseEnsureRun
- * @uses \OCA\OpenRegister\Service\Case\CaseEnsuredHistory
- * @uses \OCA\OpenRegister\Service\Case\CaseItemsEnsureRequest
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanCascade::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanStateMachine::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanAuthorizationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemAuditMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Event\CaseItemTransitionedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTransitions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryOnPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EventCatalogService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanEnsurer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\AppPlanWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAdHocAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAdHocRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCascadeReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCascadeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCascadeStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseDefinitionNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseItemMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseItemTransition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePassState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanAnchorAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanBringOver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanCreation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanInsertion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanMechanics::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanValidation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryOccasion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseStateChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseStepCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseTransitionCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseTransitionEffects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCompletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseEnsureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseEnsuredHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseItemsEnsureRequest::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CasePlanServiceTest extends TestCase {
 
 	/**
@@ -774,9 +775,7 @@ class CasePlanServiceTest extends TestCase {
 	 */
 	public function testEnsureItemsBringsAPlanOverAsTheApp(): void {
 		$result = $this->service()->ensureItems(
-			objectUuid: CaseFixtures::OBJECT,
-			registerId: 1,
-			schemaId: 1,
+			anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1),
 			definition: CasePlanEnsurerTest::migrated(),
 			history: [],
 			app: 'dossiq'
@@ -788,7 +787,7 @@ class CasePlanServiceTest extends TestCase {
 		$this->assertSame('system:dossiq', $this->audits->findForItem(1)[0]->getActor());
 
 		$this->expectException(CaseValidationException::class);
-		$this->service()->ensureItems(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1, definition: CasePlanEnsurerTest::migrated(), history: [], app: 'Not An App');
+		$this->service()->ensureItems(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanEnsurerTest::migrated(), history: [], app: 'Not An App');
 	}//end testEnsureItemsBringsAPlanOverAsTheApp()
 	/**
 	 * An enforcing expiry terminates the item through the one transition

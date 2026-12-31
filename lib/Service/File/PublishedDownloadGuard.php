@@ -130,7 +130,7 @@ class PublishedDownloadGuard {
 		}
 
 		try {
-			$this->service->recordMismatch(object: $object, record: $mismatch['record'], current: $mismatch['current']);
+			$this->service->recordMismatch(object: $object, mismatch: ['record' => $mismatch['record'], 'current' => $mismatch['current']]);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[PublishedDownloadGuard] The mismatch could not be written to the audit trail: ' . $e->getMessage(),
