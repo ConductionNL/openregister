@@ -3073,3 +3073,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T11:33:26Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T11:44:45Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2026-12-31T11:58:37Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T12:29:38Z bb-3 end ConductionNL/launchpad#4750 PR #5354 open; reviewed openregister#23113,#23123,#23122, launchpad#5352, design-system#1661 (approved), launchpad#5353 unclaimed after a refused post
+2026-12-31T12:29:38Z bb-3 run-end 39m reason:other: queue and assigned story worked, next slice not started stories:ConductionNL/launchpad#4750
