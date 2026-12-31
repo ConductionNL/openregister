@@ -1548,4 +1548,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T23:09:22Z ag-6 end ConductionNL/integriq#5873 Approvals pair PR integriq#6229 opened; reviewed openregister#23315 (APPROVE); hermiq#3250 relabelled in-review
 - 2026-12-31T23:09:22Z ag-6 run-end 30m reason:other: review post and auto-merge each refused once by safety check, slice PR up stories:ConductionNL/integriq#5873
 2026-12-31T23:04:06Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T23:12:00Z ag-6 run-end 27m reason:other: no untested Flow class left for a coverage slice; one review post and auto-merge refused by safety check, one APPROVE refused for lack of the skill marker stories:ConductionNL/integriq#5873
 2026-12-31T23:11:05Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T23:23:09Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
