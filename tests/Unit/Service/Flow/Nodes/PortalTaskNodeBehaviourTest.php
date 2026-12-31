@@ -43,6 +43,7 @@ use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -70,7 +71,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\EveryItemField::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeFormField::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode::class)]
 class PortalTaskNodeBehaviourTest extends TestCase {
