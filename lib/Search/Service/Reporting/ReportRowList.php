@@ -37,6 +37,8 @@ use InvalidArgumentException;
  *
  * With `items` naming a list field, the section has one row per item of that
  * list inside each object instead of one per object (see `ReportRowItems`).
+ * A column `{field, last, otherwise}` shows a field of the last entry of the
+ * list in `field` (see `ReportLastItem`).
  *
  * @category Service
  * @package  OCA\OpenRegister\Search\Service\Reporting
@@ -53,7 +55,7 @@ final class ReportRowList {
 	/**
 	 * The columns, each with a title and either a field or a classifier.
 	 *
-	 * @var array<int, array{title: string, field: string|null, classifier: ReportClassifier|null, object?: bool}>
+	 * @var array<int, array{title: string, field: string|null, classifier: ReportClassifier|null, object?: bool, last?: ReportLastItem}>
 	 */
 	private array $columns = [];
 
@@ -133,7 +135,7 @@ final class ReportRowList {
 	 * @param mixed   $column The column.
 	 * @param integer $index  Its position, for the refusal.
 	 *
-	 * @return array{title: string, field: string|null, classifier: ReportClassifier|null, object?: bool}
+	 * @return array{title: string, field: string|null, classifier: ReportClassifier|null, object?: bool, last?: ReportLastItem}
 	 *
 	 * @throws InvalidArgumentException When it names no field and no rules.
 	 */
@@ -153,9 +155,13 @@ final class ReportRowList {
 	/**
 	 * A column that shows a field: a field name, `{field, title}`, or `{object, title}` for a field of the object an item sits in.
 	 *
+	 * With `last` it shows a field of the last entry of the list in that field.
+	 *
 	 * @param mixed $column The column.
 	 *
-	 * @return array{title: string, field: string, classifier: null, object: bool}|null Null when it names no field.
+	 * @return array{title: string, field: string, classifier: null, object: bool, last: ReportLastItem}|null Null when it names no field.
+	 *
+	 * @throws InvalidArgumentException When its `last` or `otherwise` is malformed.
 	 */
 	private static function fieldColumn(mixed $column): ?array {
 		$field = $column;
@@ -169,7 +175,9 @@ final class ReportRowList {
 			return null;
 		}
 
-		return ['title' => (string) $title, 'field' => $field, 'classifier' => null, 'object' => self::namesObjectField(column: $column)];
+		$options = ['object' => self::namesObjectField(column: $column), 'last' => new ReportLastItem(column: $column)];
+
+		return ['title' => (string) $title, 'field' => $field, 'classifier' => null] + $options;
 	}//end fieldColumn()
 
 	/**
@@ -345,7 +353,7 @@ final class ReportRowList {
 				continue;
 			}
 
-			$cells[] = self::cell(value: $this->itemRows->valueOf(row: $object, column: $column));
+			$cells[] = self::cell(value: $column['last']->valueOf(list: $this->itemRows->valueOf(row: $object, column: $column)));
 		}
 
 		return $cells;
