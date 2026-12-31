@@ -44,7 +44,7 @@ final class ObjectServiceRefusedPropertiesTest extends TestCase {
 	 */
 	private function service(?Schema $schema=null): ObjectService {
 		$service      = (new ReflectionClass(ObjectService::class))->newInstanceWithoutConstructor();
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		(new ReflectionProperty(ObjectService::class, 'logger'))->setValue($service, $this->logger);
 		(new ReflectionProperty(ObjectService::class, 'currentSchema'))->setValue($service, $schema);
 
@@ -90,12 +90,12 @@ final class ObjectServiceRefusedPropertiesTest extends TestCase {
 		$service = $this->service();
 
 		$this->assertSame(
-			'Cannot write lens property: a',
-			$this->call($service, 'describeRefusedProperties', [['a'], 'write lens'])
+			expected: 'Cannot write lens property: a',
+			actual: $this->call(service: $service, method: 'describeRefusedProperties', args: [['a'], 'write lens'])
 		);
 		$this->assertSame(
-			'Cannot change immutable properties: a, b',
-			$this->call($service, 'describeViolations', [[['property' => 'a'], ['property' => 'b']], 'change immutable'])
+			expected: 'Cannot change immutable properties: a, b',
+			actual: $this->call(service: $service, method: 'describeViolations', args: [[['property' => 'a'], ['property' => 'b']], 'change immutable'])
 		);
 	}//end testTheRefusalNamesOneOrSeveralProperties()
 
@@ -105,17 +105,17 @@ final class ObjectServiceRefusedPropertiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWriteNamingLensPropertiesIsRefusedAndLogged(): void {
-		$service = $this->service(schema: $this->schemaWithLenses(['ownerName', 'ownerCity']));
+		$service = $this->service(schema: $this->schemaWithLenses(names: ['ownerName', 'ownerCity']));
 		$this->logger->expects($this->once())->method('info')->with(
 			'[ObjectService] lens write refused',
-			$this->callback(static fn (array $context): bool => $context['schemaId'] === 7 && $context['properties'] === ['ownerName', 'ownerCity'])
+			$this->callback(callback: static fn (array $context): bool => $context['schemaId'] === 7 && $context['properties'] === ['ownerName', 'ownerCity'])
 		);
 
-		$this->expectException(ValidationException::class);
+		$this->expectException(exception: ValidationException::class);
 		$this->expectExceptionMessage(
-			'Cannot write lens properties: ownerName, ownerCity. A lens reads a referenced record and is never stored.'
+			message: 'Cannot write lens properties: ownerName, ownerCity. A lens reads a referenced record and is never stored.'
 		);
-		$this->call($service, 'enforceLensesAreReadOnly', [['ownerName' => 'x', 'ownerCity' => 'y', 'title' => 't']]);
+		$this->call(service: $service, method: 'enforceLensesAreReadOnly', args: [['ownerName' => 'x', 'ownerCity' => 'y', 'title' => 't']]);
 	}//end testAWriteNamingLensPropertiesIsRefusedAndLogged()
 
 	/**
@@ -124,9 +124,9 @@ final class ObjectServiceRefusedPropertiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWriteWithoutLensPropertiesPasses(): void {
-		$service = $this->service(schema: $this->schemaWithLenses(['ownerName']));
+		$service = $this->service(schema: $this->schemaWithLenses(names: ['ownerName']));
 		$this->logger->expects($this->never())->method('info');
 
-		$this->assertNull($this->call($service, 'enforceLensesAreReadOnly', [['title' => 't']]));
+		$this->assertNull(actual: $this->call(service: $service, method: 'enforceLensesAreReadOnly', args: [['title' => 't']]));
 	}//end testAWriteWithoutLensPropertiesPasses()
 }//end class
