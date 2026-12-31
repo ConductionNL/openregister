@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixExport;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixExporter;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixProvenance;
+use OCA\OpenRegister\Service\Authorization\PermissionMatrixScope;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixSubjects;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -113,8 +114,7 @@ final class PermissionsAuditMatrix {
 			generatedAt: $this->time->getDateTime()->format(DATE_ATOM),
 			generatedBy: (string)$this->userSession->getUser()?->getUID(),
 			instanceId: $this->config->getSystemValueString('instanceid', ''),
-			level: $level,
-			denyEnforcement: $denyEnforcement
+			scope: new PermissionMatrixScope(level: $level, denyEnforcement: $denyEnforcement)
 		);
 	}//end provenance()
 

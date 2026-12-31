@@ -18,16 +18,16 @@ use OCA\OpenRegister\Service\Flow\Timer\CalendarSpan;
 use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use OCA\OpenRegister\Service\Flow\Timer\SlaDayWalk;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\SlaDayWalk
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\CalendarSpan
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\SlaAddition
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\MomentShift
- */
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarSpan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaAddition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDayWalk::class)]
 final class SlaDayWalkTest extends TestCase {
 
 	/**

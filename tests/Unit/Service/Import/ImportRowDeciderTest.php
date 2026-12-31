@@ -35,27 +35,27 @@ use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\ImportRowDecider
- * @uses   \OCA\OpenRegister\Service\Import\ImportRun
- * @uses   \OCA\OpenRegister\Service\Import\ImportDestination
- * @uses   \OCA\OpenRegister\Service\Import\ImportPreviewMatching
- * @uses   \OCA\OpenRegister\Service\Import\ImportPreviewTargets
- * @uses   \OCA\OpenRegister\Service\Import\ImportRowPayload
- * @uses   \OCA\OpenRegister\Service\Import\ImportRowFrame
- * @uses   \OCA\OpenRegister\Service\Import\ConflictPolicy
- * @uses   \OCA\OpenRegister\Service\Import\Provenance
- * @uses   \OCA\OpenRegister\Service\Import\RowImportTarget
- * @uses   \OCA\OpenRegister\Service\Import\MatchResolver
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchQuery
- * @uses   \OCA\OpenRegister\Db\ImportPreview
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportDestination::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportPreviewMatching::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportPreviewTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportRowPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportRowFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ConflictPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\Provenance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RowImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\MatchResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreview::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Import\ImportRowDecider::class)]
 class ImportRowDeciderTest extends TestCase {
 
 	/**

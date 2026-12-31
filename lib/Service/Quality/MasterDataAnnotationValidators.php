@@ -63,7 +63,7 @@ final class MasterDataAnnotationValidators {
 	 *
 	 * @return MergeAnnotationValidatorInterface A new validator.
 	 *
-	 * @spec openspec/changes/archive/2026-07-03-mdm-merge-engine/tasks.md#1.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public static function merge(): MergeAnnotationValidatorInterface {
 		return new MergeAnnotationValidator();

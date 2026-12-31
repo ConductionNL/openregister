@@ -25,16 +25,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Flow;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\Flow\FlowViewer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who may see, edit and run a flow: the owner always; a share grants reading, and running only when it says so; an
  * unowned flow is seen and edited only by a viewer allowed to see unowned flows, and never run.
- *
- * @covers \OCA\OpenRegister\Db\Flow\FlowViewer
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\Flow\FlowShares
  */
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowShares::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Flow\FlowViewer::class)]
 class FlowViewerTest extends TestCase {
 
 	/**

@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
  */
 
 declare(strict_types=1);

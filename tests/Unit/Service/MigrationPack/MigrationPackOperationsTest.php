@@ -36,22 +36,24 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\MigrationPack\MigrationPackOperations
- * @uses   \OCA\OpenRegister\Controller\Support\MigrationPacksControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Service\MigrationPack\PackRevision
- * @uses   \OCA\OpenRegister\Service\MigrationPack\MigrationPackImportResult
- * @uses   \OCA\OpenRegister\Exception\MigrationPackRequestException
- * @uses   \OCA\OpenRegister\Exception\MigrationPackRefusedException
  *
  * @spec openspec/specs/migration-mapping-packs/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Controller\Support\MigrationPacksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\PackRevision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\MigrationPackImportResult::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\MigrationPackRequestException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\MigrationPackRefusedException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MigrationPack\MigrationPackOperations::class)]
 final class MigrationPackOperationsTest extends TestCase {
 
 	/**

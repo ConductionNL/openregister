@@ -1,4 +1,4 @@
-/**
+/*!
  * RemoveUserDialog: shown only on request, names the user, locks while the
  * removal runs, and hands cancel / confirm back to its parent.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import RemoveUserDialog from './RemoveUserDialog.vue'
 

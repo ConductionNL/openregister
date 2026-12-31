@@ -43,7 +43,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(MagicListRequest::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(ObjectListRequest::class)]
-#[UsesClass(ObjectSelection::class)]
 #[UsesClass(ReadScope::class)]
 #[UsesClass(RegisterSchema::class)]
 #[UsesClass(Register::class)]
@@ -99,7 +98,7 @@ final class GetObjectTableListingTest extends TestCase
         $schema   = new Schema();
         $request  = new ObjectListRequest(query: self::query(), scope: new ReadScope(register: $register, schema: $schema));
 
-        $rows = $this->listing()->list(request: $request, rbac: true, multitenancy: true);
+        $rows = $this->listing()->list(request: $request, posture: ['_rbac' => true, '_multitenancy' => true]);
 
         $this->assertSame([['id' => 'a'], ['id' => 'b']], $rows);
         $this->assertInstanceOf(RegisterSchema::class, $this->seen->table);
@@ -114,10 +113,12 @@ final class GetObjectTableListingTest extends TestCase
      */
     public function testAnOpenRegisterOrSchemaListsWithoutATable(): void
     {
-        $this->listing()->list(request: new ObjectListRequest(scope: new ReadScope(schema: new Schema())), rbac: true, multitenancy: true);
+        $openRegister = new ObjectListRequest(scope: new ReadScope(schema: new Schema()));
+        $this->listing()->list(request: $openRegister, posture: ['_rbac' => true, '_multitenancy' => true]);
         $this->assertNull($this->seen->table);
 
-        $this->listing()->list(request: new ObjectListRequest(scope: new ReadScope(register: new Register())), rbac: true, multitenancy: true);
+        $openSchema = new ObjectListRequest(scope: new ReadScope(register: new Register()));
+        $this->listing()->list(request: $openSchema, posture: ['_rbac' => true, '_multitenancy' => true]);
         $this->assertNull($this->seen->table);
     }//end testAnOpenRegisterOrSchemaListsWithoutATable()
 
@@ -128,7 +129,7 @@ final class GetObjectTableListingTest extends TestCase
      */
     public function testThePostureIsThreadedIntoTheFilters(): void
     {
-        $this->listing()->list(request: new ObjectListRequest(query: self::query()), rbac: false, multitenancy: true);
+        $this->listing()->list(request: new ObjectListRequest(query: self::query()), posture: ['_rbac' => false, '_multitenancy' => true]);
 
         $query = $this->seen->query;
         $this->assertSame(['status' => 'open', '_rbac' => false, '_multitenancy' => true], $query->filters);
@@ -146,7 +147,7 @@ final class GetObjectTableListingTest extends TestCase
     public function testThePostureOverridesFilterKeysOfTheSameName(): void
     {
         $query = new ListQuery(filters: ['_rbac' => true, '_multitenancy' => true]);
-        $this->listing()->list(request: new ObjectListRequest(query: $query), rbac: false, multitenancy: false);
+        $this->listing()->list(request: new ObjectListRequest(query: $query), posture: ['_rbac' => false, '_multitenancy' => false]);
 
         $this->assertSame(['_rbac' => false, '_multitenancy' => false], $this->seen->query->filters);
     }//end testThePostureOverridesFilterKeysOfTheSameName()
@@ -159,7 +160,7 @@ final class GetObjectTableListingTest extends TestCase
     public function testTheSelectionIsPassedOn(): void
     {
         $request = new ObjectListRequest(selection: new ObjectSelection(ids: ['u1', 'u2'], uses: 'u9'));
-        $this->listing()->list(request: $request, rbac: true, multitenancy: true);
+        $this->listing()->list(request: $request, posture: ['_rbac' => true, '_multitenancy' => true]);
 
         $this->assertSame(['u1', 'u2'], $this->seen->ids);
         $this->assertSame('u9', $this->seen->uses);

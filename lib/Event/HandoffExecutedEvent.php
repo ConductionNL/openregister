@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Event;
 
-use OCA\OpenRegister\Service\Handoff\HandoffRequest;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
 use OCP\EventDispatcher\Event;
 
 /**

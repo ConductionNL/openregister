@@ -26,20 +26,22 @@ use OCA\OpenRegister\Service\Flow\FlowDeadEnd;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndGate;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\FlowDeadEndGate
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDeadEnd
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDeadEndSteps
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDeadEndVerdict
- * @uses   \OCA\OpenRegister\Db\Flow
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEnd::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEndSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEndVerdict::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowDeadEndGate::class)]
 class FlowDeadEndGateTest extends TestCase {
 
 	/**

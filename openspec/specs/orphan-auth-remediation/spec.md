@@ -53,7 +53,9 @@ identified (route/job + the executing check) before deletion.
 
 #### Scenario: Audit-log ownership is enforced on the live path after the duplicate is removed
 - **WHEN** a non-matching register/schema is supplied for an object id to the audit-trail endpoint
-- **THEN** `LogService::getLogs()` MUST reject it with an `InvalidArgumentException` (register/schema mismatch), and the endpoint MUST remain `requireAdmin()`-gated — independently of any `AuditHandler` method
+- **THEN** `LogService::getLogs()` MUST refuse the object as not found (`DoesNotExistException`, because it looks the object up within the supplied register and schema through `findInRegisterSchemaTable()`) and MUST read no audit rows; the answer MUST NOT reveal that the object exists in another register or schema
+- **AND** the endpoint MUST remain `requireAdmin()`-gated — independently of any `AuditHandler` method
+- @e2e exclude {the refusal is a service-level lookup; its proof is `LogServiceTest::testGetLogsRefusesAnObjectOfAnotherSchemaAsNotFound`}
 
 #### Scenario: Legal-hold destruction guard survives removal of the pre-flight duplicate
 - **WHEN** an object acquires an active legal hold after being placed on an approved destruction list

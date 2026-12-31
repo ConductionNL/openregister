@@ -84,7 +84,7 @@ final class ActivityFeedReaderTest extends TestCase
      */
     private function reader(?string $effective='internal', bool $mayManage=false): ActivityFeedReader
     {
-        $objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+        $objects = $this->createMock(type: ObjectOperationsInterface::class);
         $objects->expects($this->once())->method('setRegister')->with('3');
         $objects->expects($this->once())->method('setSchema')->with('7');
         $objects->expects($this->once())->method('setObject')->with('42');
@@ -98,7 +98,7 @@ final class ActivityFeedReaderTest extends TestCase
             }
         );
 
-        $feed = $this->createMock(originalClassName: ActivityFeedService::class);
+        $feed = $this->createMock(type: ActivityFeedService::class);
         $feed->method('page')->willReturnCallback(
             function (ActivityFeedObject $object, ActivityFeedOptions $options): array {
                 $this->feedCall = [$object, $options];
@@ -106,7 +106,7 @@ final class ActivityFeedReaderTest extends TestCase
             }
         );
 
-        $visibility = $this->createMock(originalClassName: ObjectTimelineInterface::class);
+        $visibility = $this->createMock(type: ObjectTimelineInterface::class);
         $visibility->method('effectiveFilter')->willReturnCallback(
             function (?ObjectEntity $object, ?string $requested) use ($effective): ?string {
                 $this->requested[] = $requested;

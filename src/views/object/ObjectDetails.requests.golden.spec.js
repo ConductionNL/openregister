@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the object detail view's relation and audit trail requests: what the
  * view asks the store for, with which page, and its loading flags and
  * starting state.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ObjectDetails from './ObjectDetails.vue'
 import { objectStore } from '../../store/store.js'
 

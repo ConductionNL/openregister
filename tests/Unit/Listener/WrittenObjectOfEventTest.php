@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCA\OpenRegister\Service\Object\FacetCacheVersion;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -51,7 +52,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Listener\AnnotationNotificationListener::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\NotificationTrigger::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\FacetCacheInvalidationListener::class)]
-#[CoversClass(\OCA\OpenRegister\Listener\WrittenObjectOfEvent::class)]
+#[CoversTrait(\OCA\OpenRegister\Listener\WrittenObjectOfEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
@@ -63,6 +64,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionActor::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 class WrittenObjectOfEventTest extends TestCase {
 
 	/**

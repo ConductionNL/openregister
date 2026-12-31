@@ -55,10 +55,10 @@ final class SwitchNodeTest extends TestCase
      */
     protected function setUp(): void
     {
-        $l10n = $this->createMock(originalClassName: IL10N::class);
+        $l10n = $this->createMock(type: IL10N::class);
         $l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:'.$text);
 
-        $urls = $this->createMock(originalClassName: IURLGenerator::class);
+        $urls = $this->createMock(type: IURLGenerator::class);
         $urls->method('imagePath')->willReturnCallback(
             static fn (string $app, string $image): string => '/'.$app.'/img/'.$image
         );

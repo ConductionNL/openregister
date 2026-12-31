@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationRule;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,10 +32,10 @@ use PHPUnit\Framework\TestCase;
  * attach writes through) fails the save and keeps the stored configuration, rather
  * than nulling the whole configuration with no error.
  *
- * @covers \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 class ShaclLenientSaveTest extends TestCase
 {
 

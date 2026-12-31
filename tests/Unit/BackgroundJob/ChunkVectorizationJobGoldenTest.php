@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ChunkVectorizationJobGoldenTest extends TestCase
 {
     use RegistersContainerServices;
@@ -305,7 +306,7 @@ class ChunkVectorizationJobGoldenTest extends TestCase
         $this->registerService(
             VectorIndexInterface::class,
             fn () => new ChunkVectorIndex(
-                vectorization: $this->createMock(originalClassName: VectorizationServiceInterface::class),
+                vectorization: $this->createMock(type: VectorizationServiceInterface::class),
                 vectors: new ChunkVectorFactory(),
                 storage: $storage
             )

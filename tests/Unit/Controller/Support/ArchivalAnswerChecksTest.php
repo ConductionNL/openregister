@@ -23,9 +23,6 @@ use OCA\OpenRegister\Controller\Support\ArchivalAnswerChecks;
 use OCA\OpenRegister\Controller\Support\ArchivalAnswerRequest;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalDecisions;
-use OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes;
-use OCA\OpenRegister\Controller\Support\ArchivalReview;
-use OCA\OpenRegister\Controller\Support\ArchivalDestruction;
 use OCA\OpenRegister\Controller\Support\ArchivalMappers;
 use OCA\OpenRegister\Controller\Support\ArchivalNomination;
 use OCA\OpenRegister\Controller\Support\ArchivalReviewAnswer;
@@ -76,18 +73,7 @@ class ArchivalAnswerChecksTest extends TestCase
                     auditMapper: $this->createMock(AuditTrailMapper::class),
                     schemaMapper: $this->createMock(SchemaMapperInterface::class)
                 ),
-                decisions: new ArchivalDecisions(
-                    destruction: new ArchivalDestruction(
-                    	destructionService: $this->createMock(DestructionServiceInterface::class),
-                    	legalHoldService: $this->createMock(LegalHoldServiceInterface::class)
-                    ),
-                    review: new ArchivalReview(
-                    	outcomes: new ArchivalReviewOutcomes(
-                    		reviews: $this->reviews,
-                    		outcomes: $this->createMock(ReviewOutcomeServiceInterface::class)
-                    	)
-                    )
-                ),
+                decisions: new ArchivalDecisions(destruction: new \OCA\OpenRegister\Controller\Support\ArchivalDestruction(destructionService: $this->createMock(DestructionServiceInterface::class), legalHoldService: $this->createMock(LegalHoldServiceInterface::class)), review: new \OCA\OpenRegister\Controller\Support\ArchivalReview(outcomes: new \OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes(reviews: $this->reviews, outcomes: $this->createMock(ReviewOutcomeServiceInterface::class)))),
                 nomination: new ArchivalNomination(
                     nominations: $this->createMock(ArchivalNominationServiceInterface::class),
                     creator: $this->createMock(DestructionListCreatorInterface::class)
@@ -175,7 +161,7 @@ class ArchivalAnswerChecksTest extends TestCase
     {
         $conflicts = [['uuid' => 'linked-1']];
         $this->reviews->expects(self::once())->method('assertConflictsAcknowledged')
-            ->with('entry-3', 'destroy', true)->willReturn($conflicts);
+            ->with('entry-3', ['answer' => 'destroy', 'acknowledged' => true])->willReturn($conflicts);
 
         self::assertSame($conflicts, $this->checks->acknowledgedConflicts($this->target(), $this->asked('destroy', true)));
     }
@@ -183,7 +169,7 @@ class ArchivalAnswerChecksTest extends TestCase
     public function testUnacknowledgedConflictsAreA422ListingThem(): void
     {
         $this->reviews->expects(self::once())->method('assertConflictsAcknowledged')
-            ->with('entry-3', 'destroy', false)
+            ->with('entry-3', ['answer' => 'destroy', 'acknowledged' => false])
             ->willThrowException(new LinkConflictsNotAcknowledgedException(conflicts: [['uuid' => 'linked-1']], truncated: true));
 
         $response = $this->checks->acknowledgedConflicts($this->target(), $this->asked('destroy', false));

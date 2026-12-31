@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * The enabling bookkeeping of the calendar triggers.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class FlowCalendarEnabling {
 	/**
@@ -86,7 +86,7 @@ class FlowCalendarEnabling {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
 	 */
 	public function skippedBeforeEnabling(string $flowUuid, string $nodeId): int {
 		return (int)$this->appConfig->getValueString(self::APP_ID, self::SKIPPED_KEY . $this->key(flowUuid: $flowUuid, nodeId: $nodeId), '0');
@@ -99,7 +99,7 @@ class FlowCalendarEnabling {
 	 *
 	 * @return array<string, array{flow: Flow, node: array<string, mixed>, enabledAt: int}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function noteEnabling(DateTimeInterface $now): array {
 		$enabled = [];
@@ -185,7 +185,7 @@ class FlowCalendarEnabling {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
 	 */
 	public function countSkipped(FlowMoment $moment): void {
 		$key     = $this->key(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId());
@@ -201,7 +201,7 @@ class FlowCalendarEnabling {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function key(string $flowUuid, string $nodeId): string {
 		return md5($flowUuid . '|' . $nodeId);

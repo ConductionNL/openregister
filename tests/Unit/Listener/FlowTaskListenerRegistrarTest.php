@@ -35,6 +35,7 @@ use OCA\OpenRegister\Listener\FlowRunLockReleaseListener;
 use OCA\OpenRegister\Listener\FlowTaskListenerRegistrar;
 use OCA\OpenRegister\Listener\FlowTimerSubjectTerminalListener;
 use OCA\OpenRegister\Listener\FlowTriggerListener;
+use OCA\OpenRegister\Listener\LifecycleScheduleListener;
 use OCA\OpenRegister\Listener\ObjectChangeListener;
 use OCA\OpenRegister\Listener\PortalTaskReminderListener;
 use OCA\OpenRegister\Listener\TaskAbsenceListener;
@@ -116,6 +117,9 @@ final class FlowTaskListenerRegistrarTest extends TestCase {
 			[ObjectCreatedEvent::class, ApplicationPublishListener::class],
 			[ObjectUpdatedEvent::class, ApplicationPublishListener::class],
 			[ObjectDeletedEvent::class, ApplicationPublishListener::class],
+			[ObjectCreatedEvent::class, LifecycleScheduleListener::class],
+			[ObjectUpdatedEvent::class, LifecycleScheduleListener::class],
+			[ObjectDeletedEvent::class, LifecycleScheduleListener::class],
 		];
 
 		$cases = [];

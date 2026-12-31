@@ -39,8 +39,8 @@ final class RequestMetricSourcesTest extends TestCase {
 	 * @return void
 	 */
 	public function testItCarriesTheRequestAndAlertProvidersInTheirOwnSlots(): void {
-		$requests = $this->createMock(originalClassName: RequestMetricsProvider::class);
-		$alerts   = $this->createMock(originalClassName: RequestAlertMetricsProvider::class);
+		$requests = $this->createMock(type: RequestMetricsProvider::class);
+		$alerts   = $this->createMock(type: RequestAlertMetricsProvider::class);
 
 		$sources = new RequestMetricSources(requests: $requests, alerts: $alerts);
 
@@ -56,11 +56,11 @@ final class RequestMetricSourcesTest extends TestCase {
 	 */
 	public function testTheProvidersCannotBeReplaced(): void {
 		$sources = new RequestMetricSources(
-			requests: $this->createMock(originalClassName: RequestMetricsProvider::class),
-			alerts: $this->createMock(originalClassName: RequestAlertMetricsProvider::class)
+			requests: $this->createMock(type: RequestMetricsProvider::class),
+			alerts: $this->createMock(type: RequestAlertMetricsProvider::class)
 		);
 
 		$this->expectException(exception: Error::class);
-		$sources->requests = $this->createMock(originalClassName: RequestMetricsProvider::class);
+		$sources->requests = $this->createMock(type: RequestMetricsProvider::class);
 	}//end testTheProvidersCannotBeReplaced()
 }//end class

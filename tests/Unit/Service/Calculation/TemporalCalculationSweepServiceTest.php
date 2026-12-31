@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -391,7 +391,7 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function testALargeTableStopsAtThePageBudgetAndStoresTheCursor(): void {
 		$this->schemaMapper->method('findAll')->willReturn([$this->dsarSchema()]);
@@ -419,7 +419,7 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function testTheNextRunContinuesWhereTheLastStopped(): void {
 		$this->schemaMapper->method('findAll')->willReturn([$this->dsarSchema()]);

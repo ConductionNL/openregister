@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The mappings table is created with its columns and lookup indexes when absent, and left alone when present.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260106000000
  */
 class Version1Date20260106000000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;

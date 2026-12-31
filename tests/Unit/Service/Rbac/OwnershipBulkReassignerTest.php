@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -84,8 +85,9 @@ final class OwnershipBulkReassignerTest extends TestCase {
 	}
 
 	private function records(string ...$found): void {
-		$this->magic->method('findAcrossAllSources')->willReturnCallback(
-			function (string $identifier) use ($found): array {
+		$this->magic->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find) use ($found): array {
+				$identifier = (string)$find->identifier;
 				$object = new ObjectEntity();
 				$object->setUuid($identifier);
 				if (in_array($identifier, $found, true) === false) {

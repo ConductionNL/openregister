@@ -76,8 +76,7 @@ final class SharePrincipalRepair {
 					continue;
 				}
 
-				$report['checked']++;
-				$this->repairOne(object: $object, write: $write, report: $report);
+				$report = self::merged(report: $report, outcome: $this->repairOne(object: $object, write: $write));
 			}
 
 			$offset += self::PAGE_SIZE;
@@ -103,25 +102,47 @@ final class SharePrincipalRepair {
 	}//end isStale()
 
 	/**
-	 * Rewrite one object when its lists are stale, recording a failure by uuid.
+	 * Check one object and rewrite it when its lists are stale.
 	 *
-	 * @param ObjectEntity                                                   $object The stored object.
-	 * @param Closure(ObjectEntity, array): void                             $write  Writes the corrected data.
-	 * @param array{checked: int, repaired: int, failed: array<int, string>} $report The report, updated in place.
+	 * @param ObjectEntity                       $object The stored object.
+	 * @param Closure(ObjectEntity, array): void $write  Writes the corrected data.
 	 *
-	 * @return void
+	 * @return array{checked: int, repaired: int, failed: array<int, string>} This object's share of the report.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
 	 */
-	private function repairOne(ObjectEntity $object, Closure $write, array &$report): void {
-		$data = $object->getObject();
+	private function repairOne(ObjectEntity $object, Closure $write): array {
+		$outcome = ['checked' => 1, 'repaired' => 0, 'failed' => []];
+		$data    = $object->getObject();
 		if ($this->isStale(data: $data) === false) {
-			return;
+			return $outcome;
 		}
 
 		try {
 			$write($object, $this->deriver->apply(object: $data));
-			$report['repaired']++;
+			$outcome['repaired'] = 1;
 		} catch (Throwable) {
-			$report['failed'][] = (string)$object->getUuid();
+			$outcome['failed'][] = (string)$object->getUuid();
 		}
+
+		return $outcome;
 	}//end repairOne()
+
+	/**
+	 * Add one object's outcome to the report.
+	 *
+	 * @param array{checked: int, repaired: int, failed: array<int, string>} $report  The report so far.
+	 * @param array{checked: int, repaired: int, failed: array<int, string>} $outcome One object's outcome.
+	 *
+	 * @return array{checked: int, repaired: int, failed: array<int, string>} The report with the outcome added.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 */
+	private static function merged(array $report, array $outcome): array {
+		return [
+			'checked'  => ($report['checked'] + $outcome['checked']),
+			'repaired' => ($report['repaired'] + $outcome['repaired']),
+			'failed'   => array_merge($report['failed'], $outcome['failed']),
+		];
+	}//end merged()
 }//end class

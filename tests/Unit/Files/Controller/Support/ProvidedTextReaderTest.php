@@ -39,7 +39,7 @@ class ProvidedTextReaderTest extends TestCase {
 	 * @return IRequest The request.
 	 */
 	private function requestWith(array $params): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default)

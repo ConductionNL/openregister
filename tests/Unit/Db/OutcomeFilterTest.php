@@ -27,14 +27,15 @@ use OCA\OpenRegister\Db\OutcomeFilter;
 use OCA\OpenRegister\Db\QueryPage;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An outcome filter narrows by outcome when it has one, and pages the query when it has a page.
- *
- * @covers \OCA\OpenRegister\Db\OutcomeFilter
- * @uses \OCA\OpenRegister\Db\QueryPage
  */
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OutcomeFilter::class)]
 class OutcomeFilterTest extends TestCase {
 
 	/**

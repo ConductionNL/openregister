@@ -52,15 +52,14 @@ interface WritableObjectSourceProvider extends ObjectSourceProvider {
 	/**
 	 * Update an existing row/entity in the external system.
 	 *
-	 * @param SourcedTable         $source The register, the sourced schema and its object-source config block.
-	 * @param string               $id     The object id (external key, possibly composite-joined).
-	 * @param array<string, mixed> $data   The validated object data.
+	 * @param SourcedTable        $source The register, the sourced schema and its object-source config block.
+	 * @param SourcedObjectUpdate $update The object id (external key, possibly composite-joined) and the validated data.
 	 *
 	 * @return ObjectEntity The updated entity as re-read from the external system.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	public function update(SourcedTable $source, string $id, array $data): ObjectEntity;
+	public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity;
 
 	/**
 	 * Delete a row/entity in the external system (hard delete).

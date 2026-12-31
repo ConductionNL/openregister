@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * The D-7 decision table row by row, the D-8 strategies with the real
  * decision-table evaluator, and protected fields and provenance.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestPipelineService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Sync\SyncConflictResolver::class)]
@@ -79,15 +79,13 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Sync\SyncConflict::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestValue::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestSourceRules::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestBatchRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestClaimLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestCollision::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestCollisionCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestObjectWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestWriteTarget::class)]
 class HarvestItemDecisionTest extends TestCase {
 
 	private SyncRecordMapper&MockObject $records;
@@ -295,11 +293,11 @@ class HarvestItemDecisionTest extends TestCase {
 
 		$this->assertSame(
 			SyncConflictResolver::REJECT,
-			$resolver->strategyFor($source, SyncConflictResolver::REASON_PRE_EXISTING_CLAIM, 'ds-1', ['title' => 'A'])
+			$resolver->strategyFor($source, ['reason' => SyncConflictResolver::REASON_PRE_EXISTING_CLAIM, 'externalId' => 'ds-1', 'mapped' => ['title' => 'A']])
 		);
 		$this->assertSame(
 			SyncConflictResolver::MANUAL,
-			$resolver->strategyFor($source, SyncConflictResolver::REASON_LOCAL_EDITED, 'ds-1', ['title' => 'A'])
+			$resolver->strategyFor($source, ['reason' => SyncConflictResolver::REASON_LOCAL_EDITED, 'externalId' => 'ds-1', 'mapped' => ['title' => 'A']])
 		);
 	}
 
@@ -314,7 +312,7 @@ class HarvestItemDecisionTest extends TestCase {
 
 		$this->assertSame(
 			SyncConflictResolver::LOCAL_WINS,
-			(new SyncConflictResolver(new DecisionTableEvaluator()))->strategyFor($source, SyncConflictResolver::REASON_LOCAL_EDITED, 'ds-1', ['title' => 'A'])
+			(new SyncConflictResolver(new DecisionTableEvaluator()))->strategyFor($source, ['reason' => SyncConflictResolver::REASON_LOCAL_EDITED, 'externalId' => 'ds-1', 'mapped' => ['title' => 'A']])
 		);
 	}
 
@@ -329,7 +327,7 @@ class HarvestItemDecisionTest extends TestCase {
 
 		$this->assertSame(
 			SyncConflictResolver::MANUAL,
-			(new SyncConflictResolver(new DecisionTableEvaluator()))->strategyFor($source, SyncConflictResolver::REASON_LOCAL_DELETED, 'ds-1', [])
+			(new SyncConflictResolver(new DecisionTableEvaluator()))->strategyFor($source, ['reason' => SyncConflictResolver::REASON_LOCAL_DELETED, 'externalId' => 'ds-1', 'mapped' => []])
 		);
 	}
 

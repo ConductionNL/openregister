@@ -29,11 +29,10 @@ use OCA\OpenRegister\Service\File\DocumentCopyInto;
 use OCA\OpenRegister\Service\File\DocumentCopyRun;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\DocumentCopyInto
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentCopyInto::class)]
 class DocumentCopyIntoTest extends TestCase
 {
     private function copyRun(): DocumentCopyRun
@@ -83,7 +82,7 @@ class DocumentCopyIntoTest extends TestCase
         $old->method('getId')->willReturn(5);
         $new = $this->createMock(Folder::class);
         $new->method('getId')->willReturn(50);
-        $deeper->run->map($old, $new, 'folder');
+        $deeper->run->map([$old, $new], 'folder');
 
         $this->assertSame([5 => 50], $into->run->moved);
     }

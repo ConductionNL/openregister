@@ -31,20 +31,21 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Sealing an object writes one audit line for it under a given uuid, with the extra fields merged into its changes;
  * the chain hashes of a line are read back by that uuid, or null when the line cannot be read.
- *
- * @covers \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class)]
 class ObjectAuditSealTest extends TestCase {
 
 	public function testAnObjectIsSealedAsOneLineWithTheExtraFieldsAndUuid(): void {

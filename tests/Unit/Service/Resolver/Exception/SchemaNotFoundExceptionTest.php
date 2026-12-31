@@ -23,14 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Resolver\Exception;
 
 use Exception;
 use OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException
- * @uses   \OCA\OpenRegister\Service\Resolver\Exception\UnresolvedValueException
- * @uses   \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigException
- * @uses   \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey
- */
+#[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\UnresolvedValueException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException::class)]
 class SchemaNotFoundExceptionTest extends TestCase {
 
 	public function testItNamesTheSchemaTheConfigKeyAndTheApp(): void {

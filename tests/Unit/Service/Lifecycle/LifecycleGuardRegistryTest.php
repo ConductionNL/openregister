@@ -26,17 +26,18 @@ use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\Lifecycle\ContainerLookup;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistry;
 use OCP\IServerContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistry
- * @uses   \OCA\OpenRegister\Service\Lifecycle\ContainerLookup
- * @uses   \OCA\OpenRegister\Service\Lifecycle\ResolvesThroughContainers
- */
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\ContainerLookup::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Lifecycle\ResolvesThroughContainers::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistry::class)]
 class LifecycleGuardRegistryTest extends TestCase {
 
 	/**

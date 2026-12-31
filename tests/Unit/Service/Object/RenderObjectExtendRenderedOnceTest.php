@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\LinkedEntityEnricher;
 use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Relation\LinkExposure;
@@ -102,6 +104,11 @@ use OCP\AppFramework\Db\DoesNotExistException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\LanguageMetaSubject::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ConfidentialityReading::class)]
 class RenderObjectExtendRenderedOnceTest extends TestCase {
 	private const STATUS = '22222222-2222-4222-8222-222222222222';
 
@@ -291,7 +298,7 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 
 	public function testTheRowsCarryWhatAPerRowRenderGives(): void {
 		$page = self::statuses(rendered: $this->renderer()->renderRows(entities: $this->rows(count: 2), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['status'])));
-		$single = $this->renderer()->renderEntity(entity: $this->rows(count: 1)[0], _extend: ['status'])->jsonSerialize()['status'];
+		$single = $this->renderer()->render(entity: $this->rows(count: 1)[0], request: RenderRequest::nested(extend: ['status'], path: new RenderPath(depth: 0, visitedIds: [])))->jsonSerialize()['status'];
 
 		$this->assertSame($single, $page[0]);
 		$this->assertSame($single, $page[1]);
@@ -313,8 +320,8 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 
 	public function testSingleReadsRenderEachTime(): void {
 		$renderer = $this->renderer();
-		$renderer->renderEntity(entity: $this->rows(count: 1)[0], _extend: ['status']);
-		$renderer->renderEntity(entity: $this->rows(count: 1)[0], _extend: ['status']);
+		$renderer->render(entity: $this->rows(count: 1)[0], request: RenderRequest::nested(extend: ['status'], path: new RenderPath(depth: 0, visitedIds: [])));
+		$renderer->render(entity: $this->rows(count: 1)[0], request: RenderRequest::nested(extend: ['status'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame(2, $this->statusRenders);
 	}
