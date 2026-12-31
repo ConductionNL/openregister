@@ -1,0 +1,27 @@
+{
+    "verbs": {
+        "create": "create",
+        "add": "create",
+        "new": "create",
+        "import": "create",
+        "send": "create",
+        "start": "create",
+        "list": "read",
+        "get": "read",
+        "read": "read",
+        "search": "read",
+        "find": "read",
+        "fetch": "read",
+        "show": "read",
+        "describe": "read",
+        "export": "read",
+        "update": "update",
+        "edit": "update",
+        "set": "update",
+        "patch": "update",
+        "move": "update",
+        "delete": "delete",
+        "remove": "delete",
+        "destroy": "delete"
+    }
+}

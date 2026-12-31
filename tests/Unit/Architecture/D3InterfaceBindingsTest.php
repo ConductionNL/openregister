@@ -51,12 +51,11 @@ use OCA\OpenRegister\Service\EmailLinkService;
 use OCA\OpenRegister\Service\EmailLinkServiceInterface;
 use OCA\OpenRegister\Service\EndpointService;
 use OCA\OpenRegister\Service\EndpointServiceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D3InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -126,7 +125,7 @@ final class D3InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testRegistrarBindsTheInterface(string $class, array $case): void {
-		$bindings = constant($case[1] . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($case[1]);
 		$this->assertArrayHasKey($case[0], $bindings, $case[1] . ' does not bind ' . $case[0]);
 		$this->assertSame($class, $bindings[$case[0]]);
 	}//end testRegistrarBindsTheInterface()

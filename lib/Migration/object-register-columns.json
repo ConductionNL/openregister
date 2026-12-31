@@ -1,0 +1,44 @@
+{
+    "object_columns": {
+        "locked": [
+            "json",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "owner": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": ""
+            }
+        ],
+        "authorization": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "folder": [
+            "string",
+            {
+                "notnull": false,
+                "length": 4000,
+                "default": ""
+            }
+        ]
+    },
+    "register_columns": {
+        "folder": [
+            "string",
+            {
+                "notnull": false,
+                "length": 4000,
+                "default": ""
+            }
+        ]
+    }
+}

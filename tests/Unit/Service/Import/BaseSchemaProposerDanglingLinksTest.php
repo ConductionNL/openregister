@@ -17,14 +17,14 @@ use OCA\OpenRegister\Service\Import\BaseColumn;
 use OCA\OpenRegister\Service\Import\BaseSchemaProposer;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\BaseSchemaProposer
- * @uses \OCA\OpenRegister\Service\Import\BaseColumn
- * @uses \OCA\OpenRegister\Service\Import\BaseSet
- * @uses \OCA\OpenRegister\Service\Import\BaseTable
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 final class BaseSchemaProposerDanglingLinksTest extends TestCase {
 
 	/**

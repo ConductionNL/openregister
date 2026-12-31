@@ -91,15 +91,28 @@ final class LifecycleOffEdgeSubject {
 				continue;
 			}
 
-			foreach (array_merge((array)($spec['from'] ?? []), [($spec['to'] ?? '')]) as $state) {
-				if (is_string($state) === true && $state !== '') {
-					$known[$state] = 1;
-				}
+			foreach (self::statesOf(spec: $spec) as $state) {
+				$known[$state] = 1;
 			}
 		}
 
 		return $known;
 	}//end knownStates()
+
+	/**
+	 * The states one transition names, as its from and to, that are non-empty strings.
+	 *
+	 * @param array<string, mixed> $spec The transition.
+	 *
+	 * @return array<int, string> The states.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function statesOf(array $spec): array {
+		$states = array_merge((array)($spec['from'] ?? []), [($spec['to'] ?? '')]);
+
+		return array_values(array_filter($states, static fn ($state): bool => is_string($state) === true && $state !== ''));
+	}//end statesOf()
 
 	/**
 	 * The declared transitions, or in edges mode the object's resolved edges.

@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
 use OCA\OpenRegister\Service\Relation\ObjectTreeService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Relation\ObjectTreeService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Relation\ObjectTreeService::class)]
 final class ObjectTreeServiceChildRowsTest extends TestCase {
 
 	/**

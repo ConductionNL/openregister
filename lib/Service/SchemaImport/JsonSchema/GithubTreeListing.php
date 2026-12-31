@@ -73,8 +73,30 @@ class GithubTreeListing
         }
 
         $inFolder = array_filter($files, static fn (string $file): bool => str_starts_with($file, $prefix));
-        return $this->folderListing(files: $inFolder, prefix: $prefix);
+        return $this->described(items: $this->folderListing(files: $inFolder, prefix: $prefix), provider: $provider);
     }//end candidates()
+
+    /**
+     * The items with the provider's readable description on each folder its `folderLabels` names by path.
+     *
+     * @param array<int, array<string, string>> $items    The folder listing.
+     * @param SchemaProvider                    $provider The provider, whose config may carry `folderLabels`.
+     *
+     * @return array<int, array<string, string>>
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+     */
+    private function described(array $items, SchemaProvider $provider): array
+    {
+        $labels = array_filter((array) ($provider->config['folderLabels'] ?? []), 'is_string');
+        foreach ($items as $i => $item) {
+            if ($item['kind'] === 'folder' && isset($labels[$item['path']]) === true) {
+                $items[$i]['description'] = $labels[$item['path']];
+            }
+        }
+
+        return $items;
+    }//end described()
 
     /**
      * The direct children of a folder: its sub-folders first, then its schema files.
@@ -172,6 +194,30 @@ class GithubTreeListing
 
         return self::RAW . $provider->config['repository'] . '/' . $this->ref(provider: $provider) . '/' . $path . $encoded;
     }//end urlOf()
+
+    /**
+     * Where a listed file is read from the repository itself, at the commit the listing came from.
+     *
+     * Used when the published site answers 404 for a file the repository lists.
+     *
+     * @param SchemaProvider $provider The tree provider.
+     * @param string         $file     Path relative to the provider path.
+     *
+     * @return string The raw GitHub URL at the listed commit.
+     *
+     * @spec openspec/specs/schema-import/spec.md
+     */
+    public function repositoryUrlOf(SchemaProvider $provider, string $file): string
+    {
+        $commit  = $this->version(provider: $provider)->commit ?? $this->ref(provider: $provider);
+        $encoded = implode('/', array_map('rawurlencode', explode('/', $file)));
+        $path    = trim((string) ($provider->config['path'] ?? ''), '/');
+        if ($path !== '') {
+            $path .= '/';
+        }
+
+        return self::RAW . $provider->config['repository'] . '/' . rawurlencode($commit) . '/' . $path . $encoded;
+    }//end repositoryUrlOf()
 
     /**
      * The head commit of the tracked ref as the upstream version (commit date and short SHA).

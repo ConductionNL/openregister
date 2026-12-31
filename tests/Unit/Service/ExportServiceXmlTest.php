@@ -55,8 +55,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ExportService::class)]
 #[CoversClass(XmlObjectWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Export\ExportRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
@@ -81,7 +79,8 @@ class ExportServiceXmlTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
 			)
 		);
 	}//end setUp()

@@ -19,13 +19,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector::class)]
 class PdfStructureInspectorNonReferenceTest extends TestCase {
 
 	protected function setUp(): void {

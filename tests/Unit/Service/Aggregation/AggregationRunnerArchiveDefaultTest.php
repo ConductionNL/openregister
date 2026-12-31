@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -104,8 +104,8 @@ class AggregationRunnerArchiveDefaultTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->permissionHandler->method('hasPermission')->willReturn(true);
-		$this->cache->method('getAdhoc')->willReturn(null);
-		$this->cache->method('setAdhoc');
+		$this->cache->method('get')->willReturn(null);
+		$this->cache->method('set');
 		$this->magicMapper->method('getTableNameForRegisterSchema')->willReturn('register_1_schema_zaak');
 	}//end setUp()
 
@@ -239,6 +239,38 @@ class AggregationRunnerArchiveDefaultTest extends TestCase {
 		$this->assertNotNull($captured['sql']);
 		$this->assertStringNotContainsString('_status', (string)$captured['sql']);
 	}//end testADegradedTableGetsNoDraftClause()
+
+	/**
+	 * A bare count on MariaDB/MySQL is one COUNT statement whose answer is the value; no object is read into PHP.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-a-count-on-mariadb-is-a-count-statement
+	 *
+	 * @return void
+	 */
+	public function testABareCountOnMysqlIsOneCountStatement(): void {
+		$this->wirePlatform(platform: $this->createMock(MySQLPlatform::class));
+		$statements = [];
+		$stmt = $this->createMock(IPreparedStatement::class);
+		$stmt->method('execute')->willReturn($this->createMock(IResult::class));
+		$stmt->method('fetch')->willReturn(['agg' => '4864']);
+		$this->db->method('prepare')->willReturnCallback(
+			function (string $sql) use ($stmt, &$statements) {
+				$statements[] = $sql;
+				return $stmt;
+			}
+		);
+
+		$answer = $this->makeRunner()->runAdhoc(
+			register: $this->makeRegister(),
+			schema: $this->makeSchema(),
+			query: AggregationQuery::create(metric: 'count')
+		);
+
+		$this->assertSame('mysql', $answer['backend']);
+		$this->assertSame(4864, $answer['value']);
+		$this->assertCount(1, $statements, 'one statement answers the count');
+		$this->assertStringStartsWith('SELECT COUNT(*) AS agg FROM `*PREFIX*register_1_schema_zaak`', $statements[0]);
+	}//end testABareCountOnMysqlIsOneCountStatement()
 
 	// -----------------------------------------------------------------------
 	// Helpers.

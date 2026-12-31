@@ -1,0 +1,47 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "closed_by": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "closed_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        "reason": [
+            "string",
+            {
+                "notnull": true,
+                "length": 1024
+            }
+        ]
+    },
+    "indexes": {
+        "uniq_or_entry_closure_obj": [
+            [
+                "object_uuid"
+            ],
+            true
+        ]
+    }
+}

@@ -29,23 +29,25 @@ use OCA\OpenRegister\Service\Party\PartyDefinition;
 use OCA\OpenRegister\Service\Party\PartyPropertyNames;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A save that would put a party under a parent the tree refuses is vetoed.
- *
- * @covers \OCA\OpenRegister\Listener\PartyTreeGuardListener
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Event\ObjectCreatingEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Event\WriteVetoState
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Party\PartyDefinition
- * @uses \OCA\OpenRegister\Service\Party\PartyPropertyNames
- * @uses \OCA\OpenRegister\Service\Party\PartyMergeRules
  */
+#[CoversClass(\OCA\OpenRegister\Listener\PartyTreeGuardListener::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyMergeRules::class)]
 final class PartyTreeGuardListenerBehaviourTest extends TestCase {
 
 	private PartyServiceInterface&MockObject $parties;

@@ -27,14 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Listener\DecisionTableValidationListener;
 use OCA\OpenRegister\Listener\DecisionTableValidationListenerInterface;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class E18DecisionTableInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -110,7 +109,7 @@ final class E18DecisionTableInterfaceBindingsTest extends TestCase {
 			return;
 		}
 
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

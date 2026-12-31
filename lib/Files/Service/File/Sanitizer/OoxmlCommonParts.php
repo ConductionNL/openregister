@@ -79,15 +79,21 @@ final class OoxmlCommonParts {
 	];
 
 	/**
+	 * The shared scrub steps, with the sentinel.
+	 *
+	 * @var OfficePartSurgery
+	 */
+	private readonly OfficePartSurgery $surgery;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param OfficePartSurgery $surgery The shared scrub steps, with the sentinel.
+	 * @param string $sentinel The sentinel written into scrubbed fields.
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
-	public function __construct(
-		private readonly OfficePartSurgery $surgery,
-	) {
+	public function __construct(string $sentinel) {
+		$this->surgery = new OfficePartSurgery(sentinel: $sentinel);
 	}//end __construct()
 
 	/**
@@ -114,7 +120,7 @@ final class OoxmlCommonParts {
 
 			$count += $this->surgery->scrubElements(dom: $dom, fields: $fields);
 			if ($name === 'docProps/core.xml') {
-				$count += $this->surgery->maskElements(dom: $dom, fields: self::DESCRIPTIVE_FIELDS, mask: $mask);
+				$count += $this->surgery->maskElements(part: new FieldsInPart(dom: $dom, fields: self::DESCRIPTIVE_FIELDS), mask: $mask);
 			}
 
 			$package->putDom(name: $name, dom: $dom);

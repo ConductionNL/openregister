@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task\Authorization;
 
 use OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A missing or failing group backend grants nothing.
- *
- * @covers \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
 class FailClosedGroupsTest extends TestCase {
 
 	/**

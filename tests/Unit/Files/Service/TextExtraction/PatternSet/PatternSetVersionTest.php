@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
  */
 
 declare(strict_types=1);
@@ -19,11 +19,10 @@ use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\DetectionPatternsVersionInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
 final class PatternSetVersionTest extends TestCase {
 
 	/**
@@ -44,6 +43,6 @@ final class PatternSetVersionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFilesRegistrarBindsThePort(): void {
-		$this->assertSame(PatternSetVersion::class, FilesRegistrar::BINDINGS[DetectionPatternsVersionInterface::class]);
+		$this->assertSame(PatternSetVersion::class, FilesRegistrar::bindings()[DetectionPatternsVersionInterface::class]);
 	}//end testTheFilesRegistrarBindsThePort()
 }//end class

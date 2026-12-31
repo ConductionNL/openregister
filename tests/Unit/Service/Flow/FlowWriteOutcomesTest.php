@@ -38,7 +38,7 @@ class FlowWriteOutcomesTest extends TestCase {
 			FlowItems::item(json: ['_write' => $outcomes->record(outcome: 'created', uuid: 'a')]),
 			FlowItems::item(json: ['_write' => $outcomes->kept(record: $outcomes->record(outcome: 'updated', uuid: 'b'))]),
 			FlowItems::item(json: ['_write' => $outcomes->record(outcome: 'unchanged', uuid: 'c')]),
-			FlowItems::item(json: ['_write' => $outcomes->record(outcome: 'failed', error: 'no')]),
+			FlowItems::item(json: ['_write' => $outcomes->withError(record: $outcomes->record(outcome: 'failed'), error: 'no')]),
 			FlowItems::item(json: ['plain' => true]),
 		];
 
@@ -106,4 +106,16 @@ class FlowWriteOutcomesTest extends TestCase {
 		self::assertSame(1, $counts['unchanged']);
 		self::assertSame(1, $outcomes->countOwnItems(items: [$created, $created], inherited: [$created])['created']);
 	}//end testAnInheritedWriteIsNotCountedAgain()
+
+	public function testARecordCarriesNoReasonUntilOneIsAdded(): void {
+		$outcomes = new FlowWriteOutcomes();
+		$record   = $outcomes->record(outcome: 'skipped', uuid: 'a');
+
+		self::assertSame(['outcome' => 'skipped', 'uuid' => 'a', 'error' => null], $record);
+		self::assertSame(
+			['outcome' => 'skipped', 'uuid' => 'a', 'error' => 'not found'],
+			$outcomes->withError(record: $record, error: 'not found')
+		);
+		self::assertSame($record, $outcomes->withError(record: $record, error: null));
+	}//end testARecordCarriesNoReasonUntilOneIsAdded()
 }//end class

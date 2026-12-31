@@ -75,38 +75,55 @@ class TaskTargetResolver {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function resolve(string $caller, array $data): array {
-		$named = trim((string)($data['assignee'] ?? ''));
-		$assignee = $caller;
-		$assignment = null;
+		$named      = trim((string)($data['assignee'] ?? ''));
+		$assignment = $this->assignment(caller: $caller, named: $named);
+		$assignee   = $caller;
 		if ($named !== '') {
 			$assignee = $named;
-			$assignment = new ObjectTaskAssignment(
-				assignee: $this->party(uid: $named, caller: $caller),
-				organizer: $this->party(uid: $caller, caller: $caller)
-			);
 		}
 
 		$requested = trim((string)($data['calendarId'] ?? ''));
 		if ($requested !== '') {
-			return ['calendarId' => $this->allowedList(caller: $caller, assignee: $assignee, requested: $requested), 'assignment' => $assignment];
+			$lists = $this->candidateLists(caller: $caller, assignee: $assignee);
+			return ['calendarId' => $this->allowedList(lists: $lists, requested: $requested), 'assignment' => $assignment];
 		}
 
 		return ['calendarId' => $this->defaultList(caller: $caller, assignee: $assignee), 'assignment' => $assignment];
 	}//end resolve()
 
 	/**
-	 * The requested list's id, when the caller may write it for this assignee.
+	 * The assignment for a named assignee, organised by the caller; null when no assignee is named.
 	 *
-	 * @param string $caller    The signed-in user.
-	 * @param string $assignee  The assignee's uid.
-	 * @param string $requested The requested calendar id.
+	 * @param string $caller The signed-in user.
+	 * @param string $named  The named assignee's uid, trimmed; empty when none.
+	 *
+	 * @return ObjectTaskAssignment|null The assignment.
+	 *
+	 * @throws InvalidArgumentException When the assignee is not a known user.
+	 */
+	private function assignment(string $caller, string $named): ?ObjectTaskAssignment {
+		if ($named === '') {
+			return null;
+		}
+
+		return new ObjectTaskAssignment(
+			assignee: $this->party(uid: $named, caller: $caller),
+			organizer: $this->party(uid: $caller, caller: $caller)
+		);
+	}//end assignment()
+
+	/**
+	 * The requested list's id, when it is one of the lists the caller may write for this assignee.
+	 *
+	 * @param list<array<string, mixed>> $lists     The lists a task for this assignee may go into.
+	 * @param string                     $requested The requested calendar id.
 	 *
 	 * @return int The calendar id.
 	 *
 	 * @throws TaskListAccessDeniedException When it is not.
 	 */
-	private function allowedList(string $caller, string $assignee, string $requested): int {
-		foreach ($this->candidateLists(caller: $caller, assignee: $assignee) as $list) {
+	private function allowedList(array $lists, string $requested): int {
+		foreach ($lists as $list) {
 			if ((string)$list['id'] === $requested) {
 				return $list['id'];
 			}

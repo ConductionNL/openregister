@@ -1,4 +1,4 @@
-/**
+/*!
  * The row menus of the registers and schemas lists: which entries they hold,
  * when edit and delete are locked, the lock reasons, and what each entry runs.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import RegistersIndex from './RegistersIndex.vue'
 import {
 	configurationStore,

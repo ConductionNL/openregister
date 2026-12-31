@@ -59,6 +59,6 @@ class BulkTranslationServiceContractTest extends TestCase {
 		$this->assertSame('OCA\\OpenRegister\\Kernel\\Contracts\\Core', $contract->getNamespaceName());
 		$this->assertSame(['translate'], $methods);
 		$this->assertSame(ObjectTranslationRequest::class, (string) $request);
-		$this->assertSame(BulkTranslationService::class, ContractBindings::BINDINGS[BulkTranslationServiceInterface::class] ?? null);
+		$this->assertSame(BulkTranslationService::class, ContractBindings::bindings()[BulkTranslationServiceInterface::class] ?? null);
 	}//end testTheContractIsACoreContractBoundToTheService()
 }//end class

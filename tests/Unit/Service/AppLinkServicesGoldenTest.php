@@ -20,6 +20,7 @@ use OCA\OpenRegister\Db\CollectiveLink;
 use OCA\OpenRegister\Db\CollectiveLinkMapperInterface;
 use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\AnalyticsLinkService;
 use OCA\OpenRegister\Service\CollectiveLinkService;
 use OCA\OpenRegister\Service\EmailLinkService;
@@ -30,6 +31,8 @@ use OCP\IDBConnection;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,18 +46,17 @@ use Throwable;
  * parsing of AnalyticsLinkService, compared with
  * tests/Unit/Service/fixtures/app-link-services-golden.json.
  * Run with UPDATE_GOLDEN=1 to re-record.
- *
- * @covers \OCA\OpenRegister\Service\CollectiveLinkService
- * @covers \OCA\OpenRegister\Service\EmailLinkService
- * @covers \OCA\OpenRegister\Service\AnalyticsLinkService
- * @uses   \OCA\OpenRegister\Db\CollectiveLink
- * @uses   \OCA\OpenRegister\Db\EmailLink
- * @uses   \OCA\OpenRegister\Service\LinkTarget
- * @uses   \OCA\OpenRegister\Service\MailTableQueries
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\LinkPageWindow
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\CollectiveLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\EmailLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\AnalyticsLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CollectiveLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MailTableQueries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkPageWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
 class AppLinkServicesGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/app-link-services-golden.json';
@@ -255,9 +257,11 @@ class AppLinkServicesGoldenTest extends TestCase {
 
 	private function emailService(int $rows): EmailLinkService {
 		$mapper = $this->createMock(EmailLinkMapperInterface::class);
-		$mapper->method('findByObjectUuid')->willReturnCallback(
-			function (string $uuid, int $limit, int $offset) use ($rows) {
-				$this->record('findByObjectUuid(' . $uuid . ', ' . $limit . ', ' . $offset . ')');
+		$mapper->method('findByObject')->willReturnCallback(
+			function (string $uuid, ListQuery $query) use ($rows) {
+				$limit  = $query->limit;
+				$offset = (int)$query->offset;
+				$this->record('findByObject(' . $uuid . ', ' . $limit . ', ' . $offset . ')');
 				$links = [];
 				for ($i = $offset; $i < min($rows, $offset + $limit); $i++) {
 					$link = new EmailLink();

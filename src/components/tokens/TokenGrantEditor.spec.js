@@ -1,10 +1,11 @@
-/**
+/*!
  * TokenGrantEditor: edits a grant, refuses one that cannot be saved before
  * any request, offers manage nowhere, and asks a preview on one object.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import TokenGrantEditor from './TokenGrantEditor.vue'
 

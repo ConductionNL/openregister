@@ -38,14 +38,14 @@ use OCP\Federation\Exceptions\BadRequestException;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
 use OCP\Server;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Federation\RemoteShareNotification
- * @covers \OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\RemoteShareNotification::class)]
+#[CoversClass(\OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RemoteShareNotificationTest extends TestCase {
 

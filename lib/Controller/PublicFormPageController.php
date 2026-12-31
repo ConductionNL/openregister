@@ -100,7 +100,7 @@ class PublicFormPageController extends Controller {
 	 *                                unless the form declares it may be indexed.
 	 *
 	 * @spec openspec/specs/form-and-journey-registry/spec.md
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

@@ -26,6 +26,9 @@ use OCA\OpenRegister\Service\ObjectTranslationRequest;
 
 /**
  * The methods of BulkTranslationService that callers outside the Service component use.
+ *
+ * A Kernel contract, so the translation controller and the bindings depend on no
+ * other component to reach the bulk translation.
  */
 interface BulkTranslationServiceInterface {
 
