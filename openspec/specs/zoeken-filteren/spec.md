@@ -1781,6 +1781,7 @@ The consistency check SHALL include five index probes: `index-file-missing` (a f
 - **GIVEN** three files in extraction scope that never got chunks and two chunks whose file was deleted
 - **WHEN** the nightly reconciliation has run and an administrator opens the operations console
 - **THEN** it shows three missing files and two orphaned chunks with their ids and the time of the run
+- @e2e exclude covered by tests/Unit/Service/Operations/IndexReconciliationReportTest.php::testAnAdministratorSeesWhatTheIndexIsMissing (phpunit; the stored report holds three missing files and two orphaned chunks with their ids and the run time, and the console reads that report); the console's table is the generic operations list
 
 #### Scenario: repairing missing files queues their extraction
 
