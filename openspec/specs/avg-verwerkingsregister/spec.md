@@ -123,6 +123,7 @@ Every read, write, update, or delete operation on objects in schemas marked as c
   - `doelbinding`: the purpose text from the linked activity
   - `vertrouwelijkheid`: the confidentiality level of the accessed object
 - **AND** the log entry MUST be hash-chained per the `audit-trail-immutable` spec
+- @e2e exclude in part: behaviour with no screen of its own; the user, action, object, schema and activity are asserted by phpunit:Service\ProcessingLogReadReferenceScenarioTest::testAReadIsLoggedWithTheActivityTheSchemaIsLinkedTo (the purpose text, confidentiality and hash chain are not asserted there)
 
 #### Scenario: Log bulk data operations
 - **GIVEN** an API consumer performs a list query on schema `inwoners` returning 50 objects
