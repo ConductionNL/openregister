@@ -32,68 +32,68 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ShaclValuePath::class)]
 class ShaclValuePathTest extends TestCase {
 	public function testAKeyExtendsThePathWithADot(): void {
-		$path = (new ShaclValuePath('shapes'))->at('0')->at('class');
+		$path = (new ShaclValuePath(path: 'shapes'))->at('0')->at('class');
 
-		$this->assertSame('shapes.0.class', $path->path);
+		$this->assertSame(expected: 'shapes.0.class', actual: $path->path);
 	}//end testAKeyExtendsThePathWithADot()
 
 	public function testAnObjectAndAnEmptyArrayAreMaps(): void {
-		$path = new ShaclValuePath('shapes.0');
+		$path = new ShaclValuePath(path: 'shapes.0');
 
-		$this->assertSame(['a' => 1], $path->map(['a' => 1]));
-		$this->assertSame([], $path->map([]));
+		$this->assertSame(expected: ['a' => 1], actual: $path->map(['a' => 1]));
+		$this->assertSame(expected: [], actual: $path->map([]));
 	}//end testAnObjectAndAnEmptyArrayAreMaps()
 
 	public function testAListOrAScalarIsNotAMapAndTheRefusalNamesThePath(): void {
-		$path = new ShaclValuePath('shapes.0');
+		$path = new ShaclValuePath(path: 'shapes.0');
 
 		foreach ([['x', 'y'], 'text', 3, null] as $value) {
-			$refusal = $this->refusalOf(static fn () => $path->map($value));
-			$this->assertSame('shacl_config_invalid', $refusal->getErrorCode());
-			$this->assertSame('shapes.0 must be an object.', $refusal->getMessage());
-			$this->assertSame(['key' => 'shapes.0'], $refusal->getDetail());
+			$refusal = $this->refusalOf(check: static fn () => $path->map($value));
+			$this->assertSame(expected: 'shacl_config_invalid', actual: $refusal->getErrorCode());
+			$this->assertSame(expected: 'shapes.0 must be an object.', actual: $refusal->getMessage());
+			$this->assertSame(expected: ['key' => 'shapes.0'], actual: $refusal->getDetail());
 		}
 	}//end testAListOrAScalarIsNotAMapAndTheRefusalNamesThePath()
 
 	public function testOnlyANonEmptyStringIsText(): void {
-		$path = new ShaclValuePath('shapes.0.class');
+		$path = new ShaclValuePath(path: 'shapes.0.class');
 		$path->text('Person');
 
 		foreach (['', 5, null, ['a']] as $value) {
-			$refusal = $this->refusalOf(static fn () => $path->text($value));
-			$this->assertSame('shapes.0.class must be a non-empty string.', $refusal->getMessage());
+			$refusal = $this->refusalOf(check: static fn () => $path->text($value));
+			$this->assertSame(expected: 'shapes.0.class must be a non-empty string.', actual: $refusal->getMessage());
 		}
 	}//end testOnlyANonEmptyStringIsText()
 
 	public function testAValueOutsideTheAllowedOnesIsRefusedWithTheList(): void {
-		$path = new ShaclValuePath('mode');
+		$path = new ShaclValuePath(path: 'mode');
 		$path->oneOf('strict', ['strict', 'lenient']);
 
-		$refusal = $this->refusalOf(static fn () => $path->oneOf('loose', ['strict', 'lenient']));
-		$this->assertSame('mode must be one of: strict, lenient.', $refusal->getMessage());
+		$refusal = $this->refusalOf(check: static fn () => $path->oneOf('loose', ['strict', 'lenient']));
+		$this->assertSame(expected: 'mode must be one of: strict, lenient.', actual: $refusal->getMessage());
 
-		$strictOnly = $this->refusalOf(static fn () => $path->oneOf(1, [true]));
-		$this->assertSame('shacl_config_invalid', $strictOnly->getErrorCode());
+		$strictOnly = $this->refusalOf(check: static fn () => $path->oneOf(1, [true]));
+		$this->assertSame(expected: 'shacl_config_invalid', actual: $strictOnly->getErrorCode());
 	}//end testAValueOutsideTheAllowedOnesIsRefusedWithTheList()
 
 	public function testAMapWithExactlyTheKeysPasses(): void {
-		(new ShaclValuePath('s'))->exactKeys(['a' => 1, 'b' => 2], ['b', 'a']);
+		(new ShaclValuePath(path: 's'))->exactKeys(['a' => 1, 'b' => 2], ['b', 'a']);
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}//end testAMapWithExactlyTheKeysPasses()
 
 	public function testAnUnknownKeyIsRefusedByNameUnderItsOwnPath(): void {
-		$refusal = $this->refusalOf(static fn () => (new ShaclValuePath('s'))->exactKeys(['a' => 1, 'z' => 2], ['a']));
+		$refusal = $this->refusalOf(check: static fn () => (new ShaclValuePath(path: 's'))->exactKeys(['a' => 1, 'z' => 2], ['a']));
 
-		$this->assertSame('A shapes slice has no key "z".', $refusal->getMessage());
-		$this->assertSame(['key' => 's.z'], $refusal->getDetail());
+		$this->assertSame(expected: 'A shapes slice has no key "z".', actual: $refusal->getMessage());
+		$this->assertSame(expected: ['key' => 's.z'], actual: $refusal->getDetail());
 	}//end testAnUnknownKeyIsRefusedByNameUnderItsOwnPath()
 
 	public function testAMissingKeyIsRefusedByNameUnderItsOwnPath(): void {
-		$refusal = $this->refusalOf(static fn () => (new ShaclValuePath('s'))->exactKeys(['a' => 1], ['a', 'b']));
+		$refusal = $this->refusalOf(check: static fn () => (new ShaclValuePath(path: 's'))->exactKeys(['a' => 1], ['a', 'b']));
 
-		$this->assertSame('A shapes slice needs "b".', $refusal->getMessage());
-		$this->assertSame(['key' => 's.b'], $refusal->getDetail());
+		$this->assertSame(expected: 'A shapes slice needs "b".', actual: $refusal->getMessage());
+		$this->assertSame(expected: ['key' => 's.b'], actual: $refusal->getDetail());
 	}//end testAMissingKeyIsRefusedByNameUnderItsOwnPath()
 
 	/**
@@ -110,6 +110,6 @@ class ShaclValuePathTest extends TestCase {
 			return $refusal;
 		}
 
-		$this->fail('The check did not refuse.');
+		$this->fail(message: 'The check did not refuse.');
 	}//end refusalOf()
 }//end class
