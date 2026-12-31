@@ -81,3 +81,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T21:49:34Z bb-1 end ConductionNL/hermiq#2604 PR #3268 (reports + replay scenarios linked)
 - 2026-12-31T21:49:34Z bb-1 run-end 43m reason:other: nextcloud-vue#3746 needs the sandbox stack (/opt/stack missing), took a coverage slice instead; stories:ConductionNL/hermiq#2604
 2026-12-31T22:44:37Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T23:20:12Z bb-1 end ConductionNL/openregister#23282,#23215,#18279,#18676,#18672,#18736,#18714 approved; nextcloud-vue#3704 conflict fixed and handed back; hermiq#3269 test slice opened (larpinq#1747 closed as a duplicate of #1745)
+- 2026-12-31T23:20:12Z bb-1 run-end 35m reason:other: review queue emptied except integriq#5499 (63 files, 3,000 lines, left for a fresh run); stories:ConductionNL/hermiq#2604,ConductionNL/larpinq#1453
