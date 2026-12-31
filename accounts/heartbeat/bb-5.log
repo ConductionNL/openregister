@@ -816,3 +816,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T07:11:32Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T14:12:37Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T14:22:45Z bb-5 end ConductionNL/hermiq#2604 RunArgumentInjector slice PR hermiq#3256; approved decidiq#3524; decidiq#3527 review post refused by auto mode, unclaimed
+- 2026-12-31T14:22:45Z bb-5 run-end 20m reason:other: auto mode refused one review post; remaining time not used after refusal handling stories:ConductionNL/hermiq#2604,ConductionNL/decidiq#3524
