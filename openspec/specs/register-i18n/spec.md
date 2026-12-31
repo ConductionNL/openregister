@@ -202,6 +202,7 @@ The app UI (labels, buttons, error messages, navigation) MUST use Nextcloud's `I
 - **WHEN** the controller returns an error
 - **THEN** the error message SHALL be in Dutch via `$this->l10n->t()`
 - **AND** this is independent of the object's content language
+- @e2e exclude covered by tests/Unit/Controller/ObjectDraftControllerTest.php::testARefusalFollowsTheInterfaceLanguageNotTheContentLanguage (phpunit)
 
 ### Requirement: The UI MUST provide a language-aware object editor with translation status
 
