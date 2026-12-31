@@ -42,6 +42,18 @@ describe('organisationUsage', () => {
 		).toBeNull()
 	})
 
+	it('Oostwold near its record limit: 92% and the panel lines read used of limit', () => {
+		const lines = usageLines(oostwold)
+
+		expect(quotaPercent(oostwold)).toBe(92)
+		expect(lines.map((line) => line.kind)).toEqual(['objects', 'storage', 'users'])
+		expect(lines[0]).toMatchObject({ used: 18440, limit: 20000 })
+		expect(lines[1]).toMatchObject({ used: 9.1 * GB, limit: 10 * GB })
+		expect(formatUsageAmount('objects', lines[0].used)).toMatch(/18.440/)
+		expect(formatUsageAmount('storage', lines[1].used)).toContain('9.1')
+		expect(formatUsageAmount('storage', lines[1].limit)).toContain('10')
+	})
+
 	it('measures only an organisation with a record or storage quota', () => {
 		expect(needsMeasuredUsage(oostwold)).toBe(true)
 		expect(needsMeasuredUsage({ quota: { users: 5 } })).toBe(false)
