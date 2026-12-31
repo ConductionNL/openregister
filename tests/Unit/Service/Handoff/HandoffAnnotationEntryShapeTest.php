@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 
 use OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A non-object entry, or one whose mapping is no map, reads as empty and is named by its position.
- *
- * @covers \OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry
  */
+#[CoversClass(\OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry::class)]
 class HandoffAnnotationEntryShapeTest extends TestCase {
 
 	/**

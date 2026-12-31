@@ -239,7 +239,7 @@ class ConfigurationSeedService {
 	 *
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
-	private function defaultFor(string $getter, ?string $section): ?array {
+	private function defaultFor(string $getter, string|null $section): array|null {
 		try {
 			$answer = $this->settings->{$getter}();
 		} catch (Throwable $exception) {
@@ -259,33 +259,15 @@ class ConfigurationSeedService {
 	}//end defaultFor()
 
 	/**
-	 * What the seed did, in the shape the screen and the API both read.
-	 *
-	 * @param ConfigurationDraftSet            $set     The set that was opened.
-	 * @param array<int, array<string, mixed>> $seeded  What was drafted.
-	 * @param array<int, array<string, mixed>> $skipped What was left alone.
-	 *
-	 * @return array<string, mixed> The answer.
-	 *
-	 * @spec openspec/specs/settings-management/spec.md
-	 */
-	private function answer(ConfigurationDraftSet $set, array $seeded, array $skipped): array {
-		return [
-			'set' => $set->jsonSerialize(),
-			'seeded' => $seeded,
-			'skipped' => $skipped,
-			'message' => self::messageFor(seeded: count($seeded)),
-		];
-
-	}//end answer()
-
-	/**
-	 * The answer from the outcomes, seeded and skipped each in the order they came.
+	 * What the seed did, in the shape the screen and the API both read: the set,
+	 * then seeded and skipped each in the order they came, and the message.
 	 *
 	 * @param ConfigurationDraftSet                            $set      The set that was opened.
 	 * @param list<array{0: string, 1: array<string, mixed>}> $outcomes What happened to each key.
 	 *
 	 * @return array<string, mixed> The answer.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function answerOf(ConfigurationDraftSet $set, array $outcomes): array {
 		$rows = [self::SEEDED => [], self::SKIPPED => []];
@@ -293,7 +275,12 @@ class ConfigurationSeedService {
 			$rows[$kind][] = $row;
 		}
 
-		return $this->answer(set: $set, seeded: $rows[self::SEEDED], skipped: $rows[self::SKIPPED]);
+		return [
+			'set' => $set->jsonSerialize(),
+			'seeded' => $rows[self::SEEDED],
+			'skipped' => $rows[self::SKIPPED],
+			'message' => self::messageFor(seeded: count($rows[self::SEEDED])),
+		];
 	}//end answerOf()
 
 	/**

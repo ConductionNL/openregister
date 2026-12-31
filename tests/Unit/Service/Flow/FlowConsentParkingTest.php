@@ -37,14 +37,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 use OCA\OpenRegister\Service\Flow\ConsentAsk;
+use OCA\OpenRegister\Service\Flow\ConsentParties;
 use OCA\OpenRegister\Service\Flow\FlowConsentParking;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -93,14 +95,17 @@ class FlowConsentParkingTest extends TestCase {
 		);
 		$mapper->method('update')->willReturnArgument(0);
 
-		$delegation = $this->createMock(DelegationService::class);
+		$delegation = $this->createMock(DelegationVerdictsInterface::class);
 		if ($verdict === null) {
 			$delegation->method('verdictFor')->willThrowException(new RuntimeException('store unreadable'));
 		} else {
 			$delegation->method('verdictFor')->willReturn($verdict);
 		}
 
-		return new FlowConsentParking($mapper, $delegation, new NullLogger());
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->expects($this->once())->method('get')->with(DelegationVerdictsInterface::class)->willReturn($delegation);
+
+		return FlowConsentParking::resolved(runs: $mapper, container: $container, logger: new NullLogger());
 	}
 
 	/**
@@ -162,7 +167,10 @@ class FlowConsentParkingTest extends TestCase {
 		$run->setContext([]);
 
 		$parked = $this->parking(DelegationVerdict::granted($this->grant()))
-			->parkFor(run: $run, ask: new ConsentAsk(declaredBy: 'alice', runAs: 'mayor', reason: DelegationVerdict::REASON_PENDING));
+			->parkFor(
+				run: $run,
+				ask: new ConsentAsk(parties: new ConsentParties(declaredBy: 'alice', runAs: 'mayor'), reason: DelegationVerdict::REASON_PENDING)
+			);
 
 		$this->assertSame(FlowRun::STATUS_AWAITING_CONSENT, $parked->getStatus());
 		$this->assertNull($parked->getResumeAt(), 'a consent does not arrive on a clock');

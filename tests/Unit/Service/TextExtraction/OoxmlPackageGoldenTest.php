@@ -29,14 +29,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * Pins OoxmlPackage's reads and relationship resolution.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]
 class OoxmlPackageGoldenTest extends TestCase {
 
 	private const REL_NS = 'http://schemas.openxmlformats.org/package/2006/relationships';

@@ -145,6 +145,20 @@ final class AuditEntryWriter implements AuditEntryWriterInterface, SystemAuditLi
 		$row->setUserName($entry->actor->userName);
 		$row->setChanged($entry->change->changed);
 		$row->setCreated(DateTime::createFromInterface($entry->change->created));
+		self::fileUnder(row: $row, entry: $entry);
+
+		return $row;
+	}//end rowFor()
+
+	/**
+	 * File a row under its object and organisation when the entry names them, and under its flow hop.
+	 *
+	 * @param AuditTrail $row   The row being built.
+	 * @param AuditEntry $entry The entry.
+	 *
+	 * @return void
+	 */
+	private static function fileUnder(AuditTrail $row, AuditEntry $entry): void {
 		if ($entry->change->objectUuid !== null) {
 			$row->setObjectUuid($entry->change->objectUuid);
 		}
@@ -157,9 +171,7 @@ final class AuditEntryWriter implements AuditEntryWriterInterface, SystemAuditLi
 		$row->setFlowRun($entry->flowHop->run ?? $row->getFlowRun());
 		$row->setFlowNode($entry->flowHop->node ?? $row->getFlowNode());
 		$row->setFlowStep($entry->flowHop->step ?? $row->getFlowStep());
-
-		return $row;
-	}//end rowFor()
+	}//end fileUnder()
 
 	/**
 	 * The unsealed row for one placed entry, filed under its register and schema where known.

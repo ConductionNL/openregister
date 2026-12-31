@@ -195,18 +195,30 @@ class LifecycleConditionEvaluator implements LifecycleConditionEvaluatorInterfac
 		} catch (ConditionRefusedException $refused) {
 			// Never a pass: an `autoWhen` that names a condition nobody can
 			// resolve makes no move, and a `condition` refuses it.
-			$this->reporting->logger->warning(
-				'[LifecycleConditionEvaluator] A named condition could not be resolved; refusing.',
-				[
-					'schema' => $attempt->write->schemaSlug,
-					'action' => $attempt->move->action,
-					'condition' => $refused->getConditionName(),
-					'reason' => $refused->getWhy(),
-				]
-			);
+			$this->warnRefused(refused: $refused, attempt: $attempt);
 			return false;
 		}
 	}//end holds()
+
+	/**
+	 * Logs that a named condition could not be resolved, so the move is refused.
+	 *
+	 * @param ConditionRefusedException $refused The refusal.
+	 * @param TransitionAttempt         $attempt The move being judged.
+	 *
+	 * @return void
+	 */
+	private function warnRefused(ConditionRefusedException $refused, TransitionAttempt $attempt): void {
+		$this->reporting->logger->warning(
+			'[LifecycleConditionEvaluator] A named condition could not be resolved; refusing.',
+			[
+				'schema' => $attempt->write->schemaSlug,
+				'action' => $attempt->move->action,
+				'condition' => $refused->getConditionName(),
+				'reason' => $refused->getWhy(),
+			]
+		);
+	}//end warnRefused()
 
 	/**
 	 * Whether a lifecycle rule holds, letting an unresolvable named condition through as an exception.
@@ -247,7 +259,7 @@ class LifecycleConditionEvaluator implements LifecycleConditionEvaluatorInterfac
 	 *
 	 * @return array{code: string, field: string, action: string, message: string, unresolved: array{condition: string, reason: string}}
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function unresolvedRefusal(TransitionAttempt $attempt, ConditionRefusedException $refused): array {
 		$this->reporting->logger->warning(

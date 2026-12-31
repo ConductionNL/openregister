@@ -20,21 +20,20 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 
 use DateTime;
 use OCA\OpenRegister\Db\WebhookLogMapperInterface;
-use OCA\OpenRegister\Service\Observability\DatabaseHealthMetricsProvider;
 use OCA\OpenRegister\Service\Observability\OpenRegisterHealthChecks;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\OpenRegisterHealthChecks
- * @uses   \OCA\OpenRegister\Service\Observability\DatabaseHealthMetricsProvider
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\OpenRegisterHealthChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\DatabaseHealthMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class OpenRegisterHealthChecksTest extends TestCase {
 
 	/**
@@ -169,7 +168,6 @@ final class OpenRegisterHealthChecksTest extends TestCase {
 		return new OpenRegisterHealthChecks(
 			db: $db,
 			logs: $logs,
-			database: new DatabaseHealthMetricsProvider(db: $db, time: $time, logger: $logger),
 			time: $time,
 			logger: $logger
 		);

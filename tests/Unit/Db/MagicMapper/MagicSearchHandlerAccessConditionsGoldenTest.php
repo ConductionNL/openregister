@@ -128,14 +128,20 @@ class MagicSearchHandlerAccessConditionsGoldenTest extends TestCase {
 
 		$logger = $this->createMock(LoggerInterface::class);
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $rbac,
-			organizationHandler: $organisations,
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
-			metadataColumns: $healer
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisations,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			),
+			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+				metadataColumns: $healer
+			)
 		);
 	}//end handler()
 

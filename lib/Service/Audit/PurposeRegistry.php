@@ -24,8 +24,8 @@ namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\ProcessingPurposeMapperInterface;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 
 /**
  * Resolves a named purpose, and refuses one that cannot carry a query.
@@ -71,11 +71,11 @@ class PurposeRegistry implements PurposeRegistryInterface {
 	 * Constructor.
 	 *
 	 * @param ProcessingPurposeMapperInterface     $purposes   The administered purpose list.
-	 * @param VerwerkingsactiviteitMapperInterface $activities The processing activity register.
+	 * @param ProcessingActivityMapperInterface $activities The processing activity register.
 	 */
 	public function __construct(
 		private readonly ProcessingPurposeMapperInterface $purposes,
-		private readonly VerwerkingsactiviteitMapperInterface $activities,
+		private readonly ProcessingActivityMapperInterface $activities,
 	) {
 	}//end __construct()
 
@@ -119,12 +119,12 @@ class PurposeRegistry implements PurposeRegistryInterface {
 	 *
 	 * @param ProcessingPurpose $purpose The purpose to resolve.
 	 *
-	 * @return Verwerkingsactiviteit|null The activity, or null when the purpose is unbound.
+	 * @return ProcessingActivity|null The activity, or null when the purpose is unbound.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	#[\Override]
-	public function boundActivity(ProcessingPurpose $purpose): ?Verwerkingsactiviteit {
+	public function boundActivity(ProcessingPurpose $purpose): ?ProcessingActivity {
 		$reference = $this->activityReference(purpose: $purpose);
 		if ($reference === '') {
 			return null;
@@ -170,7 +170,7 @@ class PurposeRegistry implements PurposeRegistryInterface {
 	 *
 	 * @param string|null $code The purpose the caller named.
 	 *
-	 * @return array{purpose: ProcessingPurpose, activity: Verwerkingsactiviteit} The resolved pair.
+	 * @return array{purpose: ProcessingPurpose, activity: ProcessingActivity} The resolved pair.
 	 *
 	 * @throws PurposeRefusedException When no usable purpose was named.
 	 *

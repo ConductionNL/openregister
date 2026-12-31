@@ -37,15 +37,15 @@ use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkViewReaders;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard
- * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkViewReaders
- * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkSubject
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Search\Db\View
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkViewReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
 class AccessLinkMintGuardViewWithoutQueryTest extends TestCase {
 
 	public function testAViewWithNoStoredQueryIsPublishableWithoutLookingUpARegisterOrSchema(): void {

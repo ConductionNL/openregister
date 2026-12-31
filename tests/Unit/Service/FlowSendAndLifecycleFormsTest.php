@@ -21,12 +21,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\Flow\FlowSend;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowSend
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowSend::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms::class)]
 final class FlowSendAndLifecycleFormsTest extends TestCase {
 
 	private function send(string $channel = 'email'): FlowSend {

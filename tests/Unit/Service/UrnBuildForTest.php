@@ -17,16 +17,22 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Urn\UrnCatalogLookup;
+use OCA\OpenRegister\Service\Urn\UrnInstanceSlug;
+use OCA\OpenRegister\Service\Urn\UrnMoveTrail;
 use OCA\OpenRegister\Service\UrnService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\UrnService
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- */
+#[CoversClass(\OCA\OpenRegister\Service\UrnService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnCatalogLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnInstanceSlug::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnMoveTrail::class)]
 final class UrnBuildForTest extends TestCase {
 
 	/**
@@ -43,12 +49,13 @@ final class UrnBuildForTest extends TestCase {
 		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturn($baseUrl);
 
+		$logger = $this->createStub(LoggerInterface::class);
+
 		return new UrnService(
-			$this->createStub(SchemaCatalogInterface::class),
-			$urls,
-			$config,
-			$this->createStub(LoggerInterface::class),
-			$this->createStub(AuditTrailMapperInterface::class)
+			lookup: new UrnCatalogLookup(catalog: $this->createStub(SchemaCatalogInterface::class), logger: $logger),
+			urlGenerator: $urls,
+			moves: new UrnMoveTrail(trail: $this->createStub(AuditTrailMapperInterface::class), logger: $logger),
+			instance: new UrnInstanceSlug(appConfig: $config, urlGenerator: $urls)
 		);
 	}
 

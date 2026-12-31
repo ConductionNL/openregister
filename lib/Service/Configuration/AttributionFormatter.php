@@ -97,8 +97,8 @@ class AttributionFormatter {
 	 *
 	 * @return string Attribution block ending with `\n\n---\n\n`.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-15
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function format(string $userId): string {
 		$user = $this->userManager->get($userId);
@@ -124,7 +124,7 @@ class AttributionFormatter {
 	 *
 	 * @return string Sanitized + truncated display name (≤ DISPLAY_NAME_MAX_LENGTH chars).
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-15
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function sanitizeDisplayName(string $rawDisplayName): string {
 		$sanitized = str_replace(self::DISPLAY_NAME_STRIP_CHARS, ' ', $rawDisplayName);
@@ -144,7 +144,7 @@ class AttributionFormatter {
 	 *
 	 * @return bool True when safe to embed, false to trigger the fallback prefix.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-15
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function isValidInstanceUrl(string $url): bool {
 		if (str_starts_with($url, 'https://') === true) {

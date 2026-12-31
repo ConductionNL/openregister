@@ -26,17 +26,17 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SendNotificationNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Each messaging step needs its own right; the object write needs one only to delete.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendNotificationNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SendNotificationNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode::class)]
 final class NodeRequiredRightsTest extends TestCase {
 
 	/**

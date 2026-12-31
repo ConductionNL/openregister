@@ -23,18 +23,19 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\Oas\OasRbacAnnotator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Which groups an OpenAPI operation advertises as scopes, and how it says so.
- *
- * @covers \OCA\OpenRegister\Service\Oas\OasRbacAnnotator
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
- * @uses   \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasRbacAnnotator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\EffectiveAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
 class OasRbacAnnotatorTest extends TestCase {
 
 	/**

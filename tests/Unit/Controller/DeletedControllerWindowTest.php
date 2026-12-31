@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use DateTimeImmutable;
@@ -142,9 +143,9 @@ final class DeletedControllerWindowTest extends TestCase {
 		// The trash list reads its page and total in one walk; here that walk answers what this test's
 		// list and count stubs answer, so their expectations still describe the one walk.
 		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
-			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
-				'objects' => $this->objectMapper->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
-				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			fn (ListQuery $page, array $access = [], $filter = null): array => [
+				'objects' => $this->objectMapper->findDeletedAcross($page, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 			]
 		);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
@@ -218,7 +219,7 @@ final class DeletedControllerWindowTest extends TestCase {
 	 */
 	public function testTheTrashListingNamesTheDateAndTheDaysRemaining(): void {
 		$this->request->method('getParams')->willReturn([]);
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturn([$this->trashed()]);
+		$this->objectMapper->method('findDeletedAcross')->willReturn([$this->trashed()]);
 		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturn(1);
 		$this->windows->method('windowOf')->willReturn($this->window(30));
 
@@ -278,7 +279,7 @@ final class DeletedControllerWindowTest extends TestCase {
 		);
 		$this->recorder->method('recordDestruction')->willReturn([]);
 
-		$response = $this->controller->destroy('zaak-100');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('zaak-100');
 		$body = $response->getData();
 
 		self::assertSame(409, $response->getStatus());
@@ -323,7 +324,7 @@ final class DeletedControllerWindowTest extends TestCase {
 				}
 			);
 
-		$response = $this->controller->destroy('zaak-100');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('zaak-100');
 
 		self::assertSame(200, $response->getStatus());
 		self::assertSame(4, $response->getData()['destruction']['destroyedTotal']);
@@ -354,7 +355,7 @@ final class DeletedControllerWindowTest extends TestCase {
 		// object it describes no longer resolves.
 		$this->objectMapper->expects(self::never())->method('find');
 
-		$response = $this->controller->destructionRecord('zaak-100');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionRecord('zaak-100');
 
 		self::assertSame(200, $response->getStatus());
 		self::assertSame(1, $response->getData()['total']);
@@ -403,7 +404,7 @@ final class DeletedControllerWindowTest extends TestCase {
 			}
 		);
 
-		$response = $this->controller->destructionPreview('zaak-100');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionPreview('zaak-100');
 		$body = $response->getData();
 
 		self::assertSame(200, $response->getStatus());

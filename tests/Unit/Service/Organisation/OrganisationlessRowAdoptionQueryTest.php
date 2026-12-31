@@ -26,11 +26,10 @@ use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Organisation\OrganisationlessRowAdoption
- */
+#[CoversClass(\OCA\OpenRegister\Service\Organisation\OrganisationlessRowAdoption::class)]
 class OrganisationlessRowAdoptionQueryTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

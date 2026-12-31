@@ -24,7 +24,6 @@ use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowTriggerMapper;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraph;
-use OCA\OpenRegister\Service\Flow\FlowTriggerDerivation;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugs;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSources;
@@ -70,7 +69,7 @@ class FlowTriggerIndexPublishedTest extends TestCase {
 
 		return new FlowTriggerIndex(
 			$mapper,
-			new FlowTriggerSources(new FlowTriggerDerivation(), $slugs, $published),
+			new FlowTriggerSources($slugs, $published),
 			new NullLogger()
 		);
 	}//end index()
@@ -217,7 +216,7 @@ class FlowTriggerIndexPublishedTest extends TestCase {
 			new RegisterScopedSchemaResolver($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class)),
 			new NullLogger()
 		);
-		$index = new FlowTriggerIndex($mapper, new FlowTriggerSources(new FlowTriggerDerivation(), $slugs, $published), new NullLogger());
+		$index = new FlowTriggerIndex($mapper, new FlowTriggerSources($slugs, $published), new NullLogger());
 
 		$index->reindex(flow: $this->flowWithHead([$this->triggerNode('object.created', 'schema-a')]));
 

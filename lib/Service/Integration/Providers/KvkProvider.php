@@ -39,7 +39,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
+ * @spec openspec/specs/integration-company-lookup/spec.md
  */
 
 declare(strict_types=1);
@@ -164,7 +164,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 	 * @throws ProviderUnavailableException When the source is missing/down —
 	 *                                      the controller maps the cause.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) register/schema/objectId
 	 *   are mandated by the IntegrationProvider contract; this leaf is
@@ -174,8 +174,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 		if ($this->answersFromMockRegister() === true) {
 			return $this->mockRegister->search(
 				text: (string)($filters['_search'] ?? ''),
-				limit: (int)($filters['_limit'] ?? 25),
-				page: (int)($filters['_page'] ?? 1)
+				asked: new MockRegisterPage(limit: (int)($filters['_limit'] ?? 25), page: (int)($filters['_page'] ?? 1))
 			);
 		}
 
@@ -197,7 +196,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 	 *                             `{ unavailable, cause, results, total }`
 	 *                             when the source is unconfigured/down.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md
 	 */
 	#[\Override]
 	public function lookupByKvkNumber(string $kvkNumber): array {
@@ -228,15 +227,27 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 	 *                             success, or `{ unavailable, cause, ... }`
 	 *                             when the source is unconfigured/down.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md
 	 */
 	#[\Override]
 	public function searchCompanies(CompanySearch $search): array {
 		$run = $search->run(operation: 'KvkProvider::searchCompanies');
 		if ($this->answersFromMockRegister() === true) {
-			return $run->found(rows: $this->mockRegister->search(text: $search->text(), limit: $run->limit, page: $run->page));
+			return $run->found(rows: $this->mockRegister->search(text: $search->text(), asked: new MockRegisterPage(limit: $run->limit, page: $run->page)));
 		}
 
+		return $this->lookup(query: self::searchParams(search: $search, run: $run), run: $run);
+	}//end searchCompanies()
+
+	/**
+	 * The KvK query parameters of a free-text search: its criteria, the name and the paging.
+	 *
+	 * @param CompanySearch    $search The search.
+	 * @param CompanyLookupRun $run    The run, holding the clamped limit and page.
+	 *
+	 * @return array<string, mixed> The query parameters.
+	 */
+	private static function searchParams(CompanySearch $search, CompanyLookupRun $run): array {
 		$params = $search->criteria;
 		if ($search->text() !== '') {
 			$params['naam'] = $search->text();
@@ -245,8 +256,8 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 		$params['aantal'] = (string)$run->limit;
 		$params['pagina'] = (string)$run->page;
 
-		return $this->lookup(query: $params, run: $run);
-	}//end searchCompanies()
+		return $params;
+	}//end searchParams()
 
 	/**
 	 * Whether a lookup is answered from the seeded mock register instead of the source.

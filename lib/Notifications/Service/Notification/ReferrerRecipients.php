@@ -26,6 +26,7 @@ use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReferringObjectsInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -68,21 +69,37 @@ class ReferrerRecipients {
 	private const KIND = 'referrers';
 
 	/**
+	 * Resolves the named register.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registers;
+
+	/**
+	 * Resolves the named schema and the triggering object's schema.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemas;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface      $registers Resolves the named register.
-	 * @param SchemaMapperInterface        $schemas   Resolves the named schema and the triggering object's schema.
-	 * @param ReferringObjectsInterface    $relations Reads the referring objects.
-	 * @param ReadableRecipients           $readable  The read check on the triggering object.
-	 * @param LoggerInterface              $logger    Records a lookup that failed.
+	 * @param RegisterSchemaCatalogInterface $catalog   The register mapper, which resolves the named register, and the
+	 *                                                  schema mapper, which resolves the named schema and the triggering
+	 *                                                  object's schema.
+	 * @param ReferringObjectsInterface      $relations Reads the referring objects.
+	 * @param ReadableRecipients             $readable  The read check on the triggering object.
+	 * @param LoggerInterface                $logger    Records a lookup that failed.
 	 */
 	public function __construct(
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		RegisterSchemaCatalogInterface $catalog,
 		private readonly ReferringObjectsInterface $relations,
 		private readonly ReadableRecipients $readable,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->registers = $catalog->registers();
+		$this->schemas   = $catalog->schemas();
 	}//end __construct()
 
 	/**
@@ -108,12 +125,25 @@ class ReferrerRecipients {
 			return ['uids' => [], 'unresolved' => [$this->unresolved(id: (string)$location, reason: 'register or schema not found')]];
 		}
 
-		$against = static fn (RecipientSource $referrer): array => $nested((array)($entry['recipients'] ?? []), $referrer);
+		$recipients = (array)($entry['recipients'] ?? []);
+		$against    = fn (ObjectEntity $referrer): array => $nested($recipients, $this->referrerSource(referrer: $referrer, source: $source));
 		$found   = $this->referrers(uuids: $this->referredUuids(entry: $entry, source: $source), location: $location);
-		$reached = $this->reachedThrough(found: $found, source: $source, against: $against);
+		$reached = $this->reachedThrough(found: $found, against: $against);
 
 		return ['uids' => $this->readers(uids: $reached['uids'], object: $object), 'unresolved' => $reached['unresolved']];
 	}//end resolve()
+
+	/**
+	 * A referring object as the source its nested recipients block resolves against, in the triggering source's context.
+	 *
+	 * @param ObjectEntity    $referrer The referring object.
+	 * @param RecipientSource $source   The triggering source, whose context is kept.
+	 *
+	 * @return RecipientSource
+	 */
+	private function referrerSource(ObjectEntity $referrer, RecipientSource $source): RecipientSource {
+		return new RecipientSource(data: $referrer->getObject(), object: $referrer, context: $source->context, roleGroups: []);
+	}//end referrerSource()
 
 	/**
 	 * The uids the nested block reaches through the referring objects, and what did not resolve.
@@ -121,19 +151,17 @@ class ReferrerRecipients {
 	 * A truncation entry, when there were more referring objects than are used, comes first.
 	 *
 	 * @param array{objects: array<int, ObjectEntity>, total: int} $found   The referring objects and their count.
-	 * @param RecipientSource                                      $source  The triggering source, for its context.
-	 * @param Closure                                              $against Resolves the nested block against a source:
-	 *                                                                      fn (RecipientSource): array{uids: array, unresolved: array}.
+	 * @param Closure                                              $against Resolves the nested block against one referring object,
+	 *                                                                      in the triggering source's context:
+	 *                                                                      fn (ObjectEntity): array{uids: array, unresolved: array}.
 	 *
 	 * @return array{uids: array<int, string>, unresolved: array<int, mixed>}
 	 */
-	private function reachedThrough(array $found, RecipientSource $source, Closure $against): array {
+	private function reachedThrough(array $found, Closure $against): array {
 		$uids       = [];
 		$unresolved = $this->truncation(total: $found['total']);
 		foreach ($found['objects'] as $referrer) {
-			$resolved = $against(
-				new RecipientSource(data: ($referrer->getObject() ?? []), object: $referrer, context: $source->context, roleGroups: [])
-			);
+			$resolved = $against($referrer);
 			array_push($uids, ...$resolved['uids']);
 			array_push($unresolved, ...$resolved['unresolved']);
 		}
@@ -236,7 +264,9 @@ class ReferrerRecipients {
 		$byUuid = [];
 		foreach ($uuids as $uuid) {
 			foreach ($this->referringRows(uuid: $uuid, location: $location) as $row) {
-				if (($row instanceof ObjectEntity) === true && self::pointsAt(row: $row, property: $location['property'], uuid: $uuid) === true) {
+				if (($row instanceof ObjectEntity) === true
+					&& self::holds(value: ($row->getObject()[$location['property']] ?? null), uuid: $uuid) === true
+				) {
 					$byUuid[(string)$row->getUuid()] = $row;
 				}
 			}
@@ -268,22 +298,20 @@ class ReferrerRecipients {
 	}//end referringRows()
 
 	/**
-	 * Whether the row's property holds the uuid, as a value or in a list.
+	 * Whether a referring object's property value holds the uuid, as a value or in a list.
 	 *
-	 * @param ObjectEntity $row      The candidate referring object.
-	 * @param string       $property The property that points back.
-	 * @param string       $uuid     The referred uuid.
+	 * @param mixed  $value The value of the property that points back.
+	 * @param string $uuid  The referred uuid.
 	 *
 	 * @return bool
 	 */
-	private static function pointsAt(ObjectEntity $row, string $property, string $uuid): bool {
-		$value = ($row->getObject()[$property] ?? null);
+	private static function holds(mixed $value, string $uuid): bool {
 		if (is_array($value) === true) {
 			return in_array($uuid, $value, true);
 		}
 
 		return $value === $uuid;
-	}//end pointsAt()
+	}//end holds()
 
 	/**
 	 * The uids that may read the triggering object; nobody when its schema cannot be found.
@@ -305,7 +333,7 @@ class ReferrerRecipients {
 			return [];
 		}
 
-		return $this->readable->filter(uids: $uids, object: $object, schema: $schema);
+		return $this->readable->filter(uids: $uids, target: new ReadTarget(object: $object, schema: $schema));
 	}//end readers()
 
 	/**

@@ -25,16 +25,16 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 use OCA\OpenRegister\Files\Service\File\EmlRedactor;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlBody;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\EmlRedactor
- * @uses   \OCA\OpenRegister\Files\Service\File\AnonymisedEmlStructure
- * @uses   \OCA\OpenRegister\Files\Service\File\AnonymisedEmlBody
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\EmlRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisedEmlStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisedEmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
 class EmlRedactorHeadersTest extends TestCase {
 
 	/**

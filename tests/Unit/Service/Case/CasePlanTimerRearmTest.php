@@ -23,6 +23,8 @@ use OCA\OpenRegister\Service\Case\CaseRearmSources;
 use OCA\OpenRegister\Service\Case\UnarmedTimerMarkers;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -30,21 +32,20 @@ use RuntimeException;
 
 /**
  * The re-arm pass over plan items whose statutory expiry timer could not be armed.
- *
- * @covers \OCA\OpenRegister\Service\Case\CasePlanTimerRearm
- * @covers \OCA\OpenRegister\Service\Case\UnarmedTimerMarkers
- * @covers \OCA\OpenRegister\Service\Case\CasePlanItemTimers
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\CaseItemMapper
- * @uses \OCA\OpenRegister\Db\FlowTimer
- * @uses \OCA\OpenRegister\Db\FlowTimer\TimerSubject
- * @uses \OCA\OpenRegister\Service\Case\CaseItemDeadline
- * @uses \OCA\OpenRegister\Service\Case\CaseRearmSources
- * @uses \OCA\OpenRegister\Service\Case\CaseTimerArmRun
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanTimerRearm::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\UnarmedTimerMarkers::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanItemTimers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer\TimerSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseItemDeadline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseRearmSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseTimerArmRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CasePlanTimerRearmTest extends TestCase {
 
 	private FakeCaseItemMapper $items;

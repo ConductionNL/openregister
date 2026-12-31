@@ -32,27 +32,28 @@ use OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SIE-003: relative refs against $id with idRewrite, local definitions inlined or listed,
  * bound suggestion, unresolvable refs kept as strings.
  *
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\RefPointer
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\RefPass
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\RefResolution
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\RefContext
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\FetchUrlGuard
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
- *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
  */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefPointer::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefPass::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefResolution::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\FetchUrlGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets::class)]
 class RefResolverTest extends TestCase {
 
 	private const DON_API = 'https://schemas.developer.overheid.nl/schemas/don/api';

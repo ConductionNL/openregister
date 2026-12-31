@@ -112,11 +112,7 @@ class EmlParser {
 	 */
 	public function parse(File $file, int $depth = 0): EmlStructure {
 		try {
-			$stream = $file->fopen(mode: 'r');
-			if ($stream === false) {
-				throw new EmlParseException(message: 'Failed to open EML file stream');
-			}
-
+			$stream  = self::openStream(file: $file);
 			$message = $this->getParser()->parse(resource: $stream, attached: true);
 		} catch (EmlParseException $emlError) {
 			throw $emlError;
@@ -132,6 +128,24 @@ class EmlParser {
 	}//end parse()
 
 	/**
+	 * Open an EML file for reading.
+	 *
+	 * @param File $file The EML file.
+	 *
+	 * @return resource The stream.
+	 *
+	 * @throws EmlParseException When the file cannot be opened.
+	 */
+	private static function openStream(File $file) {
+		$stream = $file->fopen(mode: 'r');
+		if ($stream === false) {
+			throw new EmlParseException(message: 'Failed to open EML file stream');
+		}
+
+		return $stream;
+	}//end openStream()
+
+	/**
 	 * Parse the bytes of a message that does not come from a Nextcloud file,
 	 * such as a member of an archive.
 	 *
@@ -141,7 +155,7 @@ class EmlParser {
 	 *
 	 * @throws EmlParseException On a parse failure; the message names the cause class only.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function parseBytes(string $bytes): EmlStructure {
 		try {

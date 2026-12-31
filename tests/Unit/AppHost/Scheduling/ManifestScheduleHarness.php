@@ -502,10 +502,10 @@ abstract class ManifestScheduleHarness extends TestCase {
 	 * @return IUserManager&MockObject The user manager.
 	 */
 	private function accounts(): IUserManager&MockObject {
-		$accounts = $this->createMock(originalClassName: IUserManager::class);
+		$accounts = $this->createMock(type: IUserManager::class);
 		$accounts->method('get')->willReturnCallback(
 			function (string $uid): IUser {
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(type: IUser::class);
 				$user->method('getUID')->willReturn($uid);
 				$user->method('isEnabled')->willReturn(true);
 				return $user;

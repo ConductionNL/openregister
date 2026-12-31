@@ -1,0 +1,3 @@
+- [x] Decide with the spec owner whether the ten-year minimum applies to every register by default (DECIDED: yes, with an admin setting)
+- [x] Apply `P10Y` as the default floor in `AuditRetentionResolver` when the register sets none
+- [x] Update `openspec/specs/audit-trail-immutable/spec.md` through an OpenSpec change

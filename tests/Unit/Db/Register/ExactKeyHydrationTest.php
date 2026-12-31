@@ -20,12 +20,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Register;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Register\ExactKeyHydration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Register\ExactKeyHydration
- * @uses   \OCA\OpenRegister\Db\Register
- */
+#[CoversClass(\OCA\OpenRegister\Db\Register\ExactKeyHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 class ExactKeyHydrationTest extends TestCase {
 
 	/**

@@ -1,0 +1,75 @@
+<?php
+
+/**
+ * The audit trail import_job_id column, with its index: added once, left alone when present.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Migration
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
+namespace OCA\OpenRegister\Tests\Unit\Migration;
+
+use OCA\OpenRegister\Migration\Version1Date20260502120000;
+use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
+use OCP\DB\ISchemaWrapper;
+use OCP\Migration\IOutput;
+use PHPUnit\Framework\TestCase;
+
+class Version1Date20260502120000Test extends TestCase {
+	use SchemaTableMockTrait;
+
+	public function testTheColumnAndIndexAreAdded(): void {
+		$added = [];
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->with('import_job_id')->willReturn(false);
+		$table->method('hasIndex')->with('idx_audit_trails_import_job_id')->willReturn(false);
+		$table->expects($this->once())->method('addColumn')->willReturnCallback(
+			function (string $name, string $type, array $options) use (&$added) {
+				$added = [$name, ($options['length'] ?? null), $options['notnull'], ($options['default'] ?? null)];
+				return $this->createColumnMock();
+			}
+		);
+		$table->expects($this->once())->method('addIndex')->with(['import_job_id'], 'idx_audit_trails_import_job_id');
+
+		$schema = $this->schemaWith(table: $table);
+		$this->assertSame($schema, (new Version1Date20260502120000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+		$this->assertSame(array_merge(['import_job_id'], [36, false, null]), $added);
+	}
+
+	public function testAPresentColumnIsLeftAlone(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->with('import_job_id')->willReturn(true);
+		$table->method('hasIndex')->willReturn(true);
+		$table->expects($this->never())->method('addColumn');
+		$table->expects($this->never())->method('addIndex');
+
+		$schema = $this->schemaWith(table: $table);
+		$this->assertSame($schema, (new Version1Date20260502120000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+	}
+
+	public function testAMissingTableIsLeftAlone(): void {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_audit_trails')->willReturn(false);
+		$schema->expects($this->never())->method('getTable');
+
+		$this->assertSame($schema, (new Version1Date20260502120000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+	}
+
+	private function schemaWith($table): ISchemaWrapper {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_audit_trails')->willReturn(true);
+		$schema->method('getTable')->with('openregister_audit_trails')->willReturn($table);
+		return $schema;
+	}
+}

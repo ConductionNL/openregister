@@ -1,4 +1,4 @@
-/**
+/*!
  * The user-dashboard entry: it polls for the Nextcloud dashboard tile and,
  * only once the tile exists, loads the umbrella app, which registers
  * translations and integrations and mounts the integration grid once.

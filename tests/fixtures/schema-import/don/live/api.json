@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.developer.overheid.nl/schemas/don/api",
+  "title": "API",
+  "description": "An API",
+  "type": "object",
+  "required": [
+    "contact",
+    "title",
+    "summary",
+    "description",
+    "organisation",
+    "lifecycle",
+    "auth",
+    "servers"
+  ],
+  "properties": {
+    "contact": {
+      "description": "Contact details",
+      "type": "object",
+      "required": [ "email", "name", "url" ],
+      "properties": {
+        "email": {
+          "description": "The email address of the contact",
+          "examples": [ "developer.overheid@geonovum.nl", "api@geonovum.nl" ],
+          "type": "string",
+          "format": "email"
+        },
+        "name": {
+          "description": "The name of the contact",
+          "examples": [ "developer.overheid.nl", "Geonovum" ],
+          "type": "string"
+        },
+        "url": {
+          "description": "The URL of the contact",
+          "examples": [
+            "https://github.com/developer-overheid-nl",
+            "https://github.com/geonovum"
+          ],
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "title": {
+      "description": "The title of the API",
+      "examples": [ "API register API v1", "OSS register API v1" ],
+      "type": "string"
+    },
+    "summary": {
+      "description": "Short plain-text summary of the API. Derived from description when no explicit summary is available.",
+      "examples": [
+        "Catalogue of the APIs of the Dutch government.",
+        "Register of open source repositories of the Dutch government."
+      ],
+      "type": "string"
+    },
+    "description": {
+      "description": "The description of the API",
+      "examples": [
+        "This is version 1 of the API register. This description can also contain Markdown.",
+        "Register of open source repositories published by Dutch government organisations."
+      ],
+      "type": "string"
+    },
+    "organisation": {
+      "$ref": "organisation"
+    },
+    "lifecycle": {
+      "$ref": "apilifecycle"
+    },
+    "oasUrl": {
+      "description": "The URL of the OAS document",
+      "examples": [
+        "https://api.developer.overheid.nl/api-register/v1/openapi.json",
+        "https://api.developer.overheid.nl/oss-register/v1/openapi.json"
+      ],
+      "type": "string",
+      "format": "uri"
+    },
+    "auth": {
+      "description": "The authentication methods supported by the API",
+      "type": "array",
+      "items": {
+        "examples": [ "OAuth2", "API Key" ],
+        "type": "string"
+      }
+    },
+    "docsUrl": {
+      "description": "The URL to the documentation of the API",
+      "examples": [
+        "https://developer.overheid.nl/kennisbank/",
+        "https://www.geonovum.nl/api"
+      ],
+      "type": "string",
+      "format": "uri"
+    },
+    "servers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [ "url", "description" ],
+        "properties": {
+          "url": {
+            "description": "The URL of the server",
+            "examples": [
+              "https://api.developer.overheid.nl/api-register/v1",
+              "https://api.developer.overheid.nl/oss-register/v1"
+            ],
+            "type": "string",
+            "format": "uri"
+          },
+          "description": {
+            "description": "A description of the server",
+            "examples": [ "Production server", "Test server" ],
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

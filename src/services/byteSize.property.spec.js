@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec exclude Property test of a presentation helper.
  */
+
 import fc from 'fast-check'
 import { binarySize, uploadSizeLabel } from './byteSize.js'
 
