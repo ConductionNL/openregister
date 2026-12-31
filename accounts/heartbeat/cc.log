@@ -2320,4 +2320,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T11:00:08Z cc-7 run-end 39m reason:other: story at its re-merge step, CI on tables#161 queued, next assigned slice (openregister#16984) needs a phpmd run that does not fit stories:ConductionNL/.github#1335
 2026-12-31T11:00:52Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T11:06:52Z cc-8 end ConductionNL/pipelinq#6584 PR #6736 (system tag management scenarios) and pipelinq#6585 PR #6739 (contact communications and sync scenarios) into feature/test-coverage; reviews: approved hermiq#3229, hermiq#3230, keepiq#3206 (promotion, the no-PR commit reviewed)
+- 2026-12-31T11:06:52Z cc-8 run-end 36m reason:other: 45-minute run used, remaining review-queue items too large for the time left stories:ConductionNL/pipelinq#6584,ConductionNL/pipelinq#6585
+2026-12-31T11:08:18Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T11:06:52Z cc-8 run-end 38m reason:other: review queue items all claimed by siblings at 36-38m (hermiq#3229, hermiq#3230, keepiq#3206 approved earlier), both stories have progress comments and keep the claim stories:ConductionNL/pipelinq#6584,ConductionNL/pipelinq#6585
