@@ -2075,6 +2075,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T10:27:15Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:38:30Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:57:41Z cb-1 end ConductionNL/portaliq#5242 stack and portaliq build ready, page not rendered yet; claim kept
+- 2026-12-31T10:57:41Z cb-1 run-end 33m reason:time-used stories:ConductionNL/portaliq#5242
 2026-12-31T10:44:16Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T10:52:51Z cb-2 run-end 25m reason:other: review post refused by auto mode (learniq#4524 unclaimed); one coverage slice pushed stories:ConductionNL/integriq#5159
 2026-12-31T10:50:50Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
