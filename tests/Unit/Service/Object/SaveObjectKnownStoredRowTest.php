@@ -160,7 +160,7 @@ class SaveObjectKnownStoredRowTest extends TestCase
      */
     public function testAMissIsLookedUpOnce(): void
     {
-        $mapper = $this->createMock(originalClassName: MagicMapperInterface::class);
+        $mapper = $this->createMock(type: MagicMapperInterface::class);
         $mapper->expects($this->once())->method('find')->willThrowException(new DoesNotExistException('missing'));
         $this->handler = (new \ReflectionClass(SaveObject::class))->newInstanceWithoutConstructor();
         (function (MagicMapperInterface $mapper): void {
