@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\CascadeTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A target starts without a definition, and with() hands back a copy that has one.
- *
- * @covers \OCA\OpenRegister\Service\Object\CascadeTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\CascadeTarget::class)]
 class CascadeTargetTest extends TestCase {
 
 	/**

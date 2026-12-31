@@ -52,6 +52,7 @@ use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -62,12 +63,11 @@ use PHPUnit\Framework\TestCase;
  * WebhookEventListener, and PreviewHandler
  * using the real Nextcloud DI container and database.
  *
- * @group DB
- *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  */
+#[Group('DB')]
 class SettingsHandlersIntegrationTest extends TestCase {
 	/**
 	 * @var CacheSettingsHandler

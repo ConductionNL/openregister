@@ -69,6 +69,7 @@ final class DocumentReferenceMap {
 		['table' => 'openregister_redaction_review_marks', 'column' => 'file_id', 'kind' => self::KIND_FILE, 'where' => []],
 		['table' => 'openregister_custody', 'column' => 'original_file_id', 'kind' => self::KIND_FILE, 'where' => []],
 		['table' => 'openregister_custody', 'column' => 'copy_file_id', 'kind' => self::KIND_FILE, 'where' => []],
+		['table' => 'openregister_photo_exif', 'column' => 'file_id', 'kind' => self::KIND_FILE, 'where' => []],
 	];
 
 	/**

@@ -68,7 +68,7 @@ class ViewScopeApplier {
 	];
 
 	/**
-	 * Collects the property filters of stored views.
+	 * Collects the property filters of stored views and bounds a query by them. It holds no state, so the applier builds it itself.
 	 *
 	 * @var ViewFilterCollector
 	 */
@@ -80,15 +80,13 @@ class ViewScopeApplier {
 	 * @param StoredViewQueriesInterface $viewQueries The stored query of a view.
 	 * @param LoggerInterface            $logger      Logger for debug and failure reporting.
 	 * @param ViewBoundIds|null         $boundIds    Reads the slugs a view names its registers and schemas by as ids.
-	 * @param ViewFilterCollector|null  $filters     Collects the property filters of stored views and bounds a query by them.
 	 */
 	public function __construct(
 		private readonly StoredViewQueriesInterface $viewQueries,
 		private readonly LoggerInterface $logger,
 		private readonly ?ViewBoundIds $boundIds = null,
-		?ViewFilterCollector $filters = null,
 	) {
-		$this->filters = ($filters ?? new ViewFilterCollector());
+		$this->filters = new ViewFilterCollector();
 	}//end __construct()
 
 	/**
@@ -180,11 +178,12 @@ class ViewScopeApplier {
 			try {
 				$viewQuery = $this->storedQuery(viewId: $viewId, run: $run);
 				$query = $this->merged(query: $query, viewQuery: $viewQuery);
-				$viewFilters = $this->boundingFilters(collected: $viewFilters, viewQuery: $viewQuery, run: $run);
+				$viewFilters = $this->filters->collect(collected: $viewFilters, viewQuery: $this->boundingQuery(viewQuery: $viewQuery, run: $run));
 
 				$this->logApplied(viewId: $viewId, viewQuery: $viewQuery);
 			} catch (Exception $e) {
-				$this->failed(viewId: $viewId, failure: $e, run: $run);
+				$this->logFailed(viewId: $viewId, failure: $e);
+				$this->failClosed(failure: $e, run: $run);
 			}
 		}
 
@@ -192,26 +191,24 @@ class ViewScopeApplier {
 	}//end applyEach()
 
 	/**
-	 * Collect a view's property filters, but only where the views are the whole bound.
+	 * The view query whose property filters bound the search: only where the views are the whole bound.
 	 *
-	 * @param array<string, array<int, mixed>> $collected The filters collected so far, property => values.
-	 * @param array<string, mixed>|null        $viewQuery The view's stored query.
-	 * @param ViewScopeRun                     $run       The run it belongs to.
+	 * @param array<string, mixed>|null $viewQuery The view's stored query.
+	 * @param ViewScopeRun              $run       The run it belongs to.
 	 *
-	 * @return array<string, array<int, mixed>> The collected filters, with this view's added when required.
+	 * @return array<string, mixed>|null The view query when the views are required, else null (nothing to collect).
 	 */
-	private function boundingFilters(array $collected, ?array $viewQuery, ViewScopeRun $run): array {
+	private function boundingQuery(?array $viewQuery, ViewScopeRun $run): ?array {
 		if ($run->required !== true) {
-			return $collected;
+			return null;
 		}
 
-		return $this->filters->collect(collected: $collected, viewQuery: $viewQuery);
-	}//end boundingFilters()
+		return $viewQuery;
+	}//end boundingQuery()
 
 	/**
-	 * Log a view that could not be applied, and fail closed when the views are required.
+	 * Fail closed when the views are required: rethrow a view's failure.
 	 *
-	 * @param int|string   $viewId  The view.
 	 * @param Exception    $failure What went wrong.
 	 * @param ViewScopeRun $run     The run it belongs to.
 	 *
@@ -219,15 +216,13 @@ class ViewScopeApplier {
 	 *
 	 * @throws Exception The failure itself, when the views are required.
 	 */
-	private function failed(int|string $viewId, Exception $failure, ViewScopeRun $run): void {
-		$this->logFailed(viewId: $viewId, failure: $failure);
-
+	private function failClosed(Exception $failure, ViewScopeRun $run): void {
 		if ($run->required === true) {
 			// Fail closed: for this caller the view was the whole bound,
 			// so swallowing the failure would answer with everything.
 			throw $failure;
 		}
-	}//end failed()
+	}//end failClosed()
 
 	/**
 	 * The stored query of one view.

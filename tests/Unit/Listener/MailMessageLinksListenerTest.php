@@ -53,14 +53,13 @@ namespace OCA\OpenRegister\Tests\Unit\Listener {
 	use OCA\OpenRegister\Listener\MailMessageLinksListener;
 	use OCA\OpenRegister\Service\EmailLinkReconciler;
 	use OCP\EventDispatcher\Event;
+	use PHPUnit\Framework\Attributes\CoversClass;
 	use PHPUnit\Framework\MockObject\MockObject;
 	use PHPUnit\Framework\TestCase;
 	use Psr\Log\LoggerInterface;
 	use RuntimeException;
 
-	/**
-	 * @covers \OCA\OpenRegister\Listener\MailMessageLinksListener
-	 */
+	#[CoversClass(\OCA\OpenRegister\Listener\MailMessageLinksListener::class)]
 	class MailMessageLinksListenerTest extends TestCase {
 
 		/** @var EmailLinkReconciler&MockObject */

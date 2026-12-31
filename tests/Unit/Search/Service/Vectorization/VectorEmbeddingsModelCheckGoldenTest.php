@@ -30,15 +30,16 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins every report shape and the queries run for it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers::class)]
 final class VectorEmbeddingsModelCheckGoldenTest extends TestCase {
 
 	/**

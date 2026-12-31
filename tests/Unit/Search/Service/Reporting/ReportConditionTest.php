@@ -217,4 +217,60 @@ class ReportConditionTest extends TestCase {
 
 		$this->assertFalse($condition->matches(['startDate' => '2026-01-01'], self::today()));
 	}//end testWithoutAPeriodItsBoundsCompareFalse()
+
+	/**
+	 * `NOW - 6h` compares moments, so a run started 6.5 hours before the render is listed and one started 5.5 hours before is not.
+	 *
+	 * @return void
+	 */
+	public function testNowWithAnHourOffsetComparesMoments(): void {
+		$now       = new DateTimeImmutable('2026-12-25 07:00:00', new DateTimeZone('Europe/Amsterdam'));
+		$condition = new ReportCondition("status = 'running' AND startedAt < NOW - 6h");
+
+		$this->assertTrue($condition->matches(['status' => 'running', 'startedAt' => '2026-12-25T00:30:00+01:00'], $now));
+		$this->assertFalse($condition->matches(['status' => 'running', 'startedAt' => '2026-12-25T01:30:00+01:00'], $now));
+		$this->assertFalse($condition->matches(['status' => 'succeeded', 'startedAt' => '2026-12-25T00:30:00+01:00'], $now));
+		$this->assertSame(['status', 'startedAt'], $condition->fields());
+	}//end testNowWithAnHourOffsetComparesMoments()
+
+	/**
+	 * `NOW` without an offset is the render moment itself, and `+ 2h` lies after it.
+	 *
+	 * @return void
+	 */
+	public function testNowWithoutAndWithAPositiveOffset(): void {
+		$now = new DateTimeImmutable('2026-12-25 07:00:00', new DateTimeZone('Europe/Amsterdam'));
+
+		$this->assertTrue((new ReportCondition('dueAt < NOW'))->matches(['dueAt' => '2026-12-25T06:59:00+01:00'], $now));
+		$this->assertFalse((new ReportCondition('dueAt < NOW'))->matches(['dueAt' => '2026-12-25T07:01:00+01:00'], $now));
+		$this->assertTrue((new ReportCondition('dueAt < NOW +2h'))->matches(['dueAt' => '2026-12-25T08:30:00+01:00'], $now));
+	}//end testNowWithoutAndWithAPositiveOffset()
+
+	/**
+	 * A date without a time counts as midnight in the instance's default time zone (UTC on Nextcloud) when compared with `NOW`.
+	 *
+	 * @return void
+	 */
+	public function testADateOnlyFieldCountsAsMidnightAgainstNow(): void {
+		$zone = date_default_timezone_get();
+		date_default_timezone_set('UTC');
+		try {
+			$now = new DateTimeImmutable('2026-12-25 07:00:00', new DateTimeZone('Europe/Amsterdam'));
+
+			$this->assertTrue((new ReportCondition('dueAt < NOW - 5h'))->matches(['dueAt' => '2026-12-25'], $now));
+			$this->assertFalse((new ReportCondition('dueAt < NOW - 6h'))->matches(['dueAt' => '2026-12-25'], $now));
+		} finally {
+			date_default_timezone_set($zone);
+		}
+	}//end testADateOnlyFieldCountsAsMidnightAgainstNow()
+
+	/**
+	 * An hour offset that does not follow NOW is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnOffsetWithoutNowIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		new ReportCondition('startedAt < - 6h');
+	}//end testAnOffsetWithoutNowIsRefused()
 }//end class

@@ -57,7 +57,7 @@ interface ObjectReadersInterface {
 	 *                       object is publicly readable (no restriction) or the schema
 	 *                       cannot be resolved.
 	 *
-	 * @spec openspec/changes/add-live-updates/tasks.md#task-3
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-the-system-must-resolve-authorised-users-via-permissionhandler
 	 */
 	public function getReadableByUsers(ObjectEntity $object): array;
 

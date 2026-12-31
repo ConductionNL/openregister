@@ -30,21 +30,21 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Lists the value objects as used, so the coverage of these tests is kept
  * under beStrictAboutCoverageMetadata.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec::class)]
 class VectorStorageHandlerStoreBehaviourTest extends TestCase
 {
     /** @var array<string, mixed> Named parameters by column, in insert order. */

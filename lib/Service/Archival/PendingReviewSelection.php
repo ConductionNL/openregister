@@ -43,21 +43,20 @@ final class PendingReviewSelection {
 	/**
 	 * The entries that match a pending-review query, each naming its list.
 	 *
-	 * @param array<int, array<string, mixed>> $entries    The list's entries, in list order.
-	 * @param PendingReviewQuery               $query      The list's uuid, the reviewer (every assigned entry when null)
-	 *                                                     and how long an entry must have waited.
-	 * @param mixed                            $listStatus The list's status, carried onto each row.
+	 * @param PendingReviewEntries $list  The list's entries, in list order, and its status, carried onto each row.
+	 * @param PendingReviewQuery   $query The list's uuid, the reviewer (every assigned entry when null)
+	 *                                    and how long an entry must have waited.
 	 *
 	 * @return array<int, array<string, mixed>> The pending rows.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function select(array $entries, PendingReviewQuery $query, mixed $listStatus): array {
-		$list    = ['list' => $query->listUuid, 'listStatus' => $listStatus];
+	public function select(PendingReviewEntries $list, PendingReviewQuery $query): array {
+		$named   = ['list' => $query->listUuid, 'listStatus' => $list->status];
 		$pending = [];
-		foreach ($this->openEntries(entries: $entries, reviewer: $query->reviewer) as $entry) {
+		foreach ($this->openEntries(entries: $list->entries, reviewer: $query->reviewer) as $entry) {
 			if ($this->waitedLongEnough(entry: $entry, waitingSince: $query->waitingSince) === true) {
-				$pending[] = $this->pendingRow(list: $list, entry: $entry);
+				$pending[] = $this->pendingRow(list: $named, entry: $entry);
 			}
 		}
 

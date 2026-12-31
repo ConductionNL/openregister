@@ -8,7 +8,7 @@
  * recipient's quiet-hours delivery window is active or because the
  * triggering rule's fixed-time `digest` schedule has not yet fired.
  * Replaces the unwired in-memory `NotificationDigest` primitive (see
- * openspec/changes/notification-delivery-windows/design.md).
+ * openspec/specs/notificatie-engine/spec.md).
  *
  *  - id (bigint, PK, autoincrement)
  *  - schema_id (bigint unsigned, not null) — owning schema id
@@ -38,7 +38,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notification-delivery-windows/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);

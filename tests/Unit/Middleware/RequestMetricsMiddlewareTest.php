@@ -33,15 +33,16 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\RequestMetricsMiddleware
- * @covers \OCA\OpenRegister\Middleware\Support\RequestMetricsRequest
- * @uses \OCA\OpenRegister\Exception\ValidationException
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\RequestMetricsMiddleware::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\RequestMetricsRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DatabaseConstraintException::class)]
 final class RequestMetricsMiddlewareTest extends TestCase {
 
 	/**

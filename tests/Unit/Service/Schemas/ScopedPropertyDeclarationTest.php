@@ -36,18 +36,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `scope` and what it compiles into.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration
- * @covers \OCA\OpenRegister\Db\Schema::getPropertyAuthorization
- * @covers \OCA\OpenRegister\Db\Schema::hasPropertyAuthorization
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
 class ScopedPropertyDeclarationTest extends TestCase {
 
 	/**

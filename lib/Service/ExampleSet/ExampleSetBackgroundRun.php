@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 /**
  * Counts the daily refresh runs open in this process.
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
  */
 final class ExampleSetBackgroundRun {
 	/**
@@ -47,7 +47,7 @@ final class ExampleSetBackgroundRun {
 	 *
 	 * @return mixed What the refresh returns.
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
 	 */
 	public function inBackgroundJob(callable $run): mixed {
 		self::$open++;
@@ -63,7 +63,7 @@ final class ExampleSetBackgroundRun {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
 	 */
 	public function isOpen(): bool {
 		return self::$open > 0;

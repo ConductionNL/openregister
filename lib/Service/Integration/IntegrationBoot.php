@@ -72,7 +72,7 @@ final class IntegrationBoot {
 		// @spec openspec/specs/integration-registry/spec.md (canonical spec).
 		KvkProvider::class,
 		OpenCorporatesProvider::class,
-		// @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+		// @spec openspec/specs/object-source-providers/spec.md
 		ExternalRegisterProvider::class,
 		// Leaves: NC-native, backend-shipped (wrap existing OR services).
 		// @spec openspec/specs/integration-calendar/spec.md (canonical spec).
@@ -221,7 +221,7 @@ final class IntegrationBoot {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function bootObjectSources($server): void {
 		try {
@@ -269,7 +269,7 @@ final class IntegrationBoot {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public function bootLeafRegistry($server): void {
 		// Without a registry binding the leaf catalogue simply stays empty on this build.

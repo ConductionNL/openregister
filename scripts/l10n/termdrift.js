@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * Terminology drift within one bundle: English words rendered two different ways.
  *
  *   node scripts/l10n/termdrift.js <loc> [--min-keys=4] [--max-minority=0.34] [--top=40]

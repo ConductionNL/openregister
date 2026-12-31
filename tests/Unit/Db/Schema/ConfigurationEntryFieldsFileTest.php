@@ -44,9 +44,9 @@ class ConfigurationEntryFieldsFileTest extends TestCase {
 		$this->assertSame(['string', 'bool', 'passThrough'], array_keys($fields));
 		$this->assertCount(7, $fields['string']);
 		$this->assertCount(14, $fields['bool']);
-		$this->assertCount(12, $fields['passThrough']);
+		$this->assertCount(13, $fields['passThrough']);
 		foreach ($fields as $kind => $listed) {
-			$this->assertContainsOnly('string', $listed, true, $kind);
+			$this->assertContainsOnlyString($listed, $kind);
 		}
 	}
 

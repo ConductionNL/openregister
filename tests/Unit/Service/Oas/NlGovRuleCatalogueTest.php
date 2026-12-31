@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The NLGov rule catalogue: every rule once, each with a kind, deviations only where declared.
- *
- * @covers \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
 class NlGovRuleCatalogueTest extends TestCase {
 
 	/**

@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\FlowNodeDeclarations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeDeclarations
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepRetry
- * @uses   \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepRetry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowErrorPolicy::class)]
 class FlowNodeDeclarationsRetryTest extends TestCase {
 
 	/**

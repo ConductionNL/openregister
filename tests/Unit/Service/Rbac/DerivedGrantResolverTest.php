@@ -23,16 +23,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\DerivedGrantResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which claim rules fire, which are skipped and why, and which groups a set of grants yields.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\DerivedGrantResolver
- * @uses \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses \OCA\OpenRegister\Service\Rbac\ConstraintPoint
- * @uses   \OCA\OpenRegister\Service\Rbac\ConstraintPoint
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\DerivedGrantResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ConstraintPoint::class)]
 class DerivedGrantResolverTest extends TestCase {
 
 	/**

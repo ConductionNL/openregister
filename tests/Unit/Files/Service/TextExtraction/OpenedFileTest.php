@@ -16,15 +16,16 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\ExtractionSource;
 use OCA\OpenRegister\Files\Service\TextExtraction\OpenedFile;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An opened file stamps every text payload it is given with its own modification time.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\OpenedFile
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SourceText
- * @uses   \OCA\OpenRegister\Files\Service\ExtractionSource
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenedFile::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SourceText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ExtractionSource::class)]
 class OpenedFileTest extends TestCase {
 
 	private function file(int $timestamp): OpenedFile {

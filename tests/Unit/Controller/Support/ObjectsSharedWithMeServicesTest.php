@@ -17,16 +17,16 @@ use OCA\OpenRegister\Controller\Support\SharedWithMeReading;
 use OCA\OpenRegister\Controller\Support\SharedWithMeRows;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ObjectsSharedWithMeServices
- * @covers \OCA\OpenRegister\Controller\Support\SharedWithMeCaller
- * @covers \OCA\OpenRegister\Controller\Support\SharedWithMeReading
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectsSharedWithMeServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SharedWithMeCaller::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SharedWithMeReading::class)]
 class ObjectsSharedWithMeServicesTest extends TestCase {
 
 	/**

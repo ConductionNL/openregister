@@ -27,14 +27,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 use DateTime;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\SchemaJson;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SchemaJson.
- *
- * @covers \OCA\OpenRegister\Db\Schema\SchemaJson
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class SchemaJsonTest extends TestCase {
 
 	public function testAnEmptySchemaSerialisesEveryKeyInOrder(): void {

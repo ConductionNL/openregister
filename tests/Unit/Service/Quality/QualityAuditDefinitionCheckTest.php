@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
 use OCA\OpenRegister\Service\Quality\QualityAuditDefinitionCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Quality\QualityAuditDefinitionCheck
- */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\QualityAuditDefinitionCheck::class)]
 final class QualityAuditDefinitionCheckTest extends TestCase {
 
 	/**

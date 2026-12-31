@@ -20,8 +20,6 @@ use RuntimeException;
 /**
  * The smart_picker_enabled column on schemas, and the report after it landed.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260817120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260817120000Test extends TestCase {

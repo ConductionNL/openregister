@@ -46,8 +46,6 @@ use Psr\Log\LoggerInterface;
  * refused", "the second lookup costs no query" — rather than the mechanism,
  * because a service that quietly does nothing looks identical to one that
  * worked when only the mechanism is asserted.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Interaction\WatcherService
  */
 class WatcherServiceTest extends TestCase {
 

@@ -36,8 +36,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -51,8 +51,6 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Calendar\RegisterCalendar::class)]
 #[UsesClass(\OCA\OpenRegister\Calendar\CalendarDefinition::class)]
 #[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchQuery::class)]
-#[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchCriteria::class)]
-#[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchPage::class)]
 #[UsesClass(\OCA\OpenRegister\Calendar\RegisterCalendarSources::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
@@ -63,6 +61,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Calendar\VeventComponents::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchPage::class)]
 class RegisterCalendarSearchGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/register-calendar-search-golden.json';
 

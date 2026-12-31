@@ -21,8 +21,6 @@ use PHPUnit\Framework\TestCase;
  * documents: no stored overdue figures, no app-named column, plain strings for state and
  * performer type, and no foreign key that would cascade a task delete into the audit.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260831120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260831120000Test extends TestCase {
