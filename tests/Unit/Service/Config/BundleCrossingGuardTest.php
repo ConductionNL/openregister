@@ -39,6 +39,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\Config\BundleCrossingGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules::class)]
 class BundleCrossingGuardTest extends TestCase {
 
 	private const MARKED = ['read' => [['group' => 'public', 'crossOrganisation' => true]]];

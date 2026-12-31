@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FlowTriggerMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden schema read of the flow trigger index.
- *
- * @covers \OCA\OpenRegister\Db\FlowTriggerMapper
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowTriggerMapper::class)]
 final class FlowTriggerMapperBySchemaGoldenTest extends TestCase {
 	use RecordsQueries;
 

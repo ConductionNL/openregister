@@ -31,18 +31,19 @@ use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCA\OpenRegister\Service\Flow\MacroActionBinding;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * TableStructureSync::columnSql and ObjectActionDeclarations::macroRefusals.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
- * @covers \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
- * @uses   \OCA\OpenRegister\Service\Flow\MacroActionBinding
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\TableStructureSync::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\MacroActionBinding::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TableStructureColumnSqlTest extends TestCase {
 
 	private static function sync(bool $isPostgres, bool $jsonAsText=false, bool $orderedJsonAsText=false): TableStructureSync {

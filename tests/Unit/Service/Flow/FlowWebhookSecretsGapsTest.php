@@ -28,13 +28,13 @@ use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCP\IAppConfig;
 use OCP\Security\ICrypto;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowWebhookSecrets
- * @uses   \OCA\OpenRegister\Db\Flow
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowWebhookSecrets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 class FlowWebhookSecretsGapsTest extends TestCase {
 
 	/**

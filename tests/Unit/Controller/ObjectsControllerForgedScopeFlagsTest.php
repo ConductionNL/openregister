@@ -76,8 +76,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
 #[UsesClass(\OCA\OpenRegister\Support\UnknownFilterKeys::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\DraftKeysOnList::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ListingSyncParams::class)]
@@ -89,6 +87,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsTableRead::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\CrossTableTargets::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\DraftKeysRequest::class)]
 class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 
 	/**

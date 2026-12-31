@@ -22,15 +22,16 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins each condition and parameter; a null id component is matched with IS NULL.
- *
- * @covers \OCA\OpenRegister\Db\TimeTrackerLinkMapper
- * @uses \OCA\OpenRegister\Db\TimeTrackerLink
- * @uses \OCA\OpenRegister\Db\XwikiLink
  */
+#[CoversClass(\OCA\OpenRegister\Db\TimeTrackerLinkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TimeTrackerLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\XwikiLink::class)]
 final class TimeTrackerLinkMapperFindByEntryGoldenTest extends TestCase {
 
 	/**

@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Rules\ConditionEvaluation;
 use OCA\OpenRegister\Service\Rules\ConditionRefusedException;
 use OCA\OpenRegister\Service\Rules\NamedConditionEvaluator;
 use OCA\OpenRegister\Service\Rules\ValidationInput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,14 +37,13 @@ use PHPUnit\Framework\TestCase;
  * The evaluator is a stub reading the condition node as an instruction
  * (`violated`, `passes`, `broken`), so every outcome is fixed. The expected
  * values were recorded from the code as it stood before the refactor.
- *
- * @covers \OCA\OpenRegister\Service\Rules\AdministeredValidations
- * @uses   \OCA\OpenRegister\Service\Rules\ConditionRefusedException
- * @uses \OCA\OpenRegister\Service\Rules\ConditionEvaluation
- * @uses \OCA\OpenRegister\Service\Rules\ValidationInput
- * @uses \OCA\OpenRegister\Service\Rules\RuleAttachment
- * @uses \OCA\OpenRegister\Service\Rules\TransitionDocument
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\AdministeredValidations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ValidationInput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\TransitionDocument::class)]
 class AdministeredValidationsGoldenTest extends TestCase {
 
 	/**

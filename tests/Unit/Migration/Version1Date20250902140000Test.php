@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The organisation, publication and owner indexes on objects.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250902140000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20250902140000Test extends TestCase {

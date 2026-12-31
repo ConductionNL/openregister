@@ -43,6 +43,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BundleManageCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterSchemaMappers::class)]
 class BundleManageGuardLookupFailuresTest extends TestCase {
 
 	private RegisterMapperInterface&MockObject $registers;

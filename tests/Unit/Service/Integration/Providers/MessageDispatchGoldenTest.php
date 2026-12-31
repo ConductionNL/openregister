@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
 use OCP\App\IAppManager;
@@ -48,7 +48,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ProviderUnavailableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\OutboundMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
 class MessageDispatchGoldenTest extends TestCase {
 

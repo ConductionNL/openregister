@@ -64,8 +64,7 @@ class ErasurePreviewServiceTailTest extends TestCase {
 		);
 
 		$preview = $service->previewFromHits(
-			subject: new SubjectQuery(subjectId: '  999990019 ', type: 'bsn'),
-			eraseMode: 'something-else',
+			request: new ErasurePreviewRun(subjectId: '  999990019 ', type: 'bsn', eraseMode: 'something-else'),
 			hits: []
 		);
 

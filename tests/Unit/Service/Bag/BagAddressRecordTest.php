@@ -25,15 +25,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Bag;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Bag\BagAddressLookup;
 use OCA\OpenRegister\Service\Bag\BagAddressRecord;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins BagAddressRecord's constants and four normalisers, and that BagAddressLookup answers the same.
- *
- * @covers \OCA\OpenRegister\Service\Bag\BagAddressRecord
- * @covers \OCA\OpenRegister\Service\Bag\BagAddressLookup
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Bag\BagAddressRecord::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Bag\BagAddressLookup::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class BagAddressRecordTest extends TestCase {
 
 	/**

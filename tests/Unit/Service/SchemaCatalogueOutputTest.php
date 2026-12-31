@@ -26,44 +26,53 @@ use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\OasService;
 use OCA\OpenRegister\Service\OasSources;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The output carries both fields (OpenAPI without the contact), the context maps maintainer and frequency, and import compares them.
- *
- * @covers \OCA\OpenRegister\Service\OasService
- * @covers \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
- * @covers \OCA\OpenRegister\Service\Configuration\ImportedSchemaComparison
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Service\JsonLd\JsonLdContextSource
- * @uses   \OCA\OpenRegister\Service\JsonLd\JsonLdRouteSlug
- * @uses   \OCA\OpenRegister\Service\OasSources
- * @uses   \OCA\OpenRegister\Service\Oas\OasExtendedTypes
- * @uses   \OCA\OpenRegister\Service\Oas\OasIssue
- * @uses   \OCA\OpenRegister\Service\Oas\OasNames
- * @uses   \OCA\OpenRegister\Service\Oas\OasPropertySanitizer
- * @uses   \OCA\OpenRegister\Service\Oas\OasRbacAnnotator
- * @uses   \OCA\OpenRegister\Service\Oas\OasReferenceRepair
- * @uses   \OCA\OpenRegister\Service\Oas\OasValidationReport
- * @uses   \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses   \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
- * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses \OCA\OpenRegister\Service\Oas\NlGovConformance
- * @uses \OCA\OpenRegister\Service\Oas\NlGovDateTimeRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovDocumentRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovErrorRules
- * @uses \OCA\OpenRegister\Service\Oas\NlGovFindings
- * @uses \OCA\OpenRegister\Service\Oas\NlGovMarker
- * @uses \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
- * @uses \OCA\OpenRegister\Service\Oas\OasByKeyPaths
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses \OCA\OpenRegister\Formats\FormatFactory
- * @uses \OCA\OpenRegister\Formats\SemVerFormat
  */
+#[CoversClass(\OCA\OpenRegister\Service\OasService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\JsonLd\JsonLdContextService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaComparison::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdContextSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdRouteSlug::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OasSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasExtendedTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasPropertySanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasRbacAnnotator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\EffectiveAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovConformance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDateTimeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovErrorRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasByKeyPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\SemVerFormat::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdPropertyTerm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdRelationProperties::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasDocumentReferenceWalk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasIntegrityValidator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasMetaChecks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasNamingRepair::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\NameList::class)]
 final class SchemaCatalogueOutputTest extends TestCase {
 
 	private const CATALOGUE = [

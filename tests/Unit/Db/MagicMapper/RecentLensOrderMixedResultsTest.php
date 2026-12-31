@@ -20,12 +20,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\RecentLensOrder;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\RecentLensOrder
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RecentLensOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class RecentLensOrderMixedResultsTest extends TestCase {
 
 	/**

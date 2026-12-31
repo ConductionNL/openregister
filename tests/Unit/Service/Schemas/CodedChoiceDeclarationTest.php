@@ -83,7 +83,7 @@ class CodedChoiceDeclarationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public function testTwoSpellingsAreRefused(): void {
 		try {
@@ -111,7 +111,7 @@ class CodedChoiceDeclarationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public function testASchemeBesideAnEnumIsRefused(): void {
 		foreach (

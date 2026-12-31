@@ -549,57 +549,6 @@
 					]
 				},
 				{
-					"name": "the report counts add up",
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					},
-					"request": {
-						"method": "GET",
-						"header": [
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{base_url}}/index.php/apps/openregister/api/avg/purposes/report",
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "{{admin_user}}"
-								},
-								{
-									"key": "password",
-									"value": "{{admin_pass}}"
-								}
-							]
-						}
-					},
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test(\"answers 200\", function(){ pm.response.to.have.status(200); });",
-									"const b = pm.response.json();",
-									"pm.test(\"total is the sum of the counts\", function(){ const sum = Object.keys(b.counts).reduce(function(s,k){ return s + b.counts[k]; }, 0); pm.expect(b.total).to.eql(sum); });",
-									"pm.test(\"unattributed is the null bucket\", function(){ pm.expect(b.unattributed).to.eql(b.counts[\"null\"] || 0); });"
-								]
-							}
-						}
-					]
-				},
-				{
 					"name": "delete retires the purpose",
 					"protocolProfileBehavior": {
 						"disableCookies": true

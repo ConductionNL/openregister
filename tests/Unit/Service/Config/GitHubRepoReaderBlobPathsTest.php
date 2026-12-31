@@ -30,19 +30,18 @@ use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
-use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-#[CoversMethod(\OCA\OpenRegister\Service\Config\GitHubRepoReader::class, 'blobPaths')]
+#[CoversClass(\OCA\OpenRegister\Service\Config\GitHubRepoReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\BrokerIdentity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigTransport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiBase::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\GitHubArchiveExtractor::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\GitHubRepoRead::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubRepoReader::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class GitHubRepoReaderBlobPathsTest extends TestCase {
 

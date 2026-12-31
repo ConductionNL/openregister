@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaManageGate::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BundleManageCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterSchemaMappers::class)]
 class BundleManageGuardTest extends TestCase {
 	private RegisterMapperInterface&MockObject $registers;
 

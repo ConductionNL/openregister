@@ -26,18 +26,19 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use OCA\OpenRegister\Service\Object\FacetableFieldDiscovery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Discovery asks the profile it was given, once per advertised property, and reports its answer.
- *
- * @covers \OCA\OpenRegister\Service\Object\FacetableFieldDiscovery
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetableFieldDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PropertySearchProfile::class)]
 final class FacetableFieldDiscoveryTest extends TestCase {
 
 	/**
@@ -134,11 +135,11 @@ final class FacetableFieldDiscoveryTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedWithTheSchemaId(): void {
-		$profile = $this->createMock(originalClassName: PropertySearchProfileInterface::class);
+		$profile = $this->createMock(type: PropertySearchProfileInterface::class);
 		$profile->method('declaredBy')->willThrowException(exception: new \RuntimeException(message: 'unreadable'));
 
 		$logged = [];
-		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger = $this->createMock(type: \Psr\Log\LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			static function (string|\Stringable $message, array $context = []) use (&$logged): void {
 				$logged[] = $context;

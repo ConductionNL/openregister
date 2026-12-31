@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionCatalogue;
@@ -195,7 +197,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 		$entity->setAuthorization($authorization);
 		$entity->setCan($sourceCan);
 
-		return $render->renderEntity(entity: $entity, _extend: $extend)->jsonSerialize();
+		return $render->render(entity: $entity, request: RenderRequest::nested(extend: $extend, path: new RenderPath(depth: 0, visitedIds: [])))->jsonSerialize();
 	}//end renderAs()
 
 	/**
@@ -417,7 +419,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
 	public function testASourceDenialIsKept(): void {
 		$denied = $this->renderAs(['editors'], ['@self.can'], sourceCan: ['update' => false, 'manage' => false]);
