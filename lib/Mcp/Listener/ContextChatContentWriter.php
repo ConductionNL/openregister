@@ -65,9 +65,7 @@ final class ContextChatContentWriter {
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
 	public function submit(ContextChatCandidate $candidate, array $audience): void {
-		$object = $candidate->object;
-		$uuid = $object->getUuid();
-		if ($uuid === null || $uuid === '') {
+		if (self::hasUuid(object: $candidate->object) === false) {
 			return;
 		}
 
@@ -96,8 +94,8 @@ final class ContextChatContentWriter {
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
 	public function remove(ObjectEntity $object): void {
-		$uuid = $object->getUuid();
-		if ($uuid === null || $uuid === '') {
+		$uuid = (string)$object->getUuid();
+		if ($uuid === '') {
 			return;
 		}
 
@@ -114,6 +112,17 @@ final class ContextChatContentWriter {
 			[$uuid]
 		);
 	}//end remove()
+
+	/**
+	 * Whether the object has a uuid to submit it under.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return bool
+	 */
+	private static function hasUuid(ObjectEntity $object): bool {
+		return (string)$object->getUuid() !== '';
+	}//end hasUuid()
 
 	/**
 	 * Resolve core's Context Chat content manager, or null when unavailable.
