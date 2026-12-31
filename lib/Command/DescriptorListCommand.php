@@ -60,6 +60,7 @@ class DescriptorListCommand extends Command {
 	private const STATE_TAGS = [
 		RegisterDescriptorServiceInterface::STATE_ABSENT => 'error',
 		RegisterDescriptorServiceInterface::STATE_BEHIND => 'comment',
+		RegisterDescriptorServiceInterface::STATE_INCOMPLETE => 'error',
 	];
 
 	/**
@@ -169,12 +170,24 @@ class DescriptorListCommand extends Command {
 			RegisterDescriptorServiceInterface::STATE_CURRENT => 0,
 			RegisterDescriptorServiceInterface::STATE_BEHIND  => 0,
 			RegisterDescriptorServiceInterface::STATE_ABSENT  => 0,
+			RegisterDescriptorServiceInterface::STATE_INCOMPLETE => 0,
 		];
 		foreach ($rows as $row) {
 			$counts[$row['state']]++;
 		}
 
-		return sprintf('%d declared · %d current · %d behind · %d ABSENT', count($rows), ...array_values($counts));
+		$line = sprintf(
+			'%d declared · %d current · %d behind · %d ABSENT',
+			count($rows),
+			$counts[RegisterDescriptorServiceInterface::STATE_CURRENT],
+			$counts[RegisterDescriptorServiceInterface::STATE_BEHIND],
+			$counts[RegisterDescriptorServiceInterface::STATE_ABSENT]
+		);
+		if ($counts[RegisterDescriptorServiceInterface::STATE_INCOMPLETE] > 0) {
+			$line .= sprintf(' · %d INCOMPLETE', $counts[RegisterDescriptorServiceInterface::STATE_INCOMPLETE]);
+		}
+
+		return $line;
 	}//end summary()
 
 	/**
@@ -386,6 +399,10 @@ class DescriptorListCommand extends Command {
 		}
 
 		$line = sprintf('  %-22s %-24s %-9s %s', $row['appId'], $row['slug'], $row['state'], $versions);
+		if (($row['missingSchemas'] ?? []) !== []) {
+			$line .= sprintf(' · missing schemas: %s', implode(', ', $row['missingSchemas']));
+		}
+
 		$tag  = (self::STATE_TAGS[$row['state']] ?? null);
 		if ($tag === null) {
 			return $line;
