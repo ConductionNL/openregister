@@ -2711,6 +2711,12 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @param mixed $criterion Scalar = eq, plain list = implicit `in`, assoc array = operator map,
 	 *                         or the list endpoint's `IS NULL` / `IS NOT NULL` / `{isnull: bool}`.
 	 *
+	 * `IS NULL` / `IS NOT NULL` / `{isnull: bool}` is the list endpoint's spelling of "empty"
+	 * and "filled"; as a scalar it would otherwise be compared as literal text. A bare list is
+	 * an implicit `in`. A scalar is equality: valueMatchesAnyOf() folds in the BUG-SVC-9
+	 * string-cast coercion (magic-table columns come back as strings while the criterion may
+	 * be int/bool/float) and the multi-value row-overlap test.
+	 *
 	 * @return bool True when the value matches.
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
@@ -2719,26 +2725,13 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @SuppressWarnings(PHPMD.StaticAccess) NullFilter is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function criterionMatches(mixed $value, mixed $criterion): bool {
-		// `IS NULL` / `IS NOT NULL` / `{isnull: bool}`, the list endpoint's
-		// spelling of "empty" and "filled". As a scalar it would otherwise be
-		// compared as the literal text.
 		$wantsNull = NullFilter::nullCheck(criterion: $criterion);
 		if ($wantsNull !== null) {
 			return ($value === null) === $wantsNull;
 		}
 
-		// Bare array criterion (a plain, non-associative list) is an
-		// implicit `in` — any-of match against the candidate list.
-		if (is_array($criterion) === true && array_is_list($criterion) === true) {
-			return $this->valueMatchesAnyOf(rowValue: $value, candidates: $criterion);
-		}
-
-		if (is_array($criterion) === false) {
-			// Scalar equality. valueMatchesAnyOf() folds in the
-			// BUG-SVC-9 string-cast coercion (magic-table columns
-			// come back as strings while the criterion may be
-			// int/bool/float) AND the multi-value row-overlap test.
-			return $this->valueMatchesAnyOf(rowValue: $value, candidates: [$criterion]);
+		if (is_array($criterion) === false || array_is_list($criterion) === true) {
+			return $this->valueMatchesAnyOf(rowValue: $value, candidates: (is_array($criterion) === true) ? $criterion : [$criterion]);
 		}
 
 		return $this->operatorMapMatches(value: $value, operators: $criterion);
@@ -2774,6 +2767,25 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * `gt`/`gte`/`lt`/`lte` are unaffected — range comparisons over a
 	 * multi-value row aren't part of this fix's scope.
 	 *
+	 * AN UNRECOGNISED OPERATOR IS REFUSED, NOT IGNORED.
+	 *
+	 * This arm used to be `default => true`, which let an unknown operator
+	 * match EVERY row. The filter then silently widened instead of
+	 * narrowing, and the caller got a bigger answer rather than an error.
+	 *
+	 * Measured in shillinq: `"lifecycleState": {"not-in": ["paid",
+	 * "written-off"]}` — the implemented spelling is `notIn`, so `not-in`
+	 * fell through here and the AR-ageing figures silently INCLUDED settled
+	 * invoices. A wrong total in a finance report is far worse than a 500,
+	 * and it is the same failure family as a string `groupBy` quietly
+	 * collapsing a breakdown into a grand total.
+	 *
+	 * Refusing also makes the unimplemented operators visible rather than
+	 * inert: `equals`, `not`, `between`, `gteOrNull`, `notStartsWith` and
+	 * `not_in` all appear in declarations today and none of them do
+	 * anything. They should fail loudly until they are either implemented
+	 * or rewritten.
+	 *
 	 * @param string $op Operator name ('eq','ne','gt','gte','lt','lte','in','notIn','isnull').
 	 *
 	 * @return \Closure(mixed, mixed): bool True when the row value satisfies the operator against the operand.
@@ -2791,24 +2803,6 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return $check;
 		}
 
-		// AN UNRECOGNISED OPERATOR IS REFUSED, NOT IGNORED.
-		//
-		// This arm used to be `default => true`, which let an unknown operator
-		// match EVERY row. The filter then silently widened instead of
-		// narrowing, and the caller got a bigger answer rather than an error.
-		//
-		// Measured in shillinq: `"lifecycleState": {"not-in": ["paid",
-		// "written-off"]}` — the implemented spelling is `notIn`, so `not-in`
-		// fell through here and the AR-ageing figures silently INCLUDED settled
-		// invoices. A wrong total in a finance report is far worse than a 500,
-		// and it is the same failure family as a string `groupBy` quietly
-		// collapsing a breakdown into a grand total.
-		//
-		// Refusing also makes the unimplemented operators visible rather than
-		// inert: `equals`, `not`, `between`, `gteOrNull`, `notStartsWith` and
-		// `not_in` all appear in declarations today and none of them do
-		// anything. They should fail loudly until they are either implemented
-		// or rewritten.
 		throw new RuntimeException(
 			'Unsupported aggregation filter operator "' . $op . '". Supported: '
 			. 'eq, ne, gt, gte, lt, lte, in, notIn, isnull. An unknown operator used to match every '
@@ -2833,6 +2827,16 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 				($this->valueMatchesAnyOf(rowValue: $value, candidates: [$onValue]) === false),
 			'in' => fn (mixed $value, mixed $onValue): bool => $this->valueInList(value: $value, onValue: $onValue),
 			'notIn' => fn (mixed $value, mixed $onValue): bool => $this->valueNotInList(value: $value, onValue: $onValue),
+		] + $this->rangeChecks();
+	}//end operatorChecks()
+
+	/**
+	 * The range operators, each as a check of (row value, operand).
+	 *
+	 * @return array<string, \Closure(mixed, mixed): bool>
+	 */
+	private function rangeChecks(): array {
+		return [
 			'gt' => fn (mixed $value, mixed $onValue): bool =>
 				($pair = $this->normalisedPair(value: $value, onValue: $onValue)) !== null && $pair[0] > $pair[1],
 			'gte' => fn (mixed $value, mixed $onValue): bool =>
@@ -2842,7 +2846,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			'lte' => fn (mixed $value, mixed $onValue): bool =>
 				($pair = $this->normalisedPair(value: $value, onValue: $onValue)) !== null && $pair[0] <= $pair[1],
 		];
-	}//end operatorChecks()
+	}//end rangeChecks()
 
 	/**
 	 * Whether the operand is a list and the row value matches any of it (`in`).
@@ -4294,6 +4298,13 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * settings AND across the PHP-fallback path on non-Postgres
 	 * databases.
 	 *
+	 * BUG-SVC-4: Postgres emits date/timestamp text WITHOUT a timezone
+	 * designator (e.g. "2026-06-01 00:00:00"). strtotime() parses such
+	 * offset-less text in the SERVER timezone, then gmdate() re-expresses
+	 * it as UTC, shifting every bucket label by the server's UTC offset
+	 * (e.g. CET buckets land an hour early). Parse offset-less shapes as
+	 * UTC explicitly; only fall back to strtotime for offset-bearing text.
+	 *
 	 * @param mixed $raw Raw bucket value from the DB row (typically a string).
 	 *
 	 * @return string ISO-8601-UTC `Y-m-d\TH:i:s\Z` bucket label, or the
@@ -4308,12 +4319,17 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return (string)$raw;
 		}
 
-		// BUG-SVC-4: Postgres emits date/timestamp text WITHOUT a timezone
-		// designator (e.g. "2026-06-01 00:00:00"). strtotime() parses such
-		// offset-less text in the SERVER timezone, then gmdate() re-expresses
-		// it as UTC, shifting every bucket label by the server's UTC offset
-		// (e.g. CET buckets land an hour early). Parse offset-less shapes as
-		// UTC explicitly; only fall back to strtotime for offset-bearing text.
+		return self::stringBucketKey(raw: $raw);
+	}//end coerceBucketKey()
+
+	/**
+	 * The bucket label of text from the database: offset-less shapes are read as UTC.
+	 *
+	 * @param string $raw The bucket text.
+	 *
+	 * @return string The ISO-8601-UTC bucket label, or the original string when it cannot be parsed.
+	 */
+	private static function stringBucketKey(string $raw): string {
 		if (self::hasTimezoneDesignator(raw: $raw) === false) {
 			$utcKey = self::offsetLessBucketKey(raw: $raw);
 			if ($utcKey !== null) {
@@ -4322,7 +4338,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		}
 
 		return self::offsetBucketKey(raw: $raw);
-	}//end coerceBucketKey()
+	}//end stringBucketKey()
 
 	/**
 	 * Whether bucket text ends in a timezone designator (`Z`, `+02:00`, `-0500`).
