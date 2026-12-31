@@ -3049,3 +3049,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:56:23Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:08:21Z bb-3 end review-denied learniq#4525 post refused by auto mode, claim released
+- 2026-12-31T11:08:21Z bb-3 run-end 14m reason:other: auto mode refused the review post on learniq#4525; claim released, no further work taken stories:none
