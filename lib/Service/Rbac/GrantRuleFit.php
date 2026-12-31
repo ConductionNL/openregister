@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 
 /**
  * Evaluates a rule entry's `match` clause against a record for the grants list.
@@ -53,10 +53,10 @@ class GrantRuleFit {
 	/**
 	 * Constructor.
 	 *
-	 * @param ConditionMatcher $matcher The matcher the single-object decision uses.
+	 * @param ConditionMatcherInterface $matcher The matcher the single-object decision uses.
 	 */
 	public function __construct(
-		private readonly ConditionMatcher $matcher,
+		private readonly ConditionMatcherInterface $matcher,
 	) {
 	}//end __construct()
 
@@ -86,7 +86,7 @@ class GrantRuleFit {
 	 *
 	 * @return array{matchedOn: string[], relative: bool}|null The fit.
 	 */
-	private function fitOfMatch(mixed $match, array $envelope): ?array {
+	private function fitOfMatch(mixed $match, array $envelope): array|null {
 		if (self::isEmptyMatch(match: $match) === true) {
 			return ['matchedOn' => [], 'relative' => false];
 		}
@@ -212,6 +212,27 @@ class GrantRuleFit {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function principalOf(string $principal, mixed $entry): array {
+		$named = self::namedPrincipal(principal: $principal, entry: $entry);
+		if ($named !== null) {
+			return $named;
+		}
+
+		if (in_array($principal, self::PSEUDO_PRINCIPALS, true) === true) {
+			return [$principal, $principal];
+		}
+
+		return ['group', $principal];
+	}//end principalOf()
+
+	/**
+	 * The user or app a principal names, or null when it is a pseudo principal or a group.
+	 *
+	 * @param string $principal The principal as the rule reader reports it.
+	 * @param mixed  $entry     The entry as written, or a role's holder list.
+	 *
+	 * @return array{0: string, 1: string}|null The type and id.
+	 */
+	private static function namedPrincipal(string $principal, mixed $entry): ?array {
 		if (str_starts_with($principal, 'user:') === true) {
 			return ['user', substr($principal, strlen('user:'))];
 		}
@@ -228,12 +249,8 @@ class GrantRuleFit {
 			return ['user', $principal];
 		}
 
-		if (in_array($principal, self::PSEUDO_PRINCIPALS, true) === true) {
-			return [$principal, $principal];
-		}
-
-		return ['group', $principal];
-	}//end principalOf()
+		return null;
+	}//end namedPrincipal()
 
 	/**
 	 * The app id of an app principal (`app:<appId>`), or null for any other principal.

@@ -26,20 +26,21 @@ use OCA\OpenRegister\Exception\CaseAccessDeniedException;
 use OCA\OpenRegister\Service\Case\CasePlanAuthorizationService;
 use OCA\OpenRegister\Service\Case\CasePlanTree;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Service\Case\CasePlanAct;
 
 /**
  * Coverage of CasePlanAuthorizationService.
- *
- * @covers \OCA\OpenRegister\Service\Case\CasePlanAuthorizationService
- * @covers \OCA\OpenRegister\Exception\CaseAccessDeniedException
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTree
- * @uses \OCA\OpenRegister\Service\Case\CasePlanAct
- * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanAuthorizationService::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\CaseAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
 class CasePlanAuthorizationServiceTest extends TestCase {
 
 	/**

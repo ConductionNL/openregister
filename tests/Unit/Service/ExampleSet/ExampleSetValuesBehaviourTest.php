@@ -28,16 +28,16 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope;
 use DateTimeZone;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
 class ExampleSetValuesBehaviourTest extends TestCase {
 
 	/**

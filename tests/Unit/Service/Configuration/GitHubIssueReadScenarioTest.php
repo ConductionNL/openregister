@@ -20,20 +20,26 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection;
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
+use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
+use OCA\OpenRegister\Service\Configuration\GitHubTokens;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The read scenarios, asserted on the requests made to GitHub and on the merged items.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubHandler
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubTokens::class)]
 class GitHubIssueReadScenarioTest extends TestCase {
 
 	/**
@@ -96,13 +102,16 @@ class GitHubIssueReadScenarioTest extends TestCase {
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
-		$handler = new GitHubHandler(
-			client: $client,
-			appConfig: $appConfig,
-			config: $this->createMock(IConfig::class),
+		$githubLogger = $this->createMock(LoggerInterface::class);
+		$handler = (new GitHubHandlerFactory(client: $client, logger: $githubLogger))->build(
+			tokens: new GitHubTokens(
+				client: $client,
+				appConfig: $appConfig,
+				config: $this->createMock(IConfig::class),
+				logger: $githubLogger
+			),
 			cacheFactory: $cacheFactory,
-			attributionFormatter: $this->createMock(AttributionFormatter::class),
-			logger: $this->createMock(LoggerInterface::class)
+			attributionFormatter: $this->createMock(AttributionFormatter::class)
 		);
 
 		return $handler->listIssues(selection: new GitHubIssueSelection(owner: 'ConductionNL', repo: 'openregister', perPage: $perPage, labels: $labels));

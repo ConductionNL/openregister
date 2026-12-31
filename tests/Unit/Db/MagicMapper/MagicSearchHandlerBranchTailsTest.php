@@ -36,13 +36,18 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\QuotedSqlColumn;
+use OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter;
 use OCA\OpenRegister\Db\MagicMapper\SearchFolding;
 use OCA\OpenRegister\Db\MagicMapper\SearchLeafRun;
 use OCA\OpenRegister\Db\MagicMapper\SearchLeafScope;
 use OCA\OpenRegister\Db\MagicMapper\SearchTermRun;
 use OCA\OpenRegister\Db\MagicMapper\SortRequest;
 use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
+use OCA\OpenRegister\Db\MagicMapper\TableQuery;
+use OCA\OpenRegister\Db\MagicMapper\TableSearch;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
@@ -53,50 +58,57 @@ use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionGroup
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
- * @uses   \OCA\OpenRegister\Support\NullFilter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
- * @uses   \OCA\OpenRegister\Db\MagicMapper\DraftListRequest
- * @uses   \OCA\OpenRegister\Db\MagicMapper\LifecycleColumns
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses   \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\NestedPathTarget
- * @uses   \OCA\OpenRegister\Db\MagicMapper\QuotedSqlColumn
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RelationFieldMatch
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RegistryLens
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchLeaf
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchLeafRun
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchLeafScope
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchTermRun
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SortRequest
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException
- * @uses   \OCA\OpenRegister\Service\DateTimeNormalizer
- * @uses   \OCA\OpenRegister\Service\Object\DraftListLens
- * @uses   \OCA\OpenRegister\Service\Object\SchemaTypeConverter
- * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Service\Search\SearchTermNode
- * @uses   \OCA\OpenRegister\Service\Search\SearchTermParser
- * @uses \OCA\OpenRegister\Db\MagicMapper\BoundQueryColumn
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionGroup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionLeaf::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NullFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DraftListRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\LifecycleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QuotedSqlColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RelationFieldMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RegistryLens::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeaf::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeafRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeafScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchTermRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SortRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermParser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\BoundQueryColumn::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\ChildCountQuery::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\FieldOrder::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\PatternedTermRun::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchedProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 final class MagicSearchHandlerBranchTailsTest extends TestCase {
 
 	private RelatedRowQueryApplier&MockObject $relatedRows;
@@ -109,13 +121,17 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 		$db                = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($this->createMock(MySQL80Platform::class));
 		$this->handler     = new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $this->relatedRows
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->relatedRows
+			)
 		);
 	}//end setUp()
 
@@ -183,6 +199,78 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 		$this->assertSame(8, $this->call('registerIdFromQuery', ['register' => '8']));
 		$this->assertNull($this->call('registerIdFromQuery', ['register' => 'eight']));
 	}//end testTheRegisterIdIsReadFromAnIntOrADigitString()
+
+	public function testOneArrayFilterValueIsOneContainmentCheck(): void {
+		$this->assertSame("COALESCE(t.tags, '[]')::jsonb @> '[\"red\"]'::jsonb", $this->call('buildArrayPropertyConditionSql', $this->tagsField(isPostgres: true), 'red'));
+		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"red\"]')", $this->call('buildArrayPropertyConditionSql', $this->tagsField(isPostgres: false), ['red']));
+	}//end testOneArrayFilterValueIsOneContainmentCheck()
+
+	public function testAnEmptyOrNullArrayFilterChecksForAnEmptyString(): void {
+		$column = $this->tagsField(isPostgres: false);
+
+		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"\"]')", $this->call('buildArrayPropertyConditionSql', $column, []));
+		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"\"]')", $this->call('buildArrayPropertyConditionSql', $column, null));
+		$this->assertSame("JSON_CONTAINS(COALESCE(t.tags, '[]'), '[\"\"]')", $this->call('buildArrayPropertyConditionSql', $column, [null]));
+	}//end testAnEmptyOrNullArrayFilterChecksForAnEmptyString()
+
+	public function testSeveralArrayFilterValuesMatchAnyOfThem(): void {
+		$column = $this->tagsField(isPostgres: true);
+
+		$this->assertSame(
+			"(COALESCE(t.tags, '[]')::jsonb @> '[\"red\"]'::jsonb OR COALESCE(t.tags, '[]')::jsonb @> '[null]'::jsonb)",
+			$this->call('buildArrayPropertyConditionSql', $column, ['red', null])
+		);
+	}//end testSeveralArrayFilterValuesMatchAnyOfThem()
+
+	/**
+	 * The `tags` JSON array column as a raw-path field filter.
+	 *
+	 * @param bool $isPostgres Whether the platform is PostgreSQL.
+	 *
+	 * @return RawObjectFieldFilter
+	 */
+	private function tagsField(bool $isPostgres): RawObjectFieldFilter {
+		return new RawObjectFieldFilter(quotedCol: 't.tags', propertyType: 'array', connection: $this->quotingConnection(), isPostgres: $isPostgres);
+	}//end tagsField()
+
+	public function testASortRequestCarriesTheSearchTermRecentViewsAndDateTimeColumns(): void {
+		$search = new TableSearch(table: new RegisterSchema(register: new Register(), schema: $this->schema()), tableName: 'magic', dateTimeColumns: ['created']);
+		$views  = ['u-1' => '2026-12-01 10:00:00'];
+
+		$sort = $this->call('sortRequestOf', new TableQuery(query: ['_search' => ' kaas ', '_recentViews' => $views], tableSearch: $search));
+
+		$this->assertSame('kaas', $sort->searchTerm);
+		$this->assertSame($views, $sort->recentViews);
+		$this->assertSame(['created'], $sort->dateTimeColumns);
+		$this->assertNull($sort->referenceOrder);
+	}//end testASortRequestCarriesTheSearchTermRecentViewsAndDateTimeColumns()
+
+	public function testASortRequestWithoutASearchHasNoTermAndNoFolding(): void {
+		$search = new TableSearch(table: new RegisterSchema(register: new Register(), schema: $this->schema()), tableName: 'magic');
+
+		$sort = $this->call('sortRequestOf', new TableQuery(query: ['_search' => '  '], tableSearch: $search));
+
+		$this->assertNull($sort->searchTerm);
+		$this->assertNull($sort->folding);
+		$this->assertNull($sort->recentViews);
+	}//end testASortRequestWithoutASearchHasNoTermAndNoFolding()
+
+	public function testATableWithoutARegisterTakesTheQueryRegister(): void {
+		$schema = $this->schema();
+
+		$filled = $this->call('withQueryRegister', new MagicReadTable(schema: $schema, tableName: 'openregister_table_1_2'), ['register' => '7']);
+
+		$this->assertSame(7, $filled->registerId);
+		$this->assertSame($schema, $filled->schema);
+		$this->assertSame('openregister_table_1_2', $filled->tableName);
+	}//end testATableWithoutARegisterTakesTheQueryRegister()
+
+	public function testATableRegisterWinsOverTheQueryRegister(): void {
+		$table = new MagicReadTable(schema: $this->schema(), registerId: 2, tableName: 'openregister_table_2_3');
+
+		$this->assertSame(2, $this->call('withQueryRegister', $table, ['register' => '7'])->registerId);
+		$this->assertNull($this->call('withQueryRegister', new MagicReadTable(schema: $this->schema()), [])->registerId);
+	}//end testATableRegisterWinsOverTheQueryRegister()
 
 	public function testNoRecentViewsLeavesTheObjectsUntouched(): void {
 		$object = new ObjectEntity();

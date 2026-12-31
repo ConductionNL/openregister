@@ -1,0 +1,186 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "length": 20
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "flow_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "status": [
+            "string",
+            {
+                "notnull": true,
+                "length": 32
+            }
+        ],
+        "marking": [
+            "json",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "items": [
+            "json",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "context": [
+            "json",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "log": [
+            "json",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "subject_uuid": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "subject_register": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "subject_schema": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "triggered_by": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "trigger": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "organisation": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "error": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "resume_at": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "parent_run_uuid": [
+            "string",
+            {
+                "notnull": false,
+                "length": 36,
+                "default": null
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "updated": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ]
+    },
+    "indexes": {
+        "or_flowrun_uuid_idx": [
+            [
+                "uuid"
+            ],
+            true
+        ],
+        "or_flowrun_status_idx": [
+            [
+                "status",
+                "id"
+            ],
+            false
+        ],
+        "or_flowrun_due_idx": [
+            [
+                "status",
+                "resume_at"
+            ],
+            false
+        ],
+        "or_flowrun_flow_idx": [
+            [
+                "flow_id",
+                "id"
+            ],
+            false
+        ],
+        "or_flowrun_updated_idx": [
+            [
+                "updated"
+            ],
+            false
+        ],
+        "or_flowrun_parent_idx": [
+            [
+                "parent_run_uuid"
+            ],
+            false
+        ]
+    }
+}

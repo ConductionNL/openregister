@@ -92,13 +92,17 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 		$related->method('mayReadProperty')->willReturn($mayReadProperties);
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $related
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $related
+			)
 		);
 	}//end handler()
 
@@ -254,6 +258,23 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 		$this->assertCount(1, $captured);
 		$this->assertStringContainsString('t.customer::text', $captured[0]);
 	}//end testAnObjectPropertysOwnFilterIsUnchanged()
+
+	/**
+	 * A uuid filter on an object property matches a stored `{"value": "<uuid>", "label": ...}`
+	 * by its `value` key, as well as a plain uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-filter-on-object-property-with-uuid-value
+	 */
+	public function testAUuidFilterMatchesTheValueKeyOfAStoredObject(): void {
+		$uuid = 'a1b2c3d4-0000-4000-8000-000000000001';
+		$captured = $this->applyObject(['customer' => $uuid]);
+
+		$this->assertCount(1, $captured);
+		$this->assertStringContainsString('t.customer::text = :'.$uuid, $captured[0], 'a plain uuid still matches');
+		$this->assertStringContainsString('t.customer::text LIKE :%"value": "'.$uuid.'"%', $captured[0], 'the value key of a stored object matches');
+	}//end testAUuidFilterMatchesTheValueKeyOfAStoredObject()
 
 	/**
 	 * A dot on a property that is not an object, or a segment that is not a plain name, matches nothing.

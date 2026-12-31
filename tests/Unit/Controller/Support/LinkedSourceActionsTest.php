@@ -29,17 +29,18 @@ use JsonSerializable;
 use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The request-reading closures behind the link and unlink endpoints.
- *
- * @covers \OCA\OpenRegister\Controller\Support\LinkedSourceActions
- * @uses   \OCA\OpenRegister\Controller\Support\LinkedSourceResponses
- * @uses   \OCA\OpenRegister\Db\LockTerms
- * @uses   \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\LinkedSourceActions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedSourceResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class LinkedSourceActionsTest extends TestCase {
 	private function request(array $params): IRequest {
 		$request = $this->createMock(IRequest::class);

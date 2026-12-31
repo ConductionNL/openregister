@@ -287,4 +287,17 @@ class RegisterDocumentLoaderBehaviourTest extends TestCase {
 
 		$this->assertSame(['arr' => 'x', 'nil' => ['a' => 1], 'num' => [2], 'new' => true], $merged);
 	}//end testDeepMergeLetsTheOverlayWinOverNonArrays()
+	/**
+	 * The import carries the app, the document, its version and the force flag from the loaded pair.
+	 *
+	 * @return void
+	 */
+	public function testTheImportTakesTheDocumentAndVersionFromTheLoadedPair(): void {
+		$import = RegisterDocumentLoader::importOf(appId: 'demo', document: [['info' => ['version' => '1.2.0']], '1.2.0+frag.abc', true], force: true);
+
+		$this->assertSame('demo', $import->appId);
+		$this->assertSame(['info' => ['version' => '1.2.0']], $import->data);
+		$this->assertSame('1.2.0+frag.abc', $import->version);
+		$this->assertTrue($import->force);
+	}//end testTheImportTakesTheDocumentAndVersionFromTheLoadedPair()
 }//end class

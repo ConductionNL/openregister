@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+ * @spec openspec/specs/i18n-api-language-negotiation/spec.md
  */
 
 declare(strict_types=1);

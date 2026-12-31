@@ -41,9 +41,9 @@ if (function_exists('OCA\\OpenRegister\\Files\\Controller\\Support\\file_get_con
 	/**
 	 * Shadow of \file_get_contents().
 	 *
-	 * @param mixed ...$args The arguments of the real call.
+	 * @param mixed ...$args The call's arguments.
 	 *
-	 * @return mixed What the real function or the active override returns.
+	 * @return mixed
 	 */
 	function file_get_contents(mixed ...$args): mixed {
 		return FunctionShadow::call('file_get_contents', $args);

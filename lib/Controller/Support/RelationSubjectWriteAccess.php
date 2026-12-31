@@ -1,0 +1,300 @@
+<?php
+
+/**
+ * Whether the acting user may write an entity relation's subject.
+ *
+ * Moved out of EntityRelationsController, which asks it before a PATCH.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Controller
+ * @package  OCA\OpenRegister\Controller\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://www.OpenRegister.nl
+ *
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Controller\Support;
+
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
+use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
+use Psr\Log\LoggerInterface;
+
+/**
+ * The write check for a relation's parent file, object or email parent object.
+ *
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
+ */
+class RelationSubjectWriteAccess {
+	/**
+	 * Whether the acting user's own folder holds a file, writable.
+	 *
+	 * @var UserFolderFile
+	 */
+	private readonly UserFolderFile $userFiles;
+
+	/**
+	 * Whether the user may update an object, in its schema.
+	 *
+	 * @var ObjectUpdateVerdict
+	 */
+	private readonly ObjectUpdateVerdict $verdict;
+
+	/**
+	 * Finds the object an object-bound relation names.
+	 *
+	 * @var RelationObjectResolver
+	 */
+	private readonly RelationObjectResolver $relationObjects;
+
+	/**
+	 * Finds an email's parent object (for email-bound authz indirection).
+	 *
+	 * @var EmailParentObjectResolver
+	 */
+	private readonly EmailParentObjectResolver $emailParents;
+
+	/**
+	 * Structured log sink.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * The object that owns a file in OpenRegister's own tree.
+	 *
+	 * @var ReviewPolicyFileOwners|null
+	 */
+	private readonly ?ReviewPolicyFileOwners $fileOwners;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param EntityRelationsControllerServices $services The entity relations controller services.
+	 */
+	public function __construct(EntityRelationsControllerServices $services) {
+		$this->userFiles         = new UserFolderFile(rootFolder: $services->platform->rootFolder);
+		$this->verdict           = new ObjectUpdateVerdict(services: $services);
+		$this->relationObjects   = new RelationObjectResolver(services: $services);
+		$this->emailParents      = new EmailParentObjectResolver(services: $services);
+		$this->logger            = $services->platform->session->logger;
+		$this->fileOwners        = $services->domain->fileOwners;
+	}//end __construct()
+
+	/**
+	 * Log a denial caused by a failed lookup (warning), with this file and line first.
+	 *
+	 * @param string               $message The log message.
+	 * @param array<string, mixed> $context The denial's context.
+	 *
+	 * @return void
+	 */
+	private function warnDenial(string $message, array $context): void {
+		$this->logger->warning(message: $message, context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context));
+	}//end warnDenial()
+
+	/**
+	 * Check that the acting user can write the relation's parent file or object.
+	 *
+	 * Resolution order (per `entity-relation-grondslagen` design.md §authz):
+	 *   1. If the relation has `fileId` — the file MUST be present in the
+	 *      acting user's user-folder and `isUpdateable()` MUST return true.
+	 *   2. Else if the relation has `objectId` — the caller MUST hold
+	 *      `update` on the underlying ObjectEntity per the same
+	 *      ObjectAccessInterface verdict the rest of OR uses for object writes.
+	 *   3. Else if the relation has `emailId` — the email's parent
+	 *      ObjectEntity is looked up via EmailLink, then the same
+	 *      object-update verdict applies. Email links without a parent
+	 *      object cannot satisfy an authz check and are denied.
+	 *   4. Otherwise — deny.
+	 *
+	 * Every denial path is logged at `info` (expected operator denials)
+	 * or `warning` (lookup failures) so unexpected drift is visible.
+	 *
+	 * @param EntityRelationInterface $relation Relation row.
+	 * @param string $userId Acting user UID.
+	 *
+	 * @return bool True when the acting user may write.
+	 */
+	public function allows(EntityRelationInterface $relation, string $userId): bool {
+		$fileId = $relation->getFileId();
+		if ($this->isPositiveId(id: $fileId) === true) {
+			return $this->canWriteFile(fileId: $fileId, userId: $userId);
+		}
+
+		$objectId = $relation->getObjectId();
+		if ($this->isPositiveId(id: $objectId) === true) {
+			return $this->canUpdateObject(relation: $relation, userId: $userId);
+		}
+
+		$emailId = $relation->getEmailId();
+		if ($this->isPositiveId(id: $emailId) === true) {
+			return $this->canUpdateEmailParentObject(emailId: $emailId, userId: $userId);
+		}
+
+		return false;
+	}//end allows()
+
+	/**
+	 * Whether a subject id is set: not null and above zero.
+	 *
+	 * @param int|null $id The id.
+	 *
+	 * @return bool
+	 */
+	private function isPositiveId(?int $id): bool {
+		return $id !== null && $id > 0;
+	}//end isPositiveId()
+
+	/**
+	 * File-bound authz: the file reachable in the acting user's user-folder
+	 * and writable (isUpdateable), or a file of an object the user may update.
+	 *
+	 * An object's files live in the openregister account's home, not in the
+	 * reader's, so the user-folder check alone refused every reviewer of an
+	 * object's file. Such a file follows its object's `update` rule, the same
+	 * verdict an object-bound relation gets.
+	 *
+	 * @param int $fileId Nextcloud file node id.
+	 * @param string $userId Acting user UID.
+	 *
+	 * @return bool
+	 */
+	private function canWriteFile(int $fileId, string $userId): bool {
+		try {
+			return $this->canWriteFileNode(fileId: $fileId, userId: $userId);
+		} catch (\Throwable $e) {
+			$this->warnDenial(
+				message: '[EntityRelationsController] File-bound auth check raised exception, denying',
+				context: ['file_id' => $fileId, 'error' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end canWriteFile()
+
+	/**
+	 * The file node verdict: writable in the user's folder, or, when the
+	 * user's folder does not hold it, the verdict of the object owning it.
+	 *
+	 * @param int    $fileId Nextcloud file node id.
+	 * @param string $userId Acting user UID.
+	 *
+	 * @return bool
+	 */
+	private function canWriteFileNode(int $fileId, string $userId): bool {
+		return ($this->userFiles->writable(fileId: $fileId, userId: $userId)
+			?? $this->canUpdateFileObject(fileId: $fileId, userId: $userId));
+	}//end canWriteFileNode()
+
+	/**
+	 * Object-bound authz: caller MUST hold `update` permission on the
+	 * specific ObjectEntity. Reuses `ObjectAccessInterface::hasPermission`
+	 * — the same verdict the rest of OR runs for object writes, so this
+	 * PATCH cannot grant access the saveObject path would have denied.
+	 *
+	 * Lookup uses register + schema disambiguation when both are
+	 * available (the multi-table magic schema means object_id is not
+	 * globally unique). When either is missing on the relation, falls
+	 * back to the magic-mapper's cross-table find, which yields
+	 * `DoesNotExistException` if no match — denied.
+	 *
+	 * @param EntityRelationInterface $relation Relation row with a positive object id.
+	 * @param string         $userId   Acting user UID.
+	 *
+	 * @return bool
+	 */
+	private function canUpdateObject(EntityRelationInterface $relation, string $userId): bool {
+		$object = $this->relationObjects->resolve(relation: $relation);
+		if ($object === null) {
+			return false;
+		}
+
+		return $this->verdict->allows(
+			object: $object,
+			check: (new UpdateRightsCheck(userId: $userId, subjectId: $relation->getObjectId()))->inSchema(schemaId: $relation->getSchemaId())
+		);
+	}//end canUpdateObject()
+
+	/**
+	 * Whether the user may update the object that owns a file in OpenRegister's own tree.
+	 *
+	 * @param int    $fileId The file.
+	 * @param string $userId Acting user UID.
+	 *
+	 * @return bool False when the file is not found, belongs to no object, or the object refuses.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	private function canUpdateFileObject(int $fileId, string $userId): bool {
+		if ($this->fileOwners === null) {
+			return false;
+		}
+
+		$object = $this->owningObject(fileId: $fileId);
+		if ($object === null) {
+			return false;
+		}
+
+		return $this->verdict->allows(object: $object, check: new UpdateRightsCheck(userId: $userId, subjectId: $fileId));
+	}//end canUpdateFileObject()
+
+	/**
+	 * The object owning a file, or null when there is none or it cannot be found (logged).
+	 *
+	 * @param int $fileId The file.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function owningObject(int $fileId): ?ObjectEntity {
+		try {
+			return $this->fileOwners?->objectOwningFile(fileId: $fileId);
+		} catch (\Throwable $error) {
+			$this->logger->warning(
+				message: '[EntityRelationsController] The file\'s object could not be found, denying',
+				context: ['file_id' => $fileId, 'error' => $error->getMessage()]
+			);
+			return null;
+		}
+	}//end owningObject()
+
+	/**
+	 * Email-bound authz: emails are linked to an ObjectEntity via
+	 * EmailLink, so the operator must hold `update` on the parent
+	 * object. Email links without a parent object cannot satisfy
+	 * authz and are denied (orphan/system-generated links).
+	 *
+	 * @param int $emailId EmailLink row id.
+	 * @param string $userId Acting user UID.
+	 *
+	 * @return bool
+	 */
+	private function canUpdateEmailParentObject(int $emailId, string $userId): bool {
+		$object = $this->emailParents->resolve(emailId: $emailId, userId: $userId);
+		if ($object === null) {
+			return false;
+		}
+
+		return $this->verdict->allows(
+			object: $object,
+			check: (new UpdateRightsCheck(userId: $userId, subjectId: null))->withDenial(
+				denial: new AuthDenialWarning(
+					message: '[EntityRelationsController] Email-bound auth check could not load parent schema, denying',
+					context: ['email_id' => $emailId, 'schema_id' => $object->getSchema()]
+				)
+			)
+		);
+	}//end canUpdateEmailParentObject()
+
+}//end class

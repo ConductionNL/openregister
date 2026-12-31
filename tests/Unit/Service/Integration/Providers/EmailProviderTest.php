@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-email/tasks.md#task-3
+ * @spec openspec/specs/integration-email/spec.md
  */
 
 declare(strict_types=1);

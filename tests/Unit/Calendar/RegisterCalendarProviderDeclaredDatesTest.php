@@ -25,11 +25,11 @@ use OCA\OpenRegister\Service\NamedUserScope;
 use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Calendar\CalendarEventTransformer;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
+use OCA\OpenRegister\Calendar\PrincipalSavedViews;
 use OCA\OpenRegister\Calendar\ObjectDateCalendar;
 use OCA\OpenRegister\Calendar\RegisterCalendar;
 use OCA\OpenRegister\Calendar\RegisterCalendarProvider;
 use OCA\OpenRegister\Calendar\RegisterCalendarSources;
-use OCA\OpenRegister\Calendar\VeventSearchShape;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -116,10 +116,8 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 			$this->sources,
 			new DeclaredDateCalendars(
 				$this->feed,
-				$this->userScope(),
-				$this->views,
+				new PrincipalSavedViews(userScope: $this->userScope(), views: $this->views),
 				$users,
-				new VeventSearchShape(),
 				$this->createMock(LoggerInterface::class)
 			)
 		);

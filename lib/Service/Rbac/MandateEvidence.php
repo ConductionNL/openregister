@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
@@ -42,7 +43,7 @@ use RuntimeException;
  * collaborator answers null (not held); a check that breaks throws, and the
  * caller refuses.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 class MandateEvidence implements MandateEvidenceInterface {
 
@@ -61,7 +62,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 * @param SchemaCatalogInterface|null       $catalog     Loads the subject's schema.
 	 * @param PermissionCatalogueInterface|null $catalogue   The grantable verbs, and who declared each.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	public function __construct(
 		private readonly ?PermissionHandlerInterface $permissions = null,
@@ -78,7 +79,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 *
 	 * @return bool True when grantable; false without a catalogue.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-name-the-mandate-its-performer-needs
 	 */
 	#[\Override]
 	public function isGrantable(string $verb): bool {
@@ -88,24 +89,24 @@ class MandateEvidence implements MandateEvidenceInterface {
 	/**
 	 * The evidence of the grant, or null when the person does not hold it.
 	 *
-	 * @param string      $verb       The verb asked.
-	 * @param string      $uid        The person.
-	 * @param string|null $objectUuid The subject object, if any.
-	 * @param int|null    $registerId The subject's register, if known.
-	 * @param int|null    $schemaId   The schema when there is no subject.
+	 * @param string        $verb The verb asked.
+	 * @param string        $uid  The person.
+	 * @param TaskInterface $task The task: its subject object, that object's register, and the schema when there is no subject.
 	 *
 	 * @return array{verb: string, source: string, rule: mixed, until: string|null, app?: string}|null The evidence, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	#[\Override]
-	public function evidence(string $verb, string $uid, ?string $objectUuid, ?int $registerId, ?int $schemaId): ?array {
+	public function evidence(string $verb, string $uid, TaskInterface $task): array|null {
 		if ($this->isAnswerable(verb: $verb) === false) {
 			return null;
 		}
 
-		$object = $this->subjectOf(uuid: $objectUuid, registerId: $registerId, schemaId: $schemaId);
-		$schema = $this->schemaOf(schemaId: $schemaId, object: $object);
+		$registerId = $task->getRegisterId();
+		$schemaId   = $task->getSchemaId();
+		$object     = $this->subjectOf(task: $task);
+		$schema     = $this->schemaOf(schemaId: $schemaId, object: $object);
 		if ($schema === null) {
 			return null;
 		}
@@ -180,23 +181,21 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 * The task's subject object, read without the caller's rights: the
 	 * question is the delegate's rights, asked next.
 	 *
-	 * @param string|null $uuid       The subject's uuid.
-	 * @param int|null    $registerId The subject's register.
-	 * @param int|null    $schemaId   The subject's schema.
+	 * @param TaskInterface $task The task naming the subject's uuid, register and schema.
 	 *
 	 * @return ObjectEntity|null The subject, or null when there is none.
 	 *
 	 * @throws \RuntimeException When a subject is named that cannot be loaded.
 	 */
-	private function subjectOf(?string $uuid, ?int $registerId, ?int $schemaId): ?ObjectEntity {
-		$uuid = trim((string)$uuid);
+	private function subjectOf(TaskInterface $task): ObjectEntity|null {
+		$uuid = trim((string)$task->getObjectUuid());
 		if ($uuid === '') {
 			return null;
 		}
 
 		$object = $this->objects?->find(
 			id: $uuid,
-			options: new ObjectFindOptions(register: $registerId, schema: $schemaId, render: false, audit: false),
+			options: new ObjectFindOptions(register: $task->getRegisterId(), schema: $task->getSchemaId(), render: false, audit: false),
 			_rbac: false,
 			_multitenancy: false
 		);

@@ -1,4 +1,4 @@
-/**
+/*!
  * AvgIndex — activities, DSAR, compliance and case-detail methods.
  *
  * Like AvgIndex.spec.js this exercises the options object (computed getters,

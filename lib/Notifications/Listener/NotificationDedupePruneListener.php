@@ -74,6 +74,17 @@ final class NotificationDedupePruneListener implements IEventListener {
 			return;
 		}
 
+		$this->prune(event: $event);
+	}//end handle()
+
+	/**
+	 * Delete the deleted object's dedupe rows; a failure is skipped with a debug line.
+	 *
+	 * @param ObjectDeletedEvent $event The permanent delete.
+	 *
+	 * @return void
+	 */
+	private function prune(ObjectDeletedEvent $event): void {
 		try {
 			$uuid = (string)$event->getObject()->getUuid();
 			if ($uuid === '') {
@@ -86,5 +97,5 @@ final class NotificationDedupePruneListener implements IEventListener {
 				sprintf('[NotificationDedupePruneListener] prune skipped: %s', $e->getMessage())
 			);
 		}
-	}//end handle()
+	}//end prune()
 }//end class

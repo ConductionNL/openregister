@@ -15,13 +15,13 @@ use OCA\OpenRegister\Service\Flow\FlowMessagingService;
 use OCA\OpenRegister\Service\Flow\FlowRecipientBound;
 use OCA\OpenRegister\Service\Flow\FlowSend;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRecipientBound
- * @uses \OCA\OpenRegister\Service\Flow\FlowSend
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRecipientBound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSend::class)]
 final class FlowRecipientBoundTest extends TestCase {
 
 	private function send(int $users, int $addresses=0): FlowSend {

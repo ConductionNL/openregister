@@ -29,19 +29,19 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 final class RetentionClockServiceTest extends TestCase {
 	private function service(?string $retentionPeriod): RetentionClockService {
-		$mapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$mapper = $this->createMock(ProcessingActivityMapper::class);
 		if ($retentionPeriod === null) {
 			$mapper->method('resolveReference')->willReturn(null);
 		} else {
-			$activity = new Verwerkingsactiviteit();
+			$activity = new ProcessingActivity();
 			$activity->setUuid('activity-1');
 			$activity->setRetentionPeriod($retentionPeriod);
 			$mapper->method('resolveReference')->willReturn($activity);
@@ -175,4 +175,21 @@ final class RetentionClockServiceTest extends TestCase {
 
 		self::assertNull($refusal);
 	}//end testOneClockAloneIsNeverAConflict()
+	/**
+	 * The erasure pass (Compliance) reads the refusal through the Kernel port,
+	 * as the body of the same refusal.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-avg-clock-and-the-archiefwet-clock-stay-apart-req-dwd-004
+	 */
+	public function testThePortGivesTheRefusalBodyOrNull(): void {
+		$service = $this->service('P1Y');
+		self::assertInstanceOf(\OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface::class, $service);
+
+		$held = $this->object(['legalHold' => ['active' => true, 'reason' => 'bezwaarprocedure']]);
+		$body = $service->refusalBodyFor($held);
+		self::assertNotNull($body);
+		self::assertSame($service->refusalFor($held)?->toResponseBody(), $body);
+
+		self::assertNull($service->refusalBodyFor($this->object([])));
+	}//end testThePortGivesTheRefusalBodyOrNull()
 }//end class

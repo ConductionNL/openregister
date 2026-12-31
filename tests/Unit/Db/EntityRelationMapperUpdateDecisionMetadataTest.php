@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent;
 use OCA\OpenRegister\Exception\CustomValidationException;
@@ -50,9 +51,7 @@ use Psr\Log\LoggerInterface;
  * is `updateDecisionMetadata`, not the FileTextController anonymise endpoint
  * (which no longer accepts a `bases` field), so the coverage lives here.
  *
- * @spec openspec/changes/entity-relation-grondslagen/specs/entity-relation-grondslagen/spec.md
- * @spec openspec/changes/entity-relation-grondslagen/tasks.md#task-4.2
- * @spec openspec/changes/entity-relation-grondslagen/tasks.md#task-4.3
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 class EntityRelationMapperUpdateDecisionMetadataTest extends TestCase {
 
@@ -88,9 +87,8 @@ class EntityRelationMapperUpdateDecisionMetadataTest extends TestCase {
 			->setConstructorArgs(
 				[
 					$this->db,
-					$this->auditTrailMapper,
+					new EntityRelationDecisionNotices($this->auditTrailMapper, new EntityEventPublisher(dispatcher: $this->eventDispatcher)),
 					$this->userSession,
-					new EntityEventPublisher(dispatcher: $this->eventDispatcher),
 					$this->logger,
 				]
 			)
@@ -710,7 +708,7 @@ class EntityRelationMapperUpdateDecisionMetadataTest extends TestCase {
 	public function testARelationThatIsNotTheRowIsReadByItsId(): void {
 		$row = new EntityRelation();
 		$mapper = $this->getMockBuilder(EntityRelationMapper::class)
-			->setConstructorArgs([$this->db, $this->auditTrailMapper, $this->userSession, new EntityEventPublisher(dispatcher: $this->eventDispatcher), $this->logger])
+			->setConstructorArgs([$this->db, new EntityRelationDecisionNotices($this->auditTrailMapper, new EntityEventPublisher(dispatcher: $this->eventDispatcher)), $this->userSession, $this->logger])
 			->onlyMethods(['update', 'find'])
 			->getMock();
 		$mapper->expects($this->exactly(2))->method('find')->with(7)->willReturn($row);

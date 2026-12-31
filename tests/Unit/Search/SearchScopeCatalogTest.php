@@ -32,21 +32,23 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Search\SearchScopeCatalog;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Search\SearchScopeCatalog
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Dto\DeepLinkRegistration
- * @uses \OCA\OpenRegister\Search\SearchProviderIdentities
- * @uses \OCA\OpenRegister\Search\SearchProviderIdentity
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  *
  * @spec openspec/specs/unified-search-provider/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Search\SearchScopeCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchProviderIdentities::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchProviderIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 final class SearchScopeCatalogTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;
@@ -225,7 +227,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testProvidersAreTheIdentitiesOwningTheGivenRows(): void {
 		$catalog = $this->claiming(
@@ -263,7 +265,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testNoRowsOrNoTranslatorOffersNoIdentity(): void {
 		$claim = new DeepLinkRegistration(appId: 'procest', registerSlug: 'zaken', schemaSlug: 'case', urlTemplate: '/c');

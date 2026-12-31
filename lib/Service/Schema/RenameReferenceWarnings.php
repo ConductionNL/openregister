@@ -83,24 +83,36 @@ class RenameReferenceWarnings {
 		$warnings = [];
 		foreach ($renamed as $rename) {
 			foreach ($documents as $document) {
-				$paths = self::pathsNaming(value: $document['content'], name: $rename['name']);
-				if ($paths === []) {
-					continue;
-				}
-
-				$warnings[] = [
-					'kind' => $document['kind'],
-					'id' => $document['id'],
-					'name' => $document['name'],
-					'names' => $rename['name'],
-					'op' => $rename['op'],
-					'paths' => $paths,
-				];
+				$warnings[] = self::warningOf(rename: $rename, document: $document);
 			}
 		}
 
-		return $warnings;
+		return array_values(array_filter($warnings));
 	}//end forPlan()
+
+	/**
+	 * The warning for a document whose content still names a renamed or removed name; null when it does not.
+	 *
+	 * @param array<string, mixed> $rename   The rename: its name and its op.
+	 * @param array<string, mixed> $document The naming document: kind, id, name and content.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function warningOf(array $rename, array $document): ?array {
+		$paths = self::pathsNaming(value: $document['content'], name: $rename['name']);
+		if ($paths === []) {
+			return null;
+		}
+
+		return [
+			'kind' => $document['kind'],
+			'id' => $document['id'],
+			'name' => $document['name'],
+			'names' => $rename['name'],
+			'op' => $rename['op'],
+			'paths' => $paths,
+		];
+	}//end warningOf()
 
 	/**
 	 * The old names a plan renames: the `from` of every `rename` and `renameSchema` step.
@@ -161,20 +173,31 @@ class RenameReferenceWarnings {
 	 *
 	 * @param mixed  $value The document.
 	 * @param string $name  The word.
-	 * @param string $path  The path of the value, for the recursion.
 	 *
 	 * @return list<string> The paths, `$` for the document itself.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
-	public static function pathsNaming(mixed $value, string $name, string $path = '$'): array {
+	public static function pathsNaming(mixed $value, string $name): array {
 		if ($name === '') {
 			return [];
 		}
 
+		return self::pathsAt(value: $value, at: new NameAtPath(name: $name));
+	}//end pathsNaming()
+
+	/**
+	 * The dotted paths under one value where it names the word.
+	 *
+	 * @param mixed      $value The value.
+	 * @param NameAtPath $at    The word and the value's path.
+	 *
+	 * @return list<string> The paths.
+	 */
+	private static function pathsAt(mixed $value, NameAtPath $at): array {
 		if (is_string($value) === true) {
-			if (self::textNames(text: $value, name: $name) === true) {
-				return [$path];
+			if (self::textNames(text: $value, name: $at->name) === true) {
+				return [$at->path];
 			}
 
 			return [];
@@ -184,19 +207,31 @@ class RenameReferenceWarnings {
 			return [];
 		}
 
+		return self::pathsInArray(items: $value, at: $at);
+	}//end pathsAt()
+
+	/**
+	 * The dotted paths in an array where it names the word, as a key or deeper down.
+	 *
+	 * @param array<mixed> $items The array.
+	 * @param NameAtPath   $at    The word and the array's path.
+	 *
+	 * @return list<string> The paths.
+	 */
+	private static function pathsInArray(array $items, NameAtPath $at): array {
 		$paths = [];
-		foreach ($value as $key => $item) {
-			$itemPath = $path . '.' . $key;
-			if ((string)$key === $name) {
-				$paths[] = $itemPath;
+		foreach ($items as $key => $item) {
+			$child = $at->child(key: $key);
+			if ($at->isKey(key: $key) === true) {
+				$paths[] = $child->path;
 				continue;
 			}
 
-			$paths = array_merge($paths, self::pathsNaming(value: $item, name: $name, path: $itemPath));
+			$paths = array_merge($paths, self::pathsAt(value: $item, at: $child));
 		}
 
 		return $paths;
-	}//end pathsNaming()
+	}//end pathsInArray()
 
 	/**
 	 * Whether a text is the word or carries it as a whole token.

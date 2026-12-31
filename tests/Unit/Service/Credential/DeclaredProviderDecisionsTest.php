@@ -37,30 +37,27 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\Credential\DeclaredProviderDecisions
- * @covers \OCA\OpenRegister\Service\Credential\DeclaredProviderDecisionRefused
- * @covers \OCA\OpenRegister\Controller\CredentialProviderApprovalController
- * @uses   \OCA\OpenRegister\Service\Credential\DeclaredProviderResolver
- * @uses   \OCA\OpenRegister\Service\Credential\DeclaredProviderLoader
- * @uses   \OCA\OpenRegister\Service\Credential\DeclaredProviderApprovals
- * @uses   \OCA\OpenRegister\Service\Credential\DeclarationValidator
- * @uses   \OCA\OpenRegister\Service\Credential\ProviderCatalogue
- * @uses \OCA\OpenRegister\Service\Credential\DeclarationDigest
- * @uses \OCA\OpenRegister\Service\Credential\DeclarationNarrowing
  *
  * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderDecisions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderDecisionRefused::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\CredentialProviderApprovalController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderApprovals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclarationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclarationDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclarationNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class DeclaredProviderDecisionsTest extends TestCase {
 
 	private string $appsRoot;
@@ -159,7 +156,7 @@ class DeclaredProviderDecisionsTest extends TestCase {
 		$approvals = new DeclaredProviderApprovals($this->objects, $logger);
 		$resolver  = new DeclaredProviderResolver(loader: $loader, approvals: $approvals, validator: $this->validator);
 
-		return [new DeclaredProviderDecisions($loader, $resolver, $approvals, $this->validator, $this->objects, $logger), $resolver];
+		return [new DeclaredProviderDecisions($resolver, $approvals, $this->objects, $logger), $resolver];
 	}
 
 	/**

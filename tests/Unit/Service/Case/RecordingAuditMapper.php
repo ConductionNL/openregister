@@ -50,7 +50,7 @@ class RecordingAuditMapper extends CaseItemAuditMapper {
 	 * @param TestCase $test The test.
 	 */
 	public function __construct(TestCase $test) {
-		parent::__construct(db: $test->getMockBuilder(IDBConnection::class)->getMock());
+		parent::__construct(db: (new \PHPUnit\Framework\MockObject\MockBuilder($test, IDBConnection::class))->getMock());
 
 	}//end __construct()
 

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\AppFramework\Db\Entity;
  * @method DateTime|null getCreated()
  * @method void setCreated(?DateTime $created)
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
  */
 class SchemaFollower extends Entity {
 
@@ -63,7 +63,7 @@ class SchemaFollower extends Entity {
 	/**
 	 * Constructor.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
 	 */
 	public function __construct() {
 		$this->addType(fieldName: 'schemaId', type: 'integer');

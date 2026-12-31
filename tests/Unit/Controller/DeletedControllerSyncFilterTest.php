@@ -19,6 +19,7 @@ use OCA\OpenRegister\Controller\Support\DeletedAccess;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
 use OCA\OpenRegister\Controller\Support\DeletedStore;
 use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -76,12 +77,12 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		// The trash list reads its page and total in one walk; here that walk answers what this test's
 		// list and count stubs answer, so their expectations still describe the one walk.
 		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
-			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
-				'objects' => $this->objects->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
-				'total'   => $this->objects->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			fn (ListQuery $page, array $access = [], $filter = null): array => [
+				'objects' => $this->objects->findDeletedAcross($page, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'total'   => $this->objects->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 			]
 		);
-		$this->objects->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
+		$this->objects->method('findDeletedAcross')->willReturnCallback(
 			function (...$args): array {
 				$this->calls['list'][] = $args;
 				return [];
@@ -305,12 +306,12 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		// The trash list reads its page and total in one walk; here that walk answers what this test's
 		// list and count stubs answer, so their expectations still describe the one walk.
 		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
-			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
-				'objects' => $this->objects->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
-				'total'   => $this->objects->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			fn (ListQuery $page, array $access = [], $filter = null): array => [
+				'objects' => $this->objects->findDeletedAcross($page, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'total'   => $this->objects->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 			]
 		);
-		$this->objects->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
+		$this->objects->method('findDeletedAcross')->willReturnCallback(
 			static function () use (&$written): array {
 				$written = new DateTimeImmutable('now');
 				usleep(1100000);
@@ -349,6 +350,13 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		$this->assertSame([], $this->calls['list']);
 	}
 
+	/**
+	 * A non-admin's tombstones are only the destructions the caller may read; another user's is withheld.
+	 *
+	 * @spec openspec/specs/incremental-sync/spec.md#scenario-a-tombstone-outside-the-callers-read-scope-is-withheld
+	 *
+	 * @return void
+	 */
 	public function testDestroyedTombstonesFollowTheBinRowsWithinTheCallersOwnRecords(): void {
 		$this->params = ['_includeDestroyed' => 'true', 'schema' => 'lesson', 'deletedSince' => '2026-10-02T00:00:00+00:00'];
 

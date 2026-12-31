@@ -17,11 +17,10 @@ use OCA\OpenRegister\Service\Credential\OAuth2StateService;
 use OCP\Security\ICredentialsManager;
 use OCP\Security\ICrypto;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2StateService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2StateService::class)]
 final class OAuth2PkceChallengeTest extends TestCase {
 
 	/**
