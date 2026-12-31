@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden test for the initial form state of EditSchemaProperty.
  *
  * The component's data() is called on its own and the full state, key order

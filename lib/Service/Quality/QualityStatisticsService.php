@@ -37,7 +37,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Throwable;
 /**
  * Computes read-time quality statistics and serves the lowest-quality listing.
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	/**
@@ -99,23 +99,30 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	private readonly RegisterScopedSchemaResolver $scopedSchemaResolver;
 
 	/**
+	 * Reused for status() bucketing — never reimplemented. It holds no state, so the service
+	 * builds it itself rather than taking it as a constructor parameter.
+	 *
+	 * @var QualityScorer
+	 */
+	private readonly QualityScorer $scorer;
+
+	/**
 	 * Wire collaborators.
 	 *
 	 * @param ObjectOperationsInterface $objectService Object query path (RBAC + tenant scoped).
 	 * @param QualityScopeMappers $mappers Schema and register lookups — the register is the boundary the schema resolves inside.
-	 * @param QualityScorer $scorer Reused for status() bucketing — never reimplemented.
 	 * @param LoggerInterface $logger PSR logger.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
 		QualityScopeMappers $mappers,
-		private readonly QualityScorer $scorer,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->scorer = new QualityScorer();
 		$this->scopedSchemaResolver = new RegisterScopedSchemaResolver(
 			registerMapper: $mappers->registerMapper,
 			schemaMapper: $mappers->schemaMapper
@@ -137,7 +144,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 * } Statistics envelope. Zeroed (null average, zero counts) when the
 	 *   scoped set is empty.
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	#[\Override]
 	public function statisticsFor($register, $schema): array {
@@ -216,7 +223,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 *   offset: int
 	 * } Paginated listing, worst-first by default.
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	#[\Override]
 	public function lowestQuality(QualityListingRequest $request): array {
@@ -233,7 +240,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 *
 	 * @return array<int, array{id: string, qualityScore: float|null, qualityStatus: string|null}> The rows.
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	private function statusRows(QualityListingRequest $request): array {
 		$quality = $this->loadAnnotation(register: $request->register, schema: $request->schema);
@@ -251,7 +258,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 *
 	 * @return array{items: array<int, array<string, mixed>>, total: int, limit: int, offset: int} The page.
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	private static function page(array $rows, QualityListingWindow $window): array {
 		return [

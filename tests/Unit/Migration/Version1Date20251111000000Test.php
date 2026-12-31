@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The vector embedding_model column and its index.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251111000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251111000000Test extends TestCase {

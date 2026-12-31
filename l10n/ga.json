@@ -3419,6 +3419,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug nó uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "Tá an post {id} ag fanacht leat é a chur i gcrích, ar leathanach na bpost ollmhór.",
         "Last run": "Rith deireanach",
+        "Runs this week": "Rití na seachtaine seo",
         "Leave empty to search every register": "Fág folamh é chun gach clár a chuardach",
         "Never": "Riamh",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "Níl an t-oibreoir \"{op}\" ag aon inneall. Dhiúltódh sábháil an scéimre é seo.",

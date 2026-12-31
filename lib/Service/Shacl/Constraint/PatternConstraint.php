@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 use OCA\OpenRegister\Service\Shacl\PatternTranslator;
@@ -74,9 +73,7 @@ final class PatternConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param Graph                                            $data       The data graph.
-	 * @param Resource|Literal                                 $focus      The focus node.
-	 * @param array<int, Resource|Literal>                     $values     The value nodes.
+	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
@@ -84,7 +81,7 @@ final class PatternConstraint implements ConstraintComponent {
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
+	public function validate(ConstraintInput $input, array $parameters): array {
 		$pcre = ($parameters[self::COMPILED][0]['value'] ?? null);
 		if (is_string($pcre) === false) {
 			$pattern = (string)($parameters[$this->parameters()[0]][0]['value'] ?? '');
@@ -92,18 +89,26 @@ final class PatternConstraint implements ConstraintComponent {
 			try {
 				$pcre = (new PatternTranslator())->translate(pattern: $pattern, flags: $flags);
 			} catch (UnsupportedPatternException) {
-				return $values;
+				return $input->values();
 			}
 		}
 
-		return array_values(
-			array_filter(
-				$values,
-				static function (Resource|Literal $value) use ($pcre): bool {
-					$text = (new TermText())->of(node: $value);
-					return $text === null || preg_match($pcre, $text) !== 1;
-				}
-			)
-		);
+		return array_values(array_filter($input->values(), static fn (Resource|Literal $value): bool => self::misses(value: $value, pcre: $pcre)));
 	}//end validate()
+
+	/**
+	 * Whether a value node fails the pattern: it has no text, or its text does not match.
+	 *
+	 * @param Resource|Literal $value The value node.
+	 * @param string           $pcre  The pattern as a PCRE expression.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private static function misses(Resource|Literal $value, string $pcre): bool {
+		$text = (new TermText())->of(node: $value);
+
+		return $text === null || preg_match($pcre, $text) !== 1;
+	}//end misses()
 }//end class

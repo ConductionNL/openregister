@@ -40,6 +40,7 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -55,10 +56,10 @@ use OCA\OpenRegister\Service\Integration\Providers\LeafProviderPlatform;
 #[UsesClass(\OCA\OpenRegister\Service\FlowJsonColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\AppProviderDescription::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\LeafProviderPlatform::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\NcAppLinkRowsProvider::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\NcAppLinkTableProvider::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\LinkTableAppDescriptor::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\FirstRowQuery::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\NcAppLinkRowsProvider::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\NcAppLinkTableProvider::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\LinkTableAppDescriptor::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\FirstRowQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\BookmarkLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\PollLink::class)]

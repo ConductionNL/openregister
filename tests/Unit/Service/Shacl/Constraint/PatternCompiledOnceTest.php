@@ -25,7 +25,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Shacl\Constraint;
 
 use EasyRdf\Graph;
 use EasyRdf\Literal;
+use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput;
 use OCA\OpenRegister\Service\Shacl\Constraint\PatternConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes;
 use OCA\OpenRegister\Service\Shacl\ShaclResult;
 use OCA\OpenRegister\Service\Shacl\ShapeCompiler;
 use OCA\OpenRegister\Service\Shacl\ShapeEvaluator;
@@ -42,6 +44,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ShapeCompiler::class)]
 #[CoversClass(PatternConstraint::class)]
 #[UsesClass(ShapeEvaluator::class)]
+#[UsesClass(ConstraintInput::class)]
+#[UsesClass(ValueNodes::class)]
 final class PatternCompiledOnceTest extends TestCase {
 
 	private const PREFIXES = "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ex: <http://example.org/> .\n";
@@ -92,7 +96,7 @@ final class PatternCompiledOnceTest extends TestCase {
 			PatternConstraint::COMPILED          => [['type' => 'literal', 'value' => '/^x/u']],
 		];
 
-		$results = (new PatternConstraint())->validate(new Graph(), new Literal('f'), $values, $params);
+		$results = (new PatternConstraint())->validate(new ConstraintInput(new Graph(), new ValueNodes(new Literal('f'), $values)), $params);
 
 		$this->assertSame(['abc'], array_map(static fn (Literal $value): string => (string)$value->getValue(), $results));
 	}//end testTheConstraintUsesTheCompiledPcreOverThePattern()
@@ -109,7 +113,7 @@ final class PatternCompiledOnceTest extends TestCase {
 		$values = [new Literal('a')];
 		$params = ['http://www.w3.org/ns/shacl#pattern' => [['type' => 'literal', 'value' => '[a-z-[aeiou]]']]];
 
-		$results = (new PatternConstraint())->validate(new Graph(), new Literal('f'), $values, $params);
+		$results = (new PatternConstraint())->validate(new ConstraintInput(new Graph(), new ValueNodes(new Literal('f'), $values)), $params);
 
 		$this->assertSame($values, $results);
 	}//end testUncompiledParametersStillFailClosed()

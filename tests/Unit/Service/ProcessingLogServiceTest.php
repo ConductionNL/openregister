@@ -40,8 +40,9 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
+use OCA\OpenRegister\Service\ProcessingLogLookups;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCP\IUser;
@@ -59,7 +60,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 #[CoversClass(\OCA\OpenRegister\Service\ProcessingAttribution::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ProcessingLogEntry::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ReadCaptureRun::class)]
@@ -68,6 +69,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 #[UsesClass(\OCA\OpenRegister\Db\ProcessingLogReadScope::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProcessingLogLookups::class)]
 class ProcessingLogServiceTest extends TestCase {
 
 	/**
@@ -76,7 +78,7 @@ class ProcessingLogServiceTest extends TestCase {
 	private $logMapper;
 
 	/**
-	 * @var VerwerkingsactiviteitMapper&MockObject
+	 * @var ProcessingActivityMapper&MockObject
 	 */
 	private $vrwMapper;
 
@@ -104,7 +106,7 @@ class ProcessingLogServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->logMapper = $this->createMock(ProcessingLogMapper::class);
-		$this->vrwMapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$this->vrwMapper = $this->createMock(ProcessingActivityMapper::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->registerMapper = $this->createMock(RegisterMapper::class);
 		$this->userSession = $this->createMock(IUserSession::class);
@@ -115,8 +117,7 @@ class ProcessingLogServiceTest extends TestCase {
 
 		$this->service = new ProcessingLogService(
 			logMapper: $this->logMapper,
-			vrwMapper: $this->vrwMapper,
-			catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
+			lookups: new ProcessingLogLookups(catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)), activities: $this->vrwMapper),
 			userSession: $this->userSession,
 			logger: new NullLogger()
 		);
@@ -167,7 +168,7 @@ class ProcessingLogServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function stubResolvableActivity(string $uuid, string $status = 'published'): void {
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setUuid($uuid);
 		$activity->setStatus($status);
 		$this->vrwMapper->method('resolveReference')->willReturn($activity);
@@ -274,7 +275,7 @@ class ProcessingLogServiceTest extends TestCase {
 		$this->vrwMapper->method('resolveReference')->willReturn(null);
 		// No existing fallback → it is seeded; insert returns it with a uuid.
 		$this->vrwMapper->method('findByCode')->willReturn(null);
-		$seeded = new Verwerkingsactiviteit();
+		$seeded = new ProcessingActivity();
 		$seeded->setUuid('fallback-uuid');
 		$this->vrwMapper->method('insert')->willReturn($seeded);
 
@@ -304,7 +305,7 @@ class ProcessingLogServiceTest extends TestCase {
 			]
 		);
 		$this->stubResolvableActivity('retired-uuid', status: 'retired');
-		$fallback = new Verwerkingsactiviteit();
+		$fallback = new ProcessingActivity();
 		$fallback->setUuid('fallback-uuid');
 		$this->vrwMapper->method('findByCode')->willReturn($fallback);
 
@@ -334,7 +335,7 @@ class ProcessingLogServiceTest extends TestCase {
 				],
 			]
 		);
-		$exportActivity = new Verwerkingsactiviteit();
+		$exportActivity = new ProcessingActivity();
 		$exportActivity->setUuid('export-uuid');
 		$exportActivity->setStatus('published');
 		$this->vrwMapper->expects($this->once())

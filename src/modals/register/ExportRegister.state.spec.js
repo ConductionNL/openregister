@@ -1,10 +1,11 @@
-/**
+/*!
  * The export dialog's own state: the titles it shows and what closing resets.
  *
  * @spec exclude Unit tests of client-side export dialog state.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ExportRegister from './ExportRegister.vue'
 import { navigationStore, registerStore, schemaStore } from '../../store/store.js'
 

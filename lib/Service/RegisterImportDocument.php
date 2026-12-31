@@ -18,7 +18,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service;
  *
  * Its release() returns a copy; a document is never changed in place.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 final class RegisterImportDocument {
 
@@ -54,7 +54,7 @@ final class RegisterImportDocument {
 	 * @param string             $slug  The register slug the caller named.
 	 * @param array<int, string> $slugs Every register slug the document declares, lowercased.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function __construct(
 		public readonly string $slug,
@@ -70,7 +70,7 @@ final class RegisterImportDocument {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function release(string $version, int $fragments): self {
 		$copy            = clone $this;
@@ -84,7 +84,7 @@ final class RegisterImportDocument {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function version(): string {
 		return $this->version;
@@ -95,7 +95,7 @@ final class RegisterImportDocument {
 	 *
 	 * @return integer
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function fragments(): int {
 		return $this->fragments;

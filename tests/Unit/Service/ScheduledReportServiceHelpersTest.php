@@ -29,6 +29,7 @@ use OCA\OpenRegister\Notifications\Db\ScheduledReportMapperInterface;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ScheduledReportDelivery;
 use OCA\OpenRegister\Service\ScheduledReportExporters;
+use OCA\OpenRegister\Service\ScheduledReportMailText;
 use OCA\OpenRegister\Service\ScheduledReportNotice;
 use OCA\OpenRegister\Service\ScheduledReportOwnerServices;
 use OCA\OpenRegister\Service\ScheduledReportRun;
@@ -69,6 +70,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\ScheduledReportRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ScheduledReportStores::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportMailText::class)]
 class ScheduledReportServiceHelpersTest extends TestCase {
 
 	/** @var ScheduledReportMapperInterface&MockObject */
@@ -389,7 +391,10 @@ class ScheduledReportServiceHelpersTest extends TestCase {
 		$this->registers->method('find')->willThrowException(new RuntimeException('no register'));
 		$this->schemas->method('find')->willThrowException(new RuntimeException('no schema'));
 
-		$lines = $this->call('buildEmailBodyLines', ['report' => $report, 'rowCount' => 2, 'l10n' => null]);
+		$run = new ScheduledReportRun(report: $report, owner: $this->createMock(IUser::class));
+		$run->export['rowCount'] = 2;
+
+		$lines = $this->call('buildEmailBodyLines', ['run' => $run, 'l10n' => null]);
 
 		$this->assertSame('Source: register 3 / schema 9.', $lines[1]);
 	}//end testEmailBodyFallsBackToIdsWhenLookupsFail()
@@ -402,11 +407,11 @@ class ScheduledReportServiceHelpersTest extends TestCase {
 	public function testTheDeliveredLineCountsRowsInEnglishWithoutATranslator(): void {
 		$this->assertSame(
 			'Your scheduled report "100% cases" ran and delivered 1 row.',
-			$this->call('deliveredLine', ['l10n' => null, 'rowCount' => 1, 'reportName' => '100% cases'])
+			(new ScheduledReportMailText(l10n: null))->delivered(rowCount: 1, reportName: '100% cases')
 		);
 		$this->assertSame(
 			'Your scheduled report "100% cases" ran and delivered 0 rows.',
-			$this->call('deliveredLine', ['l10n' => null, 'rowCount' => 0, 'reportName' => '100% cases'])
+			(new ScheduledReportMailText(l10n: null))->delivered(rowCount: 0, reportName: '100% cases')
 		);
 	}//end testTheDeliveredLineCountsRowsInEnglishWithoutATranslator()
 
@@ -438,7 +443,7 @@ class ScheduledReportServiceHelpersTest extends TestCase {
 	 */
 	public function testAFailedOutcomeWriteIsLogged(): void {
 		$report = $this->report('csv');
-		$this->mapper->method('update')->willThrowException(new RuntimeException('db down'));
+		$this->mapper->method('updateReport')->willThrowException(new RuntimeException('db down'));
 		$this->logger->expects($this->once())->method('error')
 			->with(
 				'[ScheduledReportService] Failed to persist run outcome',
