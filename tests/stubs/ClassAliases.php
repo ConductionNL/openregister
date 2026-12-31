@@ -31,6 +31,11 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Db {
+	interface RunObjectLockMapperInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RunObjectLockMapperInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Kernel\Contracts\Core {
 	interface JobRunRecordingInterface extends \OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface {
 	}
