@@ -1821,3 +1821,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:41:15Z cb-6 end ConductionNL/openregister#22708 PR #22851 opened (unpivot dialects); reviewed openregister#22847 and learniq#4421 (approved); released openregister#21362 (waits on #21338); drafted stories openregister#22852 and hermiq#3167
 - 2026-12-31T00:41:15Z cb-6 run-end 34m reason:other: ladder worked, queue empty and no coverage or refactor slice left that a test or refactor could close stories:ConductionNL/openregister#22708
+2026-12-31T00:21:26Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:27:12Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
