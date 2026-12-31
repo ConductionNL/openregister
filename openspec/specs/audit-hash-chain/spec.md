@@ -404,11 +404,13 @@ The recorded verdict SHALL be readable after the migration completes. A re-chain
 - **THEN** the verdict recorded before re-sealing states the chain was intact and names the number of rows verified
 - **AND** every row is afterwards sealed under the new seed
 - **AND** verification under the new canonical form succeeds
+- @e2e exclude a repair step with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Repair\RechainAuditTrailPreVerifyTest::testAnIntactChainIsRecordedValid (seen red with every row treated as a mismatch), the verdict stored before the re-seal by RechainAuditTrailForFlowAttributionTest::testItRecordsAVerdictAndThenReSeals
 
 #### Scenario: A broken chain is recorded before it is re-sealed over
 - **WHEN** the migration runs against a chain that does NOT verify under the outgoing canonical form
 - **THEN** the recorded verdict states the chain was broken and identifies where
 - **AND** that verdict remains readable after the re-seal has made the break undetectable
+- @e2e exclude a repair step with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Repair\RechainAuditTrailPreVerifyTest::testATamperedRowIsNamedInTheVerdict (the verdict is invalid and names the tampered row's id; seen red with the hash comparison skipped)
 
 #### Scenario: The pre-check uses the outgoing canonical form
 @e2e exclude a migration rule (pre-rechain verification uses the frozen outgoing canonicaliser) with no screen of its own; asserted by PHPUnit

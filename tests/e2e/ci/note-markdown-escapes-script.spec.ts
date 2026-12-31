@@ -109,7 +109,7 @@ test.describe('a note body is rendered as Markdown and never as markup', () => {
 		page,
 	}) => {
 		await page.goto(
-			`/index.php/apps/openregister/integrations/${registerId}/${schemaId}/${uuid}`,
+			`/index.php/apps/openregister/#/objects/${registerId}/${schemaId}/${uuid}`,
 		)
 
 		const notesTab = page.getByRole('tab', { name: /^(Notes|Notities)/ }).first()

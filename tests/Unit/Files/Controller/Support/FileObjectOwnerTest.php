@@ -43,10 +43,10 @@ class FileObjectOwnerTest extends TestCase {
 	 * @return File
 	 */
 	private function fileIn(string $folderName, int $folderId): File {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('getName')->willReturn($folderName);
 		$folder->method('getId')->willReturn($folderId);
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getParent')->willReturn($folder);
 		return $file;
 	}//end fileIn()
@@ -75,7 +75,7 @@ class FileObjectOwnerTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('obj-1');
 		$object->setFolder('7');
-		$finder = $this->createMock(originalClassName: MagicObjectFinderInterface::class);
+		$finder = $this->createMock(type: MagicObjectFinderInterface::class);
 		$finder->method('findAcross')->willReturnCallback(
 			static function (MagicIdentifierFind $find) use ($object): array {
 				if ($find->identifier === 'obj-1') {
@@ -94,7 +94,7 @@ class FileObjectOwnerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyAFileAnObjectCarriesNamesItsObject(): void {
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturnCallback(
 			fn (int $id): File => $this->fileFor(id: $id)
 		);
@@ -110,7 +110,7 @@ class FileObjectOwnerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAFinderNoFileIsRead(): void {
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->expects($this->never())->method('getFirstNodeById');
 
 		$this->assertNull(actual: (new FileObjectOwner(rootFolder: $root, finder: null))->uuidOf(fileId: 42));
@@ -122,7 +122,7 @@ class FileObjectOwnerTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingOrUnreadableFileNamesNoObject(): void {
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturnCallback(
 			static function (int $id): ?File {
 				if ($id === 1) {

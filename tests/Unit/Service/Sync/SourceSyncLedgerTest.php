@@ -14,7 +14,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -63,8 +63,8 @@ final class SourceSyncLedgerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->sources = $this->createMock(originalClassName: SourceMapperInterface::class);
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->sources = $this->createMock(type: SourceMapperInterface::class);
+		$this->logger  = $this->createMock(type: LoggerInterface::class);
 		$this->ledger  = new SourceSyncLedger(sources: $this->sources, logger: $this->logger);
 	}//end setUp()
 
@@ -105,7 +105,7 @@ final class SourceSyncLedgerTest extends TestCase {
 		$this->ledger->record(source: $source, status: 'partial');
 
 		$this->assertSame(expected: 'partial', actual: $source->getLastSyncStatus());
-		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $source->getLastSyncDate()->getTimestamp());
+		$this->assertGreaterThanOrEqual(minimum: $before->getTimestamp(), actual: $source->getLastSyncDate()->getTimestamp());
 	}//end testRecordWritesTheStatusAndDate()
 
 	/**

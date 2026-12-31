@@ -91,4 +91,24 @@ final class JsonReportWriterTest extends TestCase {
 		$this->assertSame('', $document['description']);
 		$this->assertSame(['key' => '', 'title' => 'Empty', 'period' => '', 'type' => 'total', 'groups' => []], $document['sections'][0]);
 	}
+
+	/**
+	 * A comparison block says which comparison it is; the block of the requested period does not.
+	 *
+	 * @return void
+	 */
+	public function testAComparisonBlockNamesItsComparison(): void {
+		$sections = [
+			['widget' => ['key' => 'result', 'title' => 'Result', 'subtitle' => '2026', 'type' => 'total'], 'data' => ['groups' => []]],
+			[
+				'widget' => ['key' => 'result', 'title' => 'Result', 'subtitle' => '2025', 'type' => 'total', 'comparison' => 'previous-year'],
+				'data'   => ['groups' => []],
+			],
+		];
+
+		$document = json_decode((new JsonReportWriter())->write($this->dashboard(), $sections), true, 512, JSON_THROW_ON_ERROR);
+
+		$this->assertArrayNotHasKey('comparison', $document['sections'][0]);
+		$this->assertSame('previous-year', $document['sections'][1]['comparison']);
+	}
 }

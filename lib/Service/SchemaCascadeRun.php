@@ -92,7 +92,7 @@ class SchemaCascadeRun {
 	 *
 	 * @throws Throwable If a kept row refuses, or phase 1 fails (nothing is deleted).
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function run(Schema $schema, SchemaTeardownOverride $override): array {
 		$tables = $this->magicTables->forSchema(schema: $schema);
@@ -258,7 +258,7 @@ class SchemaCascadeRun {
 	 *
 	 * @return bool True when no magic table for this schema remains.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function dropEmptyTablesForSchema(Schema $schema): bool {
 		$schemaId = (int)$schema->getId();

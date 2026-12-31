@@ -126,7 +126,7 @@ class RegisterDescriptorControllerA24GoldenTest extends TestCase {
 		$c = $this->controller("root", true);
 		$r = $c->index();
 		$this->assertSame(
-			[200, ["results" => [["state" => "absent"], ["state" => "current"]], "total" => 2, "absent" => 1, "behind" => 0]],
+			[200, ["results" => [["state" => "absent"], ["state" => "current"]], "total" => 2, "absent" => 1, "behind" => 0, "incomplete" => 0]],
 			[$r->getStatus(), $r->getData()]
 		);
 		$r = $c->import("app", "reg");

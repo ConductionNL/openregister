@@ -1,4 +1,4 @@
-/**
+/*!
  * App-local event bus, replacing the Vue 2 `this.$root.$on/$off/$emit` pattern.
  *
  * WHY THIS EXISTS

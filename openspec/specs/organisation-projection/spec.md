@@ -30,6 +30,7 @@ rather than around it (REQ-ORP-104).
 - **WHEN** the `nc-organisation` schema is listed by an authorised caller
 - **THEN** each organisation they may see is returned as an object whose id is
   its uuid.
+- @e2e exclude an object-source projection with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\OrganisationObjectSourceProviderTest::testTheUuidIsTheObjectId (seen red with the numeric id projected), an anonymous caller seeing nothing by ::testAnAnonymousCallerSeesNothing
 
 #### Scenario: A reference to a merged organisation still resolves
 
@@ -58,6 +59,7 @@ invites a reference to a record that is not a usable target.
 
 - **WHEN** an organisation is projected
 - **THEN** the object carries no quota, users, groups or authorization.
+- @e2e exclude an object-source projection with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\OrganisationObjectSourceProviderTest::testTenancyAdministrationIsNotProjected (seen red with the users projected)
 
 #### Scenario: An organisation with no OIN omits the key
 

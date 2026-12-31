@@ -108,7 +108,7 @@ class ReadHistoryServiceListReadTest extends TestCase {
 					];
 				}
 			);
-		$log->expects($this->once())->method('flush');
+		$log->expects($this->never())->method('flush');
 		$this->container->method('get')->with(ProcessingReadLogInterface::class)->willReturn($log);
 		$this->logger->expects($this->never())->method('warning');
 

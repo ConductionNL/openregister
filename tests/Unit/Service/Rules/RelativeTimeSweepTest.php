@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use OCA\OpenRegister\Service\Rules\ConditionEvaluation;
 use OCA\OpenRegister\Service\Rules\ConditionRefusedException;
 use OCA\OpenRegister\Service\Rules\RelativeTimeCondition;
 use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
@@ -47,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(RelativeTimeSweep::class)]
 #[UsesClass(RelativeTimeSweepTarget::class)]
 #[UsesClass(RelativeTimeEvaluation::class)]
+#[UsesClass(ConditionEvaluation::class)]
 #[UsesClass(RelativeTimeCondition::class)]
 #[UsesClass(SlaCalculator::class)]
 #[UsesClass(WorkingCalendar::class)]
@@ -62,15 +64,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionRefusedException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\RelativeTimeMoment::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\RelativeTimeCheck::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\FlowTimerValidationException::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 class RelativeTimeSweepTest extends TestCase {
 
 	/**
@@ -171,11 +165,9 @@ class RelativeTimeSweepTest extends TestCase {
 			)
 			->willReturn(['k1' => ['id' => 'a'], 'k2' => ['id' => 'b']]);
 
-		$due = $this->sweep->dueObjects(
+		$due = $this->sweep->dueObjectsUnscoped(
 			target: new RelativeTimeSweepTarget(register: 4, schema: 9, organisation: 'org-1', filters: ['status' => 'open']),
-			node: self::threeWorkingHoursOld(),
-			rbac: false,
-			multitenancy: false
+			node: self::threeWorkingHoursOld()
 		);
 
 		$this->assertSame([['id' => 'a'], ['id' => 'b']], $due);
@@ -199,6 +191,26 @@ class RelativeTimeSweepTest extends TestCase {
 	}//end testACountAnswerSelectsNothing()
 
 	/**
+	 * A request-bound caller's search keeps both RBAC and multitenancy.
+	 *
+	 * @return void
+	 */
+	public function testARequestBoundSweepKeepsRbacAndMultitenancy(): void {
+		$this->calendars->method('resolve')->willReturn(self::national());
+		$this->objects->expects($this->once())
+			->method('searchObjects')
+			->with($this->anything(), true, true)
+			->willReturn([['id' => 'a']]);
+
+		$due = $this->sweep->dueObjects(
+			target: new RelativeTimeSweepTarget(register: 4, schema: 9, organisation: 'org-1'),
+			node: self::threeWorkingHoursOld()
+		);
+
+		$this->assertSame([['id' => 'a']], $due);
+	}//end testARequestBoundSweepKeepsRbacAndMultitenancy()
+
+	/**
 	 * The query and the PHP verdict agree on both sides of the threshold.
 	 *
 	 * @return void
@@ -215,8 +227,8 @@ class RelativeTimeSweepTest extends TestCase {
 			clock: $this->fixedClock()
 		);
 
-		$this->assertTrue($evaluation->holds(node: self::threeWorkingHoursOld(), document: ['createdAt' => $threshold->format(DATE_ATOM)], organisation: 'org-1'));
-		$this->assertFalse($evaluation->holds(node: self::threeWorkingHoursOld(), document: ['createdAt' => $threshold->modify('+1 minute')->format(DATE_ATOM)], organisation: 'org-1'));
+		$this->assertTrue($evaluation->holds(node: self::threeWorkingHoursOld(), evaluation: new ConditionEvaluation(document: ['createdAt' => $threshold->format(DATE_ATOM)], library: [], depth: 0, organisation: 'org-1')));
+		$this->assertFalse($evaluation->holds(node: self::threeWorkingHoursOld(), evaluation: new ConditionEvaluation(document: ['createdAt' => $threshold->modify('+1 minute')->format(DATE_ATOM)], library: [], depth: 0, organisation: 'org-1')));
 	}//end testTheQueryAgreesWithThePhpVerdict()
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * ObjectsTab's requests: loading the objects linked to a message, removing a
  * connection after confirmation, and uploading a dropped attachment.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import ObjectsTab from './ObjectsTab.vue'
