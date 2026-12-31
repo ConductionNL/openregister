@@ -18,7 +18,7 @@ Every redacted copy `FileService::anonymizeDocument()` writes SHALL be verified 
 - **GIVEN** a PDF with a name redacted by the anonymise endpoint
 - **WHEN** an officer downloads the written copy and its text is extracted
 - **THEN** the name does not appear, and the anonymise response carried `verification.verdict` `clean` with seven routes checked
-- @e2e exclude the verdict is taken on the written bytes by the service, not by a screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\AnonymiseVerificationTest::testTheVerdictIsTakenOnTheWrittenBytes (the anonymised PDF's written bytes give verdict clean, seven routes checked and no finding), ::testAValueLeftInTheWrittenCopyIsLeaking (a name left in the copy is caught), and Files\Controller\Support\AnonymizationReportTest::testResponseAddsStructureAndVerification (the anonymise response carries the verification)
+- @e2e exclude the verdict is taken on the written bytes by the service, not by a screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\AnonymiseVerificationTest::testTheVerdictIsTakenOnTheWrittenBytes (the anonymised PDF's written bytes give verdict clean, seven routes checked and no finding), ::testAValueLeftInTheWrittenCopyIsLeaking (a name left in the copy is caught), ::testNoLiveTextUnderTheMark (the text extracted from the written PDF copy no longer holds the name), and Files\Controller\Support\AnonymizationReportTest::testResponseAddsStructureAndVerification (the anonymise response carries the verification)
 
 #### Scenario: an incremental update that kept the original is caught
 
