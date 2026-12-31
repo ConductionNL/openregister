@@ -105,17 +105,14 @@ final class ExtendedFieldCheck {
 			return null;
 		}
 
+		$types    = FormatFactory::extendedFieldTypes();
+		$property = new FormattedProperty(name: $name, format: ($declared['format'] ?? null));
+
 		return match ($declared['type'] ?? null) {
-			'color' => FormatFactory::extendedFieldTypes()->validateColorProperty(
-				value: $value,
-				property: new FormattedProperty(name: $name, format: ($declared['format'] ?? null))
-			),
-			'recurrence' => FormatFactory::extendedFieldTypes()->validateRecurrence(value: $value, propertyName: $name),
-			'calendar-range' => FormatFactory::extendedFieldTypes()->validateCalendarRange(
-				value: $value,
-				property: new FormattedProperty(name: $name, format: ($declared['format'] ?? null))
-			),
-			'image-url' => FormatFactory::extendedFieldTypes()->validateImageUrl(value: $value, propertyName: $name),
+			'color' => $types->validateColorProperty(value: $value, property: $property),
+			'recurrence' => $types->validateRecurrence(value: $value, propertyName: $name),
+			'calendar-range' => $types->validateCalendarRange(value: $value, property: $property),
+			'image-url' => $types->validateImageUrl(value: $value, propertyName: $name),
 			default => null,
 		};
 	}//end errorFor()

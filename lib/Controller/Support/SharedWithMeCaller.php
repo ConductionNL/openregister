@@ -28,7 +28,7 @@ use OCP\IUserSession;
 /**
  * The signed-in caller and the object grants they hold.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
  */
 final class SharedWithMeCaller {
 	/**
@@ -37,7 +37,7 @@ final class SharedWithMeCaller {
 	 * @param IUserSession                 $session The signed-in caller.
 	 * @param ObjectGrantResolverInterface $grants  The object grants the caller holds.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
 	 */
 	public function __construct(
 		public readonly IUserSession $session,

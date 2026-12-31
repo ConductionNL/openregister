@@ -12,16 +12,16 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The audit trail table and the objects' text_representation column.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20241020231700
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20241020231700::class)]
 class Version1Date20241020231700Test extends TestCase {
 	use SchemaTableMockTrait;
 

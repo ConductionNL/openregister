@@ -3419,6 +3419,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug oder uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "De Job {id} waart drop, datt Dir en op der Säit vun de Massejobs validéiert.",
         "Last run": "Leschte Laf",
+        "Runs this week": "Leef dës Woch",
         "Leave empty to search every register": "Eidel loossen, fir an all Register ze sichen",
         "Never": "Ni",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "Keng Maschinn hält den Operator \"{op}\". D'Späichere vum Schema géif dëst refuséieren.",

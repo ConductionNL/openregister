@@ -134,25 +134,9 @@ class ObjectSlugBackfillWriter {
 	private function writeChunk(ObjectSlugChangeSet $chunk, array &$tally): void {
 		$holders = $this->chunkHolders(chunk: $chunk);
 
-		$written = [];
 		$this->db->beginTransaction();
 		try {
-			foreach ($chunk->changes as $step) {
-				// A slug another object took meanwhile is not written.
-				$skipped = $this->takenWarning(step: $step, chunk: $chunk);
-				if ($this->takenMeanwhile(step: $step, holders: $holders) === false) {
-					$skipped = $this->writeStep(step: $step, chunk: $chunk);
-				}
-
-				if ($skipped === null) {
-					$written[] = $step;
-					continue;
-				}
-
-				$tally['skipped']++;
-				$this->logger->warning($skipped, ['app' => 'openregister', 'path' => 'backfill', 'objectUuid' => $step['uuid']]);
-			}
-
+			$written = $this->writeSteps(chunk: $chunk, holders: $holders, tally: $tally);
 			$this->db->commit();
 		} catch (Throwable $e) {
 			$this->db->rollBack();
@@ -161,6 +145,55 @@ class ObjectSlugBackfillWriter {
 
 		array_push($tally['applied'], ...$written);
 	}//end writeChunk()
+
+	/**
+	 * Write a chunk's steps, counting and logging the ones that are skipped.
+	 *
+	 * @param ObjectSlugChangeSet                       $chunk   The chunk's writes and their table.
+	 * @param array<string, list<string>>               $holders Slug => live holder uuids, read just now.
+	 * @param array{applied: list<array>, skipped: int} $tally   Steps written, and steps skipped because
+	 *                                                           the row changed, by reference.
+	 *
+	 * @return list<array> The steps written.
+	 *
+	 * @throws Throwable When a write fails.
+	 */
+	private function writeSteps(ObjectSlugChangeSet $chunk, array $holders, array &$tally): array {
+		$written = [];
+		foreach ($chunk->changes as $step) {
+			$skipped = $this->stepOutcome(step: $step, chunk: $chunk, holders: $holders);
+			if ($skipped === null) {
+				$written[] = $step;
+				continue;
+			}
+
+			$tally['skipped']++;
+			$this->logger->warning($skipped, ['app' => 'openregister', 'path' => 'backfill', 'objectUuid' => $step['uuid']]);
+		}
+
+		return $written;
+	}//end writeSteps()
+
+	/**
+	 * Write one step unless another object took its slug meanwhile.
+	 *
+	 * @param array                       $step    The step: uuid, old and new slug.
+	 * @param ObjectSlugChangeSet         $chunk   The chunk's table.
+	 * @param array<string, list<string>> $holders Slug => live holder uuids, read just now.
+	 *
+	 * @return string|null The skip warning, or null when the slug was written.
+	 *
+	 * @throws Throwable When the write fails.
+	 */
+	private function stepOutcome(array $step, ObjectSlugChangeSet $chunk, array $holders): ?string {
+		// A slug another object took meanwhile is not written.
+		$skipped = $this->takenWarning(step: $step, chunk: $chunk);
+		if ($this->takenMeanwhile(step: $step, holders: $holders) === false) {
+			$skipped = $this->writeStep(step: $step, chunk: $chunk);
+		}
+
+		return $skipped;
+	}//end stepOutcome()
 
 	/**
 	 * Who holds each of a chunk's new slugs right now.

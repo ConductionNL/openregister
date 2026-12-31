@@ -9,7 +9,7 @@
  * `not-configured` are for an administrator; `unreachable` and `refused` say
  * why we could not look; `no-key` says there is nothing to look up.
  *
- * @spec openspec/changes/external-register-view-leaf/tasks.md#2-leaf
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 /**

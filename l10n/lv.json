@@ -3419,6 +3419,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug vai uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "Uzdevums {id} gaida, kad tu to apstiprināsi lielapjoma uzdevumu lapā.",
         "Last run": "Pēdējā izpilde",
+        "Runs this week": "Izpildes šonedēļ",
         "Leave empty to search every register": "Atstāj tukšu, lai meklētu visos reģistros",
         "Never": "Nekad",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "Neviens dzinējs neatbalsta operatoru “{op}”. Shēmas saglabāšana to noraidītu.",

@@ -276,6 +276,13 @@ final class PermissionHandlerUndecidablePostureTest extends TestCase {
 		$this->assertSame('Unable to resolve register for schema 41', $refusal['error'] ?? null, 'the refusal must name what was missing');
 	}//end testANonOpenSchemaRefusesWhenTheCascadeFails()
 
+	/**
+	 * A schema that says open grants an undecidable question and logs a warning naming the object and what was missing.
+	 *
+	 * @spec openspec/specs/object-access-contract/spec.md#scenario-a-schema-that-says-open-is-honoured-and-still-logged
+	 *
+	 * @return void
+	 */
 	public function testAnOpenSchemaGrantsWhenTheCascadeFailsAndNamesTheObjectAndWhatWasMissing(): void {
 		$verdict = $this->asks($this->handler(), self::schema(['onUndecidable' => 'open']), 'update');
 

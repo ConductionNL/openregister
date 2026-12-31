@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.developer.overheid.nl/schemas/don/api.json",
+  "title": "API",
+  "description": "An API registered on developer.overheid.nl.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "title": "ID",
+      "description": "The identifier of the API."
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "The name of the API."
+    },
+    "organisation": {
+      "$ref": "organisation.json",
+      "title": "Organisation",
+      "description": "The organisation that offers the API."
+    },
+    "lifecycle": {
+      "$ref": "apilifecycle.json",
+      "title": "Lifecycle",
+      "description": "Where the API is in its lifecycle."
+    },
+    "repository": {
+      "$ref": "repository.json",
+      "title": "Repository",
+      "description": "Where the source of the API lives."
+    },
+    "contact": {
+      "$ref": "contact.json",
+      "title": "Contact",
+      "description": "Who to ask about the API."
+    }
+  }
+}

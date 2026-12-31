@@ -15,16 +15,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
-use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
+use OCA\OpenRegister\Service\Audit\ReadRuleBlock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
-#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleResolver::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleRequests::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleBlock::class)]
 final class ReadRuleResolverRuleEntriesTest extends TestCase {
 
 	/**
@@ -55,8 +53,6 @@ final class ReadRuleResolverRuleEntriesTest extends TestCase {
 	 */
 	#[DataProvider('blocks')]
 	public function testRuleEntries(?array $authorization, array $expected): void {
-		$method = new ReflectionMethod(ReadRuleResolver::class, 'ruleEntries');
-
-		$this->assertSame($expected, $method->invoke(null, $authorization));
+		$this->assertSame($expected, (new ReadRuleBlock(authorization: $authorization, version: null))->ruleEntries());
 	}//end testRuleEntries()
 }//end class

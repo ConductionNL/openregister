@@ -23,14 +23,14 @@ use OCP\DB\Schema\ITable;
 use OCA\OpenRegister\Migration\Version1Date20260723000000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each table swaps its own narrow index for its own wide one, and a table without the columns is left alone.
- *
- * @coversDefaultClass \OCA\OpenRegister\Migration\Version1Date20260723000000
  */
+#[CoversClass(Version1Date20260723000000::class)]
 class Version1Date20260723000000Test extends TestCase {
 
 	/**
@@ -54,8 +54,6 @@ class Version1Date20260723000000Test extends TestCase {
 	 * The registers and schemas tables each drop their own narrow index and add their own wide one.
 	 *
 	 * @return void
-	 *
-	 * @covers ::changeSchema
 	 */
 	public function testEachTableSwapsItsOwnIndexes(): void {
 		$registers = $this->table(indexes: ['registers_organisation_slug_unique']);
@@ -74,8 +72,6 @@ class Version1Date20260723000000Test extends TestCase {
 	 * A table already migrated is not touched again.
 	 *
 	 * @return void
-	 *
-	 * @covers ::changeSchema
 	 */
 	public function testAMigratedTableIsLeftAlone(): void {
 		$registers = $this->table(indexes: ['registers_org_app_slug_unique']);
@@ -90,8 +86,6 @@ class Version1Date20260723000000Test extends TestCase {
 	 * A table without the three columns gets a warning and no index change.
 	 *
 	 * @return void
-	 *
-	 * @covers ::changeSchema
 	 */
 	public function testATableWithoutTheColumnsIsWarnedAbout(): void {
 		$schemas = $this->table(indexes: ['schemas_organisation_slug_unique'], columns: false);

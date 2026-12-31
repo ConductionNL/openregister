@@ -148,7 +148,21 @@ class ObjectsControllerDeletedRefusalScopeTest extends TestCase {
 		$this->assertTrue($seen['includeDeleted'], 'the fallback still has to see deleted rows');
 		$this->assertTrue($seen['rbac'], 'RBAC must apply, as it does on the read this stands in for');
 		$this->assertTrue($seen['multitenancy'], 'tenancy must apply, so another org cannot be probed');
-		$this->assertSame(7, $seen['registerIdScope'], 'the URL register must bound the lookup');
+		$this->assertNull($seen['registerIdScope'], 'one lookup answers the whole miss, so it is not narrowed to the URL register');
+	}
+
+	public function testATrashedObjectOfAnotherRegisterGetsThePlain404(): void {
+		// The URL register still bounds the answer: the lookup is wide, the refusal is not.
+		$deleted = new \OCA\OpenRegister\Db\ObjectEntity();
+		$deleted->setUuid('some-uuid');
+		$deleted->setRegister('9');
+		$deleted->setDeleted(['deletedBy' => 'sanne', 'deleted' => '2026-12-01T10:00:00+00:00']);
+		$this->magicMapper->method('findAcross')->willReturn(['object' => $deleted, 'schema' => new Schema()]);
+		$this->windowService->expects($this->never())->method('refusalBody');
+
+		$response = $this->controller->show('some-uuid', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertSame([404, ['error' => 'Object with id some-uuid not found']], [$response->getStatus(), $response->getData()]);
 	}
 
 	public function testAnObjectThatDoesNotResolveForThisCallerGetsThePlain404(): void {
@@ -169,6 +183,7 @@ class ObjectsControllerDeletedRefusalScopeTest extends TestCase {
 		// The caller may read it, it is in the trash: the 404 says so, with the window.
 		$deleted = new \OCA\OpenRegister\Db\ObjectEntity();
 		$deleted->setUuid('some-uuid');
+		$deleted->setRegister('7');
 		$deleted->setDeleted(['deletedBy' => 'sanne', 'deleted' => '2026-12-01T10:00:00+00:00']);
 		$schema = new Schema();
 		$schema->setId(4);

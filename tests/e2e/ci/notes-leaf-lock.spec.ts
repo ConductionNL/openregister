@@ -14,9 +14,8 @@ import type { APIRequestContext } from '@playwright/test'
  * the action the notes tab offers is the one under test, and the lock is read
  * back from the API afterwards.
  *
- * The record is opened on the integrations surface (`IntegrationsView`), the
- * tabbed integration widget the object-detail page shares, where the Notes
- * tab is `CnNotesTab`.
+ * The record is opened on the object detail page, whose tabbed integration
+ * widget has the Notes tab (`CnNotesTab`).
  *
  * HERMETIC: it creates its own schema, register and record and removes them.
  */
@@ -116,7 +115,7 @@ test.describe('a note can be locked from the notes tab', () => {
 		page,
 	}) => {
 		await page.goto(
-			`/index.php/apps/openregister/integrations/${registerId}/${schemaId}/${uuid}`,
+			`/index.php/apps/openregister/#/objects/${registerId}/${schemaId}/${uuid}`,
 		)
 
 		const notesTab = page.getByRole('tab', { name: /^(Notes|Notities)/ }).first()

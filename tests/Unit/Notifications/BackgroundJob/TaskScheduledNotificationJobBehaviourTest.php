@@ -145,7 +145,7 @@ class TaskScheduledNotificationJobBehaviourTest extends TestCase
         $this->tasks->method('findInbox')->willThrowException(new RuntimeException('db down'));
         $this->dispatcher->expects($this->never())->method('dispatchWithSchema');
         $this->appConfig->expects($this->once())->method('setValueString')
-            ->with('openregister', 'sched_task:r', $this->isType('string'));
+            ->with('openregister', 'sched_task:r', $this->isString());
 
         $this->sweep(rules: ['r' => ['trigger' => ['type' => 'scheduled']]]);
 

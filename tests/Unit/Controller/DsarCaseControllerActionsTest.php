@@ -73,10 +73,6 @@ use RuntimeException;
 #[UsesClass(SoftDeletion::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 final class DsarCaseControllerActionsTest extends TestCase {
 	/** @var ObjectService&MockObject */
 	private ObjectService $objects;
@@ -348,6 +344,8 @@ final class DsarCaseControllerActionsTest extends TestCase {
 
 	/**
 	 * A transition on a case the caller may not act on is refused before the engine runs.
+	 *
+	 * @spec openspec/specs/dsar-case-api/spec.md#scenario-a-handler-acts-only-on-their-own-cases
 	 *
 	 * @return void
 	 */

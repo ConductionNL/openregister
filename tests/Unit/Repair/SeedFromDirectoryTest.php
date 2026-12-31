@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface;
 use OCA\OpenRegister\Repair\SeedFromDirectory;
+use OCA\OpenRegister\Service\Configuration\SeedFileEntry;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -57,7 +58,7 @@ class SeedFromDirectoryTest extends TestCase {
 
 	public function testTheStepImportsWhateverTheDigest(): void {
 		$this->importer->expects(self::once())->method('import')->willReturn(
-			$this->report(files: [SeedReport::fileFromResult(file: 'a.json', result: ['registers' => ['r']])])
+			$this->report(files: [SeedFileEntry::fromResult(file: 'a.json', result: ['registers' => ['r']])])
 		);
 
 		(new SeedFromDirectory(importer: $this->importer))->run($this->output);
@@ -71,8 +72,8 @@ class SeedFromDirectoryTest extends TestCase {
 		$this->importer->method('import')->willReturn(
 			$this->report(
 				files: [
-					SeedReport::fileFromResult(file: 'a.json', result: ['registers' => ['r']]),
-					SeedReport::refusedFile(file: 'b.json', reason: 'b.json resolves outside the seed directory'),
+					SeedFileEntry::fromResult(file: 'a.json', result: ['registers' => ['r']]),
+					SeedFileEntry::refused(file: 'b.json', reason: 'b.json resolves outside the seed directory'),
 				]
 			)
 		);

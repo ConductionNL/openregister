@@ -59,7 +59,7 @@ class AttributionFormatterTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (scenario "Display name with markdown-injection characters")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (scenario "Display name with markdown-injection characters")
 	 */
 	/**
 	 * The injected name is rendered with every markdown character as a space, and the separator closes the prefix once.

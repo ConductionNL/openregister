@@ -40,15 +40,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryScope;
 use OCA\OpenRegister\Notifications\Db\TimelineSearch;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Searching timeline entries across objects.
@@ -75,33 +71,19 @@ class TimelineEntrySearchService {
 	public const OVERFETCH = 4;
 
 	/**
-	 * Objects already resolved this request, keyed by uuid.
-	 *
-	 * The value is the object when the caller may read it and FALSE when they
-	 * may not, so a refusal is remembered as firmly as an admission: without
-	 * that, a search matching forty entries on one forbidden case would run
-	 * forty identical refused reads.
-	 *
-	 * @var array<string, ObjectEntity|false>
-	 */
-	private array $resolved = [];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param TimelineEntryMapper $entries The entry records.
-	 * @param ObjectOperationsInterface $objects Resolves each hit's object under the caller's own access.
+	 * @param TimelineHitObjects $hitObjects Resolves each hit's object under the caller's own access, once per request.
 	 * @param TimelineVisibilityServiceInterface $visibility Normalises the flag.
-	 * @param LoggerInterface $logger Logger.
 	 * @param TimelineAudience|null $audience The reader's groups; without it no entry that names groups is a hit.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly TimelineEntryMapper $entries,
-		private readonly ObjectOperationsInterface $objects,
+		private readonly TimelineHitObjects $hitObjects,
 		private readonly TimelineVisibilityServiceInterface $visibility,
-		private readonly LoggerInterface $logger,
 		private readonly ?TimelineAudience $audience = null,
 	) {
 	}//end __construct()
@@ -163,7 +145,7 @@ class TimelineEntrySearchService {
 	private function readableHits(array $candidates, int $limit): array {
 		$hits = [];
 		foreach ($candidates as $entry) {
-			$object = $this->objectFor(objectUuid: (string)$entry->getObjectUuid());
+			$object = $this->hitObjects->objectFor(objectUuid: (string)$entry->getObjectUuid());
 			if ($object === null) {
 				continue;
 			}
@@ -203,53 +185,4 @@ class TimelineEntrySearchService {
 
 		return $results;
 	}//end findHitsAsArrays()
-
-	/**
-	 * Resolve one hit's object under the caller's own access, once per request.
-	 *
-	 * A read that throws or answers null is a refusal, and the refusal is
-	 * REMEMBERED: the caller may not read this object, and asking again inside
-	 * the same search would only produce the same answer more slowly.
-	 *
-	 * @param string $objectUuid The object a hit sits on.
-	 *
-	 * @return ObjectEntity|null The object, or null when the caller may not read it.
-	 */
-	private function objectFor(string $objectUuid): ?ObjectEntity {
-		if ($objectUuid === '') {
-			return null;
-		}
-
-		if (array_key_exists($objectUuid, $this->resolved) === false) {
-			$this->resolved[$objectUuid] = ($this->readAsCaller(objectUuid: $objectUuid) ?? false);
-		}
-
-		$known = $this->resolved[$objectUuid];
-		if ($known === false) {
-			return null;
-		}
-
-		return $known;
-	}//end objectFor()
-
-	/**
-	 * Read the object under the caller's own access; a read that throws is a refusal.
-	 *
-	 * @param string $objectUuid The object a hit sits on.
-	 *
-	 * @return ObjectEntity|null The object, or null when the caller may not read it.
-	 */
-	private function readAsCaller(string $objectUuid): ?ObjectEntity {
-		try {
-			return $this->objects->find(
-				id: $objectUuid,
-				options: new ObjectFindOptions(render: false, audit: false),
-				_rbac: true,
-				_multitenancy: true
-			);
-		} catch (Throwable $e) {
-			$this->logger->debug('[TimelineEntrySearchService] Entry hit on object ' . $objectUuid . ' dropped; the searcher may not read it');
-			return null;
-		}
-	}//end readAsCaller()
 }//end class

@@ -93,6 +93,18 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	public const STATUS_DISPATCHED = 'dispatched';
 
 	/**
+	 * The dispatch statuses that record a choice, not a failure.
+	 *
+	 * A recipient who opted out, a notice folded into an earlier one, a notice held for the
+	 * digest and a notice held for the recipient's quiet hours all did what was asked of
+	 * them, so none of them wants a look. Any other
+	 * status is still counted, so a reason invented later is not hidden.
+	 *
+	 * @var list<string>
+	 */
+	public const STATUSES_BY_CHOICE = ['preference-off', 'coalesced', 'queued-digest', 'queued-quiet-hours'];
+
+	/**
 	 * The job-list page the console reads.
 	 *
 	 * An instance carries tens of registered jobs, not thousands, and a
@@ -172,11 +184,13 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @param OperationsRunsInterface        $runs          The bulk jobs and rule-engine runs, through the Processes port
 	 * @param OperationsConsoleNotifications $notifications The notification dispatch history, queue and templates
 	 * @param IJobList                       $jobList       Nextcloud's background job list
+	 * @param OperationsConsoleFlowRuns|null $flowRuns      The flow run history, for counting failed flow runs
 	 */
 	public function __construct(
 		private readonly OperationsRunsInterface $runs,
 		private readonly OperationsConsoleNotifications $notifications,
 		private readonly IJobList $jobList,
+		private readonly ?OperationsConsoleFlowRuns $flowRuns = null,
 	) {
 	}//end __construct()
 
@@ -204,7 +218,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 				'since' => $since->format(DateTime::ATOM),
 			],
 			'panes' => [
-				$this->jobsPane(),
+				$this->jobsPane(since: $since),
 				$this->notificationsPane(since: $since),
 				$this->ruleRunsPane(since: $since),
 			],
@@ -212,26 +226,43 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	}//end panes()
 
 	/**
-	 * The job pane: the bulk jobs by state, and how much runs unwatched.
+	 * The job pane: the bulk jobs by state, failed flow runs, and how much runs unwatched.
+	 *
+	 * @param DateTime $since The start of the window.
 	 *
 	 * @return array<string, mixed> The pane.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
-	private function jobsPane(): array {
+	private function jobsPane(DateTime $since): array {
 		$states = $this->runs->bulkJobCounts();
 		$inventory = $this->backgroundJobs();
 		$unobserved = count(array_filter($inventory, static fn (array $job): bool => $job['observed'] === false));
+		$failedFlowRuns = ($this->flowRuns?->failedSince(since: $since) ?? 0);
 
 		return [
 			'id' => 'jobs',
 			'total' => array_sum($states),
-			'attention' => (int)($states[self::STATE_FAILED] ?? 0),
+			'attention' => ((int)($states[self::STATE_FAILED] ?? 0) + $failedFlowRuns),
 			'counts' => $states,
+			'failedFlowRuns' => $failedFlowRuns,
 			'registered' => count($inventory),
 			'unobserved' => $unobserved,
 		];
 	}//end jobsPane()
+
+	/**
+	 * Dispatches that neither reached anybody nor were held back by choice.
+	 *
+	 * @param array<string, int> $statuses The dispatch count by status.
+	 *
+	 * @return int The count.
+	 */
+	private static function needingALook(array $statuses): int {
+		$ignored = array_flip(array: [self::STATUS_DISPATCHED, ...self::STATUSES_BY_CHOICE]);
+
+		return (int) array_sum(array: array_diff_key($statuses, $ignored));
+	}//end needingALook()
 
 	/**
 	 * The notification pane: dispatches by outcome, the queue, the gaps.
@@ -251,10 +282,9 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 		return [
 			'id' => 'notifications',
 			'total' => $total,
-			// Anything the dispatcher did not send, plus every platform event
-			// that would have no words if it fired. Both are things a reader
-			// has to decide about; neither is an error in the log.
-			'attention' => (($total - $delivered) + count($gaps)),
+			// Anything the dispatcher did not send for a reason other than a choice, plus
+			// every platform event that would have no words if it fired.
+			'attention' => (self::needingALook(statuses: $statuses) + count($gaps)),
 			'counts' => $statuses,
 			'delivered' => $delivered,
 			'queued' => $this->queueDepth(),

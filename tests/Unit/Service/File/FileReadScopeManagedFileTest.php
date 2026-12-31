@@ -109,11 +109,11 @@ class FileReadScopeManagedFileTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoHitsAsksNothing(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->expects($this->never())->method('getUser');
 		$scope = new FileReadScope(
-			tree: new FileReadScopeTree(rootFolder: $this->createMock(originalClassName: IRootFolder::class), userSession: $session),
-			rules: new FileReadScopeRules(objectFileAccess: $this->createMock(originalClassName: ObjectFileAccess::class)),
+			tree: new FileReadScopeTree(rootFolder: $this->createMock(type: IRootFolder::class), userSession: $session),
+			rules: new FileReadScopeRules(objectFileAccess: $this->createMock(type: ObjectFileAccess::class)),
 			logger: new NullLogger()
 		);
 
@@ -126,15 +126,15 @@ class FileReadScopeManagedFileTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheObjectStoreReaderAHitOutsideTheCallersTreeIsDropped(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('caller');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$ownTree = $this->createMock(originalClassName: Folder::class);
-		$ownTree->method('getFirstNodeById')->willReturnMap([[901, null], [902, $this->createMock(originalClassName: File::class)]]);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$ownTree = $this->createMock(type: Folder::class);
+		$ownTree->method('getFirstNodeById')->willReturnMap([[901, null], [902, $this->createMock(type: File::class)]]);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getUserFolder')->willReturn($ownTree);
-		$access = $this->createMock(originalClassName: ObjectFileAccess::class);
+		$access = $this->createMock(type: ObjectFileAccess::class);
 		$access->expects($this->never())->method('mayRead');
 		$scope = new FileReadScope(
 			tree: new FileReadScopeTree(rootFolder: $root, userSession: $session),

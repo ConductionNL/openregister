@@ -316,7 +316,7 @@ class LockGuardUnitsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testConflictReportWording(): void {
-		$properties = $this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandlerInterface::class);
+		$properties = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface::class);
 		$properties->method('canReadProperty')->willReturn(true);
 		$report = new ConflictReport(properties: $properties);
 		$stored = new ObjectEntity();

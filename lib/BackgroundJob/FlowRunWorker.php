@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
+use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCA\OpenRegister\Service\Flow\FlowConsentSweepInterface;
@@ -197,28 +198,35 @@ class FlowRunWorker extends TimedJob {
 	 *
 	 * @var FlowClaimMapperInterface|null
 	 */
-	private readonly ?FlowClaimMapperInterface $claims;
+	private ?FlowClaimMapperInterface $claims;
 
 	/**
 	 * Run streams, for failing an abandoned branch.
 	 *
 	 * @var FlowStreamMapperInterface|null
 	 */
-	private readonly ?FlowStreamMapperInterface $streams;
+	private ?FlowStreamMapperInterface $streams;
 
 	/**
 	 * Resolves the run's flow, for the abandoned step's `onError` policy.
 	 *
 	 * @var FlowLocatorInterface|null
 	 */
-	private readonly ?FlowLocatorInterface $flows;
+	private ?FlowLocatorInterface $flows;
 
 	/**
 	 * Run-held object locks, for the orphaned-lock sweep.
 	 *
 	 * @var ObjectRunLocksInterface|null
 	 */
-	private readonly ?ObjectRunLocksInterface $locks;
+	private ?ObjectRunLocksInterface $locks;
+
+	/**
+	 * Step rows, for removing those of pruned runs; null switches the sweep off.
+	 *
+	 * @var FlowRunStepMapperInterface|null
+	 */
+	private ?FlowRunStepMapperInterface $steps = null;
 
 	/**
 	 * Constructor.
@@ -270,6 +278,7 @@ class FlowRunWorker extends TimedJob {
 		$this->streams = $recovery->streams;
 		$this->flows   = $recovery->flows;
 		$this->locks   = $recovery->locks;
+		$this->steps   = $recovery->steps;
 	}//end adoptRecovery()
 
 	/**
@@ -692,8 +701,8 @@ class FlowRunWorker extends TimedJob {
 	}//end prune()
 
 	/**
-	 * Delete terminal runs older than the retention window, with their stream
-	 * and claim rows.
+	 * Delete terminal runs older than the retention window, with their stream,
+	 * claim and step rows.
 	 *
 	 * @param DateTime $now  The current time.
 	 * @param int      $days The retention window in days.
@@ -706,6 +715,7 @@ class FlowRunWorker extends TimedJob {
 		// Stream and claim rows go with their runs.
 		$this->streams?->deleteOrphans();
 		$this->claims?->deleteOrphans();
+		$this->steps?->deleteOrphansBefore(before: $before);
 		if ($deleted > 0) {
 			$this->logger->info(
 				message: '[FlowRunWorker] Pruned old flow runs',

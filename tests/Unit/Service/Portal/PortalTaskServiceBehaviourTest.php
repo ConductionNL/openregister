@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Portal\PortalCompletion;
 use OCA\OpenRegister\Service\Portal\PortalSubject;
 use OCA\OpenRegister\Service\Portal\PortalTaskService;
 use OCA\OpenRegister\Service\Portal\PortalTaskSources;
+use OCA\OpenRegister\Service\Portal\TaskCompletionCommand;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskAct;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
@@ -322,12 +323,14 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 			);
 
 		$result = $this->service->complete(
-			subject: new PortalSubject(subjectRef: 'bsn-1'),
-			uuid: 't-1',
-			completion: new PortalCompletion(
-				comment: 'see attached',
-				files: [['name' => 'a.pdf', 'tmp_name' => $tmp], ['name' => 'b.pdf', 'content' => 'INLINE']],
-				outcome: '  '
+			command: new TaskCompletionCommand(
+				subject: new PortalSubject(subjectRef: 'bsn-1'),
+				uuid: 't-1',
+				completion: new PortalCompletion(
+					comment: 'see attached',
+					files: [['name' => 'a.pdf', 'tmp_name' => $tmp], ['name' => 'b.pdf', 'content' => 'INLINE']],
+					outcome: '  '
+				)
 			)
 		);
 		unlink($tmp);
@@ -349,9 +352,11 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 		$this->expectException(TaskValidationException::class);
 		$this->expectExceptionMessage("File 'x.pdf' carries no content.");
 		$this->service->complete(
-			subject: new PortalSubject(subjectRef: 'bsn-1'),
-			uuid: 't-1',
-			completion: new PortalCompletion(files: [['name' => 'x.pdf', 'content' => 42]])
+			command: new TaskCompletionCommand(
+				subject: new PortalSubject(subjectRef: 'bsn-1'),
+				uuid: 't-1',
+				completion: new PortalCompletion(files: [['name' => 'x.pdf', 'content' => 42]])
+			)
 		);
 	}//end testCompleteRefusesAnUploadWithoutContent()
 
@@ -374,9 +379,11 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 
 		try {
 			$service->complete(
-				subject: new PortalSubject(subjectRef: 'bsn-1'),
-				uuid: 't-1',
-				completion: new PortalCompletion(files: [['name' => 'a.pdf', 'content' => '%PDF'], ['name' => 'eicar.com', 'content' => 'X5O!P']])
+				command: new TaskCompletionCommand(
+					subject: new PortalSubject(subjectRef: 'bsn-1'),
+					uuid: 't-1',
+					completion: new PortalCompletion(files: [['name' => 'a.pdf', 'content' => '%PDF'], ['name' => 'eicar.com', 'content' => 'X5O!P']])
+				)
 			);
 			self::fail('the infected upload was accepted');
 		} catch (\OCA\OpenRegister\Service\File\MalwareScanRefusal $refusal) {
@@ -399,9 +406,11 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 		set_error_handler(static fn (): bool => true, E_WARNING);
 		try {
 			$this->service->complete(
-				subject: new PortalSubject(subjectRef: 'bsn-1'),
-				uuid: 't-1',
-				completion: new PortalCompletion(files: [['name' => 'x.pdf', 'tmp_name' => '/nonexistent/dir/upload']])
+				command: new TaskCompletionCommand(
+					subject: new PortalSubject(subjectRef: 'bsn-1'),
+					uuid: 't-1',
+					completion: new PortalCompletion(files: [['name' => 'x.pdf', 'tmp_name' => '/nonexistent/dir/upload']])
+				)
 			);
 			$this->fail('An unreadable upload was accepted.');
 		} catch (TaskValidationException $refused) {
@@ -423,13 +432,14 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 		$this->tasks->expects($this->once())->method('completeWithAnswer')->willReturn($task);
 
 		try {
-			$this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', viaApp: 'other');
+			$this->service->complete(command: new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', viaApp: 'other'));
 			$this->fail('Another app completed the task.');
 		} catch (TaskCompleteViaAppException $refused) {
 			$this->assertStringContainsString('sign action of zaak', $refused->getMessage());
 		}
 
-		$this->assertSame($task, $this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', viaApp: 'zaak'));
+		$command = new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', viaApp: 'zaak');
+		$this->assertSame($task, $this->service->complete(command: $command));
 	}//end testCompleteViaAdmitsOnlyTheNamedApp()
 
 	/**
@@ -445,7 +455,7 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 		$this->tasks->expects($this->never())->method('completeWithAnswer');
 
 		$this->expectException(DoesNotExistException::class);
-		$this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1');
+		$this->service->complete(command: new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1'));
 	}//end testCompleteRefusesAHeldBackTask()
 
 	/**

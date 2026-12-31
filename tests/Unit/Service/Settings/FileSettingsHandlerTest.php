@@ -152,7 +152,7 @@ class FileSettingsHandlerTest extends TestCase {
 	public function testUpdateFileSettingsWithFullData(): void {
 		$this->appConfig->expects($this->once())
 			->method('setValueString')
-			->with('openregister', 'fileManagement', $this->isType('string'));
+			->with('openregister', 'fileManagement', $this->isString());
 
 		$data = [
 			'vectorizationEnabled' => true,
