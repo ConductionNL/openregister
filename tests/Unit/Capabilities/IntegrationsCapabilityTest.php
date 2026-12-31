@@ -294,6 +294,31 @@ class IntegrationsCapabilityTest extends TestCase {
 	}//end testAdminGetsOperationalFields()
 
 	/**
+	 * The openproject entry carries authStatus in what the capabilities response publishes.
+	 *
+	 * @spec openspec/specs/integration-openproject/spec.md
+	 *
+	 * @return void
+	 */
+	public function testOpenProjectEntryCarriesAuthStatus(): void {
+		$cap = new IntegrationsCapability(
+			registry: $this->registryWith([new _CapStubProvider(id: 'openproject')]),
+			userSession: $this->userSession(uid: 'admin'),
+			groupManager: $this->groupManager(isAdmin: true),
+			services: new IntegrationsCapabilityServices(
+				appManager: $this->appManager(enabledApps: []),
+				leafRegistry: $this->leafRegistry()
+			)
+		);
+
+		$rows = $cap->getCapabilities()['openregister']['integrations']['providers'];
+		$byId = array_column($rows, null, 'id');
+
+		$this->assertArrayHasKey('openproject', $byId);
+		$this->assertArrayHasKey('authStatus', $byId['openproject']);
+	}//end testOpenProjectEntryCarriesAuthStatus()
+
+	/**
 	 * Build the capability with the given semantic provider catalogue.
 	 *
 	 * @param SemanticProviderCatalogue|null $catalogue The catalogue, or null when not wired.
