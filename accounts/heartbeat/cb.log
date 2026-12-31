@@ -1809,3 +1809,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T23:44:49Z cb-1 end ConductionNL/opencatalogi#4124 PR #4206 opened
 - 2026-12-30T23:45:00Z cb-1 run-end 14m reason:other: stopped early by my own call, not a budget or context stop; the next run of cb continues stories:ConductionNL/opencatalogi#4124
+2026-12-30T23:45:49Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:06:12Z cb-2 end ConductionNL/integriq#5159 PR #6052 links three adapter-configuration scenarios; reviewed thematiq#4409 and launchpad#5320
+- 2026-12-31T00:06:12Z cb-2 run-end 30m reason:other: review queue emptied, one coverage slice opened; stories:ConductionNL/integriq#5159
