@@ -231,4 +231,25 @@ class RegisterDescriptorIncompleteTest extends TestCase {
 
 		$this->assertSame(['lead', 'ticket'], $rows[0]['missingSchemas']);
 	}
+
+	public function testTwoDescriptorsOfOneRegisterAddTheirShippedSchemasUp(): void {
+		$this->ship(['lead']);
+		file_put_contents(
+			$this->appRoot . '/lib/Settings/extra_register.json',
+			json_encode(
+				[
+					'components' => [
+						'registers' => ['crm' => ['slug' => 'crm', 'title' => 'Crm', 'version' => '1.0.0', 'schemas' => ['ticket']]],
+						'schemas'   => ['ticket' => ['slug' => 'ticket']],
+					],
+				]
+			)
+		);
+		$this->install('1.0.0', ['ticket']);
+
+		$rows = $this->service->inventory();
+
+		$this->assertSame(RegisterDescriptorService::STATE_INCOMPLETE, $rows[0]['state']);
+		$this->assertSame(['lead'], $rows[0]['missingSchemas']);
+	}
 }

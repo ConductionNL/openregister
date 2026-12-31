@@ -117,7 +117,9 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 			foreach ($this->descriptors->descriptorsFor(appId: $appId) as $descriptor) {
 				$rows = array_merge($rows, $this->descriptorRows(descriptor: $descriptor, installed: $installed));
 				if (($descriptor['data']['x-openregister']['type'] ?? '') !== 'mock') {
-					$shipped = array_replace($shipped, $this->shippedSchemas(descriptor: $descriptor));
+					foreach ($this->shippedSchemas(descriptor: $descriptor) as $registerSlug => $slugs) {
+						$shipped[$registerSlug] = array_values(array_unique(array_merge(($shipped[$registerSlug] ?? []), $slugs)));
+					}
 				}
 			}
 		}
