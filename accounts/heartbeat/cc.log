@@ -2528,4 +2528,13 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T21:38:36Z cc-4 end ConductionNL/thematiq#3742 slice PR #4625 (pin gap token for three sets); ConductionNL/shillinq#5115 slices #5410 #5411 #5412 #5414; reviews: openregister#23233 #21984, integriq#6222, shillinq#5413, pipelinq#6776, buildiq#2963, portaliq#6069 approved; accepted openregister#22029, hermiq#3265
 - 2026-12-31T21:38:36Z cc-4 run-end 37m reason:other: queue left only openregister merge-conflict PRs that need a large clone, too little time left; auto-merge refused (gh pr merge needs GraphQL) stories:ConductionNL/thematiq#3742,ConductionNL/shillinq#5115
 2026-12-31T21:40:43Z cc-1 start pat-check cc as=ClaudiaCodeConduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T22:11:19Z cc-8 end reviews: approved openregister#23268 #23274 #23273, decidiq#3676; resolved conflicts and fixed openregister#21332 #21977 #22092 (FIXED, handed back)
+- 2026-12-31T22:11:19Z cc-8 run-end 42m reason:other: 45-minute run used on reviews and conflict fixes stories:none
+2026-12-31T22:10:38Z cc-1 end ConductionNL/shillinq#5111,#5112,#5113 seven slice PRs into feature/test-coverage (#5415 #5416 #5418 #5419 #5421 #5422 #5423); opencatalogi#4125 dependency bump pushed
+2026-12-31T22:10:38Z cc-1 run-end 33m reason:other: no ready story fit; review queue had only conflicts held by siblings, coverage slices worked until the end of the run stories:ConductionNL/shillinq#5111,ConductionNL/shillinq#5112,ConductionNL/shillinq#5113,ConductionNL/opencatalogi#4125
 2026-12-31T21:49:14Z cc-2 start pat-check cc as=ClaudiaCodeConduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T22:04:25Z cc-2 end ConductionNL/decidiq#3646 progress comment (stack build ruled out); reviews: integriq#6224, openregister#23264, openregister#23273 approved
+- 2026-12-31T22:04:25Z cc-2 run-end 30m reason:other: review queue left only openregister conflict PRs; the stories I looked at were already built or not buildable; no PR opened stories:ConductionNL/decidiq#3646
+- 2026-12-31T22:02:56Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T22:17:03Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T22:23:33Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
