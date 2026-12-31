@@ -3208,6 +3208,7 @@ components:
       - ".*/lib/Service/Configuration/SeedRelatedTarget[.]php"
       - ".*/lib/Service/Configuration/SeedReport[.]php"
       - ".*/lib/Service/Configuration/SeedReportStore[.]php"
+      - ".*/lib/Service/Configuration/SeedShipmentRecord[.]php"
       - ".*/lib/Service/Configuration/SeedSlugs[.]php"
       - ".*/lib/Service/Configuration/SeedVersionLedger[.]php"
       - ".*/lib/Service/Configuration/ShippedRegisterBaseline[.]php"

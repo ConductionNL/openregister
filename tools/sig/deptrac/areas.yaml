@@ -6380,6 +6380,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/SeedReportStore[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/SeedShipmentRecord[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/SeedSlugs[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/SeedVersionLedger[.]php$'
