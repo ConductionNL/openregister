@@ -96,3 +96,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:28:30Z bb-2 end reviews: integriq#6162 integriq#6159 versioniq#1583 versioniq#1582 stackiq#3708 learniq#4487 shillinq#5352 approved; thematiq#4469 conflict fixed and handed back
 - 2026-12-31T08:28:30Z bb-2 run-end 45m reason:other: review queue worked (8 reviews); no story built, nextcloud-vue#3874 waits on #3873/#3875 not yet merged, coverage stories have no untested classes left stories:nextcloud-vue#3874
+2026-12-31T10:51:02Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T10:58:19Z bb-2 run-end 25m reason:other: review queue empty for bb-2 (both items held by siblings); claimed openregister#22117, only read-and-plan, no stack profiling done stories:openregister#22117
