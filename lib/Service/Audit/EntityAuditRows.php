@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Names the entity, the actor, the organisation and the cause on one audit row.
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 class EntityAuditRows {
 

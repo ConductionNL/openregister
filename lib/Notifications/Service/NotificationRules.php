@@ -31,7 +31,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice;
  * Hands each call, unchanged, to the annotation rule dispatcher or the task
  * transition notifier.
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class NotificationRules implements NotificationRulesInterface {
 
@@ -56,7 +56,7 @@ final class NotificationRules implements NotificationRulesInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	#[\Override]
 	public function dispatch(ObjectEntity $object, string $trigger, array $context=[]): void {
@@ -73,7 +73,7 @@ final class NotificationRules implements NotificationRulesInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	#[\Override]
 	public function dispatchWithSchema(ObjectEntity $object, string $trigger, array $context, Schema $schema): void {

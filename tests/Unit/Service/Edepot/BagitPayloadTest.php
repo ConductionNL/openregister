@@ -22,12 +22,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\BagitPayload;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\BagitPayload
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\BagitPayload::class)]
 class BagitPayloadTest extends TestCase {
 
 	public function testThePayloadIsCountedAndAnUnreadableFileRefusesTheBag(): void {

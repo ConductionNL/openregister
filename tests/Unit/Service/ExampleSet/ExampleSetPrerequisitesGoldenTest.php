@@ -30,12 +30,12 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRequiredRegister
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRequiredRegister::class)]
 class ExampleSetPrerequisitesGoldenTest extends TestCase {
 	/**
 	 * Every reason to import, keep or fail a required register, in one plan.

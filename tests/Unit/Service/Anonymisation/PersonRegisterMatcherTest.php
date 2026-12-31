@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
+ * @spec openspec/specs/person-aware-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterMatcher;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun;
+use OCA\OpenRegister\Service\Anonymisation\PersonRegisterSettings;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource;
 use OCA\OpenRegister\Service\Anonymisation\RegisterNameReader;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -38,6 +39,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(PersonRegisterRun::class)]
 #[CoversClass(RegisterNameReader::class)]
 #[UsesClass(PersonRegisterSource::class)]
+#[UsesClass(PersonRegisterSettings::class)]
 class PersonRegisterMatcherTest extends TestCase {
 
 	private const PERSONS = ['type' => 'schema', 'register' => 'brp', 'schema' => 'personen', 'nameProperty' => 'naam', 'purpose' => 'Woo-verzoek anonimiseren'];
@@ -91,7 +93,7 @@ class PersonRegisterMatcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMatchRaisesConfidence(): void {
-		$run = $this->matcher()->run(personRegister: self::PERSONS, boost: 0.2, placeRegister: null);
+		$run = $this->matcher()->run(persons: new PersonRegisterSettings(personRegister: self::PERSONS, boost: 0.2), placeRegister: null);
 
 		$detected = $run->apply(detected: ['type' => 'PERSON', 'value' => 'fatima el amrani', 'confidence' => 0.55]);
 
@@ -115,7 +117,7 @@ class PersonRegisterMatcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStreetMatchMarksUncertainAndKeepsTheCandidate(): void {
-		$run = $this->matcher()->run(personRegister: self::PERSONS, boost: 0.2, placeRegister: self::PLACES);
+		$run = $this->matcher()->run(persons: new PersonRegisterSettings(personRegister: self::PERSONS, boost: 0.2), placeRegister: self::PLACES);
 
 		$detected = $run->apply(detected: ['type' => 'PERSON', 'value' => 'Willem de Zwijger', 'confidence' => 0.8, 'position_start' => 10]);
 
@@ -144,7 +146,7 @@ class PersonRegisterMatcherTest extends TestCase {
 	 */
 	public function testWithoutARegisterTheRunSaysNotConfigured(): void {
 		$this->objects->expects($this->never())->method('findAll');
-		$run = $this->matcher()->run(personRegister: null, boost: 0.2, placeRegister: null);
+		$run = $this->matcher()->run(persons: new PersonRegisterSettings(personRegister: null, boost: 0.2), placeRegister: null);
 
 		$detected = ['type' => 'PERSON', 'value' => 'Fatima El-Amrani', 'confidence' => 0.55];
 		$this->assertSame($detected, $run->apply(detected: $detected));
@@ -157,7 +159,7 @@ class PersonRegisterMatcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRelationHoldsNoRecordIdentifier(): void {
-		$run = $this->matcher()->run(personRegister: self::PERSONS, boost: 0.2, placeRegister: null);
+		$run = $this->matcher()->run(persons: new PersonRegisterSettings(personRegister: self::PERSONS, boost: 0.2), placeRegister: null);
 
 		$detected = $run->apply(detected: ['type' => 'PERSON', 'value' => 'Fatima El-Amrani', 'confidence' => 0.55]);
 
@@ -182,16 +184,14 @@ class PersonRegisterMatcherTest extends TestCase {
 		$this->contacts->method('getUserAddressBooks')->willReturn([$book]);
 
 		$run = $this->matcher()->run(
-			personRegister: ['type' => 'contacts', 'addressBook' => 'inwoners', 'purpose' => 'anonimiseren'],
-			boost: 0.1,
+			persons: new PersonRegisterSettings(personRegister: ['type' => 'contacts', 'addressBook' => 'inwoners', 'purpose' => 'anonimiseren'], boost: 0.1),
 			placeRegister: null
 		);
 		$this->assertSame(0.6, $run->apply(detected: ['type' => 'PERSON', 'value' => 'ana muller', 'confidence' => 0.5])['confidence']);
 
 		$this->logger->expects($this->once())->method('warning');
 		$missing = $this->matcher()->run(
-			personRegister: ['type' => 'contacts', 'addressBook' => 'gone', 'purpose' => 'anonimiseren'],
-			boost: 0.1,
+			persons: new PersonRegisterSettings(personRegister: ['type' => 'contacts', 'addressBook' => 'gone', 'purpose' => 'anonimiseren'], boost: 0.1),
 			placeRegister: null
 		);
 		$this->assertSame(0.5, $missing->apply(detected: ['type' => 'PERSON', 'value' => 'ana muller', 'confidence' => 0.5])['confidence']);

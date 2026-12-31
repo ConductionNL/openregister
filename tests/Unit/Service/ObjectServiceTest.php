@@ -22,6 +22,7 @@
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
@@ -564,7 +565,7 @@ class ObjectServiceTest extends TestCase {
 
 		$this->renderHandler
 			->expects($this->once())
-			->method('renderEntity')
+			->method('render')
 			->willReturn($entity);
 
 		$result = $this->service->find(
@@ -605,7 +606,7 @@ class ObjectServiceTest extends TestCase {
 
 		// setSchema will be called for derived schema.
 		$this->schemaMapper->method('find')->willReturn($this->schema);
-		$this->renderHandler->method('renderEntity')->willReturn($entity);
+		$this->renderHandler->method('render')->willReturn($entity);
 
 		// Capture the context before the call so we can assert it is restored.
 		$registerBefore = $this->getProperty('currentRegister');
@@ -684,7 +685,7 @@ class ObjectServiceTest extends TestCase {
 
 		$this->renderHandler
 			->expects($this->once())
-			->method('renderEntity')
+			->method('render')
 			->willReturn($savedEntity);
 
 		$result = $this->service->saveObject(
@@ -733,7 +734,7 @@ class ObjectServiceTest extends TestCase {
 			->willReturn($savedEntity);
 
 		$this->renderHandler
-			->method('renderEntity')
+			->method('render')
 			->willReturn($savedEntity);
 
 		$result = $this->service->saveObject(object: $entity);
@@ -773,7 +774,7 @@ class ObjectServiceTest extends TestCase {
 				return $savedEntity;
 			})
 		);
-		$this->renderHandler->method('renderEntity')->willReturn($savedEntity);
+		$this->renderHandler->method('render')->willReturn($savedEntity);
 
 		$this->service->saveObject(
 			object: ['x' => 1],
@@ -1865,7 +1866,7 @@ class ObjectServiceTest extends TestCase {
 	 * Test ensureObjectFolder returns null when uuid is null.
 	 */
 	public function testEnsureObjectFolderReturnsNullForNullUuid(): void {
-		$result = $this->invokePrivate('ensureObjectFolder', [null]);
+		$result = $this->invokePrivate('ensureObjectFolder', [new WriteTarget(uuid: null)]);
 
 		$this->assertNull($result);
 	}
@@ -1899,7 +1900,7 @@ class ObjectServiceTest extends TestCase {
 			->expects($this->never())
 			->method('createObjectFolderWithoutUpdate');
 
-		$result = $this->invokePrivate('ensureObjectFolder', ['existing-uuid']);
+		$result = $this->invokePrivate('ensureObjectFolder', [new WriteTarget(uuid: 'existing-uuid')]);
 
 		$this->assertNull($result);
 	}
@@ -1912,7 +1913,7 @@ class ObjectServiceTest extends TestCase {
 			->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Not found'));
 
-		$result = $this->invokePrivate('ensureObjectFolder', ['new-uuid']);
+		$result = $this->invokePrivate('ensureObjectFolder', [new WriteTarget(uuid: 'new-uuid')]);
 
 		$this->assertNull($result);
 	}
@@ -2726,7 +2727,7 @@ class ObjectServiceTest extends TestCase {
 		$this->fileService->expects($this->never())
 			->method('createObjectFolderWithoutUpdate');
 
-		$result = $this->invokePrivate('ensureObjectFolder', ['existing-uuid']);
+		$result = $this->invokePrivate('ensureObjectFolder', [new WriteTarget(uuid: 'existing-uuid')]);
 
 		$this->assertNull($result);
 	}
@@ -2740,7 +2741,7 @@ class ObjectServiceTest extends TestCase {
 
 		$this->expectException(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class);
 
-		$this->invokePrivate('ensureObjectFolder', ['some-uuid']);
+		$this->invokePrivate('ensureObjectFolder', [new WriteTarget(uuid: 'some-uuid')]);
 	}
 
 	/**
@@ -2766,7 +2767,7 @@ class ObjectServiceTest extends TestCase {
 		$this->fileService->expects($this->never())
 			->method('createObjectFolderWithoutUpdate');
 
-		$result = $this->invokePrivate('ensureObjectFolder', ['existing-uuid']);
+		$result = $this->invokePrivate('ensureObjectFolder', [new WriteTarget(uuid: 'existing-uuid')]);
 
 		$this->assertNull($result);
 	}
@@ -2809,7 +2810,7 @@ class ObjectServiceTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($this->schema);
 
 		// Rendering echoes the resolved object back.
-		$this->renderHandler->method('renderEntity')->willReturn($object);
+		$this->renderHandler->method('render')->willReturn($object);
 
 		$result = $this->service->find(id: $uuid, options: new ObjectFindOptions(register: $this->register, schema: $this->schema));
 
@@ -2901,7 +2902,7 @@ class ObjectServiceTest extends TestCase {
 		// The whole point: no render pass inside find().
 		$this->renderHandler
 			->expects($this->never())
-			->method('renderEntity');
+			->method('render');
 
 		$result = $this->service->find(
 			id: '550e8400-e29b-41d4-a716-446655440000',
@@ -2952,7 +2953,7 @@ class ObjectServiceTest extends TestCase {
 		$this->registerMapper->method('find')->willReturn($trueRegister);
 		$this->schemaMapper->method('find')->willReturn($trueSchema);
 
-		$this->renderHandler->method('renderEntity')->willReturn($object);
+		$this->renderHandler->method('render')->willReturn($object);
 
 		// First read: scoped miss + cross-table fallback (2 handler calls).
 		$this->service->find(id: $uuid, options: new ObjectFindOptions(register: $this->register, schema: $this->schema));
@@ -3005,7 +3006,7 @@ class ObjectServiceTest extends TestCase {
 
 		$this->registerMapper->method('find')->willReturn($trueRegister);
 		$this->schemaMapper->method('find')->willReturn($trueSchema);
-		$this->renderHandler->method('renderEntity')->willReturn($object);
+		$this->renderHandler->method('render')->willReturn($object);
 
 		$this->service->find(id: $uuid, options: new ObjectFindOptions(register: $this->register, schema: $this->schema));
 		$result = $this->service->find(id: $uuid, options: new ObjectFindOptions(register: $this->register, schema: $this->schema));

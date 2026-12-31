@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Contract\ObjectFileReaderInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
 use OCA\OpenRegister\Db\DbRegistrar;
+use OCA\OpenRegister\Service\Schema\SchemaServiceRegistrar;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -31,6 +32,10 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\File\ObjectFileReader;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
@@ -45,6 +50,7 @@ use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchBinding;
 use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenImporter;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
@@ -60,6 +66,7 @@ use LogicException;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A registrar names every service it wires.
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)  Factory closures list every constructor argument.
+ * @SuppressWarnings(PHPMD.StaticAccess)           register() hands each area to its own static registrar.
  */
 final class ServiceRegistrar {
 
@@ -79,6 +86,8 @@ final class ServiceRegistrar {
 		self::registerSeams(context: $context);
 		self::registerUserAndOrganisation(context: $context);
 		self::registerObjectServices(context: $context);
+		SchemaServiceRegistrar::register(context: $context);
+		SchemaFetchBinding::register(context: $context);
 		DeferredFileAccessRegistrar::register(context: $context);
 	}//end register()
 
@@ -331,25 +340,66 @@ final class ServiceRegistrar {
 	 * @return FolderManagementHandler
 	 */
 	private static function buildFolderManagementHandler(ContainerInterface $container): FolderManagementHandler {
-			return new FolderManagementHandler(
-				services: new FolderManagementHandlerServices(
-					rootFolder: $container->get('OCP\Files\IRootFolder'),
-					objectEntityMapper: $container->get(MagicMapperInterface::class),
-					registerMapper: $container->get(RegisterMapperInterface::class),
-					userSession: $container->get('OCP\IUserSession'),
-					groupManager: $container->get('OCP\IGroupManager'),
-					logger: $container->get('Psr\Log\LoggerInterface'),
-					eventDispatcher: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-					mountCache: $container->get('OCP\Files\Config\IUserMountCache'),
-					folderRecorder: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface::class)
-				),
-				fileService: null,
-				// Not FileService itself (that would be the cycle this
-				// factory breaks), only the means to resolve it on first use.
-				container: $container,
-				documentStore: $container->get(\OCA\OpenRegister\Service\File\DocumentStore::class)
-			);
+		return new FolderManagementHandler(
+			services: self::folderServices(container: $container),
+			fileService: null,
+			// Not FileService itself (that would be the cycle this
+			// factory breaks), only the means to resolve it on first use.
+			container: $container,
+			documentStore: $container->get(\OCA\OpenRegister\Service\File\DocumentStore::class)
+		);
 	}//end buildFolderManagementHandler()
+
+	/**
+	 * Build the folder tree, record mappers, caller and signals the FolderManagementHandler works with.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return FolderManagementHandlerServices
+	 */
+	private static function folderServices(ContainerInterface $container): FolderManagementHandlerServices {
+		return new FolderManagementHandlerServices(
+			tree: self::folderTree(container: $container),
+			records: self::folderRecords(container: $container),
+			caller: new FolderCaller(
+				userSession: $container->get('OCP\IUserSession'),
+				groupManager: $container->get('OCP\IGroupManager')
+			),
+			signals: new FolderSignals(
+				logger: $container->get('Psr\Log\LoggerInterface'),
+				eventDispatcher: $container->get('OCP\EventDispatcher\IEventDispatcher')
+			)
+		);
+	}//end folderServices()
+
+	/**
+	 * Build the object, register and folder-record mappers the folder handler reads and writes.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return FolderRecordMappers
+	 */
+	private static function folderRecords(ContainerInterface $container): FolderRecordMappers {
+		return new FolderRecordMappers(
+			objectEntityMapper: $container->get(MagicMapperInterface::class),
+			registerMapper: $container->get(RegisterMapperInterface::class),
+			folderRecorder: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface::class)
+		);
+	}//end folderRecords()
+
+	/**
+	 * Build the folder tree over the root folder and the user mount cache.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return FolderTree
+	 */
+	private static function folderTree(ContainerInterface $container): FolderTree {
+		return new FolderTree(
+			rootFolder: $container->get('OCP\Files\IRootFolder'),
+			mountCache: $container->get('OCP\Files\Config\IUserMountCache')
+		);
+	}//end folderTree()
 
 	/**
 	 * Build the SchemaImportService service.

@@ -24,15 +24,16 @@ use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Health reports ok with no message when the configured backend is installed, and names it otherwise.
- *
- * @covers \OCA\OpenRegister\Service\Integration\Providers\TimeProvider
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\LeafMarkerScanning
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\TimeProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\LeafMarkerScanning::class)]
 class TimeProviderHealthTest extends TestCase {
 
 	/**

@@ -78,7 +78,7 @@ class SupportDirCarriersTest extends TestCase
     public function testTheSharedTwigFiltersAreListedOnceEach(): void
     {
         $this->assertSame(TwigSandboxFilters::COMMON, array_values(array_unique(TwigSandboxFilters::COMMON)));
-        $this->assertContainsOnly('string', TwigSandboxFilters::COMMON);
+        $this->assertContainsOnlyString(TwigSandboxFilters::COMMON);
         $this->assertContains('date', TwigSandboxFilters::COMMON);
         $this->assertContains('default', TwigSandboxFilters::COMMON);
     }

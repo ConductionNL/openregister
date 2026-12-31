@@ -15,7 +15,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCA\OpenRegister\Service\SchemaProperty;
 use Psr\Log\LoggerInterface;

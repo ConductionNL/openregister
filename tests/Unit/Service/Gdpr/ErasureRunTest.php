@@ -24,14 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr;
 
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
 use OCA\OpenRegister\Service\Gdpr\ErasureRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the summary an erasure run answers with, and when it counts as complete.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\ErasureRun
- * @uses \OCA\OpenRegister\Service\Gdpr\ErasureRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\ErasureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\ErasureRequest::class)]
 final class ErasureRunTest extends TestCase {
 
 	/**

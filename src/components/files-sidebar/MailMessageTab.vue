@@ -72,7 +72,7 @@ import { fileTab } from './fileTabFetch.js'
  * @param {string} html The cleaned body markup from the server
  * @param {boolean} remoteAllowed Whether the reader allowed remote references
  * @return {string} The frame's document
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 export function frameDocument(html, remoteAllowed) {
 	const policy = remoteAllowed
@@ -92,7 +92,7 @@ export function frameDocument(html, remoteAllowed) {
  * other remote references stay blocked until the reader allows them for this
  * one message; the server records that choice.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 export default {
 	name: 'MailMessageTab',
@@ -133,7 +133,7 @@ export default {
 		 * The frame's document.
 		 *
 		 * @return {string} The document
-		 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+		 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 		 */
 		document() {
 			return frameDocument(
@@ -149,7 +149,7 @@ export default {
 		 * Null while remote references are held (the inline document is stricter).
 		 *
 		 * @return {string|null} The url, or null
-		 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+		 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 		 */
 		frameSrc() {
 			if (this.message?.remoteAllowed !== true) {
@@ -180,7 +180,7 @@ export default {
 		 * Load the shown message, remote references held unless allowed before.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+		 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 		 */
 		async fetchMessage() {
 			this.message = null
@@ -202,7 +202,7 @@ export default {
 		 * Allow remote references for this message; the server records it.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+		 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 		 */
 		async allowRemote() {
 			this.allowing = true

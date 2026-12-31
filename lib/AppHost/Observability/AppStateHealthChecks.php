@@ -30,7 +30,7 @@ use OCP\IAppConfig;
 /**
  * Runs the `appEnabled` and `appConfig` health checks.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class AppStateHealthChecks {
 	/**
@@ -52,7 +52,7 @@ class AppStateHealthChecks {
 	 *
 	 * @return array{0: bool, 1: string}
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function appEnabled(string $app): array {
 		$enabled = $this->appManager->isInstalled($app);
@@ -71,7 +71,7 @@ class AppStateHealthChecks {
 	 *
 	 * @return array{0: bool, 1: string}
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function appConfig(string $appId, HealthCheckDescriptor $descriptor): array {
 		$key = (string)$descriptor->key;

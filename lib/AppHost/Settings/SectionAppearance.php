@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\AppHost\Settings;
  * How a leaf app's admin settings section is shown: its display name and
  * the icon file in the app's img/ directory.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.4
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 final class SectionAppearance {
 	/**

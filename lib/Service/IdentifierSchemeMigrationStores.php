@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 /**
  * Where an identifier scheme migration keeps its runs and finds its schema and objects.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  */
 final class IdentifierSchemeMigrationStores {
 
@@ -42,7 +42,7 @@ final class IdentifierSchemeMigrationStores {
 	 * @param SchemaMapperInterface     $schemas The schema whose property is migrated.
 	 * @param ObjectOperationsInterface $objects Reads and saves the objects.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function __construct(
 		public readonly IdentifierSchemeRunMapper $runs,

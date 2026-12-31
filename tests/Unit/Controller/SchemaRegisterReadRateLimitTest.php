@@ -76,7 +76,7 @@ class SchemaRegisterReadRateLimitTest extends TestCase {
 
 		$this->assertCount(expectedCount: 1, haystack: $anon, message: $method.' lost its AnonRateLimit.');
 		$this->assertCount(expectedCount: 1, haystack: $user, message: $method.' lost its UserRateLimit.');
-		$this->assertGreaterThanOrEqual(expected: $anon[0]->getArguments()['limit'], actual: $user[0]->getArguments()['limit'], message: $method.' limits signed-in callers harder than anonymous ones.');
+		$this->assertGreaterThanOrEqual(minimum: $anon[0]->getArguments()['limit'], actual: $user[0]->getArguments()['limit'], message: $method.' limits signed-in callers harder than anonymous ones.');
 	}
 
 	/**

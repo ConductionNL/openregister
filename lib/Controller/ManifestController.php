@@ -199,7 +199,7 @@ class ManifestController extends Controller {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	private function withFeatures(string $appId, array $manifest): array {
 		$declarations = ($manifest['features'] ?? null);

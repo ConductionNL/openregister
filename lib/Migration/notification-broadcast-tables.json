@@ -1,0 +1,121 @@
+{
+    "tables": {
+        "openregister_notif_broadcast": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "subject": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "body": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "sender": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "starts_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "ends_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "or_notif_bc_uuid": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "or_notif_bc_period": [
+                    [
+                        "starts_at",
+                        "ends_at"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_notif_bc_receipt": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "broadcast_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "user_id": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "seen_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "or_notif_bc_rcpt_once": [
+                    [
+                        "broadcast_uuid",
+                        "user_id"
+                    ],
+                    true
+                ],
+                "or_notif_bc_rcpt_user": [
+                    [
+                        "user_id"
+                    ],
+                    false
+                ]
+            }
+        }
+    }
+}

@@ -1,11 +1,11 @@
-/**
+/*!
  * What the file configuration page says about each detection backend
  * (anonymisation-discloses-itself): its measured accuracy for the current
  * detector version, or that this version is not measured, and its training
  * use and retention, editable where an administrator states them.
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -41,21 +41,31 @@ function engineLabel(detector) {
 }
 
 /**
+ * The model a detector record names, with its version when it has one.
+ *
+ * @param {object} detector A detector version record with a known model.
+ * @return {string}
+ */
+function modelLabel(detector) {
+	return isKnown(detector.modelVersion)
+		? `${detector.model} ${detector.modelVersion}`
+		: detector.model
+}
+
+/**
  * Which version of the detector a record names: the model with its version,
  * else the pattern set for the pattern backend, else the engine's.
  *
  * @param {object|null} detector A detector version record.
  * @return {string}
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  */
 export function detectorLabel(detector) {
 	if (!detector) {
 		return 'unknown'
 	}
 	if (isKnown(detector.model)) {
-		return isKnown(detector.modelVersion)
-			? `${detector.model} ${detector.modelVersion}`
-			: detector.model
+		return modelLabel(detector)
 	}
 	if (isKnown(detector.patternSetVersion)) {
 		return `${detector.engine || 'regex'} ${detector.patternSetVersion}`
@@ -68,7 +78,7 @@ export function detectorLabel(detector) {
  *
  * @param {number|null|undefined} value The share, 0 to 1.
  * @return {string}
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  */
 export function percent(value) {
 	return typeof value === 'number' && Number.isFinite(value)
@@ -83,7 +93,7 @@ export function percent(value) {
  *
  * @param {object} backend A backend from backend-state.
  * @return {object} `{ state, corpus, corpusVersion, detector, measuredAt, types }`
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  */
 export function accuracyOf(backend) {
 	const evaluation = backend?.evaluation
@@ -113,7 +123,7 @@ export function accuracyOf(backend) {
  * @param {object|null} backendState GET backend-state.
  * @param {object} labels Display name per backend.
  * @return {Array<object>} `{ name, label, editable, statement, accuracy }`
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
  */
 export function disclosureRows(backendState, labels = {}) {
 	const backends = Object.values(backendState?.backends || {})
@@ -140,7 +150,7 @@ export function disclosureRows(backendState, labels = {}) {
  *
  * @param {string} value The retention.
  * @return {boolean}
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
  */
 export function isRetention(value) {
 	const text = String(value ?? '').trim()
@@ -183,7 +193,7 @@ function pickStatement(statement) {
  * @param {object|null} backendState GET backend-state.
  * @param {{name: string, statement: {trainingUse: string, retention: string}}} change The backend being stated and its new statement.
  * @return {object} `{ <backend>: { trainingUse, retention } }`
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
  */
 export function statementsPayload(backendState, { name, statement }) {
 	const statements = {}

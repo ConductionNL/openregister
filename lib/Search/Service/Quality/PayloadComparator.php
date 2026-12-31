@@ -62,7 +62,7 @@ class PayloadComparator {
 	 *
 	 * @return mixed The resolved value, or null when the path is missing.
 	 *
-	 * @spec openspec/changes/mdm-dedup-nested-paths/tasks.md#task-1
+	 * @spec openspec/specs/duplicate-detection/spec.md
 	 */
 	public function valueAt(array $data, string $path): mixed {
 		if ($path === '') {
@@ -101,7 +101,7 @@ class PayloadComparator {
 	 *
 	 * @return string Composite token, or empty when any key is absent.
 	 *
-	 * @spec openspec/changes/mdm-dedup-nested-paths/tasks.md#task-2
+	 * @spec openspec/specs/duplicate-detection/spec.md
 	 */
 	public function blockingToken(array $data, array $keys): string {
 		$parts = [];
@@ -160,23 +160,34 @@ class PayloadComparator {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	public function score(array $payloads, array $rules, array $prescored=[]): array {
-		$weightedSum = 0.0;
-		$totalWeight = 0.0;
 		$scoredRules = array_values(array_filter(array_map(fn (array $rule): ?array => $this->scoreRule(rule: $rule, payloads: $payloads), $rules)));
 		array_push($scoredRules, ...$prescored);
+		$matchedRules = $this->matchedRules(scoredRules: $scoredRules);
+
+		return [
+			'score' => $this->weightedMean(scoredRules: $scoredRules),
+			'matchedOn' => array_values(array_unique(array_column($matchedRules, 'field'))),
+			'matchedRules' => $matchedRules,
+		];
+	}//end score()
+
+	/**
+	 * The weighted mean similarity of the scored rules.
+	 *
+	 * @param array<int, array{weight: float, similarity: float}> $scoredRules The scored rules.
+	 *
+	 * @return float The mean rounded to four decimals, 0.0 when nothing carried weight.
+	 */
+	private function weightedMean(array $scoredRules): float {
+		$weightedSum = 0.0;
+		$totalWeight = 0.0;
 		foreach ($scoredRules as $scored) {
 			$weightedSum += ($scored['similarity'] * $scored['weight']);
 			$totalWeight += $scored['weight'];
 		}
 
-		$matchedRules = $this->matchedRules(scoredRules: $scoredRules);
-
-		return [
-			'score' => $this->weightedScore(weightedSum: $weightedSum, totalWeight: $totalWeight),
-			'matchedOn' => array_values(array_unique(array_column($matchedRules, 'field'))),
-			'matchedRules' => $matchedRules,
-		];
-	}//end score()
+		return $this->weightedScore(weightedSum: $weightedSum, totalWeight: $totalWeight);
+	}//end weightedMean()
 
 	/**
 	 * The scored rules whose own similarity counts as a field match.
@@ -208,7 +219,7 @@ class PayloadComparator {
 	 *
 	 * @return array{field: string, method: string, weight: float, similarity: float}|null Null when the rule does not count.
 	 */
-	private function scoreRule(array $rule, array $payloads): ?array {
+	private function scoreRule(array $rule, array $payloads): array|null {
 		$field = (string) ($rule['field'] ?? '');
 		$method = (string) ($rule['method'] ?? '');
 		if ($method === ObjectTextSimilarity::METHOD) {

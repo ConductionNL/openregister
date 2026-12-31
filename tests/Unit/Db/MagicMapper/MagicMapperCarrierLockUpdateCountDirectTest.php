@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectChange;
@@ -71,7 +73,7 @@ class MagicMapperCarrierLockUpdateCountDirectTest extends TestCase {
 	 * @return void
 	 */
 	private function inject(MagicMapper $mapper, string $name, mixed $value): void {
-		(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+		MagicMapperFields::set($name, $mapper, $value);
 	}//end inject()
 
 	/**
@@ -119,8 +121,8 @@ class MagicMapperCarrierLockUpdateCountDirectTest extends TestCase {
 		$entity = new PartialObjectEntity();
 		$entity->setUuid('u-partial');
 
-		$mapper = $this->mapper(['findInRegisterSchemaTable', 'updateObjectEntity']);
-		$mapper->expects($this->never())->method('findInRegisterSchemaTable');
+		$mapper = $this->mapper(['findInTable', 'updateObjectEntity']);
+		$mapper->expects($this->never())->method('findInTable');
 		$mapper->expects($this->never())->method('updateObjectEntity');
 
 		$this->expectException(Exception::class);

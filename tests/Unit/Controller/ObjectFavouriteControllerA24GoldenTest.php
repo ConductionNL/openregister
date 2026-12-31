@@ -81,6 +81,7 @@ class ObjectFavouriteControllerA24GoldenTest extends TestCase {
 				objectService: $objects,
 				favourites: $this->favourites,
 				logger: $this->logger,
+				endpoints: new \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoints(objectService: $objects, logger: $this->logger),
 			)
 		);
 	}

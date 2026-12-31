@@ -32,14 +32,14 @@ use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\SettingsService
- * @uses \OCA\OpenRegister\Service\Settings\SettingsOperationHandlers
- * @uses \OCA\OpenRegister\Service\Settings\SettingsStoreHandlers
- */
+#[CoversClass(\OCA\OpenRegister\Service\SettingsService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsOperationHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsStoreHandlers::class)]
 class SettingsServiceCoverageTest extends TestCase {
 
 	/**

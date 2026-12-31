@@ -43,11 +43,23 @@ use OCA\OpenRegister\Service\Import\BaseTableStep;
 use OCA\OpenRegister\Service\Import\ImportCommit;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\BaseTableImporter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\BaseTableImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreview::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreviewRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPlanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportRunServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSetReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTableStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaserowBaseReader::class)]
 final class BaseTableImporterTest extends TestCase {
 
 	/** @var list<array<string, mixed>> */

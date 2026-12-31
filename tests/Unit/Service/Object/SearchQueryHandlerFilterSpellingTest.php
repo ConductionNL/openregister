@@ -41,8 +41,6 @@ use Psr\Log\LoggerInterface;
  * named `filter`, which no schema declares, so EVERY such query answered
  * `1 = 0` and returned the empty set. humaniq's hours widget spelled its
  * filter that way and would have rendered 0 hours on every object.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\SearchQueryHandler
  */
 class SearchQueryHandlerFilterSpellingTest extends TestCase {
 

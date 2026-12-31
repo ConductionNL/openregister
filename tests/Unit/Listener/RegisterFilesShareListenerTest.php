@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Schema::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShareRefusals::class)]
 class RegisterFilesShareListenerTest extends TestCase {
 
 	/**
@@ -119,10 +120,12 @@ class RegisterFilesShareListenerTest extends TestCase {
 
 		$share = new RegisterFilesShare(
 			folders: $folders,
-			schemas: $schemas,
-			appConfig: $appConfig,
+			refusals: new \OCA\OpenRegister\Service\File\RegisterFilesShareRefusals(
+				schemas: $schemas,
+				appConfig: $appConfig,
+				groupManager: $groups
+			),
 			shareManager: $manager,
-			groupManager: $groups,
 			logger: $this->createMock(LoggerInterface::class)
 		);
 

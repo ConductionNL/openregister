@@ -17,3 +17,4 @@ Implementers MUST consult the canonical specification owned by LarpingApp instea
 - **WHEN** a developer needs the requirements for the larping skill widget
 - **THEN** they MUST refer to `larpingapp/openspec/specs/larping-skill-widget/spec.md`
 - **AND** they MUST NOT derive normative behavior from this stub
+- @e2e exclude a pointer for developers reading the spec tree; nothing in the app shows or drives it

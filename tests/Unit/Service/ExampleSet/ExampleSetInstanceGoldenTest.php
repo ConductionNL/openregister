@@ -32,15 +32,15 @@ use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
- * @uses \OCA\OpenRegister\Db\Organisation
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 class ExampleSetInstanceGoldenTest extends TestCase {
 	/**
 	 * Mapper calls, in order.

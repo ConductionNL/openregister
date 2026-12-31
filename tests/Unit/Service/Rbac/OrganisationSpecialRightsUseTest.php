@@ -29,21 +29,25 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights
- * @uses   \OCA\OpenRegister\Db\Organisation
- *
  * @spec openspec/specs/organisation-special-rights/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 class OrganisationSpecialRightsUseTest extends TestCase {
 
 	private OrganisationMapper&MockObject $organisations;
@@ -65,8 +69,7 @@ class OrganisationSpecialRightsUseTest extends TestCase {
 
 		$this->rights = new OrganisationSpecialRights(
 			$this->organisations,
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(SchemaMapper::class),
+			$this->catalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class)),
 			new NullLogger(),
 			$this->groupManager
 		);
@@ -142,6 +145,26 @@ class OrganisationSpecialRightsUseTest extends TestCase {
 
 		$this->assertTrue($this->rights->mayUse($right, 'bob', 'org-1'));
 	}//end testAKeyTheOrganisationNeverSetIsNotNarrowed()
+
+	/**
+	 * An organisation saved before object_publish and dashboard_view were retired
+	 * still loads with its block unchanged, and their `*` does not open llm_use.
+	 *
+	 * @return void
+	 */
+	public function testAnOrganisationSavedBeforeTheRetirementLoadsAndAnswersLlmUseAsBefore(): void {
+		$stored = [
+			'object_publish' => ['*'],
+			'dashboard_view' => ['*'],
+			OrganisationSpecialRights::LLM_USE => ['ai-users'],
+		];
+		$organisation = $this->organisationWith($stored);
+
+		$this->assertSame($stored, $organisation->getAuthorization());
+		$this->assertTrue($this->rights->mayUse(OrganisationSpecialRights::LLM_USE, 'alice', 'org-1'));
+		$this->assertFalse($this->rights->mayUse(OrganisationSpecialRights::LLM_USE, 'bob', 'org-1'));
+		$this->assertTrue($this->rights->mayUse(OrganisationSpecialRights::LLM_USE, 'admin', 'org-1'));
+	}//end testAnOrganisationSavedBeforeTheRetirementLoadsAndAnswersLlmUseAsBefore()
 
 	public function testAValueThatIsNotAListRefuses(): void {
 		$this->organisationWith([OrganisationSpecialRights::LLM_USE => 'ai-users']);
@@ -228,4 +251,19 @@ class OrganisationSpecialRightsUseTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->rights->openToEveryoneInEveryOrganisation(OrganisationSpecialRights::GRANT_MANAGE);
 	}//end testGrantManageIsNeverOpenedToEveryone()
+
+	/**
+	 * A catalog handing out the given register and schema mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
+	}
 }//end class

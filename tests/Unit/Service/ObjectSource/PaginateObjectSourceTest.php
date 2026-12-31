@@ -202,8 +202,8 @@ class PaginateObjectSourceTest extends TestCase {
 
 		foreach ([
 			'storage' => new ObjectStorageServices(
-				fileService: $this->createMock(originalClassName: ObjectFolderAccessInterface::class),
-				cacheHandler: $this->createMock(originalClassName: CacheHandlerInterface::class),
+				fileService: $this->createMock(type: ObjectFolderAccessInterface::class),
+				cacheHandler: $this->createMock(type: CacheHandlerInterface::class),
 				objectSourceRegistry: $registry
 			),
 			'logger' => new NullLogger(),
@@ -211,9 +211,9 @@ class PaginateObjectSourceTest extends TestCase {
 			'currentSchema' => $schema,
 			'permissionHandler' => $permissionHandler,
 			'read' => new ObjectReadServices(
-				getHandler: $this->createMock(originalClassName: GetObject::class),
+				getHandler: $this->createMock(type: GetObject::class),
 				renderHandler: ($renderHandler ?? $this->createMock(RenderObject::class)),
-				relationHandler: $this->createMock(originalClassName: RelationHandler::class)
+				relationHandler: $this->createMock(type: RelationHandler::class)
 			),
 		] as $property => $value
 		) {
@@ -505,7 +505,7 @@ class PaginateObjectSourceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-dbal-virtual-registers/tasks.md#task-7.2
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testExtendRendersTheSourcedRows(): void {
 		$rendered = [new ObjectEntity()];
@@ -530,7 +530,7 @@ class PaginateObjectSourceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-dbal-virtual-registers/tasks.md#task-7.2
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testNoExtendLeavesTheRowsUnrendered(): void {
 		$render = $this->createMock(RenderObject::class);

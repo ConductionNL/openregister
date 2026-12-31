@@ -24,12 +24,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use Exception;
 use OCA\OpenRegister\Service\Configuration\TraceArguments;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\TraceArguments
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\TraceArguments::class)]
 class TraceArgumentsTest extends TestCase {
 
 	private string|false $before;

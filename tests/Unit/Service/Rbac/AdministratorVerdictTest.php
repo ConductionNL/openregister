@@ -20,6 +20,8 @@ use OCA\OpenRegister\Db\MagicMapper\RbacPermissionCheck;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\Rbac\ClassificationCaller;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,14 +29,13 @@ use PHPUnit\Framework\TestCase;
  * builder got from IGroupManager::isAdmin(), so a member of the admin group who
  * calls from outside `allowed_admin_ranges` is not one. Without a verdict the
  * group list is read as before.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacPermissionCheck
- * @covers \OCA\OpenRegister\Service\PropertyAccessRequest
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationCaller
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacPermissionCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AdministratorVerdictTest extends TestCase {
 
 	/**

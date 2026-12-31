@@ -16,28 +16,29 @@ use OCA\OpenRegister\Service\Rbac\ClassificationReadGate;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
 use OCA\OpenRegister\Service\Rbac\ClearanceResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectClassification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Read above a caller's clearance is refused; a ceiling refuses its scope outright.
  *
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationReadGate
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationCaller
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationLimits
- * @uses   \OCA\OpenRegister\Service\Rbac\ClearanceResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectClassification
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- *
  * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClearanceResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectClassification::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ClassificationReadGateTest extends TestCase {
 
 	private const LEVELS = ['openbaar', 'intern', 'vertrouwelijk', 'geheim'];
@@ -178,6 +179,22 @@ class ClassificationReadGateTest extends TestCase {
 	 */
 	public function testASchemaWithoutTheBlockRefusesNothing(): void {
 		$this->assertNull($this->gate()->refusal(self::schema(classified: false), self::object('geheim'), new ClassificationCaller(null, [], 'read')));
+	}
+
+	/**
+	 * The logger factory builds a working gate: it refuses above the clearance and warns on that same logger.
+	 *
+	 * @return void
+	 */
+	public function testTheLoggerFactoryBuildsAGateThatRefusesAboveTheClearance(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$gate   = ClassificationReadGate::withLogger($logger);
+
+		$this->assertSame(
+			'The object is classified "vertrouwelijk", above the caller\'s clearance "intern"',
+			$gate->refusal(self::schema(), self::object('vertrouwelijk'), new ClassificationCaller('mila', ['medewerkers'], 'read'))
+		);
+		$this->assertNull($gate->refusal(self::schema(), self::object('intern'), new ClassificationCaller('mila', ['medewerkers'], 'read')));
 	}
 
 	public function testABindingScaleClearsAnAdministratorFromTheirGroups(): void {

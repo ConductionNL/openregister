@@ -36,6 +36,8 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\OrganisationControllerFactory
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,15 +45,14 @@ use RuntimeException;
 
 /**
  * The isolation report names every organisation by uuid; the metrics count them per lifecycle status.
- *
- * @covers \OCA\OpenRegister\Controller\OrganisationController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationAuditing
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationDomain
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationMappers
- * @uses \OCA\OpenRegister\Db\Organisation
  */
+#[CoversClass(\OCA\OpenRegister\Controller\OrganisationController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationAuditing::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 class OrganisationControllerIsolationTest extends TestCase {
 	/**
 	 * The organisation mapper double.

@@ -1,10 +1,11 @@
-/**
+/*!
  * RegisterSchemaSelector: options from the quality store, the selection it
  * restores from the route or the store, and the selection and route it writes.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import RegisterSchemaSelector from './RegisterSchemaSelector.vue'
 import { qualityStore } from '../../store/store.js'

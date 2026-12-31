@@ -120,7 +120,7 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 	 * }}}
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	#[\Override]
 	public function getCapabilities(): array {
@@ -175,22 +175,7 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 	 * @return array<int, array<string, string>> The scopes, each with its `id`, `type`, `value` and `label`.
 	 */
 	private function availableScopes(array $rows): array {
-		$found = ['app' => [], 'register' => [], 'schema' => []];
-		foreach ($rows as $row) {
-			foreach ($row['apps'] as $app) {
-				$found['app'][$app] = ($found['app'][$app] ?? self::scope(type: 'app', value: $app, label: $app));
-			}
-
-			$register = strtolower($row['register']);
-			if ($register !== '') {
-				$found['register'][$register] = ($found['register'][$register] ?? self::scope(type: 'register', value: $register, label: $row['registerTitle']));
-			}
-
-			$schema = strtolower($row['slug']);
-			if ($schema !== '') {
-				$found['schema'][$schema] = ($found['schema'][$schema] ?? self::scope(type: 'schema', value: $schema, label: $row['title']));
-			}
-		}//end foreach
+		$found = self::foundScopes(rows: $rows);
 
 		$offered = array_merge(
 			self::sorted(scopes: $found['app']),
@@ -205,6 +190,52 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 
 		return $offered;
 	}//end availableScopes()
+
+	/**
+	 * The app, register and schema scopes the rows name, each once, keyed by type and value.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The readable schema rows.
+	 *
+	 * @return array{
+	 *     app: array<string, array<string, string>>,
+	 *     register: array<string, array<string, string>>,
+	 *     schema: array<string, array<string, string>>
+	 * }
+	 */
+	private static function foundScopes(array $rows): array {
+		$found = ['app' => [], 'register' => [], 'schema' => []];
+		foreach ($rows as $row) {
+			$found = self::withRow(found: $found, row: $row);
+		}
+
+		return $found;
+	}//end foundScopes()
+
+	/**
+	 * The scopes found so far plus one row's apps, register and schema; the first label of each scope stays.
+	 *
+	 * @param array<string, array<string, array<string, string>>> $found The scopes found so far, by kind (app, register, schema) and value.
+	 * @param array<string, mixed>                                $row   One readable schema row.
+	 *
+	 * @return array<string, array<string, array<string, string>>> The scopes by kind and value.
+	 */
+	private static function withRow(array $found, array $row): array {
+		foreach ($row['apps'] as $app) {
+			$found['app'][$app] = ($found['app'][$app] ?? self::scope(type: 'app', named: [$app, $app]));
+		}
+
+		$register = strtolower($row['register']);
+		if ($register !== '') {
+			$found['register'][$register] = ($found['register'][$register] ?? self::scope(type: 'register', named: [$register, $row['registerTitle']]));
+		}
+
+		$schema = strtolower($row['slug']);
+		if ($schema !== '') {
+			$found['schema'][$schema] = ($found['schema'][$schema] ?? self::scope(type: 'schema', named: [$schema, $row['title']]));
+		}
+
+		return $found;
+	}//end withRow()
 
 	/**
 	 * Whether the current user may read a schema; a check that throws answers no.
@@ -231,13 +262,16 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 	/**
 	 * One advertised scope.
 	 *
-	 * @param string $type  `app`, `register` or `schema`.
-	 * @param string $value The app id or slug, in lower case as the provider reads it.
-	 * @param string $label What a chip shows; the value when nothing better is known.
+	 * @param string        $type  `app`, `register` or `schema`.
+	 * @param array<string> $named The value (the app id or slug, in lower case as the provider reads it) and
+	 *                             its label (what a chip shows; the value when nothing better is known).
+	 *
+	 * @psalm-param array{0: string, 1: string} $named
 	 *
 	 * @return array<string, string> The scope.
 	 */
-	private static function scope(string $type, string $value, string $label): array {
+	private static function scope(string $type, array $named): array {
+		[$value, $label] = $named;
 		if ($label === '') {
 			$label = $value;
 		}

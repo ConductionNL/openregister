@@ -92,4 +92,59 @@ class JourneyAuthoringValidatorTailTest extends TestCase {
 
 		$this->assertNotContains(JourneyAuthoringValidator::WRITE_REFERENCE, array_column($findings, 'code'));
 	}//end testPlainFixedValuesAreNotWriteReferences()
+
+	/**
+	 * A write that sends each item to its own target names, on each finding of a target, the value it is about.
+	 *
+	 * @return void
+	 */
+	public function testATargetsFindingNamesTheValueItIsFor(): void {
+		$person = new Schema();
+		$person->setSlug('person');
+		$person->setRequired(['email']);
+		$person->setConfiguration([]);
+		$person->setProperties(['email' => ['type' => 'string'], 'name' => ['type' => 'string']]);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn($person);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(str_replace(['%1$s', '%2$s', '%3$s'], '%s', $text), $parameters)
+		);
+		$validator = new JourneyAuthoringValidator(
+			schemas: $schemas,
+			destinations: new FormDestinationValidator(l10n: $l10n, rules: new FormFieldRules()),
+			conditions: new LocalConditionEvaluator(),
+			l10n: $l10n
+		);
+
+		$findings = $validator->validate(
+			body: [
+				'access' => 'anonymous',
+				'steps' => [
+					[
+						'id' => 'people',
+						'type' => 'form',
+						'fields' => [['name' => 'people', 'type' => 'list']],
+						'writes' => [[
+							'register' => 'crm',
+							'schema' => 'person',
+							'forEach' => 'people',
+							'targetBy' => 'kind',
+							'targets' => ['natural' => ['register' => 'brp', 'schema' => 'person']],
+							'mapping' => ['fields' => [['field' => 'name', 'property' => 'name', 'type' => 'text']]],
+						]],
+					],
+					['id' => 'done', 'type' => 'confirmation'],
+				],
+			]
+		);
+
+		$named = array_values(array_filter($findings, static fn (array $finding): bool => isset($finding['product']) === true));
+		$this->assertNotSame([], $named);
+		foreach ($named as $finding) {
+			$this->assertSame('natural', $finding['product']);
+			$this->assertStringStartsWith('natural: ', (string)$finding['message']);
+			$this->assertSame('people', $finding['step']);
+		}
+	}//end testATargetsFindingNamesTheValueItIsFor()
 }//end class

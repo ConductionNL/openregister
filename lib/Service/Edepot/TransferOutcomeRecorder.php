@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\Archival\RecordState;
  * Each write is best-effort: a failing write is logged and never unwinds a
  * confirmed transfer.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 final class TransferOutcomeRecorder {
 
@@ -64,7 +64,7 @@ final class TransferOutcomeRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Proof created on confirmed transfer)
 	 */
 	public function recordAccepted(array $item, array $objResult, TransferContext $context): void {
@@ -80,7 +80,7 @@ final class TransferOutcomeRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Proof created on confirmed transfer)
 	 */
 	private function recordConfirmation(ObjectConfirmation $confirmation): void {

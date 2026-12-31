@@ -29,11 +29,10 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Aggregation\AggregationSources
- */
+#[CoversClass(\OCA\OpenRegister\Service\Aggregation\AggregationSources::class)]
 class AggregationSourcesTest extends TestCase {
 
 	private function sources(?IAppConfig $appConfig): AggregationSources {

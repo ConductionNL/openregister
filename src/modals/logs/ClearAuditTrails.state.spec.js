@@ -1,4 +1,4 @@
-/**
+/*!
  * The clear dialog's own state: which filters count as active, which are
  * shown, when the count is taken and what closing resets.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ClearAuditTrails from './ClearAuditTrails.vue'
 import { auditTrailStore, navigationStore } from '../../store/store.js'
 

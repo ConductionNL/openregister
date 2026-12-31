@@ -23,6 +23,8 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,20 +38,19 @@ use Throwable;
  * logger), the stored list and the response, and compares the recording with
  * fixtures/retention-destruction-list-golden.json. Timestamps are replaced by
  * a placeholder. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\RetentionController
- * @uses \OCA\OpenRegister\Controller\Support\DestructionListApproval
- * @uses \OCA\OpenRegister\Controller\Support\RetentionControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\DestructionListReview
- * @uses \OCA\OpenRegister\Controller\Support\RetentionDomain
- * @uses \OCA\OpenRegister\Controller\Support\RetentionMappers
- * @uses \OCA\OpenRegister\Controller\Support\RetentionPlatform
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RetentionController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DestructionListApproval::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DestructionListReview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
 class RetentionControllerDestructionListGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/retention-destruction-list-golden.json';
 

@@ -143,13 +143,23 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 			return;
 		}
 
-		$run = new NotifyPushRun();
-		$run->queue = $queue;
-		$run->action = $action;
-		$run->object = $object;
-		$this->route(run: $run);
-
+		$this->route(run: self::runOf(queue: $queue, actionAndObject: $resolved));
 	}//end handle()
+
+	/**
+	 * A run for one action on one object, through the given queue.
+	 *
+	 * @param object                          $queue           The notify_push queue.
+	 * @param array{0: string, 1: ObjectEntity} $actionAndObject The action and the object.
+	 *
+	 * @return NotifyPushRun The run, without payload or readers yet.
+	 */
+	private static function runOf(object $queue, array $actionAndObject): NotifyPushRun {
+		$run        = new NotifyPushRun();
+		$run->queue = $queue;
+		[$run->action, $run->object] = $actionAndObject;
+		return $run;
+	}//end runOf()
 
 	/**
 	 * The action of an update: a soft delete (an update that sets `deleted`) leaves its
@@ -269,18 +279,33 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 		$run->payload = $this->lifecyclePayload(action: $run->action, object: $run->object);
 		$run->readers = $this->permissionHandler->getReadableByUsers(object: $run->object);
 		if ($run->readers === []) {
-			// No resolved readers: only an open object's collection is hinted (CollectionHint).
-			$this->markPushAvailable(
-				pushed: $this->hint->toOpenCollection(
-					queue: $run->queue,
-					open: $this->permissionHandler->readsAreOpen(object: $run->object),
-					channel: $this->hint->channelFor(prefix: MessageChannelsInterface::PUSH_COLLECTION, payload: $run->payload),
-					payload: $run->payload
-				)
-			);
+			$this->hintOpenCollection(run: $run);
 			return;
 		}
 
+		$this->markPushAvailable(pushed: $this->pushToReaders(run: $run));
+	}//end dispatchPushes()
+
+	/**
+	 * With no resolved readers, hint only an open object's collection (CollectionHint).
+	 *
+	 * @param NotifyPushRun $run The run, with its payload.
+	 *
+	 * @return void
+	 */
+	private function hintOpenCollection(NotifyPushRun $run): void {
+		$open = $this->permissionHandler->readsAreOpen(object: $run->object);
+		$this->markPushAvailable(pushed: $open === true && $this->hint->toOpenCollection(queue: $run->queue, payload: $run->payload));
+	}//end hintOpenCollection()
+
+	/**
+	 * Push to the readers on the object's channel, then on its collection's channel when it has one.
+	 *
+	 * @param NotifyPushRun $run The run, with its payload and readers.
+	 *
+	 * @return boolean True when at least one push was queued.
+	 */
+	private function pushToReaders(NotifyPushRun $run): bool {
 		$pushed = $this->pushToUsers(run: $run, channel: MessageChannelsInterface::PUSH_OBJECT . '-' . $run->payload['uuid']);
 
 		$collectionChannel = $this->hint->channelFor(prefix: MessageChannelsInterface::PUSH_COLLECTION, payload: $run->payload);
@@ -288,9 +313,8 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 			$pushed = ($this->pushToUsers(run: $run, channel: $collectionChannel) || $pushed);
 		}
 
-		$this->markPushAvailable(pushed: $pushed);
-
-	}//end dispatchPushes()
+		return $pushed;
+	}//end pushToReaders()
 
 	/**
 	 * The body of a lifecycle push: action, slugs, uuid and version.
@@ -528,10 +552,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 			return false;
 		}
 
-		$run = new NotifyPushRun();
-		$run->queue = $queue;
-		$run->action = 'presence';
-		$run->object = $object;
+		$run          = self::runOf(queue: $queue, actionAndObject: ['presence', $object]);
 		$run->payload = ['action' => 'presence', 'uuid' => $uuid, 'present' => array_values($present)];
 		$run->readers = $this->permissionHandler->getReadableByUsers(object: $object);
 

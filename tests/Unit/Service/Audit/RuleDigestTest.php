@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 use OCA\OpenRegister\Service\Audit\RuleDigest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,10 +34,9 @@ use PHPUnit\Framework\TestCase;
  * rule is serialised in does not change it, a changed rule does, and the order
  * of a list inside the rule is part of its identity.
  *
- * @covers \OCA\OpenRegister\Service\Audit\RuleDigest
- *
  * @spec openspec/specs/audit-trail-immutable/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\RuleDigest::class)]
 class RuleDigestTest extends TestCase {
 
 	public function testTheDigestIsSixtyFourHexCharacters(): void {

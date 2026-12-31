@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
@@ -35,25 +36,26 @@ use OCA\OpenRegister\Service\Flow\FlowProgressPeriod;
 use OCA\OpenRegister\Service\Flow\FlowProgressService;
 use OCA\OpenRegister\Service\Flow\FlowProgressSources;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowProgressService
- * @covers \OCA\OpenRegister\Service\Flow\FlowProgressTaskReads
- * @covers \OCA\OpenRegister\Service\Flow\FlowProgressSources
- * @uses \OCA\OpenRegister\Service\Flow\FlowProgressPeriod
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowProgressService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowProgressTaskReads::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowProgressSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowProgressPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class FlowProgressServiceTest extends TestCase {
 
 	private FlowRunMapperInterface&MockObject $runs;
@@ -147,9 +149,9 @@ class FlowProgressServiceTest extends TestCase {
 			}
 		);
 		$this->runs->method('countByStatusInWindow')->willReturnCallback(
-			function (array $flowIds, string $organisation): array {
+			function (array $flowIds, FlowRunWindow $window): array {
 				$this->assertSame(['flow-1'], $flowIds);
-				$this->assertSame('org-a', $organisation);
+				$this->assertSame('org-a', $window->organisation);
 				return [];
 			}
 		);

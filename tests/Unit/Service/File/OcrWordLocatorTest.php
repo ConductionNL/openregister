@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 use OCA\OpenRegister\Service\File\OcrWordLocator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\OcrWordLocator
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\OcrWordLocator::class)]
 final class OcrWordLocatorTest extends TestCase {
 
 	private static function word(string $text, ?int $page, float $x, float $y = 0.5): array {

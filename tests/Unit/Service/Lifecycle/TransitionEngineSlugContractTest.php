@@ -46,9 +46,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- */
 class TransitionEngineSlugContractTest extends TestCase {
 	/**
 	 * The object under test carries IDS, exactly as MagicMapper writes them.

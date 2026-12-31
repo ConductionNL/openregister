@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,21 +36,20 @@ use PHPUnit\Framework\TestCase;
  * source and relation-decision updates carry both versions (or the change) to the dispatcher,
  * and a wrong entity type is refused.
  *
- * @covers \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- * @uses \OCA\OpenRegister\Db\Application
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Source
- * @uses \OCA\OpenRegister\Event\ApplicationUpdatedEvent
- * @uses \OCA\OpenRegister\Event\ConfigurationUpdatedEvent
- * @uses \OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent
- * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
- * @uses \OCA\OpenRegister\Event\SourceUpdatedEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate
- *
  * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ApplicationUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ConfigurationUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SourceUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate::class)]
 class EntityEventPublisherUpdatesDirectTest extends TestCase {
 
 	/** @var list<Event> */

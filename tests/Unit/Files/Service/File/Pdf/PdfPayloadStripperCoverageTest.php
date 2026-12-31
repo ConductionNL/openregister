@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser;
@@ -34,15 +36,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Active content is found through indirection, and broken structure is skipped, not fatal.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfValueReader
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfAnnotationStripper
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfEmbeddedFileStripper
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfValueReader::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfAnnotationStripper::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfEmbeddedFileStripper::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass::class)]
 final class PdfPayloadStripperCoverageTest extends TestCase {
 
 	private const PAGES = [

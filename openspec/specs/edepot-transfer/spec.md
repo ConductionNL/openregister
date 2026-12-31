@@ -80,6 +80,7 @@ Transfer lists MUST track which objects are pending, approved, or completed for 
 - **AND** objects already on an existing transfer list with status `in_review` or `approved` MUST be excluded
 
 #### Scenario: Archivist approves a transfer list
+@e2e exclude the queued TransferExecutionJob and the audit entry are server-side effects with no screen of their own; asserted by PHPUnit (TransferControllerApprovalTest)
 - **WHEN** an archivist with the `archivaris` role approves a transfer list containing 8 objects
 - **THEN** the transfer list status MUST change to `approved`
 - **AND** the system MUST queue a `TransferExecutionJob` to build the SIP and transmit it
