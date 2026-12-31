@@ -2633,6 +2633,7 @@ Service/ContentScanService.php,198,Service,Compliance,Compliance/Service/Content
 Service/ContractBindings.php,96,Service,Configuration,Configuration/Service/ContractBindings.php,0,,Configuration
 Service/CospendLinkService.php,365,Service,Integrations,Integrations/Service/CospendLinkService.php,0,,Integrations
 Service/CountedRegisterImport.php,120,Service,Configuration,Configuration/Service/CountedRegisterImport.php,0,,Configuration
+Service/Credential/AdmittedCredential.php,,Service,,,,,Integrations
 Service/Credential/BrokerCallDispatch.php,123,Service,Integrations,Integrations/Service/Credential/BrokerCallDispatch.php,0,,Integrations
 Service/Credential/BrokerCallGuard.php,60,Service,Integrations,Integrations/Service/Credential/BrokerCallGuard.php,0,,Integrations
 Service/Credential/BrokerHttpCall.php,45,Service,Integrations,Integrations/Service/Credential/BrokerHttpCall.php,0,,Integrations
