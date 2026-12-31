@@ -12,13 +12,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Notifications;
 
 use OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException
+ * A failed Talk post keeps its reason and is still caught under its former names.
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(TalkSendException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TalkSendExceptionTest extends TestCase {
 
 	/**
