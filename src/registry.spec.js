@@ -141,9 +141,9 @@ jest.mock('./views/quality/QualityIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'QualityIndex' },
 }))
-jest.mock('./views/quality/DuplicatesIndex.vue', () => ({
+jest.mock('./modals/mdm/MdmMergeWizardModal.vue', () => ({
 	__esModule: true,
-	default: { name: 'DuplicatesIndex' },
+	default: { name: 'MdmMergeWizardModal' },
 }))
 jest.mock('./views/quality/MasterEntitiesIndex.vue', () => ({
 	__esModule: true,
@@ -196,26 +196,37 @@ const EXPECTED = [
 	['ReportView', 'ReportView'],
 	['FeaturesRoadmapIndex', 'FeaturesRoadmapIndex'],
 	['QualityIndex', 'QualityIndex'],
-	['DuplicatesIndex', 'DuplicatesIndex'],
 	['MasterEntitiesIndex', 'MasterEntitiesIndex'],
 	['QueueHealthIndex', 'QueueHealthIndex'],
 	['OperationsConsoleIndex', 'OperationsConsoleIndex'],
 	['MergeOperationsIndex', 'MergeOperationsIndex'],
 ]
 
+// Modal entries the manifest opens through open-modal row actions.
+const MODALS = [['MdmMergeWizardModal', 'MdmMergeWizardModal']]
+
 describe('page registry', () => {
 	it('registers exactly the expected page keys', () => {
-		expect(Object.keys(registry).sort()).toEqual(
-			EXPECTED.map(([key]) => key).sort(),
-		)
+		const pages = Object.keys(registry).filter((key) => registry[key].kind === 'page')
+		expect(pages.sort()).toEqual(EXPECTED.map(([key]) => key).sort())
 	})
 
 	it('wraps every lazy loader in defineAsyncComponent as a page entry', () => {
-		expect(defineAsyncComponent).toHaveBeenCalledTimes(EXPECTED.length)
-		Object.values(registry).forEach((entry) => {
-			expect(entry.kind).toBe('page')
-			expect(typeof entry.component.asyncLoader).toBe('function')
+		expect(defineAsyncComponent).toHaveBeenCalledTimes(EXPECTED.length + MODALS.length)
+		EXPECTED.forEach(([key]) => {
+			expect(registry[key].kind).toBe('page')
+			expect(typeof registry[key].component.asyncLoader).toBe('function')
 		})
+	})
+
+	it.each(MODALS)('%s is a lazily loaded modal entry', async (key, name) => {
+		expect(registry[key].kind).toBe('modal')
+		const mod = await registry[key].component.asyncLoader()
+		expect(mod.default).toEqual({ name })
+	})
+
+	it('registers nothing but the expected pages and modals', () => {
+		expect(Object.keys(registry).sort()).toEqual([...EXPECTED, ...MODALS].map(([key]) => key).sort())
 	})
 
 	it.each(EXPECTED)('%s lazily loads its own view module', async (key, name) => {
