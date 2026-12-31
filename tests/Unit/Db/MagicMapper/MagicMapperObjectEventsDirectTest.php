@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\BackgroundJob\JobHandles;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\AfterCommitQueue;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectChange;
@@ -214,7 +215,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 			'db' => $db,
 		];
 		foreach ($values as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

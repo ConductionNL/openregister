@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IAppConfig;
 /**
  * The schema and row offset a sweep stopped at, kept in app config.
  *
- * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 final class TemporalSweepCursor {
 
@@ -70,7 +70,7 @@ final class TemporalSweepCursor {
 	 *
 	 * @return array{0: int, 1: int} The schema index and the row offset.
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function position(array $schemas): array {
 		$stored = $this->appConfig->getValueString(app: self::APP_ID, key: self::CONFIG_KEY, default: '');
@@ -95,7 +95,7 @@ final class TemporalSweepCursor {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function stopAt(Schema $schema, int $offset): void {
 		$this->appConfig->setValueString(app: self::APP_ID, key: self::CONFIG_KEY, value: $schema->getId() . ':' . $offset);
@@ -106,7 +106,7 @@ final class TemporalSweepCursor {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	public function clear(): void {
 		if ($this->appConfig->getValueString(app: self::APP_ID, key: self::CONFIG_KEY, default: '') !== '') {

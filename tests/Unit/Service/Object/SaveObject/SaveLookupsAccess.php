@@ -60,38 +60,19 @@ final class SaveLookupsAccess {
 	}//end get()
 
 	/**
-	 * The lookups of a save handler; a handler built without its constructor gets one of its own.
+	 * The lookups of a save handler; a handler built without its constructor and without a catalog gets empty lookups.
 	 *
 	 * @param SaveObject $handler The save handler.
 	 *
 	 * @return SaveLookups
 	 */
 	public static function of(SaveObject $handler): SaveLookups {
-		$schemaMapper = new ReflectionProperty(SaveObject::class, 'schemaMapper');
+		$catalog = new ReflectionProperty(SaveObject::class, 'catalog');
 		$lookups = new ReflectionProperty(SaveObject::class, 'lookups');
-		if ($schemaMapper->isInitialized($handler) === false && $lookups->getValue($handler) === null) {
-			$lookups->setValue($handler, self::withHandlersMappers(handler: $handler));
+		if ($catalog->isInitialized($handler) === false && $lookups->getValue($handler) === null) {
+			$lookups->setValue($handler, (new ReflectionClass(SaveLookups::class))->newInstanceWithoutConstructor());
 		}
 
 		return (new ReflectionMethod(SaveObject::class, 'lookups'))->invoke($handler);
 	}//end of()
-
-	/**
-	 * Lookups holding whichever mappers a constructorless handler was given.
-	 *
-	 * @param SaveObject $handler The save handler.
-	 *
-	 * @return SaveLookups
-	 */
-	private static function withHandlersMappers(SaveObject $handler): SaveLookups {
-		$built = (new ReflectionClass(SaveLookups::class))->newInstanceWithoutConstructor();
-		foreach (['schemaMapper', 'registerMapper'] as $name) {
-			$mapper = new ReflectionProperty(SaveObject::class, $name);
-			if ($mapper->isInitialized($handler) === true) {
-				(new ReflectionProperty(SaveLookups::class, $name))->setValue($built, $mapper->getValue($handler));
-			}
-		}
-
-		return $built;
-	}//end withHandlersMappers()
 }//end class

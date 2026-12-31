@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-4.1
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
  */
 
 declare(strict_types=1);

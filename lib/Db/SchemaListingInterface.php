@@ -1,7 +1,7 @@
 <?php
 
 /**
- * SchemaListingInterface: schema lists of SchemaMapper.
+ * SchemaListingInterface: schema lists of the schema mapper.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -21,6 +21,9 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
+
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 
 /**
  * Lists of schemas: filtered and paged, by id set, or by a configuration or archive key.
@@ -83,11 +86,25 @@ interface SchemaListingInterface {
 	 * @psalm-return                                  list<\OCA\OpenRegister\Db\Schema>
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   Flags control security filtering behavior
+	 *
+	 * @deprecated Since this release; removed in the next major. Call listSchemas() with SchemaSearchConditions and a SchemaPage instead.
 	 */
 	public function findAll(
 		?int $limit = null, ?int $offset = null, ?array $filters = [], ?array $searchConditions = [], ?array $searchParams = [],
 		?array $_extend = [], bool $_rbac = true, bool $_multitenancy = true
 	): array;
+
+	/**
+	 * The schemas of a listing; an unfiltered read of every row is answered once per request.
+	 *
+	 * @param SchemaSearchConditions $search The search conditions, ORed together, and their parameters.
+	 * @param SchemaPage             $page   The limit, offset and column filters, and whether the organisation filter applies.
+	 *
+	 * @return list<Schema>
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
+	 */
+	public function listSchemas(SchemaSearchConditions $search, SchemaPage $page): array;
 
 	/**
 	 * Every schema whose configuration carries a top-level key, without hydrating the rest.

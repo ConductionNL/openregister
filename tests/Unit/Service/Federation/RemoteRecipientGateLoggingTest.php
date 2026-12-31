@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\RemoteRecipientDenialInterface;
+use OCA\OpenRegister\Service\Federation\RecipientAct;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -72,7 +73,7 @@ class RemoteRecipientGateLoggingTest extends TestCase {
 
 		$gate = new RemoteRecipientGate(permissions: $permissions, schemas: $this->schemas(found: true), logger: $logger);
 
-		$this->assertTrue($gate->refuses(share: $this->share(), object: $this->object(), verb: 'update'));
+		$this->assertTrue($gate->refuses(share: $this->share(), act: new RecipientAct(object: $this->object(), verb: 'update')));
 	}//end testADenyIsLoggedWithItsVerbAndPrincipal()
 
 	/**
@@ -90,7 +91,7 @@ class RemoteRecipientGateLoggingTest extends TestCase {
 
 		$gate = new RemoteRecipientGate(permissions: $permissions, schemas: $this->schemas(found: true), logger: $logger);
 
-		$this->assertFalse($gate->refuses(share: $this->share(), object: $this->object(), verb: 'read'));
+		$this->assertFalse($gate->refuses(share: $this->share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
 	}//end testNoDenyLogsNothing()
 
 	/**
@@ -113,7 +114,7 @@ class RemoteRecipientGateLoggingTest extends TestCase {
 
 		$gate = new RemoteRecipientGate(permissions: $permissions, schemas: $this->schemas(found: false), logger: $logger);
 
-		$this->assertTrue($gate->refuses(share: $this->share(), object: $this->object(), verb: 'read'));
+		$this->assertTrue($gate->refuses(share: $this->share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
 	}//end testAnUnjudgedRecipientIsLoggedAsAWarning()
 
 	/**

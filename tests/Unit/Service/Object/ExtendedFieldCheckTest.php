@@ -70,4 +70,21 @@ class ExtendedFieldCheckTest extends TestCase {
 		$check->assertValid((object) ['properties' => 'tint']);
 		$this->addToAssertionCount(1);
 	}//end testSchemaWithoutPropertiesIsNotChecked()
+
+	public function testANonTextFormatOnARecurrenceOrImageUrlFieldIsIgnored(): void {
+		$check  = new ExtendedFieldCheck(object: ['repeat' => 'FREQ=WEEKLY;COUNT=3', 'photo' => ['url' => 'https://example.org/a.png']]);
+		$schema = (object) [
+			'properties' => [
+				'repeat' => ['type' => 'recurrence', 'format' => ['not', 'text']],
+				'photo'  => ['type' => 'image-url', 'format' => 7],
+			],
+		];
+
+		$check->assertValid($schema);
+		$this->addToAssertionCount(1);
+
+		$broken = new ExtendedFieldCheck(object: ['repeat' => 'FREQ=NEVERLY']);
+		$this->expectException(CustomValidationException::class);
+		$broken->assertValid((object) ['properties' => ['repeat' => ['type' => 'recurrence', 'format' => ['not', 'text']]]]);
+	}//end testANonTextFormatOnARecurrenceOrImageUrlFieldIsIgnored()
 }//end class

@@ -43,11 +43,10 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfImageBurner::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\OfficeMediaBurner::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRegionNotBurnableException::class)]
-#[UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionTools::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 final class BurnersAndFeedRenderingDirectTest extends TestCase {
 
 	/**

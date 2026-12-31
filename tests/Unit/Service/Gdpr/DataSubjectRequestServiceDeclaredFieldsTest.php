@@ -63,7 +63,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for discovery through schema-declared subject id fields.
  *
- * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex::class)]
@@ -86,11 +86,13 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectReadScope::class)]
 class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 
 	/**
@@ -312,6 +314,22 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 
 		$this->assertSame([[true, true]], $this->searchScopes);
 	}//end testEnrolmentsKeyedOnTheLearnerAreInTheAccessExport()
+
+	/**
+	 * A caller's scoping reaches the declared-field search as given, each flag in its own place.
+	 *
+	 * @return void
+	 */
+	public function testTheCallersScopingReachesTheDeclaredFieldSearch(): void {
+		$this->entityRows([]);
+		$enrolments = [$this->enrolment('e1')];
+		$this->objects(found: $enrolments, readable: $enrolments);
+
+		$this->service->findSubjectData(new SubjectQuery(subjectId: self::LEARNER, type: 'learnerId'), rbac: false, multitenancy: true);
+		$this->service->findSubjectData(new SubjectQuery(subjectId: self::LEARNER, type: 'learnerId'), rbac: true, multitenancy: false);
+
+		$this->assertSame([[false, true], [true, false]], $this->searchScopes);
+	}//end testTheCallersScopingReachesTheDeclaredFieldSearch()
 
 	/**
 	 * An object found by both sources is listed once, with both reasons.

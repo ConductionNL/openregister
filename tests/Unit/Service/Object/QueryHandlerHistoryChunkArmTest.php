@@ -63,7 +63,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ListQuery::class)]
 #[UsesClass(StatisticsScope::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchGuards::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 final class QueryHandlerHistoryChunkArmTest extends TestCase {
 
 	public function testAHistoryThatLeftNothingKeepsTheChunkArmToNoIds(): void {

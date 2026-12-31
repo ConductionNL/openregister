@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
+use OCA\OpenRegister\Service\RetentionClock;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -76,7 +77,9 @@ class ActionDateFollower {
 			return false;
 		}
 
-		$newDate = $this->calculator->calculate(object: $object, schema: $schema, retentionPeriod: $retentionPeriod);
+		$newDate = $this->calculator->calculate(
+			clock: new RetentionClock(object: $object, schema: $schema, retentionPeriod: $retentionPeriod)
+		);
 		return $this->applyRecalculatedDate(object: $object, newDate: $newDate);
 	}//end follow()
 

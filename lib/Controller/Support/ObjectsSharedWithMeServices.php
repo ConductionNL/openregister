@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The services of the shared-with-me API.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
  */
 final class ObjectsSharedWithMeServices {
 
@@ -67,7 +67,7 @@ final class ObjectsSharedWithMeServices {
 	 * @param SharedWithMeCaller  $caller  The caller and their grants.
 	 * @param SharedWithMeReading $reading The rows and the logger.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
 	 */
 	public function __construct(SharedWithMeCaller $caller, SharedWithMeReading $reading) {
 		$this->session = $caller->session;
