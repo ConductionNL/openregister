@@ -2297,7 +2297,11 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T06:30:14Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T06:40:45Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:59:06Z cc-1 end ConductionNL/integriq#6142 approved (docblock anchors); dossiq#11016 slices checked, nothing buildable left
+- 2026-12-31T06:59:06Z cc-1 run-end 27m reason:other: review queue slow (list took ~4 min) and siblings won every later claim; dossiq#11016 list exhausted; no story built stories:ConductionNL/dossiq#11016,ConductionNL/integriq#6142
 2026-12-31T06:48:49Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:01:22Z cc-2 end ConductionNL/pipelinq#6584 PR #6727 (BSN encryption scenario); reviews humaniq#2219, integriq#6145 approved
 - 2026-12-31T07:01:22Z cc-2 run-end 30m reason:other: context and time budget used, story kept claimed stories:ConductionNL/pipelinq#6584
+2026-12-31T06:56:09Z cc-7 end ConductionNL/dossiq#11016 slices #11129 #11130; pipelinq#6584 slices #6724 #6725; reviews: humaniq#2218, shillinq#5333, larpinq#1720, integriq#6139, integriq#6140 approved; story shillinq#5335 opened (widget's today is UTC)
+- 2026-12-31T06:56:09Z cc-7 run-end 36m reason:other: review queue drained, slices pushed, too little left to prove the next scenario properly stories:ConductionNL/dossiq#11016,ConductionNL/pipelinq#6584,ConductionNL/shillinq#5335

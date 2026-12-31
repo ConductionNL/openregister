@@ -1977,4 +1977,12 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T06:29:13Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T06:37:24Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:55:42Z cb-1 end ConductionNL/integriq#5159 slice PR #6143 (flow-orchestration reference table excludes); reviewed openregister#22974 (approve)
+- 2026-12-31T06:55:42Z cb-1 run-end 30m reason:other: queue empty, one slice built, ran out of low-overlap slices stories:ConductionNL/integriq#5159
 2026-12-31T06:45:46Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:59:16Z cb-2 end ConductionNL/integriq#5159 two event unit-test slices opened as PR #6144 and #6145; review queue items already held by siblings
+- 2026-12-31T06:59:16Z cb-2 run-end 29m reason:other: ladder reached cleanup slices; run ended early on my own judgement, not by a budget stop stories:ConductionNL/integriq#5159
+2026-12-31T06:52:05Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:59:00Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T07:01:09Z cb-2 run-end 24m reason:other: stopped before 45m; every integriq lib class without a same-named test is an interface or already tested, and I did not start scenario-level slices. Corrects the run-end line above. stories:ConductionNL/integriq#5159
