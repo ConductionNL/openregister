@@ -2229,6 +2229,7 @@ In an encrypted set, a property flagged for field-level encryption SHALL be writ
 - **WHEN** an administrator exports encrypted and loads the set into a second instance with the right passphrase
 - **THEN** reading the person on the second instance returns the `bsn` value
 - **AND** the stored value on the second instance is an envelope of the second instance's key
+- @e2e exclude the content of an export set and the stored value, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Exchange\EncryptedSerialisationTest::testTheRightPassphraseLoadsTheSetWithTheOpenedValue (the load hands the opened bsn to the import) and ProtectedFieldMovesHostTest::testTheLoadedValueIsStoredUnderTheSecondHostsKeyAndReadsBack (the write on the second host stores it as an envelope of that host's key, which that host reads back and the first cannot)
 
 #### Scenario: a plain set says what it left out
 
