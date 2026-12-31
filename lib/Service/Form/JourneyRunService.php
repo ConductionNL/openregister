@@ -317,15 +317,7 @@ class JourneyRunService {
 	 * @throws FormSubmitRefusedException 404 no such run; 401 or 403 as resolve().
 	 */
 	private function resolveForRun(string $journeyId, FormSubmitter $submitter): JourneyDefinition {
-		try {
-			return $this->resolve(journeyId: $journeyId, submitter: $submitter);
-		} catch (FormSubmitRefusedException $refused) {
-			if ($refused->getStatus() === 404) {
-				throw $this->noSuchRun();
-			}
-
-			throw $refused;
-		}
+		return $this->resume->missIsNoSuchRun(call: fn (): JourneyDefinition => $this->resolve(journeyId: $journeyId, submitter: $submitter));
 	}//end resolveForRun()
 
 	/**
