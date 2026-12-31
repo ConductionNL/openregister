@@ -39,19 +39,19 @@ use OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation;
 use OCA\OpenRegister\Db\RuleRunSummaryMapper;
 use OCA\OpenRegister\Service\PersonLinkRef;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ContactLinkMapper
- * @covers \OCA\OpenRegister\Db\EndpointLogMapper
- * @covers \OCA\OpenRegister\Db\RuleRunSummaryMapper
- * @uses   \OCA\OpenRegister\Db\ContactLink
- * @uses   \OCA\OpenRegister\Db\RuleRun
- * @uses   \OCA\OpenRegister\Db\RuleRunSummary
- * @uses   \OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\PersonLinkRef
- */
+#[CoversClass(\OCA\OpenRegister\Db\ContactLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EndpointLogMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RuleRunSummaryMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRunSummary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkRef::class)]
 final class SmallMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

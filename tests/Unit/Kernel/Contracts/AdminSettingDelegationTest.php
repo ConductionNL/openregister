@@ -20,13 +20,12 @@ use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCA\OpenRegister\Settings\OpenRegisterAdmin;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\Settings\IDelegatedSettings;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation::class)]
 class AdminSettingDelegationTest extends TestCase {
 
 	/**

@@ -54,8 +54,6 @@ use Psr\Log\LoggerInterface;
 /**
  * Pins every call a queued flush makes on the senders, the activity stream
  * and the history mapper, in order.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]

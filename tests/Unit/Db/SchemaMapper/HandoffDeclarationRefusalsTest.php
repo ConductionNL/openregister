@@ -26,28 +26,29 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\HandoffDeclarationRefusals;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The hand-off annotation and contract binding refuse a schema save as they did inside ExchangeAnnotationRefusals.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\HandoffDeclarationRefusals
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidator
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffKindBinding
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffKindContract
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffKindContracts
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffMappingChecks
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffSuccessUpdateChecks
- * @uses \OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\HandoffDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffKindBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffKindContract::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffKindContracts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffMappingChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffSuccessUpdateChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class HandoffDeclarationRefusalsTest extends TestCase {
 
 	/**

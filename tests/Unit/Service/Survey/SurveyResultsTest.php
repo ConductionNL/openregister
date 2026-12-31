@@ -19,22 +19,23 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Survey\SurveyRecords;
 use OCA\OpenRegister\Service\Survey\SurveyResults;
 use OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The survey's own rules, applied to what its records hold.
- *
- * @covers \OCA\OpenRegister\Service\Survey\SurveyResults
- * @uses \OCA\OpenRegister\Service\Survey\SurveyAnswerTable
- * @uses \OCA\OpenRegister\Service\Survey\SurveyExport
- * @uses \OCA\OpenRegister\Service\Survey\SurveyExportShaper
- * @uses \OCA\OpenRegister\Service\Survey\SurveyRecords
- * @uses \OCA\OpenRegister\Service\Survey\SurveyRules
- * @uses \OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Survey\SurveyPlace
  */
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyResults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyExportShaper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyPlace::class)]
 class SurveyResultsTest extends TestCase {
 
 	/**

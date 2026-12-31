@@ -21,11 +21,14 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\ObjectExportController;
+use OCA\OpenRegister\Controller\Support\ObjectExportCaller;
+use OCA\OpenRegister\Controller\Support\ObjectExportLookups;
+use OCA\OpenRegister\Controller\Support\ObjectExportServices;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
 use OCA\OpenRegister\Service\Export\ExportAuditRecorderInterface;
-use OCA\OpenRegister\Service\Export\ExportRightService;
+use OCA\OpenRegister\Service\Export\ExportRightServiceInterface;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -59,6 +62,9 @@ use OCA\OpenRegister\Service\Export\ExportCompletion;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportCompletion::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportScope::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportServices::class)]
 final class ObjectExportControllerTailTest extends TestCase {
 
 	public function testAPurposeCheckedJsonExportThatIsNotAListIsRecordedAsZeroRows(): void {
@@ -84,14 +90,14 @@ final class ObjectExportControllerTailTest extends TestCase {
 
 		$guard = $this->createMock(ReadPurposeCheckInterface::class);
 		$guard->expects($this->once())->method('enforce')->with($register, $schema);
-		$right = $this->createMock(ExportRightService::class);
+		$right = $this->createMock(ExportRightServiceInterface::class);
 		$right->method('refusalForFilteredList')->willReturn(null);
 		$recorder = $this->createMock(ExportAuditRecorderInterface::class);
 		$recorder->expects($this->once())->method('recordCompletion')->with(
 			$this->callback(static fn (ExportCompletion $completion): bool => $completion->rowCount === 0 && $completion->format === 'json'),
 			$this->anything()
 		);
-		$services = [ReadPurposeCheckInterface::class => $guard, ExportRightService::class => $right, ExportAuditRecorderInterface::class => $recorder];
+		$services = [ReadPurposeCheckInterface::class => $guard, ExportRightServiceInterface::class => $right, ExportAuditRecorderInterface::class => $recorder];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === ReadPurposeCheckInterface::class);
 		$container->method('get')->willReturnCallback(
@@ -107,7 +113,19 @@ final class ObjectExportControllerTailTest extends TestCase {
 		$export = $this->createMock(ExportService::class);
 		$export->expects($this->once())->method('exportToJson')->willReturn('"not a list"');
 
-		$controller = new ObjectExportController('openregister', $request, $session, $export, $container, $this->createMock(LoggerInterface::class));
+		$controller = new ObjectExportController(
+			request: $request,
+			services: new ObjectExportServices(
+				export: new ObjectExportCaller(
+					userSession: $session,
+					exportService: $export
+				),
+				lookup: new ObjectExportLookups(
+					container: $container,
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
+		);
 
 		$response = $controller->export('1', '2', $objects);
 

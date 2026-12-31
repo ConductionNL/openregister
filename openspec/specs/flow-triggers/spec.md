@@ -40,12 +40,14 @@ receive a marking carrier so it can execute.
 - **WHEN** the worker picks it up
 - **THEN** the run is failed with a reason that names the missing flow
 - **AND** it is not picked up again
+- @e2e exclude {the background worker has no screen of its own; asserted by phpunit:Service\Flow\FlowRunAdvancerResolutionGoldenTest::testAMissingFlowFailsTheRun (on both worker entries the run is stored as failed with the reason 'No app provides flow "f1"', and nothing is walked; FlowRunMapper claims only queued runs, so it is not picked up again) and phpunit:Service\Flow\FlowRunPassResolverTest::testAFlowNoAppProvidesFailsTheRun}
 
 #### Scenario: A run with no subject still executes
 
 - **GIVEN** a queued run without a subject
 - **WHEN** the worker picks it up
 - **THEN** the flow runs on a marking carrier
+- @e2e exclude {the background worker has no screen of its own; asserted by phpunit:Service\Flow\FlowRunAdvancerResolutionGoldenTest::testASubjectlessRunWalksOverABareHolder (on both worker entries a run without a subject is walked over an empty holder, and no object is resolved) and phpunit:Service\Flow\FlowRunPassResolverTest::testARunWithoutASubjectGetsAnEmptySubject}
 
 ### Requirement: An event queues a run for every wired flow (REQ-FT-003)
 
@@ -84,6 +86,7 @@ attributed to the acting user.
 - **WHEN** a user creates an object in that schema
 - **THEN** one run is queued carrying the object's uuid, register and schema
 - **AND** the run is attributed to that user
+- @e2e exclude {the run is queued by a listener and has no screen of its own; asserted by phpunit:Service\Flow\FlowTriggerIdSlugMatchTest::testCreatingAnObjectQueuesOneRunCarryingItAndItsCreator (one created object queues one run for the wired flow, with trigger object.created, the object's uuid, register and schema as its subject, and the signed-in user who created it)}
 
 queue-to-execute check
 

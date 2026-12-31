@@ -18,16 +18,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\NestedPathFilter;
 use OCA\OpenRegister\Db\MagicMapper\NestedPathTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins each condition and every value handed to the binder, in order, on both platforms.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
- * @uses \OCA\OpenRegister\Db\MagicMapper\NestedPathTarget
- * @uses \OCA\OpenRegister\Support\NullFilter
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NullFilter::class)]
 final class NestedPathFilterConditionsGoldenTest extends TestCase {
 
 	/**

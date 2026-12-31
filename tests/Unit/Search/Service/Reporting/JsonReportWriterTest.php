@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the document JsonReportWriter writes: its keys, its version and what a section carries.
- *
- * @covers \OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter::class)]
 final class JsonReportWriterTest extends TestCase {
 
 	/**
@@ -48,7 +48,7 @@ final class JsonReportWriterTest extends TestCase {
 	 */
 	public function testEverySectionIsWrittenInTheDocumentedShape(): void {
 		$sections = [
-			['widget' => ['title' => 'Total', 'subtitle' => '2026', 'type' => 'total'], 'data' => ['groups' => [['key' => 'Total', 'value' => 5]]]],
+			['widget' => ['key' => 'total', 'title' => 'Total', 'subtitle' => '2026', 'type' => 'total'], 'data' => ['groups' => [['key' => 'Total', 'value' => 5]]]],
 			['widget' => ['title' => 'Per channel', 'subtitle' => '2026', 'type' => 'grouped'], 'data' => [
 				'groups' => [['key' => 'mail', 'value' => 4]],
 				'table'  => ['columns' => ['channel', 'Cases'], 'rows' => [['mail', 4]]],
@@ -67,7 +67,7 @@ final class JsonReportWriterTest extends TestCase {
 			['Jaarcijfers 2026', 'Per kanaal', 'Gemeente Voorbeeld', '2026-12-25T10:00:00+00:00'],
 			[$document['title'], $document['description'], $document['organisation'], $document['generated']]
 		);
-		$this->assertSame(['title' => 'Total', 'period' => '2026', 'type' => 'total', 'groups' => [['key' => 'Total', 'value' => 5]]], $document['sections'][0]);
+		$this->assertSame(['key' => 'total', 'title' => 'Total', 'period' => '2026', 'type' => 'total', 'groups' => [['key' => 'Total', 'value' => 5]]], $document['sections'][0]);
 		$this->assertSame(['channel', 'Cases'], $document['sections'][1]['table']['columns']);
 		$this->assertArrayNotHasKey('metric', $document['sections'][1]);
 		$this->assertSame('%', $document['sections'][2]['metric']['unit']);
@@ -89,6 +89,26 @@ final class JsonReportWriterTest extends TestCase {
 
 		$this->assertSame('Annual figures', $document['title']);
 		$this->assertSame('', $document['description']);
-		$this->assertSame(['title' => 'Empty', 'period' => '', 'type' => 'total', 'groups' => []], $document['sections'][0]);
+		$this->assertSame(['key' => '', 'title' => 'Empty', 'period' => '', 'type' => 'total', 'groups' => []], $document['sections'][0]);
+	}
+
+	/**
+	 * A comparison block says which comparison it is; the block of the requested period does not.
+	 *
+	 * @return void
+	 */
+	public function testAComparisonBlockNamesItsComparison(): void {
+		$sections = [
+			['widget' => ['key' => 'result', 'title' => 'Result', 'subtitle' => '2026', 'type' => 'total'], 'data' => ['groups' => []]],
+			[
+				'widget' => ['key' => 'result', 'title' => 'Result', 'subtitle' => '2025', 'type' => 'total', 'comparison' => 'previous-year'],
+				'data'   => ['groups' => []],
+			],
+		];
+
+		$document = json_decode((new JsonReportWriter())->write($this->dashboard(), $sections), true, 512, JSON_THROW_ON_ERROR);
+
+		$this->assertArrayNotHasKey('comparison', $document['sections'][0]);
+		$this->assertSame('previous-year', $document['sections'][1]['comparison']);
 	}
 }

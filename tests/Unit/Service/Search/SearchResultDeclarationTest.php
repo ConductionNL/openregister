@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
  */
 
 declare(strict_types=1);
@@ -37,24 +37,28 @@ use OCA\OpenRegister\Service\Search\SearchResultDeclaration;
 use OCA\OpenRegister\Service\Search\SearchResultDeclarations;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for SearchResultDeclaration, SearchResultDeclarations and their use in the result formatter.
- *
- * @covers \OCA\OpenRegister\Service\Search\SearchResultDeclaration
- * @covers \OCA\OpenRegister\Service\Search\SearchResultDeclarations
- * @covers \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\MdiIconRenderer
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
- * @uses \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchResultDeclaration::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchResultDeclarations::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MdiIconRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 class SearchResultDeclarationTest extends TestCase {
 
 	/**
@@ -111,7 +115,7 @@ class SearchResultDeclarationTest extends TestCase {
 			$declarations = new SearchResultDeclarations($schemaMapper, $this->createMock(LoggerInterface::class));
 		}
 
-		return new ObjectSearchResultFormatter($urls, $deepLinks, $preview, $declarations);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview, $declarations);
 	}//end formatter()
 
 	/**
@@ -156,8 +160,8 @@ class SearchResultDeclarationTest extends TestCase {
 		self::assertSame([], SearchResultDeclaration::faults(['titleProperty' => 'identifier', 'orderDateProperty' => 'receivedAt'], $properties));
 		self::assertSame(
 			[
-				'x-openregister-search-result.sublineProperty ""onderwerp"" is not a property of this schema.',
-				'x-openregister-search-result.orderDateProperty "12" is not a property of this schema.',
+				'x-openregister-search-result.sublineProperty "onderwerp" is not a property of this schema.',
+				'x-openregister-search-result.orderDateProperty 12 is not a property of this schema.',
 			],
 			SearchResultDeclaration::faults(['titleProperty' => 'identifier', 'sublineProperty' => 'onderwerp', 'orderDateProperty' => 12], $properties)
 		);

@@ -21,6 +21,7 @@ use OCA\OpenRegister\Db\ApiCall\ApiCallPeriod;
 use DateTime;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use RuntimeException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
@@ -123,7 +124,7 @@ class ApiCallRecordMapperPeriodQueriesTest extends TestCase {
 	 * @return ApiCallKey
 	 */
 	private function key(): ApiCallKey {
-		return new ApiCallKey('leverancier', '/api/objects/{register}', 'POST', 'v1');
+		return new ApiCallKey('leverancier', new ApiCallRoute('/api/objects/{register}', 'POST'), 'v1');
 	}//end key()
 
 	/**

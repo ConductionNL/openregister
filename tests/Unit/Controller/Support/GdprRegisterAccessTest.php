@@ -31,16 +31,17 @@ use OCA\OpenRegister\Controller\Support\GdprRegisterAccess;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Who the caller is and whether the GDPR register treats them as admin.
- *
- * @covers \OCA\OpenRegister\Controller\Support\GdprRegisterAccess
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\GdprRegisterAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 class GdprRegisterAccessTest extends TestCase {
 	use AdminFollowsGroups;
 

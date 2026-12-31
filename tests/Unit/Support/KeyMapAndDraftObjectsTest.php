@@ -26,15 +26,14 @@ use OCA\OpenRegister\Service\EmailMessageRef;
 use OCA\OpenRegister\Service\Object\RelationMap;
 use OCA\OpenRegister\Service\Object\SearchReferenceKey;
 use OCA\OpenRegister\Service\Sharing\ShareGrantee;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SearchReferenceKey
- * @covers \OCA\OpenRegister\Service\Object\RelationMap
- * @covers \OCA\OpenRegister\Service\Sharing\ShareGrantee
- * @covers \OCA\OpenRegister\Service\EmailMessageRef
- * @covers \OCA\OpenRegister\Service\CardDraft
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchReferenceKey::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationMap::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\ShareGrantee::class)]
+#[CoversClass(\OCA\OpenRegister\Service\EmailMessageRef::class)]
+#[CoversClass(\OCA\OpenRegister\Service\CardDraft::class)]
 final class KeyMapAndDraftObjectsTest extends TestCase {
 
 	public function testATopLevelSingularKey(): void {

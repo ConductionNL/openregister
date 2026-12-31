@@ -27,15 +27,15 @@ use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\UploadSession;
 use OCA\OpenRegister\Db\UploadSessionMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\DraftVersionMapper
- * @covers \OCA\OpenRegister\Db\UploadSessionMapper
- * @uses \OCA\OpenRegister\Db\DraftVersion
- * @uses \OCA\OpenRegister\Db\UploadSession
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\DraftVersionMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\UploadSessionMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\UploadSession::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DraftVersionAndUploadSessionMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;

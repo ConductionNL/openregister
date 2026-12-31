@@ -25,16 +25,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Controller\Support\SourcePayload;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Create and update payloads of a source lose internal and immutable keys and never carry secrets.
- *
- * @covers \OCA\OpenRegister\Controller\Support\SourcePayload
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SourcePayload::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class SourcePayloadTest extends TestCase {
 	/**
 	 * The crypto under test or its double.
@@ -104,5 +107,24 @@ class SourcePayloadTest extends TestCase {
 
 		$this->assertArrayHasKey('databaseUrl', $result);
 		$this->assertSame('', $result['databaseUrl']);
+	}
+
+	public function testTheListQueryStripsPagingKeysFromTheFiltersAndKeepsTheLimit(): void {
+		$query = $this->payload->listQuery(
+			['_limit' => '20', '_offset' => '5', '_search' => 'x', '_route' => 'r', 'type' => 'api']
+		);
+
+		$this->assertSame(20, $query->limit);
+		$this->assertSame(5, $query->offset);
+		$this->assertSame(['type' => 'api'], $query->filters);
+	}
+
+	public function testThePageWinsOverTheOffsetAndNoLimitMeansUnbounded(): void {
+		$paged = $this->payload->listQuery(['_limit' => '10', '_page' => '3', '_offset' => '99']);
+		$this->assertSame(20, $paged->offset);
+
+		$unbounded = $this->payload->listQuery([]);
+		$this->assertSame(ListQuery::UNBOUNDED, $unbounded->limit);
+		$this->assertNull($unbounded->offset);
 	}
 }

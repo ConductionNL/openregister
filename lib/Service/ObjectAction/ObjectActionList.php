@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+ * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
  */
 
 declare(strict_types=1);
@@ -37,13 +37,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\IL10N;
 
 /**
  * Lists the actions on one object, and the actions offered on a selection.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+ * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
  */
 class ObjectActionList implements ObjectActionListInterface, RunnableActionsInterface {
 
@@ -52,13 +52,13 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @param ObjectActionCatalogue $catalogue   The declared actions and their inputs.
 	 * @param ObjectActionGate      $gate        The right and the precondition.
-	 * @param TransitionEngine      $transitions The lifecycle's available moves.
+	 * @param TransitionEngineInterface      $transitions The lifecycle's available moves.
 	 * @param IL10N                 $l10n        Reasons.
 	 */
 	public function __construct(
 		private readonly ObjectActionCatalogue $catalogue,
 		private readonly ObjectActionGate $gate,
-		private readonly TransitionEngine $transitions,
+		private readonly TransitionEngineInterface $transitions,
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
@@ -73,7 +73,7 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @throws NotAuthorizedException When the caller may not read the object.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
 	#[\Override]
 	public function forObject(ObjectEntity $object, Schema $schema): array {
@@ -206,7 +206,7 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @return list<array<string, mixed>> The entries.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	#[\Override]
 	public function forSelection(Schema $schema, int|string|null $register): array {
@@ -236,7 +236,7 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @return bool True when the caller may read it.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	#[\Override]
 	public function maySeeSelection(Schema $schema): bool {

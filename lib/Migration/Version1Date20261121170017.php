@@ -77,17 +77,41 @@ class Version1Date20261121170017 extends TargetedMigrationStep {
 			return $schema;
 		}
 
+		$this->addColumnIfMissing(schema: $schema, output: $output);
+		$this->addIndexIfMissing(schema: $schema, output: $output);
+
+		return $schema;
+	}//end changeTargetedSchema()
+
+	/**
+	 * Add the trigger column when the table lacks it.
+	 *
+	 * @param ISchemaWrapper $schema The schema, with the table.
+	 * @param IOutput        $output Output for the migration process.
+	 *
+	 * @return void
+	 */
+	private function addColumnIfMissing(ISchemaWrapper $schema, IOutput $output): void {
 		$table = $schema->getTable(self::TABLE);
 		if ($table->hasColumn(self::COLUMN) === false) {
 			$table->addColumn(self::COLUMN, Types::STRING, ['notnull' => false, 'length' => 36]);
 			$output->info('Added column '.self::COLUMN.' to '.self::TABLE);
 		}
+	}//end addColumnIfMissing()
 
+	/**
+	 * Add the index on the trigger column and action when it is missing and the action column is there.
+	 *
+	 * @param ISchemaWrapper $schema The schema, with the table.
+	 * @param IOutput        $output Output for the migration process.
+	 *
+	 * @return void
+	 */
+	private function addIndexIfMissing(ISchemaWrapper $schema, IOutput $output): void {
+		$table = $schema->getTable(self::TABLE);
 		if ($table->hasIndex(self::INDEX) === false && $table->hasColumn('action') === true) {
 			$table->addIndex([self::COLUMN, 'action'], self::INDEX);
 			$output->info('Added index '.self::INDEX.' on '.self::TABLE.' (trigger_object, action)');
 		}
-
-		return $schema;
-	}//end changeTargetedSchema()
+	}//end addIndexIfMissing()
 }//end class

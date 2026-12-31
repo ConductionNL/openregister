@@ -41,12 +41,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ShippedBaseline;
 
-use DateTime;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 /**
@@ -57,21 +52,21 @@ use Throwable;
  *
  * @spec openspec/specs/schema-import/spec.md
  */
-class ShippedConfigurationGuard {
+class ShippedConfigurationGuard implements ShippedConfigurationGuardInterface {
 
 	/**
 	 * The audit action a deliberate reset carries.
 	 *
 	 * @var string
 	 */
-	public const ACTION_RESET = 'configuration.baseline.reset';
+	public const ACTION_RESET = ShippedAuditTrail::ACTION_RESET;
 
 	/**
 	 * The audit action an accepted conflict carries.
 	 *
 	 * @var string
 	 */
-	public const ACTION_DECIDED = 'configuration.conflict.decided';
+	public const ACTION_DECIDED = ShippedAuditTrail::ACTION_DECIDED;
 
 	/**
 	 * The guard's answer, after the definition, when the guard could not run: unguarded and recording nothing.
@@ -102,19 +97,15 @@ class ShippedConfigurationGuard {
 	/**
 	 * Constructor.
 	 *
-	 * @param ShippedBaselineStore   $baselines  Where the shipped definitions are kept.
-	 * @param GuardedDescriptorMerge $merge      The per-part merge.
-	 * @param DivergenceComparator   $comparator The four states.
-	 * @param AuditTrailMapperInterface       $audit      The hash-chained trail.
-	 * @param IUserSession           $session    Who is acting.
-	 * @param LoggerInterface        $logger     The logger.
+	 * @param ShippedBaselineStore   $baselines Where the shipped definitions are kept.
+	 * @param GuardedDescriptorMerge $merge     The per-part merge; its comparator gives the four states.
+	 * @param ShippedAuditTrail      $trail     What the guard's acts put on the audit trail, and who acts.
+	 * @param LoggerInterface        $logger    The logger.
 	 */
 	public function __construct(
 		private readonly ShippedBaselineStore $baselines,
 		private readonly GuardedDescriptorMerge $merge,
-		private readonly DivergenceComparator $comparator,
-		private readonly AuditTrailMapperInterface $audit,
-		private readonly IUserSession $session,
+		private readonly ShippedAuditTrail $trail,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -141,11 +132,12 @@ class ShippedConfigurationGuard {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function guardUpgrade(SchemaUpgrade $upgrade, SchemaUpgradeOptions $options=new SchemaUpgradeOptions()): array {
 		$run = new SchemaUpgradeRun(upgrade: $upgrade, options: $options);
 		try {
 			$baseline = $this->baselines->read(subject: $this->baselines->schemaSubject(slug: $upgrade->slug));
-			if ($this->comparator->hasBaseline(baseline: ($baseline['definition'] ?? null)) === false) {
+			if ($this->merge->comparator->hasBaseline(baseline: ($baseline['definition'] ?? null)) === false) {
 				// Nothing to compare against: import as today, and record what
 				// the app shipped so the NEXT release can be guarded.
 				return $this->firstRelease(run: $run);
@@ -221,12 +213,10 @@ class ShippedConfigurationGuard {
 	private function recordMergeOutcome(SchemaUpgradeRun $run, array $result): void {
 		$upgrade = $run->upgrade;
 		$this->recordReplaced(upgrade: $upgrade, roots: $result['replacedLocal']);
-		$this->recordAppliedAuthorization(run: $run, result: $result);
+		$this->trail->recordAppliedAuthorization(run: $run, result: $result);
 		$this->recordBaseline(run: $run, definition: $result['baseline']);
 		$this->logKeptLocal(slug: $upgrade->slug, conflicts: $result['conflicts']);
-		foreach ($run->options->decisions as $path) {
-			$this->recordDecision(upgrade: $upgrade, decision: new UpstreamDecision(path: (string)$path));
-		}
+		$this->trail->recordUpstream(upgrade: $upgrade, paths: $run->options->decisions);
 	}//end recordMergeOutcome()
 
 	/**
@@ -310,16 +300,30 @@ class ShippedConfigurationGuard {
 			return $definition;
 		}
 
-		foreach ($definition['properties'] as $name => $property) {
+		$definition['properties'] = $this->propertiesKeepingLiveAuthorization(properties: $definition['properties'], liveProperties: $liveProperties);
+
+		return $definition;
+	}//end keepingLiveAuthorization()
+
+	/**
+	 * Incoming properties with each one the instance already holds carrying the instance's authorization block.
+	 *
+	 * @param array<string, mixed> $properties     The incoming properties.
+	 * @param array<string, mixed> $liveProperties The properties the instance runs.
+	 *
+	 * @return array<string, mixed> The properties to write.
+	 */
+	private function propertiesKeepingLiveAuthorization(array $properties, array $liveProperties): array {
+		foreach ($properties as $name => $property) {
 			if (is_array($property) === false || is_array($liveProperties[$name] ?? null) === false) {
 				continue;
 			}
 
-			$definition['properties'][$name] = $this->withAuthorizationOf(target: $property, live: $liveProperties[$name]);
+			$properties[$name] = $this->withAuthorizationOf(target: $property, live: $liveProperties[$name]);
 		}
 
-		return $definition;
-	}//end keepingLiveAuthorization()
+		return $properties;
+	}//end propertiesKeepingLiveAuthorization()
 
 	/**
 	 * A definition part carrying the `authorization` block of the instance's own part, or none when the instance has none.
@@ -341,48 +345,6 @@ class ShippedConfigurationGuard {
 	}//end withAuthorizationOf()
 
 	/**
-	 * Record, on the audit trail, the authorization blocks an upgrade took from the app because only the app changed them.
-	 *
-	 * An explicit decision is recorded by recordReplaced(); this is the other
-	 * way a block changes under an instance, and who widened access is what
-	 * the trail has to be able to answer. Roots already on the trail (replaced
-	 * locally, or an administrator's decision) are not recorded twice.
-	 *
-	 * @param SchemaUpgradeRun     $run    The upgrade in progress.
-	 * @param array<string, mixed> $result The merge result: `applied` and `replacedLocal`.
-	 *
-	 * @return void
-	 */
-	private function recordAppliedAuthorization(SchemaUpgradeRun $run, array $result): void {
-		$recorded = array_merge($result['replacedLocal'], $run->options->decisions);
-		foreach ($this->authorizationRoots(applied: $result['applied']) as $root) {
-			if (in_array($root, $recorded, true) === false) {
-				$this->recordDecision(upgrade: $run->upgrade, decision: new UpstreamDecision(path: $root, kind: 'applied-shipped'));
-			}
-		}
-	}//end recordAppliedAuthorization()
-
-	/**
-	 * The authorization block roots (schema or property level) the applied paths fall under.
-	 *
-	 * @param array<int, string> $applied The paths the merge took from upstream.
-	 *
-	 * @return array<int, string> Each root once, in first-seen order.
-	 */
-	private function authorizationRoots(array $applied): array {
-		$roots = [];
-		$sep = preg_quote(DescriptorParts::SEPARATOR, '/');
-		$pattern = '/^(authorization|properties' . $sep . '[^' . $sep . ']+' . $sep . 'authorization)(?:' . $sep . '|$)/';
-		foreach ($applied as $path) {
-			if (preg_match($pattern, (string)$path, $matches) === 1) {
-				$roots[$matches[1]] = true;
-			}
-		}
-
-		return array_map('strval', array_keys($roots));
-	}//end authorizationRoots()
-
-	/**
 	 * Record what an app shipped for a schema, with the release that shipped it.
 	 *
 	 * @param string            $slug    The schema slug.
@@ -392,6 +354,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function recordShippedSchema(string $slug, ShippedDefinition $shipped): bool {
 		return $this->baselines->record(subject: $this->baselines->schemaSubject(slug: $slug), shipped: $shipped);
 	}//end recordShippedSchema()
@@ -410,6 +373,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function recordShippedConflicts(string $slug, ShippedDefinition $conflicts): bool {
 		if (($conflicts->definition['conflicts'] ?? []) === [] && $this->baselines->readConflicts(slug: $slug) === null) {
 			return false;
@@ -417,27 +381,6 @@ class ShippedConfigurationGuard {
 
 		return $this->baselines->recordConflicts(slug: $slug, conflicts: $conflicts);
 	}//end recordShippedConflicts()
-
-	/**
-	 * Put an administrator's acceptance of a shipped definition on the trail: who, which part, from what, to what.
-	 *
-	 * @param string    $slug     The schema slug.
-	 * @param PartReset $accepted The part, the instance's definition and the accepted shipped one.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/schema-import/spec.md
-	 */
-	public function recordAcceptedConflict(string $slug, PartReset $accepted): void {
-		$changed = [
-			'schema' => $slug,
-			'path' => $accepted->path,
-			'decision' => 'accepted-shipped',
-			'from' => $accepted->from,
-			'to' => $accepted->to,
-		];
-		$this->record(action: self::ACTION_DECIDED, changed: $changed);
-	}//end recordAcceptedConflict()
 
 	/**
 	 * Record what an app shipped for a register, with the release that shipped it.
@@ -449,6 +392,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function recordShippedRegister(string $slug, ShippedDefinition $shipped): bool {
 		return $this->baselines->recordRegister(slug: $slug, shipped: $shipped);
 	}//end recordShippedRegister()
@@ -476,7 +420,7 @@ class ShippedConfigurationGuard {
 	public function divergenceFor(string $slug, array $live): array {
 		$baseline = $this->baselines->read(subject: $this->baselines->schemaSubject(slug: $slug));
 
-		if ($this->comparator->hasBaseline(baseline: ($baseline['definition'] ?? null)) === false) {
+		if ($this->merge->comparator->hasBaseline(baseline: ($baseline['definition'] ?? null)) === false) {
 			return self::NO_BASELINE_DIVERGENCE;
 		}
 
@@ -498,276 +442,11 @@ class ShippedConfigurationGuard {
 	 * @return array<int|string, mixed> The divergences.
 	 */
 	private function divergencesFrom(array $shipped, array $live): array {
-		return $this->comparator->report(
+		return $this->merge->comparator->report(
 			baseline: (new GuardedAnnotations())->seededBaseline(baseline: $shipped, live: $live),
 			live: $live
 		);
 	}//end divergencesFrom()
-
-	/**
-	 * What resetting one part to the shipped baseline would change.
-	 *
-	 * Reads nothing back into the schema: a reset shows its effect before it is
-	 * confirmed, which is the spec's second scenario, and a preview that wrote
-	 * would make the confirmation decorative.
-	 *
-	 * @param ResetRequest $request The schema, what it runs and the part to reset.
-	 *
-	 * @return array{applicable: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>} The preview.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md
-	 */
-	public function previewPartReset(ResetRequest $request): array {
-		$baseline = $this->baselines->read(subject: $this->baselines->schemaSubject(slug: $request->slug));
-
-		if ($this->comparator->hasBaseline(baseline: ($baseline['definition'] ?? null)) === false) {
-			return [
-				'applicable' => false,
-				'reason' => 'no shipped baseline is recorded for this schema, so there is nothing to go back to',
-				'from' => null,
-				'to' => null,
-				'definition' => $request->live,
-			];
-		}
-
-		$parts = new DescriptorParts();
-		$flat  = self::flatShippedAndLive(parts: $parts, shipped: $baseline['definition'], live: $request->live);
-
-		return ($this->resetRefusal(request: $request, flat: $flat) ?? $this->resetPreview(path: $request->path, flat: $flat, parts: $parts));
-	}//end previewPartReset()
-
-	/**
-	 * The shipped definition (seeded with the guarded annotations) and the live one, each flattened into parts.
-	 *
-	 * @param DescriptorParts      $parts   The flattener.
-	 * @param array<string, mixed> $shipped The recorded shipped definition.
-	 * @param array<string, mixed> $live    The live definition.
-	 *
-	 * @return array{shipped: array<string, mixed>, live: array<string, mixed>} The flattened parts.
-	 */
-	private static function flatShippedAndLive(DescriptorParts $parts, array $shipped, array $live): array {
-		return [
-			'shipped' => $parts->flatten(descriptor: (new GuardedAnnotations())->seededBaseline(baseline: $shipped, live: $live)),
-			'live' => $parts->flatten(descriptor: $live),
-		];
-	}//end flatShippedAndLive()
-
-	/**
-	 * Why one part cannot be reset, or null when it can.
-	 *
-	 * Both answers carry `applicable: false` AND a reason. A reset that simply
-	 * did nothing would look from the outside exactly like one that worked.
-	 *
-	 * @param ResetRequest                            $request The schema, what it runs and the part to reset.
-	 * @param array<string, array<string|int, mixed>> $flat    The flattened shipped and live parts.
-	 *
-	 * @return array{applicable: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>}|null The refusal, or null.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md
-	 */
-	private function resetRefusal(ResetRequest $request, array $flat): ?array {
-		return (self::unknownPartRefusal(request: $request, flat: $flat) ?? self::unchangedPartRefusal(request: $request, flat: $flat));
-	}//end resetRefusal()
-
-	/**
-	 * The refusal when the part is in neither the shipped baseline nor the live definition, or null.
-	 *
-	 * @param ResetRequest                            $request The part to reset and the live definition.
-	 * @param array<string, array<string|int, mixed>> $flat    The flattened shipped and live parts.
-	 *
-	 * @return array{applicable: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>}|null The refusal, or null.
-	 */
-	private static function unknownPartRefusal(ResetRequest $request, array $flat): ?array {
-		$path = $request->path;
-		if (array_key_exists($path, $flat['shipped']) === true || array_key_exists($path, $flat['live']) === true) {
-			return null;
-		}
-
-		return [
-			'applicable' => false,
-			'reason' => sprintf('"%s" is in neither the shipped baseline nor the live definition', $path),
-			'from' => null,
-			'to' => null,
-			'definition' => $request->live,
-		];
-	}//end unknownPartRefusal()
-
-	/**
-	 * The refusal when the live part already matches what was shipped, or null.
-	 *
-	 * @param ResetRequest                            $request The part to reset and the live definition.
-	 * @param array<string, array<string|int, mixed>> $flat    The flattened shipped and live parts.
-	 *
-	 * @return array{applicable: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>}|null The refusal, or null.
-	 */
-	private static function unchangedPartRefusal(ResetRequest $request, array $flat): ?array {
-		$path = $request->path;
-		if (array_key_exists($path, $flat['shipped']) === false || array_key_exists($path, $flat['live']) === false
-			|| (new DescriptorParts())->same(a: $flat['shipped'][$path], b: $flat['live'][$path]) === false
-		) {
-			return null;
-		}
-
-		return [
-			'applicable' => false,
-			'reason' => sprintf('"%s" already matches what was shipped', $path),
-			'from' => $flat['live'][$path],
-			'to' => $flat['shipped'][$path],
-			'definition' => $request->live,
-		];
-	}//end unchangedPartRefusal()
-
-	/**
-	 * What resetting one part would change it from, and to.
-	 *
-	 * @param string                                  $path  The part to reset.
-	 * @param array<string, array<string|int, mixed>> $flat  The flattened shipped and live parts.
-	 * @param DescriptorParts                         $parts The flattener, reused for the round trip.
-	 *
-	 * @return array{applicable: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>} The preview.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md
-	 */
-	private function resetPreview(string $path, array $flat, DescriptorParts $parts): array {
-		// A part that is absent reads as null, exactly as a part present with a null value.
-		return [
-			'applicable' => true,
-			'reason' => '',
-			'from' => ($flat['live'][$path] ?? null),
-			'to' => ($flat['shipped'][$path] ?? null),
-			'definition' => $parts->unflatten(parts: self::partsAfterReset(path: $path, flat: $flat)),
-		];
-	}//end resetPreview()
-
-	/**
-	 * The live parts with one part put back to what was shipped.
-	 *
-	 * @param string                                  $path The part to reset.
-	 * @param array<string, array<string|int, mixed>> $flat The flattened shipped and live parts.
-	 *
-	 * @return array<string|int, mixed> The parts after the reset.
-	 */
-	private static function partsAfterReset(string $path, array $flat): array {
-		$next = $flat['live'];
-		if (array_key_exists($path, $flat['shipped']) === false) {
-			// The part was added locally and was never shipped, so going back
-			// to the baseline means removing it.
-			unset($next[$path]);
-			return $next;
-		}
-
-		$next[$path] = $flat['shipped'][$path];
-		return $next;
-	}//end partsAfterReset()
-
-	/**
-	 * Reset one part to the shipped baseline, as a recorded act.
-	 *
-	 * 🔴 IT REFUSES WITHOUT AN ACTOR. A reset is a deliberate decision with
-	 * consequences for stored objects (D-4), so it is not something a repair
-	 * step or any unattended path does because it found a difference. No
-	 * session means no actor means no reset, and the refusal says which.
-	 *
-	 * `$record: false` leaves the audit row to the caller, which writes it with
-	 * recordPartReset() once the reset definition is stored. Recorded here, a write
-	 * that then fails leaves a trail naming a reset the instance never ran.
-	 *
-	 * @param string               $slug   The schema slug.
-	 * @param array<string, mixed> $live   What the instance runs.
-	 * @param string               $path   The part to reset.
-	 * @param bool                 $record False leaves the audit row to the caller.
-	 *
-	 * @return array{applied: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>} The outcome.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The default keeps every existing caller unchanged.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md
-	 * @spec openspec/specs/schema-import/spec.md
-	 */
-	public function resetToBaseline(string $slug, array $live, string $path, bool $record = true): array {
-		$user = $this->session->getUser();
-		if ($user === null) {
-			return self::refusedWithoutActor(live: $live);
-		}
-
-		$preview = $this->previewPartReset(request: new ResetRequest(slug: $slug, live: $live, path: $path));
-		if ($preview['applicable'] === false) {
-			return self::refusedReset(preview: $preview, live: $live);
-		}
-
-		if ($record === true) {
-			$this->recordPartReset(slug: $slug, reset: new PartReset(path: $path, from: $preview['from'], to: $preview['to']));
-		}
-
-		return self::appliedReset(preview: $preview);
-	}//end resetToBaseline()
-
-	/**
-	 * The outcome of a reset asked for without a signed-in actor.
-	 *
-	 * @param array<string, mixed> $live What the instance runs, left as it is.
-	 *
-	 * @return array{applied: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>}
-	 */
-	private static function refusedWithoutActor(array $live): array {
-		return [
-			'applied' => false,
-			'reason' => 'a reset needs an actor, and there is no session; it is never done by an unattended path',
-			'from' => null,
-			'to' => null,
-			'definition' => $live,
-		];
-	}//end refusedWithoutActor()
-
-	/**
-	 * The outcome of a reset whose preview is not applicable, carrying the preview's reason.
-	 *
-	 * @param array<string, mixed> $preview The preview of the reset.
-	 * @param array<string, mixed> $live    What the instance runs, left as it is.
-	 *
-	 * @return array{applied: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>}
-	 */
-	private static function refusedReset(array $preview, array $live): array {
-		return [
-			'applied' => false,
-			'reason' => $preview['reason'],
-			'from' => $preview['from'],
-			'to' => $preview['to'],
-			'definition' => $live,
-		];
-	}//end refusedReset()
-
-	/**
-	 * The outcome of an applied reset: the preview's change and its reset definition.
-	 *
-	 * @param array<string, mixed> $preview The applicable preview of the reset.
-	 *
-	 * @return array{applied: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>}
-	 */
-	private static function appliedReset(array $preview): array {
-		return [
-			'applied' => true,
-			'reason' => '',
-			'from' => $preview['from'],
-			'to' => $preview['to'],
-			'definition' => $preview['definition'],
-		];
-	}//end appliedReset()
-
-	/**
-	 * Put a reset on the trail: who, which schema, which part, from what, to what.
-	 *
-	 * @param string    $slug  The schema slug.
-	 * @param PartReset $reset The part that was reset, from what and to what.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/schema-import/spec.md
-	 */
-	public function recordPartReset(string $slug, PartReset $reset): void {
-		$changed = ['schema' => $slug, 'path' => $reset->path, 'from' => $reset->from, 'to' => $reset->to];
-		$this->record(action: self::ACTION_RESET, changed: $changed);
-	}//end recordPartReset()
 
 	/**
 	 * Record each authorization block an administrator's re-import replaced
@@ -778,76 +457,12 @@ class ShippedConfigurationGuard {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	private function recordReplaced(SchemaUpgrade $upgrade, array $roots): void {
 		$via = (string)$this->merge->decidedVia();
-		foreach ($roots as $root) {
-			$this->recordDecision(upgrade: $upgrade, decision: new UpstreamDecision(path: (string)$root, via: $via));
-		}
+		$this->trail->recordUpstream(upgrade: $upgrade, paths: $roots, via: $via);
 
 		$this->merge->noteReplaced(slug: $upgrade->slug, roots: $roots);
 	}//end recordReplaced()
-
-	/**
-	 * Record that a conflicting part was taken from upstream.
-	 *
-	 * @param SchemaUpgrade    $upgrade  The upgrade: the schema slug and the app.
-	 * @param UpstreamDecision $decision The part, the kind of decision and what decided it.
-	 *
-	 * @return void
-	 */
-	private function recordDecision(SchemaUpgrade $upgrade, UpstreamDecision $decision): void {
-		$changed = [
-			'schema' => $upgrade->slug,
-			'path' => $decision->path,
-			'app' => $upgrade->incoming->app,
-			'decision' => $decision->kind,
-		];
-		if ($decision->via !== '') {
-			$changed['via'] = $decision->via;
-		}
-
-		$this->record(action: self::ACTION_DECIDED, changed: $changed);
-	}//end recordDecision()
-
-	/**
-	 * One row on the trail. Never throws.
-	 *
-	 * @param string               $action  The action.
-	 * @param array<string, mixed> $changed What changed.
-	 *
-	 * @return void
-	 */
-	private function record(string $action, array $changed): void {
-		try {
-			$this->audit->insertAuditTrails(entries: [$this->auditRow(action: $action, changed: $changed)]);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'[ShippedConfigurationGuard] the act happened but was not recorded: ' . $e->getMessage()
-			);
-		}
-	}//end record()
-
-	/**
-	 * One audit row for an act, by the signed-in user or else the system.
-	 *
-	 * @param string               $action  The audit action.
-	 * @param array<string, mixed> $changed What the act changed.
-	 *
-	 * @return AuditTrail The row, not yet stored.
-	 */
-	private function auditRow(string $action, array $changed): AuditTrail {
-		$user = $this->session->getUser();
-
-		$row = new AuditTrail();
-		$row->setUuid(Uuid::v4()->toRfc4122());
-		$row->setAction($action);
-		$row->setUser($user?->getUID() ?? 'system');
-		$row->setUserName($user?->getDisplayName() ?? 'System');
-		$row->setChanged($changed);
-		$row->setCreated(new DateTime());
-
-		return $row;
-	}//end auditRow()
 }//end class

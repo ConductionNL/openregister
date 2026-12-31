@@ -29,17 +29,18 @@ use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\SecurityService;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersion
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiCapabilitiesServiceTest extends TestCase {
 
 	/**

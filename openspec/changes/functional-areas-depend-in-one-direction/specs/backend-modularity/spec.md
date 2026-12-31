@@ -31,6 +31,7 @@ areas therefore cannot pass through the Kernel.
 - **GIVEN** Processes calls a contract owned by Integrations
 - **WHEN** Integrations calls a contract owned by Processes
 - **THEN** the modularity check fails on the second call, because Integrations ranks below Processes
+- @e2e exclude a CI tool contract with no screen; covered by tools/sig/test_modularity_check.py::KernelContractOwnerTest::test_a_contract_counts_for_the_area_that_owns_it and ::KernelContractOwnerTest::test_a_hidden_cycle_through_the_kernel_fails_on_the_lower_call (python unittest, run green 2026-12-29)
 
 ### Requirement: The modularity numbers can only go down
 
@@ -50,6 +51,7 @@ gone MUST be reported, and the change that removes it SHOULD lower the baseline.
 - **GIVEN** a change that removes the last outside reference to a concrete class
 - **WHEN** the check runs
 - **THEN** it passes, reports the entry as gone, and `--write-baseline` records the lower numbers
+- @e2e exclude a CI tool contract with no screen; covered by tools/sig/test_modularity_check.py::LowerBaselineTest::test_a_refactor_that_lowers_a_number_passes_and_is_recorded (python unittest, run green 2026-12-29)
 
 ### Requirement: Two readings agree
 

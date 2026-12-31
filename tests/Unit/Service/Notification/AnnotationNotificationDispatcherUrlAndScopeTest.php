@@ -215,7 +215,7 @@ class AnnotationNotificationDispatcherUrlAndScopeTest extends TestCase {
 	#[DataProvider('sentProvider')]
 	public function testAnHttpWebhookUrlIsCalled(array $hook, array $data, string $url): void {
 		$client = $this->createMock(IClient::class);
-		$client->expects($this->once())->method('request')->with('POST', $url, $this->isType('array'));
+		$client->expects($this->once())->method('request')->with('POST', $url, $this->isArray());
 		$http = $this->createMock(IClientService::class);
 		$http->method('newClient')->willReturn($client);
 

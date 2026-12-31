@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Survivorship;
 /**
  * The tiers of one `x-openregister-survivorship` annotation, read once per run.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final readonly class SurvivorshipTierPolicy {
 
@@ -35,7 +35,7 @@ final readonly class SurvivorshipTierPolicy {
 	 * @param string             $discardTier Tier excluded from competing.
 	 * @param string             $anchorField Field holding the freshness anchor date.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function __construct(
 		public array $tierOrder,

@@ -38,6 +38,7 @@ A capacity suggestion SHALL NOT set `skipAnonymization` by itself. An occurrence
 - **GIVEN** the same suggestion
 - **WHEN** the reviewer confirms `public-office` in the review screen
 - **THEN** the name is released on anonymise, and the relation records capacity `public-office`, source `officials-register`, the reviewer and the moment
+- @e2e exclude {the review screen's confirm is a call to the capacity endpoint, and what it records has no screen of its own; asserted by phpunit:Controller\EntityRelationsCapacityTest::testConfirmingRecordsWhoAndWhen (confirming `public-office` records capacity `public-office`, source `officials-register`, the reviewer and the moment on the relation, and sets it to be skipped on anonymise)}
 
 ### Requirement: A person detection is checked against the organisation's own registers before it is proposed (REQ-DKP-003)
 
@@ -48,12 +49,14 @@ When `anonymisation.personRegister` names a source (an OpenRegister schema with 
 - **GIVEN** a persons register with "Fatima El-Amrani" and a detection of "fatima el amrani" at confidence 0.55
 - **WHEN** detection runs
 - **THEN** the relation is stored at confidence 0.75 with `personMatch.source` naming the register and no record id
+- @e2e exclude {a detection step with no screen of its own; asserted by phpunit:Service\Anonymisation\PersonRegisterMatcherTest::testAMatchRaisesConfidence ("fatima el amrani" at 0.55 is raised to 0.75 with `personMatch.source` naming the register) and phpunit:Service\Anonymisation\PersonRegisterMatcherTest::testTheRelationHoldsNoRecordIdentifier (no id or value of the matched record is kept)}
 
 #### Scenario: a street named after a person is flagged, not dropped
 
 - **GIVEN** a place register containing "Willem de Zwijgerlaan" and a PERSON candidate "Willem de Zwijger" in that street name
 - **WHEN** detection runs
 - **THEN** the candidate is stored with `uncertain: true` and still appears for the reviewer
+- @e2e exclude {a detection step with no screen of its own; asserted by phpunit:Service\Anonymisation\PersonRegisterMatcherTest::testAStreetMatchMarksUncertainAndKeepsTheCandidate ("Willem de Zwijger" inside a registered street name is kept with `uncertain: true`, its other fields unchanged)}
 
 #### Scenario: no register configured
 

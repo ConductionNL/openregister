@@ -31,22 +31,23 @@ use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetReader;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetWriter;
 use OCA\OpenRegister\Service\Exchange\ExportKeySealer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * `destructionCopyEncryption` off, when-key and required, with and without a usable export key.
- *
- * @covers \OCA\OpenRegister\Service\Archival\DestructionCopies
- * @covers \OCA\OpenRegister\Service\Archival\DestructionCopy
- * @uses \OCA\OpenRegister\Service\Archival\DestructionCopyTarget
- * @uses \OCA\OpenRegister\Service\Archival\DestructionCopyWriter
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetWriter
- * @uses \OCA\OpenRegister\Service\Exchange\ExportKeySealer
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetReader
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionCopies::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionCopy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionCopyTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionCopyWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\ExportKeySealer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class DestructionCopyEncryptionTest extends TestCase {
 
 	private const ORG = 'org-zuiddrecht';
@@ -126,7 +127,6 @@ class DestructionCopyEncryptionTest extends TestCase {
 
 		return new DestructionCopies(
 			settings: $settings,
-			writer: new DestructionCopyWriter(),
 			sealers: static fn (): ExportKeySealersInterface => $sealers,
 			organisation: $organisation
 		);
@@ -243,7 +243,6 @@ class DestructionCopyEncryptionTest extends TestCase {
 		);
 		$copies = new DestructionCopies(
 			settings: ['destructionCopyLocation' => $this->location, DestructionCopies::SETTING => 'when-key'],
-			writer: new DestructionCopyWriter(),
 			sealers: static fn (): ExportKeySealersInterface => $sealers,
 			organisation: self::ORG
 		);

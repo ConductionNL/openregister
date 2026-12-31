@@ -13,20 +13,20 @@ use OCA\OpenRegister\Service\Object\ObjectSourceQuery;
 use OCA\OpenRegister\Service\Object\ObjectSourceWindow;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSourceRead;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ObjectSourcePageReader
- * @covers \OCA\OpenRegister\Service\Object\ObjectSourceQuery
- * @covers \OCA\OpenRegister\Service\Object\ObjectSourceWindow
- * @uses   \OCA\OpenRegister\Service\ObjectSourceRead
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectSourcePageReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectSourceQuery::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectSourceWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSourceRead::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectSourcePagingTest extends TestCase {
 	public function testANegativeOffsetCountsAsZero(): void {
 		$this->assertSame(0, (new ObjectSourceWindow(['offset' => -5]))->offset);

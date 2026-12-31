@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\IUserSession;
  * Who calls the review-mark API: the signed-in person, and the session that
  * tells a person apart from an app-password login.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
  */
 final class RedactionReviewCaller {
 
@@ -41,7 +41,7 @@ final class RedactionReviewCaller {
 	 * @param IUserSession $userSession The signed-in person.
 	 * @param ISession     $session     The session, to tell an app-password login apart.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
 	 */
 	public function __construct(
 		public readonly IUserSession $userSession,

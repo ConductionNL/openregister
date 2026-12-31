@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -40,26 +40,46 @@ use Throwable;
  * Moments are Unix timestamps internally and ISO-8601 in UTC on the trail, so
  * the server's timezone never changes when a grant ends.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
  */
 final class BreakGlassTake {
 
 	/**
+	 * When it was taken.
+	 *
+	 * @var integer
+	 */
+	public readonly int $takenAt;
+
+	/**
+	 * When it ends by itself.
+	 *
+	 * @var integer
+	 */
+	public readonly int $until;
+
+	/**
+	 * When the first take of an unbroken run of takes began.
+	 *
+	 * @var integer
+	 */
+	public readonly int $chainStart;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string             $grantee    The user who took it.
-	 * @param array<int, string> $verbs      The verbs it carries.
-	 * @param int                $takenAt    When it was taken.
-	 * @param int                $until      When it ends by itself.
-	 * @param int                $chainStart When the first take of an unbroken run of takes began.
+	 * @param string             $grantee The user who took it.
+	 * @param array<int, string> $verbs   The verbs it carries.
+	 * @param BreakGlassMoments  $moments When it was taken, when it ends and when its run began.
 	 */
 	public function __construct(
 		public readonly string $grantee,
 		public readonly array $verbs,
-		public readonly int $takenAt,
-		public readonly int $until,
-		public readonly int $chainStart,
+		BreakGlassMoments $moments,
 	) {
+		$this->takenAt    = $moments->takenAt;
+		$this->until      = $moments->until;
+		$this->chainStart = $moments->chainStart;
 	}//end __construct()
 
 	/**
@@ -69,7 +89,7 @@ final class BreakGlassTake {
 	 *
 	 * @return bool True while it holds.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function holdsAt(int $now): bool {
 		return $this->takenAt <= $now && $now < $this->until;
@@ -83,7 +103,7 @@ final class BreakGlassTake {
 	 *
 	 * @return bool True when it holds and names the verb.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function grantsAt(string $verb, int $now): bool {
 		return $this->holdsAt(now: $now) === true && in_array($verb, $this->verbs, true) === true;
@@ -96,7 +116,7 @@ final class BreakGlassTake {
 	 *
 	 * @return array<string, mixed> The context.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function toContext(string $reason): array {
 		return [
@@ -116,9 +136,9 @@ final class BreakGlassTake {
 	 *
 	 * @return self|null The take.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
-	public static function fromContext(mixed $context): ?self {
+	public static function fromContext(mixed $context): self|null {
 		if (is_array($context) === false) {
 			return null;
 		}
@@ -133,9 +153,7 @@ final class BreakGlassTake {
 		return new self(
 			grantee: $grantee,
 			verbs: $verbs,
-			takenAt: $window['takenAt'],
-			until: $window['until'],
-			chainStart: $window['chainStart']
+			moments: new BreakGlassMoments(takenAt: $window['takenAt'], until: $window['until'], chainStart: $window['chainStart'])
 		);
 	}//end fromContext()
 
@@ -213,7 +231,7 @@ final class BreakGlassTake {
 	 *
 	 * @return string The moment.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public static function moment(int $timestamp): string {
 		return (new DateTimeImmutable('@' . $timestamp))->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM);

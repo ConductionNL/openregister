@@ -15,6 +15,7 @@ Removes the hardcoded `LinkedEntityService::TYPE_COLUMN_MAP` and `Schema::VALID_
 
 - **WHEN** the codebase is grep'd for `TYPE_COLUMN_MAP` or `VALID_LINKED_TYPES`
 - **THEN** zero matches MUST exist in OR core or `@conduction/nextcloud-vue`
+- @e2e exclude a code-structure and schema-validation guarantee with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Architecture\LinkedEntityTypeConstantsRemovedTest::testGrepConfirmsAbsence
 
 ### Requirement: Registry-Driven Behaviour Unchanged
 
@@ -25,6 +26,7 @@ All integration discovery and schema validation SHALL continue to function via `
 - **GIVEN** a schema with `configuration.linkedTypes: ["files", "notes"]`
 - **WHEN** the schema is saved after this change
 - **THEN** validation MUST succeed via `IntegrationRegistry::listIds()`
+- @e2e exclude a code-structure and schema-validation guarantee with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\SchemaLinkedTypesTest::testExistingSchemaWithLinkedTypesWorksUnchanged
 
 ### Requirement: Pre-Removal Grep Sweep
 

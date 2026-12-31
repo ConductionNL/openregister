@@ -36,27 +36,71 @@ use OCA\OpenRegister\Service\Sync\SourceService;
  * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 final class SourcesDomain {
+
+	/**
+	 * Resolves the transport for a source type
+	 *
+	 * @var SourceFetcherLookupInterface
+	 */
+	public readonly SourceFetcherLookupInterface $fetcherRegistry;
+
+	/**
+	 * Harvest pipeline orchestrator
+	 *
+	 * @var HarvestPipelineServiceInterface
+	 */
+	public readonly HarvestPipelineServiceInterface $pipeline;
+
+	/**
+	 * Validates and writes sources and their flows (null: raw mapper writes)
+	 *
+	 * @var SourceService|null
+	 */
+	public readonly ?SourceService $sourceService;
+
+	/**
+	 * Starts a scheduled source's flow on "sync now" (null: inline run)
+	 *
+	 * @var StoredFlowWriterInterface|null
+	 */
+	public readonly ?StoredFlowWriterInterface $flows;
+
+	/**
+	 * Opens read-only DBAL connections for database sources
+	 *
+	 * @var DbalConnectionsInterface
+	 */
+	public readonly DbalConnectionsInterface $connectionFactory;
+
+	/**
+	 * Introspects a database source into a virtual register
+	 *
+	 * @var DatabaseIntrospectionInterface
+	 */
+	public readonly DatabaseIntrospectionInterface $introspectionService;
+
+	/**
+	 * Previews a query-backed schema's SQL
+	 *
+	 * @var QueryPreviewInterface
+	 */
+	public readonly QueryPreviewInterface $queryPreview;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param SourceFetcherLookupInterface    $fetcherRegistry      Resolves the transport for a source type
-	 * @param HarvestPipelineServiceInterface $pipeline             Harvest pipeline orchestrator
-	 * @param DbalConnectionsInterface        $connectionFactory    Opens read-only DBAL connections for database sources
-	 * @param DatabaseIntrospectionInterface  $introspectionService Introspects a database source into a virtual register
-	 * @param QueryPreviewInterface           $queryPreview         Previews a query-backed schema's SQL
-	 * @param SourceService|null              $sourceService        Validates and writes sources and their flows (null: raw mapper writes)
-	 * @param StoredFlowWriterInterface|null  $flows                Starts a scheduled source's flow on "sync now" (null: inline run)
+	 * @param SourcesHarvesting $harvesting Fetches and writes sources
+	 * @param SourcesDatabase   $database   Reads database sources and previews their queries
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
-	public function __construct(
-		public readonly SourceFetcherLookupInterface $fetcherRegistry,
-		public readonly HarvestPipelineServiceInterface $pipeline,
-		public readonly DbalConnectionsInterface $connectionFactory,
-		public readonly DatabaseIntrospectionInterface $introspectionService,
-		public readonly QueryPreviewInterface $queryPreview,
-		public readonly ?SourceService $sourceService = null,
-		public readonly ?StoredFlowWriterInterface $flows = null,
-	) {
+	public function __construct(SourcesHarvesting $harvesting, SourcesDatabase $database) {
+		$this->fetcherRegistry      = $harvesting->fetching->fetcherRegistry;
+		$this->pipeline             = $harvesting->fetching->pipeline;
+		$this->sourceService        = $harvesting->writing->sourceService;
+		$this->flows                = $harvesting->writing->flows;
+		$this->connectionFactory    = $database->reading->connectionFactory;
+		$this->introspectionService = $database->reading->introspectionService;
+		$this->queryPreview         = $database->queryPreview;
 	}//end __construct()
 }//end class

@@ -14,20 +14,22 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsStore;
 use OCA\OpenRegister\Service\Hardening\HardeningPosture;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
+use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Service\Hardening\HardeningReportService;
 use OCA\OpenRegister\Service\Hardening\PlatformSecurityReader;
@@ -35,19 +37,17 @@ use OCA\OpenRegister\Service\Hardening\ThrottledSurfaces;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningReportService
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningControl
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningPolicy
- * @uses \OCA\OpenRegister\Service\Hardening\AddressAllowlist
- * @uses \OCA\OpenRegister\Service\Hardening\ThrottledSurfaces
- * @uses \OCA\OpenRegister\Service\Hardening\FloorRule
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningControlLabel
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningPosture
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningReading
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningSettingsStore
- * @uses \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningReportService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningControl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\AddressAllowlist::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\ThrottledSurfaces::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\FloorRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningSettingsStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class)]
 class HardeningReportServiceTest extends TestCase {
 
 	/**
@@ -87,7 +87,7 @@ class HardeningReportServiceTest extends TestCase {
 			]
 		);
 
-		$capabilities = $this->createMock(ApiCapabilitiesService::class);
+		$capabilities = $this->createMock(UploadCeilingInterface::class);
 		$capabilities->method('uploadCeilingBytes')->willReturn($upload);
 
 		return new HardeningReportService(
@@ -197,7 +197,7 @@ class HardeningReportServiceTest extends TestCase {
 	/**
 	 * Each surface's address allowlist is reported, an unbound one as an empty list.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function testTheAddressAllowlistsAreReported(): void {
 		$report = $this->service(stored: ['hardening_admin_addresses' => '192.0.2.0/24,2001:db8::/32'])->report();

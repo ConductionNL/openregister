@@ -20,14 +20,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FlowDefinitionMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden hash lookup of flow definitions.
- *
- * @covers \OCA\OpenRegister\Db\FlowDefinitionMapper
- * @uses \OCA\OpenRegister\Db\FlowDefinition
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowDefinitionMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowDefinition::class)]
 final class FlowDefinitionMapperByHashGoldenTest extends TestCase {
 	use RecordsQueries;
 

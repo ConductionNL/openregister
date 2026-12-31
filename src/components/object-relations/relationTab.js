@@ -1,4 +1,4 @@
-/**
+/*!
  * What the relation tabs of an object share: the object they are bound to,
  * their failure state and their reload when the object changes.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { objectKey } from '../../store/modules/object-relations/relationCache.js'

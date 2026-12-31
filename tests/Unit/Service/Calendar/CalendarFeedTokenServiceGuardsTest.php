@@ -29,16 +29,16 @@ use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService
- * @uses   \OCA\OpenRegister\Db\CalendarFeedToken
- * @uses \OCA\OpenRegister\Service\Calendar\FeedTokenMint
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CalendarFeedToken::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\FeedTokenMint::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CalendarFeedTokenServiceGuardsTest extends TestCase
 {
     /** @var CalendarFeedTokenMapperInterface&MockObject */

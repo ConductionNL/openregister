@@ -29,17 +29,18 @@ use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A share the caller may not grant or revoke is answered 403.
- *
- * @covers \OCA\OpenRegister\Controller\FederationController
- * @uses \OCA\OpenRegister\Controller\Support\FederationControllerServices
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FederationController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class FederationControllerShareRightsTest extends TestCase {
 
 	private function controller(FederationShareService $service): FederationController {

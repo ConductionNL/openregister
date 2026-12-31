@@ -23,12 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Files\Service\TextSplitPass;
 use OCA\OpenRegister\Search\Service\DashboardScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\DashboardScope
- * @covers \OCA\OpenRegister\Files\Service\TextSplitPass
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\DashboardScope::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextSplitPass::class)]
 final class ScopeAndSplitObjectsTest extends TestCase {
 
 	public function testAnOpenScopeContainsEverything(): void {

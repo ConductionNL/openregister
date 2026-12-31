@@ -30,21 +30,22 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
-use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\PersonDetectionSourcesInterface;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
 use OCA\OpenRegister\Service\Anonymisation\PersonCapacity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * PersonCapacity::forBatch and RbacAccessCall.
- *
- * @covers \OCA\OpenRegister\Service\Anonymisation\PersonCapacity
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @uses   \OCA\OpenRegister\Service\Anonymisation\CapacitySuggester
- * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\PersonCapacity::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\CapacitySuggester::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PersonCapacityAndAccessCallTest extends TestCase {
 
 	public function testWithoutSettingsOrOfficialsANameWithoutRoleWordsIsUnknown(): void {
@@ -58,7 +59,7 @@ class PersonCapacityAndAccessCallTest extends TestCase {
 
 	public function testTheOfficialsFromTheConfiguredSourceDecideFirst(): void {
 		$source   = ['register' => 'medewerkers', 'schema' => 'functionaris'];
-		$settings = $this->createMock(RedactionSettingsInterface::class);
+		$settings = $this->createMock(PersonDetectionSourcesInterface::class);
 		$settings->method('capacityPolicy')->willReturn(CapacityPolicy::fromStored(stored: null));
 		$settings->method('officialsSource')->willReturn($source);
 		$officials = $this->createMock(OfficialsDirectory::class);
