@@ -2280,8 +2280,19 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T09:02:57Z cc-1 run-end 29m reason:other: five learniq slices open, ended by the clock the sandbox shows stories:ConductionNL/learniq#3614
 - 2026-12-31T09:07:40Z cc-5 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T09:43:47Z cc-5 end ConductionNL/pipelinq#6584 slice AppointmentIcs test PR pipelinq#6735; fixed the conflict of openregister#22803 (FIXED); approved keepiq#3196, thematiq#4550/4551/4552/4562, stackiq#3710/3711, openregister#23049/23051/23059, pipelinq#6734; fixed thematiq#4468 conflict (FIXED)
+- 2026-12-31T09:43:47Z cc-5 run-end 42m reason:other: review queue emptied and the next stories needed a stack or a repo outside this session; ended by the clock stories:ConductionNL/pipelinq#6584
 2026-12-31T09:16:32Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:38:46Z cc-6 end ConductionNL/learniq#3614 seven coverage slice PRs (#4500-#4506) into feature/test-coverage
+- 2026-12-31T09:38:46Z cc-6 run-end 24m reason:other: coverage slices done, review queue held by siblings stories:ConductionNL/learniq#3614
 2026-12-31T09:23:26Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:06:02Z cc-7 end ConductionNL/thematiq#4558 11 reviews: 9 approvals, nextcloud-vue#3815 conflict fixed and handed back, openregister#23062 changes (superseded by #23047); opened thematiq#4560
+- 2026-12-31T10:06:02Z cc-7 run-end 44m reason:other: 45 minutes used, reviewing the whole run stories:ConductionNL/thematiq#4558,ConductionNL/nextcloud-vue#3815,ConductionNL/openregister#23056,ConductionNL/thematiq#4542,ConductionNL/openregister#23060,ConductionNL/thematiq#4561,ConductionNL/openregister#23062,ConductionNL/openregister#23063,ConductionNL/larpinq#1723,ConductionNL/openregister#23067,ConductionNL/openregister#23070,ConductionNL/openregister#23069,ConductionNL/thematiq#4578,ConductionNL/thematiq#4560
 - 2026-12-31T09:23:54Z cc-3 run-end 36m reason:other: time used, slices and conflict reviews done, next slice open stories:ConductionNL/learniq#3614,ConductionNL/launchpad#4672,ConductionNL/integriq#5385(not worked)
 2026-12-31T09:30:05Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:40:36Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:48:34Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:55:28Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
