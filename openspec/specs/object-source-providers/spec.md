@@ -110,6 +110,7 @@ storage.
 - **GIVEN** the acting user has VTODOs in a calendar selected by the provider config
 - **WHEN** `findAll()` runs for a schema bound to `caldav-vtodo`
 - **THEN** each VTODO appears as a virtual object with title/assignee/dueDate/status mapped from the VTODO.
+- @e2e exclude a provider read with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\CalDavVtodoObjectSourceProviderTest::testFindAllMapsVtodos (title, status and dueDate mapped from the VTODO, the uid as uuid) and ::testNonCoreFieldsRoundTrip (the assignee read back from the VTODO)
 
 #### Scenario: Provider disabled when Tasks/Calendar absent
 - **GIVEN** the Calendar/Tasks capability is unavailable
