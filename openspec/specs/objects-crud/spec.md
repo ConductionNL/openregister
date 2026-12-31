@@ -484,6 +484,7 @@ Open Register SHALL serialise upserts that carry the same register, schema, cons
 - **WHEN** twelve signed-in workers post that key with `_upsertOn=zaaksleutel` at the same moment
 - **THEN** one response is 201 and every other response is 200, or 503 with a `Retry-After` header
 - **AND** `zaak` holds exactly one record with that key
+- @e2e exclude backend upsert contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\UpsertOnKeyTwelveWorkersTest::testTwelveWorkersWithOneNewKeyCreateOnceAndUpdateTheRest (twelve upserts of one new key under the exclusive key lock: one create, eleven updates, one record; it runs the calls in turn, not in parallel) and Controller\ObjectsControllerUpsertOnKeyTest::testAKeyAnotherCallHoldsIs503WithRetryAfter (a call that cannot take the lock is 503 with Retry-After)
 
 #### Scenario: a worker that cannot have the key in time is told when to retry
 
