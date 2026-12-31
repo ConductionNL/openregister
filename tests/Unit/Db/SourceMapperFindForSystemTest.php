@@ -40,7 +40,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\SourceMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SourceMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]

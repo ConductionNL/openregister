@@ -27,7 +27,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\OasNames::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\OasPropertySanitizer::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\OasRbacAnnotator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\EffectiveAuthorization::class)]

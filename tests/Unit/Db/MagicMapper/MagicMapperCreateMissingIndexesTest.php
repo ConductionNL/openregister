@@ -38,7 +38,6 @@ use Psr\Log\NullLogger;
 use ReflectionProperty;
 
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]

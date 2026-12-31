@@ -59,7 +59,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * `buildRbacPredicateForAlias()`.
  */
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacResolvers::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]

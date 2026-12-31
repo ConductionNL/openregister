@@ -27,11 +27,9 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\WebhookLogMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Db\WebhookLogMapper::class)]
 final class WebhookLogMapperPendingRetriesTest extends TestCase {
 
 	/**
