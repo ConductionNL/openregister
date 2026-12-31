@@ -120,6 +120,7 @@ An organisation whose tenancy ended can carry a legal duty to keep its records, 
 - **THEN** the API MUST return HTTP 409 Conflict
 
 #### Scenario: Retention ends through deprovisioning
+@e2e exclude a state transition of TenantLifecycleService with no screen of its own; asserted by PHPUnit `tests/Unit/Service/TenantLifecycleServiceTest.php::testDeprovisioningARetainedOrganisationStartsTheDeletionClock` (status becomes deprovisioning, deprovisionedAt is set, the retention start stays) and `testValidTransitions` (deprovisioning leads on to archived)
 - **WHEN** an administrator deprovisions a `retained` Organisation after its retention period
 - **THEN** the Organisation status MUST transition to `deprovisioning` and `deprovisionedAt` MUST be set
 - **AND** it MUST then follow the ordinary path to `archived` and, after the retention window, to purge
