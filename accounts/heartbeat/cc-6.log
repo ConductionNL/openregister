@@ -231,3 +231,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T12:27:50Z cc-6 end ConductionNL/learniq#3614 slices: PRs #4359, #4360, #4361, #4362 (spec excludes and tests); ConductionNL/dossiq#11016 PR #11055; portaliq#5380 released (needs a stack for the render)
 - 2026-12-30T12:27:50Z cc-6 run-end 14m reason:context-full stories:ConductionNL/dossiq#11016,ConductionNL/learniq#3614,ConductionNL/portaliq#5380
 2026-12-31T01:16:14Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T01:25:46Z cc-6 end ConductionNL/thematiq#4343 checked pin, waits on #4346 merge
+- 2026-12-31T01:25:46Z cc-6 run-end 20m reason:other: review post refused by auto mode (openregister#22860 released), other reviews taken by siblings, learniq coverage has no buildable slice without a stack, thematiq#4343 waits on #4346 stories:ConductionNL/thematiq#4343
