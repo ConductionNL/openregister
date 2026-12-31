@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Creates the audit tombstones table, one hash-chained row per purged audit entry, only when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261208230000
  */
 final class Version1Date20261208230000Test extends TestCase {
 	use SchemaTableMockTrait;

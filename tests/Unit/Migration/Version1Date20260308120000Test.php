@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable mapping reference to the webhooks table, once.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260308120000
  */
 final class Version1Date20260308120000Test extends TestCase {
 	use SchemaTableMockTrait;
