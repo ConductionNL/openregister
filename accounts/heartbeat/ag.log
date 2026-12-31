@@ -1312,3 +1312,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T07:51:07Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T07:59:01Z ag-4 end ConductionNL/shillinq#5115 PRs #5344 stock-move guards and #5345 reorder rule reference
 - 2026-12-31T07:59:01Z ag-4 run-end 15m reason:other: four coverage PRs opened, remaining slices were held by siblings or already covered; context kept lean stories:ConductionNL/shillinq#5115,ConductionNL/pipelinq#6585
+2026-12-31T07:56:06Z ag-7 end ConductionNL/openregister#21505 four PRs into feature/refactoring (#22995 #22997 #22998 #23008) toward a green promotion PHPUnit run; 9 reviews approved
+- 2026-12-31T07:56:06Z ag-7 run-end 53m reason:other: time used stories:ConductionNL/openregister#21505,ConductionNL/thematiq#4343,ConductionNL/shillinq#5110,ConductionNL/shillinq#5112,ConductionNL/openregister#22276
+2026-12-31T07:57:11Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
