@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 75140,
+	'jsonSize' => 75327,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -389,6 +389,7 @@ return [
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextMappers' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextMappers', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextPlatform' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\RunObjectLockMapperInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RunObjectLockMapperInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\LanguageServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\LanguageServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\Verwerkingsactiviteit' => ['class' => 'OCA\\OpenRegister\\Db\\ProcessingActivity', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper' => ['class' => 'OCA\\OpenRegister\\Db\\ProcessingActivityMapper', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Operations\\JobRunStart' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunStart', 'eager' => false, 'service' => true],
