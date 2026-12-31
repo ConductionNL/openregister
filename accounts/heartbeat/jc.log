@@ -2276,3 +2276,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T16:57:16Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2026-12-31T17:00:57Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2026-12-31T17:08:43Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T17:45:29Z jc-7 end ConductionNL/openregister#21082 FIXED: merged main, fixed the stale nomination-desk test and the absent-classification removal, handed back to dd-6
+2026-12-31T17:45:29Z jc-7 end ConductionNL/openregister#21788 conflict resolved on the branch (3c2833bb5d) but the PR was closed as superseded meanwhile; comment names the 173-file delta left, unclaimed
+- 2026-12-31T17:45:29Z jc-7 run-end 39m reason:other: review queue empty (remaining conflict PRs closed) stories:ConductionNL/openregister#21082,ConductionNL/openregister#21788
