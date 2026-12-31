@@ -3107,3 +3107,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T13:19:20Z bb-4 run-end 25m reason:other: auto mode refused the APPROVE post (review-pr marker line without a full skill run); CHANGES posted on openregister#21199, pipelinq#6754 unclaimed stories:none
 - 2026-12-31T13:15:00Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T13:25:30Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T13:38:41Z bb-7 end ConductionNL/openregister#23080 AdoptionRollback slice pushed (88ed2bd1), tests and PR next; approved keepiq#3216; thematiq#4061 QUESTION and released
+- 2026-12-31T13:38:41Z bb-7 run-end 13m reason:other: 45 minutes used stories:ConductionNL/openregister#23080,ConductionNL/thematiq#4061,ConductionNL/keepiq#3216
