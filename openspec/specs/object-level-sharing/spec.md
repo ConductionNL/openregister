@@ -32,7 +32,7 @@ only and SHALL NEVER be a tenant discriminator.
 - **WHEN** an owner invites a user on one private object
 - **THEN** that user can read that object
 - **AND** other objects of the same schema remain inaccessible to them
-- @e2e exclude covered by tests/Unit/Service/Rbac/ObjectScopeInvitedReachTest.php::testAnInvitedUserReachesOneObjectAndNotItsSiblings (phpunit; the private scope's reachable-row predicate, run on three private objects of one schema with an invitation on one, returns that one and neither sibling)
+- @e2e exclude covered by tests/Unit/Service/Rbac/ObjectScopeInvitedReachTest.php::testAnInvitedUserReachesOneObjectAndNotItsSiblings (phpunit; the private scope's reachable-row predicate, run on three private objects of one schema with an invitation on one, returns that one and neither sibling; and tests/Unit/Service/Rbac/ObjectGrantResolverGoldenTest.php::testAnInvitedUserReachesOneObjectAndNotItsSiblings in the grant resolver, where one read share on one object folder admits that object, and the sibling objects with folders but no share for the user are refused)
 
 #### Scenario: A recipient cannot re-share
 
