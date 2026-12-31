@@ -116,10 +116,7 @@ final class DomainRetentionFloor {
 		try {
 			AdministrativeRetentionInterval::of(period: trim($value));
 		} catch (Throwable) {
-			$this->logger?->debug(
-				'[DomainRetentionFloor] The stored floor is not an ISO 8601 duration, so the default applies',
-				['key' => self::CONFIG_KEY]
-			);
+			$this->logger?->debug('[DomainRetentionFloor] The stored floor is not an ISO 8601 duration; the default applies', ['key' => self::CONFIG_KEY]);
 			return null;
 		}
 

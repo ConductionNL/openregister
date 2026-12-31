@@ -15,7 +15,10 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
+use OCA\OpenRegister\Service\Audit\AuditSettings;
 use OCA\OpenRegister\Service\Audit\DomainRetentionFloor;
+use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
+use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
 use OCA\OpenRegister\Service\Settings\AuditSettingsSection;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -30,6 +33,16 @@ class AuditSettingsSectionTest extends TestCase {
 	/** @var IAppConfig&MockObject */
 	private IAppConfig $appConfig;
 
+	/**
+	 * A section over the real audit module, as it is wired in the app.
+	 */
+	private function section(): AuditSettingsSection {
+		return new AuditSettingsSection(
+			appConfig: $this->appConfig,
+			auditSettings: new AuditSettings($this->createMock(SecuritySettingAnnouncer::class), new SecuritySettingRegistry($this->appConfig))
+		);
+	}
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->appConfig = $this->createMock(IAppConfig::class);
@@ -42,10 +55,7 @@ class AuditSettingsSectionTest extends TestCase {
 			[AppIdentity::APP_ID, DomainRetentionFloor::CONFIG_KEY, '', false, ''],
 			[AppIdentity::APP_ID, DomainRetentionFloor::REASON_KEY, '', false, ''],
 		]);
-		$audit = $this->createMock(AuditSettingsInterface::class);
-		$audit->expects($this->once())->method('readEventGroups')->with('["auditors"]')->willReturn(['auditors']);
-
-		$read = (new AuditSettingsSection(appConfig: $this->appConfig, auditSettings: $audit))->read();
+		$read = $this->section()->read();
 
 		$this->assertSame(
 			[
@@ -117,7 +127,7 @@ class AuditSettingsSectionTest extends TestCase {
 			}
 		);
 
-		$read = (new AuditSettingsSection(appConfig: $this->appConfig))->read();
+		$read = ($this->section())->read();
 
 		$this->assertSame('P5Y', $read['domainRetentionFloor']);
 		$this->assertSame('Privacy review 2026', $read['domainRetentionFloorReason']);
@@ -131,7 +141,7 @@ class AuditSettingsSectionTest extends TestCase {
 				return true;
 			}
 		);
-		$section = new AuditSettingsSection(appConfig: $this->appConfig);
+		$section = $this->section();
 
 		$floor = $section->submittedFloor(audit: ['domainRetentionFloor' => ' P5Y ', 'domainRetentionFloorReason' => ' Privacy review ']);
 		$section->storeFloor(floor: $floor);
@@ -145,7 +155,7 @@ class AuditSettingsSectionTest extends TestCase {
 
 	public function testALoweredFloorWithoutAReasonIsRefusedAndNothingIsStored(): void {
 		$this->appConfig->expects($this->never())->method('setValueString');
-		$section = new AuditSettingsSection(appConfig: $this->appConfig);
+		$section = $this->section();
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('needs a reason');
@@ -153,14 +163,14 @@ class AuditSettingsSectionTest extends TestCase {
 	}
 
 	public function testAFloorAtTheDefaultNeedsNoReason(): void {
-		$floor = (new AuditSettingsSection(appConfig: $this->appConfig))
+		$floor = ($this->section())
 			->submittedFloor(audit: ['domainRetentionFloor' => 'P12Y']);
 
 		$this->assertSame(['period' => 'P12Y', 'reason' => ''], $floor);
 	}
 
 	public function testAMalformedOrNonTextFloorIsRefused(): void {
-		$section = new AuditSettingsSection(appConfig: $this->appConfig);
+		$section = $this->section();
 
 		try {
 			$section->submittedFloor(audit: ['domainRetentionFloor' => 10]);
@@ -175,7 +185,7 @@ class AuditSettingsSectionTest extends TestCase {
 
 	public function testNoFloorInTheSaveGivesNullAndStoresNothing(): void {
 		$this->appConfig->expects($this->never())->method('setValueString');
-		$section = new AuditSettingsSection(appConfig: $this->appConfig);
+		$section = $this->section();
 
 		$this->assertNull($section->submittedFloor(audit: null));
 		$this->assertNull($section->submittedFloor(audit: ['readEventsVisibleTo' => []]));

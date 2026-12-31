@@ -22,6 +22,9 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use OCA\OpenRegister\Service\Audit\AuditSettings;
+use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
+use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -50,7 +53,11 @@ class ConfigurationSettingsHandlerSubmittedSectionsTest extends TestCase {
 				$this->createMock(IUserManager::class),
 				$this->createMock(TenancyInterface::class)
 			),
-			new ConfigurationSettingsSupport($this->createMock(LoggerInterface::class), $this->createMock(IAppManager::class))
+			new ConfigurationSettingsSupport(
+				$this->createMock(LoggerInterface::class),
+				$this->createMock(IAppManager::class),
+				new AuditSettings($this->createMock(SecuritySettingAnnouncer::class), new SecuritySettingRegistry($appConfig))
+			)
 		);
 		(new \ReflectionMethod(ConfigurationSettingsHandler::class, 'storeSubmittedSections'))->invoke($handler, $data);
 	}//end store()
