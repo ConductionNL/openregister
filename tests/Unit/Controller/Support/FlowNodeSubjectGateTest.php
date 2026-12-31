@@ -45,7 +45,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\DsarCasePlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\FlowNodeSubjectGate::class)]
