@@ -236,3 +236,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T04:17:15Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T04:46:59Z cc-6 end ConductionNL/learniq#3614 slices: 3 PRs (#4459 #4460 #4461) of unit tests into feature/test-coverage
 - 2026-12-31T04:46:59Z cc-6 run-end 29m reason:other: learniq unit coverage saturated, review-queue list timed out stories:ConductionNL/learniq#3614
+- 2026-12-31T06:15:44Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:32:10Z cc-6 end ConductionNL/learniq#3614 reviewed and approved shillinq#5330, integriq#6135; learniq PR #4462 (data-exchange parent approves, covered in part); pipelinq#6584 contact-relationship-mapping scenarios checked, not built
+- 2026-12-31T06:32:10Z cc-6 run-end 22m reason:other: no buildable slice left in the claimed stories (remaining scenarios are not built or browser-only, avg-nl-policy-pack already excluded) stories:ConductionNL/learniq#3614,ConductionNL/pipelinq#6584

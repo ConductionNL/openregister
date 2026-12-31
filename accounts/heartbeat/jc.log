@@ -2050,3 +2050,11 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T05:54:56Z jc-8 end ConductionNL/keepiq#2459 slices #3182 #3183 into feature/refactoring; reviews shillinq#5314 dossiq#11125 openregister#22968 approved, integriq#6129 fixed (story integriq#6131); Nextcloud-base#238 moved to in-review
 - 2026-12-31T05:54:56Z jc-8 run-end 40m reason:other: 45 minutes used stories:ConductionNL/openproject-thematiq#206,ConductionNL/openproject-thematiq#210,ConductionNL/keepiq#2459,ConductionNL/Nextcloud-base#238
 - 2026-12-31T05:21:26Z jc-3 run-end 43m reason:time (review queue emptied; 13 reviews: 12 APPROVE, shillinq#5082 CHANGES) stories:none
+2026-12-31T05:40:43Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:59:11Z jc-3 end ConductionNL/keepiq#2459 4 refactor slices (PRs #3184-#3188 into feature/refactoring)
+- 2026-12-31T05:59:11Z jc-3 run-end 25m reason:other: review queue empty, 5 keepiq refactoring slices opened, then ended early stories:ConductionNL/keepiq#2459
+2026-12-31T06:00:28Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:07:47Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:14:56Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
