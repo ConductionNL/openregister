@@ -7592,6 +7592,7 @@ Search/Service/Reporting/ReportGroupShares.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonCache.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonSection.php,,Search,,,,,Search
 Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
+Service/Archival/ArchivistRole.php,,Service,,,,,Compliance
 Service/Aggregation/AggregationPeriod.php,,Service,,,,,Core
 Service/BugReport/,,Service,,,,,Platform
 Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
@@ -7608,6 +7609,7 @@ Service/Shacl/Constraint/ValueNodes.php,,Service,,,,,Core
 Service/Shacl/PathCompiler.php,,Service,,,,,Core
 Service/Shacl/PathWalker.php,,Service,,,,,Core
 Kernel/Contracts/Processes/FlowTimerRegisterPathInterface.php,,Kernel,,,,,Processes
+Kernel/Contracts/Core/TranslationSourceLanguageBackfillInterface.php,,Kernel,,,,,Core
 Service/Sparql/,,Service,,,,,Core
 Service/Sparql/Parser/QueryParser.php,1109,Service,Service,Service/Sparql/Parser/QueryParser.php,0,,Core
 Service/Sparql/Parser/TokenStream.php,138,Service,Service,Service/Sparql/Parser/TokenStream.php,0,,Core
