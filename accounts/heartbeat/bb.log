@@ -3112,3 +3112,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T13:38:41Z bb-7 end ConductionNL/openregister#23080 AdoptionRollback slice pushed (88ed2bd1), tests and PR next; approved keepiq#3216; thematiq#4061 QUESTION and released
 - 2026-12-31T13:38:41Z bb-7 run-end 13m reason:other: 45 minutes used stories:ConductionNL/openregister#23080,ConductionNL/thematiq#4061,ConductionNL/keepiq#3216
 2026-12-31T13:33:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T14:12:38Z bb-8 end ConductionNL/nextcloud-vue#3703,#3822 accepted for bb-3/bb-14; FIXED nextcloud-vue#3723,#3730,#3747, hermiq#2554, thematiq#3738; APPROVE portaliq#5013, openregister#18377,#17942,#18537; learniq#3997 unblocked (nextcloud-vue 2.313.0-dev.27); integriq#5129 closed as empty
+- 2026-12-31T14:12:38Z bb-8 run-end 39m reason:other: review queue and own PRs worked until the time was used stories:none
