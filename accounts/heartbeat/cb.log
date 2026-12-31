@@ -1845,3 +1845,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T01:16:46Z cb-3 run-end 27m reason:other: queue empty, remaining coverage scenarios are unbuilt or browser-only stories:ConductionNL/openregister#22798,ConductionNL/openregister#22276,ConductionNL/pipelinq#6562
 2026-12-31T01:19:50Z cb-7 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:00:47Z cb-7 end ConductionNL/integriq#5159 slices PR #6083 #6084 #6086 #6087 #6089 #6091; reviews: humaniq#2215, openregister#22883 #22882 #22885 #22886 #22895, thematiq#4437 approved; openregister#21362 and pipelinq#6509 linked as blocked; draft story integriq#6088
+- 2026-12-31T02:00:47Z cb-7 run-end 42m reason:other: review queue empty and under 5 minutes left after the last slice stories:ConductionNL/integriq#5159,ConductionNL/openregister#21362,ConductionNL/pipelinq#6509,ConductionNL/integriq#6088
