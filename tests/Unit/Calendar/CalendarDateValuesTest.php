@@ -31,7 +31,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * DTSTART and the default DTEND of a calendar event.
  *
- *
  * @spec openspec/specs/calendar-integration/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Calendar\CalendarDateValues::class)]
