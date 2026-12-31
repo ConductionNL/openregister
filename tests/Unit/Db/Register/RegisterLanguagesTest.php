@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Register;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Register\RegisterLanguages;
 use PHPUnit\Framework\TestCase;
 
@@ -57,4 +58,20 @@ class RegisterLanguagesTest extends TestCase {
 		$this->assertTrue($languages->has(languages: [], language: 'nl'));
 		$this->assertFalse($languages->has(languages: null, language: 'en'));
 	}//end testWithoutLanguagesOnlyDutchIsSpoken()
+
+	/**
+	 * Reordering the languages of a register moves the default to the new first one.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-reorder-languages-to-change-default
+	 */
+	public function testReorderingTheLanguagesChangesTheDefault(): void {
+		$register = new Register();
+		$register->setLanguages(['nl', 'en']);
+		$this->assertSame('nl', $register->getDefaultLanguage());
+
+		$register->setLanguages(['en', 'nl']);
+
+		$this->assertSame('en', $register->getDefaultLanguage());
+		$this->assertTrue($register->hasLanguage('nl'));
+	}//end testReorderingTheLanguagesChangesTheDefault()
 }//end class
