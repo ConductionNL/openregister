@@ -210,17 +210,6 @@ final class ReportPeriod {
 	}//end previousDays()
 
 	/**
-	 * The window of as many hours that ends where this hours window starts.
-	 *
-	 * @return self
-	 */
-	private function previousHours(): self {
-		$start = new DateTimeImmutable((string)$this->fromMoment);
-		$hours = (int)(((new DateTimeImmutable((string)$this->toMoment))->getTimestamp() - $start->getTimestamp()) / 3600);
-		return self::lastHours(end: $start, hours: $hours);
-	}//end previousHours()
-
-	/**
 	 * The same number of whole months, ending the day before a whole-month period starts.
 	 *
 	 * @param DateTimeImmutable $start The first day of the period, the first of a month.
