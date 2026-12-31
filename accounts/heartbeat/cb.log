@@ -1869,3 +1869,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T02:23:32Z cb-6 run-end 40m reason:other: reviews done, one coverage slice pushed, then ended with the environment's setup slow stories:ConductionNL/integriq#5159,ConductionNL/pipelinq#6562
 2026-12-31T02:21:13Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T02:27:14Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T03:08:21Z cb-8 end ConductionNL/integriq#5159 three coverage slices up (#6109 #6110 #6111); reviewed openregister#22903 hermiq#3173 pipelinq#6711 decidiq#3633 (approved)
+- 2026-12-31T03:08:21Z cb-8 run-end 41m reason:other: run time used, review queue held by siblings or waiting on running checks stories:ConductionNL/integriq#5159
