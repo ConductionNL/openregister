@@ -49,6 +49,17 @@
                 implementations in lib/Db and lib/Service stay fully in scope.
             -->
             <directory>lib/Contract/</directory>
+            <!--
+                Entity field-type maps (bd11f508, 28 Dec 2026). Each *FieldTypes class only names the
+                JSON file of its entity's column types, and FieldTypesFile reads that file once per
+                process. Every test that builds an entity runs them, so a #[UsesClass] on each of the
+                thousands of such tests would be the only alternative; without it, 225 tests fail
+                with "executed code that is not listed as code to be covered or used".
+                The map files are data, and EntityFieldTypesTest asserts every one of them against
+                its entity's own columns.
+            -->
+            <directory suffix="FieldTypes.php">lib/</directory>
+            <file>lib/Db/FieldTypesFile.php</file>
         </exclude>
     </source>
 

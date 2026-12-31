@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
  */
 
 declare(strict_types=1);
@@ -46,6 +46,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FilinqPolicyImporter::class)]
 #[CoversClass(ProfileResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\FilinqRuleMapper::class)]
 class RedactionPolicyContractTest extends TestCase {
 
 	public function testTheCommandNameTakesNoArgumentsOrOptions(): void {

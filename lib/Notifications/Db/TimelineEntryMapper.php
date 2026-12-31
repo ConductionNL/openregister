@@ -124,7 +124,7 @@ class TimelineEntryMapper extends QBMapper {
 	 * @return array<int, TimelineEntry> The rows.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function findForObject(
 		string $objectUuid,
@@ -152,7 +152,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	private function wherePageFilters(IQueryBuilder $qb, ListQuery $page): void {
 		$this->whereEqualsWhenGiven(qb: $qb, columns: ['visibility' => ($page->filters['visibility'] ?? null)]);
@@ -275,7 +275,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	private function whereNotWithdrawn(IQueryBuilder $qb): void {
 		$qb->andWhere($qb->expr()->isNull('withdrawn_at'));

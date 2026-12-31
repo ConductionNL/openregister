@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
 use OCA\OpenRegister\Db\TaskBlockerMapper;
 use OCA\OpenRegister\Db\TaskBlockerMapperInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class M18InterfaceBindingsTest extends TestCase {
 
 	/**

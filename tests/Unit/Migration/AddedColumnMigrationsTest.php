@@ -148,7 +148,7 @@ final class AddedColumnMigrationsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('stepProvider')]
-	public function testWithoutTheTableNothingIsRead(string $which, string $name): void {
+	public function testWithoutTheTableNothingIsRead(string $which, string $name, array $columns): void {
 		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->with($name)->willReturn(false);
 		$schema->expects($this->never())->method('getTable');

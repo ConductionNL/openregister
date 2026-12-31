@@ -1,4 +1,4 @@
-/**
+/*!
  * The quota fields of the organisation and application edit modals. Storage
  * and bandwidth are entered in MB and stored in bytes, 0 means unlimited.
  *

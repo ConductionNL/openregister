@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use JsonSerializable;
 /**
  * The account a search gives of its own expansion.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class DictionaryExpansion implements JsonSerializable {
 
@@ -64,7 +64,7 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @return self The expansion.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function unchanged(string $term): self {
 		return new self(term: $term, original: $term, added: [], stopwords: new DictionaryStopwords());
@@ -80,7 +80,7 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @return self The expansion.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function expanded(string $term, string $original, array $added, array $removed): self {
 		return new self(term: $term, original: $original, added: $added, stopwords: new DictionaryStopwords(removed: $removed));
@@ -94,7 +94,7 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @return self The expansion.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function stopwordsWouldEmptyIt(string $term, array $removed): self {
 		return new self(term: $term, original: $term, added: [], stopwords: new DictionaryStopwords(removed: $removed, kept: true));
@@ -105,7 +105,7 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @return string The term.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function term(): string {
 		return $this->term;
@@ -144,7 +144,7 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @return bool True when it does.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function changed(): bool {
 		return ($this->term !== $this->original);
@@ -167,7 +167,7 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The account.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {

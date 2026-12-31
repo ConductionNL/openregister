@@ -38,7 +38,7 @@ class ExampleSetListCommandBehaviourTest extends TestCase {
 		$catalogue->expects($this->once())->method('sets')->willReturn([]);
 		$record = $this->createMock(ExampleSetRecordInterface::class);
 		$record->expects($this->never())->method('read');
-		$record->expects($this->never())->method('isEmpty');
+		$record->expects($this->never())->method('isInstalled');
 
 		$tester = new CommandTester(new ExampleSetListCommand(sources: new ExampleSetListSources(catalogue: $catalogue, record: $record)));
 
@@ -62,8 +62,8 @@ class ExampleSetListCommandBehaviourTest extends TestCase {
 		$record->expects($this->exactly(2))->method('read')->willReturnCallback(
 			static fn (string $set): array => ['demo' => $demoRecord, 'other' => $otherRecord][$set]
 		);
-		$record->expects($this->exactly(2))->method('isEmpty')->willReturnCallback(
-			static fn (array $r): bool => $r === $otherRecord
+		$record->expects($this->exactly(2))->method('isInstalled')->willReturnCallback(
+			static fn (array $r): bool => $r !== $otherRecord
 		);
 
 		$tester = new CommandTester(new ExampleSetListCommand(sources: new ExampleSetListSources(catalogue: $catalogue, record: $record)));
@@ -71,6 +71,32 @@ class ExampleSetListCommandBehaviourTest extends TestCase {
 		$this->assertSame(0, $tester->execute([]));
 		$this->assertSame(
 			"demo (installed): alpha, openregister\nother (not installed): beta\n",
+			$tester->getDisplay()
+		);
+	}
+
+	public function testARefusedInstallThatKeptItsPrerequisitesIsNotInstalled(): void {
+		$catalogue = $this->createMock(ExampleSetCatalogueInterface::class);
+		$catalogue->method('sets')->willReturn(['kvk' => ['openregister', 'launchpad'], 'bare' => ['beta']]);
+
+		// The refused kvk install imported two registers (one later removed again) and created one organisation.
+		$kvkRecord = [
+			'users'         => [],
+			'registers'     => ['kvk' => [['appId' => 'openregister', 'jobId' => '7']], 'bag' => [['appId' => 'openregister', 'jobId' => '8']], 'brp' => []],
+			'organisations' => ['0f6a3c1e-0000-4000-8000-000000000001'],
+		];
+		$record    = $this->createMock(ExampleSetRecordInterface::class);
+		$record->method('read')->willReturnCallback(
+			static fn (string $set): array => ['kvk' => $kvkRecord, 'bare' => []][$set]
+		);
+		$record->method('isInstalled')->willReturn(false);
+
+		$tester = new CommandTester(new ExampleSetListCommand(sources: new ExampleSetListSources(catalogue: $catalogue, record: $record)));
+
+		$this->assertSame(0, $tester->execute([]));
+		$this->assertSame(
+			"kvk (not installed, prerequisites kept: registers kvk, bag; organisations created: 1): openregister, launchpad\n"
+			."bare (not installed): beta\n",
 			$tester->getDisplay()
 		);
 	}

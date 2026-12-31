@@ -29,10 +29,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
-use OCA\OpenRegister\Controller\VerwerkingsactiviteitenController;
+use OCA\OpenRegister\Controller\ProcessingActivitiesController;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -93,10 +93,10 @@ final class AccountabilityReportScopeTest extends TestCase {
 	 * @param string      $uuid         Its uuid.
 	 * @param string|null $organisation The organisation it belongs to.
 	 *
-	 * @return Verwerkingsactiviteit The activity.
+	 * @return ProcessingActivity The activity.
 	 */
-	private function activity(int $id, string $uuid, ?string $organisation): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function activity(int $id, string $uuid, ?string $organisation): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setId($id);
 		$activity->setUuid($uuid);
 		$activity->setCode('VA-' . $id);
@@ -173,10 +173,10 @@ final class AccountabilityReportScopeTest extends TestCase {
 	 * @param string|null $uid    The caller, or null when anonymous.
 	 * @param array       $world  `admin` (bool), `active` (?string), `memberOf` (string[]).
 	 *
-	 * @return VerwerkingsactiviteitenController The controller.
+	 * @return ProcessingActivitiesController The controller.
 	 */
-	private function controller(?string $uid, array $world = []): VerwerkingsactiviteitenController {
-		$mapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+	private function controller(?string $uid, array $world = []): ProcessingActivitiesController {
+		$mapper = $this->createMock(ProcessingActivityMapper::class);
 		$mapper->method('findAll')->willReturnCallback(
 			function (): array {
 				$this->catalogReads++;
@@ -208,9 +208,9 @@ final class AccountabilityReportScopeTest extends TestCase {
 			array_map(fn (string $uuid): Organisation => $this->organisation($uuid), ($world['memberOf'] ?? []))
 		);
 
-		return new VerwerkingsactiviteitenController(
+		return new ProcessingActivitiesController(
 			$this->createMock(IRequest::class),
-			new \OCA\OpenRegister\Controller\Support\VerwerkingsactiviteitenControllerServices(
+			new \OCA\OpenRegister\Controller\Support\ProcessingActivitiesControllerServices(
 				$mapper,
 				new \OCA\OpenRegister\Controller\Support\ControllerSession($session, $groups, $this->createMock(\Psr\Log\LoggerInterface::class)),
 				$this->database(),

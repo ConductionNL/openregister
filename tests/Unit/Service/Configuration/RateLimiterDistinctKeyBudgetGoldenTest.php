@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-19
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 
 declare(strict_types=1);
