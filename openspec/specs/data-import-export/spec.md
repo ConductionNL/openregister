@@ -260,6 +260,7 @@ Export operations MUST respect the same filters, sort orders, and search queries
 - **WHEN** the export fetches objects
 - **THEN** `ObjectService::searchObjects()` SHALL be called with `_multitenancy: false`
 - **AND** only objects belonging to the current user's organisation SHALL be exported
+- @e2e exclude behaviour with no screen of its own; covered in part by phpunit:Service\ExportServiceTest::testAnAdminMayLiftTheOrganisationBoundary (an administrator's `_multi=false` reaches `ObjectService::searchObjects()` as `_multitenancy: false`) and phpunit:Service\ExportServiceTest::testANonAdminExportStaysInsideTheOrganisation (a non-administrator's `_multi=false` keeps `_multitenancy: true`, so the export stays inside their organisation). Not asserted as written: the two Then lines together, which contradict each other for an administrator, who lifts the organisation boundary rather than keeping it
 
 #### Scenario: Export with column selection
 - **GIVEN** schema `meldingen` has 15 properties
@@ -2045,6 +2046,7 @@ value, false when unset.
 - **WHEN** the administrator saves it through `PUT /api/schemas/{id}` with `configuration: { "exportable": true }`
 - **THEN** `GET /api/schemas/{id}` returns `configuration.exportable` true and top-level `exportable` true
 - **AND** an index page with `allowExport` shows the Export menu for `contract`
+- @e2e exclude covered in part by phpunit:OCA\OpenRegister\Tests\Unit\Db\Schema\SchemaExportableFlagScenarioTest::testAFlagSavedInConfigurationIsReadInConfigurationAndAtTheTopLevel (a schema saved with `configuration.exportable` true reads back with `configuration.exportable` and top-level `exportable` true). Not asserted: the index page's Export menu, which is rendered by the component library
 
 #### Scenario: an app's register import keeps the flag
 
