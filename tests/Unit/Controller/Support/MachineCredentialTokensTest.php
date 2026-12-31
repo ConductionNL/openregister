@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/auth-system/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\MachineCredentialsServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices::class)]

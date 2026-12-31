@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/data-quality-scoring/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Quality\QualityAuditRefusedException::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\QualityAuditActions::class)]
 final class QualityAuditActionsTest extends TestCase {

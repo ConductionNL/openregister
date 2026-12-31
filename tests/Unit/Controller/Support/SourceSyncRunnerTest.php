@@ -48,6 +48,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\SourceSyncRunner::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDomain::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDatabase::class)]

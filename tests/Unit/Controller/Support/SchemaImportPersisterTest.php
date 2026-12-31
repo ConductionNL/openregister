@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaImportControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schema\IncomingDefinition::class)]

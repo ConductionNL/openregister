@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ConsumersControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantIssue::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantRenewals::class)]

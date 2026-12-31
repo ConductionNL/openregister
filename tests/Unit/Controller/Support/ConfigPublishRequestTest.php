@@ -28,6 +28,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\ConfigPublishTarget::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ConfigPublishRequest::class)]
 class ConfigPublishRequestTest extends TestCase {
