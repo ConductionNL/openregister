@@ -3027,3 +3027,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T10:19:01Z bb-1 end ConductionNL/larpinq#1453 slice skill-requirement-enforcement: PR larpinq#1724 (3 spec links); reviewed larpinq#1723, thematiq#4570-4572,4577-4583, learniq#4510 (all approved)
 - 2026-12-31T10:19:01Z bb-1 run-end 38m reason:other: GitHub secondary rate limit after review queue emptied (siblings held the rest) and one coverage slice built; stories:ConductionNL/larpinq#1453
 2026-12-31T10:26:02Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:57:49Z bb-7 end ConductionNL/portaliq#5514 merged main in, dropped the files and cost-per-month duplicates of main, kept tone per status and billing address; handed back for review
+2026-12-31T10:57:49Z bb-7 end ConductionNL/learniq#4522 approved (36 @spec links checked)
+2026-12-31T10:57:49Z bb-7 end ConductionNL/design-system#1633 linked blocker #1632, unassigned
+2026-12-31T10:57:49Z bb-7 end ConductionNL/design-system#1631 brand block, ZOOM and d-attribute fix pushed on feature/1631/op-shell-brand-block (0102eccf), claim kept
+- 2026-12-31T10:57:49Z bb-7 run-end 36m reason:other: four items done, story slice pushed with progress comment stories:ConductionNL/portaliq#5514,ConductionNL/learniq#4522,ConductionNL/design-system#1633,ConductionNL/design-system#1631
