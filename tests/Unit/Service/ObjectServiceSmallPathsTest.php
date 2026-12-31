@@ -46,6 +46,7 @@ use ReflectionClass;
 use ReflectionMethod;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(WriteTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

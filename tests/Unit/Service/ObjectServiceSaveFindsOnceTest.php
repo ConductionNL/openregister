@@ -49,6 +49,8 @@ use ReflectionMethod;
 use ReflectionProperty;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(WriteTarget::class)]
+#[UsesClass(DeleteHandOver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectDeleteRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]

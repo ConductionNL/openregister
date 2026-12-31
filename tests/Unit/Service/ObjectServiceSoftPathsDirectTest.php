@@ -48,6 +48,7 @@ use ReflectionProperty;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(WriteTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
