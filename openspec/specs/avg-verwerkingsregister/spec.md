@@ -911,6 +911,8 @@ opted-in schema is ever silently unlogged.
 - **WHEN** the FG opens the compliance check (or `runAllChecks()` is invoked)
 - **THEN** the result MUST report the unclassified count per register/schema so the mapping gap can be fixed
 
+@e2e exclude covered in part by tests/Unit/Service/AvgComplianceServiceTest.php::testRunAllChecksReportsIssuesAndTotals (phpunit: runAllChecks reports the count of fallback-attributed processing entries under totals.unclassifiedProcessing, passed through from UnclassifiedProcessing; the count itself is asserted in tests/Unit/Service/UnclassifiedProcessingTest.php::testCountsEntriesOfTheFallbackActivityOnly). Not asserted: a count per register or schema, which the service does not split out
+
 ### Requirement: Processing-log emission MUST be batched, asynchronous, and never block the primary action (OR-PA-5)
 
 Processing-log entries MUST be buffered in-request and flushed after
