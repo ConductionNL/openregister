@@ -338,3 +338,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T11:22:02Z cb-6 end ConductionNL/integriq#5159 4 slice PRs (#6193 #6195 #6196 #6198), story #6194 opened
 - 2026-12-31T11:22:02Z cb-6 run-end 16m reason:context-full stories:ConductionNL/integriq#5159
+- 2026-12-31T12:13:34Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:no reviewskill:no
+- 2026-12-31T12:29:58Z cb-6 end ConductionNL/portaliq#5235,#5382 closed as built; #5229 released; reviews: hermiq#2553, portaliq#4984, openregister#23129 approved; follow-up story portaliq#6040
+- 2026-12-31T12:29:58Z cb-6 run-end 30m reason:other: auto mode refused two Dependabot review posts (hermiq#3236, #3237), unclaimed stories:ConductionNL/portaliq#5235,ConductionNL/portaliq#5382,ConductionNL/portaliq#5229
