@@ -122,6 +122,13 @@ final class OpenConnectorHttpProviderTest extends TestCase {
 		$this->assertTrue($this->provider()->isEnabled());
 	}
 
+	/**
+	 * A BAG address is asked of its source by key and served as an object.
+	 *
+	 * @spec openspec/specs/object-source-providers/spec.md#scenario-a-bag-address-is-served-as-an-object
+	 *
+	 * @return void
+	 */
 	public function testFindAsksTheSourceByKeyAndServesTheRecord(): void {
 		$this->answer(['identificatie' => '0363200000006110', 'straat' => 'Dam']);
 

@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\CalculationAnnotationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclarationRefusalInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationDeclarationException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -96,6 +97,31 @@ class CalculationAnnotationCheckDirectTest extends TestCase
         self::assertSame([], $discarded->all());
         self::assertSame([], $this->warned);
     }//end testABrokenPropertyCalculationRefuses()
+
+    /**
+     * A calculation naming an operator the catalogue does not hold refuses the save,
+     * the refusal names the operator, and it carries the marker the controller answers 422 for.
+     *
+     * @spec openspec/specs/computed-fields/spec.md#scenario-an-invalid-operator-is-refused-at-schema-save
+     *
+     * @return void
+     */
+    public function testAnUnknownOperatorRefusesTheSaveNamingIt(): void
+    {
+        $check = new CalculationAnnotationCheck(logger: $this->logger(), discarded: new DiscardedAnnotations());
+
+        $refusal = null;
+        try {
+            $check->check(schema: $this->schema(properties: ['b' => ['type' => 'number', 'calculation' => ['type' => 'number', 'expression' => ['frobnicate' => [1]]]]], configuration: []));
+        } catch (CalculationDeclarationException $e) {
+            $refusal = $e;
+        }
+
+        self::assertNotNull(actual: $refusal, message: 'an unknown operator must refuse the save');
+        self::assertStringContainsString(needle: 'unknown operator "frobnicate"', haystack: $refusal->getMessage());
+        self::assertSame(expected: 'calculation-unknown-op', actual: $refusal->getErrors()[0]['code']);
+        self::assertInstanceOf(expected: DeclarationRefusalInterface::class, actual: $refusal);
+    }//end testAnUnknownOperatorRefusesTheSaveNamingIt()
 
     /**
      * Two property calculations that read each other, with no declared
