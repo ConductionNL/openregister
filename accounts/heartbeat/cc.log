@@ -2319,3 +2319,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T07:30:25Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:48:55Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:33:14Z cc-2 end ConductionNL/integriq#5385 PR 5389 now 77/81 collection assertions pass; learniq#3614 slices PR 4483 and 4485
+- 2026-12-31T08:33:14Z cc-2 run-end 47m reason:time stories:ConductionNL/integriq#5385,ConductionNL/learniq#3614
