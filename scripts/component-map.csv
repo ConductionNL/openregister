@@ -3312,6 +3312,7 @@ Service/Import/Provenance.php,55,Service,Configuration,Configuration/Service/Imp
 Service/Import/SourceRowReader.php,138,Service,Configuration,Configuration/Service/Import/SourceRowReader.php,0,,Configuration
 Service/ImportService.php,1197,Service,Configuration,Configuration/Service/ImportService.php,0,,Configuration
 Service/Integration/PromotionIntegrationRows.php,,Service,,,,,Integrations
+Service/Integration/IdempotencyReservation.php,,Service,,,,,Integrations
 Service/Integration/IntegrationCreateRequest.php,,Service,,,,,Integrations
 Service/Integration/AbstractIntegrationProvider.php,51,Service,Integrations,Integrations/Service/Integration/AbstractIntegrationProvider.php,7,418,Integrations
 Service/Integration/ActivityFeedCriteria.php,,Service,,,,,Integrations
