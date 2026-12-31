@@ -251,3 +251,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T15:37:57Z cc-6 run-end 29m reason:other: auto mode refused a review post on openregister#21331 stories:openregister#23153,openregister#21269,openregister#21296,openregister#21325,openregister#21329,stackiq#2929
 2026-12-31T16:17:30Z cc-6 start pat-check cc as=ClaudiaCodeConduction pat=present write=WRITE graphql=blocked config skill:yes reviewskill:yes
 - 2026-12-31T16:22:42Z cc-6 run-end 30m reason:other: auto mode refused review-queue.py post (APPROVE with hand-written skill marker line); review of nextcloud-vue#3820 unclaimed, unposted stories:none
+2026-12-31T18:18:03Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T18:33:02Z cc-6 end ConductionNL/portaliq#6047 continued: re-read branch, no change, progress comment posted (needs a stack for the mail link)
+- 2026-12-31T18:33:02Z cc-6 run-end 24m reason:other: queue empty after 2 reviews (portaliq#6064 APPROVE, openregister#23209 CHANGES); #6047 needs a stack for the mail link; learniq coverage slice found no untested class stories:portaliq#6047,portaliq#6064,openregister#23209
