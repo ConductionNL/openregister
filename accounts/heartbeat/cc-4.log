@@ -373,3 +373,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T16:28:36Z cc-4 run-end 40m reason:other: review queue slow and contested (reviews held by other workers); three coverage slices pushed stories:ConductionNL/learniq#3614
 - 2026-12-31T16:29:36Z cc-4 run-end 40m reason:other: four coverage slices (#4556, #4557, #4560, #4561) and three conflict fixes handed back; review queue slow and contested stories:ConductionNL/learniq#3614
 2026-12-31T19:02:37Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T19:27:29Z cc-4 end ConductionNL/portaliq#6047 mailed set-password link now opens the portal's own sign-in card (5a5e495e, tests pass); approved shillinq#5402 and openregister#23223, fixed conflict on openregister#21953
+- 2026-12-31T19:27:29Z cc-4 run-end 27m reason:other: review queue empty or held by other workers; portaliq#6047 slice pushed, no PR yet stories:ConductionNL/portaliq#6047
