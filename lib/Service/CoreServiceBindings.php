@@ -402,6 +402,7 @@ use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 
 /**
  * Interface => service map of the Core area, registered by ServiceRegistrar.

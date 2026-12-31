@@ -5337,7 +5337,6 @@ Service/Translation/GlossaryService.php,,Service,,,,,Configuration
 Service/Translation/TaskProcessingTranslationProvider.php,,Service,,,,,Configuration
 Service/Translation/TranslationOutcome.php,,Service,,,,,Configuration
 Service/UnclassifiedProcessing.php,,Service,,,,,Compliance
-Service/UrnServiceInterface.php,,Service,,,,,Core
 Service/UserDirectory.php,,Service,,,,,Integrations
 Service/UserLinkRequest.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/UserTaskListInterface.php,,Kernel,,,,,Core
@@ -7631,4 +7630,5 @@ Service/Sparql/Update/UpdateCatalogue.php,,Service,,,,,Core
 Service/Sparql/Update/UpdateRefusal.php,,Service,,,,,Core
 Service/TimeManagerNewRow.php,,Service,,,,,Integrations
 Service/TimeManagerOwnedRow.php,,Service,,,,,Integrations
+Kernel/Contracts/Core/UrnServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesCatalogueInterface.php,,Kernel,,,,,Core
