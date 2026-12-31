@@ -2187,3 +2187,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T12:14:51Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T12:24:19Z jc-4 run-end 40m reason:other: 13 refactor slices opened, time used stories:ConductionNL/openregister#16959
 - 2026-12-31T12:26:04Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T12:35:20Z jc-1 end ConductionNL/decidiq#3650 PR #3653 opened; approved hermiq#3248
+- 2026-12-31T12:35:20Z jc-1 run-end 16m reason:other: one review and one story slice done, then ran short on steps stories:ConductionNL/decidiq#3650
