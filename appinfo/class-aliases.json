@@ -1866,8 +1866,18 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\ObjectSource\\TablesCatalogueInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesCatalogueInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Db\\RunObjectLockMapperInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RunObjectLockMapperInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\LanguageServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\LanguageServiceInterface",
 			"eager": false,
 			"service": true
 		},
@@ -1983,6 +1993,21 @@
 		},
 		"OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\IntegrationCatalogueInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Flow\\FlowNodeRightsGuardInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowNodeRightsGuardInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Rbac\\RevealFlusherInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RevealFlusherInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Listener\\UniqueConstraintListenerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UniqueConstraintListenerInterface",
 			"eager": false,
 			"service": true
 		},

@@ -281,7 +281,7 @@ use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Service\Rbac\ReachRevocationService;
 use OCA\OpenRegister\Service\Rbac\ReachRevocationServiceInterface;
 use OCA\OpenRegister\Service\Rbac\RevealFlusher;
-use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGate;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGateInterface;
 use OCA\OpenRegister\Service\Rbac\ScopeAudit;
@@ -399,6 +399,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
+use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 
 /**

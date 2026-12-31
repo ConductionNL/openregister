@@ -3312,6 +3312,7 @@ Service/Import/Provenance.php,55,Service,Configuration,Configuration/Service/Imp
 Service/Import/SourceRowReader.php,138,Service,Configuration,Configuration/Service/Import/SourceRowReader.php,0,,Configuration
 Service/ImportService.php,1197,Service,Configuration,Configuration/Service/ImportService.php,0,,Configuration
 Service/Integration/PromotionIntegrationRows.php,,Service,,,,,Integrations
+Service/Integration/IdempotencyReservation.php,,Service,,,,,Integrations
 Service/Integration/IntegrationCreateRequest.php,,Service,,,,,Integrations
 Service/Integration/AbstractIntegrationProvider.php,51,Service,Integrations,Integrations/Service/Integration/AbstractIntegrationProvider.php,7,418,Integrations
 Service/Integration/ActivityFeedCriteria.php,,Service,,,,,Integrations
@@ -4596,7 +4597,6 @@ Service/Object/AccessFlags.php,,Service,,,,,Kernel
 Service/Object/BatchOperationStatusInterface.php,,Service,,,,,Core
 Service/ObjectAction/,,Service,,,,,Processes
 Service/ObjectSource/,,Service,,,,,Core
-Service/ObjectSource/TablesCatalogueInterface.php,,Service,,,,,Kernel
 Service/ObjectSource/TablesSchemaReconcilerInterface.php,,Service,,,,,Kernel
 Service/Operations/,,Service,,,,,Configuration
 Service/Organisation/,,Service,,,,,Core
@@ -5039,7 +5039,7 @@ Listener/PresencePushInterface.php,,Listener,,,,,Core
 Listener/SchemaFlowImportListenerInterface.php,,Listener,,,,,Kernel
 Listener/StateFieldSaveRun.php,,Listener,,,,,Processes
 Listener/SurvivorshipRecomputeRun.php,,Listener,,,,,Core
-Listener/UniqueConstraintListenerInterface.php,,Listener,,,,,Core
+Kernel/Contracts/Core/UniqueConstraintListenerInterface.php,,Kernel,,,,,Core
 Listener/UniqueConstraintRun.php,,Listener,,,,,Core
 Listener/ValidatesPreWriteObject.php,,Listener,,,,,Kernel
 Listener/ViewAlertAudience.php,,Listener,,,,,Processes
@@ -5174,7 +5174,7 @@ Service/FormsAppRows.php,,Service,,,,,Integrations
 Service/HoldOrder.php,,Service,,,,,Compliance
 Service/InboundAuthRateLimitInterface.php,,Service,,,,,Core
 Service/LanguageGapScan.php,,Service,,,,,Core
-Service/LanguageServiceInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/LanguageServiceInterface.php,,Kernel,,,,,Core
 Service/LinkPageWindow.php,,Service,,,,,Integrations
 Service/LinkServiceRuntime.php,,Service,,,,,Integrations
 Service/LinkServiceRuntimeInterface.php,,Service,,,,,Integrations
@@ -5431,7 +5431,7 @@ Service/ActionRightsCatalogue.php,144,Service,Platform,Platform/Service/ActionRi
 Service/ActionRightsCatalogueInterface.php,62,Service,Platform,Platform/Service/ActionRightsCatalogueInterface.php,0,,Platform
 Service/Flow/FlowDocumentEdit.php,22,Service,Flows,Flows/Service/Flow/FlowDocumentEdit.php,0,,Processes
 Service/Flow/FlowNodeRightsGuard.php,302,Service,Flows,Flows/Service/Flow/FlowNodeRightsGuard.php,0,,Processes
-Service/Flow/FlowNodeRightsGuardInterface.php,101,Service,Flows,Flows/Service/Flow/FlowNodeRightsGuardInterface.php,0,,Processes
+Kernel/Contracts/Processes/FlowNodeRightsGuardInterface.php,101,Kernel,,,0,,Processes
 Service/Flow/FlowNodeRightRefused.php,66,Service,Flows,Flows/Service/Flow/FlowNodeRightRefused.php,0,,Processes
 Service/Flow/IFlowNodeRequiresRight.php,69,Service,Flows,Flows/Service/Flow/IFlowNodeRequiresRight.php,0,,Processes
 Repair/InitializeFlowNodeRights.php,88,Repair,Platform,Platform/Repair/InitializeFlowNodeRights.php,0,,Platform
@@ -7566,6 +7566,7 @@ Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
 Db/MagicMapper/Plan/Expand.php,,Db,,,,,Core
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
 Event/QuietEventTrait.php,,Event,,,,,Kernel
+Kernel/Contracts/Core/RevealFlusherInterface.php,,Kernel,,,,,Core
 BackgroundJob/PhotoGpsSweepJob.php,,BackgroundJob,,,,,Integrations
 Command/Support/CommandOptions.php,,Command,,,,,Kernel
 Controller/Support/SupportDiagnosticsControllerServices.php,,Controller,,,,,Platform
@@ -7630,3 +7631,4 @@ Service/Sparql/Update/UpdateCatalogue.php,,Service,,,,,Core
 Service/Sparql/Update/UpdateRefusal.php,,Service,,,,,Core
 Service/TimeManagerNewRow.php,,Service,,,,,Integrations
 Service/TimeManagerOwnedRow.php,,Service,,,,,Integrations
+Kernel/Contracts/Core/TablesCatalogueInterface.php,,Kernel,,,,,Core

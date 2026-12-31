@@ -27,11 +27,10 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Vectorization\Handlers;
 
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery::class)]
 class VectorQueryTest extends TestCase {
 
 	public function testHybridCandidatesMultipliesTheLimitByTheCandidateFactor(): void {

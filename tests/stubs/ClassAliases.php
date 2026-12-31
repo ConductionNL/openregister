@@ -46,6 +46,11 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core {
 	}
 }
 
+namespace OCA\OpenRegister\Listener {
+	interface UniqueConstraintListenerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
@@ -53,6 +58,11 @@ namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 
 namespace OCA\OpenRegister\Service\File\Sanitizer {
 	interface SanitizerInterface extends \OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Flow {
+	interface FlowNodeRightsGuardInterface extends \OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface {
 	}
 }
 
@@ -72,6 +82,11 @@ namespace OCA\OpenRegister\Service\Integration\Providers {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface LanguageServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface MdiIconSvgInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface {
 	}
 }
@@ -86,8 +101,18 @@ namespace OCA\OpenRegister\Service\Notification {
 	}
 }
 
+namespace OCA\OpenRegister\Service\ObjectSource {
+	interface TablesCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service {
 	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Rbac {
+	interface RevealFlusherInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface {
 	}
 }
 

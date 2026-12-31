@@ -46,6 +46,8 @@ use RuntimeException;
 #[UsesClass(WriteCause::class)]
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReportStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\SeedFileEntry::class)]
 class SeedDirectoryImporterTest extends TestCase {
 
 	/** The seed directory of one test. */
