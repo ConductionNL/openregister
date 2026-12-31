@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Rbac;
  * type. These checks answer the shape questions a declaration validator asks
  * of it; the validator keeps the wording of its own faults.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
  */
 final class DeclarationNames {
 
@@ -40,7 +40,7 @@ final class DeclarationNames {
 	 *
 	 * @return bool True for a non-empty map.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function isNonEmptyMap(mixed $value): bool {
 		return is_array($value) === true && $value !== [] && array_is_list($value) === false;
@@ -53,7 +53,7 @@ final class DeclarationNames {
 	 *
 	 * @return bool True for a non-empty name list.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function isNonEmptyNameList(mixed $value): bool {
 		return $value !== [] && $this->isNameList(value: $value) === true;
@@ -66,7 +66,7 @@ final class DeclarationNames {
 	 *
 	 * @return bool True for a list whose every item is a non-blank string.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function isNameList(mixed $value): bool {
 		if (is_array($value) === false || array_is_list($value) === false) {
@@ -89,7 +89,7 @@ final class DeclarationNames {
 	 *
 	 * @return bool True for a non-blank string.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function isName(mixed $value): bool {
 		return is_string($value) === true && trim($value) !== '';
@@ -102,7 +102,7 @@ final class DeclarationNames {
 	 *
 	 * @return array<int, string> The names.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function names(mixed $value): array {
 		if (is_array($value) === false) {

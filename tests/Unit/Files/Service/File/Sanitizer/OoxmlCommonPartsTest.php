@@ -8,7 +8,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
-use OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames;
@@ -138,7 +137,7 @@ class OoxmlCommonPartsTest extends TestCase {
 	 * @return OoxmlCommonParts
 	 */
 	private function parts(): OoxmlCommonParts {
-		return new OoxmlCommonParts(new OfficePartSurgery('[x]'));
+		return new OoxmlCommonParts(sentinel: '[x]');
 	}
 
 	/**

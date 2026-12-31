@@ -23,9 +23,11 @@ OpenRegister MUST NOT ship, register or route to an external search index. No `S
 - **WHEN** it calls `GET /api/solr/collections`, `GET /api/settings/solr` or `GET /api/search/semantic`
 - **THEN** each response MUST be HTTP 404
 - **AND** no controller method for those paths MUST exist (ADR-029)
+- @e2e exclude no runtime surface; asserted by phpunit:Architecture\NoSearchIndexSurfaceTest::testNoDeclaredRouteAnswersAFormerSearchIndexPath (no declared route, attribute or routes.php, matches a former path, so the router answers 404)
 
 #### Scenario: No search index services are registered
 - **GIVEN** the app has booted
 - **WHEN** the DI container is asked for `SearchBackendInterface` or `IndexService`
 - **THEN** neither MUST resolve
 - **AND** no `SolrWarmupJob` or `SolrNightlyWarmupJob` MUST be registered in `appinfo/info.xml`
+- @e2e exclude no runtime surface; asserted by phpunit:Architecture\NoSearchIndexSurfaceTest::testNoSearchIndexServiceOrWarmupJobIsRegistered (no SearchBackendInterface, IndexService, Solr or Elastic class under lib/, no warmup job in info.xml or Application)

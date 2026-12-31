@@ -63,6 +63,8 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\OasNamingRepair::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasIntegrityValidator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasMetaChecks::class)]
 final class OasServiceTailW12Test extends TestCase {
 
 	private OasService $service;

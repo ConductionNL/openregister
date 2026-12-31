@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
 /**
  * The openregister account that gives the sharer views, and the object a view's folder belongs to.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class SharerViewSource {
 
@@ -56,7 +56,7 @@ final class SharerViewSource {
 	 *
 	 * @throws Throwable When the folder cannot be resolved.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function owner(): ?string {
 		return $this->folders->getOpenRegisterUserFolder()->getOwner()?->getUID();
@@ -71,7 +71,7 @@ final class SharerViewSource {
 	 *
 	 * @throws Throwable When the lookup itself fails.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function objectOf(IShare $view): ?ObjectEntity {
 		try {

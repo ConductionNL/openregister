@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/dashboard-orphan-walk-reads-schemas-once/tasks.md#task-1.1
+ * @spec openspec/specs/built-in-dashboards/spec.md
  */
 
 declare(strict_types=1);

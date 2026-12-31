@@ -72,13 +72,17 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCreate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnership::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowDeletes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowUpdates::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowValues::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSchemaReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetStoreParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValidation::class)]
 class ExampleSetStoreBehaviourTest extends TestCase {
 	/**
 	 * The object service the container hands out.
@@ -170,7 +174,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 			$this->assertFalse($store->offers(register: 'r', schema: 's'));
 			$this->assertSame([], $store->find(table: $table, filters: []));
 			$this->assertSame(['row' => null, 'error' => $na], $store->readRow(ref: $ref));
-			$this->assertSame(['id' => '', 'error' => $na], $store->create(register: 'r', schema: 's', data: ['a' => 1]));
+			$this->assertSame(['id' => '', 'error' => $na], $store->create(table: new RegisterSchemaRef(register: 'r', schema: 's'), data: ['a' => 1]));
 			$this->assertSame($na, $store->update(ref: $ref, data: []));
 			$this->assertNull($store->ownerOf(ref: $ref));
 			$this->assertSame($na, $store->assignOwner(id: 'x', owner: 'u'));
@@ -336,8 +340,9 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		);
 		$store = $this->store();
 
-		$this->assertSame(['id' => '', 'error' => 'validation failed: title'], $store->create(register: 'crm', schema: 'ticket', data: ['title' => 'T']));
-		$this->assertSame(['id' => '', 'error' => 'OpenRegister answered the write without an id'], $store->create(register: 'crm', schema: 'ticket', data: ['title' => 'T']));
+		$table = new RegisterSchemaRef(register: 'crm', schema: 'ticket');
+		$this->assertSame(['id' => '', 'error' => 'validation failed: title'], $store->create(table: $table, data: ['title' => 'T']));
+		$this->assertSame(['id' => '', 'error' => 'OpenRegister answered the write without an id'], $store->create(table: $table, data: ['title' => 'T']));
 	}
 
 	public function testAnUpdateDropsSelfAndIdAndNamesAFailureWithoutLifecycleContext(): void {
@@ -508,14 +513,15 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		);
 		$store = $this->store();
 
-		$this->assertSame(['id' => 'new-1', 'error' => ''], $store->create(register: 'crm', schema: 'ticket', data: ['title' => 'T'], owner: 'esra'));
+		$table = new RegisterSchemaRef(register: 'crm', schema: 'ticket');
+		$this->assertSame(['id' => 'new-1', 'error' => ''], $store->create(table: $table, data: ['title' => 'T'], owner: 'esra'));
 		$this->assertSame(
 			['id' => 'new-2', 'error' => ''],
-			$store->create(register: 'crm', schema: 'ticket', data: ['title' => 'D', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne']])
+			$store->create(table: $table, data: ['title' => 'D', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne']])
 		);
 		$this->assertSame(
 			['id' => '', 'error' => 'a draft names its own owner; it may not also name an owner from the cast'],
-			$store->create(register: 'crm', schema: 'ticket', data: ['title' => 'D', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne']], owner: 'esra')
+			$store->create(table: $table, data: ['title' => 'D', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne']], owner: 'esra')
 		);
 		$this->assertSame(
 			[
@@ -580,7 +586,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$this->assertSame(['row' => null, 'error' => 'db down'], $store->readRow(ref: new ObjectRef(register: 'r', schema: 's', id: 'x')));
 		$this->assertNull($store->registerId(register: 'r'));
 		$this->assertNull($store->schemaId(register: 'r', schema: 's'));
-		$created = $store->create(register: 'r', schema: 's', data: ['title' => 'T', '@self' => ['status' => 'published']]);
+		$created = $store->create(table: new RegisterSchemaRef(register: 'r', schema: 's'), data: ['title' => 'T', '@self' => ['status' => 'published']]);
 		$this->assertSame('', $created['id']);
 		$this->assertStringContainsString('@self status may only be "draft"', $created['error']);
 	}

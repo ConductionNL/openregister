@@ -180,7 +180,7 @@ final class ViewPresentationRules {
 	 *
 	 * @throws InvalidArgumentException If the schema has no hierarchy or a field is missing or unknown
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 	 */
 	private function validateTreePresentation(PresentationCheck $check): void {
 		$schema = $this->viewSchema(check: $check, label: 'tree');
@@ -205,7 +205,7 @@ final class ViewPresentationRules {
 	 *
 	 * @throws InvalidArgumentException If the value is not a list of the schema's properties
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 	 */
 	private function assertOptionalPropertyList(PresentationCheck $check, string $path): void {
 		$fields = $check->declared(path: $path);
@@ -235,7 +235,7 @@ final class ViewPresentationRules {
 	 *
 	 * @throws InvalidArgumentException When the value is not a list.
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 	 */
 	private static function assertList(mixed $fields, string $path): void {
 		if (is_array($fields) === false || array_is_list($fields) === false) {

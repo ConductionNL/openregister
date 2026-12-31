@@ -61,6 +61,8 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\CircuitBreaker::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\OutboundBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class OutboundHttpClientBreakerTest extends TestCase {
 
 	private const URI = 'https://api.example.test/v1/people/1';

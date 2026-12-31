@@ -30,18 +30,18 @@ use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidationErrorMessages;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ErrorEntryIdentity
- * @uses \OCA\OpenRegister\Service\Object\DeclaredErrorMessage
- * @uses \OCA\OpenRegister\Service\Object\ValidateObject
- * @uses \OCA\OpenRegister\Service\Object\ValidationErrorMessages
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ErrorEntryIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeclaredErrorMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationErrorMessages::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ErrorEntryIdentityTest extends TestCase {
 
 	private const SCHEMA = [

@@ -73,6 +73,7 @@ name neither the allowlist nor its entries.
 - **GIVEN** an administration allowlist holding one address range
 - **WHEN** a request arrives from outside it
 - **THEN** it is refused and the response names no address and no range
+- @e2e exclude a network-level refusal a browser test cannot originate from another address; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Middleware\AddressAllowlistMiddlewareTest::testARefusalIsBlankAndLogged and ::testTheAdministrationSurfaceRefusesFirst
 
 ### Requirement: Content does not leave to an unverified address or fetch remote references unasked (REQ-IHC-004)
 
@@ -102,6 +103,7 @@ accordingly.
 - **GIVEN** a published surface declaring that it may not be indexed
 - **WHEN** a crawler reads the instance's robots answer
 - **THEN** that surface is disallowed
+- @e2e exclude a response header with no screen of its own (Nextcloud owns `/robots.txt`, so a public form page answers per response with `X-Robots-Tag`); covered by tests/Unit/Controller/PublicFormPageControllerShellTest.php::testTheRobotsHeaderFollowsTheDeclaration and tests/Unit/Controller/PublicFormPageControllerTest.php::testTheRobotsAnswerFollowsTheDeclaration (phpunit)
 
 ### Requirement: Privilege changes are guarded, and an expression reads only what is allowlisted (REQ-IHC-005)
 

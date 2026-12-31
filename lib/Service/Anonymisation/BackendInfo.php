@@ -83,7 +83,7 @@ final class BackendInfo implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> name, available, configured, lastProbedAt and latencyMs; detector, statement and evaluation when known.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
@@ -94,18 +94,29 @@ final class BackendInfo implements JsonSerializable {
 			'lastProbedAt' => $this->lastProbedAt,
 			'latencyMs' => $this->latencyMs,
 		];
+
+		return array_merge($info, $this->knownDisclosures());
+	}//end jsonSerialize()
+
+	/**
+	 * The detector, statement and evaluation of the backend, each only when it is known.
+	 *
+	 * @return array<string, mixed> detector, statement and evaluation, in that order, without the unknown ones.
+	 */
+	private function knownDisclosures(): array {
+		$disclosures = [];
 		if ($this->detector !== null) {
-			$info['detector'] = $this->detector->jsonSerialize();
+			$disclosures['detector'] = $this->detector->jsonSerialize();
 		}
 
 		if ($this->statement !== null) {
-			$info['statement'] = $this->statement->jsonSerialize();
+			$disclosures['statement'] = $this->statement->jsonSerialize();
 		}
 
 		if ($this->evaluation !== null) {
-			$info['evaluation'] = $this->evaluation;
+			$disclosures['evaluation'] = $this->evaluation;
 		}
 
-		return $info;
-	}//end jsonSerialize()
+		return $disclosures;
+	}//end knownDisclosures()
 }//end class

@@ -37,6 +37,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -59,9 +60,9 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Db\ViewMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Consumer::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
@@ -75,7 +76,7 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterListing::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\ConsumerRowsByName::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\OpenedSecretMemo::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

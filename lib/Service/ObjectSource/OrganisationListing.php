@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Lists and filters the organisations visible to the acting user.
  *
- * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
  */
 class OrganisationListing {
 
@@ -72,7 +72,7 @@ class OrganisationListing {
 	 *
 	 * @return array<int, Organisation> The visible organisations.
 	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
 	 */
 	public function visible(array $query): array {
 		$acting = $this->context->actingUser->userSession->getUser();
@@ -166,7 +166,7 @@ class OrganisationListing {
 	 *
 	 * @return array<int, Organisation> The matches.
 	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-carries-the-identity-facet-only-req-orp-102
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-the-projection-carries-the-identity-facet-only-req-orp-102
 	 */
 	public static function matching(array $organisations, string $search): array {
 		$live = array_filter($organisations, self::isLive(...));

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  * would read as throttled. Run it on its own, against a disposable instance;
  * `occ security:bruteforce:reset <ip>` and a minute's wait clear it.
  */
+
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
 

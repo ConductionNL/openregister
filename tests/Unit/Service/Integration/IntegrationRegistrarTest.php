@@ -94,6 +94,7 @@ class IntegrationRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\FlowLinkService',
 				'OCA\OpenRegister\Controller\IntegrationsController',
 				'OCA\OpenRegister\Controller\ObjectIntegrationsController',
+				'OCA\OpenRegister\Capabilities\IntegrationsCapability',
 				'OCP\Http\Client\IClientService',
 			],
 			$context->services

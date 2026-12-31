@@ -88,7 +88,7 @@ final class ExampleSetGrantsWriteTest extends TestCase {
 		$object = new ObjectEntity();
 		$this->objects->expects($this->once())->method('find')->with('obj-1', $this->anything(), false, false)->willReturn($object);
 		$this->actingAs->expects($this->once())->method('run')
-			->with('ann', $this->isType('callable'))
+			->with('ann', $this->isCallable())
 			->willReturnCallback(static fn (string $uid, callable $operation): mixed => $operation());
 		$this->sharing->expects($this->once())->method('grant')
 			->with(
