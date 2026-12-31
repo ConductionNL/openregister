@@ -1991,6 +1991,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Rbac\\RevealFlusherInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RevealFlusherInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Listener\\UniqueConstraintListenerInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UniqueConstraintListenerInterface",
 			"eager": false,
