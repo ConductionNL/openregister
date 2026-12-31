@@ -67,6 +67,10 @@ CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:([\w.-]+)
 BRANCH_WORKER = re.compile(r"[-/](ag|jc|rc|cb|cx|cc|dd|rn|bb|gm)-?([1-9]|1[0-6])(?:-|$)")  # feature/cov-scenarios-cb6-1224; bb and workers 9-16 since 29 Dec 2026
 CLAIM_HOURS = 1
 SHARED = "rubenvdlinde"  # the login every worker without its own GitHub user still acts as
+# The review-pr skill ends every verdict body with this line (hydra review-pr Step 25). While
+# accounts/review-skill-enforce.txt says "on", `post` refuses an APPROVE body without it.
+SKILL_MARKER = re.compile(r"^review-pr \S+: strictness (Quick|Standard|Thorough|Strict), \d+ findings inline, "
+                          r"gates (ran|skipped)\s*$", re.M)
 
 
 def gh(*args, data=None, paginate=False):
@@ -282,6 +286,9 @@ def reviews(o, r, pr):
     return sorted(out, key=lambda x: x["at"])
 
 
+ACCEPT_HOURS = 6
+
+
 def verdict(o, r, pr, author=None):
     """('approved'|'handed-back'|'changes'|'needs-review'|'exempt', reason, reviews valid for the head).
 
@@ -320,6 +327,14 @@ def verdict(o, r, pr, author=None):
             return "needs-review", f"fixed by {last['worker']}; a second worker reviews the fix ({kind})", []
         if any(x["at"] > last["at"] for x in accepts):
             return "approved", f"fixed by {last['worker']}, accepted by {author} (head {last['sha'][:8]})", valid
+        # An author account out of tokens never accepts (31 Dec 2026: PRs by cx sat approved and clean for days). After
+        # ACCEPT_HOURS a second worker reviews the fixed head instead, as for a promotion.
+        try:
+            age = datetime.now(timezone.utc) - datetime.fromisoformat(str(last["at"]).replace("Z", "+00:00"))
+        except ValueError:
+            age = timedelta(0)
+        if age > timedelta(hours=ACCEPT_HOURS):
+            return "needs-review", f"fixed by {last['worker']}, {author} did not accept within {ACCEPT_HOURS} h; a second worker reviews the fix", []
         return "handed-back", f"fixed by {last['worker']}, waits for {author} to accept (head {last['sha'][:8]})", valid
     return "approved", f"approved by {last['worker']} ({last['kind']}, head {last['sha'][:8]})", valid
 
@@ -600,6 +615,23 @@ def cmd_unclaim(a):
     print(f"released review of {a.ref}")
 
 
+def skill_enforced():
+    """True when accounts/review-skill-enforce.txt contains "on" (off when the file is missing)."""
+    try:
+        return open(os.path.join(ST, "accounts", "review-skill-enforce.txt")).read().strip().lower() == "on"
+    except OSError:
+        return False
+
+
+def skill_refusal(verdict, body, promotion=False):
+    """Why `post` refuses this body, or "" when it may go out."""
+    if verdict != "APPROVE" or promotion or not skill_enforced() or SKILL_MARKER.search(body or ""):
+        return ""
+    return ("refused: an APPROVE body must end with the review-pr marker line ('review-pr <version>: strictness <mode>, "
+            "<n> findings inline, gates <ran|skipped>'). Run the review-pr skill (hydra .claude/skills/review-pr/) on "
+            "this PR and post its verdict body; a review written in its style does not count.")
+
+
 def cmd_post(a):
     o, r, n = parse(a.ref)
     pr = gh(f"repos/{o}/{r}/pulls/{n}")
@@ -610,6 +642,9 @@ def cmd_post(a):
     if same_worker(a.worker, author_worker(o, r, pr)):
         sys.exit("refused: you wrote this PR")
     findings = plain(open(a.body_file).read())
+    refusal = skill_refusal(a.verdict, findings, is_promotion(pr))
+    if refusal:
+        sys.exit(refusal)
     opening = {v: k for k, v in OPENING.items()}[a.verdict]
     signed = f"Reviewed by {a.worker} at {head[:12]}."
     me = gh("user").get("login", "")
