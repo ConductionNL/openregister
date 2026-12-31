@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 75337,
+	'jsonSize' => 75538,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -388,6 +388,7 @@ return [
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextDomain' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextDomain', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextMappers' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextMappers', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextPlatform' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\ObjectSource\\TablesCatalogueInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesCatalogueInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\RunObjectLockMapperInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RunObjectLockMapperInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\DemoDataServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DemoDataServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\LanguageServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\LanguageServiceInterface', 'eager' => false, 'service' => true],
