@@ -2077,3 +2077,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:44:16Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:50:50Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T11:27:45Z cb-3 end ConductionNL/integriq#5159 nine coverage slice PRs (#6184 #6186 #6189 #6190 #6191 #6192 #6199 #6200 #6201 #6202), plus reviews thematiq#4584 #4588 #4596, humaniq#2224, pipelinq#6740 conflict fixed
+- 2026-12-31T11:27:45Z cb-3 run-end 47m reason:story-done-next-taken stories:ConductionNL/integriq#5159,ConductionNL/pipelinq#6590
