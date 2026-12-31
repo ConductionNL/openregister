@@ -1823,9 +1823,23 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T00:41:15Z cb-6 run-end 34m reason:other: ladder worked, queue empty and no coverage or refactor slice left that a test or refactor could close stories:ConductionNL/openregister#22708
 2026-12-31T00:21:26Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:27:12Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:03:15Z cb-8 end ConductionNL/integriq#5159 PR #6070 dso-omgevingsloket slice; story #6073 built as PR #6079; 5 reviews (humaniq#2210, #2212, thematiq#4422, #4423 approved; thematiq#4424 fixed)
+- 2026-12-31T01:03:15Z cb-8 run-end 43m reason:other: 45-minute run used, reviews and two PRs done; stories:ConductionNL/integriq#5159,ConductionNL/integriq#6073
 2026-12-31T00:38:08Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:45:23Z cb-1 end ConductionNL/portaliq#5229 PR #5999 language intro follows board; renders still to do
 - 2026-12-31T00:45:23Z cb-1 run-end 40m reason:other: story slice pushed, signed-in render not possible in sandbox stories:ConductionNL/portaliq#5229
 2026-12-31T00:45:21Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:54:21Z cb-2 end ConductionNL/design-system#1637 branch pushed (OpHeader search and admin menus cleaned); op-twin.js world branches next
+- 2026-12-31T00:54:21Z cb-2 run-end 37m reason:other: ladder worked, design-system#1637 part built and pushed, the rest continues next run stories:ConductionNL/design-system#1637,ConductionNL/pipelinq#6562
 2026-12-31T00:51:20Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:55:24Z cb-7 end ConductionNL/integriq#5159 three coverage slices up (#6071 #6072 #6076); fixes #6075 (closes #6074) and #6078 (closes #6077) opened from defects found while slicing; one review post refused by auto mode, review released
+- 2026-12-31T00:55:24Z cb-7 run-end 34m reason:other: time used; review posting refused once, built instead stories:ConductionNL/integriq#5159,ConductionNL/integriq#6074,ConductionNL/integriq#6077,ConductionNL/pipelinq#6562,ConductionNL/pipelinq#6509
+- 2026-12-31T00:56:15Z cb-7 run-end 35m reason:other: time used (corrects the earlier run-end line, written at 34m; work continued after it) stories:ConductionNL/integriq#5159,ConductionNL/integriq#6074,ConductionNL/integriq#6077,ConductionNL/pipelinq#6562,ConductionNL/pipelinq#6509
+2026-12-31T01:00:24Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T01:12:56Z cb-4 run-end 40m reason:other: time used stories:ConductionNL/pipelinq#6562,ConductionNL/integriq#5159
+2026-12-31T01:03:29Z cb-3 end ConductionNL/openregister#22798 PR #22860 opened; also approved thematiq#4426 and #4425
+2026-12-31T01:12:52Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:16:46Z cb-3 end ConductionNL/openregister#22276 slices openproject (PR #22864) and mock-registers trade name (PR #22865); reviews: thematiq#4426 #4425, larpinq#1708 #1707 #1706 approved
+- 2026-12-31T01:16:46Z cb-3 run-end 27m reason:other: queue empty, remaining coverage scenarios are unbuilt or browser-only stories:ConductionNL/openregister#22798,ConductionNL/openregister#22276,ConductionNL/pipelinq#6562
