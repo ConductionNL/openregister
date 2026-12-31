@@ -3171,3 +3171,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T19:05:56Z bb-7 run-end 40m reason:other: four conflict PRs left in the queue need more time than remained stories:ConductionNL/openregister#23080,ConductionNL/stackiq#3725,ConductionNL/thematiq#4620
 2026-12-31T18:33:02Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T18:57:51Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T19:09:46Z bb-3 end ConductionNL/versioniq#1207 seven coverage-slice PRs (#1592-#1598) into feature/test-coverage; approved shillinq#5397 and #5398
+- 2026-12-31T19:09:46Z bb-3 run-end 45m reason:story-done-next-taken stories:ConductionNL/versioniq#1207
