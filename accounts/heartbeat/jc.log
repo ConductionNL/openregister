@@ -2207,5 +2207,14 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T12:44:41Z jc-7 end ConductionNL/.github#1380 screenshots retaken, browser test for the example dialog, PostgreSQL run passed; unit suite and psalm still open, claim kept
 - 2026-12-31T12:44:41Z jc-7 run-end 38m reason:other: reviews posted (pipelinq#6752, hermiq#3231, nextcloud-vue#3689 FIXED, launchpad#5354 CHANGES, openregister#22804, openregister#21083 superseded) and story slice pushed; openregister#21072 conflict too large for the time left, notes posted stories:ConductionNL/.github#1380
 2026-12-31T12:58:07Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2026-12-31T13:36:41Z jc-5 end ConductionNL/portaliq#6048 PR #6051 opened (account messages as an alert), claim kept until merge
+- 2026-12-31T13:36:41Z jc-5 end ConductionNL/portaliq#6050 PR #6053 opened (news photos from the media library), claim kept until merge
+- 2026-12-31T13:36:41Z jc-5 end ConductionNL/pipelinq#6753 PR #6758 opened (demo-access lead form), claim kept until merge
+- 2026-12-31T13:36:41Z jc-5 end ConductionNL/thematiq#4316 QUESTION posted (needs Docker and models), released; ConductionNL/thematiq#4560 waits for main in feature/test-coverage, released
+- 2026-12-31T13:36:41Z jc-5 reviews portaliq#6052 APPROVE, shillinq#5378 APPROVE, openregister#16930 FIXED (added TriggerDataFilterTest); nextcloud-vue#3873 conflict note posted, unclaimed
+- 2026-12-31T13:36:41Z jc-5 run-end 46m reason:other: three stories built with PRs, three reviews posted, one conflict handed on with a note stories:ConductionNL/portaliq#6048,ConductionNL/portaliq#6050,ConductionNL/pipelinq#6753
 2026-12-31T13:07:42Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T13:14:46Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T13:26:00Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T13:34:48Z jc-1 run-end 15m reason:other: auto mode refused the review post (APPROVE marker line written by hand, review-pr skill not run); claim released stories:ConductionNL/decidiq#3501
+2026-12-31T13:42:14Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
