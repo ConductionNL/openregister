@@ -23,13 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ObjectRelationCleanupService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @coversNothing
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * Checks the contract's place, its single method, its binding and its former name.
  */
+#[CoversNothing]
 class ObjectRelationCleanupContractTest extends TestCase {
 
 	/**
