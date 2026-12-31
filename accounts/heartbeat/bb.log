@@ -3052,6 +3052,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T10:51:57Z bb-8 run-end 42m reason:other: 45-minute run used stories:ConductionNL/thematiq#4061
 2026-12-31T10:45:22Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:26:13Z bb-1 end reviews: thematiq#4586 #4594 #4593, integriq#6182 #6200 #6198, pipelinq#6739 #6738, openregister#23079 approved. Note: ran no-new-red.sh without NNR_READONLY on buildiq#2940 (promotion), it merged main into its branch
+- 2026-12-31T11:26:13Z bb-1 run-end 42m reason:other: review queue worked, 9 approvals; no story built stories:none
 2026-12-31T11:11:31Z bb-8 note: the run-end line at 10:51 was written early by a misread clock; the run went on
 2026-12-31T11:11:31Z bb-8 end ConductionNL/thematiq#4061 PR thematiq#4590 (copy centred) and branch feature/4061/signin-eyebrow (eyebrow, trust line, emblem, footer; PR after #4590); new story thematiq#4592 (SSO placement, needs-ruben); reviewed openregister#23073, integriq#6183, pipelinq#6738 (approve)
 - 2026-12-31T11:11:31Z bb-8 run-end 41m reason:other: 45-minute run used, review queue listing timed out stories:ConductionNL/thematiq#4061,ConductionNL/thematiq#4592
@@ -3062,3 +3064,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T10:58:51Z bb-7 end ConductionNL/design-system#1631 PR #1657 opened, follow-up story #1656
 - 2026-12-31T10:58:51Z bb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/design-system#1631,ConductionNL/design-system#1656
 2026-12-31T11:12:45Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:47:19Z bb-5 end ConductionNL/larpinq#1453 7 link slices (#1729,#1730,#1731,#1735,#1736,#1737,#1738); reviewed integriq#6193, openregister#23085/#23084/#23092, keepiq#3212 approve, openregister#23091 fixed
+- 2026-12-31T11:47:19Z bb-5 run-end 36m reason:other: review queue empty or claimed by others, coverage slices done, run budget nearly used stories:ConductionNL/larpinq#1453
+- 2026-12-31T11:18:43Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T11:36:29Z bb-6 end ConductionNL/larpinq#1453 three coverage slices opened as PRs 1732, 1733, 1734 into feature/test-coverage
+- 2026-12-31T11:36:29Z bb-6 run-end 25m reason:other: auto mode refused review post on pipelinq#6746 twice (APPROVE, whole lockfile diff read), coverage queue otherwise covered stories:ConductionNL/larpinq#1453
+2026-12-31T11:26:04Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T11:33:26Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T11:44:45Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
