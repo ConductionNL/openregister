@@ -225,13 +225,13 @@ class JourneyRunResume {
 	 *
 	 * Every other refusal passes through as it is.
 	 *
-	 * @template T
-	 *
 	 * @param callable():T $call The lookup.
 	 *
 	 * @return T What the lookup returns.
 	 *
 	 * @throws FormSubmitRefusedException 404 no such run; any other refusal of the lookup.
+	 *
+	 * @template T
 	 *
 	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
