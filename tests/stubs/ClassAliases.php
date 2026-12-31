@@ -61,6 +61,11 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Flow {
+	interface FlowNodeRightsGuardInterface extends \OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Integration {
 	interface IntegrationCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface {
 	}
