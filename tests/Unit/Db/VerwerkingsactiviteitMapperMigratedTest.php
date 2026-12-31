@@ -158,6 +158,32 @@ class VerwerkingsactiviteitMapperMigratedTest extends TestCase {
 	}//end testInsertRefusesInvalidRecords()
 
 	/**
+	 * A missing name or purpose is refused with the Art 30 sub-paragraph that requires it, and nothing is stored.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-reject-processing-activity-without-mandatory-fields
+	 *
+	 * @return void
+	 */
+	public function testAMissingNameOrPurposeIsRefusedNamingTheArt30Subparagraph(): void {
+		$withoutPurpose = self::activity(name: 'Wmo-aanvraag');
+		$withoutPurpose->setPurpose(null);
+		$withoutName = self::activity(name: 'Wmo-aanvraag');
+		$withoutName->setName('');
+
+		foreach ([[$withoutPurpose, 'purpose', 'Art 30 §1(b)'], [$withoutName, 'name', 'Art 30 §1(a)']] as [$activity, $field, $article]) {
+			try {
+				$this->mapper->insert($activity);
+				$this->fail(message: 'An activity without a ' . $field . ' was stored.');
+			} catch (InvalidArgumentException $e) {
+				$this->assertStringContainsString(needle: $field, haystack: $e->getMessage());
+				$this->assertStringContainsString(needle: $article, haystack: $e->getMessage());
+			}
+		}
+
+		$this->assertSame(expected: [], actual: $this->mapper->findAll());
+	}//end testAMissingNameOrPurposeIsRefusedNamingTheArt30Subparagraph()
+
+	/**
 	 * A legal basis outside Art 6 is refused naming the field and listing all six permitted grounds.
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-legal-basis-outside-the-art-6-grounds-is-rejected

@@ -50,6 +50,7 @@ A central register of all processing activities (verwerkingsactiviteiten) MUST b
 - **THEN** the system MUST reject the creation with HTTP 400
 - **AND** the response MUST list which mandatory Art 30 fields are missing
 - **AND** the error message MUST reference the specific GDPR article (e.g., "Art 30 lid 1 sub b vereist het doel van de verwerking")
+- @e2e exclude covered in part by VerwerkingsactiviteitMapperMigratedTest::testAMissingNameOrPurposeIsRefusedNamingTheArt30Subparagraph (phpunit): a missing name or purpose is refused with the Art 30 sub-paragraph named and nothing stored. Not built: refusal of missing `dataSubjectCategories`, the HTTP 400 and the list of all missing fields
 
 #### Scenario: List all processing activities with filtering
 - **GIVEN** 25 verwerkingsactiviteiten exist across multiple organisational units
