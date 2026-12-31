@@ -85,6 +85,7 @@ Capabilities response SHALL include `authStatus` in the `openproject` integratio
 
 - **WHEN** the OCS capabilities response is generated
 - **THEN** the system MUST include `authStatus` in the `openproject` integrations entry
+- @e2e exclude an OCS capabilities answer with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Capabilities\IntegrationsCapabilityOpenProjectTest::testAnAdminSeesTheAuthStatusOfTheOpenProjectEntry
 
 ### Requirement: Permission Inheritance
 
