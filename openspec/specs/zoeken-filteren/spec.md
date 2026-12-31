@@ -830,7 +830,7 @@ Chunk hits routed through `_content_search=true` MUST NOT leak chunk-shaped fiel
 - AND both calls pass the same `_extend` / `_fields` selection,
 - WHEN both responses' first rows are compared,
 - THEN the rows MUST have the same set of top-level keys and the same nested shape under `@self`.
-- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testAChunkOnlyRowHasNoChunkFieldsAndTheShapeOfAMetadataRow (phpunit; a chunk-only row is built from the same object as a metadata row and has the same top-level keys and the same keys under `@self`, so a selection applied to the rows afterwards treats both alike). Not covered: the selection itself being applied to a response, which the objects API tests own.
+- @e2e exclude covered in part by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testAChunkOnlyRowHasNoChunkFieldsAndTheShapeOfAMetadataRow (phpunit; a chunk-only row is built from the same object as a metadata row and has the same top-level keys and the same keys under `@self`, so a selection applied to the rows afterwards treats both alike). Not covered: the selection itself being applied to a response, which the objects API tests own.
 
 ### Requirement: A like filter matches a substring ignoring case
 
