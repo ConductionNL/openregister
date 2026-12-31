@@ -1975,3 +1975,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T06:29:13Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T06:37:24Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:55:42Z cb-1 end ConductionNL/integriq#5159 slice PR #6143 (flow-orchestration reference table excludes); reviewed openregister#22974 (approve)
+- 2026-12-31T06:55:42Z cb-1 run-end 30m reason:other: queue empty, one slice built, ran out of low-overlap slices stories:ConductionNL/integriq#5159
