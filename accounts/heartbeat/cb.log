@@ -2253,3 +2253,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T20:26:58Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T20:45:11Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T20:51:58Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T21:22:15Z cb-3 end ConductionNL/pipelinq#6590 slice ProviderCost test in pipelinq#6776; reviews: humaniq#2241-2245, hermiq#3264-3266 (3265 fixed+handed back), openregister#23265-23266
+- 2026-12-31T21:22:15Z cb-3 run-end 37m reason:other: queue emptied, one coverage slice built, remaining ladder items need a reference stack or visual compare stories:ConductionNL/pipelinq#6590
