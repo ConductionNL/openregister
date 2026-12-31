@@ -33,6 +33,7 @@ collections, and the default SHALL be that they may not.
 - **GIVEN** a schema that declares nothing
 - **WHEN** a user searches for one of its objects to add
 - **THEN** it is not offered
+- @e2e exclude whether an object may join is the resource provider's answer, not screen logic; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Collaboration\ObjectResourceProviderTest::testOnlyASchemaDeclaringTrueMayJoin (a schema that declares nothing stays out), ::testNoCardForAnOptedOutSchemaAnUnreadableObjectOrAMalformedId (no card to offer) and ::testNobodyElseNoGuestNoOptOutAndNoMalformedIdIsAdmitted (no access), and ObjectMembershipTest::testAnOptedOutSchemaIsNotJoinable (adding it is refused)
 
 ### Requirement: Membership is changed by anyone who may update the object, and is readable from it (REQ-PCR-002)
 
