@@ -162,7 +162,8 @@ class JourneyRunService {
 		$journey = $this->resolve(journeyId: $input->journeyId, submitter: $submitter);
 		$this->assertInScope(journey: $journey, input: $input);
 
-		$committed = $this->store->commitStep(step: $journey->stepCommit(input: $input, submitter: $submitter));
+		$step      = new JourneyStepCommit(input: $input, writes: $journey->writesOf(stepId: $input->stepId), submitter: $submitter);
+		$committed = $this->store->commitStep(step: $step);
 
 		$next = $journey->nextAfter(stepId: $input->stepId, holds: $this->holdsFor(answers: $input->answers));
 		if (($committed['complete'] ?? true) === false) {
@@ -205,7 +206,8 @@ class JourneyRunService {
 		[$owner, $minted] = $this->draftOwner(submitter: $submitter, reference: $input->reference);
 
 		$scoped = $submitter->rescoped(scope: $input->journeyId, draftId: $submitter->draftId)->ownedBy(scope: self::TOKEN_SCOPE, reference: $owner);
-		$draft  = $this->store->saveRunDraft(draft: $journey->draftCommit(input: $input, owner: $scoped));
+		$writes = array_values(array_filter([$journey->firstWrite()], 'is_array'));
+		$draft  = $this->store->saveRunDraft(draft: new JourneyStepCommit(input: $input, writes: $writes, submitter: $scoped));
 		if ($minted !== null) {
 			$draft['token'] = $minted;
 		}
