@@ -2053,3 +2053,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:52:08Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:02:43Z cb-7 end ConductionNL/shillinq#5115 slices invoice-from-time-and-expense (already covered, ticked) and inventory-barcode-sku (PR #5368); openregister#22860 phpcs fixed (aefe657c)
+- 2026-12-31T10:02:43Z cb-7 run-end 43m reason:other: run time used; reviews launchpad#5332 shillinq#5367 openregister#23056 openregister#23055 approved, openregister#23058 and integriq#6164 fixed, openregister#23053 changes; openregister#22803 unclaimed with PHPUnit still running stories:ConductionNL/shillinq#5115,ConductionNL/portaliq#5229

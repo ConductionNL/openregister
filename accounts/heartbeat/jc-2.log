@@ -401,3 +401,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T05:32:19Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T05:49:11Z jc-2 end ConductionNL/thematiq#3757 slice dashboard panels are cards, PR thematiq#4510; reviewed shillinq#5316 and #5317 (approved)
 - 2026-12-31T05:49:11Z jc-2 run-end 25m reason:other: context and tool latency (promo-check and queue listing took minutes) stories:ConductionNL/thematiq#3757
+2026-12-31T09:32:42Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:59:45Z jc-2 end ConductionNL/openregister#22860 review not posted (auto mode refused the post; unclaimed); posted approvals on workspace-demo#460, learniq#4506, openregister#23061, shillinq#5368, openregister#23065
+- 2026-12-31T09:59:45Z jc-2 run-end 34m reason:other: auto mode refused review post on openregister#22860, released claim stories:none
