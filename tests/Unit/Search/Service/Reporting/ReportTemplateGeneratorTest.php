@@ -75,6 +75,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
 #[UsesClass(NotAuthorizedException::class)]
 #[UsesClass(HtmlReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 class ReportTemplateGeneratorTest extends TestCase {
 
@@ -617,7 +618,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			}
 		);
 
-		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, auditTrail: $trail))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(auditTrail: $trail)))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 
 	/**
@@ -647,7 +648,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			}
 		);
 
-		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, auditTrail: $trail))
+		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(auditTrail: $trail)))
 			->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 
