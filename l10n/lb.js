@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Firwat de Begrëff op der Lëscht steet.",
     "Why this translation, for the people maintaining the glossary." : "Firwat dës Iwwersetzung, fir déi Leit, déi de Glossaire ënnerhalen.",
     "Why you are doing this" : "Firwat Dir dëst maacht",
+    "Widgets: {count}" : "Unzuel Widgets: {count}",
     "Will be restored" : "Gëtt restauréiert",
     "Window (days)" : "Zäitraum (Deeg)",
     "Window Key" : "Schlëssel vun der Frist",

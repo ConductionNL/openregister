@@ -513,7 +513,7 @@
           "responsePath": "results",
           "fields": { "label": "title", "description": "description", "category": "category", "count": "widgets" },
           "route": "reportView",
-          "countLabel": "{count} widgets"
+          "countLabel": "Widgets: {count}"
         }
       }
     },

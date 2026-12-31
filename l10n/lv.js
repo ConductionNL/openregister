@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Kāpēc termins ir sarakstā.",
     "Why this translation, for the people maintaining the glossary." : "Kāpēc šis tulkojums, tiem, kas uztur glosāriju.",
     "Why you are doing this" : "Kāpēc tu to dari",
+    "Widgets: {count}" : "Logrīki: {count}",
     "Will be restored" : "Tiks atjaunots",
     "Window (days)" : "Periods (dienās)",
     "Window Key" : "Termiņa atslēga",

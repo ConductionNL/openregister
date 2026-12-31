@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Għaliex it-terminu jinsab fil-lista.",
     "Why this translation, for the people maintaining the glossary." : "Għaliex din it-traduzzjoni, għan-nies li jżommu l-glossarju.",
     "Why you are doing this" : "Għaliex qed tagħmel dan",
+    "Widgets: {count}" : "Numru ta' widgets: {count}",
     "Will be restored" : "Se jiġi rrestawrat",
     "Window (days)" : "Perjodu (jiem)",
     "Window Key" : "Ċavetta tal-perjodu",

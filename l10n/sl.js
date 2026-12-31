@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Zakaj je izraz na seznamu.",
     "Why this translation, for the people maintaining the glossary." : "Zakaj ta prevod, za tiste, ki vzdržujejo glosar.",
     "Why you are doing this" : "Zakaj to počnete",
+    "Widgets: {count}" : "Gradniki: {count}",
     "Will be restored" : "Bo obnovljeno",
     "Window (days)" : "Obdobje (dni)",
     "Window Key" : "Ključ roka",

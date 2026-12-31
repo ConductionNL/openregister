@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Miért szerepel a kifejezés a listán.",
     "Why this translation, for the people maintaining the glossary." : "Miért ez a fordítás, a szójegyzék karbantartói számára.",
     "Why you are doing this" : "Miért csinálod ezt",
+    "Widgets: {count}" : "Widgetek: {count}",
     "Will be restored" : "Vissza lesz állítva",
     "Window (days)" : "Időablak (nap)",
     "Window Key" : "Megőrzési idő kulcsa",

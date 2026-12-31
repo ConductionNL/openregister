@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Hvers vegna hugtakið er á listanum.",
     "Why this translation, for the people maintaining the glossary." : "Hvers vegna þessi þýðing, fyrir þá sem viðhalda orðalistanum.",
     "Why you are doing this" : "Af hverju þú ert að gera þetta",
+    "Widgets: {count}" : "Gluggar: {count}",
     "Will be restored" : "Verður endurheimt",
     "Window (days)" : "Tímabil (dagar)",
     "Window Key" : "Lykill tímabils",

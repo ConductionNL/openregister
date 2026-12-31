@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Miksi termi on luettelossa.",
     "Why this translation, for the people maintaining the glossary." : "Miksi tämä käännös, sanaston ylläpitäjille.",
     "Why you are doing this" : "Miksi teet tämän",
+    "Widgets: {count}" : "Widgetit: {count}",
     "Will be restored" : "Palautetaan",
     "Window (days)" : "Aikaikkuna (päivää)",
     "Window Key" : "Säilytysajan avain",

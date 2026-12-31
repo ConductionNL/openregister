@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Γιατί ο όρος βρίσκεται στη λίστα.",
     "Why this translation, for the people maintaining the glossary." : "Γιατί αυτή η μετάφραση, για όσους συντηρούν το γλωσσάριο.",
     "Why you are doing this" : "Γιατί το κάνετε αυτό",
+    "Widgets: {count}" : "Γραφικά στοιχεία: {count}",
     "Will be restored" : "Θα επαναφερθεί",
     "Window (days)" : "Παράθυρο (ημέρες)",
     "Window Key" : "Κλειδί περιόδου",

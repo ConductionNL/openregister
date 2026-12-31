@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Miks mõiste on loendis.",
     "Why this translation, for the people maintaining the glossary." : "Miks just see tõlge, sõnastiku haldajatele.",
     "Why you are doing this" : "Miks te seda teete",
+    "Widgets: {count}" : "Vidinad: {count}",
     "Will be restored" : "Taastatakse",
     "Window (days)" : "Ajavahemik (päevades)",
     "Window Key" : "Tähtaja võti",

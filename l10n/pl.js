@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Dlaczego termin jest na liście.",
     "Why this translation, for the people maintaining the glossary." : "Dlaczego to tłumaczenie, dla osób utrzymujących glosariusz.",
     "Why you are doing this" : "Dlaczego to robisz",
+    "Widgets: {count}" : "Widżety: {count}",
     "Will be restored" : "Zostanie przywrócone",
     "Window (days)" : "Okno (dni)",
     "Window Key" : "Klucz okresu",

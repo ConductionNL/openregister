@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Зошто поимот е на листата.",
     "Why this translation, for the people maintaining the glossary." : "Зошто овој превод, за луѓето што го одржуваат поимникот.",
     "Why you are doing this" : "Зошто го правите ова",
+    "Widgets: {count}" : "Виџети: {count}",
     "Will be restored" : "Ќе биде вратено",
     "Window (days)" : "Период (денови)",
     "Window Key" : "Клуч на рокот",

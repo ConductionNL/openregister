@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Terimin neden listede olduğu.",
     "Why this translation, for the people maintaining the glossary." : "Bu çevirinin nedeni, sözlüğü yönetenler için.",
     "Why you are doing this" : "Bunu neden yaptığınız",
+    "Widgets: {count}" : "Bileşenler: {count}",
     "Will be restored" : "Geri yüklenecek",
     "Window (days)" : "Aralık (gün)",
     "Window Key" : "Süre anahtarı",

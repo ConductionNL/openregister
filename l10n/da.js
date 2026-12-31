@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Hvorfor termen står på listen.",
     "Why this translation, for the people maintaining the glossary." : "Hvorfor denne oversættelse, for dem der vedligeholder ordlisten.",
     "Why you are doing this" : "Hvorfor du gør dette",
+    "Widgets: {count}" : "Widgetter: {count}",
     "Will be restored" : "Bliver gendannet",
     "Window (days)" : "Vindue (dage)",
     "Window Key" : "Periodenøgle",

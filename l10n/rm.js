@@ -5620,6 +5620,7 @@ OC.L10N.register(
     "Why the term is on the list." : "Pertge ch'il term è sin la glista.",
     "Why this translation, for the people maintaining the glossary." : "Pertge questa translaziun, per las persunas che mantegnan il glossari.",
     "Why you are doing this" : "Pertge che Vus faschais quai",
+    "Widgets: {count}" : "Dumber da widgets: {count}",
     "Will be restored" : "Vegn restituì",
     "Window (days)" : "Fanestra (dis)",
     "Window Key" : "Clav da la durada",
