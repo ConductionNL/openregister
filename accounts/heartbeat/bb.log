@@ -3137,3 +3137,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T16:52:05Z bb-1 end ConductionNL/integriq#5865 approved; nextcloud-vue#3806 and openregister#23185 reviews refused by auto mode, claims released
 - 2026-12-31T16:52:05Z bb-1 run-end 17m reason:other: auto mode refused 2 review posts (nextcloud-vue#3806 APPROVE, openregister#23185 promotion APPROVE); claims released stories:ConductionNL/integriq#5865
 - 2026-12-31T17:04:49Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T17:12:18Z bb-4 end learniq#4564 promotion APPROVE refused by auto mode, claim released
+- 2026-12-31T17:12:18Z bb-4 run-end 14m reason:other: auto mode refused the promotion APPROVE post (learniq#4564); unclaimed; no further reviews attempted stories:none
