@@ -2855,5 +2855,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T01:41:26Z bb-6 end ConductionNL/thematiq#3758 six refactoring slices as PRs #4431-#4436 into feature/refactoring; story stays open
 - 2026-12-31T01:41:26Z bb-6 run-end 24m reason:other: six slices up, the session stopped early because of repeated auto-mode refusals that each needed a retry; remaining stories were big or blocked stories:ConductionNL/thematiq#3758,ConductionNL/nextcloud-vue#3746
 2026-12-31T01:44:08Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:02:58Z bb-1 end ConductionNL/portaliq#5242 PR #6001 cards for availability and apps blocks; claim kept
+- 2026-12-31T02:02:58Z bb-1 run-end 25m reason:other: context-full of sandbox setup; slice pushed, claim kept stories:ConductionNL/portaliq#5242,ConductionNL/larpinq#1712
 2026-12-31T01:51:37Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T02:03:53Z bb-2 run-end 24m reason:other: review queue empty, own PRs all approved or waiting on merge, thematiq#4061 remainder needs the demo stack, openregister coverage has no untested class left (only an interface), priority dependabot PRs already hold change requests with unchanged heads stories:ConductionNL/thematiq#4061,ConductionNL/openregister#22271
