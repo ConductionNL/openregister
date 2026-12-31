@@ -143,6 +143,8 @@ class SearchIndexStore {
 	 * @param DateTimeImmutable|null                                                    $now  The index time; now when null.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function insertRows(array $rows, ?DateTimeImmutable $now=null): void {
 		$indexedAt = ($now ?? new DateTimeImmutable())->format('Y-m-d H:i:s');
@@ -209,6 +211,8 @@ class SearchIndexStore {
 	 * @param string          $term      The operator-free search term.
 	 *
 	 * @return array<int, int> The schema ids that may hold a hit.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function candidateSchemas(array $schemaIds, string $term): array {
 		if ($schemaIds === []) {
