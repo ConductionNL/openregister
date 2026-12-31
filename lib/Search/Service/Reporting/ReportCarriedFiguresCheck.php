@@ -69,7 +69,34 @@ final class ReportCarriedFiguresCheck {
 		if (array_key_exists('flags', $this->section) === true) {
 			$this->assertFlags(columns: $columns);
 		}
+
+		if (array_key_exists('carry', $this->section) === true || array_key_exists('flags', $this->section) === true) {
+			$this->assertMetricsTable();
+		}
 	}//end assert()
+
+	/**
+	 * Refuse `carry` or `flags` on a section that renders no metrics table they could work on: one without its own
+	 * `metrics` (it renders groups only), a pivot (`columnBy`, whose columns are the pivot values) or one that lists
+	 * the keys missing from the period (rendered before the period blocks).
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section renders no metrics table.
+	 */
+	private function assertMetricsTable(): void {
+		if (is_array($this->section['metrics'] ?? null) === false || $this->section['metrics'] === []) {
+			$this->refuse(message: '`carry` and `flags` need the section\'s own `metrics`, the figures they name');
+		}
+
+		if (array_key_exists('columnBy', $this->section) === true) {
+			$this->refuse(message: '`carry` and `flags` cannot be used with `columnBy`: a pivot\'s columns are not the section\'s `metrics`');
+		}
+
+		if (($this->section['missingFromPeriod'] ?? false) === true) {
+			$this->refuse(message: '`carry` and `flags` cannot be used with `missingFromPeriod`, which lists keys rather than figures');
+		}
+	}//end assertMetricsTable()
 
 	/**
 	 * Refuse a carry without `years`, without both `into` and `from`, or naming an unknown figure.

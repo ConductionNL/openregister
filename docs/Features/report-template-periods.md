@@ -55,3 +55,4 @@ A grouped section with `years` and `metrics` can carry a balance from one period
 - `flags` adds a column per flag to every row, true when `left op right` holds and false when it does not or either figure is absent. `op` is one of `<`, `<=`, `>`, `>=`, `=`, `!=`.
 - Figures are the section's `metrics`, by their `as`. A field of the group, such as a reserve's floor, enters as a metric over that field (`max` of `floor`).
 - A `carry` without `years`, a `carry` or a flag naming a figure that is not one of the section's metrics, a flag without a name, left or right, and an unknown `op` are refused before anything is read, so a typo in a flag is an error rather than a column that is always false.
+- `carry` and `flags` need the section's own `metrics`. They are refused on a section without them, on a pivot (`columnBy`) and with `missingFromPeriod`, where there is no metrics table for them to work on.

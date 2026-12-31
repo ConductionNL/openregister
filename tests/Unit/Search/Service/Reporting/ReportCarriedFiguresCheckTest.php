@@ -65,8 +65,9 @@ class ReportCarriedFiguresCheckTest extends TestCase {
 		$this->assertNull(
 			$this->refusal(
 				[
-					'years' => 3,
-					'carry' => ['into' => 'opening', 'from' => 'closing'],
+					'years'   => 3,
+					'metrics' => [['metric' => 'sum', 'field' => 'closing', 'as' => 'closing']],
+					'carry'   => ['into' => 'opening', 'from' => 'closing'],
 					'flags' => [['name' => 'under', 'left' => 'closing', 'op' => '<', 'right' => 'floor']],
 				]
 			)
@@ -93,4 +94,14 @@ class ReportCarriedFiguresCheckTest extends TestCase {
 		$this->assertStringContainsString('`op` of', (string) $this->refusal(['flags' => [['op' => '<<'] + $flag]]));
 		$this->assertStringContainsString('`flag under.right` names `ceiling`', (string) $this->refusal(['flags' => [['right' => 'ceiling'] + $flag]]));
 	}//end testFlagsAreRefusedWhenNotAListMalformedOrNamingAnUnknownFigure()
+
+	public function testCarryAndFlagsAreRefusedOnASectionWithoutAMetricsTable(): void {
+		$flags   = ['flags' => [['name' => 'under', 'left' => 'closing', 'op' => '<', 'right' => 'floor']]];
+		$metrics = ['metrics' => [['metric' => 'sum', 'field' => 'closing', 'as' => 'closing']]];
+
+		$this->assertStringContainsString('own `metrics`', (string) $this->refusal($flags));
+		$this->assertStringContainsString('`columnBy`', (string) $this->refusal($flags + $metrics + ['columnBy' => 'year']));
+		$this->assertStringContainsString('`missingFromPeriod`', (string) $this->refusal($flags + $metrics + ['missingFromPeriod' => true]));
+		$this->assertNull($this->refusal($flags + $metrics));
+	}//end testCarryAndFlagsAreRefusedOnASectionWithoutAMetricsTable()
 }//end class

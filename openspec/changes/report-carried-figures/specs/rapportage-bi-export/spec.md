@@ -8,7 +8,7 @@ metric that closes it) and an optional `start` (a metric over a field of the gro
 field, or zero when `start` is absent or the group holds no value there. A grouped section MAY declare `flags`, each
 `{name, left, op, right}` where `left` and `right` name a metric of the row (a field of the group enters as a metric over that field, such as `max` of `floor`) and `op` is one of
 `<`, `<=`, `>`, `>=`, `=`, `!=`; every row MUST carry each flag's `name` as true or false, and false when an operand
-is absent. A `carry` on a section without `years`, a `carry` or flag naming a metric the section does not count, a malformed flag and an unknown `op` MUST
+is absent. A `carry` on a section without `years`, a `carry` or flag naming a metric the section does not count, a malformed flag, an unknown `op`, and `carry` or `flags` on a section without its own `metrics`, with `columnBy` or with `missingFromPeriod` MUST
 be refused before anything is read. Templates without these options MUST render as before.
 
 #### Scenario: A balance opens on the previous period's closing balance
