@@ -33,15 +33,14 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeConfigAdvice;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeRuntime;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use UnexpectedValueException;
 
-/**
- * @uses   \OCA\OpenRegister\Service\Flow\FlowPreflightStep
- */
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPreflightStep::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeConfigCheck::class)]
 class FlowNodeConfigCheckTest extends TestCase {
 
