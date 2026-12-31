@@ -30,18 +30,18 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @uses   \OCA\OpenRegister\Service\Rbac\ChildrenRead
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyLevel
- * @uses   \OCA\OpenRegister\Db\CatalogueScope
- *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ChildrenRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\HierarchyTableReader::class)]
 class HierarchyTableReaderTest extends TestCase {
 
