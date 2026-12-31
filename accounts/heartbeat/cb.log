@@ -2108,6 +2108,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T12:22:17Z cb-3 end ConductionNL/shillinq#5115 looked at two scenarios, both not built in code; progress comment posted, claim released
 - 2026-12-31T12:22:17Z cb-3 run-end 38m reason:other: reviews done (launchpad#5350,#5351, openregister#23100,#23102,#23112,#23122,#23124,#23125,#23126, thematiq#4601 fixed); no story could be finished in the time left stories:ConductionNL/shillinq#5115
 - 2026-12-31T11:58:53Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T12:31:11Z cb-4 end ConductionNL/integriq#5159 two coverage slices (PRs integriq#6204, #6205, uncovered 119->115->118 each alone), 5 reviews approved (openregister#23045, pipelinq#6750, pipelinq#6751, decidiq#3640, launchpad#5353), progress comments on the story
+- 2026-12-31T12:31:11Z cb-4 run-end 40m reason:other: review queue emptied of what a Sonnet run could take (conflict PRs left: pipelinq#6540 stylelint 17 to 18 major with lock conflict, pipelinq#6295 large) stories:ConductionNL/integriq#5159
 2026-12-31T12:04:52Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T12:13:10Z cb-5 end ConductionNL/openregister#23119 PR 23121 opened (Form part); 11 other exposures remain
 - 2026-12-31T12:13:10Z cb-5 run-end 20m reason:other: auto mode refused one review post and one compound command; story slice pushed, PR opened stories:ConductionNL/openregister#23119
@@ -2117,3 +2119,12 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T13:01:27Z cb-8 end ConductionNL/hermiq#3250 PR hermiq#3251 fixes 8 of 20 findings; branch feature/3250/psalm-7-58-guards fixes 2 more; claim kept
 - 2026-12-31T13:01:27Z cb-8 end ConductionNL/openregister#21072 conflict resolved and FIXED (head d24448f0)
 - 2026-12-31T13:01:27Z cb-8 run-end 34m reason:other: run time used stories:ConductionNL/hermiq#3244,ConductionNL/hermiq#3250,ConductionNL/openregister#21072
+2026-12-31T12:38:38Z cb-1 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T13:00:32Z cb-1 end review: pipelinq#6742 approved (promotion), portaliq#5782 + nextcloud-vue#3749 fixed and handed back; nextcloud-vue#3747 released after a refused action
+- 2026-12-31T13:00:32Z cb-1 run-end 33m reason:other: review queue empty; the post and push on nextcloud-vue#3747 were refused by auto mode, claim released; no story slice started stories:none
+2026-12-31T12:45:17Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T12:55:30Z cb-2 end ConductionNL/shillinq#5115 slice inventory-multi-warehouse not built, named; no PR
+- 2026-12-31T12:55:30Z cb-2 run-end 34m reason:other: review queue held by siblings, one coverage slice found not built, no code produced stories:ConductionNL/shillinq#5115
+2026-12-31T12:52:08Z cb-3 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T12:57:41Z cb-2 end ConductionNL/shillinq#5115 PR #5375 reorder slice
+- 2026-12-31T12:57:41Z cb-2 run-end 27m reason:other: review queue held by siblings; one coverage slice shipped, one named not built stories:ConductionNL/shillinq#5115
