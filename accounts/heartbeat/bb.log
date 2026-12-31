@@ -2848,3 +2848,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T01:33:01Z bb-5 end ConductionNL/openregister#22161 PR #22879 runs PlanGroupDialectTest on PostgreSQL and MariaDB in CI
 - 2026-12-31T01:33:01Z bb-5 run-end 21m reason:other: two stories built (learniq#4412 PR #4424, openregister#22161 PR #22879); review queue empty, coverage stories already saturated or checked by siblings stories:ConductionNL/learniq#4412,ConductionNL/openregister#22161
 2026-12-31T01:26:04Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:34:09Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
