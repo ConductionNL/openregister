@@ -11,7 +11,7 @@ Both page types already exist in nc-vue: `search` mounts CnSearchPage and `files
 
 ## What changes
 
-1. **nc-vue, CnSearchPage:** view modes (table, cards, calendar, kanban) chosen by the reader and declared in the page config, the register and schema choice, and row and mass actions declared in the config (edit, copy, delete, change status, merge, migrate, validate, calculate, save as template, export, show on map). Each action keeps the rights check it has today.
+1. **nc-vue, CnIndexPage:** the register and schema picker (`config.sourcePicker`), a gallery view mode, and a saved view opening in the presentation it was saved with. CnIndexPage already has the other view modes and declared bulk actions, so the tables page becomes an `index` page, not a `search` page (design.md, gap 2). Each action keeps the rights check it has today.
 2. **nc-vue, CnFilesPage:** the extraction columns (status, extracted at, chunks, entities, risk level), a retry action for a failed extraction, the extraction error view, and a file sidebar.
 3. **OpenRegister:** `tables` becomes `type: "search"` and `files` becomes `type: "files"` in `src/manifest.json`. `SearchIndex.vue` and `FilesIndex.vue`, their CSS and their registry entries are deleted, or reduced to a registered widget the page mounts.
 
@@ -22,5 +22,5 @@ Other `type: "custom"` pages. Editors for these page types.
 ## Impact
 
 - `src/manifest.json`, `src/views/search/SearchIndex.vue`, `src/views/files/FilesIndex.vue` and the component registry in OpenRegister.
-- CnSearchPage and CnFilesPage in nextcloud-vue (PRs into `development`).
+- CnIndexPage and CnFilesPage in nextcloud-vue (PRs into `development`).
 - The spec `openregister-app-manifest` gains the requirement below. REQ-OR-MAN-003 says every OR page is `type: "custom"`. These two pages become the first exceptions, because their data is served by the shared object and file APIs that the shared types read.

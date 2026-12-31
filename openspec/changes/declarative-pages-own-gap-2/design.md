@@ -17,22 +17,24 @@ Decision: CnFilesPage gains three optional props, each with a default that keeps
 
 The rights check stays on the server: the page only calls the routes FilesIndex calls today.
 
-## Gap 2: CnSearchPage has the tables page's views and actions
+## Gap 2: the tables page is an index page, not a search page
 
-`SearchIndex` already builds on CnIndexPage, CnObjectCalendar and CnObjectKanban. CnSearchPage is a faceted text search with a result slot. It has no register and schema choice, no view modes and no actions.
+`SearchIndex` is not a faceted text search. It is a CnIndexPage over a register and schema the reader picks, with six presentations (table, map, board, calendar, tree, gallery), column filters, inline editing and row and mass actions. CnSearchPage has none of that, so growing it into a second CnIndexPage was dropped (bb-2's and bb-8's gap analysis on the story, 30 and 31 Dec 2026).
 
-Decision: rather than grow CnSearchPage into a second CnIndexPage, the `search` page config gains:
+Decision: `tables` becomes a `type: "index"` page. CnIndexPage already draws table, cards, list, map, board, dateAxis, calendar and tree, and has declared `bulkActions`, `bulkEdit`, `bulkTransitions` and the built-in mass copy, delete, export and import. Three pieces were missing, each built in nextcloud-vue:
 
-- `objectSource: { chooseRegister: true, chooseSchema: true }`: the register and schema picker SearchIndex draws in its sidebar.
-- `views: ["table", "cards", "calendar", "kanban"]`: CnSearchPage renders the results through CnIndexPage (table, cards) or CnObjectCalendar and CnObjectKanban, with the reader's choice kept in the address. The calendar and kanban read their date and status property from the schema, as SearchIndex does today.
-- `actions` and `massActions`: names of the shared object actions (edit, copy, delete, change status, merge, migrate, validate, calculate, save as template, export, show on map). Each maps to the shared dialog CnIndexPage already has, or to the OpenRegister action handler in the registry. The rights check is the one each action has today.
+- ConductionNL/nextcloud-vue#3868 (PR #3870): `config.sourcePicker: true` lets the reader pick the register and schema, kept in the address as `?register=&schema=`.
+- ConductionNL/nextcloud-vue#3869 (PR #3873): a `gallery` view mode with `config.gallery` (`coverField`, `titleField`, `cardFields`, `cardSize`); `galleryCards.js` moves into the library.
+- ConductionNL/nextcloud-vue#3874 (PR #3875): a saved view opens in its `presentation` (view mode plus its calendar, board and later gallery settings), as `shownPresentation()` does in SearchIndex today (REQ-VIEW-PRES-07).
+
+The actions keep the rights check each has today: each mass action maps to a declared bulk action on the route SearchIndex calls.
 
 ## Order
 
 1. nc-vue PR for gap 1 (smaller, self-contained), then the `files` conversion here.
-2. nc-vue PR for gap 2, then the `tables` conversion here.
+2. nc-vue PRs for gap 2 (#3870, #3873, #3875), then the `tables` conversion here.
 3. Delete `FilesIndex.vue`, `FilesSidebar.vue` and `SearchIndex.vue` and their CSS and registry entries. Keep any part a page still mounts as a registered widget.
 
 ## Tests
 
-nc-vue: unit tests for the source fetch, filters, `when`-gated row actions and the view switch. OpenRegister: a manifest assertion that `tables` is `search` and `files` is `files`, and a Playwright check that each function in the spec's list is reachable.
+nc-vue: unit tests for the source fetch, filters, `when`-gated row actions and the view switch. OpenRegister: a manifest assertion that `tables` is `index` with `sourcePicker` and `files` is `files`, and a Playwright check that each function in the spec's list is reachable.
