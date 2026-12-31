@@ -1988,7 +1988,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Deferral/DeferralQueueServices[.]php$'
         - type: directory
+          value: 'lib/Service/Deferral/DeferredCauseSegments[.]php$'
+        - type: directory
           value: 'lib/Service/Deferral/DeferredChunkPacking[.]php$'
+        - type: directory
+          value: 'lib/Service/Deferral/DeferredEntryLog[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryObjectResolver[.]php$'
         - type: directory
