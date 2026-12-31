@@ -27,10 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TemporalValuesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
+use OCA\OpenRegister\Service\Calculation\TemporalReadValues;
 use OCA\OpenRegister\Service\Object\RenderContext;
 use OCA\OpenRegister\Service\Object\RenderDerivations;
 use OCA\OpenRegister\Service\Object\RenderEnrichers;
@@ -48,16 +49,16 @@ use ReflectionMethod;
 final class RenderObjectTemporalValuesTest extends TestCase {
 
 	/**
-	 * A renderer whose only collaborators are the runtime and the given evaluator.
+	 * A renderer whose only collaborators are the runtime and the given temporal-values port.
 	 *
-	 * @param ExpressionEvaluatorInterface $evaluator The calculation evaluator.
+	 * @param TemporalValuesInterface|null $temporal The port, or none.
 	 *
 	 * @return RenderObject
 	 */
-	private function renderer(ExpressionEvaluatorInterface $evaluator): RenderObject {
+	private function renderer(?TemporalValuesInterface $temporal): RenderObject {
 		$renderer = (new ReflectionClass(RenderObject::class))->newInstanceWithoutConstructor();
 		$derivations = (new ReflectionClass(RenderDerivations::class))->newInstanceWithoutConstructor();
-		(new \ReflectionProperty(RenderDerivations::class, 'calculationEvaluator'))->setValue($derivations, $evaluator);
+		(new \ReflectionProperty(RenderDerivations::class, 'temporalValues'))->setValue($derivations, $temporal);
 		$enrichers = (new ReflectionClass(RenderEnrichers::class))->newInstanceWithoutConstructor();
 		(new \ReflectionProperty(RenderEnrichers::class, 'derivations'))->setValue($enrichers, $derivations);
 		$runtime = new RenderRuntime(logger: $this->createMock(LoggerInterface::class), extensions: new RenderReadExtensions(), request: null, container: null);
@@ -66,6 +67,17 @@ final class RenderObjectTemporalValuesTest extends TestCase {
 
 		return $renderer;
 	}//end renderer()
+
+	/**
+	 * The real temporal-values implementation over a real evaluator.
+	 *
+	 * @param FilterPlaceholdersInterface $placeholders The evaluator's placeholder resolver.
+	 *
+	 * @return TemporalValuesInterface
+	 */
+	private function temporal(FilterPlaceholdersInterface $placeholders): TemporalValuesInterface {
+		return new TemporalReadValues(evaluator: new CalculationEvaluator($placeholders), logger: $this->createMock(LoggerInterface::class));
+	}//end temporal()
 
 	/**
 	 * A render of a case whose schema declares a countdown and a flag reading it.
@@ -112,7 +124,7 @@ final class RenderObjectTemporalValuesTest extends TestCase {
 		$placeholders->method('resolve')->willReturnArgument(0);
 		$run = $this->caseRun(['dueAt' => (new DateTimeImmutable('-2 days'))->format('Y-m-d'), 'daysRemaining' => 5, 'isOverdue' => false, 'title' => 't']);
 
-		$data = (new ReflectionMethod(RenderObject::class, 'applyTemporalValues'))->invoke($this->renderer(new CalculationEvaluator($placeholders)), $run);
+		$data = (new ReflectionMethod(RenderObject::class, 'applyTemporalValues'))->invoke($this->renderer($this->temporal($placeholders)), $run);
 
 		$this->assertLessThan(0, $data['daysRemaining']);
 		$this->assertTrue($data['isOverdue']);
@@ -120,21 +132,19 @@ final class RenderObjectTemporalValuesTest extends TestCase {
 	}//end testAnUntouchedCaseShowsTodaysCountdown()
 
 	/**
-	 * An evaluator that cannot name the properties an expression reads leaves the data as stored.
+	 * Without a temporal-values port the data stays as stored.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
 	 */
-	public function testAPlainExpressionEvaluatorLeavesTheDataAlone(): void {
-		$evaluator = $this->createMock(ExpressionEvaluatorInterface::class);
-		$evaluator->expects($this->never())->method('evaluate');
+	public function testWithoutAPortTheDataStaysAsStored(): void {
 		$run = $this->caseRun(['daysRemaining' => 5]);
 
-		$data = (new ReflectionMethod(RenderObject::class, 'applyTemporalValues'))->invoke($this->renderer($evaluator), $run);
+		$data = (new ReflectionMethod(RenderObject::class, 'applyTemporalValues'))->invoke($this->renderer(null), $run);
 
 		$this->assertSame(['daysRemaining' => 5], $data);
-	}//end testAPlainExpressionEvaluatorLeavesTheDataAlone()
+	}//end testWithoutAPortTheDataStaysAsStored()
 
 	/**
 	 * A row of the direct mapper list path gets today's value too; a row without a schema stays as stored.
@@ -146,7 +156,7 @@ final class RenderObjectTemporalValuesTest extends TestCase {
 	public function testAListRowCarriesTheSameValueAsARead(): void {
 		$placeholders = $this->createMock(FilterPlaceholdersInterface::class);
 		$placeholders->method('resolve')->willReturnArgument(0);
-		$renderer = $this->renderer(new CalculationEvaluator($placeholders));
+		$renderer = $this->renderer($this->temporal($placeholders));
 		(new \ReflectionProperty(RenderObject::class, 'schemasCache'))->setValue($renderer, ['7' => $this->caseSchema()]);
 		$listed = new ObjectEntity();
 		$listed->setSchema('7');

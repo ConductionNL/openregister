@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\Object
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Calculation
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,13 +20,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service\Object;
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
-use OCA\OpenRegister\Service\Object\TemporalReadValues;
-use OCA\OpenRegister\Service\Object\VirtualCalculations;
+use OCA\OpenRegister\Service\Calculation\TemporalReadValues;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,10 +40,7 @@ final class TemporalReadValuesTest extends TestCase {
 		$placeholders = $this->createMock(FilterPlaceholdersInterface::class);
 		$placeholders->method('resolve')->willReturnArgument(0);
 		$evaluator = new CalculationEvaluator($placeholders);
-		$this->values = new TemporalReadValues(
-			evaluator: $evaluator,
-			calculations: new VirtualCalculations(evaluator: $evaluator, logger: $this->createMock(LoggerInterface::class))
-		);
+		$this->values = new TemporalReadValues(evaluator: $evaluator, logger: $this->createMock(LoggerInterface::class));
 	}//end setUp()
 
 	/**
@@ -76,7 +74,7 @@ final class TemporalReadValuesTest extends TestCase {
 			'title' => 'stored',
 		];
 
-		$values = $this->values->over(declared: $this->declared(), payload: $payload);
+		$values = $this->values->currentValues(declared: $this->declared(), payload: $payload);
 
 		self::assertSame(['daysRemaining', 'isOverdue'], array_keys($values));
 		self::assertLessThan(0, $values['daysRemaining']);
@@ -93,7 +91,7 @@ final class TemporalReadValuesTest extends TestCase {
 	public function testAFieldSelectionIsRespected(): void {
 		$payload = ['dueAt' => (new DateTimeImmutable('+10 days'))->format('Y-m-d'), 'isOverdue' => true];
 
-		$values = $this->values->over(declared: $this->declared(), payload: $payload);
+		$values = $this->values->currentValues(declared: $this->declared(), payload: $payload);
 
 		self::assertSame(['isOverdue' => false], $values);
 	}//end testAFieldSelectionIsRespected()
@@ -106,7 +104,7 @@ final class TemporalReadValuesTest extends TestCase {
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
 	 */
 	public function testNoTemporalCalculationsNoValues(): void {
-		$values = $this->values->over(declared: ['title' => $this->declared()['title']], payload: ['subject' => 'x', 'title' => 'x!']);
+		$values = $this->values->currentValues(declared: ['title' => $this->declared()['title']], payload: ['subject' => 'x', 'title' => 'x!']);
 
 		self::assertSame([], $values);
 	}//end testNoTemporalCalculationsNoValues()

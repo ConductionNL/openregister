@@ -43,7 +43,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Formats\UuidFormat;
-use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationPayload;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
@@ -3505,24 +3504,19 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @param Schema|null          $schema  The object's schema.
 	 * @param array<string, mixed> $payload The object's data with `@self`.
 	 *
-	 * @return array<string, mixed> The values by name; none when the evaluator cannot classify.
+	 * @return array<string, mixed> The values by name; none when no temporal-values port is wired.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) VirtualCalculations is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function temporalValues(?Schema $schema, array $payload): array {
-		$evaluator = $this->enrichers->derivations->calculationEvaluator;
-		if (($evaluator instanceof CalculationEvaluatorInterface) === false) {
+		$temporal = $this->enrichers->derivations->temporalValues;
+		if ($temporal === null) {
 			return [];
 		}
 
-		$values = new TemporalReadValues(
-			evaluator: $evaluator,
-			calculations: new VirtualCalculations(evaluator: $evaluator, logger: $this->runtime->logger)
-		);
-
-		return $values->over(declared: VirtualCalculations::declaredBy(schema: $schema), payload: $payload);
+		return $temporal->currentValues(declared: VirtualCalculations::declaredBy(schema: $schema), payload: $payload);
 	}//end temporalValues()
 
 	/**
@@ -3557,7 +3551,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
 	 */
 	private function applyTemporalValuesToEntity(ObjectEntity $row): void {
-		$data   = ($row->getObject() ?? []);
+		$data   = $row->getObject();
 		$values = $this->temporalValues(
 			schema: $this->entityRowSchema(row: $row),
 			payload: (new CalculationPayload())->withSelf(data: $data, entity: $row)
