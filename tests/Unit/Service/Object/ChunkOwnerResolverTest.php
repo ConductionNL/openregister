@@ -26,15 +26,16 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Service\Object\ChunkOwnerResolver;
 use OCA\OpenRegister\Service\Object\ContentSearchGuards;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ChunkOwnerResolver
- * @uses   \OCA\OpenRegister\Service\Object\ContentSearchGuards
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ChunkOwnerResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ChunkOwnerResolverTest extends TestCase {
 
 	/**

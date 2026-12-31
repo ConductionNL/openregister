@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -26,9 +26,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -37,27 +40,28 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * `saveObject()` is the stub; the loop, the dry-run marker and the verdict routing are real.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\StreamingSave
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\StreamRun
- * @uses   \OCA\OpenRegister\Service\Object\BatchOperationStatus
- * @uses   \OCA\OpenRegister\Service\Object\RowFailure
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\StreamingSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\StreamRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BatchOperationStatus::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RowFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict::class)]
 class SaveObjectStreamingDryRunTest extends TestCase {
 
 	/**
@@ -81,18 +85,18 @@ class SaveObjectStreamingDryRunTest extends TestCase {
 		$memo->referenceExistence = $existence;
 		(new ReflectionProperty(SaveObject::class, 'memo'))->setValue($handler, $memo);
 		(new ReflectionProperty(SaveObject::class, 'logger'))->setValue($handler, $this->createMock(LoggerInterface::class));
-		$previewing = new ReflectionProperty(SaveObject::class, 'previewing');
-		$slot = new ReflectionProperty(SaveObject::class, 'lastSaveOutcome');
+		$verdict = new SaveVerdict();
+		(new ReflectionProperty(SaveObject::class, 'verdict'))->setValue($handler, $verdict);
 
 		$call = 0;
 		$handler->method('saveObject')->willReturnCallback(
-			function (array $data, $options, ObjectSaveGuards $guards = new ObjectSaveGuards()) use ($handler, $previewing, $slot, $verdicts, &$call): ObjectEntity {
-				$this->seen[] = ['persist' => $guards->persist, 'previewing' => $previewing->getValue($handler)];
+			function (array $data, $options, ObjectSaveGuards $guards = new ObjectSaveGuards()) use ($verdict, $verdicts, &$call): ObjectEntity {
+				$this->seen[] = ['persist' => $guards->persist, 'previewing' => $verdict->previewing];
 				if (($data['title'] ?? '') === 'bad') {
 					throw new ValidationException('title is not valid');
 				}
 
-				$slot->setValue($handler, $verdicts[$call]);
+				$verdict->outcome = $verdicts[$call];
 				$call++;
 				$entity = new ObjectEntity();
 				$entity->setUuid('uuid-' . $call);
@@ -119,7 +123,7 @@ class SaveObjectStreamingDryRunTest extends TestCase {
 			$this->seen
 		);
 		$this->assertSame([1, 1, 1], [$status->getCreatedCount(), $status->getUpdatedCount(), $status->getUnchangedCount()]);
-		$this->assertFalse((new ReflectionProperty(SaveObject::class, 'previewing'))->getValue($handler));
+		$this->assertFalse((new ReflectionProperty(SaveObject::class, 'verdict'))->getValue($handler)->previewing);
 	}
 
 	public function testARealBatchPersistsAndIsNeverPreviewing(): void {
@@ -141,7 +145,7 @@ class SaveObjectStreamingDryRunTest extends TestCase {
 		$this->assertSame('title is not valid', $status->getFailed()[0]['message']);
 		$this->assertSame(0, $status->getFailed()[0]['index']);
 		$this->assertSame(1, $status->getCreatedCount());
-		$this->assertFalse((new ReflectionProperty(SaveObject::class, 'previewing'))->getValue($handler));
+		$this->assertFalse((new ReflectionProperty(SaveObject::class, 'verdict'))->getValue($handler)->previewing);
 
 		// The same handler, next a real save: it persists.
 		$this->seen = [];

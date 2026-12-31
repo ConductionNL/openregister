@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the file configuration section's OpenAnonymiser hint: the
  * text shown for each probe error code.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import FileConfiguration from './FileConfiguration.vue'
 
 jest.mock('@nextcloud/axios', () => ({

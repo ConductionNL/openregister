@@ -13,7 +13,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link https://OpenRegister.app
- * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Event;
 /**
  * A saved note: its id, its visibility, the groups it is restricted to and its text.
  *
- * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final readonly class AddedNote {
 	/**

@@ -135,11 +135,25 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 	 * @return string|null The move's time (ATOM), or null when it did not move from here this year.
 	 */
 	private function movedAwayAt(string $uuid, string $here): ?string {
-		$since = DateTimeImmutable::createFromInterface($this->time->now())->sub(new DateInterval(self::WINDOW));
+		$since   = DateTimeImmutable::createFromInterface($this->time->now())->sub(new DateInterval(self::WINDOW));
 		$entries = $this->trail->findObjectActions(
 			objectUuid: $uuid,
 			options: new ActionLookupOptions(actions: [MoveObject::ACTION], limit: self::MOVES_READ)
 		);
+
+		return $this->firstMoveFrom(entries: $entries, here: $here, since: $since);
+	}//end movedAwayAt()
+
+	/**
+	 * The time of the first move from an address within the window, or null.
+	 *
+	 * @param array<int, \OCA\OpenRegister\Db\AuditTrail> $entries The move entries of the object's trail.
+	 * @param string             $here    The old address, as placeOf() writes it.
+	 * @param DateTimeImmutable  $since   The start of the window.
+	 *
+	 * @return string|null The move's time (ATOM), or null when none moved from here within the window.
+	 */
+	private function firstMoveFrom(array $entries, string $here, DateTimeImmutable $since): ?string {
 		foreach ($entries as $entry) {
 			$created = $entry->getCreated();
 			if (self::isSince(created: $created, since: $since) === false) {
@@ -152,7 +166,7 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 		}
 
 		return null;
-	}//end movedAwayAt()
+	}//end firstMoveFrom()
 
 	/**
 	 * A register and schema as one comparable key.

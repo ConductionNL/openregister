@@ -24,13 +24,13 @@ use DateTime;
 use OCA\OpenRegister\Service\Sync\SyncConflict;
 use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\SyncConflictResolver
- * @uses \OCA\OpenRegister\Service\Sync\SyncConflict
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SyncConflictResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncConflict::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
 class SyncConflictResolverTest extends TestCase {
 
 	private SyncConflictResolver $resolver;

@@ -28,16 +28,16 @@ use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Service\SecurityService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\SecurityService
- * @uses \OCA\OpenRegister\Service\AuthFailureRun
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt
- * @uses \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- * @uses \OCA\OpenRegister\Service\Security\SafeFetchUrl
- */
+#[CoversClass(\OCA\OpenRegister\Service\SecurityService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuthFailureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
 final class SecurityServiceGoldenTest extends TestCase {
 
 	/**

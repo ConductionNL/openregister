@@ -22,24 +22,25 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Decision 195: only the asserted owner finds its draft.
- *
- * @covers \OCA\OpenRegister\Service\Object\DraftFinder
- * @uses \OCA\OpenRegister\Service\Object\DraftOwner
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\Object\DraftAddress
- * @uses \OCA\OpenRegister\Service\Object\OwnDraftSearch
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\OwnDraftSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class DraftFinderTest extends TestCase {
 
 	/**

@@ -72,10 +72,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use OCP\IUserSession;
-use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall;
 
 /**
  * Constrained, host-locked, secret-injecting outbound broker.
@@ -99,20 +98,19 @@ use Throwable;
  *   security decision is independently auditable; the aggregate weighted method
  *   count is a by-product of that decomposition, not of tangled logic.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)     Every public method is one operation of
- *   CredentialBrokerInterface (or the field-aware/background sibling of one). rewriteInjectable()
- *   took the count past ten; it must run behind the same private guards as resolveInjectableFor(),
- *   so moving it to another class would mean exposing those guards.
+ *   CredentialBrokerInterface (or the field-aware/background sibling of one), and each is a
+ *   one-line delegation to the per-call collaborators CredentialGuardParts hands out; the
+ *   count follows the contract, not logic held here.
+ *
+ * Exceptions are documented where they are thrown and on the interfaces: a guard refuses
+ * with the static access-denied exception (a 403), an outbound transport failure is the
+ * upstream exception (a 502), a concurrent field update is the field-conflict exception,
+ * and minting and forgetting raise what CredentialMinting and CredentialRecords document.
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
 class CredentialBrokerService implements CredentialBrokerInterface {
 
-	/**
-	 * The organisation (membership-scoped) credential scope.
-	 *
-	 * @var string
-	 */
-	private const SCOPE_ORGANISATION = CredentialAdmission::SCOPE_ORGANISATION;
 
 	/**
 	 * True only inside {@see requestForBackgroundUser()}: the guards then see no session.
@@ -124,11 +122,9 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialSources                 $sources         The credential metadata, secret store and provider catalogue.
-	 * @param CredentialPrincipals              $principals      The session, organisation, group and user lookups the guards use.
-	 * @param CredentialOutbound                $outbound        The HTTP client, OAuth2 refresh and logger.
-	 * @param ObjectGrantResolverInterface|null $objectGrants    Per-object grant resolver for Guard 1d.
-	 * @param SharePrincipalsInterface|null     $sharePrincipals Reads a credential's share list (Guard 1c); null admits no share.
+	 * @param CredentialSources    $sources    The credential metadata, secret store and provider catalogue.
+	 * @param CredentialPrincipals $principals The session, organisation, group and user lookups the guards use.
+	 * @param CredentialOutbound   $outbound   The HTTP client, OAuth2 refresh and logger.
 	 *
 	 * @return void
 	 */
@@ -136,8 +132,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		private readonly CredentialSources $sources,
 		private readonly CredentialPrincipals $principals,
 		private readonly CredentialOutbound $outbound,
-		private readonly ?ObjectGrantResolverInterface $objectGrants = null,
-		private readonly ?SharePrincipalsInterface $sharePrincipals = null,
 	) {
 	}//end __construct()
 
@@ -164,8 +158,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream status, headers, and body.
 	 *
-	 * @throws CredentialAccessDeniedException When any guard fails closed (mapped to a static 403).
-	 * @throws CredentialUpstreamException When the outbound call fails at the transport level (mapped to a static 502).
+	 * @deprecated Use send() with a BrokerCaller and a BrokerOutboundCall; request() leaves in the next major release.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md
@@ -181,88 +174,30 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		?string $body = null,
 		?string $actingUserId = null,
 	): array {
-		$run = new BrokerCallRun();
-		$run->credentialId = $this->uuidFor(credentialId: $credentialId, actingUserId: $actingUserId);
-		$run->appId        = $appId;
-		$run->method       = strtoupper($method);
-		$run->matchPath    = $this->callGuard()->normalisePath(path: $path);
-		$run->path         = $path;
-		$run->headers      = $headers;
-		$run->body         = $body;
-		$run->actingUserId = $actingUserId;
-
-		$this->admitCall(run: $run);
-		$run->url = $this->lockedCallUrl(run: $run);
-
-		return (new BrokerCallDispatch(secrets: $this->secrets(), principals: $this->principals, outbound: $this->outbound))->dispatchCall(run: $run);
+		return $this->send(
+			caller: new BrokerCaller(credentialId: $credentialId, appId: $appId, actingUserId: $actingUserId),
+			call: new BrokerOutboundCall(method: $method, path: $path, headers: $headers, body: $body)
+		);
 	}//end request()
 
 	/**
-	 * Guards 1 to 3 of a brokered call: admit the caller to the credential, check the
-	 * calling app is allowed, and resolve the provider; the run takes the credential's
-	 * document, scope and provider.
+	 * Broker a single constrained outbound call: the typed form of {@see request()}.
 	 *
-	 * @param BrokerCallRun $run The call.
+	 * Every guard runs here, in the same order as before: access, allowed app, provider,
+	 * path and allow-rules, host lock. A null acting user is a system call; an empty one
+	 * is kept as given, as {@see request()} has always kept it.
 	 *
-	 * @return void
+	 * @param BrokerCaller       $caller The credential, the calling app and the acting user.
+	 * @param BrokerOutboundCall $call   The method, path, extra headers and body of the outbound call.
 	 *
-	 * @throws CredentialAccessDeniedException When a guard fails closed.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function admitCall(BrokerCallRun $run): void {
-		// Guard 1 — access (per-object IDOR): scope-dispatched owner/membership check.
-		// TRUST BOUNDARY (openregister#450): request() is HTTP-routed (credential#brokerRequest),
-		// so it MUST NEVER let a caller assert an acting organisation — passing null keeps the
-		// sessionless organisation-assertion admit path unreachable from a routed request,
-		// exactly as the controller passes no actingUserId. A sessionless call against an
-		// organisation credential is admitted only for an asserted actingUserId that is an
-		// enabled member of the credential's organisation, and that value comes only from
-		// trusted in-process code: both HTTP endpoints refuse a caller without a session.
-		$credential = $this->admission()->loadAdmittedCredential(
-			ask: new CredentialAdmissionRequest(credentialId: $run->credentialId, actingUserId: $run->actingUserId, actingOrganisationId: null)
-		);
-		$run->data  = $credential->jsonSerialize();
-		$run->scope = CredentialAdmission::scopeOf(data: $run->data);
-
-		// Guard 2 — allowed app.
-		$this->assertAppAllowed(data: $run->data, appId: $run->appId, credentialId: $run->credentialId);
-
-		// Guard 3 + 4 — provider resolution, allow-rules, host-lock.
-		$run->provider = $this->resolveProvider(data: $run->data, credentialId: $run->credentialId);
-		$run->kind     = (new CredentialKind(provider: $run->provider))->kind;
-
-		// A vault connection's secret is the vault's own login: it serves outside
-		// credentials inside the broker and is never sent anywhere else.
-		if ($run->kind === CredentialKind::OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never proxied', credentialId: $run->credentialId);
-		}
-	}//end admitCall()
-
-	/**
-	 * Guard 4 of a brokered call: refuse an inject-only provider, match the allow-rules,
-	 * and resolve the host-locked URL.
-	 *
-	 * @param BrokerCallRun $run The admitted call.
-	 *
-	 * @return string The resolved, host-locked URL.
-	 *
-	 * @throws CredentialAccessDeniedException When a guard fails closed.
+	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream answer.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	private function lockedCallUrl(BrokerCallRun $run): string {
-		// An inject-only provider carries no baseUrl/allowRules and MUST NEVER be proxied
-		// (an unbounded host is exactly what the constrained proxy exists to prevent). Its
-		// secret is reachable only app-side via resolveInjectable(); fail closed here.
-		if ((new CredentialKind(provider: $run->provider))->injectOnly === true) {
-			$this->deny(reason: 'inject-only provider cannot be proxied; use resolveInjectable', credentialId: $run->credentialId);
-		}
-
-		$this->callGuard()->assertRuleAllowed(run: $run);
-
-		return $this->callGuard()->resolveAndLockUrl(run: $run);
-	}//end lockedCallUrl()
+	#[\Override]
+	public function send(BrokerCaller $caller, BrokerOutboundCall $call): array {
+		return $this->guards()->parts()->callPath()->send(caller: $caller, call: $call);
+	}//end send()
 
 	/**
 	 * Broker a call for a background task's user, judged by the sessionless rules only.
@@ -281,91 +216,21 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream answer.
 	 *
-	 * @throws CredentialAccessDeniedException When the user is empty or any guard fails closed.
-	 * @throws CredentialUpstreamException When the outbound call fails at the transport level.
-	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function requestForBackgroundUser(BrokerCaller $caller, BrokerOutboundCall $call): array {
-		if (trim($caller->actingUserId) === '') {
-			$this->deny(reason: 'a background call must name the user it acts for', credentialId: $caller->credentialId);
+		if (trim((string) $caller->actingUserId) === '') {
+			$this->guards()->refuse(reason: 'a background call must name the user it acts for', credentialId: $caller->credentialId);
 		}
 
 		$previous = $this->ignoreSession;
 		$this->ignoreSession = true;
 		try {
-			return $this->request(
-				credentialId: $caller->credentialId,
-				appId: $caller->appId,
-				method: $call->method,
-				path: $call->path,
-				headers: $call->headers,
-				body: $call->body,
-				actingUserId: $caller->actingUserId
-			);
+			return $this->send(caller: $caller, call: $call);
 		} finally {
 			$this->ignoreSession = $previous;
 		}
 	}//end requestForBackgroundUser()
-
-	/**
-	 * Guards 3 and 4: the path, the allow-rules and the host lock.
-	 *
-	 * @return BrokerCallGuard The guard.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function callGuard(): BrokerCallGuard {
-		return new BrokerCallGuard(logger: $this->outbound->logger);
-	}//end callGuard()
-
-	/**
-	 * The uuid a credential reference stands for, for this acting user.
-	 *
-	 * @param string      $credentialId The uuid or the name of the credential.
-	 * @param string|null $actingUserId The user asserted by sessionless in-process callers.
-	 *
-	 * @return string The uuid, or the reference unchanged when no admitted credential has that name.
-	 *
-	 * @spec openspec/changes/credential-broker-ref-by-name/specs/credential-broker/spec.md#requirement-a-credential-reference-may-be-the-credentials-name
-	 */
-	private function uuidFor(string $credentialId, ?string $actingUserId): string {
-		return $this->admission()->credentialUuid(ask: new CredentialAdmissionRequest(credentialId: $credentialId, actingUserId: $actingUserId));
-	}//end uuidFor()
-
-	/**
-	 * Guard 1 for the session user the guards see now.
-	 *
-	 * @return CredentialAdmission The admission, bound to the current session user.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function admission(): CredentialAdmission {
-		// The session user the guards see: none inside requestForBackgroundUser().
-		$sessionUser = null;
-		if ($this->ignoreSession === false) {
-			$sessionUser = $this->principals->userSession->getUser();
-		}
-
-		$shares = new CredentialShareAdmission(
-			principals: $this->principals,
-			sessionUser: $sessionUser,
-			sharePrincipals: $this->sharePrincipals,
-			objectGrants: $this->objectGrants,
-		);
-		$lookup = new CredentialLookup(objectService: $this->sources->objectService, logger: $this->outbound->logger);
-
-		return new CredentialAdmission(lookup: $lookup, shares: $shares);
-	}//end admission()
-
-	/**
-	 * The writes to an admitted inject-only credential, through the configured secret writer.
-	 *
-	 * @return InjectableSecretWrites
-	 */
-	private function writes(): InjectableSecretWrites {
-		return new InjectableSecretWrites(writer: $this->outbound->tokens->secretWriter, logger: $this->outbound->logger);
-	}//end writes()
 
 	/**
 	 * Resolve the raw secret for an INJECT-ONLY credential, for same-instance app-side injection.
@@ -411,8 +276,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return string|null The raw secret for an inject-only credential, or null when the credential is a proxy credential.
 	 *
-	 * @throws CredentialAccessDeniedException When Guard 1 or 2 fails, or an inject-only credential has no stored secret.
-	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-token-set-is-never-resolved-app-side
 	 */
@@ -435,22 +298,12 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return string|null The raw secret for an inject-only credential, or null when the credential is a proxy credential.
 	 *
-	 * @throws CredentialAccessDeniedException When Guard 1 or 2 fails, or an inject-only credential has no stored secret.
-	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-token-set-is-never-resolved-app-side
 	 */
 	#[\Override]
 	public function resolveInjectableFor(InjectableSecretRequest $request): ?string {
-		$request = $this->byUuid(request: $request);
-		// Guard 1 — access (per-object IDOR): scope-dispatched owner/membership check.
-		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
-		$data = $credential->jsonSerialize();
-
-		// Guard 2 — allowed app.
-		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
-
-		return $this->injectableSecret(data: $data, credentialId: $request->credentialId);
+		return $this->guards()->parts()->injectablePath()->secret(request: $request);
 	}//end resolveInjectableFor()
 
 	/**
@@ -468,38 +321,12 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws CredentialAccessDeniedException When a guard refuses, the credential is not a plain inject-only secret, or the write is refused.
-	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
 	 */
 	#[\Override]
 	public function rewriteInjectable(InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void {
-		$request = $this->byUuid(request: $request);
-		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
-		$data = $credential->jsonSerialize();
-		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
-
-		$this->writes()->rewrite(
-			slot: InjectableSecretWrites::slotOf(uuid: (string)$credential->getUuid(), data: $data),
-			secret: $secret,
-			plain: $this->plainInjectOnly(data: $data, credentialId: $request->credentialId),
-			appId: $request->appId
-		);
+		$this->guards()->parts()->injectablePath()->rewrite(request: $request, secret: $secret);
 	}//end rewriteInjectable()
-
-	/**
-	 * Whether a credential is a plain inject-only secret, the only kind rewritten in place.
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The `credential` object UUID.
-	 *
-	 * @return bool True for a plain inject-only secret.
-	 *
-	 * @throws CredentialAccessDeniedException When the provider is unknown.
-	 */
-	private function plainInjectOnly(array $data, string $credentialId): bool {
-		return $this->kindAt(data: $data, credentialId: $credentialId)->isPlainInjectOnly();
-	}//end plainInjectOnly()
 
 	/**
 	 * Set and unset top-level fields of an inject-only credential that stores a JSON document, atomically.
@@ -520,58 +347,11 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return string The version of the new document.
 	 *
-	 * @throws CredentialFieldConflictException When another write holds the lock or the document changed since it was read.
-	 * @throws CredentialAccessDeniedException  When a guard refuses or the credential does not hold a JSON object.
-	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function updateInjectableFields(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
-		return $this->writes()->audited(
-			request: $request,
-			changes: $changes,
-			update: fn (): string => $this->applyFieldChanges(request: $request, changes: $changes)
-		);
+		return $this->guards()->parts()->injectablePath()->updateFields(request: $request, changes: $changes);
 	}//end updateInjectableFields()
-
-	/**
-	 * Admit the caller and apply field changes to the stored document under the credential's lock.
-	 *
-	 * @param InjectableSecretRequest $request The credential, the calling app and the identities a sessionless caller asserts.
-	 * @param CredentialFieldChanges  $changes The fields to set and unset.
-	 *
-	 * @return string The version of the new document.
-	 *
-	 * @throws CredentialAccessDeniedException When a guard refuses, or the write does.
-	 */
-	private function applyFieldChanges(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
-		$request = $this->byUuid(request: $request);
-		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
-		$data = $credential->jsonSerialize();
-		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
-
-		$uuid = (string)$credential->getUuid();
-
-		return $this->writes()->updateFields(
-			slot: InjectableSecretWrites::slotOf(uuid: $uuid, data: $data),
-			changes: $changes,
-			heldHere: $this->heldHereInjectOnly(data: $data, credentialId: $request->credentialId),
-			read: fn (): ?string => $this->secrets()->secretOf(credentialId: $uuid, data: $data)
-		);
-	}//end applyFieldChanges()
-
-	/**
-	 * Whether a credential is inject-only and its secret is held here, neither in an outside vault nor in custody.
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The `credential` object UUID.
-	 *
-	 * @return bool True when an app may have the credential's fields updated.
-	 *
-	 * @throws CredentialAccessDeniedException When the provider is unknown.
-	 */
-	private function heldHereInjectOnly(array $data, string $credentialId): bool {
-		return $this->kindAt(data: $data, credentialId: $credentialId)->isHeldHereInjectOnly(data: $data);
-	}//end heldHereInjectOnly()
 
 	/**
 	 * Resolve every field of an inject-only credential, each with its sensitivity (#4009).
@@ -590,76 +370,14 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return array<string, array{value: string, secret: bool}>|null The fields by name, or null for a proxy credential.
 	 *
-	 * @throws CredentialAccessDeniedException When Guard 1 or 2 fails, or an inject-only credential has nothing stored.
-	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
 	 */
 	public function resolveInjectableFields(InjectableSecretRequest $request): ?array {
-		$request = $this->byUuid(request: $request);
-		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
-		$data = $credential->jsonSerialize();
-
-		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
-
-		if ($this->answersOneField(data: $data, credentialId: $request->credentialId) === true) {
-			$secret = $this->injectableSecret(data: $data, credentialId: $request->credentialId);
-			if ($secret === null) {
-				return null;
-			}
-
-			return CredentialSecretReader::asKeyField(secret: $secret);
-		}
-
-		return $this->storedInjectableFields(data: $data, credentialId: $request->credentialId);
+		return $this->guards()->parts()->injectablePath()->fields(request: $request);
 	}//end resolveInjectableFields()
 
 	/**
-	 * The named fields of an inject-only credential whose store holds several values.
-	 *
-	 * @param array<string, mixed> $data         The credential's data.
-	 * @param string               $credentialId The credential id, for the refusal.
-	 *
-	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null for a credential that never resolves app-side.
-	 *
-	 * @throws CredentialAccessDeniedException When the connection is an outside vault or nothing is stored.
-	 */
-	private function storedInjectableFields(array $data, string $credentialId): ?array {
-		// The same routing as injectableSecret(), without reading the single value twice.
-		$kind = $this->kindAt(data: $data, credentialId: $credentialId);
-		if ($kind->kind === CredentialKind::OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
-		}
-
-		if ($kind->readsStoredFields() === false) {
-			return null;
-		}
-
-		// AnswersOneField() answered false, so the store reads fields.
-		return $this->requiredFields(credentialId: $credentialId, data: $data);
-	}//end storedInjectableFields()
-
-	/**
-	 * The stored fields of an inject-only credential, refusing when none are stored.
-	 *
-	 * @param string               $credentialId The credential id.
-	 * @param array<string, mixed> $data         The credential's data.
-	 *
-	 * @return array<string, array{value: string, secret: bool}> The fields.
-	 *
-	 * @throws CredentialAccessDeniedException When nothing is stored.
-	 */
-	private function requiredFields(string $credentialId, array $data): array {
-		$fields = $this->secrets()->fieldsOf(credentialId: $credentialId, data: $data);
-		if ($fields === null || $fields === []) {
-			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
-		}
-
-		return $fields;
-	}//end requiredFields()
-
-	/**
-	 * Hand the stored secret of an inject-only credential to a matcher, behind the access and
-	 * allowed-app guards, and answer only the matcher's verdict; the secret is never returned.
+	 * Check an inbound HMAC against the secret held under a credential; the secret never leaves this method.
 	 *
 	 * Runs Guard 1 (access) and Guard 2 (allowed app) with the acting user as the identity and
 	 * any user session ignored, exactly as {@see requestForBackgroundUser()}. Only an inject-only
@@ -679,133 +397,11 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		$previous = $this->ignoreSession;
 		$this->ignoreSession = true;
 		try {
-			return $this->injectOnlyMatch(credentialId: $credentialId, appId: $appId, actingUserId: $actingUserId, matches: $matches);
-		} catch (Throwable $e) {
-			return 'refused: ' . get_class($e);
+			return $this->guards()->matchInjectOnly(credentialId: $credentialId, appId: $appId, actingUserId: $actingUserId, matches: $matches);
 		} finally {
 			$this->ignoreSession = $previous;
 		}
 	}//end matchInjectOnlySecret()
-
-	/**
-	 * The outcome of one secret match behind the access and allowed-app guards.
-	 *
-	 * @param string   $credentialId The credential uuid or name.
-	 * @param string   $appId        The calling app id.
-	 * @param string   $actingUserId The identity the guards evaluate.
-	 * @param callable $matches      Called once with the stored secret: (string): bool.
-	 *
-	 * @return string `valid`, `invalid` or the refusal.
-	 *
-	 * @throws CredentialAccessDeniedException When a guard refuses.
-	 */
-	private function injectOnlyMatch(string $credentialId, string $appId, string $actingUserId, callable $matches): string {
-		if (trim($actingUserId) === '') {
-			$this->deny(reason: 'an HMAC check must name the identity it acts as', credentialId: $credentialId);
-		}
-
-		$credentialId = $this->uuidFor(credentialId: $credentialId, actingUserId: $actingUserId);
-		$credential   = $this->admission()->loadAdmittedCredential(
-			ask: new CredentialAdmissionRequest(credentialId: $credentialId, actingUserId: $actingUserId)
-		);
-		$data = $credential->jsonSerialize();
-		$this->assertAppAllowed(data: $data, appId: $appId, credentialId: $credentialId);
-
-		if ($this->kindAt(data: $data, credentialId: $credentialId)->readsStoredFields() === false) {
-			return 'refused: not an inject-only credential';
-		}
-
-		$stored = $this->secrets()->storedSecret(data: $data, credentialId: $credentialId);
-		if ($stored !== null && $matches($stored) === true) {
-			return 'valid';
-		}
-
-		return 'invalid';
-	}//end injectOnlyMatch()
-
-	/**
-	 * Whether a credential answers the single `key` field: a single-value store, an outside
-	 * credential, or a GitHub App credential (which answers its minted token, never the key document).
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The credential uuid.
-	 *
-	 * @return bool
-	 */
-	private function answersOneField(array $data, string $credentialId): bool {
-		if ($this->secrets()->holdsFields(data: $data) === false) {
-			return true;
-		}
-
-		return $this->kindAt(data: $data, credentialId: $credentialId)->kind === CredentialKind::GITHUB_APP;
-	}//end answersOneField()
-
-	/**
-	 * The stored secret of an admitted credential, or null when its provider keeps it inside OpenRegister.
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The `credential` object UUID.
-	 *
-	 * @return string|null The raw secret for an inject-only credential, or null for a proxy credential or a token set.
-	 *
-	 * @throws CredentialAccessDeniedException When the provider is unknown or an inject-only credential has no stored secret.
-	 */
-	private function injectableSecret(array $data, string $credentialId): ?string {
-		// Only inject-only credentials may be resolved app-side; a proxy credential's secret
-		// stays inside OR — signal that with null so the caller routes to request() instead.
-		$kind = $this->kindAt(data: $data, credentialId: $credentialId);
-		if ($this->staysInCustody(kind: $kind, credentialId: $credentialId) === true
-			|| $kind->injectOnly === false
-		) {
-			return null;
-		}
-
-		// Both guards ran in resolveInjectableFor() before this point, so an app
-		// they refuse never makes the broker contact an outside vault.
-		$secret = $this->secrets()->requiredSecret(data: $data, credentialId: $credentialId);
-		if ($kind->kind === CredentialKind::GITHUB_APP) {
-			return $this->secrets()->installationToken(document: $secret, credentialId: $credentialId);
-		}
-
-		return $secret;
-	}//end injectableSecret()
-
-	/**
-	 * Whether a credential of this kind keeps its secret in the broker's custody, refusing an outside-vault one.
-	 *
-	 * An OAuth2 token set is NEVER offered app-side, and the check deliberately runs BEFORE
-	 * the inject-only one rather than resting on it. A token set's whole point is that the
-	 * refresh token — a long-lived credential the owner cannot revoke piecemeal — stays in
-	 * custody, and ADR-064 decision #8 says so; handing the stored document to an app would
-	 * give it exactly that, plus a JSON blob where it expected a bearer token. Resting on
-	 * `inject_only` being false would make the guarantee an accident of how a catalogue entry
-	 * happens to be written, so a future entry that set both flags would silently start
-	 * leaking. Both paths then refuse such an entry, which is the right answer for a catalogue
-	 * that contradicts itself. A client secret is the same kind of long-lived custody secret:
-	 * only the token it is exchanged for ever leaves the broker, and only inside a proxied call.
-	 *
-	 * @param string $kind         The provider's credential kind.
-	 * @param string $credentialId The `credential` object UUID.
-	 *
-	 * @return bool True when the secret stays inside OpenRegister (the caller answers null).
-	 *
-	 * @throws CredentialAccessDeniedException When the kind is an outside-vault connection.
-	 */
-	private function staysInCustody(CredentialKind $kind, string $credentialId): bool {
-		if ($kind->staysInside() === true) {
-			$this->outbound->logger->warning(
-				'[CredentialBroker] resolveInjectable refused for the ' . $kind->kind . ' kind: ' . $credentialId
-			);
-
-			return true;
-		}
-
-		if ($kind->kind === CredentialKind::OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
-		}
-
-		return false;
-	}//end staysInCustody()
 
 	/**
 	 * Mint a credential: persist its metadata object and store its secret to the vault.
@@ -843,46 +439,13 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return ObjectEntity The persisted credential entity (its `getUuid()` is the credential id / credentialRef).
 	 *
-	 * @throws \InvalidArgumentException When the name is empty, an organisation-scoped mint carries no organisation,
-	 *                                   or the supplied instance host is not a safe public https origin.
-	 * @throws Throwable When the object save or the vault write fails (the orphaned object is removed first).
-	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-per-account-host-is-pinned-at-mint-and-immutable-afterwards
 	 */
 	#[\Override]
 	public function mintCredential(CredentialMint $mint, #[\SensitiveParameter] CredentialMintOptions $options): ObjectEntity {
-		return $this->minting()->mint(mint: $mint, options: $options);
+		return $this->guards()->parts()->minting(register: self::REGISTER, schema: self::SCHEMA)->mint(mint: $mint, options: $options);
 	}//end mintCredential()
-
-	/**
-	 * Reduce caller-supplied connection metadata to the properties a mint may set.
-	 *
-	 * @param array<string, mixed> $metadata The caller's proposed metadata.
-	 *
-	 * @return array<string, mixed> The accepted subset.
-	 *
-	 * @throws InvalidArgumentException When `instanceBaseUrl` is not a safe public https origin.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-per-account-host-is-pinned-at-mint-and-immutable-afterwards
-	 */
-	public static function connectionMetadata(array $metadata): array {
-		return CredentialMinting::connectionMetadata(metadata: $metadata);
-	}//end connectionMetadata()
-
-	/**
-	 * The mint path, which saves the credential object and stores its secret.
-	 *
-	 * @return CredentialMinting
-	 */
-	private function minting(): CredentialMinting {
-		return new CredentialMinting(
-			sources: $this->sources,
-			outbound: $this->outbound,
-			register: self::REGISTER,
-			schema: self::SCHEMA
-		);
-	}//end minting()
 
 	/**
 	 * The provider of a credential, or null when there is no such credential or it cannot be read.
@@ -895,7 +458,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function providerOf(string $credentialId): ?string {
-		return $this->records()->providerOf(credentialId: $credentialId);
+		return $this->guards()->parts()->records()->providerOf(credentialId: $credentialId);
 	}//end providerOf()
 
 	/**
@@ -906,193 +469,25 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \RuntimeException When the object or the secret could not be removed.
-	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	#[\Override]
 	public function forget(string $credentialId, string $scope): void {
-		$this->records()->forget(credentialId: $credentialId, scope: $scope);
+		$this->guards()->parts()->records()->forget(credentialId: $credentialId, scope: $scope);
 	}//end forget()
 
 	/**
-	 * The record operations over this broker's object service and secret store.
+	 * The collaborators for this call, the guards seeing the session user unless a
+	 * background call or an HMAC match is running.
 	 *
-	 * @return CredentialRecords
+	 * @return CredentialGuardParts The guards, which hand out the paths built over them.
 	 */
-	private function records(): CredentialRecords {
-		return new CredentialRecords(objectService: $this->sources->objectService, store: $this->sources->credentialStore);
-	}//end records()
-
-	/**
-	 * The request with its credential reference resolved to a uuid.
-	 *
-	 * @param InjectableSecretRequest $request The request.
-	 *
-	 * @return InjectableSecretRequest
-	 *
-	 * @throws CredentialAccessDeniedException When the name stands for more than one admitted credential.
-	 */
-	private function byUuid(InjectableSecretRequest $request): InjectableSecretRequest {
-		$uuid = $this->admission()->credentialUuid(ask: self::admissionOf(request: $request));
-		if ($uuid === $request->credentialId) {
-			return $request;
-		}
-
-		return new InjectableSecretRequest(
-			credentialId: $uuid,
-			appId: $request->appId,
-			actingUserId: $request->actingUserId,
-			actingOrganisationId: $request->actingOrganisationId
+	private function guards(): CredentialGuardParts {
+		return new CredentialGuardParts(
+			sources: $this->sources,
+			principals: $this->principals,
+			outbound: $this->outbound,
+			ignoreSession: $this->ignoreSession
 		);
-	}//end byUuid()
-
-	/**
-	 * The admission an in-process app's injectable-secret request asks for.
-	 *
-	 * @param InjectableSecretRequest $request The credential, calling app and asserted identities.
-	 *
-	 * @return CredentialAdmissionRequest The credential and the asserted identities.
-	 */
-	private static function admissionOf(InjectableSecretRequest $request): CredentialAdmissionRequest {
-		return new CredentialAdmissionRequest(
-			credentialId: $request->credentialId,
-			actingUserId: $request->actingUserId,
-			actingOrganisationId: $request->actingOrganisationId
-		);
-	}//end admissionOf()
-
-
-	/**
-	 * Guard 2 — assert the calling app is in the credential's allow-list.
-	 *
-	 * @param array<string, mixed> $data The credential's serialised data.
-	 * @param string $appId The authenticated calling app id.
-	 * @param string $credentialId The credential UUID (for logging).
-	 *
-	 * @return void
-	 *
-	 * @throws CredentialAccessDeniedException When the app is not allowed.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function assertAppAllowed(array $data, string $appId, string $credentialId): void {
-		$allowedApps = ($data['allowedApps'] ?? []);
-		if (is_array($allowedApps) === false || in_array($appId, $allowedApps, true) === false) {
-			$this->deny(reason: 'app "' . $appId . '" not in allowedApps', credentialId: $credentialId);
-		}
-	}//end assertAppAllowed()
-
-	/**
-	 * Resolve the credential's provider: the read-only catalogue first, then an admitted declaration.
-	 *
-	 * The reviewed catalogue always wins: its identifiers carry no colon, and it is
-	 * consulted before the declaration layer is reached. Anything not admitted denies.
-	 *
-	 * @param array<string, mixed> $data The credential's serialised data.
-	 * @param string $credentialId The credential UUID (for logging).
-	 *
-	 * @return array<string, mixed> The catalogue provider entry.
-	 *
-	 * @throws CredentialAccessDeniedException When the provider is unknown or not admitted.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function resolveProvider(array $data, string $credentialId): array {
-		$providerId = (string)($data['provider'] ?? '');
-		$provider = $this->sources->catalogue->get($providerId);
-		if ($provider !== null) {
-			return $provider;
-		}
-
-		$declared = $this->sources->declared;
-		if ($declared === null || $declared->isDeclaredIdentifier(identifier: $providerId) === false) {
-			$this->deny(reason: 'unknown provider "' . $providerId . '"', credentialId: $credentialId);
-		}
-
-		return $this->admittedDeclaredProvider(declared: $declared, data: $data, credentialId: $credentialId);
-	}//end resolveProvider()
-
-	/**
-	 * The entry of an admitted declared provider, for a credential scoped to the declaring app only.
-	 *
-	 * The credential must allow exactly the declaring app. Guard 2 has already checked the
-	 * calling app is in `allowedApps`, so together they keep a declared provider usable by
-	 * the app that declared it and nobody else, whatever path minted the credential.
-	 *
-	 * @param DeclaredProviderResolver $declared     The declaration admission.
-	 * @param array<string, mixed>     $data         The credential's serialised data.
-	 * @param string                   $credentialId The credential UUID (for logging).
-	 *
-	 * @return array<string, mixed> The admitted entry.
-	 *
-	 * @throws CredentialAccessDeniedException When the declaration is not admitted or the credential is shared wider.
-	 *
-	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
-	 */
-	private function admittedDeclaredProvider(DeclaredProviderResolver $declared, array $data, string $credentialId): array {
-		$providerId = (string)($data['provider'] ?? '');
-		$state = $declared->resolve(identifier: $providerId);
-		if ($state['entry'] === null) {
-			$this->deny(
-				reason: 'declared provider "' . $providerId . '" is not admitted (' . $state['status'] . ')',
-				credentialId: $credentialId
-			);
-		}
-
-		if (($data['allowedApps'] ?? null) !== [$state['origin']]) {
-			$this->deny(
-				reason: 'declared provider "' . $providerId . '" is usable only by its declaring app',
-				credentialId: $credentialId
-			);
-		}
-
-		return $state['entry'];
-	}//end admittedDeclaredProvider()
-
-	/**
-	 * The reader for a credential's stored secret and fields.
-	 *
-	 * @return CredentialSecretReader The reader.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function secrets(): CredentialSecretReader {
-		return new CredentialSecretReader(sources: $this->sources, outbound: $this->outbound);
-	}//end secrets()
-
-	/**
-	 * The kind of an admitted credential's provider.
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The `credential` object UUID.
-	 *
-	 * @return CredentialKind
-	 *
-	 * @throws CredentialAccessDeniedException When the provider is unknown.
-	 */
-	private function kindAt(array $data, string $credentialId): CredentialKind {
-		return new CredentialKind(provider: $this->resolveProvider(data: $data, credentialId: $credentialId));
-	}//end kindAt()
-
-	/**
-	 * Log a secret-free reason and throw the static access-denied exception.
-	 *
-	 * @param string $reason The real, secret-free reason (server-side only).
-	 * @param string $credentialId The credential UUID (for correlation), or empty.
-	 *
-	 * @return never
-	 *
-	 * @throws CredentialAccessDeniedException Always.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function deny(string $reason, string $credentialId): never {
-		$this->outbound->logger->warning(
-			'[CredentialBrokerService] request denied: ' . $reason,
-			['credential' => $credentialId]
-		);
-		throw new CredentialAccessDeniedException(message: 'Request not permitted');
-	}//end deny()
+	}//end guards()
 }//end class

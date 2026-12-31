@@ -25,15 +25,17 @@ use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * find(), findByFileId(), findByEntityId(), findEntityIdsByValueForFile() and findSkippedEntityValuesForFile().
- *
- * @covers \OCA\OpenRegister\Db\EntityRelationMapper
- * @uses   \OCA\OpenRegister\Db\EntityRelation
  */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
 final class EntityRelationMapperFileReadsTest extends TestCase {
 	use RecordsQueries;
 

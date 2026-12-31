@@ -58,7 +58,7 @@ final class DeckLinksControllerServices {
 	 *
 	 * @return DeckPlacement The placement.
 	 *
-	 * @spec openspec/changes/nextcloud-entity-relations/tasks.md#deck-card-relations
+	 * @spec openspec/specs/nextcloud-entity-relations/spec.md
 	 */
 	public function placementFrom(IRequest $request): DeckPlacement {
 		return new DeckPlacement(
@@ -75,7 +75,7 @@ final class DeckLinksControllerServices {
 	 *
 	 * @return CardDraft The draft.
 	 *
-	 * @spec openspec/changes/nextcloud-entity-relations/tasks.md#deck-card-relations
+	 * @spec openspec/specs/nextcloud-entity-relations/spec.md
 	 */
 	public function cardDraftFrom(IRequest $request, DeckPlacement $placement): CardDraft {
 		return (new CardDraft(title: (string)$request->getParam('title', ''), stackId: $placement->stackId))
@@ -94,7 +94,7 @@ final class DeckLinksControllerServices {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/nextcloud-entity-relations/tasks.md#deck-card-relations
+	 * @spec openspec/specs/nextcloud-entity-relations/spec.md
 	 */
 	public function rememberPlacement(array $schemaKeys, DeckPlacement $placement): void {
 		foreach ($schemaKeys as $schemaKey) {

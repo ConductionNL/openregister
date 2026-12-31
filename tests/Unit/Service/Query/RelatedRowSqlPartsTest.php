@@ -37,20 +37,21 @@ use OCA\OpenRegister\Service\Query\RelatedRowSqlParts;
 use OCA\OpenRegister\Service\Query\RelatedRowSubqueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowSqlParts
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowApplyRun
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilterTarget
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSubqueries
- */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowApplyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubqueries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\PropertyReadGuard::class)]
 class RelatedRowSqlPartsTest extends TestCase {
 
 	/**

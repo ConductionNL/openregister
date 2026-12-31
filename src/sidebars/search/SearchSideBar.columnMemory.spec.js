@@ -1,10 +1,11 @@
-/**
+/*!
  * The search sidebar keeps the picked columns per schema (REQ-RAT-002).
  *
  * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SearchSideBar from './SearchSideBar.vue'
 
 jest.mock('@nextcloud/dialogs', () => ({

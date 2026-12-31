@@ -33,18 +33,19 @@ use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Files\Db\ChunkMapper
- * @uses   \OCA\OpenRegister\Files\Db\ChunkKeywordSearch
- * @uses \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
- * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
- *
  * @spec openspec/specs/zoeken-filteren/spec.md
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\ChunkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\ChunkKeywordSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ChunkDutchSearchTest extends TestCase {
 
 	/**

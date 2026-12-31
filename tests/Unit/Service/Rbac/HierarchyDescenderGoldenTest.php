@@ -40,37 +40,27 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\HierarchyDescender
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Rbac\ChildrenRead
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyTableReader
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyLevel
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\Rbac\ChildrenRead
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyTableReader
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyLevel
- * @uses   \OCA\OpenRegister\Db\CatalogueScope
- * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\HierarchyDescender::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ChildrenRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyTableReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class HierarchyDescenderGoldenTest extends TestCase {
 
 	/**
@@ -352,7 +342,7 @@ final class HierarchyDescenderGoldenTest extends TestCase {
 		$this->assertSame([], $descender->hierarchicalTables());
 		$this->assertSame(
 			[
-				['warning', '[HierarchyDescender] Could not read the instance\'s tables; nothing is inherited this request', []],
+				['warning', '[HierarchyDescender] Could not read the columns of {table}; nothing is inherited this request', ['table' => 'openregister_table_1_10']],
 				['warning', '[HierarchyDescender] A schema declares a parent property its table does not carry; nothing is inherited for it', ['schemaId' => 10, 'property' => 'parent', 'column' => 'parent', 'table' => 'openregister_table_1_10']],
 			],
 			$this->logs

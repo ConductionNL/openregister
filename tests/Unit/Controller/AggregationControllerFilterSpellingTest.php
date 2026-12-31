@@ -38,9 +38,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Search\Controller\AggregationController
- */
 class AggregationControllerFilterSpellingTest extends TestCase {
 
 	/**

@@ -14,13 +14,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Federation;
 use OCA\OpenRegister\Service\Federation\OcmTransport;
 use OCP\Federation\ICloudFederationFactory;
 use OCP\Federation\ICloudFederationProviderManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The pair holds the provider manager and the factory it was given.
- *
- * @covers \OCA\OpenRegister\Service\Federation\OcmTransport
  */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\OcmTransport::class)]
 class OcmTransportTest extends TestCase {
 
 	/**

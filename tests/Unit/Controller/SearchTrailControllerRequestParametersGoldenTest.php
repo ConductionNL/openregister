@@ -14,6 +14,8 @@ use OCA\OpenRegister\Service\SearchTrailService;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -26,12 +28,11 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\SearchTrailControllerFactory;
  * search-trail list endpoint shares, and compares what it returns with
  * fixtures/search-trail-request-parameters-golden.json. Dates are recorded
  * as ISO 8601 text. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\SearchTrailController
- * @uses \OCA\OpenRegister\Controller\Support\SearchTrailControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\SessionPrincipal
- * @uses \OCA\OpenRegister\Service\SearchPeriod
  */
+#[CoversClass(\OCA\OpenRegister\Controller\SearchTrailController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SearchTrailControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchPeriod::class)]
 class SearchTrailControllerRequestParametersGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/search-trail-request-parameters-golden.json';
 

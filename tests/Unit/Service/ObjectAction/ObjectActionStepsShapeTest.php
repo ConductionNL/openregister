@@ -60,7 +60,7 @@ class ObjectActionStepsShapeTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('cases')]
-	public function testRefusals(mixed $steps, array $expected): void {
+	public function testEachMalformedStepListIsRefusedWithItsReason(mixed $steps, array $expected): void {
 		$this->assertSame(expected: $expected, actual: ObjectActionStepsShape::refusals(key: 'notify', steps: $steps));
-	}//end testRefusals()
+	}//end testEachMalformedStepListIsRefusedWithItsReason()
 }//end class

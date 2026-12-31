@@ -14,27 +14,28 @@ use OCA\OpenRegister\Service\Rbac\ClassificationCaller;
 use OCA\OpenRegister\Service\Rbac\ClassificationListTerm;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
 use OCA\OpenRegister\Service\Rbac\ClearanceResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The list path admits only the labels a caller may see, as an `IN` block.
  *
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
- * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationCaller
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationLimits
- * @uses   \OCA\OpenRegister\Service\Rbac\ClearanceResolver
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- *
  * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationListTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearances::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClearanceResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ClassificationListTermTest extends TestCase {
 
 	private const LEVELS = ['openbaar', 'intern', 'vertrouwelijk', 'geheim'];

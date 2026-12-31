@@ -13,28 +13,28 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\ProcessesMapperRegistrar
- * @covers \OCA\OpenRegister\Db\ProcessesMapperBindings
- * @covers \OCA\OpenRegister\Db\IntegrationsMapperRegistrar
- * @covers \OCA\OpenRegister\Db\IntegrationsMapperBindings
- * @covers \OCA\OpenRegister\Db\ComplianceMapperRegistrar
- * @covers \OCA\OpenRegister\Db\ComplianceMapperBindings
- * @covers \OCA\OpenRegister\Db\FilesMapperRegistrar
- * @covers \OCA\OpenRegister\Db\FilesMapperBindings
- * @covers \OCA\OpenRegister\Db\ConfigurationMapperRegistrar
- * @covers \OCA\OpenRegister\Db\ConfigurationMapperBindings
- * @covers \OCA\OpenRegister\Db\PlatformMapperRegistrar
- * @covers \OCA\OpenRegister\Db\PlatformMapperBindings
- * @uses   \OCA\OpenRegister\Db\DbRegistrar
- * @covers \OCA\OpenRegister\Db\ServiceAliases
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Db\ProcessesMapperRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ProcessesMapperBindings::class)]
+#[CoversClass(\OCA\OpenRegister\Db\IntegrationsMapperRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Db\IntegrationsMapperBindings::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ComplianceMapperRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ComplianceMapperBindings::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FilesMapperRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FilesMapperBindings::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationMapperRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationMapperBindings::class)]
+#[CoversClass(\OCA\OpenRegister\Db\PlatformMapperRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Db\PlatformMapperBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ServiceAliases::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class AreaMapperRegistrarsTest extends TestCase {
 
 	/**

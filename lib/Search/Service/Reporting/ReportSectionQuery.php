@@ -56,13 +56,13 @@ class ReportSectionQuery {
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
 	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF, SUMPRODUCT, SUMEXPR and status history sections; without it they are refused.
-	 * @param ReportRelatedReaders|null     $related  Counts sections through a related object (`currentValue`, a relation path);
-	 *                                                without it those sections are refused.
+	 * @param ReportSectionReaders|null     $readers  Counts through a related object (`currentValue`, a relation path) or across
+	 *                                                the whole instance (`scope: instance`); a reader left out refuses its sections.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly ?ReportObjectMetrics $objects = null,
-		private readonly ?ReportRelatedReaders $related = null,
+		private readonly ?ReportSectionReaders $readers = null,
 	) {
 	}//end __construct()
 
@@ -82,6 +82,7 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
+		(new ReportInstanceRoute())->runner(instance: $this->readers?->instance, source: $source)?->assertCountable(source: $source, section: $section);
 		if ($source->statusField !== null) {
 			return ['groups' => $this->statusHistoryGroups(source: $source, section: $section, period: $period)];
 		}
@@ -236,7 +237,7 @@ class ReportSectionQuery {
 	private function groupedBy(ReportSectionSource $source, array $call): array {
 		$groupBy = (string)$call['section']['groupBy'];
 		if (ReportRelationGroups::groupsBy(groupBy: $groupBy) === true) {
-			$related = ($this->related ?? new ReportRelatedReaders());
+			$related = ($this->readers ?? new ReportSectionReaders())->related();
 			return $related->groups()->groups(source: $source, call: ['section' => $call['section'], 'filter' => $call['filter']]);
 		}
 
@@ -260,7 +261,7 @@ class ReportSectionQuery {
 	 * @spec openspec/changes/report-current-value-match/specs/rapportage-bi-export/spec.md
 	 */
 	private function currentValueGroups(ReportSectionSource $source, ReportCurrentValueRule $rule): array {
-		$related = ($this->related ?? new ReportRelatedReaders());
+		$related = ($this->readers ?? new ReportSectionReaders())->related();
 		$rows = $related->current()->rows(source: $source, rule: $rule);
 		$section = $rule->section();
 		if ((string)($section['type'] ?? 'grouped') === 'total') {
@@ -269,7 +270,8 @@ class ReportSectionQuery {
 
 		$groups = self::counted(rows: $rows, groupBy: (string)$section['groupBy']);
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+		// The groups are counts whatever metric the section names, so the rest row sums them.
+		return (new ReportSectionRows())->shaped(groups: $groups, section: ['metric' => AggregationQuery::METRIC_COUNT] + $section);
 	}//end currentValueGroups()
 
 	/**
@@ -540,7 +542,10 @@ class ReportSectionQuery {
 	 * @return array<string, mixed> The runner's envelope.
 	 */
 	private function run(ReportSectionSource $source, AggregationQuery $query): array {
-		return $this->services->runner->runAdhocByRef(registerRef: $source->register, schemaRef: $source->schema, query: $query);
+		$instance = (new ReportInstanceRoute())->runner(instance: $this->readers?->instance, source: $source);
+
+		return $instance?->run(query: $query)
+			?? $this->services->runner->runAdhocByRef(registerRef: $source->register, schemaRef: $source->schema, query: $query);
 	}//end run()
 
 	/**

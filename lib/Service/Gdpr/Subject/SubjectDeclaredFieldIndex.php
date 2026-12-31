@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
  * and this source searches exactly those fields, exactly: an `ilike` match on
  * an id would find other people's records.
  *
- * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md
  */
 class SubjectDeclaredFieldIndex {
 
@@ -120,7 +120,7 @@ class SubjectDeclaredFieldIndex {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function discover(SubjectQuery $query, bool $rbac = true, bool $multitenancy = true): array {
 		$subjectId = trim($query->subjectId);
@@ -221,7 +221,7 @@ class SubjectDeclaredFieldIndex {
 	 *
 	 * @return list<array{0: int, 1: array<string, string>}> Schema id and its fields per id type.
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
 	 */
 	private function declaringSchemas(?string $type): array {
 		$declaring = [];
@@ -259,7 +259,7 @@ class SubjectDeclaredFieldIndex {
 	 *
 	 * @return list<int>
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md#requirement-declared-field-results-are-scoped-and-held-like-entity-index-results
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-declared-field-results-are-scoped-and-held-like-entity-index-results
 	 */
 	private function registersOf(int $schemaId): array {
 		try {
@@ -283,7 +283,7 @@ class SubjectDeclaredFieldIndex {
 	 *
 	 * @return list<ObjectEntity>
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md#requirement-declared-field-results-are-scoped-and-held-like-entity-index-results
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-declared-field-results-are-scoped-and-held-like-entity-index-results
 	 */
 	private function search(array $table, array $needle): array {
 		try {
@@ -343,7 +343,7 @@ class SubjectDeclaredFieldIndex {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
 	 */
 	private static function holds(mixed $value, string $subjectId): bool {
 		if (is_array($value) === true) {
@@ -393,7 +393,7 @@ class SubjectDeclaredFieldIndex {
 	 *
 	 * @return string|null `uuid:<uuid>`, `id:<id>`, or null when it names neither.
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md#requirement-each-discovered-object-records-what-included-it
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-each-discovered-object-records-what-included-it
 	 */
 	private static function groupKey(ObjectEntity $object): ?string {
 		$uuid = (string)($object->getUuid() ?? '');

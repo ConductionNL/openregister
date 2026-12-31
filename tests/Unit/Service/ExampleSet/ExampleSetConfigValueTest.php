@@ -26,12 +26,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey::class)]
 class ExampleSetConfigValueTest extends TestCase {
 
 	public function testDefaultsToAnExactTextValue(): void {

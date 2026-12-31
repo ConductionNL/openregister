@@ -246,6 +246,20 @@ interface TaskMapperInterface {
 	public function findOpenByKind(string $kind, int $limit): array;
 
 	/**
+	 * Reopen a task whose outcome is expired, only when it still is.
+	 *
+	 * The reopening of a late answer: the conditional update lets exactly one
+	 * caller reopen it, and refuses a row that is open or ended otherwise.
+	 *
+	 * @param Task $task The task, with its reopened state already applied.
+	 *
+	 * @return boolean True when the expired row was reopened.
+	 *
+	 * @spec openspec/changes/late-answer-reopens-expired-task/specs/task-expiry-and-outcomes/spec.md
+	 */
+	public function reopenIfExpired(Task $task): bool;
+
+	/**
 	 * One page of a person's open tasks, in id order after a watermark.
 	 *
 	 * Reads the `(assignee, is_terminal, due_at)` index; the substitution job
@@ -257,7 +271,7 @@ interface TaskMapperInterface {
 	 *
 	 * @return array<int, Task> The open tasks, ascending by id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function findOpenAssignedTo(string $uid, int $afterId, int $limit): array;
 
@@ -356,7 +370,7 @@ interface TaskMapperInterface {
 	 *
 	 * @return array<string, int> Task count keyed by node id; nodes without tasks are absent.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function countInboxByNode(TaskInboxCriteria $criteria, string $organisation): array;
 
@@ -370,7 +384,7 @@ interface TaskMapperInterface {
 	 *
 	 * @return array<string, int> Task count keyed by flow id; flows without tasks are absent.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-all-flows-can-be-compared-on-one-list
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-all-flows-can-be-compared-on-one-list
 	 */
 	public function countInboxByFlow(TaskInboxCriteria $criteria, array $flowIds, string $organisation): array;
 
@@ -385,7 +399,7 @@ interface TaskMapperInterface {
 	 *
 	 * @return array<string, array{done: int, averageSeconds: float|null}> Keyed by node id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function finishedByNodeInWindow(string $flowId, FlowRunWindow $window): array;
 
@@ -417,7 +431,7 @@ interface TaskMapperInterface {
 	 *
 	 * @return array<string, int> Open task count keyed by flow id, the largest first.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
 	public function countOpenByFlow(?DateTime $overdueAt): array;
 }//end interface

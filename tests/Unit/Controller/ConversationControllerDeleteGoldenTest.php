@@ -19,6 +19,8 @@ use OCA\OpenRegister\Mcp\Service\ChatService;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,16 +37,17 @@ use RuntimeException;
  * The access double answers true only when the acting (session) user owns
  * the conversation, so a forged userId, requestedBy or owner request value
  * cannot grant access. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\ConversationController
- * @uses \OCA\OpenRegister\Controller\Support\ChatMappers
- * @uses \OCA\OpenRegister\Controller\Support\ConversationDomain
- * @uses \OCA\OpenRegister\Controller\Support\ConversationPlatform
- * @uses \OCA\OpenRegister\Controller\Support\ConversationControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ConversationFailure
- * @uses \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses \OCA\OpenRegister\Controller\Support\ConversationChange
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ConversationController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationChange::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ConversationListing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\NewConversationRequest::class)]
 class ConversationControllerDeleteGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/conversation-delete-golden.json';
 

@@ -30,8 +30,7 @@ use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Sparql\Parser\QueryParser;
 
 /**
- * Every positive W3C syntax test on the pass list parses; every negative test is refused,
- * except those still listed in negative-accepted.txt, a list that may only shrink.
+ * Every positive W3C syntax test on the pass list parses; every negative test is refused.
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.4
  */
@@ -55,7 +54,7 @@ final class W3cSyntaxSuiteTest extends TestCase {
 	}//end testAPositiveTestOnThePassListParses()
 
 	/**
-	 * A negative test that is not listed as still accepted is refused.
+	 * A negative test is refused.
 	 *
 	 * @param string $file   The test file, relative to the fixtures.
 	 * @param bool   $update Whether it is an update.
@@ -70,23 +69,7 @@ final class W3cSyntaxSuiteTest extends TestCase {
 	}//end testANegativeTestIsRefused()
 
 	/**
-	 * A negative test listed as still accepted is in fact accepted, so the list cannot hold a test
-	 * the parser already refuses and can only shrink.
-	 *
-	 * @param string $file   The test file, relative to the fixtures.
-	 * @param bool   $update Whether it is an update.
-	 *
-	 * @return void
-	 */
-	#[DataProvider('acceptedNegativeTests')]
-	public function testAListedNegativeTestIsStillAccepted(string $file, bool $update): void {
-		$parsed = self::parse(file: $file, update: $update);
-
-		$this->assertArrayHasKey(key: 'form', array: $parsed, message: $file.' is refused now: remove it from negative-accepted.txt');
-	}//end testAListedNegativeTestIsStillAccepted()
-
-	/**
-	 * Every listed test exists in a manifest, the pass list covers at least 109 positive tests and the accepted negatives at most 18.
+	 * Every listed test exists in a manifest, and the pass list covers at least 109 positive tests.
 	 *
 	 * @return void
 	 */
@@ -96,11 +79,7 @@ final class W3cSyntaxSuiteTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: array_values(array_diff($pass, $known)));
 		$this->assertGreaterThanOrEqual(expected: 109, actual: count($pass));
-		$this->assertSame(
-			expected: [],
-			actual: array_values(array_diff(self::listed(name: 'negative-accepted.txt'), array_column(self::manifestTests(kind: 'Negative'), 0)))
-		);
-		$this->assertLessThanOrEqual(expected: 18, actual: count(self::listed(name: 'negative-accepted.txt')));
+		$this->assertCount(expectedCount: 45, haystack: self::manifestTests(kind: 'Negative'));
 	}//end testTheListsNameRealTests()
 
 	/**
@@ -115,30 +94,13 @@ final class W3cSyntaxSuiteTest extends TestCase {
 	}//end positiveTests()
 
 	/**
-	 * The negative tests not listed as still accepted.
+	 * The negative tests.
 	 *
 	 * @return array<string,array{0: string, 1: bool}>
 	 */
 	public static function negativeTests(): array {
-		$accepted = self::listed(name: 'negative-accepted.txt');
-
-		$refused = fn (array $test): bool => in_array($test[0], $accepted, true) === false;
-
-		return self::keyed(tests: array_filter(self::manifestTests(kind: 'Negative'), $refused));
+		return self::keyed(tests: self::manifestTests(kind: 'Negative'));
 	}//end negativeTests()
-
-	/**
-	 * The negative tests listed as still accepted.
-	 *
-	 * @return array<string,array{0: string, 1: bool}>
-	 */
-	public static function acceptedNegativeTests(): array {
-		$accepted = self::listed(name: 'negative-accepted.txt');
-
-		$listed = fn (array $test): bool => in_array($test[0], $accepted, true) === true;
-
-		return self::keyed(tests: array_filter(self::manifestTests(kind: 'Negative'), $listed));
-	}//end acceptedNegativeTests()
 
 	/**
 	 * The syntax tests of one kind from the four manifests.

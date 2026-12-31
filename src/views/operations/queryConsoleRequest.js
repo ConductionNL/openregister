@@ -1,4 +1,4 @@
-/**
+/*!
  * The plain parts of a query console request: reading the variables, naming a
  * downloaded file and reading the message out of a failed request.
  *

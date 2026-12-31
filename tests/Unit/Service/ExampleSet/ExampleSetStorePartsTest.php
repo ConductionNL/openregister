@@ -24,6 +24,8 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetStoreParts;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValidation;
 use OCA\OpenRegister\Service\ExampleSet\ObjectCheck;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,14 +34,18 @@ use RuntimeException;
 /**
  * The schema reads, ownership, validation and create parts, and the bundle that builds them.
  *
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetStoreParts
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetSchemaReads
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnership
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetValidation
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCreate
- *
  * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetStoreParts::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSchemaReads::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnership::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValidation::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCreate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ObjectCheck::class)]
 class ExampleSetStorePartsTest extends TestCase {
 
 	/**

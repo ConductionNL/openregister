@@ -34,6 +34,8 @@ use OCP\IGroupManager;
 use OCP\IMemcache;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -46,27 +48,20 @@ use ReflectionProperty;
  * user's own; another session user is a scenario of its own. Set OR_GOLDEN_RECORD=1 to rewrite
  * the fixture.
  *
- * @covers \OCA\OpenRegister\Service\Object\CacheHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerRuntime
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerStores
- * @uses \OCA\OpenRegister\Service\Object\CacheNameScopeSources
- * @uses \OCA\OpenRegister\Service\Object\CachedName
- * @uses \OCA\OpenRegister\Service\Object\NameVisibilityRun
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerRuntime
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerStores
- * @uses \OCA\OpenRegister\Service\Object\CacheNameScopeSources
- * @uses \OCA\OpenRegister\Service\Object\CachedName
- * @uses \OCA\OpenRegister\Service\Object\NameVisibilityRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\CacheHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheHandlerRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheHandlerStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheNameScopeSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CachedName::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\NameVisibilityRun::class)]
 class CacheHandlerSingleNameGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/cache-handler-single-name-golden.json';

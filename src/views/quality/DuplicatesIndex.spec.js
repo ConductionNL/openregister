@@ -1,5 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils'
-/**
+/*!
  * DuplicatesIndex opened from a link: `?register=&schema=` as ids or slugs
  * loads that pair's candidates with no picking, and an unknown value loads
  * nothing and says which value it did not know.
@@ -8,6 +7,8 @@ import { flushPromises, mount } from '@vue/test-utils'
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
+import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import DuplicatesIndex from './DuplicatesIndex.vue'

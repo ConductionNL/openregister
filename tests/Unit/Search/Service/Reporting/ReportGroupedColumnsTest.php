@@ -153,6 +153,20 @@ final class ReportGroupedColumnsTest extends TestCase {
 		$this->assertSame(['m', 'z', 'k'], array_keys(self::rows(data: $data)));
 	}
 
+	public function testAnAscendingEntrySortsTheLowestValueFirst(): void {
+		$section = ['groupBy' => 'query', 'metrics' => self::columns(), 'orderBy' => [['as' => 'clicks', 'direction' => 'asc']]];
+		$data    = self::section(rows: self::ROWS)->data(section: $section, filter: []);
+
+		$this->assertSame(['b', 'a'], array_keys(self::rows(data: $data)));
+	}
+
+	public function testALimitBelowOneIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`limit` MUST be a whole number of 1 or more');
+
+		self::section(rows: [])->assertValid(section: ['groupBy' => 'query', 'metrics' => self::columns(), 'orderBy' => ['clicks'], 'limit' => 0]);
+	}
+
 	public function testOnlyTheObjectsTheCallerMayReadCountInEveryColumn(): void {
 		$readable = array_slice(self::ROWS, 1);
 		$data     = self::section(rows: $readable)->data(section: ['groupBy' => 'query', 'metrics' => self::columns()], filter: []);

@@ -1,4 +1,4 @@
-/**
+/*!
  * SearchTrailIndex mounted as shipped, with its own setup bindings: the
  * loading and empty states, each row's cells, row selection, and the filter
  * indicator.
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SearchTrailIndex from './SearchTrailIndex.vue'
 import { searchTrailStore } from '../../store/store.js'

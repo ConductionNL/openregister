@@ -24,12 +24,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier;
 use OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
 class RedactionIrreversibilityVerifierOrderTest extends TestCase {
 
 	public function testFindingsFollowTheRouteOrderNotTheReadersOrder(): void {

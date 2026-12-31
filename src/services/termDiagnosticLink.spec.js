@@ -1,10 +1,11 @@
-/**
+/*!
  * The deep link into the working calendar admin's "Try a date" panel.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
  */
+
 import { deepLinkQuery, parseTerm, readDeepLink } from './termDiagnosticLink.js'
 
 describe('termDiagnosticLink', () => {

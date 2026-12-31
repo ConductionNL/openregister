@@ -38,10 +38,8 @@ use Throwable;
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
  *
- * A word's width is the distance to the next word on its line. The last word of
- * a line has no next word, so it takes the line's widest character width per
- * character, plus a margin. Every word also starts one character to the left of
- * where the layer puts it. A box errs on the large side: a burn that covers a
+ * A word's width comes from PdfTextLineWidths. Every word also starts one
+ * character to the left of where the layer puts it. A box errs on the large side: a burn that covers a
  * little white is safe, one that misses a character is not.
  */
 class PdfTextLayerWords {
@@ -57,14 +55,18 @@ class PdfTextLayerWords {
 	private const DESCENT = 0.35;
 
 	/**
-	 * The margin added to the estimated width of a line's last word.
+	 * Measures the runs of a line.
+	 *
+	 * @var PdfTextLineWidths
 	 */
-	private const LAST_WORD_MARGIN = 1.25;
+	private readonly PdfTextLineWidths $lineWidths;
 
 	/**
-	 * The character width, as a share of the font size, when a line has nothing to measure it by.
+	 * Sets up the line measuring.
 	 */
-	private const FALLBACK_CHAR_WIDTH = 0.7;
+	public function __construct() {
+		$this->lineWidths = new PdfTextLineWidths();
+	}//end __construct()
 
 	/**
 	 * The words of every scanned page.
@@ -163,47 +165,60 @@ class PdfTextLayerWords {
 	 * @return list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}> The words.
 	 */
 	private function pageWords(array $rows, array $page): array {
-		['number' => $number, 'size' => $size] = $page;
-		$runs = $this->runs(rows: $rows);
+		$runs  = $this->runs(rows: $rows);
 		$words = [];
-		foreach ($runs as $index => $run) {
-			$width = $this->measurableWidth(runs: $runs, index: $index);
-			if ($width <= 0.0) {
-				continue;
-			}
-
-			// An OCR engine's word box can start at the word's second glyph (Tesseract
-			// left a BSN's leading 1 outside its box), so every word also reaches one
-			// character to its left.
-			$lead = $this->charWidthOf(runs: $runs, index: $index);
-			foreach ($this->split(run: $run, width: $width) as [$token, $tokenRun, $tokenWidth]) {
-				$tokenRun['x']    -= $lead;
-				$tokenRun['width'] = ($tokenWidth + $lead);
-				$box = $this->box(run: $tokenRun, size: $size);
-				if ($this->hasArea(box: $box) === true) {
-					$words[] = ['text' => $token, 'page' => $number, 'box' => $box];
-				}
-			}
+		foreach (array_keys($runs) as $index) {
+			$words = array_merge($words, $this->runWords(runs: $runs, index: $index, page: $page));
 		}
 
 		return $words;
 	}//end pageWords()
 
 	/**
-	 * A run's width, or 0.0 when the run has no font size to measure it by.
+	 * The words of one run, each with its box on the page.
 	 *
-	 * @param list<array{text: string, x: float, y: float, size: float}> $runs  The page's runs.
-	 * @param int                                                        $index The run.
+	 * @param list<array{text: string, x: float, y: float, size: float}>              $runs  The page's runs.
+	 * @param int                                                                     $index The run.
+	 * @param array{number: int, size: array{0: float, 1: float, 2: float, 3: float}} $page  The page.
 	 *
-	 * @return float The width in points; 0.0 or less when the run cannot be placed.
+	 * @return list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}> The words, none when the run cannot be placed.
 	 */
-	private function measurableWidth(array $runs, int $index): float {
-		if ($runs[$index]['size'] <= 0.0) {
-			return 0.0;
+	private function runWords(array $runs, int $index, array $page): array {
+		$width = $this->lineWidths->measurableWidth(runs: $runs, index: $index);
+		if ($width <= 0.0) {
+			return [];
 		}
 
-		return $this->widthOf(runs: $runs, index: $index);
-	}//end measurableWidth()
+		// An OCR engine's word box can start at the word's second glyph (Tesseract
+		// left a BSN's leading 1 outside its box), so every word also reaches one
+		// character to its left.
+		$lead  = $this->lineWidths->charWidthOf(runs: $runs, index: $index);
+		$parts = $this->split(run: $runs[$index], width: $width);
+		$words = array_map(fn (array $part): ?array => $this->boxedWord(part: $part, lead: $lead, page: $page), $parts);
+
+		return array_values(array_filter($words));
+	}//end runWords()
+
+	/**
+	 * One word of a run with its box widened to the left by the lead, or null when the box has no area.
+	 *
+	 * @param array{0: string, 1: array<string, float>, 2: float}                     $part The token, its run and its width.
+	 * @param float                                                                   $lead The width of one character to reach to the left.
+	 * @param array{number: int, size: array{0: float, 1: float, 2: float, 3: float}} $page The page.
+	 *
+	 * @return array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}|null The word.
+	 */
+	private function boxedWord(array $part, float $lead, array $page): ?array {
+		[$token, $tokenRun, $tokenWidth] = $part;
+		$tokenRun['x']    -= $lead;
+		$tokenRun['width'] = ($tokenWidth + $lead);
+		$box = $this->box(run: $tokenRun, size: $page['size']);
+		if ($this->hasArea(box: $box) === false) {
+			return null;
+		}
+
+		return ['text' => $token, 'page' => $page['number'], 'box' => $box];
+	}//end boxedWord()
 
 	/**
 	 * Whether a box covers any of the page.
@@ -301,75 +316,6 @@ class PdfTextLayerWords {
 
 		return $out;
 	}//end split()
-
-	/**
-	 * A run's width: to the next run on its line, else estimated from the line.
-	 *
-	 * @param list<array{text: string, x: float, y: float, size: float}> $runs  The page's runs.
-	 * @param int                                                        $index The run.
-	 *
-	 * @return float The width in points.
-	 */
-	private function widthOf(array $runs, int $index): float {
-		$run = $runs[$index];
-		$next = ($runs[($index + 1)] ?? null);
-		if ($next !== null && $this->sameLine(one: $run, other: $next) === true && $next['x'] > $run['x']) {
-			return ($next['x'] - $run['x']);
-		}
-
-		return ((float) mb_strlen($run['text']) * $this->charWidthOf(runs: $runs, index: $index) * self::LAST_WORD_MARGIN);
-	}//end widthOf()
-
-	/**
-	 * The widest measured character width on a run's line, at least the fallback share of its font size.
-	 *
-	 * @param list<array{text: string, x: float, y: float, size: float}> $runs  The page's runs.
-	 * @param int                                                        $index The run.
-	 *
-	 * @return float The character width in points.
-	 */
-	private function charWidthOf(array $runs, int $index): float {
-		$run = $runs[$index];
-		$perChar = ($run['size'] * self::FALLBACK_CHAR_WIDTH);
-		foreach ($runs as $other => $candidate) {
-			$following = ($runs[($other + 1)] ?? null);
-			if ($this->sameLine(one: $run, other: $candidate) === false
-				|| $this->spacedOnLine(candidate: $candidate, following: $following) === false
-			) {
-				continue;
-			}
-
-			// The measured width covers the word and the space after it.
-			$perChar = max($perChar, (($following['x'] - $candidate['x']) / (float) (mb_strlen($candidate['text']) + 1)));
-		}
-
-		return $perChar;
-	}//end charWidthOf()
-
-	/**
-	 * Whether a run is followed, further right on its own line, by another run.
-	 *
-	 * @param array{text: string, x: float, y: float, size: float}      $candidate The run.
-	 * @param array{text: string, x: float, y: float, size: float}|null $following The run after it, if any.
-	 *
-	 * @return bool True when the gap between them measures the run's width.
-	 */
-	private function spacedOnLine(array $candidate, ?array $following): bool {
-		return ($following !== null && $this->sameLine(one: $candidate, other: $following) === true
-			&& $following['x'] > $candidate['x']);
-	}//end spacedOnLine()
-
-	/**
-	 * Whether two runs sit on one line.
-	 *
-	 * @param array{y: float, size: float} $one   A run.
-	 * @param array{y: float, size: float} $other Another run.
-	 *
-	 * @return bool True on one baseline.
-	 */
-	private function sameLine(array $one, array $other): bool {
-		return abs($one['y'] - $other['y']) <= (0.25 * max($one['size'], $other['size'], 1.0));
-	}//end sameLine()
 
 	/**
 	 * A run's box as fractions of the page, measured from its top-left corner and kept inside it.

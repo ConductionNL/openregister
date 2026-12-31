@@ -45,6 +45,7 @@ use RuntimeException;
 #[UsesClass(ValueNormaliser::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 final class SubstantiveChangeEvaluatorNarrowingTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;

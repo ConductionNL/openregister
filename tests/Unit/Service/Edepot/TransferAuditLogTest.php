@@ -28,17 +28,17 @@ use OCA\OpenRegister\Service\Edepot\TransferFailure;
 use OCA\OpenRegister\Service\Edepot\TransferSettings;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\TransferAuditLog
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Edepot\AuditRecording
- * @uses \OCA\OpenRegister\Service\Edepot\TransferFailure
- * @uses \OCA\OpenRegister\Service\Edepot\TransferSettings
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferAuditLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\AuditRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferSettings::class)]
 class TransferAuditLogTest extends TestCase {
 
 	/**

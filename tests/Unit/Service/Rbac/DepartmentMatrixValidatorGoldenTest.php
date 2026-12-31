@@ -31,18 +31,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
 use OCA\OpenRegister\Service\Rbac\MatrixShape;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator
- * @covers \OCA\OpenRegister\Service\Rbac\MatrixRowFindings
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixRowRun
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixShape
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowRun
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixShape
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowWhere::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\MatrixRowFindings::class)]
 final class DepartmentMatrixValidatorGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/department-matrix-validator-golden.json';

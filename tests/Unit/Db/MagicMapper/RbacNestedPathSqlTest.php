@@ -28,24 +28,25 @@ use OCA\OpenRegister\Db\MagicMapper\RbacMatchSql;
 use OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins RbacNestedPathSql through RbacMatchSql.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacNestedPathSql
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacMatchSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
- * @uses   \OCA\OpenRegister\Service\Rbac\NestedMatchPath
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
- * @uses   \OCA\OpenRegister\Db\MagicMapper\NestedColumnRef
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacNestedPathSql::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchValue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedColumnRef::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RbacNestedPathSqlTest extends TestCase {
 
 	/**

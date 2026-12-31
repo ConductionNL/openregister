@@ -25,6 +25,8 @@ use OCA\OpenRegister\Service\Integration\LeafRegistry;
 use OCP\App\IAppManager;
 use OCP\Collaboration\Reference\IReferenceProvider;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -78,18 +80,16 @@ class _BoundaryNotesLeaf extends AbstractIntegrationProvider {
 	}//end create()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\LeafRegistry
- * @covers \OCA\OpenRegister\Event\RegisterLeafProvidersEvent
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistry
- * @uses \OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider
- * @uses \OCA\OpenRegister\Service\Integration\LeafDescriptor
- * @uses \OCA\OpenRegister\Service\Integration\LeafIdentity
- * @uses \OCA\OpenRegister\Service\Integration\LeafAvailability
- * @uses \OCA\OpenRegister\Service\Integration\LeafRendering
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\LeafRegistry::class)]
+#[CoversClass(\OCA\OpenRegister\Event\RegisterLeafProvidersEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafAvailability::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafRendering::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 class LeafReferenceBoundaryLeafTest extends TestCase {
 
 	/**

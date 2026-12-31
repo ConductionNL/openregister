@@ -109,24 +109,18 @@ class QualityScorer implements QualityScorerInterface {
 
 		foreach ($rules as $rule) {
 			$weight = $this->usableWeight(rule: $rule);
-			if ($weight <= 0.0) {
-				continue;
+			if ($weight > 0.0) {
+				$weightedSum += ($this->scoreRule(run: $run, rule: $rule) * $weight);
+				$totalWeight += $weight;
 			}
-
-			$sub = $this->scoreRule(run: $run, rule: $rule);
-
-			$weightedSum += ($sub * $weight);
-			$totalWeight += $weight;
 		}//end foreach
 
 		if ($totalWeight <= 0.0) {
 			return 1.0;
 		}
 
-		$score = ($weightedSum / $totalWeight);
-
 		// Clamp defensively; sub-scores are already bounded but float math drifts.
-		return max(0.0, min(1.0, round($score, 4)));
+		return max(0.0, min(1.0, round(($weightedSum / $totalWeight), 4)));
 	}//end scoreAll()
 
 	/**

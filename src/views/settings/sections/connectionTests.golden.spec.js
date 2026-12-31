@@ -1,4 +1,4 @@
-/**
+/*!
  * The connection and token tests of the file and API token sections: every
  * state write, message, request and log line, in the order they happen.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import ApiTokenConfiguration from './ApiTokenConfiguration.vue'

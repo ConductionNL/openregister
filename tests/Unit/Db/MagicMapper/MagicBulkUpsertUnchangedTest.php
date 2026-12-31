@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql
- *
  * @spec openspec/specs/data-import-export/spec.md#requirement-import-must-support-duplicate-detection-and-upsert-idempotent-import
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql::class)]
 class MagicBulkUpsertUnchangedTest extends TestCase {
 
 	/**

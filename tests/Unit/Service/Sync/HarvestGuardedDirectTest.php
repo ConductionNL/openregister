@@ -28,13 +28,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestSourceRules::guarded
- * @covers \OCA\OpenRegister\Service\Sync\HarvestSourceRules::protectedFieldsOf
- * @uses   \OCA\OpenRegister\Db\Source
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestSourceRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 final class HarvestGuardedDirectTest extends TestCase {
 
 	/**

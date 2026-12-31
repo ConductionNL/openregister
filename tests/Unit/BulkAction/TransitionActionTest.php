@@ -63,6 +63,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\InvalidTransitionInputException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class TransitionActionTest extends TestCase {
 
 	private TransitionEngine&MockObject $engine;

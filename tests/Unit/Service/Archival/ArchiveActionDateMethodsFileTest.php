@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -22,9 +23,8 @@ use ReflectionMethod;
  * refused without a source date are valid methods, the refused list is
  * `ander_datumkenmerk` plus every relation method, and every method that
  * reads a date property on the record names its config key.
- *
- * @covers \OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator::class)]
 class ArchiveActionDateMethodsFileTest extends TestCase {
 
 	/**

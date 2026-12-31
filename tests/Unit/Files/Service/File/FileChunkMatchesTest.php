@@ -15,13 +15,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
 use OCA\OpenRegister\Files\Service\File\FileChunkMatches;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The matcher output travels with the organisation of the chunks it was found in.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\FileChunkMatches
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\FileChunkMatches::class)]
 class FileChunkMatchesTest extends TestCase {
 
 	public function testItCarriesTheMatchesAndTheirOrganisation(): void {

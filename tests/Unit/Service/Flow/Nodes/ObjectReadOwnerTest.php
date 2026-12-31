@@ -27,14 +27,16 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The acting identity is an enabled account, or the read is refused.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
 final class ObjectReadOwnerTest extends TestCase {
 
 	private function owner(?IUser $user): ObjectReadOwner {

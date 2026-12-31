@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog::class)]
 final class FilePropertyLogTest extends TestCase {
 
 	/**

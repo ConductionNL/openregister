@@ -27,13 +27,12 @@ use OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider;
 use OCA\OpenRegister\Service\Integration\IntegrationBoot;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCP\Federation\ICloudFederationProviderManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationBoot
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationBoot::class)]
 final class IntegrationBootTest extends TestCase {
 
 	public function testBootAndLeafLoaderSkipQuietlyWithoutARegistry(): void {

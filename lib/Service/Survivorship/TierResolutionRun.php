@@ -28,7 +28,7 @@ use DateTimeImmutable;
  * {@see TrustTierResolver::resolveTier()} reads both, so they travel as one.
  * It never leaves the resolver.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final readonly class TierResolutionRun {
 
@@ -38,7 +38,7 @@ final readonly class TierResolutionRun {
 	 * @param TrustTuple        $tuple The (entityType, attribute, sourceSystem) tuple to match.
 	 * @param DateTimeImmutable $asOf  Reference instant for effectiveFrom resolution.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function __construct(
 		public TrustTuple $tuple,

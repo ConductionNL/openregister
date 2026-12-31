@@ -194,7 +194,7 @@ class PlatformCapabilityTest extends TestCase {
 	/**
 	 * A client learns that the object list read batch is served, so it never posts it to an OpenRegister without the route.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 *
 	 * @return void
 	 */

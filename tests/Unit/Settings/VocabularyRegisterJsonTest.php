@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/skos-concept-registers/specs/skos-concept-registers/spec.md#skos-001
+ * @spec openspec/specs/skos-concept-registers/spec.md#requirement-canonical-conceptscheme-and-concept-schemas-skos-001
  */
 
 declare(strict_types=1);

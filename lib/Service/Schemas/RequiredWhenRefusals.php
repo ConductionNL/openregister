@@ -44,22 +44,38 @@ final class RequiredWhenRefusals implements RequiredWhenRefusalsInterface {
 	public function refusalsFor(array $properties, array $data): array {
 		$refusals = [];
 		foreach ($properties as $name => $property) {
-			if (is_array($property) === false) {
-				continue;
-			}
-
-			$declaration = self::holdingDeclaration(property: $property, name: (string)$name, data: $data);
-			if ($declaration === null) {
-				continue;
-			}
-
-			if (RequiredWhenDeclaration::isEmpty(value: ($data[$name] ?? null)) === true) {
-				$refusals[] = ['property' => (string)$name, 'message' => $declaration->describe()];
+			$refusal = self::refusalFor(property: $property, name: (string)$name, data: $data);
+			if ($refusal !== null) {
+				$refusals[] = $refusal;
 			}
 		}
 
 		return $refusals;
 	}//end refusalsFor()
+
+	/**
+	 * The refusal of one property, or null when it is not required by the data or is filled.
+	 *
+	 * @param mixed               $property The property's schema.
+	 * @param string              $name     The property name.
+	 * @param array<string,mixed> $data     The object data.
+	 *
+	 * @return array{property: string, message: string}|null The refusal, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `isEmpty()` is a check on a value object.
+	 */
+	private static function refusalFor(mixed $property, string $name, array $data): ?array {
+		if (is_array($property) === false) {
+			return null;
+		}
+
+		$declaration = self::holdingDeclaration(property: $property, name: $name, data: $data);
+		if ($declaration === null || RequiredWhenDeclaration::isEmpty(value: ($data[$name] ?? null)) === false) {
+			return null;
+		}
+
+		return ['property' => $name, 'message' => $declaration->describe()];
+	}//end refusalFor()
 
 	/**
 	 * The property's required-when declaration when its condition holds for the data, else null.

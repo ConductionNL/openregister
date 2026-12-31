@@ -58,7 +58,7 @@ interface SearchBackendSettingsInterface {
 	 *
 	 * @throws InvalidArgumentException When there is no app config to store the setting in.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function disableAccentInsensitive(): array;
 }//end interface

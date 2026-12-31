@@ -89,18 +89,29 @@ class PublishedDigestTrail {
 			$this->auditSeal->sealObjectLine(
 				object: $object,
 				action: PublishedDigestService::ACTION,
-				fields: [
-					'fileId' => $record->getFileId(),
-					'objectUuid' => $record->getObjectUuid(),
-					'sha256' => $record->getSha256(),
-					'size' => $record->getSize(),
-				],
+				fields: self::sealedFields(record: $record),
 				uuid: (string)$record->getAuditTrailUuid()
 			);
 		} catch (Throwable $e) {
 			throw new Exception('The file was not published: its digest could not be sealed in the audit trail: ' . $e->getMessage(), 0, $e);
 		}
 	}//end sealPublication()
+
+	/**
+	 * The fields of a publication that its audit line seals.
+	 *
+	 * @param FileDigest $record The record of the publication.
+	 *
+	 * @return array{fileId: mixed, objectUuid: mixed, sha256: mixed, size: mixed} The file id, object uuid, digest and size.
+	 */
+	private static function sealedFields(FileDigest $record): array {
+		return [
+			'fileId' => $record->getFileId(),
+			'objectUuid' => $record->getObjectUuid(),
+			'sha256' => $record->getSha256(),
+			'size' => $record->getSize(),
+		];
+	}//end sealedFields()
 
 	/**
 	 * The seal of a publication: its audit row's uuid and chain hashes.

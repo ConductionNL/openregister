@@ -33,16 +33,18 @@ use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationDelivery;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCP\IAppConfig;
 use OCP\ICache;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFireState
- * @uses   \OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFire
- * @uses   \OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationDelivery
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFireState::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFire::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
 final class ScheduledFireStateTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */

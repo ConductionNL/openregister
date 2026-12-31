@@ -84,25 +84,69 @@ class PhotoExifCache {
 	 * @param bool $stripGps Whether GPS is dropped before the row is written.
 	 *
 	 * @return array<string, mixed>
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExifGpsStripper is a stateless helper over its argument; there is nothing to inject.
 	 */
 	private function cachedOrRead(File $file, bool $stripGps): array {
 		$stamp  = new PhotoExifStamp(fileId: (int) $file->getId(), etag: (string) $file->getEtag());
 		$cached = $this->sources->store->find(fileId: $stamp->fileId);
 		if ($cached !== null && $cached['etag'] === $stamp->etag) {
+			if ($stripGps === true) {
+				return $this->strippedInStorage(stamp: $stamp, exif: $cached['exif']);
+			}
+
 			return $cached['exif'];
 		}
 
-		$exif = $this->sources->reader->read(file: $file);
-		if ($stripGps === true) {
-			$exif = ExifGpsStripper::strip(exif: $exif);
-		}
-
+		$exif = $this->freshlyRead(file: $file, stripGps: $stripGps);
 		$this->sources->store->save(stamp: $stamp, exif: $exif);
 
 		return $exif;
 	}//end cachedOrRead()
+
+	/**
+	 * The file's EXIF read from the file itself, without GPS tags while stripping is on.
+	 *
+	 * @param File $file     The photo
+	 * @param bool $stripGps Whether GPS stripping is on
+	 *
+	 * @return array<string, mixed> The EXIF to store and serve
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExifGpsStripper is a stateless helper over its argument; there is nothing to inject.
+	 */
+	private function freshlyRead(File $file, bool $stripGps): array {
+		$exif = $this->sources->reader->read(file: $file);
+		if ($stripGps === true) {
+			return ExifGpsStripper::strip(exif: $exif);
+		}
+
+		return $exif;
+	}//end freshlyRead()
+
+	/**
+	 * A cached row with GPS tags removed, from the stored copy too; called while stripping is on.
+	 *
+	 * A row cached before the admin switched stripping on still holds coordinates. Serving
+	 * it stripped is not enough: backups and database reads would keep them, so the
+	 * stripped array is written back once.
+	 *
+	 * @param PhotoExifStamp       $stamp The file id and etag of the cached row
+	 * @param array<string, mixed> $exif  The cached EXIF
+	 *
+	 * @return array<string, mixed> The EXIF to serve
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExifGpsStripper is a stateless helper over its argument; there is nothing to inject.
+	 */
+	private function strippedInStorage(PhotoExifStamp $stamp, array $exif): array {
+		$stripped = ExifGpsStripper::strip(exif: $exif);
+		if ($stripped !== $exif) {
+			$this->sources->store->save(stamp: $stamp, exif: $stripped);
+		}
+
+		return $stripped;
+	}//end strippedInStorage()
 
 	/**
 	 * Whether the admin switched GPS stripping on.

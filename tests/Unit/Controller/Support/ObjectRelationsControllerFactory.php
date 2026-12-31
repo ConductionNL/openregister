@@ -9,10 +9,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
+use OCA\OpenRegister\Controller\ObjectRelationGraphController;
 use OCA\OpenRegister\Controller\ObjectRelationsController;
 
 /**
- * Builds ObjectRelationsController from its services as separate arguments, wrapped into its constructor bundles.
+ * Builds ObjectRelationsController and ObjectRelationGraphController from their services as separate arguments,
+ * wrapped into their shared constructor bundles.
  */
 final class ObjectRelationsControllerFactory {
 	/**
@@ -74,19 +76,12 @@ final class ObjectRelationsControllerFactory {
 		return [
 			$request,
 			new \OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices(
-				mappers: new \OCA\OpenRegister\Controller\Support\ObjectRelationsMappers(
-					registerMapper: $registerMapper,
-				),
 				graph: new \OCA\OpenRegister\Controller\Support\ObjectRelationsGraph(
 					relations: $relations,
-					graphs: $graphs,
 					objectService: $objectService,
-					exportGate: $exportGate,
 				),
 				guards: new \OCA\OpenRegister\Controller\Support\ObjectRelationsGuards(
 					access: $access,
-					trees: $trees,
-					purposeGuard: $purposeGuard,
 					permissions: $permissions,
 				),
 			),
@@ -102,5 +97,59 @@ final class ObjectRelationsControllerFactory {
 	 */
 	public static function create(mixed ...$args): ObjectRelationsController {
 		return new ObjectRelationsController(...self::args(...$args));
+	}
+
+	/**
+	 * Build ObjectRelationGraphController; takes the same arguments as args().
+	 *
+	 * @param mixed ...$args Arguments for args(), positional or named.
+	 *
+	 * @return ObjectRelationGraphController
+	 */
+	public static function createGraph(mixed ...$args): ObjectRelationGraphController {
+		return new ObjectRelationGraphController(...self::graphArgs(...$args));
+	}
+
+	/**
+	 * The constructor arguments of ObjectRelationGraphController; takes the same arguments as args().
+	 *
+	 * @param string                                             $appName        Unused; kept so both controllers take one argument list.
+	 * @param \OCP\IRequest                                      $request        Constructor argument.
+	 * @param \OCA\OpenRegister\Service\Relation\ObjectRelationService $relations      Unused here.
+	 * @param \OCA\OpenRegister\Service\Relation\RelationGraphService  $graphs         Constructor argument.
+	 * @param \OCA\OpenRegister\Service\ObjectService                  $objectService  Unused here.
+	 * @param \OCA\OpenRegister\Service\Export\ExportGate              $exportGate     Constructor argument.
+	 * @param \OCA\OpenRegister\Service\Object\ObjectReadAccess        $access         Constructor argument.
+	 * @param \OCA\OpenRegister\Service\Relation\ObjectTreeService     $trees          Constructor argument.
+	 * @param \OCA\OpenRegister\Service\Audit\PurposeGuard             $purposeGuard   Constructor argument.
+	 * @param \OCA\OpenRegister\Db\RegisterMapper                      $registerMapper Constructor argument.
+	 * @param \OCA\OpenRegister\Service\Object\PermissionCheckInterface|null $permissions Unused here.
+	 *
+	 * @return array<int, mixed>
+	 */
+	public static function graphArgs(
+		string $appName,
+		\OCP\IRequest $request,
+		\OCA\OpenRegister\Service\Relation\ObjectRelationService $relations,
+		\OCA\OpenRegister\Service\Relation\RelationGraphService $graphs,
+		\OCA\OpenRegister\Service\ObjectService $objectService,
+		\OCA\OpenRegister\Service\Export\ExportGate $exportGate,
+		\OCA\OpenRegister\Service\Object\ObjectReadAccess $access,
+		\OCA\OpenRegister\Service\Relation\ObjectTreeService $trees,
+		\OCA\OpenRegister\Service\Audit\PurposeGuard $purposeGuard,
+		\OCA\OpenRegister\Db\RegisterMapper $registerMapper,
+		?\OCA\OpenRegister\Service\Object\PermissionCheckInterface $permissions = null,
+	): array {
+		return [
+			$request,
+			new \OCA\OpenRegister\Controller\Support\ObjectRelationGraphServices(
+				graphs: $graphs,
+				exportGate: $exportGate,
+				access: $access,
+				trees: $trees,
+				purposeGuard: $purposeGuard,
+				registerMapper: $registerMapper,
+			),
+		];
 	}
 }

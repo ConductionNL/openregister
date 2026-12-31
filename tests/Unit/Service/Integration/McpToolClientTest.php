@@ -35,18 +35,20 @@ use OCA\OpenRegister\Service\Integration\McpToolClient;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\McpToolClient
- * @uses   \OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused
- * @uses \OCA\OpenRegister\Kernel\Contracts\McpEndpoint
- * @uses \OCA\OpenRegister\Kernel\Contracts\McpToolCall
- * @uses \OCA\OpenRegister\Service\Integration\McpPost
- * @uses \OCA\OpenRegister\Service\Integration\McpAnswer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\McpToolClient::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpToolCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\McpPost::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\McpAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialUpstreamException::class)]
 class McpToolClientTest extends TestCase {
 
 	/**

@@ -19,6 +19,8 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -28,12 +30,11 @@ use Psr\Log\NullLogger;
  * path, URL) resolves to the one schema it names, slugs case-insensitively.
  *
  * @spec openspec/specs/referential-integrity/spec.md#scenario-resolve-schema-reference-via-multiple-formats
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\EntityLookup
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\EntityLookup::class)]
 class RelationCascadeSchemaReferenceFormatsTest extends TestCase {
 	private const UUID = '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d';
 

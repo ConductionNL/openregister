@@ -39,6 +39,9 @@ use RuntimeException;
  */
 #[CoversClass(AppHostSettingsService::class)]
 #[UsesClass(AppHostSettingsServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
 class AppHostSettingsServiceFeaturesTest extends TestCase {
 
 	/**

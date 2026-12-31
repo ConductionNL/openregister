@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ use RuntimeException;
 #[UsesClass(InstanceSecretFilter::class)]
 #[UsesClass(InstanceSetObjectReaders::class)]
 #[UsesClass(Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class InstanceSetSerialiserTest extends TestCase {
 
 	private function register(?string $slug, int $id): Register {

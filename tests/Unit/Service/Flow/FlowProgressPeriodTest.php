@@ -28,12 +28,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\FlowProgressPeriod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowProgressPeriod
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowProgressPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowProgressPeriodTest extends TestCase {
 
 	private static function now(): DateTime {

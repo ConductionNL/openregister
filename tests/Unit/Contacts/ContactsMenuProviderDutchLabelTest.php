@@ -46,6 +46,9 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Contacts\ContactsMenuProvider::class)]
 #[UsesClass(\OCA\OpenRegister\Contacts\Support\ContactsMenuPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Contacts\Support\ContactsMenuSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contacts\ContactMatches::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contacts\ContactMenuRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ContactDetails::class)]
 class ContactsMenuProviderDutchLabelTest extends TestCase {
 
 	/**

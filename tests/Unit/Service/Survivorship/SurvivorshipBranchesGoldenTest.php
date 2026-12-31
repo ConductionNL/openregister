@@ -26,26 +26,26 @@ use OCA\OpenRegister\Service\Survivorship\TierPosition;
 use OCA\OpenRegister\Service\Survivorship\TierResolutionRun;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
 use OCA\OpenRegister\Service\Survivorship\TrustTuple;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver
- * @covers \OCA\OpenRegister\Service\Survivorship\TrustTierResolver
- * @covers \OCA\OpenRegister\Service\Survivorship\SurvivorshipAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Survivorship\AttributeClaim
- * @uses \OCA\OpenRegister\Service\Survivorship\CandidateStanding
- * @uses \OCA\OpenRegister\Service\Survivorship\GoldenRecordRequest
- * @uses \OCA\OpenRegister\Service\Survivorship\SourceFreshness
- * @uses \OCA\OpenRegister\Service\Survivorship\SurvivorshipDate
- * @uses \OCA\OpenRegister\Service\Survivorship\SurvivorshipRun
- * @uses \OCA\OpenRegister\Service\Survivorship\SurvivorshipSource
- * @uses \OCA\OpenRegister\Service\Survivorship\SurvivorshipTierPolicy
- * @uses \OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup
- * @uses \OCA\OpenRegister\Service\Survivorship\TierPosition
- * @uses \OCA\OpenRegister\Service\Survivorship\TierResolutionRun
- * @uses \OCA\OpenRegister\Service\Survivorship\TrustTuple
- * @uses \OCA\OpenRegister\Service\Survivorship\MdmAnnotationChecks
- */
+#[CoversClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survivorship\TrustTierResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\AttributeClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\CandidateStanding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\GoldenRecordRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SourceFreshness::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipDate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTierPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\TierPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\TierResolutionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\TrustTuple::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\MdmAnnotationChecks::class)]
 final class SurvivorshipBranchesGoldenTest extends TestCase {
 
 	/**

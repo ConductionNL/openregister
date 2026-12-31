@@ -24,12 +24,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget::class)]
 class ExampleSetChangesCurrentTest extends TestCase {
 
 	/**
