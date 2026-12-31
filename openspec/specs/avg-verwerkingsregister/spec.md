@@ -43,6 +43,7 @@ A central register of all processing activities (verwerkingsactiviteiten) MUST b
 - **THEN** the processing activity MUST be stored as an object in the verwerkingsactiviteiten schema
 - **AND** a UUID MUST be generated for cross-referencing from audit trail entries
 - **AND** the `created` and `updated` timestamps MUST be set automatically
+- @e2e exclude covered in part by VerwerkingsactiviteitMapperMigratedTest::testAnActivityWithAllArticle30FieldsIsStoredWhole (phpunit): an activity with the scenario's purpose, data subject and personal data categories, recipients, retention period and technical measures is stored and read back whole, with a generated uuid and both timestamps set. Not asserted here: the legal basis note, organisational measures, controller and dpiaVereist fields, and creation through the API by an administrator or privacy officer
 
 #### Scenario: Reject processing activity without mandatory fields
 - **GIVEN** an administrator attempts to create a verwerkingsactiviteit

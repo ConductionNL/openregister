@@ -99,6 +99,36 @@ class VerwerkingsactiviteitMapperMigratedTest extends TestCase {
 	}//end testInsertAndLookups()
 
 	/**
+	 * An activity with every Art 30 field of the scenario is stored whole, with a generated uuid and both stamps set.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-create-a-processing-activity-with-all-art-30-mandatory-fields
+	 *
+	 * @return void
+	 */
+	public function testAnActivityWithAllArticle30FieldsIsStoredWhole(): void {
+		$activity = self::activity(name: 'Behandeling bezwaarschrift', status: 'published');
+		$activity->setPurpose('Uitvoering wettelijke taak bezwaarschriftprocedure conform Algemene wet bestuursrecht');
+		$activity->setDataSubjectCategories(['bezwaarmaker', 'belanghebbenden', 'gemachtigden']);
+		$activity->setPersonalDataCategories(['NAW-gegevens', 'BSN', 'contactgegevens']);
+		$activity->setRecipients(['behandelend ambtenaar', 'bezwaarschriftencommissie', 'rechtbank (bij beroep)']);
+		$activity->setRetentionPeriod('P10Y');
+		$activity->setTechnicalMeasures('versleuteling in rust en transit, audit logging');
+
+		$stored = $this->mapper->insert($activity);
+		$found  = $this->mapper->findByUuid(uuid: (string) $stored->getUuid());
+
+		$this->assertSame(expected: 36, actual: strlen((string) $found->getUuid()));
+		$this->assertSame(expected: ['bezwaarmaker', 'belanghebbenden', 'gemachtigden'], actual: $found->getDataSubjectCategories());
+		$this->assertSame(expected: ['NAW-gegevens', 'BSN', 'contactgegevens'], actual: $found->getPersonalDataCategories());
+		$this->assertSame(expected: ['behandelend ambtenaar', 'bezwaarschriftencommissie', 'rechtbank (bij beroep)'], actual: $found->getRecipients());
+		$this->assertSame(expected: 'P10Y', actual: $found->getRetentionPeriod());
+		$this->assertSame(expected: 'versleuteling in rust en transit, audit logging', actual: $found->getTechnicalMeasures());
+		$this->assertSame(expected: 'published', actual: $found->getStatus());
+		$this->assertNotNull($found->getCreated());
+		$this->assertNotNull($found->getUpdated());
+	}//end testAnActivityWithAllArticle30FieldsIsStoredWhole()
+
+	/**
 	 * The listing in name order, narrowed by organisation and status; blank filters are ignored.
 	 *
 	 * @return void
