@@ -1156,6 +1156,7 @@ Legal MUST confirm it before this change is archived.
 - **GIVEN** an erasure request for a data subject has been carried out and their entries are within retention
 - **WHEN** an FG-role user generates the per-subject extract for that subject
 - **THEN** the extract MUST contain those entries
+- @e2e exclude covered by Db\ProcessingLogMapperWritesAndCountsTest::testASubjectReadHasNoConditionOnAnErasure and Architecture\ProcessingLogLeavesOnlyByRetentionTest::testTheStoreRemovesEntriesByAgeOnly (phpunit): the subject read has no erasure condition, and no erasure flow can remove or change an entry
 
 #### Scenario: Entries of an erased subject leave at the end of retention
 - **GIVEN** an entry of a data subject whose erasure request was carried out earlier

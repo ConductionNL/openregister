@@ -279,6 +279,28 @@ class ProcessingLogMapperWritesAndCountsTest extends TestCase {
 	}//end testADefaultReadExcludesConfidentialEntries()
 
 	/**
+	 * A subject's read has no condition on an erasure: after an erasure request
+	 * the subject's entries are still found, until the retention prune removes
+	 * them by age (ProcessingLogLeavesOnlyByRetentionTest).
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 *
+	 * @return void
+	 */
+	public function testASubjectReadHasNoConditionOnAnErasure(): void {
+		$this->mapper()->findForSubject(
+			new ProcessingLogSubject('BSN', '123456789'),
+			new ProcessingLogReadScope(null, null, null, true)
+		);
+
+		$log = strtolower($this->log());
+		$this->assertStringContainsString('from(openregister_processing_log', $log);
+		foreach (['deleted', 'eras', 'vergetelheid', 'anonym', 'pseudonym', 'redact'] as $erasureMark) {
+			$this->assertStringNotContainsString($erasureMark, $log, 'an erased subject is read like any other');
+		}
+	}//end testASubjectReadHasNoConditionOnAnErasure()
+
+	/**
 	 * A period bounds the read on both sides, inclusively.
 	 *
 	 * @return void
