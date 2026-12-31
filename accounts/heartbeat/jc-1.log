@@ -386,3 +386,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T11:09:36Z jc-1 end ConductionNL/thematiq#3757 slices: PRs #4586, #4588, #4589, #4591, #4593, #4596 (210 scenarios linked); reviews: learniq#4517, #4524, versioniq#1586, #1587, hermiq#3227, #3228, openregister#23077, integriq#6181, thematiq#4590 approved; accepted thematiq#4568
 - 2026-12-31T11:09:36Z jc-1 run-end 45m reason:time stories:ConductionNL/thematiq#3757
 2026-12-31T14:25:32Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T14:47:28Z jc-1 end ConductionNL/openregister#21317,ConductionNL/nextcloud-vue#3839 conflicts resolved and handed back with FIXED reviews; nextcloud-vue#3786 was already clean (unclaimed)
+- 2026-12-31T14:47:28Z jc-1 run-end 25m reason:other: no further buildable item fit (decidiq#3644 next slice waits on #3654 merge, openregister#23052 waits on #23081 review, review queue empty) stories:ConductionNL/decidiq#3644,ConductionNL/openregister#23052
