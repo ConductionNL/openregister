@@ -2179,3 +2179,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T01:23:27Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:31:07Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:40:39Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:59:54Z cc-8 end ConductionNL/openregister#22277 PR #22891 (redaction 'no live text under the mark' unit test, uncovered 635 to 634); #22272 remaining scenarios checked, not built or already covered; learniq#3614 'No price set' not built
+- 2026-12-31T01:59:54Z cc-8 run-end 45m reason:other: 45-minute run used; review queue empty, slices done stories:ConductionNL/openregister#22277,ConductionNL/openregister#22272,ConductionNL/learniq#3614
