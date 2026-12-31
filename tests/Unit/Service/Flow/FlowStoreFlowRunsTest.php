@@ -110,11 +110,18 @@ final class FlowStoreFlowRunsTest extends TestCase {
 			public $marking = [];
 		};
 
-		$engine = new FlowEngine(new FlowDefinitionBuilder(), new NullLogger());
-		$result = $engine->run(start: new FlowRunStart(flow: $document, store: new MethodMarkingStore(false, 'marking'), subject: $subject, dispatcher: $dispatcher));
+		$engine = new FlowEngine(builder: new FlowDefinitionBuilder(), logger: new NullLogger());
+		$start  = new FlowRunStart(
+			flow: $document,
+			store: new MethodMarkingStore(false, 'marking'),
+			subject: $subject,
+			dispatcher: $dispatcher
+		);
+		$result = $engine->run(start: $start);
 
 		$this->assertSame(expected: FlowEngine::STATUS_COMPLETED, actual: $result['status']);
 		$this->assertSame(expected: ['first', 'second'], actual: $dispatcher->ran);
-		$this->assertSame(expected: 'first', actual: $dispatcher->seen['second'][0]['json']['ranBy'], message: 'the second step is handed what the first produced, so the stored edge is followed');
+		$handedToSecond = $dispatcher->seen['second'][0]['json']['ranBy'];
+		$this->assertSame(expected: 'first', actual: $handedToSecond, message: 'the second step is handed what the first produced');
 	}//end testAFlowSavedInTheStoreRunsThroughTheEngine()
 }//end class
