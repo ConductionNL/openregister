@@ -57,7 +57,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class ReferenceCardFormattingTest extends TestCase {
 
 	/**

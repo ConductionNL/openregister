@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -73,8 +73,8 @@ class SourceWriteChecksTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fetchers = $this->createMock(originalClassName: SourceFetcherLookupInterface::class);
-		$this->users    = $this->createMock(originalClassName: IUserManager::class);
+		$this->fetchers = $this->createMock(type: SourceFetcherLookupInterface::class);
+		$this->users    = $this->createMock(type: IUserManager::class);
 		$this->checks   = new SourceWriteChecks(
 			validators: new SourceValidators(
 				fetchers: $this->fetchers,
@@ -108,7 +108,7 @@ class SourceWriteChecksTest extends TestCase {
 	 * @return void
 	 */
 	private function urlFetcher(): void {
-		$fetcher = $this->createMock(originalClassName: SourceFetcherInterface::class);
+		$fetcher = $this->createMock(type: SourceFetcherInterface::class);
 		$fetcher->method('getConfigSchema')->willReturn(
 			value: [
 				'type' => 'object',
@@ -190,8 +190,8 @@ class SourceWriteChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunAsMustBeAnExistingEnabledAccount(): void {
-		$enabled  = $this->createMock(originalClassName: IUser::class);
-		$disabled = $this->createMock(originalClassName: IUser::class);
+		$enabled  = $this->createMock(type: IUser::class);
+		$disabled = $this->createMock(type: IUser::class);
 		$enabled->method('isEnabled')->willReturn(value: true);
 		$disabled->method('isEnabled')->willReturn(value: false);
 		$this->users->method('get')->willReturnMap(valueMap: [['harvester', $enabled], ['retired', $disabled], ['ghost', null]]);

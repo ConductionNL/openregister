@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 
 declare(strict_types=1);
@@ -99,7 +99,7 @@ final class RedactionPackageRouteReader {
 	 *
 	 * @return array<string, string>|null The region of each route.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function regions(string $bytes): ?array {
 		$parts = $this->parts(bytes: $bytes);
@@ -109,22 +109,24 @@ final class RedactionPackageRouteReader {
 
 		$regions = array_fill_keys(RedactionLeakRoute::ALL, '');
 		foreach ($parts as $name => $content) {
-			$regions = $this->route(regions: $regions, name: $name, content: $content);
+			foreach ($this->route(name: $name, content: $content) as $route => $text) {
+				$regions[$route] .= $text;
+			}
 		}
 
 		return array_map(fn (string $region): string => $this->withText(region: $region), $regions);
 	}//end regions()
 
 	/**
-	 * Add one part to the regions it belongs to.
+	 * What one part adds to each region.
 	 *
-	 * @param array<string, string> $regions The regions so far.
-	 * @param string                $name    The lower-cased part name.
-	 * @param string                $content The lower-cased part.
+	 * @param string $name    The lower-cased part name.
+	 * @param string $content The lower-cased part.
 	 *
-	 * @return array<string, string> The regions.
+	 * @return array<string, string> The text the part adds, per route.
 	 */
-	private function route(array $regions, string $name, string $content): array {
+	private function route(string $name, string $content): array {
+		$regions = array_fill_keys(RedactionLeakRoute::ALL, '');
 		$regions[RedactionLeakRoute::TEXT_UNDER_MARK] .= $content . "\n";
 		$regions[RedactionLeakRoute::XMP]             .= $this->between(haystack: $content, markers: ['<x:xmpmeta', '</x:xmpmeta>']);
 

@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\FederatedShareMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
+use OCA\OpenRegister\Service\Federation\RecipientAct;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Service\ObjectService;
@@ -64,13 +65,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\DeletionEffects::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FederationControllerTokenGateTest extends TestCase {
 
@@ -488,7 +483,9 @@ class FederationControllerTokenGateTest extends TestCase {
 			public function __construct() {
 			}
 
-			public function refuses(FederatedShare $share, ObjectEntity $object, string $verb): bool {
+			public function refuses(FederatedShare $share, RecipientAct $act): bool {
+				$object = $act->object;
+				$verb   = $act->verb;
 				if ($verb === 'read') {
 					return false;
 				}

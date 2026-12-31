@@ -99,6 +99,8 @@ import { qualityStore } from '../../store/store.js'
  * recorded source names its source, and a plain value is the source itself.
  *
  * @param {Array} entry The attribute and its provenance value
+ * @param {*} entry."0" Element of the destructured array.
+ * @param {*} entry."1" Element of the destructured array.
  * @return {object} The row
  */
 function provenanceEntry([attribute, value]) {

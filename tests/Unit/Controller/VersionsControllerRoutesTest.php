@@ -75,7 +75,6 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\DraftTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsObjectLookup::class)]

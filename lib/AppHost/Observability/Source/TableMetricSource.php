@@ -42,7 +42,7 @@ use Throwable;
 /**
  * Table-count source via QueryBuilder (aggregate-only, allowlisted table).
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.3
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class TableMetricSource implements MetricSourceInterface {
 
@@ -91,7 +91,7 @@ class TableMetricSource implements MetricSourceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.3
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	#[\Override]
 	public function kind(): string {
@@ -106,7 +106,7 @@ class TableMetricSource implements MetricSourceInterface {
 	 *
 	 * @return MetricSample[]
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.3
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	#[\Override]
 	public function collect(string $appId, MetricDescriptor $descriptor): array {

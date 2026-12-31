@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Settings;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
-use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Settings\IntegrationLinks;
 use OCA\OpenRegister\Settings\IntegrationRegistryRows;
 use OCP\App\IAppManager;

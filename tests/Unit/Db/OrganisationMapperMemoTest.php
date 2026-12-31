@@ -200,7 +200,7 @@ class OrganisationMapperMemoTest extends TestCase {
 	 */
 	public function testSetterWritesThroughUserConfig(): void {
 		$written = [];
-		$config  = $this->createMock(originalClassName: IConfig::class);
+		$config  = $this->createMock(type: IConfig::class);
 		$config->expects(matcher: $this->once())
 			->method(constraint: 'setUserValue')
 			->willReturnCallback(
@@ -211,9 +211,9 @@ class OrganisationMapperMemoTest extends TestCase {
 
 		$mapper = new OrganisationMapper(
 			db: $this->db,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
-			configs: new ConfigServices(appConfig: $this->createMock(originalClassName: IAppConfig::class), config: $config)
+			logger: $this->createMock(type: LoggerInterface::class),
+			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(type: IEventDispatcher::class)),
+			configs: new ConfigServices(appConfig: $this->createMock(type: IAppConfig::class), config: $config)
 		);
 
 		$mapper->setActiveOrganisationForUser(userId: 'erin', organisationUuid: 'org-uuid');

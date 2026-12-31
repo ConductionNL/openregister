@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
  */
 
 declare(strict_types=1);
@@ -160,8 +160,8 @@ class SearchResultDeclarationTest extends TestCase {
 		self::assertSame([], SearchResultDeclaration::faults(['titleProperty' => 'identifier', 'orderDateProperty' => 'receivedAt'], $properties));
 		self::assertSame(
 			[
-				'x-openregister-search-result.sublineProperty ""onderwerp"" is not a property of this schema.',
-				'x-openregister-search-result.orderDateProperty "12" is not a property of this schema.',
+				'x-openregister-search-result.sublineProperty "onderwerp" is not a property of this schema.',
+				'x-openregister-search-result.orderDateProperty 12 is not a property of this schema.',
 			],
 			SearchResultDeclaration::faults(['titleProperty' => 'identifier', 'sublineProperty' => 'onderwerp', 'orderDateProperty' => 12], $properties)
 		);

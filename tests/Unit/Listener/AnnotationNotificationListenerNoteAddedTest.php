@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Event\ObjectNoteAddedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\NotificationTrigger::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\AddedNote::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AddedNote::class)]
 class AnnotationNotificationListenerNoteAddedTest extends TestCase {
 	private NotificationRulesInterface&MockObject $dispatcher;
 	private SchemaMapper&MockObject $schemaMapper;

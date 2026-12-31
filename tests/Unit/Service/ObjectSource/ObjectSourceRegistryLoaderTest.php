@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
  */
 
 declare(strict_types=1);

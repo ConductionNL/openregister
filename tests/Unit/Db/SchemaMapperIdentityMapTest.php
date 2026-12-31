@@ -31,6 +31,7 @@ use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,7 +40,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaComposition::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]
@@ -53,8 +54,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\IdentifierArms::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo::class)]

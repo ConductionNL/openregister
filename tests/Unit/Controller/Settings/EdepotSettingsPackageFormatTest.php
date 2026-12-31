@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
  * The output format (zip default | bagit) is chosen in the e-Depot settings:
  * read back with a zip default, stored when known, refused when not.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+ * @spec openspec/specs/edepot-bagit-output/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Settings\EdepotSettingsController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ConnectionReporting::class)]

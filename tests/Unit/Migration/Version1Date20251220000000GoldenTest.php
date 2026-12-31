@@ -19,8 +19,6 @@ use PHPUnit\Framework\TestCase;
  * file was written from the migration as it was before it was restructured, so the column's type and
  * options, the output messages and the order of all of them stay exactly as they were.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251220000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251220000000GoldenTest extends TestCase {

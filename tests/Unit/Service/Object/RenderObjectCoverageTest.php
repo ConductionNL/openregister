@@ -24,6 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Service\Object\RenderPreloads;
+use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use Exception;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -1171,7 +1175,7 @@ class RenderObjectCoverageTest extends TestCase {
 				return $obj;
 			});
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$serialized = $result->jsonSerialize();
 
 		$this->assertArrayNotHasKey('secret', $serialized);
@@ -1195,18 +1199,7 @@ class RenderObjectCoverageTest extends TestCase {
 		]);
 
 		// Pass same UUID in visitedIds.
-		$result = $this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			[],
-			[],
-			[],
-			[],
-			[],
-			['aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee']
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: [], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: ['aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'])));
 
 		$serialized = $result->jsonSerialize();
 		$this->assertTrue($serialized['@circular'] ?? false);
@@ -1315,10 +1308,7 @@ class RenderObjectCoverageTest extends TestCase {
 			);
 
 		// Single read (renderEntity — the show() path), extending ONLY contacts.
-		$singleRendered = $this->handler->renderEntity(
-			entity: $makeEntity(),
-			_extend: ['contacts']
-		)->jsonSerialize();
+		$singleRendered = $this->handler->render(entity: $makeEntity(), request: RenderRequest::nested(extend: ['contacts'], path: new RenderPath(depth: 0, visitedIds: [])))->jsonSerialize();
 
 		// Reset the per-request inverse caches so the list path starts cold too.
 		$this->setPrivateProperty('inverseRelationCache', []);

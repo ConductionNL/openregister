@@ -342,7 +342,7 @@ final class HierarchyDescenderGoldenTest extends TestCase {
 		$this->assertSame([], $descender->hierarchicalTables());
 		$this->assertSame(
 			[
-				['warning', '[HierarchyDescender] Could not read the instance\'s tables; nothing is inherited this request', []],
+				['warning', '[HierarchyDescender] Could not read the columns of {table}; nothing is inherited this request', ['table' => 'openregister_table_1_10']],
 				['warning', '[HierarchyDescender] A schema declares a parent property its table does not carry; nothing is inherited for it', ['schemaId' => 10, 'property' => 'parent', 'column' => 'parent', 'table' => 'openregister_table_1_10']],
 			],
 			$this->logs

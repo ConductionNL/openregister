@@ -130,7 +130,7 @@ use Psr\Container\ContainerInterface;
 /**
  * Declarative one-call bootstrap for AppHost leaf apps.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-3.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  * @spec openspec/specs/apphost-boilerplate/spec.md — Requirement: One-Call Bootstrap
  */
 class Bootstrap {

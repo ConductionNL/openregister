@@ -122,7 +122,7 @@ final class IntegrationRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public static function bootObjectSources($server): void {
 		IntegrationWiring::bootObjectSources(server: $server);
@@ -142,7 +142,7 @@ final class IntegrationRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public static function bootLeafRegistry($server): void {
 		IntegrationWiring::bootLeafRegistry(server: $server);

@@ -14,7 +14,7 @@ declare(strict_types=1);
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-1.2
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
@@ -155,7 +155,7 @@ class SchemaAnnotationVocabularyTest extends TestCase {
 	 * it — shillinq's BcfClaim declaration never reached the configuration
 	 * column and no gate listener could ever read it, however it was wired.
 	 *
-	 * @spec openspec/changes/approval-chains-declarative/specs/approval-workflow/spec.md
+	 * @spec openspec/specs/approval-workflow/spec.md
 	 */
 	public function testApprovalChainsAnnotationSurvivesRoundTrip(): void {
 		$chains = [

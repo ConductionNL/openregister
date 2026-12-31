@@ -37,7 +37,7 @@ class FlowsToObjectsCommandTest extends TestCase {
 	private CommandTester $tester;
 
 	protected function setUp(): void {
-		$this->copy = $this->createMock(FlowObjectCopy::class);
+		$this->copy = $this->createMock(type: FlowObjectCopy::class);
 		$one        = new Flow();
 		$one->setUuid('f1');
 		$two = new Flow();
@@ -48,29 +48,29 @@ class FlowsToObjectsCommandTest extends TestCase {
 	}
 
 	public function testADryRunReportsWhatItWouldCopy(): void {
-		$this->copy->expects($this->exactly(2))->method('copy')
-			->with($this->anything(), $this->callback(static fn (FlowCopyRun $run): bool => $run->apply === false))
+		$this->copy->expects($this->exactly(count: 2))->method('copy')
+			->with($this->anything(), $this->callback(callback: static fn (FlowCopyRun $run): bool => $run->apply === false))
 			->willReturnOnConsecutiveCalls(FlowObjectCopy::WOULD_COPY, FlowObjectCopy::EXISTS);
 
-		$this->assertSame(Command::SUCCESS, $this->tester->execute([]));
+		$this->assertSame(expected: Command::SUCCESS, actual: $this->tester->execute([]));
 		$display = $this->tester->getDisplay();
-		$this->assertStringContainsString('DRY RUN', $display);
-		$this->assertStringContainsString('f1  would copy', $display);
-		$this->assertStringContainsString('2 flows. copied: 0, would copy: 1, already an object: 1, skipped: no uuid: 0, failed: 0.', $display);
+		$this->assertStringContainsString(needle: 'DRY RUN', haystack: $display);
+		$this->assertStringContainsString(needle: 'f1  would copy', haystack: $display);
+		$this->assertStringContainsString(needle: '2 flows. copied: 0, would copy: 1, already an object: 1, skipped: no uuid: 0, failed: 0.', haystack: $display);
 	}
 
 	public function testApplyCopies(): void {
-		$this->copy->expects($this->exactly(2))->method('copy')
-			->with($this->anything(), $this->callback(static fn (FlowCopyRun $run): bool => $run->apply === true))
+		$this->copy->expects($this->exactly(count: 2))->method('copy')
+			->with($this->anything(), $this->callback(callback: static fn (FlowCopyRun $run): bool => $run->apply === true))
 			->willReturnOnConsecutiveCalls(FlowObjectCopy::COPIED, FlowObjectCopy::EXISTS);
 
-		$this->assertSame(Command::SUCCESS, $this->tester->execute(['--apply' => true]));
-		$this->assertStringNotContainsString('DRY RUN', $this->tester->getDisplay());
-		$this->assertStringContainsString('copied: 1,', $this->tester->getDisplay());
+		$this->assertSame(expected: Command::SUCCESS, actual: $this->tester->execute(['--apply' => true]));
+		$this->assertStringNotContainsString(needle: 'DRY RUN', haystack: $this->tester->getDisplay());
+		$this->assertStringContainsString(needle: 'copied: 1,', haystack: $this->tester->getDisplay());
 	}
 
 	public function testAFlowThatFailsFailsTheRunAndTheOthersStillRun(): void {
-		$this->copy->expects($this->exactly(2))->method('copy')
+		$this->copy->expects($this->exactly(count: 2))->method('copy')
 			->willReturnCallback(static function (Flow $flow): string {
 				if ($flow->getUuid() === 'f1') {
 					throw new RuntimeException('schema refused');
@@ -79,18 +79,18 @@ class FlowsToObjectsCommandTest extends TestCase {
 				return FlowObjectCopy::EXISTS;
 			});
 
-		$this->assertSame(Command::FAILURE, $this->tester->execute(['--apply' => true]));
-		$this->assertStringContainsString('f1  failed: schema refused', $this->tester->getDisplay());
-		$this->assertStringContainsString('failed: 1.', $this->tester->getDisplay());
+		$this->assertSame(expected: Command::FAILURE, actual: $this->tester->execute(['--apply' => true]));
+		$this->assertStringContainsString(needle: 'f1  failed: schema refused', haystack: $this->tester->getDisplay());
+		$this->assertStringContainsString(needle: 'failed: 1.', haystack: $this->tester->getDisplay());
 	}
 
 	public function testAFailedReadStopsTheRun(): void {
-		$copy = $this->createMock(FlowObjectCopy::class);
+		$copy = $this->createMock(type: FlowObjectCopy::class);
 		$copy->method('flows')->willThrowException(new RuntimeException('no table'));
 		$copy->expects($this->never())->method('copy');
 		$tester = new CommandTester(new FlowsToObjectsCommand(copy: $copy));
 
-		$this->assertSame(Command::FAILURE, $tester->execute([]));
-		$this->assertStringContainsString('Could not read the flows: no table', $tester->getDisplay());
+		$this->assertSame(expected: Command::FAILURE, actual: $tester->execute([]));
+		$this->assertStringContainsString(needle: 'Could not read the flows: no table', haystack: $tester->getDisplay());
 	}
 }

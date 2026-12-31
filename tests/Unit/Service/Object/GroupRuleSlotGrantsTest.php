@@ -16,15 +16,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Object\GroupRuleEntries;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
- * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlots::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class GroupRuleSlotGrantsTest extends TestCase {
 
 	/**
@@ -35,10 +35,10 @@ final class GroupRuleSlotGrantsTest extends TestCase {
 	public function testNonSlotEntriesGrantNothing(): void {
 		$entries = $this->entries(null);
 
-		$this->assertFalse($entries->slotGrants('behandelaar', $this->request('anna'), ['behandelaar']));
-		$this->assertFalse($entries->slotGrants(['group' => 'behandelaar'], $this->request('anna'), ['behandelaar']));
-		$this->assertFalse($entries->slotGrants(['partyRole' => '  '], $this->request('anna'), ['behandelaar']));
-		$this->assertFalse($entries->slotGrants(['partyRole' => 7], $this->request('anna'), ['7']));
+		$this->assertFalse(self::slot($entries, 'behandelaar', $this->request('anna'), ['behandelaar']));
+		$this->assertFalse(self::slot($entries, ['group' => 'behandelaar'], $this->request('anna'), ['behandelaar']));
+		$this->assertFalse(self::slot($entries, ['partyRole' => '  '], $this->request('anna'), ['behandelaar']));
+		$this->assertFalse(self::slot($entries, ['partyRole' => 7], $this->request('anna'), ['7']));
 	}
 
 	/**
@@ -49,8 +49,8 @@ final class GroupRuleSlotGrantsTest extends TestCase {
 	public function testAnonymousCallerIsNotGranted(): void {
 		$entries = $this->entries(null);
 
-		$this->assertFalse($entries->slotGrants(['partyRole' => 'behandelaar'], $this->request(null), ['behandelaar']));
-		$this->assertFalse($entries->slotGrants(['partyRole' => 'behandelaar'], $this->request(''), ['behandelaar']));
+		$this->assertFalse(self::slot($entries, ['partyRole' => 'behandelaar'], $this->request(null), ['behandelaar']));
+		$this->assertFalse(self::slot($entries, ['partyRole' => 'behandelaar'], $this->request(''), ['behandelaar']));
 	}
 
 	/**
@@ -61,10 +61,10 @@ final class GroupRuleSlotGrantsTest extends TestCase {
 	public function testTheRoleMustBeHeld(): void {
 		$entries = $this->entries(null);
 
-		$this->assertTrue($entries->slotGrants(['partyRole' => ' behandelaar '], $this->request('anna'), ['initiator', 'behandelaar']));
-		$this->assertFalse($entries->slotGrants(['partyRole' => 'behandelaar'], $this->request('anna'), ['Behandelaar']));
-		$this->assertFalse($entries->slotGrants(['partyRole' => 'behandelaar'], $this->request('anna'), []));
-		$this->assertFalse($entries->slotGrants(['partyRole' => '1e1'], $this->request('anna'), ['10']), 'roles never compare as numbers');
+		$this->assertTrue(self::slot($entries, ['partyRole' => ' behandelaar '], $this->request('anna'), ['initiator', 'behandelaar']));
+		$this->assertFalse(self::slot($entries, ['partyRole' => 'behandelaar'], $this->request('anna'), ['Behandelaar']));
+		$this->assertFalse(self::slot($entries, ['partyRole' => 'behandelaar'], $this->request('anna'), []));
+		$this->assertFalse(self::slot($entries, ['partyRole' => '1e1'], $this->request('anna'), ['10']), 'roles never compare as numbers');
 	}
 
 	/**
@@ -75,9 +75,9 @@ final class GroupRuleSlotGrantsTest extends TestCase {
 	public function testEmptyOrMalformedClause(): void {
 		$entries = $this->entries(null);
 
-		$this->assertTrue($entries->slotGrants(['partyRole' => 'behandelaar', 'match' => null], $this->request('anna'), ['behandelaar']));
-		$this->assertTrue($entries->slotGrants(['partyRole' => 'behandelaar', 'match' => []], $this->request('anna'), ['behandelaar']));
-		$this->assertFalse($entries->slotGrants(['partyRole' => 'behandelaar', 'match' => 'status=open'], $this->request('anna'), ['behandelaar']));
+		$this->assertTrue(self::slot($entries, ['partyRole' => 'behandelaar', 'match' => null], $this->request('anna'), ['behandelaar']));
+		$this->assertTrue(self::slot($entries, ['partyRole' => 'behandelaar', 'match' => []], $this->request('anna'), ['behandelaar']));
+		$this->assertFalse(self::slot($entries, ['partyRole' => 'behandelaar', 'match' => 'status=open'], $this->request('anna'), ['behandelaar']));
 	}
 
 	/**
@@ -93,9 +93,9 @@ final class GroupRuleSlotGrantsTest extends TestCase {
 		);
 		$entry = ['partyRole' => 'behandelaar', 'match' => ['status' => 'open']];
 
-		$this->assertTrue($entries->slotGrants($entry, $this->request('anna'), ['behandelaar']));
+		$this->assertTrue(self::slot($entries, $entry, $this->request('anna'), ['behandelaar']));
 		$this->assertFalse(
-			$entries->slotGrants(['partyRole' => 'behandelaar', 'match' => ['status' => 'dicht']], $this->request('anna'), ['behandelaar'])
+			self::slot($entries, ['partyRole' => 'behandelaar', 'match' => ['status' => 'dicht']], $this->request('anna'), ['behandelaar'])
 		);
 	}
 
@@ -129,5 +129,19 @@ final class GroupRuleSlotGrantsTest extends TestCase {
 			->forGroup('behandelaars', null)
 			->forUser($userId, 'bob')
 			->onObject(['status' => 'open'], 'org-1');
+	}
+
+	/**
+	 * Ask the entries whether a slot entry grants the request to a caller holding these roles.
+	 *
+	 * @param GroupRuleEntries   $entries   The reader.
+	 * @param mixed              $entry     The rule entry.
+	 * @param GroupRuleRequest   $request   The question.
+	 * @param array<int, string> $heldRoles The roles the caller occupies.
+	 *
+	 * @return bool
+	 */
+	private static function slot(GroupRuleEntries $entries, mixed $entry, GroupRuleRequest $request, array $heldRoles): bool {
+		return $entries->slotGrants($entry, ['request' => $request, 'heldRoles' => $heldRoles]);
 	}
 }

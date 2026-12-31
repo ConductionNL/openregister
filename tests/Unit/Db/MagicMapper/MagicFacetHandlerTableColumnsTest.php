@@ -59,14 +59,14 @@ class MagicFacetHandlerTableColumnsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMappersColumnSetAnswersWithoutAskingTheDatabase(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->never())->method('prepare');
 		$db->expects($this->never())->method('executeQuery');
 
 		$asked = [];
 		$handler = new MagicFacetHandler(
 			db: $db,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			tableColumns: static function (string $table) use (&$asked): array {
 				$asked[] = $table;
 				return ['portal' => true, '_uuid' => true];
@@ -84,12 +84,12 @@ class MagicFacetHandlerTableColumnsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownTableHasNoColumns(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->never())->method('prepare');
 
 		$handler = new MagicFacetHandler(
 			db: $db,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			tableColumns: static fn (string $table): array => []
 		);
 
@@ -102,10 +102,10 @@ class MagicFacetHandlerTableColumnsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedColumnReadWarnsAndAnswersFalse(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->once())->method('prepare')->willThrowException(new \RuntimeException('connection lost'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(

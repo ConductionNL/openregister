@@ -141,20 +141,21 @@ principal without the correction right SHALL be refused, naming the right.
 - **GIVEN** a principal holding the correction right
 - **WHEN** they correct a core value with a reason
 - **THEN** the value changes and the audit entry is a correction carrying the reason and both values
-- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\CorrectionServiceBehaviourTest::testTheSavesUnsealedEntryIsRelabelled
+- @e2e exclude a correction is a service and API write with no screen of its own; asserted by phpunit:Service\Object\CorrectionServiceBehaviourTest::testTheSavesUnsealedEntryIsRelabelled (the save's entry becomes action `correction` and its changed block carries the old and new value of each field next to the reason, right and actor) and Controller\CorrectionsControllerTest::testACorrectionReturnsTheRecordAndItsEntry (a principal with the right gets 200 with the corrected record)
 
 #### Scenario: no reason, no correction
 
 - **GIVEN** the same principal
 - **WHEN** they correct a value with no reason
 - **THEN** it is refused, naming the requirement
-- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\CorrectionServiceBehaviourTest::testABlankReasonOrNoCorrectableValueIsRefused and phpunit:Controller\CorrectionsControllerTest::testNoReasonIsRefusedWithFourHundred
+- @e2e exclude a refusal of the correction service and API with no screen of its own; asserted by phpunit:Service\Object\CorrectionServiceBehaviourTest::testABlankReasonOrNoCorrectableValueIsRefused (a blank or missing reason is refused with "A correction needs a reason" before the object is read) and Controller\CorrectionsControllerTest::testNoReasonIsRefusedWithFourHundred (400 with an error naming the reason)
 
 #### Scenario: an auditor can separate corrections from updates
 
 - **GIVEN** a record with four updates and one correction
 - **WHEN** the trail is filtered to corrections
 - **THEN** one entry is returned
+- @e2e exclude a filter of the audit-trail list query; asserted by phpunit:Db\AuditTrailActionPrefixTest::testTheTrailFilteredToCorrectionsListsOnlyTheCorrection (four updates and one correction in the table; the trail filtered to `correction` answers only that entry)
 
 ### Requirement: Consecutive edits merge only under an administered window (REQ-RGC-004)
 
@@ -168,14 +169,14 @@ SHALL name how many edits it covers.
 - **GIVEN** no aggregation window
 - **WHEN** one actor makes two edits a minute apart
 - **THEN** two entries are recorded, in order
-- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Audit\AuditAggregationServiceTest::testNothingMergesByDefault
+- @e2e exclude a write-path rule of the audit mapper with no screen of its own; asserted by phpunit:Db\AuditTrailMapperWritePathGoldenTest::testOutcomesMatchGolden, case `merge: no window configured` (two updates by one actor with no window leave two rows, ids 1 then 2, each with its own change)
 
 #### Scenario: a set window says what it merged
 
 - **GIVEN** a window of five minutes
 - **WHEN** one actor makes three edits inside it
 - **THEN** one entry is recorded, naming three edits
-- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Audit\AuditAggregationServiceTest::testASetWindowMergesOnlyWhatFallsInside and phpunit:Service\Audit\AuditAggregationServiceTest::testAMergedEntryNamesHowManyEditsItCovers
+- @e2e exclude a write-path rule of the audit mapper with no screen of its own; asserted by phpunit:Db\AuditTrailMapperWritePathGoldenTest::testOutcomesMatchGolden, case `merge: window merges three updates` (three updates inside the window leave one row whose change records `aggregation.edits` 3), with the cases outside the window (`previous too old`, `different actor`, `previous sealed`) kept as separate rows
 
 ### Requirement: A record's file metadata is corrected in one form (REQ-RGC-005)
 
@@ -188,13 +189,13 @@ per file actually changed, and a file left unchanged SHALL write none.
 - **GIVEN** an object with six files, three of them badly named
 - **WHEN** the three are renamed and saved together
 - **THEN** all three are renamed and three audit entries are written
-- @e2e exclude {the form's save result and audit writes are asserted in unit tests; asserted by phpunit:Files\Service\File\FileMetadataFormHandlerTest::testThreeRenamesWriteThreeEntries (six rows, three renamed, exactly three renames and three logFileAction calls, three unchanged)}
+- @e2e exclude the one-entry-per-changed-file rule is the server's: the form only sends its rows to PUT .../files/metadata; asserted by phpunit:Files\Service\File\FileMetadataFormHandlerTest::testThreeRenamesWriteThreeEntries (six files, three renamed: three renames, three audit entries, the other three reported unchanged)
 
 #### Scenario: nothing changed, nothing recorded
 
 - **GIVEN** the same form saved with no edits
 - **THEN** no audit entry is written
-- @e2e exclude {the form's save result and audit writes are asserted in unit tests; asserted by phpunit:Files\Service\File\FileMetadataFormHandlerTest::testSavingWithNoEditsWritesNothing (no rename, no metadata change, no logFileAction)}
+- @e2e exclude the rule is the server's, as for the scenario above; asserted by phpunit:Files\Service\File\FileMetadataFormHandlerTest::testSavingWithNoEditsWritesNothing (a save with no edits renames nothing and writes no audit entry)
 
 ### Requirement: A read made on a person's behalf names its cause as a lookup
 
@@ -206,6 +207,7 @@ The audit cause vocabulary SHALL include `lookup`: a read the code made while se
 - **GIVEN** a user acting directly
 - **WHEN** a permission guard reads object A inside a lookup
 - **THEN** the audit trail holds a `read` row for A with cause `lookup` and the user as actor
+- @e2e exclude a cause the server derives on a stored row, with no screen of its own; asserted by phpunit:Db\AuditTrailLookupReadCauseTest::testAGuardsReadInsideALookupIsStoredWithCauseLookupAndTheUser (a read recorded inside a lookup is stored as action `read` for A with cause `lookup` and alice as user) and Service\Object\ObjectUpdateRightsTest::testAsksUpdateOnTheObjectsSchemaWithOwnerAndObject (the update guard reads the object inside a lookup)
 
 #### Scenario: a lookup inside a scheduled job
 
@@ -229,7 +231,7 @@ The audit trail SHALL hold an entry for every administrator action that changes 
 - **GIVEN** a schema `meldingen` whose read rule lists the group `behandelaars`
 - **WHEN** an administrator adds the group `stagiairs` to that rule
 - **THEN** the audit trail holds an entry naming the administrator, `meldingen`, and the rule before and after
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Listener\SchemaAuthorizationAuditListenerTest::testAWidenedReadRuleIsTraceable
+- @e2e exclude an audit row written by a listener on the schema update, with no screen of its own; asserted by phpunit:Listener\SchemaAuthorizationAuditListenerTest::testAWidenedReadRuleIsTraceable (adding `stagiairs` to the read rule of `meldingen` writes one `schema.authorization.updated` row naming the administrator, the schema and the rule before and after)
 
 #### Scenario: A revoked token is traceable without its value
 - **GIVEN** an API token `koppeling-gis` owned by user `jan`
@@ -241,7 +243,6 @@ The audit trail SHALL hold an entry for every administrator action that changes 
 - **GIVEN** a schema `oude-meldingen` without objects
 - **WHEN** an administrator deletes it
 - **THEN** the audit trail holds an entry naming the administrator and `oude-meldingen`
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Listener\EntityEditAuditListenerTest::testAnAdministratorDeletingASchemaIsNamedWithTheSchema (one schema.deleted row: user and display name of the administrator, schema id, slug oude-meldingen and title)
 
 ### Requirement: Every audit entry names the cause of the write (REQ-RCN-001)
 

@@ -583,6 +583,74 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$this->assertSame(12, $report['types']['cases case']['declared']);
 	}
 
+	/**
+	 * A set that creates an object as a draft and moves it on with its own change.
+	 *
+	 * @return void
+	 */
+	private function draftThenActivatedFragment(): void {
+		$this->app(app: 'contracts', fragment: [
+			'objects' => [['key' => 'contract-1', 'register' => 'cases', 'schema' => 'case', 'data' => ['title' => 'Support light', 'status' => 'draft']]],
+			'changes' => [['key' => 'activate-1', 'register' => 'cases', 'schema' => 'case', 'object' => 'contract-1', 'set' => ['status' => 'active']]],
+		]);
+	}//end draftThenActivatedFragment()
+
+	/**
+	 * A field the set's own change wrote after the object was created is not reported as lost.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-set-proof-skips-changed-paths/specs/example-sets/spec.md#requirement-the-read-back-leaves-a-field-to-the-change-that-wrote-it-req-exs-006a
+	 */
+	public function testAFieldTheSetsOwnChangeWroteIsNotReportedLost(): void {
+		$this->draftThenActivatedFragment();
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertSame([], $report['lost'], (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$rows = $this->store->rowsMatching(table: new RegisterSchemaRef(register: 'cases', schema: 'case'), where: ['title' => 'Support light']);
+		$this->assertSame('active', $rows[0]['status']);
+	}
+
+	/**
+	 * When the change's value is not kept, its own read-back still reports the path.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-set-proof-skips-changed-paths/specs/example-sets/spec.md#requirement-the-read-back-leaves-a-field-to-the-change-that-wrote-it-req-exs-006a
+	 */
+	public function testAChangedFieldThatIsNotKeptIsStillReportedThroughTheChange(): void {
+		$this->draftThenActivatedFragment();
+		// The register keeps the draft and turns the activation into another state, so the change is not kept.
+		$this->store->storedAs['cases case']['status'] = static fn (mixed $value): mixed => ($value === 'active' ? 'pending' : $value);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertFalse($report['ok']);
+		$byChange = array_filter($report['lost'], static fn (string $line): bool => str_starts_with($line, 'change ') && str_ends_with($line, ': status'));
+		$byObject = array_filter($report['lost'], static fn (string $line): bool => str_starts_with($line, 'cases case contracts/contract-1'));
+		$this->assertNotSame([], $byChange, (string) json_encode($report['lost']));
+		$this->assertSame([], $byObject, 'the object line does not repeat the change\'s path');
+	}
+
+	/**
+	 * A declared field no change touched is still checked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-set-proof-skips-changed-paths/specs/example-sets/spec.md#requirement-the-read-back-leaves-a-field-to-the-change-that-wrote-it-req-exs-006a
+	 */
+	public function testAFieldNoChangeTouchedIsStillReportedLost(): void {
+		$this->draftThenActivatedFragment();
+		$this->store->droppedFields['cases case'] = ['title'];
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertFalse($report['ok']);
+		$this->assertContains('cases case contracts/contract-1: title', $report['lost'], (string) json_encode($report['lost']));
+	}
+
 	public function testAChangeOnAnObjectNoFragmentDeclaresStillRefusesTheCheck(): void {
 		$this->app(app: 'portal', fragment: ['changes' => [
 			['key' => 'bind-form', 'register' => 'cases', 'schema' => 'case', 'where' => ['title' => 'Warmtenet Oost'], 'set' => ['formBinding' => 'form-7']],

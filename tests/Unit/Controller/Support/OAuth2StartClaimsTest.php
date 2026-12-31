@@ -33,14 +33,15 @@ use OCA\OpenRegister\Service\Credential\OAuth2EndpointsInterface;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A connection start reads its claims from the request, and refuses a credential the caller cannot manage.
  */
 #[CoversClass(OAuth2StartClaims::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\OAuth2StartRequest::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OAuth2StartRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class OAuth2StartClaimsTest extends TestCase {
 
 	/**

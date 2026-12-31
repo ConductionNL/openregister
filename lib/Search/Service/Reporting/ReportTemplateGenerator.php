@@ -291,7 +291,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
 	 *
-	 * @spec openspec/changes/report-pivot-sections/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-must-support-several-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-must-support-several-metrics
 	 */
 	private function assertGroupedSection(array $section, int|string $index): void {
 		if (is_string($section['groupBy'] ?? null) === false) {
@@ -411,16 +411,31 @@ class ReportTemplateGenerator {
 		$blocks  = [];
 		$periods = new ReportSectionPeriods();
 		foreach ($periods->earlier(section: $section, period: $period) as $earlier) {
-			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
+			$block    = $this->resolvedSection(template: $template, section: $section, period: $earlier);
+			$blocks[] = self::marked(block: $block, comparison: ReportSectionPeriods::EARLIER_YEAR);
 		}
 
 		$blocks[] = $current;
-		foreach ($periods->compared(section: $section, period: $period) as $compared) {
-			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
+		foreach ($periods->comparisons(section: $section, period: $period) as $comparison => $compared) {
+			$block    = $this->resolvedSection(template: $template, section: $section, period: $compared);
+			$blocks[] = self::marked(block: $block, comparison: $comparison);
 		}
 
 		return $blocks;
 	}//end periodBlocks()
+
+	/**
+	 * A resolved block marked with the comparison it is.
+	 *
+	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $block      The resolved block.
+	 * @param string                                                          $comparison The comparison.
+	 *
+	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
+	 */
+	private static function marked(array $block, string $comparison): array {
+		$block['widget']['comparison'] = $comparison;
+		return $block;
+	}//end marked()
 
 	/**
 	 * The section over the period, holding only the group keys counted in the previous period and not in the period.

@@ -37,16 +37,6 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 final class ExampleSetPlannedTargets {
 
 	/**
-	 * Constructor.
-	 *
-	 * @param ExampleSetStore $store Matches a row against a `where` the way the instance's rows are matched.
-	 */
-	public function __construct(
-		private readonly ExampleSetStore $store,
-	) {
-	}//end __construct()
-
-	/**
 	 * The stand-ins in the change's register and schema that its `where` describes.
 	 *
 	 * @param array<string, mixed>             $change  The declared change, its `where` filled.
@@ -62,10 +52,12 @@ final class ExampleSetPlannedTargets {
 			return [];
 		}
 
-		$found = [];
+		// Matched the way the instance's rows are matched (ExampleSetStore::rowsMatching).
+		$values = new ExampleSetRowValues();
+		$found  = [];
 		foreach ($planned as $object) {
 			$row = (array) ($object['row'] ?? []);
-			if ($this->inTable(object: $object, change: $change) === true && $this->store->rowMatches(row: $row, where: $where) === true) {
+			if ($this->inTable(object: $object, change: $change) === true && $values->rowMatches(row: $row, where: $where) === true) {
 				unset($row[ExampleSetValues::PLANNED], $row['uuid']);
 				$found[] = $row;
 			}

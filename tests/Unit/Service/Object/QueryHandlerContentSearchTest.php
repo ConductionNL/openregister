@@ -295,7 +295,7 @@ class QueryHandlerContentSearchTest extends TestCase {
 			['results' => $this->metadataMatchResults, 'total' => 1, 'chunkOnlyGroups' => [['fiets']]]
 		);
 		$this->contentSearchHandler->expects($this->once())->method('chunkArmFacetQuery')
-			->with($this->isType('array'), ['fiets'])
+			->with($this->isArray(), ['fiets'])
 			->willReturn(['_facets' => ['status' => ['type' => 'terms']]]);
 		$handler = new QueryHandler(
 			platform: new QueryPlatform(

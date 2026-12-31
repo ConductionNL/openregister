@@ -48,6 +48,16 @@ class Version1Date20261126090000 extends TargetedMigrationStep {
 	private const TABLE = 'openregister_file_digests';
 
 	/**
+	 * The columns a later mismatch is recorded in, in the order they are added: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const MISMATCH_COLUMNS = [
+		'mismatch_at' => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+		'mismatch_sha256' => [Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput                 $output        Output for the migration process.
@@ -69,14 +79,11 @@ class Version1Date20261126090000 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable(self::TABLE);
-		if ($table->hasColumn('mismatch_at') === false) {
-			$table->addColumn('mismatch_at', Types::DATETIME, ['notnull' => false, 'default' => null]);
-			$output->info('Added mismatch_at to '.self::TABLE);
-		}
-
-		if ($table->hasColumn('mismatch_sha256') === false) {
-			$table->addColumn('mismatch_sha256', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-			$output->info('Added mismatch_sha256 to '.self::TABLE);
+		foreach (self::MISMATCH_COLUMNS as $column => [$type, $columnOptions]) {
+			if ($table->hasColumn($column) === false) {
+				$table->addColumn($column, $type, $columnOptions);
+				$output->info('Added '.$column.' to '.self::TABLE);
+			}
 		}
 
 		return $schema;

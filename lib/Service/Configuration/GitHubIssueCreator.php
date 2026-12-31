@@ -38,7 +38,7 @@ use RuntimeException;
  *
  * @package OCA\OpenRegister\Service\Configuration
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 class GitHubIssueCreator {
 	/**
@@ -84,8 +84,8 @@ class GitHubIssueCreator {
 	 * @throws \RuntimeException `github_pat_not_configured` when neither PAT is available
 	 * @throws GuzzleException Network errors not covered by structured mapping
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-8
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function createIssue(GitHubIssueSubmission $submission, GitHubIssueText $text): array {
 		$delivery = $this->resolveCreateIssueDelivery(submission: $submission);
@@ -129,7 +129,7 @@ class GitHubIssueCreator {
 	 *
 	 * @throws \RuntimeException `github_pat_not_configured` when neither PAT is available.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function resolveCreateIssueDelivery(GitHubIssueSubmission $submission): GitHubIssueDelivery {
 		$userToken = $this->tokens->getUserToken(userId: $submission->userId);

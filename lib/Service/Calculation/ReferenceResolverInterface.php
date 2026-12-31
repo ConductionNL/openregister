@@ -46,7 +46,7 @@ interface ReferenceResolverInterface {
 	 *
 	 * @return array<string, mixed> Map of reference name to resolved data (or null).
 	 *
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function resolveAll(array $payload, array $references, mixed $register, ?string $organisation): array;

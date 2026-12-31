@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\JourneyDefinition;
 use OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck;
+use OCA\OpenRegister\Service\Form\JourneyStepContext;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
@@ -74,7 +75,7 @@ final class JourneyRepeatingWriteFindingsDirectTest extends TestCase {
 			],
 		];
 
-		$this->assertSame([], $this->check()->findings($writes, 'indienen', $this->journey()));
+		$this->assertSame([], $this->check()->findings($writes, new JourneyStepContext(stepId: 'indienen', journey: $this->journey())));
 	}
 
 	public function testEachFindingNamesTheStepTheWriteAndTheProduct(): void {
@@ -86,7 +87,7 @@ final class JourneyRepeatingWriteFindingsDirectTest extends TestCase {
 			],
 		];
 
-		$findings = $this->check()->findings($writes, 'indienen', $this->journey());
+		$findings = $this->check()->findings($writes, new JourneyStepContext(stepId: 'indienen', journey: $this->journey()));
 
 		$this->assertSame([JourneyRepeatingWriteCheck::TARGET_INVALID, JourneyRepeatingWriteCheck::TARGET_MISSING], $this->codes($findings));
 		$this->assertSame(
@@ -125,7 +126,7 @@ final class JourneyRepeatingWriteFindingsDirectTest extends TestCase {
 			],
 		];
 
-		$findings = $this->check()->findings($writes, 'indienen', $journey);
+		$findings = $this->check()->findings($writes, new JourneyStepContext(stepId: 'indienen', journey: $journey));
 
 		// The key '10' is stored as the integer 10 and still matches the value '10'.
 		$this->assertSame([JourneyRepeatingWriteCheck::TARGET_MISSING, JourneyRepeatingWriteCheck::TARGET_MISSING], $this->codes($findings));
@@ -138,22 +139,22 @@ final class JourneyRepeatingWriteFindingsDirectTest extends TestCase {
 
 		$this->assertSame(
 			[JourneyRepeatingWriteCheck::FOREACH_NOT_A_LIST],
-			$this->codes($check->findings([['forEach' => 'toelichting']], 'indienen', $this->journey()))
+			$this->codes($check->findings([['forEach' => 'toelichting']], new JourneyStepContext(stepId: 'indienen', journey: $this->journey())))
 		);
 		$this->assertSame(
 			[JourneyRepeatingWriteCheck::FOREACH_NOT_A_LIST],
-			$this->codes($check->findings([['forEach' => 'naam']], 'indienen', $this->journey())),
+			$this->codes($check->findings([['forEach' => 'naam']], new JourneyStepContext(stepId: 'indienen', journey: $this->journey()))),
 			'a declared field that holds no items is no list'
 		);
 		$this->assertSame(
 			[JourneyRepeatingWriteCheck::FOREACH_INVALID],
-			$this->codes($check->findings([['forEach' => '  ']], 'indienen', $this->journey()))
+			$this->codes($check->findings([['forEach' => '  ']], new JourneyStepContext(stepId: 'indienen', journey: $this->journey())))
 		);
 	}
 
 	public function testTargetsWithoutRepeatingOrWithoutTargetBy(): void {
 		$write    = ['as' => ' zaak ', 'targets' => ['x' => ['register' => 'r', 'schema' => 's']]];
-		$findings = $this->check()->findings([$write], 'indienen', $this->journey());
+		$findings = $this->check()->findings([$write], new JourneyStepContext(stepId: 'indienen', journey: $this->journey()));
 
 		$this->assertSame(
 			[JourneyRepeatingWriteCheck::TARGETS_WITHOUT_FOREACH, JourneyRepeatingWriteCheck::TARGET_BY_MISSING],
@@ -168,7 +169,7 @@ final class JourneyRepeatingWriteFindingsDirectTest extends TestCase {
 			['bundle' => true, 'forEach' => 'producten'],
 		];
 
-		$findings = $this->check()->findings($writes, 'indienen', $this->journey());
+		$findings = $this->check()->findings($writes, new JourneyStepContext(stepId: 'indienen', journey: $this->journey()));
 
 		$this->assertSame([JourneyRepeatingWriteCheck::BUNDLE_REPEATS, JourneyRepeatingWriteCheck::BUNDLE_TWICE], $this->codes($findings));
 		$this->assertSame('write1', $findings[0]['write']);
@@ -179,14 +180,14 @@ final class JourneyRepeatingWriteFindingsDirectTest extends TestCase {
 
 		$this->assertSame(
 			[JourneyRepeatingWriteCheck::FOREACH_INVALID, JourneyRepeatingWriteCheck::TARGETS_WITHOUT_FOREACH, JourneyRepeatingWriteCheck::TARGET_BY_MISSING],
-			$this->codes($check->findings([['forEach' => 5, 'targets' => ['x' => ['register' => 'r', 'schema' => 's']]]], 'indienen', $this->journey()))
+			$this->codes($check->findings([['forEach' => 5, 'targets' => ['x' => ['register' => 'r', 'schema' => 's']]]], new JourneyStepContext(stepId: 'indienen', journey: $this->journey())))
 		);
 		$this->assertSame(
 			[JourneyRepeatingWriteCheck::TARGETS_WITHOUT_FOREACH],
-			$this->codes($check->findings([['targetBy' => 'product']], 'indienen', $this->journey())),
+			$this->codes($check->findings([['targetBy' => 'product']], new JourneyStepContext(stepId: 'indienen', journey: $this->journey()))),
 			'targetBy alone is only out of place, not missing'
 		);
-		$notAList = $check->findings([['forEach' => ' toelichting ', 'targetBy' => 'product', 'targets' => []]], 'indienen', $this->journey());
+		$notAList = $check->findings([['forEach' => ' toelichting ', 'targetBy' => 'product', 'targets' => []]], new JourneyStepContext(stepId: 'indienen', journey: $this->journey()));
 		$this->assertSame([JourneyRepeatingWriteCheck::FOREACH_NOT_A_LIST], $this->codes($notAList));
 		$this->assertSame(
 			'A write of step indienen repeats over toelichting, which is not a list answer of this step or an earlier one.',

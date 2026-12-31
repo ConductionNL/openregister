@@ -28,6 +28,7 @@ a remote source.
 - **WHEN** an administrator installs it
 - **THEN** a Configuration `Fantasy basisregels` version `2.1.0` with source type `store` exists
 - **AND** the set's objects are imported into it
+- @e2e exclude covered by tests/Unit/Service/Config/Types/ConfigSetShareableConfigTypeTest.php::testDeserialiseImportsTheSetIntoANewConfiguration (phpunit; the install creates the `Fantasy basisregels` 2.1.0 Configuration with source type `store` for `larpinq` and imports the set into it)
 
 #### Scenario: a bundle without info still installs
 

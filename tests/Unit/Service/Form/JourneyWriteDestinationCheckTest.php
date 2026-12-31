@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Form\FormDestinationValidatorInterface;
 use OCA\OpenRegister\Service\Form\JourneyWriteDestinationCheck;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -38,7 +39,7 @@ use RuntimeException;
  * An unknown schema is one finding; a found schema's mapping findings carry the step.
  */
 #[CoversClass(JourneyWriteDestinationCheck::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class JourneyWriteDestinationCheckTest extends TestCase {
 
 	/**

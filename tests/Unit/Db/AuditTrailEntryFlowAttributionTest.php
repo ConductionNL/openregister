@@ -176,6 +176,8 @@ class AuditTrailEntryFlowAttributionTest extends TestCase {
 	 * A retention entry written during a run names the run, node and step, in the row and in the INSERT.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-a-write-made-by-another-app-during-the-step-is-attributed
 	 */
 	public function testARetentionEntryWrittenDuringARunIsAttributed(): void {
 		$entry = $this->mapper(self::inARun())->createAuditTrailEntry(object: self::object(), action: 'archival.destroyed');
@@ -193,6 +195,8 @@ class AuditTrailEntryFlowAttributionTest extends TestCase {
 	 * A tool invocation made from inside a node is stamped exactly like the node's own write.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-a-write-made-by-another-app-during-the-step-is-attributed
 	 */
 	public function testAToolInvocationDuringARunIsAttributed(): void {
 		$entry = $this->mapper(self::inARun())->recordToolInvocation(

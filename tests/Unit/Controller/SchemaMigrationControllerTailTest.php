@@ -38,6 +38,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -51,7 +52,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
-#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
 final class SchemaMigrationControllerTailTest extends TestCase {
 
 	public function testAnOutcomeThatIsNotTextFiltersNothing(): void {

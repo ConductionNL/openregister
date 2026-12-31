@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  *
  * Read-only: it changes no setting.
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 

@@ -48,6 +48,7 @@ use Psr\Log\NullLogger;
 require_once __DIR__ . '/../Resilience/FakeMemcache.php';
 
 #[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\ResponseGenerationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\LlmChatProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ResponseRun::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest::class)]
@@ -61,6 +62,8 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class ResponseGenerationBreakerTest extends TestCase {
 
 	/** @var resource|null The stub server process. */

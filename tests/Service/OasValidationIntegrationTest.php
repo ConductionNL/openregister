@@ -5,7 +5,7 @@
  *
  * Drives `OasService::createOas()` against real Postgres-backed register +
  * schema fixtures and asserts the structural invariants defined in
- * `openspec/changes/oas-validation/specs/oas-validation/spec.md`:
+ * `openspec/specs/oas-validation/spec.md`:
  *
  * - operationId uniqueness across the whole document
  * - tag consistency: every used tag exists in the top-level tags array

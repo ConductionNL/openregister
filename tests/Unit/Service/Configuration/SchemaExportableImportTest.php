@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/modelling-schema-exportable-flag/specs/data-import-export/spec.md#requirement-a-schema-keeps-and-serves-its-exportable-flag
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-schema-keeps-and-serves-its-exportable-flag
  */
 
 declare(strict_types=1);

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -47,6 +48,7 @@ use RuntimeException;
 use ReflectionMethod;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(WriteTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class)]
@@ -84,8 +86,8 @@ class ObjectServiceFolderRevalidationTest extends TestCase
         foreach ([
             'storage'         => new ObjectStorageServices(
             	fileService: $this->files,
-            	cacheHandler: $this->createMock(originalClassName: CacheHandlerInterface::class),
-            	objectSourceRegistry: $this->createMock(originalClassName: ObjectSourceRegistry::class)
+            	cacheHandler: $this->createMock(type: CacheHandlerInterface::class),
+            	objectSourceRegistry: $this->createMock(type: ObjectSourceRegistry::class)
             ),
             'objectMapper'    => $this->mapper,
             'logger'          => $this->logger,
@@ -105,7 +107,7 @@ class ObjectServiceFolderRevalidationTest extends TestCase
      */
     private function ensure(?IUser $user=null): ?int
     {
-        return (new ReflectionMethod(ObjectService::class, 'ensureObjectFolder'))->invoke($this->service, 'uuid-1', $user);
+        return (new ReflectionMethod(ObjectService::class, 'ensureObjectFolder'))->invoke($this->service, new WriteTarget(uuid: 'uuid-1'), $user);
     }
 
     /**

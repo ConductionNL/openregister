@@ -25,18 +25,19 @@ use OCA\OpenRegister\Dto\DeletionEffects;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The walk found every referring object past the read filters; the caller's own read decides which they see.
- *
- * @covers \OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis
- * @covers \OCA\OpenRegister\Exception\ReferentialIntegrityException
- * @uses   \OCA\OpenRegister\Dto\DeletionAnalysis
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Dto\DeletionEffects
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\ReferentialIntegrityException::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionEffects::class)]
 class ReadableDeletionAnalysisTest extends TestCase {
 
 	private const ROOT = 'root-0000';

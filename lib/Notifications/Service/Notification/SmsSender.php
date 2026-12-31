@@ -22,7 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -58,6 +59,21 @@ class SmsSender {
 	public const OUTCOME_FAILED = NcNotificationSender::OUTCOME_FAILED;
 
 	/**
+	 * The log line for an SMS the source configuration cannot carry.
+	 *
+	 * @var string
+	 */
+	private const INCOMPLETE = 'SmsSender skipped a notification SMS: the source is not an SMS source, '
+		.'or has no smsPath or smsSender, or the text is empty.';
+
+	/**
+	 * Builds the request each SMS source expects.
+	 *
+	 * @var SmsMessage
+	 */
+	private readonly SmsMessage $builder;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MessageDispatcherInterface $dispatcher The messaging dispatch leaf.
@@ -69,34 +85,42 @@ class SmsSender {
 		private readonly MessageDispatcherInterface $dispatcher,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->builder = new SmsMessage();
 	}//end __construct()
 
 	/**
 	 * Send one SMS.
 	 *
-	 * @param string $source The SMS source slug the rule names.
-	 * @param string $phone  The recipient's number, read from the object's phone field.
-	 * @param string $text   The message text.
+	 * @param SmsRequest $sms The source the rule names, the number read from the object's phone field, and the text.
 	 *
 	 * @return string One of the OUTCOME_* constants.
 	 *
 	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
 	 */
-	public function send(string $source, string $phone, string $text): string {
-		if (trim($phone) === '') {
-			$this->logger->info('SmsSender skipped a notification SMS: the object holds no phone number.', ['source' => $source]);
+	public function send(SmsRequest $sms): string {
+		if ($sms->phone === '') {
+			$this->logger->info('SmsSender skipped a notification SMS: the object holds no phone number.', ['source' => $sms->source]);
 			return self::OUTCOME_SKIPPED;
 		}
 
-		$message = SmsMessage::build(source: $source, configuration: $this->dispatcher->configurationOf(source: $source), phone: $phone, text: $text);
+		$message = $this->builder->build(sms: $sms, configuration: $this->dispatcher->configurationOf(source: $sms->source));
 		if ($message === null) {
-			$this->logger->warning(
-				'SmsSender skipped a notification SMS: the source is not an SMS source, or has no smsPath or smsSender, or the text is empty.',
-				['source' => $source]
-			);
+			$this->logger->warning(self::INCOMPLETE, ['source' => $sms->source]);
 			return self::OUTCOME_SKIPPED;
 		}
 
+		return $this->dispatch(source: $sms->source, message: $message);
+	}//end send()
+
+	/**
+	 * Hand the built request to the source and read its outcome.
+	 *
+	 * @param string          $source  The SMS source slug.
+	 * @param OutboundMessage $message The request the source expects.
+	 *
+	 * @return string OUTCOME_DISPATCHED, or OUTCOME_FAILED when the source refused or could not be reached.
+	 */
+	private function dispatch(string $source, OutboundMessage $message): string {
 		$result = $this->dispatcher->dispatch(source: $source, message: $message);
 		if (($result['status'] ?? null) !== 'sent') {
 			$this->logger->warning('SmsSender could not send a notification SMS.', ['source' => $source, 'cause' => ($result['cause'] ?? null)]);
@@ -104,5 +128,5 @@ class SmsSender {
 		}
 
 		return self::OUTCOME_DISPATCHED;
-	}//end send()
+	}//end dispatch()
 }//end class

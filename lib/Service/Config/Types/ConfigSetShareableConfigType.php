@@ -156,7 +156,7 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 *                                                              may not manage, or seeds objects.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
-	 * @spec openspec/changes/configset-install-tracks-a-configuration/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	#[\Override]
 	public function deserialise(array $bundle): array {
@@ -182,7 +182,7 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 *
 	 * @return Configuration The inserted configuration.
 	 *
-	 * @spec openspec/changes/configset-install-tracks-a-configuration/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	private function installedConfiguration(array $bundle, string $version): Configuration {
 		$title = (string)($bundle['info']['title'] ?? 'Installed configuration set');

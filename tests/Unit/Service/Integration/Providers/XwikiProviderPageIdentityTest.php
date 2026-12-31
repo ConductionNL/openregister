@@ -43,9 +43,9 @@ class XwikiProviderPageIdentityTest extends TestCase {
 	private function identity(array $row): array {
 		$provider = new XwikiProvider(
 			routing: new ConnectorRouting(
-				router: $this->createMock(originalClassName: ExternalIntegrationRouterInterface::class),
-				appManager: $this->createMock(originalClassName: IAppManager::class),
-				l10n: $this->createMock(originalClassName: IL10N::class)
+				router: $this->createMock(type: ExternalIntegrationRouterInterface::class),
+				appManager: $this->createMock(type: IAppManager::class),
+				l10n: $this->createMock(type: IL10N::class)
 			),
 			xwikiLinkMapper: null
 		);

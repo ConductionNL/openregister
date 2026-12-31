@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The linked entity type columns on registers, schemas and organisations.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260326100000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260326100000Test extends TestCase {

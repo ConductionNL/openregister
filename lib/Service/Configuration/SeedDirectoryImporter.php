@@ -123,15 +123,34 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	}//end lastReport()
 
 	/**
+	 * The seed directory config.php names, or null when it names none.
+	 *
+	 * @return string|null The configured directory.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
+	 */
+	public function configuredDirectory(): ?string {
+		$directory = trim($this->config->getSystemValueString(self::CONFIG_KEY, ''));
+
+		if ($directory === '') {
+			return null;
+		}
+
+		return $directory;
+	}//end configuredDirectory()
+
+	/**
 	 * Run the seed.
 	 *
 	 * @param bool $onlyWhenChanged Skip when the digest equals the last run's.
 	 *
 	 * @return SeedReport|null
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
 	private function run(bool $onlyWhenChanged): ?SeedReport {
-		$directory = trim($this->config->getSystemValueString(self::CONFIG_KEY, ''));
-		if ($directory === '') {
+		$directory = $this->configuredDirectory();
+		if ($directory === null) {
 			return null;
 		}
 
@@ -202,7 +221,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 		$root    = (string)realpath($directory);
 		$entries = [];
 		foreach ($this->jsonNames(directory: $directory) as $name) {
-			$entries[] = $this->entry(root: $root, path: $directory . '/' . $name, name: $name);
+			$entries[] = $this->entry(root: $root, name: $name);
 		}
 
 		return $entries;
@@ -237,13 +256,12 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 * One file, read, or refused with the reason.
 	 *
 	 * @param string $root The directory's real path.
-	 * @param string $path The file's path.
-	 * @param string $name The file's name.
+	 * @param string $name The file's name, directly in that directory.
 	 *
 	 * @return array{name: string, refused: string|null, content: string|null}
 	 */
-	private function entry(string $root, string $path, string $name): array {
-		$real    = (string)realpath($path);
+	private function entry(string $root, string $name): array {
+		$real    = (string)realpath($root . '/' . $name);
 		$refused = $this->refusal(root: $root, real: $real);
 		if ($refused !== null) {
 			return ['name' => $name, 'refused' => $refused, 'content' => null];
@@ -309,12 +327,12 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 */
 	private function importEntry(array $entry, string $digest): array {
 		if ($entry['refused'] !== null) {
-			return SeedReport::refusedFile(file: $entry['name'], reason: $entry['name'] . ' ' . $entry['refused']);
+			return SeedFileEntry::refused(file: $entry['name'], reason: $entry['name'] . ' ' . $entry['refused']);
 		}
 
 		$data = json_decode((string)$entry['content'], true);
 		if (is_array($data) === false) {
-			return SeedReport::failedFile(file: $entry['name'], reason: $entry['name'] . ' is not valid JSON: ' . json_last_error_msg());
+			return SeedFileEntry::failed(file: $entry['name'], reason: $entry['name'] . ' is not valid JSON: ' . json_last_error_msg());
 		}
 
 		try {
@@ -328,10 +346,10 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 				))
 			);
 		} catch (Throwable $e) {
-			return SeedReport::failedFile(file: $entry['name'], reason: $entry['name'] . ' could not be imported: ' . $e->getMessage());
+			return SeedFileEntry::failed(file: $entry['name'], reason: $entry['name'] . ' could not be imported: ' . $e->getMessage());
 		}
 
-		return SeedReport::fileFromResult(file: $entry['name'], result: $result);
+		return SeedFileEntry::fromResult(file: $entry['name'], result: $result);
 	}//end importEntry()
 
 	/**

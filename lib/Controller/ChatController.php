@@ -33,7 +33,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ChatControllerServices;
 use OCA\OpenRegister\Controller\Support\ChatFamilyControllerInterface;
-use OCA\OpenRegister\Db\Feedback;
 use OCA\OpenRegister\Db\FeedbackMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
@@ -43,13 +42,13 @@ use OCA\OpenRegister\Kernel\Contracts\ConversationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConversationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
+use OCA\OpenRegister\Service\Chat\ChatFeedbackWriter;
+use OCA\OpenRegister\Service\Chat\OrganisationChatStats;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
@@ -124,13 +123,20 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	private readonly AgentMapperInterface $agentMapper;
 
 	/**
-	 * Database connection
+	 * Organisation chat statistics
 	 *
-	 * Used for direct database operations when needed.
+	 * Counts the agents, conversations and messages an organisation owns.
 	 *
-	 * @var IDBConnection Database connection instance
+	 * @var OrganisationChatStats Statistics reader
 	 */
-	private readonly IDBConnection $db;
+	private readonly OrganisationChatStats $stats;
+
+	/**
+	 * Message feedback writer
+	 *
+	 * @var ChatFeedbackWriter Stores feedback on a message
+	 */
+	private readonly ChatFeedbackWriter $feedbackWriter;
 
 	/**
 	 * Organisation service
@@ -193,11 +199,29 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 		$this->agentMapper = $services->mappers->agentMapper;
 		$this->organisationService = $services->domain->organisationService;
 		// Store remaining dependencies.
-		$this->db = $services->platform->db;
+		$this->feedbackWriter = $this->newFeedbackWriter(logger: $services->platform->logger);
+		$this->stats = new OrganisationChatStats(db: $services->platform->db);
 		$this->logger = $services->platform->logger;
 		$this->l10n = $services->platform->l10n;
 		$this->userId = (string)$userId;
 	}//end __construct()
+
+	/**
+	 * The feedback writer, over the feedback mapper and the message mapper the constructor set.
+	 *
+	 * @param LoggerInterface $logger The logger.
+	 *
+	 * @return ChatFeedbackWriter
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
+	 */
+	private function newFeedbackWriter(LoggerInterface $logger): ChatFeedbackWriter {
+		return new ChatFeedbackWriter(
+			feedbackMapper: $this->feedbackMapper,
+			messageConversation: fn (int $messageId): ?int => $this->messageMapper->find($messageId)->getConversationId(),
+			logger: $logger
+		);
+	}//end newFeedbackWriter()
 
 	/**
 	 * Extract and normalize request parameters for sending a message.
@@ -732,22 +756,6 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	}//end ownedConversation()
 
 	/**
-	 * Whether a message belongs to a conversation.
-	 *
-	 * @param Entity&ConversationInterface $conversation The conversation
-	 * @param int                          $messageId    The message id
-	 *
-	 * @return bool True when the message is in the conversation
-	 */
-	private function messageInConversation(Entity&ConversationInterface $conversation, int $messageId): bool {
-		try {
-			return $this->messageMapper->find($messageId)->getConversationId() === $conversation->getId();
-		} catch (DoesNotExistException) {
-			return false;
-		}
-	}//end messageInConversation()
-
-	/**
 	 * Create or update the current user's feedback on a message of a
 	 * conversation they own.
 	 *
@@ -757,7 +765,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @return JSONResponse The saved feedback, or 404 when the message is not in the conversation
 	 */
 	private function saveFeedback(Entity&ConversationInterface $conversation, array $input): JSONResponse {
-		if ($this->messageInConversation(conversation: $conversation, messageId: $input['messageId']) === false) {
+		if ($this->feedbackWriter->messageInConversation(conversation: $conversation, messageId: $input['messageId']) === false) {
 			return $this->feedbackError(
 				texts: [$this->l10n->t('Message not found'), $this->l10n->t('Message does not belong to this conversation')],
 				statusCode: 404
@@ -765,12 +773,9 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 		}
 
 		$input['organisation'] = $this->organisationService->getActiveOrganisation()?->getUuid();
-		$existingFeedback      = $this->feedbackMapper->findByMessage(messageId: $input['messageId'], userId: $this->userId);
-		if ($existingFeedback !== null) {
-			return new JSONResponse(data: $this->updateFeedback(feedback: $existingFeedback, input: $input)->jsonSerialize(), statusCode: 200);
-		}
+		$feedback              = $this->feedbackWriter->save(conversation: $conversation, userId: $this->userId, input: $input);
 
-		return new JSONResponse(data: $this->createFeedback(conversation: $conversation, input: $input)->jsonSerialize(), statusCode: 200);
+		return new JSONResponse(data: $feedback->jsonSerialize(), statusCode: 200);
 	}//end saveFeedback()
 
 	/**
@@ -834,64 +839,6 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	}//end logFailure()
 
 	/**
-	 * Update the acting user's existing feedback on a message.
-	 *
-	 * @param Feedback                                                                         $feedback The existing feedback.
-	 * @param array{messageId: int, type: string, comment: string, organisation: string|null} $input    The submitted feedback.
-	 *
-	 * @return Feedback The updated feedback.
-	 */
-	private function updateFeedback(Feedback $feedback, array $input): Feedback {
-		$feedback->setType($input['type']);
-		$feedback->setComment($input['comment']);
-
-		$feedback = $this->feedbackMapper->update($feedback);
-		$this->logFeedbackSaved(feedback: $feedback, input: $input + ['action' => 'updated']);
-
-		return $feedback;
-	}//end updateFeedback()
-
-	/**
-	 * Create the acting user's feedback on a message.
-	 *
-	 * @param Entity&ConversationInterface                                                     $conversation The conversation the message belongs to.
-	 * @param array{messageId: int, type: string, comment: string, organisation: string|null} $input        The submitted feedback.
-	 *
-	 * @return Feedback The created feedback.
-	 */
-	private function createFeedback(Entity&ConversationInterface $conversation, array $input): Feedback {
-		$feedback = new Feedback();
-		$feedback->setMessageId($input['messageId']);
-		$feedback->setConversationId($conversation->getId());
-		$feedback->setAgentId($conversation->getAgentId() ?? 0);
-		$feedback->setUserId($this->userId);
-		$feedback->setOrganisation($input['organisation']);
-		$feedback->setType($input['type']);
-		$feedback->setComment($input['comment']);
-
-		$feedback = $this->feedbackMapper->insert($feedback);
-		$this->logFeedbackSaved(feedback: $feedback, input: $input + ['action' => 'created']);
-
-		return $feedback;
-	}//end createFeedback()
-
-	/**
-	 * Log that feedback was created or updated.
-	 *
-	 * @param Feedback                                                    $feedback The saved feedback.
-	 * @param array{messageId: int, type: string, comment: string, action: string} $input    The submitted feedback and what was done with it.
-	 *
-	 * @return void
-	 */
-	private function logFeedbackSaved(Feedback $feedback, array $input): void {
-		$this->logger->info(
-			message: '[ChatController] Message feedback ' . $input['action'],
-			context: ['file' => __FILE__, 'line' => __LINE__, 'feedbackId' => $feedback->getId(), 'messageId' => $input['messageId'],
-				'type' => $input['type'], 'hasComment' => empty($input['comment']) === false]
-		);
-	}//end logFeedbackSaved()
-
-	/**
 	 * Log a failed feedback save and build its 500 response.
 	 *
 	 * @param Exception                                       $error The failure.
@@ -945,103 +892,10 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 				return new JSONResponse(data: ['total_agents' => 0, 'total_conversations' => 0, 'total_messages' => 0], statusCode: 200);
 			}
 
-			return new JSONResponse(data: $this->organisationStats(organisationUuid: $organisationUuid), statusCode: 200);
+			return new JSONResponse(data: $this->stats->forOrganisation(organisationUuid: $organisationUuid), statusCode: 200);
 		} catch (Exception $e) {
 			$this->logFailure(message: 'Failed to get chat stats', context: ['line' => __LINE__, 'error' => $e->getMessage()]);
 			return $this->errorReply(texts: [$this->l10n->t('Failed to get chat statistics'), $e->getMessage()], statusCode: 500);
 		}
 	}//end getChatStats()
-
-	/**
-	 * The agent, conversation and message counts of one organisation.
-	 *
-	 * Messages have no organisation column of their own, so they are scoped
-	 * via the conversation ids of the organisation.
-	 *
-	 * @param string $organisationUuid The organisation
-	 *
-	 * @return array{total_agents: int, total_conversations: int, total_messages: int}
-	 */
-	private function organisationStats(string $organisationUuid): array {
-		return [
-			'total_agents' => $this->countByOrganisation(table: 'openregister_agents', organisationUuid: $organisationUuid),
-			'total_conversations' => $this->countByOrganisation(table: 'openregister_conversations', organisationUuid: $organisationUuid),
-			'total_messages' => $this->countMessagesIn(
-				conversationIds: $this->organisationConversationIds(organisationUuid: $organisationUuid)
-			),
-		];
-	}//end organisationStats()
-
-	/**
-	 * Count the rows of a table that belong to an organisation.
-	 *
-	 * @param string $table            The table with an `organisation` column.
-	 * @param string $organisationUuid The organisation UUID.
-	 *
-	 * @return int The number of rows.
-	 */
-	private function countByOrganisation(string $table, string $organisationUuid): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($qb->func()->count('id', 'total'))
-			->from($table)
-			->where(
-				$qb->expr()->eq('organisation', $qb->createNamedParameter($organisationUuid, IQueryBuilder::PARAM_STR))
-			);
-
-		return (int)$qb->executeQuery()->fetchOne();
-	}//end countByOrganisation()
-
-	/**
-	 * The ids of the conversations that belong to an organisation.
-	 *
-	 * @param string $organisationUuid The organisation UUID.
-	 *
-	 * @return array<int, int> The conversation ids.
-	 */
-	private function organisationConversationIds(string $organisationUuid): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('id')
-			->from('openregister_conversations')
-			->where(
-				$qb->expr()->eq('organisation', $qb->createNamedParameter($organisationUuid, IQueryBuilder::PARAM_STR))
-			);
-
-		$result = $qb->executeQuery();
-		$conversationIds = [];
-		while (($row = $result->fetch()) !== false) {
-			$conversationIds[] = (int)$row['id'];
-		}
-
-		$result->closeCursor();
-
-		return $conversationIds;
-	}//end organisationConversationIds()
-
-	/**
-	 * Count the messages of the given conversations.
-	 *
-	 * An empty id list skips the query rather than issuing an invalid empty
-	 * IN (...) clause.
-	 *
-	 * @param array<int, int> $conversationIds The conversation ids.
-	 *
-	 * @return int The number of messages.
-	 */
-	private function countMessagesIn(array $conversationIds): int {
-		if (empty($conversationIds) === true) {
-			return 0;
-		}
-
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($qb->func()->count('id', 'total'))
-			->from('openregister_messages')
-			->where(
-				$qb->expr()->in(
-					'conversation_id',
-					$qb->createNamedParameter($conversationIds, IQueryBuilder::PARAM_INT_ARRAY)
-				)
-			);
-
-		return (int)$qb->executeQuery()->fetchOne();
-	}//end countMessagesIn()
 }//end class
