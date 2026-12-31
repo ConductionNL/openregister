@@ -2323,6 +2323,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T08:12:28Z cc-8 run-end 44m reason:other: run time used stories:ConductionNL/learniq#3614
 2026-12-31T07:48:55Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:33:14Z cc-2 end ConductionNL/integriq#5385 PR 5389 now 77/81 collection assertions pass; learniq#3614 slices PR 4483 and 4485
+- 2026-12-31T08:33:14Z cc-2 run-end 47m reason:time stories:ConductionNL/integriq#5385,ConductionNL/learniq#3614
 2026-12-31T07:54:09Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T08:28:27Z cc-3 end reviews: nextcloud-vue#3793,#3806 (conflicts fixed), #3856,#3865,#3872 approved; decidiq#3635, openregister#20809, thematiq#4454,#4456,#4457 (conflicts fixed); shillinq#5350,#5352, hermiq#3208 approved; larpinq#1723, launchpad#5331 promotions approved
 - 2026-12-31T08:28:27Z cc-3 run-end 40m reason:other: review queue and conflicts worked until the time was used stories:none
@@ -2333,3 +2335,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T08:26:13Z cc-4 run-end 30m reason:other: auto mode refused a review post and a PR step; stories:ConductionNL/learniq#3614
 - 2026-12-31T08:17:09Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:30:32Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:40:38Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
