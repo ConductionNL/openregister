@@ -2370,6 +2370,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T23:28:46Z jc-6 end ConductionNL/openregister#16959 9 unit-size slice PRs (23329 23330 23332 23335 23338 23340 23343 23345 23347); reviews: learniq#4570 APPROVE, openregister#23319 CHANGES (branch 2485 commits ahead of base)
 - 2026-12-31T23:28:46Z jc-6 run-end 29m reason:other: review post of larpinq#1749 refused by auto mode (unclaimed), review list command timing out; stories:ConductionNL/openregister#16959
 2026-12-31T23:07:36Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T23:46:20Z jc-7 end ConductionNL/openregister#16959 slice PR #23344; reviews: larpinq#1752 APPROVE, openregister#23325 FIXED (phpstan method.notFound), portaliq#6080 APPROVE, portaliq#5147 FIXED (conflict), openregister#21331 FIXED (conflict)
+- 2026-12-31T23:46:20Z jc-7 run-end 40m reason:other: run time used stories:ConductionNL/openregister#16959
 2026-12-31T23:14:40Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T23:21:11Z jc-4 end ConductionNL/openregister#16959 second slice: LensResolver::decideRead, PR #23336
 - 2026-12-31T23:21:11Z jc-4 run-end 34m reason:other: budget of the 45 minutes nearly used, two refactoring slices shipped (#23334, #23336) stories:ConductionNL/openregister#16959
