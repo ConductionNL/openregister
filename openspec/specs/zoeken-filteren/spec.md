@@ -917,18 +917,18 @@ matching objects, bounded by the facet limit.
 - **WHEN** facets are requested for `_related[caseProperty][case][value]`
 - **THEN** the facet lists `A` with count 2 and `B` with count 1
 
-### Requirement: The search backend translates or falls back
+### Requirement: A related-schema block is answered by the database path
 
-With a search backend configured the `_related` block SHALL be translated to
-the backend's join query when the related schema is mirrored, and SHALL
-otherwise fall back to the database path for that request and name the path
-taken in the response.
+The `_related` block SHALL be answered by the database path (the magic tables),
+which is the only search path; there is no external search backend to translate
+it to and none to fall back from.
 
-#### Scenario: an unmirrored related schema falls back
+#### Scenario: a related block is answered by the database path
 
-- **GIVEN** a Solr backend and a related schema that is not mirrored
+- **GIVEN** a related schema holding rows for the cases
 - **WHEN** a query with a `_related` block on it runs
-- **THEN** the results come from the database path and the response names it
+- **THEN** the results come from the database path
+- @e2e exclude covered by tests/Unit/Service/Query/RelatedRowPropertyValueDatabaseTest.php::testACaseIsFoundByThePropertyRowValueAndNotByTextOrder (phpunit)
 
 ### Requirement: A boolean filter value filters like its string form
 
@@ -1151,6 +1151,7 @@ The search system MUST operate exclusively on the database (Magic-Tables) backen
 - **THEN** `MagicSearchHandler` MUST execute SQL queries with ILIKE patterns against the dynamic tables
 - **AND** results MUST be returned within acceptable response times for datasets under 100,000 objects
 - **AND** the response envelope MUST be `{ results, total, page, pages }`
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerTest.php::testBuildSearchConditionSqlQuotesEveryStringPropertyOnPostgres and ::testASearchTermMatchesAStringPropertyCaseInsensitivelyOnBothPlatforms (phpunit; the search term becomes an ILIKE condition on each string column of the dynamic table) and tests/Unit/Service/Object/SearchPagingQueriesResponseTest.php::testTheResponseCountsThePagesAndEchoesTheWindow (phpunit; the envelope carries results, total, page and pages); the response time for under 100,000 objects is not asserted by a test
 
 #### Scenario: No object indexing step on save
 - **GIVEN** an object is created or updated via `ObjectService`
@@ -1355,8 +1356,8 @@ condition. PHP callers SHALL pass the same tree through
 The list API SHALL answer 400 with the error and the path of the failing node
 when `_where` is not a valid group, a group is empty, a type is not `AND` or
 `OR`, a leaf names an undeclared or encrypted property, an operator is
-unknown, the tree is deeper than 5 groups or holds more than 200 leaves, or
-the schema's search backend does not support condition groups. It SHALL NOT
+unknown, or the tree is deeper than 5 groups or holds more than 200 leaves.
+It SHALL NOT
 return an empty list or an unfiltered list in those cases.
 
 #### Scenario: an unknown property
@@ -1364,12 +1365,6 @@ return an empty list or an unfiltered list in those cases.
 - **WHEN** a caller sends `_where` = AND(place eq Zuiddrecht, OR(branche eq horeca)) and the schema declares no `branche`
 - **THEN** the answer is 400 with path `$.children[1].children[0]`
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerConditionGroupTest::testALeafTheSchemaCannotAnswerIsRefusedWithItsPathOnBothPaths and Middleware\ConditionGroupMiddlewareTest::testARefusedTreeAnswers400WithItsPath
-
-#### Scenario: a backend without support
-
-- **GIVEN** a schema searched through Solr
-- **WHEN** a caller sends any `_where`
-- **THEN** the answer is 400 saying the backend does not support condition groups
 
 ### Requirement: A property can ask for an index without being a facet
 
