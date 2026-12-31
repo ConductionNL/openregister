@@ -1346,3 +1346,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:29:43Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:38:17Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T10:24:37Z ag-3 end ConductionNL/openregister#21505 fixed duplicate previousHours on promotion #22702; 7 reviews posted (thematiq 4559/4565/4564, openregister 23061/23059, humaniq 2222, buildiq 2938)
+- 2026-12-31T10:24:37Z ag-3 run-end 47m reason:other: local unit suite too slow to finish, promotion CI decides the rest stories:ConductionNL/openregister#21505
