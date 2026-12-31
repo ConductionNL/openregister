@@ -145,7 +145,7 @@ class AuditSettings implements AuditSettingsInterface {
 	 */
 	#[\Override]
 	public function assertDomainFloorAllowed(string $period, string $reason): void {
-		DomainRetentionFloor::assertAllowed(period: $period, reason: $reason);
+		(new DomainRetentionFloor())->assertAllowed(period: $period, reason: $reason);
 	}//end assertDomainFloorAllowed()
 
 	/**
