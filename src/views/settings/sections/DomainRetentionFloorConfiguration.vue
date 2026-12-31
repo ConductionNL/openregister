@@ -65,6 +65,23 @@ export function periodDays(period) {
 	return years * 365 + months * 30 + weeks * 7 + days
 }
 
+/**
+ * Whether a date duration is shorter than the default floor, measured as the
+ * server does: both added to 1 January 2000, so a month and a year count by
+ * the calendar (P120M is ten years, P3650D is not).
+ *
+ * @param {string} period The duration, such as P5Y.
+ * @return {boolean} True when it ends before the default floor does.
+ */
+export function isBelowDefault(period) {
+	const end = (duration) => {
+		const match = DURATION.exec(String(duration).trim())
+		const [, years, months, weeks, days] = match.map((part) => Number(part || 0))
+		return Date.UTC(2000 + years, months, 1 + weeks * 7 + days)
+	}
+	return periodDays(period) !== null && end(period) < end(DEFAULT_FLOOR)
+}
+
 export default {
 	name: 'DomainRetentionFloorConfiguration',
 
@@ -114,8 +131,7 @@ export default {
 		 * @return {boolean} Whether the period is below the default and so needs a reason.
 		 */
 		needsReason() {
-			const days = periodDays(this.period)
-			return days !== null && days < periodDays(DEFAULT_FLOOR)
+			return isBelowDefault(this.period)
 		},
 
 		/**

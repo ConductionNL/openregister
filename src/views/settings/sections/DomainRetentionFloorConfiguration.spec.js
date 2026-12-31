@@ -9,6 +9,7 @@
 
 import { flushPromises, mount } from '@vue/test-utils'
 import DomainRetentionFloorConfiguration, {
+	isBelowDefault,
 	periodDays,
 } from './DomainRetentionFloorConfiguration.vue'
 import { useSettingsStore } from '../../../store/settings.js'
@@ -51,6 +52,19 @@ async function mountIt() {
 	await flushPromises()
 	return wrapper
 }
+
+describe('isBelowDefault', () => {
+	it('counts months and years by the calendar, as the server does', () => {
+		expect(isBelowDefault('P120M')).toBe(false)
+		expect(isBelowDefault('P3650D')).toBe(true)
+		expect(isBelowDefault('P10Y')).toBe(false)
+		expect(isBelowDefault('P9Y11M')).toBe(true)
+	})
+
+	it('is false for text that is not a date duration', () => {
+		expect(isBelowDefault('ten years')).toBe(false)
+	})
+})
 
 describe('periodDays', () => {
 	it('counts an ISO 8601 date duration in days', () => {
