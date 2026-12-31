@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Service\RegisterSearch;
 
 /**
  * List registers with filters, paging and the caller's tenancy.

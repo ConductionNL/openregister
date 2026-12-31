@@ -78,7 +78,7 @@ class RegisterServiceContractTest extends TestCase {
 		);
 		sort($methods);
 
-		$this->assertSame(['createFromArray', 'delete', 'find', 'findAll', 'getSchemaObjectCounts', 'updateFromArray'], $methods);
+		$this->assertSame(['createFromArray', 'delete', 'find', 'findAll', 'getSchemaObjectCounts', 'searchRegisters', 'updateFromArray'], $methods);
 		$this->assertSame(RegisterService::class, CoreServiceBindings::BINDINGS[RegisterServiceInterface::class] ?? null);
 	}//end testThePortIsBoundToTheService()
 }//end class
