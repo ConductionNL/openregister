@@ -31,7 +31,7 @@ The answer is the document itself (not a download):
 }
 ```
 
-`version` rises only when a key is removed or changes meaning. A section that compares with the previous year appears twice, once per period. `key` is the section's key in the template (empty when it has none). `table` is present for pivots and several metrics, and `metric` for a calculated metric.
+`version` rises only when a key is removed or changes meaning. A section that compares with the previous year appears twice, once per period. `key` is the section's key in the template (empty when it has none). `period` is empty for a section counted without a date window (`dateField: none`). `table` is present for pivots and several metrics, and `metric` for a calculated metric.
 
 ## A widget reads a section
 
