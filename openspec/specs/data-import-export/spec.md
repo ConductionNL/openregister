@@ -607,6 +607,7 @@ register portability" requirement and are not redefined here.
 - **WHEN** `GET /api/configurations/github/files` is called for a repository
 - **THEN** the response MUST list the configuration files in that repository
 - **AND** repositories or files the caller cannot access MUST NOT be returned
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ConfigurationControllerTest::testDiscoverGitHubConfigurationFilesListsTheRepositoryFiles and ConfigurationControllerTest::testDiscoveryEndpointsRejectNonAdmin; gap: the route is admin-only and lists what the instance's GitHub credential can read, with no per-caller file filtering of its own
 
 ### Requirement: Configurations MUST be publishable to and discoverable from remote GitHub, GitLab, and URL sources
 
