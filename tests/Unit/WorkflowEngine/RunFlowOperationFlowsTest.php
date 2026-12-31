@@ -61,9 +61,10 @@ final class RunFlowOperationFlowsTest extends TestCase {
 	}
 
 	public function testQueueRunsTheFlowAsItsOwnerForTheSubject(): void {
-		$flow = $this->getMockBuilder(Flow::class)->disableOriginalConstructor()->addMethods(['getUuid', 'getOwner'])->getMock();
-		$flow->method('getUuid')->willReturn('flow-1');
-		$flow->method('getOwner')->willReturn('alice');
+		// PHPUnit 12 removed addMethods(), and the getters are magic, so the test uses a real entity.
+		$flow = new Flow();
+		$flow->setUuid('flow-1');
+		$flow->setOwner('alice');
 		$subject = ['uuid' => 'obj-1', 'register' => '3', 'schema' => '7'];
 		$seen    = [];
 		$runner  = $this->createMock(FlowRunServiceInterface::class);
@@ -81,8 +82,8 @@ final class RunFlowOperationFlowsTest extends TestCase {
 	}
 
 	private function flowNamed(string $name): Flow {
-		$flow = $this->getMockBuilder(Flow::class)->disableOriginalConstructor()->addMethods(['getName'])->getMock();
-		$flow->method('getName')->willReturn($name);
+		$flow = new Flow();
+		$flow->setName($name);
 		return $flow;
 	}
 

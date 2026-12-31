@@ -30,18 +30,19 @@ use OCA\OpenRegister\Kernel\Contracts\OutboundMailLinkRecorderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
 /**
  * The port is bound by Integrations to the writer of the email-link table, and the sender types against it.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter
- * @uses   \OCA\OpenRegister\Kernel\Contracts\MailObjectBinding
- * @uses   \OCA\OpenRegister\Db\EmailLink
- * @uses \OCA\OpenRegister\Db\RfcMessageIdColumn
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MailObjectBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RfcMessageIdColumn::class)]
 final class OutboundMailLinkRecorderPortTest extends TestCase {
 
 	public function testIntegrationsBindsThePortToTheWriter(): void {

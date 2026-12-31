@@ -27,20 +27,21 @@ use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The internal `object:<uuid>` tag is created hidden and not assignable; a
  * user's own tag keeps being created visible and assignable.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
- * @uses \OCA\OpenRegister\Files\Service\File\TagCaller
- * @uses \OCA\OpenRegister\Files\Service\File\TagColour
- * @uses \OCA\OpenRegister\Files\Service\File\InternalTagHider
- * @uses \OCA\OpenRegister\Files\Service\File\NamedTagResolver
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\TaggingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\TagCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\TagColour::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\InternalTagHider::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\NamedTagResolver::class)]
 class TaggingHandlerInternalTagTest extends TestCase {
 
 	/**

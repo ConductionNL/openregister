@@ -27,12 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival::class)]
 class ExampleSetArchivalGoldenTest extends TestCase {
 	/**
 	 * What happened to the setting, in order.

@@ -20,6 +20,8 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -28,14 +30,13 @@ use Psr\Log\LoggerInterface;
  * The hybrid-search block of the database info on PostgreSQL: the ANN sidecar,
  * its indexes, the vector counts and the chunk progress, and the plain row
  * count when the sidecar join fails.
- *
- * @covers \OCA\OpenRegister\Controller\SettingsController
- * @uses \OCA\OpenRegister\Controller\Support\DatabaseServerProfile
- * @uses \OCA\OpenRegister\Controller\Support\HybridSearchDiagnostics
- * @uses \OCA\OpenRegister\Controller\Support\SettingsStore
- * @uses \OCA\OpenRegister\Controller\Support\SettingsRuntime
- * @uses \OCA\OpenRegister\Controller\Support\SettingsControllerServices
  */
+#[CoversClass(\OCA\OpenRegister\Controller\SettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DatabaseServerProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HybridSearchDiagnostics::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SettingsStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SettingsRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SettingsControllerServices::class)]
 class SettingsControllerHybridSearchDiagnosticsTest extends TestCase {
 
 	public function testPostgresReportsTheSidecarIndexesAndCounts(): void {

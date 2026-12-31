@@ -14,12 +14,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use OCA\OpenRegister\Service\Archival\ArchivalDisplayNames;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\ArchivalDisplayNames
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ArchivalDisplayNames::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ArchivalDisplayNamesTest extends TestCase {
 
 	private ArchivalDisplayNames $names;

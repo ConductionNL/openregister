@@ -29,17 +29,17 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\AnonymiqRegionDetector
- * @uses   \OCA\OpenRegister\Service\File\ImageRegion
- * @uses   \OCA\OpenRegister\Service\File\OcrWords
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\AnonymiqRegionDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWords::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AnonymiqRegionDetectorTest extends TestCase {
 
 	private IAppManager&MockObject $apps;

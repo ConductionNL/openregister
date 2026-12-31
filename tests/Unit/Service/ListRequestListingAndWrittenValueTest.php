@@ -25,17 +25,17 @@ use OCA\OpenRegister\Files\Controller\Support\FileExtractionListing;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue;
 use OCA\OpenRegister\Service\GraphQL\ListRequest;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\GraphQL\ListRequest
- * @covers \OCA\OpenRegister\Files\Controller\Support\FileExtractionListing
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\GraphQL\ListRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionListing::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProof::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ListRequestListingAndWrittenValueTest extends TestCase {
 
 	private const PREFIX = 'example-set-secret:sha256:';

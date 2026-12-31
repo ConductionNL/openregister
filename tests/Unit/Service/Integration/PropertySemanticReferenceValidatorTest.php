@@ -28,15 +28,16 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * PropertySemanticReferenceValidator.
- *
- * @covers \OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator
- * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
- * @uses \OCA\OpenRegister\Service\JsonLd\AbsoluteIri
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdContextService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\AbsoluteIri::class)]
 class PropertySemanticReferenceValidatorTest extends TestCase {
 
 	private PropertySemanticReferenceValidator $validator;

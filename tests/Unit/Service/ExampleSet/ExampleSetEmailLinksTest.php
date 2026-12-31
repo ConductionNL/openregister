@@ -122,15 +122,15 @@ class ExampleSetEmailLinksTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/email-link-sender-name-and-details/spec.md
+	 * @spec openspec/specs/email-link-sender-name-and-details/spec.md#scenario-the-lindelaan-mail
 	 */
 	public function testALinkCarriesTheSenderNameAndItsDetails(): void {
 		$row = self::subsidyMail(extra: [
 			'senderName'      => 'Esra Demir',
-			'direction'       => 'outbound',
+			'direction'       => 'inbound',
 			'recipientName'   => 'Buurtvereniging Oost',
-			'attachmentCount' => 2,
-			'linkedVia'       => 'file',
+			'attachmentCount' => 1,
+			'linkedVia'       => 'mailbox',
 			'archivedAs'      => 'pdf',
 		]);
 		$this->organisationWithLinks(rows: [['key' => 'subsidie', 'data' => $row]]);
@@ -142,10 +142,10 @@ class ExampleSetEmailLinksTest extends ExampleSetTestCase {
 		$this->assertSame('Esra Demir', $link['senderName']);
 		$this->assertSame(
 			[
-				'direction'       => 'outbound',
+				'direction'       => 'inbound',
 				'recipientName'   => 'Buurtvereniging Oost',
-				'attachmentCount' => 2,
-				'linkedVia'       => 'file',
+				'attachmentCount' => 1,
+				'linkedVia'       => 'mailbox',
 				'archivedAs'      => 'pdf',
 				'mailboxName'     => null,
 			],

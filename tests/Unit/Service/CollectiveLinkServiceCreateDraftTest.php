@@ -33,6 +33,8 @@ use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -104,13 +106,11 @@ class DraftLandingPageServiceDouble extends DraftCreatingPageServiceDouble {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Service\CollectiveLinkService
- * @uses \OCA\OpenRegister\Db\CollectiveLink
- * @uses \OCA\OpenRegister\Service\CollectivePageDraft
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\LinkTarget
- */
+#[CoversClass(\OCA\OpenRegister\Service\CollectiveLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CollectiveLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CollectivePageDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 final class CollectiveLinkServiceCreateDraftTest extends TestCase {
 
 	/**

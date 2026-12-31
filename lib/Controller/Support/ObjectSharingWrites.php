@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * The write side of the object sharing API: its stores and its granter.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class ObjectSharingWrites {
 	/**
@@ -34,7 +34,7 @@ final class ObjectSharingWrites {
 	 * @param ObjectSharingStores  $stores  The grant and deny-list stores.
 	 * @param ObjectSharingGranter $granter The granter and their ceiling.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectSharingStores $stores,

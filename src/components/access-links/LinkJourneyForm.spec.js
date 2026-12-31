@@ -4,7 +4,7 @@ import LinkJourneyForm from './LinkJourneyForm.vue'
 /**
  * The `edit` link form: prefilled from the run, saved back through the link.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 jest.mock('@nextcloud/axios', () => ({

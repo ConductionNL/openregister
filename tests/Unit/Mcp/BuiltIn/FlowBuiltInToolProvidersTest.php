@@ -20,14 +20,14 @@ use OCA\OpenRegister\Service\Flow\FlowNodePreflightInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\FlowBuiltInToolProviders
- * @uses   \OCA\OpenRegister\Mcp\BuiltIn\FlowMcpToolProvider
- * @uses   \OCA\OpenRegister\Mcp\BuiltIn\FlowToolServices
- * @uses   \OCA\OpenRegister\Mcp\BuiltIn\AbstractBuiltInToolProvider
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\FlowBuiltInToolProviders::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\FlowMcpToolProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\FlowToolServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\AbstractBuiltInToolProvider::class)]
 final class FlowBuiltInToolProvidersTest extends TestCase {
 
 	/**

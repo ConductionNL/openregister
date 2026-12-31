@@ -19,14 +19,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An import keeps only the properties the schema declares, so a member that
  * `ReportParameters` reads from a template must be declared here.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class ReportTemplatesRegisterTest extends TestCase {
 
 	/**

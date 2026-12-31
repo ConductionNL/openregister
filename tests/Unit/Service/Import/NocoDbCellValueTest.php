@@ -17,14 +17,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Service\Import\NocoDbCellValue;
+use OCA\OpenRegister\Service\Import\BaseAttachments;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * NocoDbCellValue turns links, labels, numbers, checkboxes and attachments into plain values.
- *
- * @covers \OCA\OpenRegister\Service\Import\NocoDbCellValue
- * @uses \OCA\OpenRegister\Service\Import\BaseAttachments
  */
+#[CoversClass(NocoDbCellValue::class)]
+#[UsesClass(BaseAttachments::class)]
 final class NocoDbCellValueTest extends TestCase
 {
     /**

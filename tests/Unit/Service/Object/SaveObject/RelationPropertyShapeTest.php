@@ -18,15 +18,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which property definitions are relations, and the UUID their values refer to.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\UuidReference
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\UuidReference::class)]
 class RelationPropertyShapeTest extends TestCase {
 
 	/**

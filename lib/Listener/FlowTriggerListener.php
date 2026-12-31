@@ -204,12 +204,15 @@ class FlowTriggerListener implements IEventListener {
 	 *
 	 * The context names the note, its author and its visibility, so a trigger
 	 * can narrow on visibility and a flow can read the note it was started by.
+	 * It carries the note's text only for a public note without an audience:
+	 * whoever may read the flow's runs reads the context, so a restricted
+	 * note's text stays out and the flow reads the note by its id instead.
 	 *
 	 * @param ObjectNoteAddedEvent $event The note event.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md#requirement-an-object-trigger-can-start-a-flow-when-a-note-is-added-g-or9
 	 */
 	private function fireNoteTrigger(ObjectNoteAddedEvent $event): void {
 		$context = [
@@ -217,8 +220,10 @@ class FlowTriggerListener implements IEventListener {
 			'actorType' => $event->getActorType(),
 			'actorId' => $event->getActorId(),
 			'visibility' => $event->getVisibility(),
-			'message' => $event->getMessage(),
 		];
+		if ($event->getVisibility() === 'public' && $event->getAudienceGroups() === []) {
+			$context['message'] = $event->getMessage();
+		}
 
 		$this->fireOnNoteObject(uuid: $event->getObjectUuid(), trigger: new NoteTriggerFiring(event: 'object.noteAdded', context: $context));
 	}//end fireNoteTrigger()

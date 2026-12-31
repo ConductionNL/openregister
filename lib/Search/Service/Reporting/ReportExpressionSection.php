@@ -112,7 +112,7 @@ final class ReportExpressionSection {
 	}//end total()
 
 	/**
-	 * A grouped section: one row per `groupBy` value, with the listed rows kept.
+	 * A grouped section: one row per `groupBy` value, with the listed rows kept, then ordered and cut as it asks.
 	 *
 	 * @param array<string, mixed> $request The request, with its `run`.
 	 *
@@ -123,6 +123,6 @@ final class ReportExpressionSection {
 		$query   = AggregationQuery::grouped(metric: AggregationQuery::METRIC_COUNT, filter: $request['filter'], groupBy: $groupBy);
 		$groups  = ($request['run'])($request['source'], $query)['groups'];
 
-		return ['groups' => (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($request['section']['rows'] ?? []))];
+		return ['groups' => (new ReportSectionRows())->shaped(groups: $groups, section: $request['section'])];
 	}//end grouped()
 }//end class

@@ -27,7 +27,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 /**
  * Stores another area's run as a bulk job the executor never walks.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class BulkJobRunRecords implements RunRecordsInterface {
 
@@ -48,7 +48,7 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function open(array $fields): array {
@@ -63,7 +63,7 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function save(int $id, array $fields): array {
@@ -80,7 +80,7 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function find(int $id): ?array {
@@ -98,7 +98,7 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function readState(int $id): ?string {

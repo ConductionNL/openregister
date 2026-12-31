@@ -36,6 +36,8 @@ use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,16 +45,15 @@ use RuntimeException;
 
 /**
  * An unknown link or object is 404 and counted; a wrong password is 401 and counted; a link without edit is 403.
- *
- * @covers \OCA\OpenRegister\Controller\Support\LinkJourneyGate
- * @uses \OCA\OpenRegister\Controller\Support\AccessLinkPlatform
- * @uses \OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\StoredEntity
- * @uses \OCA\OpenRegister\Service\Sharing\AccessLinkUse
- * @uses \OCA\OpenRegister\Service\Sharing\LinkAct
- * @uses \OCA\OpenRegister\Db\AccessLink
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\LinkJourneyGate::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkUse::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkAct::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
 class LinkJourneyGateTest extends TestCase {
 	/**
 	 * The access link service double.

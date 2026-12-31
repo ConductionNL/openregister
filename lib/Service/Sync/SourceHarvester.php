@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * Looks the source up, checks it can run, holds its lock, runs the pipeline and records the
  * last sync status and date on the source.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SourceHarvester implements SourceHarvesterInterface {
 
@@ -65,7 +65,7 @@ class SourceHarvester implements SourceHarvesterInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public static function lockKey(string $sourceUuid): string {
 		return 'openregister/harvest/'.$sourceUuid;
@@ -81,7 +81,7 @@ class SourceHarvester implements SourceHarvesterInterface {
 	 *
 	 * @throws SourceHarvestRefused When the source cannot run now.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function harvest(string $sourceId, string $executionId): array {
@@ -96,7 +96,9 @@ class SourceHarvester implements SourceHarvesterInterface {
 		}
 
 		try {
-			return $this->run(source: $source, fetcher: $fetcher, executionId: $executionId);
+			return $this->run(
+				run: new HarvestRun(source: $source, fetcher: $fetcher, executionId: $executionId, since: $source->getLastSyncToken())
+			);
 		} finally {
 			$this->locks->releaseLock($key, ILockingProvider::LOCK_EXCLUSIVE);
 		}
@@ -133,23 +135,19 @@ class SourceHarvester implements SourceHarvesterInterface {
 	/**
 	 * Run the pipeline and record the outcome on the source.
 	 *
-	 * @param Source                 $source      The source.
-	 * @param SourceFetcherInterface $fetcher     Its fetcher.
-	 * @param string                 $executionId The run.
+	 * @param HarvestRun $run The source, its fetcher, the run id and the checkpoint to harvest from.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function run(Source $source, SourceFetcherInterface $fetcher, string $executionId): array {
+	private function run(HarvestRun $run): array {
 		try {
-			$summary = $this->pipeline->run(
-				new HarvestRun(source: $source, fetcher: $fetcher, executionId: $executionId, since: $source->getLastSyncToken())
-			);
+			$summary = $this->pipeline->run($run);
 		} catch (Throwable $e) {
-			$this->ledger->record(source: $source, status: 'failed');
+			$this->ledger->record(source: $run->source, status: 'failed');
 			throw $e;
 		}
 
-		$this->ledger->record(source: $source, status: (string)($summary['status'] ?? 'success'));
+		$this->ledger->record(source: $run->source, status: (string)($summary['status'] ?? 'success'));
 
 		return $summary;
 	}//end run()

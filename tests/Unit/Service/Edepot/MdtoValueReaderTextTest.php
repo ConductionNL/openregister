@@ -14,11 +14,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Edepot\MdtoValueReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\MdtoValueReader
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoValueReader::class)]
 final class MdtoValueReaderTextTest extends TestCase {
 
 	/**
