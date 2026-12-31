@@ -400,3 +400,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T11:48:42Z jc-3 run-end 9m reason:other: review post refused by auto mode; unit-size offenders left in openregister services are near threshold, ended after 4 slices stories:ConductionNL/openregister#16959
 2026-12-31T16:41:44Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T16:50:50Z jc-3 run-end 14m reason:other: auto mode refused review post on integriq#5865 (approve with typed marker line); approved shillinq#5391 stories:none
+2026-12-31T17:39:27Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
