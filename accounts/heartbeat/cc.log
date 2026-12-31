@@ -2430,3 +2430,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T16:59:24Z cc-7 end ConductionNL/hermiq#3008 guardrail policy pages on feature/3008/guardrail-policy-page (5c09fd19), create path waits on nextcloud-vue#3889, claim kept
 2026-12-31T16:59:24Z cc-7 end ConductionNL/nextcloud-vue#3889 opened as gap story, OpenSpec change pushed (380f4bab), claim kept
 - 2026-12-31T16:59:24Z cc-7 run-end 37m reason:other: 45-minute window nearly used, unfinished work pushed with progress comments stories:ConductionNL/portaliq#6049,ConductionNL/hermiq#3008,ConductionNL/nextcloud-vue#3889
+2026-12-31T17:08:37Z cc-5 start pat-check cc as=ClaudiaCodeConduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T17:36:01Z cc-5 end ConductionNL/openregister#21752 reviewed FIXED (restored 3 deleted tests); approved 6 promotions + decidiq#3664; gate-16 fix on decidiq#3656
+2026-12-31T17:40:35Z cc-5 run-end 45m reason:other: review queue worked, no buildable story slice left in time stories:ConductionNL/decidiq#3645
