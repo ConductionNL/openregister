@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestSourceRules::class)]
 #[CoversMethod(\OCA\OpenRegister\Service\Sync\HarvestSourceRules::class, 'guarded')]
 #[CoversMethod(\OCA\OpenRegister\Service\Sync\HarvestSourceRules::class, 'protectedFieldsOf')]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 final class HarvestGuardedDirectTest extends TestCase {
 

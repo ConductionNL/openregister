@@ -86,15 +86,6 @@ use Psr\Log\LoggerInterface;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestCollisionCheck::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestObjectWriter::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestWriteTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 class HarvestItemDecisionTest extends TestCase {
 
 	private SyncRecordMapper&MockObject $records;
