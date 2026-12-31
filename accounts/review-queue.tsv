@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-31T03:22:47Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-31T04:24:04Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/thematiq#4463	1008ef974477ca225b786834f3caecd1bcb7e2f4	-	2026-12-31	feature/test-coverage<-feature/3757/freshness-iconpacks-jc6	test(upstream-freshness): the check never applies anything; icon pack indicator 	review
-ConductionNL/thematiq#4464	f6d41a3d40d23a07fbbb2d70992086083ed3449c	-	2026-12-31	main<-feature/3742/nav-count-badge	refactor(navigation): the 22px count badge of baarn, kvk and zuiddrecht is one s	review
+ConductionNL/openregister#22940	68a8cac897b4e35a60c8144d2bc6b6f18a644ab5	-	2026-12-31	feature/refactoring<-feature/16959/unit-lane-u07-size-service-jc5e	refactor(oas): ruleResult within the unit size threshold (slice U07)	review
+ConductionNL/openregister#22941	6fbbb70517fd328113a9759214d7a7bde52a73f2	-	2026-12-31	feature/refactoring<-feature/16959/unit-lane-u07-size-service-jc5f	refactor(import): BaseHistoryTables::without within the unit size threshold (sli	review
