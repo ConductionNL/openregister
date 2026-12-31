@@ -63,6 +63,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\TaskLeafGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Db\CalendarLink::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaskEventsControllerTest extends TestCase {
 
 	/**

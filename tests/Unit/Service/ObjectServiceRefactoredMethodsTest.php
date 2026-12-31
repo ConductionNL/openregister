@@ -21,6 +21,7 @@
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -497,7 +498,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 
 		// Spec scenario: a type-invalid draft is refused.
 		$this->expectException(\OCA\OpenRegister\Exception\ValidationException::class);
-		$this->invokePrivateMethod('validateObjectIfRequired', [$object, null]);
+		$this->invokePrivateMethod('validateObjectIfRequired', [$object, new WriteTarget(uuid: null)]);
 	}
 
 	/**
@@ -542,7 +543,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 	public function testEnsureObjectFolderReturnsNullWhenNoUuid(): void {
 		$result = $this->invokePrivateMethod(
 			'ensureObjectFolder',
-			[null]
+			[new WriteTarget(uuid: null)]
 		);
 
 		$this->assertNull($result, 'Should return null when UUID is not provided.');
@@ -560,7 +561,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 		// For now, we test that it doesn't throw an exception.
 		$result = $this->invokePrivateMethod(
 			'ensureObjectFolder',
-			[$uuid]
+			[new WriteTarget(uuid: $uuid)]
 		);
 
 		// Result can be null or int (folder ID).

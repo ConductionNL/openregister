@@ -26,6 +26,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Contract\ObjectDeletion;
+use OCA\OpenRegister\Service\Object\WriteTarget;
+use OCA\OpenRegister\Service\Object\DeleteHandOver;
 use OCA\OpenRegister\Contract\ObjectFindTarget;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
@@ -47,6 +49,8 @@ use ReflectionMethod;
 use ReflectionProperty;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(WriteTarget::class)]
+#[UsesClass(DeleteHandOver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectDeleteRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
@@ -137,8 +141,8 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$this->assertSame(expected: $this->stored, actual: $run->stored);
 		$this->assertSame(expected: $this->stored->getUuid(), actual: $run->uuid);
 
-		$failIfExists = $this->call(method: 'guardWriteTarget', arguments: [$run->uuid, false, $run->stored]);
-		$this->call(method: 'ensureObjectFolder', arguments: [$run->uuid, null, $run->stored]);
+		$failIfExists = $this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $run->uuid, stored: $run->stored), false]);
+		$this->call(method: 'ensureObjectFolder', arguments: [new WriteTarget(uuid: $run->uuid, stored: $run->stored), null]);
 
 		$this->assertFalse(condition: $failIfExists);
 		$this->assertSame(expected: 1, actual: $this->finds, message: 'The later checks of the same save must not find the row again.');
@@ -155,7 +159,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$run = $this->checkedRun();
 
 		try {
-			$this->call(method: 'guardWriteTarget', arguments: [$run->uuid, false, $run->stored]);
+			$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $run->uuid, stored: $run->stored), false]);
 			$this->fail(message: 'A transferred row must be refused.');
 		} catch (DoesNotExistException $exception) {
 			$this->assertStringStartsWith(prefix: 'OBJECT_TRANSFERRED:', string: $exception->getMessage());
@@ -180,7 +184,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 
 		$this->expectException(exception: AppendOnlyException::class);
 		try {
-			$this->call(method: 'guardWriteTarget', arguments: [$run->uuid, false, $run->stored]);
+			$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $run->uuid, stored: $run->stored), false]);
 		} finally {
 			$this->assertSame(expected: 1, actual: $this->finds);
 		}
@@ -195,8 +199,8 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	public function testWithoutAFoundRowTheChecksLookItUp(): void {
 		$uuid = $this->stored->getUuid();
 
-		$this->call(method: 'guardWriteTarget', arguments: [$uuid, false, null]);
-		$this->call(method: 'ensureObjectFolder', arguments: [$uuid, null, null]);
+		$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $uuid), false]);
+		$this->call(method: 'ensureObjectFolder', arguments: [new WriteTarget(uuid: $uuid), null]);
 
 		$this->assertSame(expected: 2, actual: $this->finds);
 
@@ -211,7 +215,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$other = new ObjectEntity();
 		$other->setUuid('9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d');
 
-		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $other]);
+		$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $this->stored->getUuid(), stored: $other), false]);
 
 		$this->assertSame(expected: 1, actual: $this->finds);
 
@@ -226,7 +230,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$this->stored->setObject(['title' => 'Oud']);
 		$run = $this->checkedRun();
 
-		$baseline = $this->call(method: 'storedDataForWriteRules', arguments: [['title' => 'Nieuw'], $run->uuid, $run->stored]);
+		$baseline = $this->call(method: 'storedDataForWriteRules', arguments: [['title' => 'Nieuw'], new WriteTarget(uuid: $run->uuid, stored: $run->stored)]);
 		$existing = $this->call(method: 'storedInContextOrNull', arguments: [$run->uuid, $run->stored]);
 
 		$this->assertSame(expected: 'Oud', actual: $baseline['title']);
@@ -243,7 +247,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	public function testTheWriteRulesLookTheRowUpWithoutOne(): void {
 		$this->stored->setObject(['title' => 'Oud']);
 
-		$baseline = $this->call(method: 'storedDataForWriteRules', arguments: [['title' => 'Nieuw'], $this->stored->getUuid(), null]);
+		$baseline = $this->call(method: 'storedDataForWriteRules', arguments: [['title' => 'Nieuw'], new WriteTarget(uuid: $this->stored->getUuid())]);
 
 		$this->assertSame(expected: 'Oud', actual: $baseline['title']);
 		$this->assertSame(expected: 1, actual: $this->finds);
@@ -302,7 +306,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeleteHandlerIsHandedTheRow(): void {
-		$deletion = $this->call(method: 'deletionRequest', arguments: [$this->deleteRequest(), false, $this->stored]);
+		$deletion = $this->call(method: 'deletionRequest', arguments: [$this->deleteRequest(), new DeleteHandOver(permanent: false, found: $this->stored)]);
 
 		$this->assertSame(expected: $this->stored, actual: $deletion->options->preResolved);
 

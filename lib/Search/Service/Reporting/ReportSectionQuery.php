@@ -154,16 +154,39 @@ class ReportSectionQuery {
 			return $this->pivotData(request: ['source' => $source, 'section' => $section, 'filter' => $filter]);
 		}
 
-		$grouped = new ReportGroupedSection(
-			run: fn (AggregationQuery $query): array => $this->run(source: $source, query: $query),
-			products: $this->groupedProducts(source: $source)
-		);
+		$grouped = $this->groupedSection(source: $source);
 		if ($grouped->applies(section: $section) === true) {
 			return $grouped->data(section: $section, filter: $filter);
 		}
 
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
 	}//end periodData()
+
+	/**
+	 * The grouped-section reader of a source, run and read with the caller's rights.
+	 *
+	 * Its calculated columns read the SUMPRODUCT per group through the per-object reader;
+	 * without one wired, they have no products.
+	 *
+	 * @param ReportSectionSource $source Where the section counts.
+	 *
+	 * @return ReportGroupedSection
+	 */
+	private function groupedSection(ReportSectionSource $source): ReportGroupedSection {
+		$objects  = $this->objects;
+		$products = null;
+		if ($objects !== null) {
+			$products = static fn (array $factors, array $filter, string $groupBy): array => $objects->productsByGroup(
+				source: $source,
+				call: ['filter' => $filter, 'args' => ['factors' => $factors], 'groupBy' => $groupBy]
+			);
+		}
+
+		return new ReportGroupedSection(
+			run: fn (AggregationQuery $query): array => $this->run(source: $source, query: $query),
+			products: $products
+		);
+	}//end groupedSection()
 
 	/**
 	 * A pivot section: through the relation reader when its rows group by a relation path, else through the runner.
@@ -393,28 +416,6 @@ class ReportSectionQuery {
 
 		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
 	}//end metricData()
-
-	/**
-	 * The SUMPRODUCT per group of a grouped section's calculated columns, read with the caller's rights.
-	 *
-	 * @param ReportSectionSource $source Where the section counts.
-	 *
-	 * @return \Closure|null `fn(array $factors, array $filter, string $groupBy): array<string, float>`; null when no per-object reader is wired.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
-	 */
-	private function groupedProducts(ReportSectionSource $source): ?\Closure {
-		$objects = $this->objects;
-		if ($objects === null) {
-			return null;
-		}
-
-		return static fn (array $factors, array $filter, string $groupBy): array => $objects->productsByGroup(
-			source: $source,
-			call: ['filter' => $filter, 'args' => ['factors' => $factors]],
-			groupBy: $groupBy
-		);
-	}//end groupedProducts()
 
 	/**
 	 * A calculated metric per value of `groupBy`, each aggregation run once, grouped, with the caller's rights.

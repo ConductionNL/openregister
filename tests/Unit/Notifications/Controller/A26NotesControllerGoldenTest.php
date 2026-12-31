@@ -70,14 +70,6 @@ use OCA\OpenRegister\Notifications\Service\NoteVisibilityMove;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\NoteVisibilityMove::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\NoteRewrite::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class A26NotesControllerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/a26-notes-controller-golden.json';

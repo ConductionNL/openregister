@@ -41,6 +41,8 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Db\CalendarLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkedEventMerge::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarVeventReader::class)]
 class CalendarLinkServiceLinkedGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/calendar-link-service-linked-golden.json';

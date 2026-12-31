@@ -105,6 +105,18 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	public const STATUSES_BY_CHOICE = ['preference-off', 'coalesced', 'queued-digest', 'queued-quiet-hours'];
 
 	/**
+	 * The jobs whose runs are kept in the flow run history rather than in the run log.
+	 *
+	 * @var array<int, string>
+	 */
+	public const FLOW_RUN_JOBS = [
+		'OCA\\OpenRegister\\BackgroundJob\\FlowRunWorker',
+		'OCA\\OpenRegister\\BackgroundJob\\FlowScheduleWorker',
+		'OCA\\OpenRegister\\BackgroundJob\\FlowTimerWorker',
+		'OCA\\OpenRegister\\BackgroundJob\\FlowCalendarWorker',
+	];
+
+	/**
 	 * The job-list page the console reads.
 	 *
 	 * An instance carries tens of registered jobs, not thousands, and a
@@ -293,6 +305,23 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	}//end notificationsPane()
 
 	/**
+	 * Where a job's runs are kept when that is not the run log.
+	 *
+	 * @param string $class The job class.
+	 *
+	 * @return string|null The place, or null for the run log.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 */
+	private function recordedIn(string $class): ?string {
+		if (in_array($class, self::FLOW_RUN_JOBS, true) === true) {
+			return 'flow-runs';
+		}
+
+		return null;
+	}//end recordedIn()
+
+	/**
 	 * The rule pane: runs by verdict, and the rules holding an error.
 	 *
 	 * @param DateTime $since The start of the window.
@@ -479,12 +508,26 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
 	private function inventoryRow(?array $row, IJob $job): array {
-		$class = $job::class;
 		if ($row !== null) {
 			$row['queued'] = ((int)$row['queued'] + 1);
 			$row['lastRun'] = max((int)$row['lastRun'], $job->getLastRun());
 			return $row;
 		}
+
+		return $this->firstInventoryRow(job: $job);
+	}//end inventoryRow()
+
+	/**
+	 * The inventory row of the first queued job of a class.
+	 *
+	 * @param IJob $job The queued job.
+	 *
+	 * @return array<string, mixed> The row.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 */
+	private function firstInventoryRow(IJob $job): array {
+		$class = $job::class;
 
 		return [
 			'class' => $class,
@@ -492,8 +535,9 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 			'queued' => 1,
 			'lastRun' => $job->getLastRun(),
 			'observed' => $this->isObserved(class: $class),
+			'recordedIn' => $this->recordedIn(class: $class),
 		];
-	}//end inventoryRow()
+	}//end firstInventoryRow()
 
 	/**
 	 * Does this job leave a run row behind.
@@ -515,7 +559,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 		// more than it does, so it is observed without implementing RecordsItsRuns. Every other
 		// observed job is recognised by that interface rather than by being named here: a
 		// hand-kept list of what a monitor watches is exactly how a job goes missing from it.
-		if (in_array($class, $this->runs->observedJobs(), true) === true) {
+		if (in_array($class, $this->runs->observedJobs(), true) === true || in_array($class, self::FLOW_RUN_JOBS, true) === true) {
 			return true;
 		}
 
