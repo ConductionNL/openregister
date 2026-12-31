@@ -179,9 +179,10 @@ class Version1Date20261228120000 extends TargetedMigrationStep {
 			return;
 		}
 
+		// The table lists Column objects (a list, not a map keyed by name): ask each for its name.
 		$columns = array_map(
-			static fn (string $name): string => '`'.$name.'`',
-			array_keys($schema->getTable(self::OLD_TABLE)->getColumns())
+			static fn (object $column): string => '`'.$column->getName().'`',
+			array_values($schema->getTable(self::OLD_TABLE)->getColumns())
 		);
 		$list    = implode(', ', $columns);
 
