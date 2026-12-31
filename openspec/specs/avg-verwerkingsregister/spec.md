@@ -471,6 +471,7 @@ In multi-tenant deployments, personal data and the verwerkingsregister MUST be s
 - **THEN** only verwerkingsactiviteiten belonging to `Gemeente Utrecht` MUST be returned
 - **AND** the MagicMapper's organisation filter (existing RBAC) MUST enforce this isolation at the query level
 - **AND** cross-organisation data access attempts MUST be logged as security events
+- @e2e exclude covered in part by Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testIndexIsTenantScoped (phpunit: a member of one organisation lists only that organisation's activities, a caller without an organisation lists none, an administrator lists all). Not asserted: the filter running in the MagicMapper query (the controller filters the activities it read through the visibility service), and a security event for a cross-organisation attempt, which is not logged
 
 #### Scenario: Data subject request scoped to organisation
 - **GIVEN** person with BSN `123456789` has data in both `Gemeente Utrecht` and `Gemeente Amersfoort`
