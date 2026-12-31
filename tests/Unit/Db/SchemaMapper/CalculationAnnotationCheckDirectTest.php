@@ -112,15 +112,15 @@ class CalculationAnnotationCheckDirectTest extends TestCase
 
         $refusal = null;
         try {
-            $check->check($this->schema(['b' => ['type' => 'number', 'calculation' => ['type' => 'number', 'expression' => ['frobnicate' => [1]]]]], []));
+            $check->check(schema: $this->schema(properties: ['b' => ['type' => 'number', 'calculation' => ['type' => 'number', 'expression' => ['frobnicate' => [1]]]]], configuration: []));
         } catch (CalculationDeclarationException $e) {
             $refusal = $e;
         }
 
-        self::assertNotNull($refusal, 'an unknown operator must refuse the save');
-        self::assertStringContainsString('unknown operator "frobnicate"', $refusal->getMessage());
-        self::assertSame('calculation-unknown-op', $refusal->getErrors()[0]['code']);
-        self::assertInstanceOf(DeclarationRefusalInterface::class, $refusal);
+        self::assertNotNull(actual: $refusal, message: 'an unknown operator must refuse the save');
+        self::assertStringContainsString(needle: 'unknown operator "frobnicate"', haystack: $refusal->getMessage());
+        self::assertSame(expected: 'calculation-unknown-op', actual: $refusal->getErrors()[0]['code']);
+        self::assertInstanceOf(expected: DeclarationRefusalInterface::class, actual: $refusal);
     }//end testAnUnknownOperatorRefusesTheSaveNamingIt()
 
     /**
