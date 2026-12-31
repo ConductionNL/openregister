@@ -137,6 +137,7 @@ When a JSON schema property declares `referenceType: <integration-id>`, frontend
 - **WHEN** user B invokes `SharesProvider::list()` against the same object
 - **THEN** the row MUST NOT appear in the response
 - **AND** `requiresPermission()` MUST return `null`
+- @e2e exclude a provider list with no screen of its own; asserted by phpunit:Service\Integration\Providers\SharesProviderTest::testAShareVisibleOnlyToOneUserIsNotListedForAnother (a share alice made is listed for alice and not for carol, and `requiresPermission()` is null)
 
 ---
 
