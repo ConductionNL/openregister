@@ -2282,3 +2282,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T05:47:27Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T06:05:12Z cc-7 end ConductionNL/integriq#5385 ran the github-issues collection on PostgreSQL: inbound still fails (no_edge_to_status, written.caseType empty); 11 reviews posted
 - 2026-12-31T06:05:12Z cc-7 run-end 43m reason:other: 45 minutes used stories:ConductionNL/integriq#5385
+- 2026-12-31T06:05:24Z cc-8 end ConductionNL/integriq#5385 ran the GitHub issues collection on a fresh PostgreSQL stack: 57/80 pass, G.30 still no_edge_to_status, lead (status name lookup across case types) posted; reviewed and approved shillinq#5315, hermiq#3198; integriq#6128 review post refused by auto mode, unclaimed
+- 2026-12-31T06:05:24Z cc-8 run-end 42m reason:other: review queue empty, story progress posted and next run continues it stories:ConductionNL/integriq#5385,ConductionNL/.github#1185
