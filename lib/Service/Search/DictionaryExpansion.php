@@ -48,12 +48,14 @@ final class DictionaryExpansion implements JsonSerializable {
 	 * @param string              $original  The term as typed.
 	 * @param string[]            $added     Synonyms the dictionary added.
 	 * @param DictionaryStopwords $stopwords Stopwords dropped, and whether the original stood regardless.
+	 * @param string[]            $capped    Words that lost synonyms to the per-group or per-query cap.
 	 */
 	private function __construct(
 		private readonly string $term,
 		private readonly string $original,
 		private readonly array $added,
 		private readonly DictionaryStopwords $stopwords,
+		private readonly array $capped=[],
 	) {
 	}//end __construct()
 
@@ -77,13 +79,20 @@ final class DictionaryExpansion implements JsonSerializable {
 	 * @param string   $original The term as typed.
 	 * @param string[] $added    Synonyms added.
 	 * @param string[] $removed  Stopwords dropped.
+	 * @param string[] $capped   Words that lost synonyms to a cap.
 	 *
 	 * @return self The expansion.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public static function expanded(string $term, string $original, array $added, array $removed): self {
-		return new self(term: $term, original: $original, added: $added, stopwords: new DictionaryStopwords(removed: $removed));
+	public static function expanded(string $term, string $original, array $added, array $removed, array $capped=[]): self {
+		return new self(
+			term: $term,
+			original: $original,
+			added: $added,
+			stopwords: new DictionaryStopwords(removed: $removed),
+			capped: $capped
+		);
 	}//end expanded()
 
 	/**
@@ -156,10 +165,15 @@ final class DictionaryExpansion implements JsonSerializable {
 	 * A term nothing happened to says nothing: an `@self.dictionary` block on
 	 * every search would be noise on the many to serve the few.
 	 *
-	 * @return bool True when the dictionary did something.
+	 * @return bool True when the dictionary did something, or a cap cut it short.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function isReportable(): bool {
-		return ($this->changed() === true || $this->stopwords->removed !== [] || $this->stopwords->kept === true);
+		return ($this->changed() === true
+			|| $this->stopwords->removed !== []
+			|| $this->stopwords->kept === true
+			|| $this->capped !== []);
 	}//end isReportable()
 
 	/**
@@ -179,6 +193,9 @@ final class DictionaryExpansion implements JsonSerializable {
 			// Says WHY nothing was removed from a term made only of stopwords,
 			// which otherwise looks like a dictionary that did not load.
 			'keptBecauseRemovalWouldEmptyIt' => $this->stopwords->kept,
+			// Words whose synonyms a cap cut short, so the reader knows the
+			// results may miss matches the dictionary would otherwise find.
+			'capped' => $this->capped,
 		];
 	}//end jsonSerialize()
 }//end class

@@ -164,13 +164,14 @@ final class SearchDictionary {
 			return DictionaryExpansion::stopwordsWouldEmptyIt(term: $term, removed: $removed);
 		}
 
-		[$pieces, $added] = $this->expandWords(words: $kept, caps: $caps);
+		[$pieces, $added, $capped] = $this->expandWords(words: $kept, caps: $caps);
 
 		return DictionaryExpansion::expanded(
 			term: implode(' ', $pieces),
 			original: $term,
 			added: $added,
-			removed: $removed
+			removed: $removed,
+			capped: $capped
 		);
 	}//end expand()
 
@@ -202,22 +203,32 @@ final class SearchDictionary {
 	 * @param string[]   $words The kept words.
 	 * @param SynonymCaps $caps  Most synonyms added per word and across the whole term.
 	 *
-	 * @return array{0: list<string>, 1: list<string>} The pieces of the term and the synonyms added.
+	 * A word is capped when a cap left out some of its synonyms. A cap of zero
+	 * turns expansion off rather than capping it, so it caps nothing.
+	 *
+	 * @return array{0: list<string>, 1: list<string>, 2: list<string>} The pieces of the term, the synonyms added and the capped words.
 	 */
 	private function expandWords(array $words, SynonymCaps $caps): array {
 		$added = [];
+		$capped = [];
 		$budget = max(0, $caps->perQuery);
+		$expansionOn = ($caps->perGroup > 0 && $caps->perQuery > 0);
 		$pieces = [];
 		foreach ($words as $word) {
-			$synonyms = array_slice($this->synonymsFor(word: $word), 0, max(0, $caps->perGroup));
+			$all = $this->synonymsFor(word: $word);
+			$synonyms = array_slice($all, 0, max(0, $caps->perGroup));
 			$synonyms = array_slice($synonyms, 0, $budget);
 			$budget -= count($synonyms);
+
+			if ($expansionOn === true && count($synonyms) < count($all)) {
+				$capped[] = $word;
+			}
 
 			$pieces[] = $this->piece(word: $word, synonyms: $synonyms);
 			$added = array_merge($added, $synonyms);
 		}
 
-		return [$pieces, $added];
+		return [$pieces, $added, $capped];
 	}//end expandWords()
 
 	/**
