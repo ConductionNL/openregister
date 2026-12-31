@@ -25,6 +25,7 @@ than by fit.
 #### Scenario: An integration is not forced to change model
 - **WHEN** an integration needs synchronisation, a file write and a mapping
 - **THEN** all three are available as flow nodes, and the integration does not have to be rebuilt as an endpoint rule chain.
+- @e2e exclude a node catalogue with no screen of its own; asserted by phpunit:Service\Flow\FlowRuleParityIntegrationNodesTest::testSynchronisationFileWriteAndMappingAreAllFlowNodes (OpenRegister's write-file and map steps and a synchronisation step another app contributes through RegisterFlowNodesEvent all resolve from the node registry)
 
 ### Requirement: Capabilities are contributed, not special-cased
 
