@@ -300,3 +300,4 @@ kept per group: giving it again replaces the group's entry.
 - **GIVEN** an organisation where group `records-service` holds the right on schema `old`
 - **WHEN** the app gives the group the right on schemas `private-note` and `review`
 - **THEN** the group has one entry, naming those two schemas
+- @e2e exclude code shipped with an app, not reachable over HTTP or from a screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Rbac\OrganisationSpecialRightsTest::testGiveStoresOneEntryPerGroupAndKeepsTheOthers (the group's entry on schema old is replaced by one entry naming the two new schemas, and another group's entry stays)
