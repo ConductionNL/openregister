@@ -2292,3 +2292,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T22:21:26Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T22:28:01Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T22:45:40Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T23:10:58Z cb-2 end ConductionNL/decidiq#3660 gate fixes pushed on PR 3674
+- 2026-12-31T23:10:58Z cb-2 run-end 44m reason:other: time used; 7 reviews posted (openregister 23305-23308, nextcloud-vue 3904 3905 3907), decidiq#3660 continued stories:ConductionNL/decidiq#3660
