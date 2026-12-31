@@ -144,6 +144,7 @@ class MagicMapperHeldRowUpdateTest extends TestCase {
 
 	protected function tearDown(): void {
 		EmptyPropertyClaim::consume(uuid: self::UUID);
+		\OCA\OpenRegister\Service\Object\DraftStatusPolicy::resetPromotions();
 		parent::tearDown();
 	}//end tearDown()
 
@@ -195,6 +196,18 @@ class MagicMapperHeldRowUpdateTest extends TestCase {
 		$this->assertFalse(EmptyPropertyClaim::isHeld(uuid: self::UUID), 'The update after the find consumed the claim.');
 	}//end testAClaimOnAnEmptyPropertyKeepsTheFind()
 
+	public function testAWriteThatLeavesDraftKeepsTheFindAndItsStatusGuard(): void {
+		$this->markLeavingDraft();
+		$mapper = $this->makeMapper();
+
+		$this->save(mapper: $mapper, write: $this->write(storedLiveUuid: self::UUID));
+
+		$this->assertSame(1, $this->finds);
+		$this->assertFalse($this->logged(needle: 'isNull(_deleted)'), 'The held-row shortcut is not taken.');
+		$this->assertTrue($this->logged(needle: 'eq(_status'), 'The update only changes a row that is still a draft.');
+		$this->assertFalse(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::isLeaving(uuid: self::UUID), 'The update after the find consumed the promotion.');
+	}//end testAWriteThatLeavesDraftKeepsTheFindAndItsStatusGuard()
+
 	public function testAnIdentifierClaimKeepsTheFindAndItsRefusal(): void {
 		$mapper = $this->makeMapper();
 		$write  = $this->write(storedLiveUuid: self::UUID);
@@ -243,7 +256,22 @@ class MagicMapperHeldRowUpdateTest extends TestCase {
 		$this->assertFalse(EmptyPropertyClaim::isHeld(uuid: self::UUID));
 
 		$this->assertFalse(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::isLeaving(uuid: self::UUID));
+		$this->markLeavingDraft();
+		$this->assertTrue(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::isLeaving(uuid: self::UUID));
+		$this->assertTrue(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::isLeaving(uuid: self::UUID));
+		$this->assertTrue(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::consumeLeaving(uuid: self::UUID));
+		$this->assertFalse(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::isLeaving(uuid: self::UUID));
 	}//end testThePeeksDoNotForget()
+
+	/**
+	 * Mark the object's next write as the one that leaves draft, as a granted promotion does.
+	 *
+	 * @return void
+	 */
+	private function markLeavingDraft(): void {
+		$leaving = new \ReflectionProperty(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class, 'leaving');
+		$leaving->setValue(null, [self::UUID => true]);
+	}//end markLeavingDraft()
 
 	private function table(): RegisterSchema {
 		$register = new Register();
