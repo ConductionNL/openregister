@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-file-added-event/tasks.md#task-1.2
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);

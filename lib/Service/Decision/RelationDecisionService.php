@@ -137,7 +137,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 *
 	 * @return array<string, mixed> The fields, with the policy's decision and ground filled in.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	private function withCapacityRule(array $body): array {
 		$capacity = ($body['capacity'] ?? null);
@@ -334,7 +334,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 *
 	 * @throws DecisionOwnedException When the change releases an always match without the right or a reason.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.3
+	 * @spec openspec/specs/redaction-policy/spec.md
 	 */
 	private function assertMayOverridePolicy(DecisionRun $run, GivenDecision $given): void {
 		$alwaysMatches = $this->guards->alwaysMatches;

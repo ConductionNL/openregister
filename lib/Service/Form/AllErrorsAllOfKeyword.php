@@ -69,14 +69,9 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 		}
 
 		ksort($errors);
-		return new ValidationError(
-			keyword: 'allOf',
-			schema: $schema,
-			data: (new ContextDataInfo())->of(context: $context),
-			message: 'The data should match all schemas',
-			args: [],
-			subErrors: array_values($errors)
-		);
+		$message = 'The data should match all schemas';
+		$data    = (new ContextDataInfo())->of(context: $context);
+		return new ValidationError(keyword: 'allOf', schema: $schema, data: $data, message: $message, args: [], subErrors: array_values($errors));
 	}//end validate()
 
 	/**
