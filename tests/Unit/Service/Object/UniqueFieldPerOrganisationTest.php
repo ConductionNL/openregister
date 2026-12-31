@@ -60,6 +60,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class UniqueFieldPerOrganisationTest extends TestCase {
 
 	private const CALLER_ORG = 'org-a';

@@ -47,6 +47,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ChatMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ChatPlatform::class)]
 #[CoversClass(ChatController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Chat\ChatFeedbackWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Chat\OrganisationChatStats::class)]
 final class ChatControllerAnonymousTest extends TestCase {
 
 	public function testControllerIsConstructibleForAnAnonymousRequest(): void {

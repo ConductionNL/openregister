@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowState::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ObjectAction\SecretCopies::class)]
 final class FlowStoredContextTest extends TestCase {
 
 	/**
