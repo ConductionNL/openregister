@@ -294,3 +294,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:59:52Z cc-3 end ConductionNL/shillinq#5113 PR #5184 one calc-layer scenario proven
 - 2026-12-30T14:59:52Z cc-3 run-end 20m reason:other: tool refusals and safety checks slowed the run; one coverage slice shipped stories:ConductionNL/shillinq#5113
+2026-12-31T06:54:57Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
