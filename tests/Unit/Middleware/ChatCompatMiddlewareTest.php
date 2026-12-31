@@ -31,13 +31,13 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\ChatCompatMiddleware
- * @uses \OCA\OpenRegister\Middleware\Exception\ChatProxiedResponseException
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\ChatCompatMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Exception\ChatProxiedResponseException::class)]
 class ChatCompatMiddlewareTest extends TestCase {
 
 	/**

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SaveObject;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -33,9 +34,8 @@ use ReflectionClass;
  * anything, because the fallback only fires on an empty organisation and would
  * already have filled it. So the order is asserted on the source of the two
  * methods, which is where that mistake would live.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SaveObjectOrganisationFromPropertyWiringTest extends TestCase {
 
 	/**
@@ -59,12 +59,14 @@ class SaveObjectOrganisationFromPropertyWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateAppliesTheDeclarationBeforeTheFallback(): void {
-		$source = $this->sourceOf(method: 'prepareObjectForCreation');
+		// The creation hands the owner and organisation steps to attributeNewObject().
+		$this->assertStringContainsString('attributeNewObject(', $this->sourceOf(method: 'prepareObjectForCreation'));
+		$source = $this->sourceOf(method: 'attributeNewObject');
 		$applied = strpos($source, 'organisationFromProperty()->apply(');
 		// The trusted-organisation override and the active-organisation fallback live in applyNewObjectOrganisation().
 		$fallback = strpos($source, 'applyNewObjectOrganisation(');
 
-		$this->assertIsInt($applied, 'prepareObjectForCreation() does not apply the declaration.');
+		$this->assertIsInt($applied, 'attributeNewObject() does not apply the declaration.');
 		$this->assertIsInt($fallback, 'The active-organisation fallback moved; this test must follow it.');
 		$this->assertLessThan($fallback, $applied);
 	}//end testCreateAppliesTheDeclarationBeforeTheFallback()

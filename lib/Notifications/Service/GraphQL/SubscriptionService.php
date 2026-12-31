@@ -126,12 +126,7 @@ class SubscriptionService {
 		$event = [
 			'action' => $action,
 			'timestamp' => time(),
-			'object' => [
-				'uuid' => $object->getUuid(),
-				'register' => $object->getRegister(),
-				'schema' => $object->getSchema(),
-				'owner' => $object->getOwner(),
-			],
+			'object' => self::objectHeader(object: $object),
 		];
 
 		// Include object data for create/update (not for delete).
@@ -141,6 +136,22 @@ class SubscriptionService {
 
 		return $event;
 	}//end eventBody()
+
+	/**
+	 * The identifying fields of an object in a buffered event.
+	 *
+	 * @param ObjectEntity $object The affected object.
+	 *
+	 * @return array<string, mixed> Its uuid, register, schema and owner.
+	 */
+	private static function objectHeader(ObjectEntity $object): array {
+		return [
+			'uuid' => $object->getUuid(),
+			'register' => $object->getRegister(),
+			'schema' => $object->getSchema(),
+			'owner' => $object->getOwner(),
+		];
+	}//end objectHeader()
 
 	/**
 	 * The next event sequence number, counted atomically in APCu.

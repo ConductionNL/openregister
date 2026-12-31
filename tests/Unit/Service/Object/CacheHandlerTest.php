@@ -678,7 +678,7 @@ class CacheHandlerTest extends TestCase {
 		// Miss (unknown uuid, DB will fail).
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new Exception('Not found'));
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willThrowException(new Exception('Not found'));
 		$this->nameDistributedCache->method('get')
 			->willReturn(null);
@@ -1164,7 +1164,7 @@ class CacheHandlerTest extends TestCase {
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new Exception('Not found'));
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willThrowException(new Exception('Not found'));
 
 		// Return null from distributed cache.
@@ -1213,7 +1213,7 @@ class CacheHandlerTest extends TestCase {
 		// Falls through to DB lookup.
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new Exception('Not found'));
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willThrowException(new Exception('Not found'));
 
 		$this->logger->expects($this->atLeastOnce())
@@ -1241,7 +1241,7 @@ class CacheHandlerTest extends TestCase {
 	}
 
 	/**
-	 * Test getSingleObjectName finds object via findAcrossAllSources.
+	 * Test getSingleObjectName finds object via findAcross.
 	 *
 	 * @return void
 	 */
@@ -1254,7 +1254,7 @@ class CacheHandlerTest extends TestCase {
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new Exception('Not found'));
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn(['object' => $entity]);
 
 		$result = $this->handler->getSingleObjectName('obj-uuid-1');
@@ -1275,7 +1275,7 @@ class CacheHandlerTest extends TestCase {
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new Exception('Not found'));
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn(['object' => $entity]);
 
 		$result = $this->handler->getSingleObjectName('obj-uuid-2');
@@ -1295,7 +1295,7 @@ class CacheHandlerTest extends TestCase {
 		$this->handler->setObjectName(42, 'Name for 42', source: '1:1');
 
 		$this->organisationMapper->method('findByUuid')->willThrowException(new Exception('Not found'));
-		$this->objectMapper->method('findAcrossAllSources')->willThrowException(new Exception('Not found'));
+		$this->objectMapper->method('findAcross')->willThrowException(new Exception('Not found'));
 
 		$this->assertNull($this->handler->getSingleObjectName(42));
 	}
@@ -1358,7 +1358,7 @@ class CacheHandlerTest extends TestCase {
 	}
 
 	/**
-	 * Test getSingleObjectName with findAcrossAllSources returning null object.
+	 * Test getSingleObjectName with findAcross returning null object.
 	 *
 	 * @return void
 	 */
@@ -1368,7 +1368,7 @@ class CacheHandlerTest extends TestCase {
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new Exception('Not found'));
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn(['object' => null]);
 
 		$result = $this->handler->getSingleObjectName('uuid-null-result');

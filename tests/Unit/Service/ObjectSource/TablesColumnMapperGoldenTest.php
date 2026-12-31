@@ -24,15 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 use OCA\OpenRegister\Service\ObjectSource\TablesColumnMapper;
 use OCA\OpenRegister\Service\ObjectSource\TablesRowProjection;
 use OCA\OpenRegister\Service\ObjectSource\TablesUuidDeriver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectSource\TablesColumnMapper
- * @uses \OCA\OpenRegister\Service\ObjectSource\TablesCell
- * @uses \OCA\OpenRegister\Service\ObjectSource\TablesRowProjection
- * @uses \OCA\OpenRegister\Service\ObjectSource\TablesUuidDeriver
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\TablesColumnMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TablesCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TablesRowProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\TablesUuidDeriver::class)]
 final class TablesColumnMapperGoldenTest extends TestCase {
 
 	/**

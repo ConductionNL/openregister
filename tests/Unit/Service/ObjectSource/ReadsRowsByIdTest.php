@@ -28,6 +28,8 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectSource\ReadsRowsById;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -63,15 +65,13 @@ final class FixedRowsSource {
 	}//end readRows()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectSource\ReadsRowsById
- * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
- * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversTrait(\OCA\OpenRegister\Service\ObjectSource\ReadsRowsById::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ReadsRowsByIdTest extends TestCase {
 
 	/**

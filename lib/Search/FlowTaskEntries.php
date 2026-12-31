@@ -49,6 +49,17 @@ final class FlowTaskEntries {
 	}//end __construct()
 
 	/**
+	 * The heading Nextcloud search shows above these results.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 */
+	public function heading(): string {
+		return $this->l10n->t('Tasks');
+	}//end heading()
+
+	/**
 	 * One result: the title, `{state} · due {date} · {subject}` and the task page.
 	 *
 	 * @param array<string, mixed> $row  An inbox row.

@@ -1,10 +1,11 @@
-/**
+/*!
  * WhenNearViewport renders its content once the box nears the viewport,
  * looked at only after the page has loaded.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import WhenNearViewport from './WhenNearViewport.vue'
 

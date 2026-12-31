@@ -30,16 +30,15 @@ use OCA\OpenRegister\Service\File\ImageRegion;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWords;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\OcrWords
- * @covers \OCA\OpenRegister\Service\File\ImageRegion
- * @covers \OCA\OpenRegister\Service\File\ImageDetection
- * @covers \OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry
- * @covers \OCA\OpenRegister\Service\File\ImageRegionNotBurnableException
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\OcrWords::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageRegion::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageDetection::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageRegionNotBurnableException::class)]
 final class ImageSeamValuesTest extends TestCase {
 
 	public function testWordsAreNormalisedAndAPageIsOptional(): void {

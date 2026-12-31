@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use Closure;
-use DateTime;
 use OCA\OpenRegister\Controller\Support\GdprRegisterAccess;
 use OCA\OpenRegister\Controller\Support\GdprRegisterReplies;
 use OCA\OpenRegister\Controller\Support\GdprRequestParams;
@@ -37,7 +36,7 @@ use OCP\IRequest;
 use Throwable;
 
 /**
- * Read, administer and report on the purposes a read may be made under.
+ * Read and administer the purposes a read may be made under.
  *
  * Reading the list is open to any authenticated caller, because a client that
  * cannot see the purposes cannot name one, and a refusal that offers codes the
@@ -230,43 +229,6 @@ class ProcessingPurposeController extends Controller {
 	}//end destroy()
 
 	/**
-	 * GET /api/avg/purposes/report — how many entries ran under each purpose.
-	 *
-	 * Optional query parameters `from` and `to`, ISO 8601.
-	 *
-	 * Unattributed rows are reported under `null` rather than dropped. A report
-	 * that silently omits the reads nobody declared a purpose for is a report
-	 * that says doelbinding is complete when it is not.
-	 *
-	 * Admin-only at the framework level (no @NoAdminRequired), with the body
-	 * check as defence-in-depth: the counts cover every entry of the trail,
-	 * whichever organisation it belongs to.
-	 *
-	 * @return JSONResponse The counts, or the refusal.
-	 *
-	 * @NoCSRFRequired
-	 *
-	 * @spec openspec/specs/verwerkingsregister-api/spec.md#requirement-the-instance-wide-audit-reads-are-admin-only
-	 */
-	public function report(): JSONResponse {
-		if ($this->access->user() === null) {
-			return $this->replies->unauthorized();
-		}
-
-		if ($this->access->isAdmin() === false) {
-			return $this->replies->forbidden(
-				message: 'The purpose report counts the whole trail and requires the admin group'
-			);
-		}
-
-		$counts = $this->services->auditTrail->countByPurpose(from: $this->dateParam(key: 'from'), to: $this->dateParam(key: 'to'));
-
-		return new JSONResponse(
-			data: ['counts' => $counts, 'total' => array_sum($counts), 'unattributed' => ($counts['null'] ?? 0)]
-		);
-	}//end report()
-
-	/**
 	 * The refusal for a code a new purpose may not take, or null.
 	 *
 	 * @param string $code The trimmed code.
@@ -341,7 +303,7 @@ class ProcessingPurposeController extends Controller {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ProcessingPurpose::isValidStatus is the
-	 *   entity's own vocabulary check, the same shape Verwerkingsactiviteit uses.
+	 *   entity's own vocabulary check, the same shape ProcessingActivity uses.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
@@ -407,19 +369,6 @@ class ProcessingPurposeController extends Controller {
 
 		return $body;
 	}//end serialize()
-
-	/**
-	 * Read an optional ISO 8601 date parameter.
-	 *
-	 * @param string $key The parameter name.
-	 *
-	 * @return DateTime|null The parsed date, or null when absent or unparseable.
-	 *
-	 * @spec openspec/specs/verwerkingsregister-api/spec.md
-	 */
-	private function dateParam(string $key): ?DateTime {
-		return $this->params->date(value: $this->params->trimmed(key: $key));
-	}//end dateParam()
 
 	/**
 	 * The non-admin response.

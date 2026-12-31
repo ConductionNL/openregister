@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowTokenRouter;
@@ -48,7 +49,7 @@ final class CrashedSliceRecovery {
 	 * @param FlowStreamMapperInterface $streams The stream store.
 	 * @param FlowLocatorInterface      $flows   Resolves a run's flow definition.
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function __construct(
 		private readonly FlowRunMapperInterface $runs,
@@ -64,7 +65,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return bool True when this handled the claim, false when the reaper's usual path must.
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function recover(AbandonedFlowClaim $abandoned): bool {
 		$run = $this->runs->findByUuid(uuid: $abandoned->runUuid);
@@ -92,19 +93,14 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return CrashedSliceResume|null The decision.
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function decisionFor(FlowRun $run, string $transition): ?CrashedSliceResume {
 		if ($transition === '') {
 			return null;
 		}
 
-		try {
-			$flow = $this->flows->resolveFlow((string)$run->getFlowId());
-		} catch (Throwable $e) {
-			return null;
-		}
-
+		$flow = $this->flowOf(run: $run);
 		if ($flow === null) {
 			return null;
 		}
@@ -115,6 +111,21 @@ final class CrashedSliceRecovery {
 	}//end decisionFor()
 
 	/**
+	 * The run's flow, or null when it cannot be read.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return mixed The flow, or null.
+	 */
+	private function flowOf(FlowRun $run): mixed {
+		try {
+			return $this->flows->resolveFlow((string)$run->getFlowId());
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end flowOf()
+
+	/**
 	 * Park the stream again, due now, and re-arm the run.
 	 *
 	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
@@ -122,7 +133,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function park(AbandonedFlowClaim $abandoned, FlowRun $run): void {
 		$this->writeStream(abandoned: $abandoned, error: null);
@@ -141,7 +152,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function fail(AbandonedFlowClaim $abandoned, FlowRun $run): void {
 		$this->writeStream(abandoned: $abandoned, error: (string)$run->getError());
@@ -159,7 +170,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function writeStream(AbandonedFlowClaim $abandoned, ?string $error): void {
 		$stream = $this->streams->findByRunAndStream(runUuid: $abandoned->runUuid, streamId: $abandoned->branch);
@@ -167,15 +178,31 @@ final class CrashedSliceRecovery {
 			return;
 		}
 
-		$stream->setStatus(FlowRun::STATUS_FAILED);
-		$stream->setError($error);
-		$stream->setResumeAt(null);
+		self::markStream(stream: $stream, error: $error);
 		if ($error === null) {
-			$stream->setStatus(FlowRun::STATUS_SUSPENDED);
 			$stream->setResumeAt(clone $abandoned->now);
 		}
 
 		$stream->setUpdated($abandoned->now);
 		$this->streams->update($stream);
 	}//end writeStream()
+
+	/**
+	 * Set a stream failed with the error, or suspended when there is none.
+	 *
+	 * The caller sets the resume time of a suspended stream.
+	 *
+	 * @param FlowStream  $stream The stream row.
+	 * @param string|null $error  The crash reason, null to park it.
+	 *
+	 * @return void
+	 */
+	private static function markStream(FlowStream $stream, ?string $error): void {
+		$stream->setStatus(FlowRun::STATUS_FAILED);
+		$stream->setError($error);
+		$stream->setResumeAt(null);
+		if ($error === null) {
+			$stream->setStatus(FlowRun::STATUS_SUSPENDED);
+		}
+	}//end markStream()
 }//end class

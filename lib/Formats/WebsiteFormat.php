@@ -34,7 +34,7 @@ use Opis\JsonSchema\Format;
  * The same value enforces identically through the UI and the API, because both
  * reach this one format.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
  */
 final class WebsiteFormat implements Format {
 
@@ -54,7 +54,7 @@ final class WebsiteFormat implements Format {
 	 *
 	 * @return bool True when the value is a website.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
 	 */
 	#[\Override]
 	public function validate(mixed $data): bool {

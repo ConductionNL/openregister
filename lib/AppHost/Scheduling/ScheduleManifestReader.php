@@ -47,11 +47,7 @@ final class ScheduleManifestReader implements ScheduleManifestReaderInterface {
 	 */
 	#[\Override]
 	public function read(string $applicationId, array $manifest): array {
-		$parsed = ScheduleManifest::fromManifest(
-			applicationId: $applicationId,
-			manifest: $manifest,
-			cron: new CronScheduleEvaluator()
-		);
+		$parsed = ScheduleManifest::fromManifest(applicationId: $applicationId, manifest: $manifest);
 
 		return [
 			'schedules' => $parsed->schedules,

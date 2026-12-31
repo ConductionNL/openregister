@@ -67,16 +67,9 @@ trait TrailRetentionTrait {
 	 */
 	public function setExpiryDate(int $retentionMs): int {
 		try {
-			$retentionSeconds = intval($retentionMs / 1000);
+			$expiresExpression = $this->expiresExpression(retentionSeconds: intval($retentionMs / 1000));
 
 			$qb = $this->db->getQueryBuilder();
-
-			// DATE_ADD is MySQL/MariaDB only, so the interval is spelled per platform.
-			$expiresExpression = sprintf('DATE_ADD(created, INTERVAL %d SECOND)', $retentionSeconds);
-			if ($this->db->getDatabasePlatform() instanceof PostgreSQLPlatform) {
-				$expiresExpression = sprintf("created + INTERVAL '%d seconds'", $retentionSeconds);
-			}
-
 			$qb->update($this->getTableName())
 				->set('expires', $qb->createFunction($expiresExpression))
 				->where($qb->expr()->isNull('expires'));
@@ -86,6 +79,21 @@ trait TrailRetentionTrait {
 			$this->rethrowLogged(failure: 'set expiry dates for ' . self::TRAIL_NOUN . 's', exception: $e);
 		}
 	}//end setExpiryDate()
+
+	/**
+	 * The SQL for "created plus the retention", spelled for this platform: DATE_ADD is MySQL and MariaDB only.
+	 *
+	 * @param int $retentionSeconds The retention in seconds.
+	 *
+	 * @return string The expression.
+	 */
+	private function expiresExpression(int $retentionSeconds): string {
+		if ($this->db->getDatabasePlatform() instanceof PostgreSQLPlatform) {
+			return sprintf("created + INTERVAL '%d seconds'", $retentionSeconds);
+		}
+
+		return sprintf('DATE_ADD(created, INTERVAL %d SECOND)', $retentionSeconds);
+	}//end expiresExpression()
 
 	/**
 	 * Log a failed retention write as an error and throw it on.

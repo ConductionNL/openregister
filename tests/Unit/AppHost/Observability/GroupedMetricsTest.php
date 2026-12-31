@@ -29,7 +29,6 @@ use OCA\OpenRegister\AppHost\Observability\MetricsRuntime;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityManifest;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityProbes;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException;
-use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
 use OCA\OpenRegister\AppHost\Observability\Source\AppConfigMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\GroupedLabels;
 use OCA\OpenRegister\AppHost\Observability\Source\ObjectMetricSource;
@@ -37,26 +36,26 @@ use OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\TableMetricSource;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Observability\Source\GroupedLabels
- * @covers \OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource
- * @covers \OCA\OpenRegister\AppHost\Observability\MetricsEngine
- * @covers \OCA\OpenRegister\AppHost\Observability\MetricDescriptor
- * @uses \OCA\OpenRegister\AppHost\Observability\AppProviderResolver
- * @uses \OCA\OpenRegister\AppHost\Observability\DescriptorValue
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricSources
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricsRuntime
- * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityManifest
- * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityProbes
- * @uses \OCA\OpenRegister\AppHost\Observability\PrometheusRenderer
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\Source\GroupedLabels::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\MetricsEngine::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\MetricDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\AppProviderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\DescriptorValue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSources::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricsRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityProbes::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\PrometheusRenderer::class)]
 class GroupedMetricsTest extends TestCase {
 	public function testAnObjectFieldIsPublishedUnderItsMappedLabel(): void {
 		$samples = [['labels' => ['statusCode' => '200', 'method' => ''], 'value' => 4]];
@@ -146,7 +145,6 @@ class GroupedMetricsTest extends TestCase {
 		$config->method('getSystemValueString')->willReturn('34.0.0');
 		$engine = new MetricsEngine(
 			new MetricSources($this->createMock(ObjectMetricSource::class), $this->createMock(TableMetricSource::class), $this->createMock(AppConfigMetricSource::class), $provider),
-			new PrometheusRenderer(),
 			new MetricsRuntime($this->createMock(ManifestLoader::class), $cache, $config),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -159,5 +157,29 @@ class GroupedMetricsTest extends TestCase {
 		$out = $engine->render(new ObservabilityManifest('openconnector', new ObservabilityProbes([], $descriptors)));
 
 		$this->assertSame(1, substr_count($out, '# HELP openconnector_circuit_breaker_state '));
+	}
+
+	/**
+	 * A declared metric named like an implicit one is left out: the implicit `up` stands, once, with its own value.
+	 */
+	public function testADeclaredMetricNamedLikeAnImplicitOneIsLeftOut(): void {
+		$provider = $this->createMock(ProviderMetricSource::class);
+		$provider->method('collect')->willReturn([new MetricSample('up', 'gauge', 'Declared up', [['labels' => [], 'value' => 7]])]);
+		$cache = $this->createMock(ICacheFactory::class);
+		$cache->method('isAvailable')->willReturn(false);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValueString')->willReturn('34.0.0');
+		$engine = new MetricsEngine(
+			new MetricSources($this->createMock(ObjectMetricSource::class), $this->createMock(TableMetricSource::class), $this->createMock(AppConfigMetricSource::class), $provider),
+			new MetricsRuntime($this->createMock(ManifestLoader::class), $cache, $config),
+			$this->createMock(LoggerInterface::class)
+		);
+		$descriptors = [new MetricDescriptor('a', 'gauge', 'provider', ['kind' => 'provider'])];
+
+		$out = $engine->render(new ObservabilityManifest('openconnector', new ObservabilityProbes([], $descriptors)));
+
+		$this->assertSame(1, substr_count($out, '# HELP openconnector_up '));
+		$this->assertStringNotContainsString('Declared up', $out);
+		$this->assertStringNotContainsString('openconnector_up 7', $out);
 	}
 }

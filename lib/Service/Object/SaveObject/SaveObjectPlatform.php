@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
+use OCA\OpenRegister\Service\Object\RouteTemplateSource;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use OCP\IURLGenerator;
@@ -42,6 +43,7 @@ final class SaveObjectPlatform {
 	 * @param LoggerInterface   $logger          Logger.
 	 * @param ?IEventDispatcher $eventDispatcher Event dispatcher (reference events).
 	 * @param ?IDBConnection    $db              Connection a save that writes nested objects runs its transaction on.
+	 * @param ?RouteTemplateSource $routeTemplates Where the object URL template is kept between processes, and its scope.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
@@ -51,6 +53,7 @@ final class SaveObjectPlatform {
 		public readonly LoggerInterface $logger,
 		public readonly ?IEventDispatcher $eventDispatcher = null,
 		public readonly ?IDBConnection $db = null,
+		public readonly ?RouteTemplateSource $routeTemplates = null,
 	) {
 	}//end __construct()
 }//end class

@@ -31,13 +31,19 @@ namespace OCA\OpenRegister\Service\Flow;
  */
 final class FlowVersionGraphs {
 	/**
+	 * What to call the version that results. Stateless, so built here rather than injected.
+	 *
+	 * @var FlowSemanticVersion
+	 */
+	public readonly FlowSemanticVersion $semver;
+
+	/**
 	 * Bundle the graph collaborators.
 	 *
-	 * @param FlowDefinitionPin   $pin      Canonicalises and stores a graph by hash.
-	 * @param FlowLifecycleGuard  $guard    The preconditions on every transition.
-	 * @param FlowTriggerIndex    $triggers The derived trigger rows.
-	 * @param FlowSemanticVersion $semver   What to call the version that results.
-	 * @param FlowTriggerFieldsCheck|null $fields The publish check of watched trigger fields.
+	 * @param FlowDefinitionPin           $pin      Canonicalises and stores a graph by hash.
+	 * @param FlowLifecycleGuard          $guard    The preconditions on every transition.
+	 * @param FlowTriggerIndex            $triggers The derived trigger rows.
+	 * @param FlowTriggerFieldsCheck|null $fields   The publish check of watched trigger fields.
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
@@ -45,8 +51,8 @@ final class FlowVersionGraphs {
 		public readonly FlowDefinitionPin $pin,
 		public readonly FlowLifecycleGuard $guard,
 		public readonly FlowTriggerIndex $triggers,
-		public readonly FlowSemanticVersion $semver,
 		public readonly ?FlowTriggerFieldsCheck $fields=null,
 	) {
+		$this->semver = new FlowSemanticVersion();
 	}//end __construct()
 }//end class

@@ -24,8 +24,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * `excludeActor` is a boolean; anything else is refused when the schema is saved.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator
  */
 class NotificationAnnotationValidatorExcludeActorTest extends TestCase {
 

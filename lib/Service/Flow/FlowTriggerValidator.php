@@ -55,7 +55,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
-use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -78,11 +77,11 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 	public const CONFIG_DECLARED_BY = 'runAsDeclaredBy';
 
 	/**
-	 * Refuses or stamps each trigger's delegation.
+	 * Who saves the flow, and whether they may name the trigger's identity.
 	 *
-	 * @var FlowTriggerDelegationCheck
+	 * @var FlowTriggerDelegation
 	 */
-	private readonly FlowTriggerDelegationCheck $delegation;
+	private readonly FlowTriggerDelegation $delegation;
 
 	/**
 	 * Resolves a node as a trigger and lets it check its config.
@@ -106,7 +105,7 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->delegation = new FlowTriggerDelegationCheck(container: $container, logger: $logger);
+		$this->delegation = new FlowTriggerDelegation(container: $container, logger: $logger);
 		$this->nodes      = new FlowTriggerNodeCheck();
 	}//end __construct()
 
@@ -127,80 +126,69 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 	 */
 	#[\Override]
 	public function validate(Flow $flow): void {
-		// `getNodes()` is declared `array|null`, so the null-coalesce already
-		// guarantees an array — an is_array() guard here is dead by construction
-		// and PHPStan says so.
-		$nodes = ($flow->getNodes() ?? []);
-
 		// A webhook that answers its caller needs the run to finish inside the call.
 		FlowWebhookResponse::refuseOnAsync(flow: $flow);
 
+		$run = $this->runFor(flow: $flow);
+		if ($run !== null) {
+			$this->stampNodes(flow: $flow, run: $run);
+		}
+	}//end validate()
+
+	/**
+	 * The validation run for this save, or null when no node registry is available.
+	 *
+	 * Resolved ONCE for the whole flow. The identity performing the save is a
+	 * property of the request, not of a node, and reading it per node would
+	 * invite the impression that different nodes could be saved by different
+	 * people. A disabled flow never fires, so a schedule or webhook trigger on it
+	 * may leave `runAs` empty until an administrator names the account; switching
+	 * the flow on is a save like any other and validates in full.
+	 *
+	 * @param Flow $flow The flow being saved.
+	 *
+	 * @return FlowTriggerValidationRun|null The run, or null when there is nothing to validate against.
+	 */
+	private function runFor(Flow $flow): ?FlowTriggerValidationRun {
 		$registry = $this->registry();
 		if ($registry === null) {
-			return;
+			return null;
 		}
 
-		// Resolved ONCE for the whole flow. The identity performing the save is a
-		// property of the request, not of a node, and reading it per node would
-		// invite the impression that different nodes could be saved by different
-		// people.
-		// A disabled flow never fires, so a schedule or webhook trigger on it may leave
-		// `runAs` empty until an administrator names the account; switching
-		// the flow on is a save like any other and validates in full.
-		$run = new FlowTriggerValidationRun(
+		return new FlowTriggerValidationRun(
 			registry: $registry,
-			savedBy: $this->savingUid(),
+			savedBy: $this->delegation->savedBy(),
 			enabled: ($flow->getEnabled() === true)
 		);
+	}//end runFor()
 
+	/**
+	 * Validates every node and writes the nodes back when a trigger node was stamped.
+	 *
+	 * @param Flow                     $flow The flow being saved.
+	 * @param FlowTriggerValidationRun $run  The validation run for this save.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When a trigger node's configuration is refused.
+	 */
+	private function stampNodes(Flow $flow, FlowTriggerValidationRun $run): void {
+		// `getNodes()` is declared `array|null`, so the null-coalesce already
+		// guarantees an array: an is_array() guard here is dead by construction.
+		$nodes   = ($flow->getNodes() ?? []);
 		$stamped = false;
 		foreach ($nodes as $index => $node) {
 			$result = $this->validateNode(run: $run, node: $node);
 			if ($result !== null) {
 				$nodes[$index] = $result;
-				$stamped = true;
+				$stamped       = true;
 			}
 		}
 
 		if ($stamped === true) {
 			$flow->setNodes($nodes);
 		}
-
-	}//end validate()
-
-	/**
-	 * The uid performing this save, or null when nothing is.
-	 *
-	 * Null means CODE-INITIATED — a migration, a repair step, an installation
-	 * seed. Those run with no session at all, and there is no principal for a
-	 * grant to be checked against, so the delegation check does not apply to
-	 * them. That is not a hole to be closed by falling back to the flow's owner:
-	 * `flow.owner` says who may edit the definition, and treating it as the
-	 * saver would let a code path assert a grant on behalf of a person who is
-	 * not present and did not ask.
-	 *
-	 * @return string|null The saving uid, or null when code-initiated.
-	 *
-	 * @spec openspec/specs/delegation-grants/spec.md
-	 */
-	private function savingUid(): ?string {
-		try {
-			$session = $this->container->get(IUserSession::class);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (($session instanceof IUserSession) === false) {
-			return null;
-		}
-
-		$user = $session->getUser();
-		if ($user === null) {
-			return null;
-		}
-
-		return $user->getUID();
-	}//end savingUid()
+	}//end stampNodes()
 
 	/**
 	 * Ask one node to reject its config, when it is a trigger this instance knows.
@@ -226,7 +214,7 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 			return null;
 		}
 
-		return $this->stampedNode(node: $node, stamped: $this->delegation->validateDelegation(config: $config, savedBy: $run->savedBy));
+		return $this->stampedNode(node: $node, stamped: $this->delegation->stamp(config: $config, savedBy: $run->savedBy));
 	}//end validateNode()
 
 	/**

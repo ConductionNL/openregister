@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use InvalidArgumentException;
+
 /**
  * The section, its resolved source and the period, carried together so a
  * section's reader takes one value instead of three.
@@ -51,6 +53,21 @@ final class ReportSectionRun {
 	public function type(): string {
 		return (string)($this->section['type'] ?? 'grouped');
 	}//end type()
+
+	/**
+	 * Refuse a section over stored objects that asks for an entry list, which only the audit trail has.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section lists entries.
+	 *
+	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-audit-trail-entries
+	 */
+	public function assertCountsObjects(): void {
+		if ($this->type() === 'entries') {
+			throw new InvalidArgumentException('Only a section over the audit trail can list entries');
+		}
+	}//end assertCountsObjects()
 
 	/**
 	 * The interval of a series section, `month` when it names none.

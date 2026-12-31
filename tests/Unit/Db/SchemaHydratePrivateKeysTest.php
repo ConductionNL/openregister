@@ -24,18 +24,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A schema body key naming a private property or the entity's internal state
  * is dropped by hydrate() instead of throwing an uncaught Error.
- *
- * @covers \OCA\OpenRegister\Db\Schema
- *
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses \OCA\OpenRegister\Db\Schema\AuthorizationCheckState
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationCheckState::class)]
 class SchemaHydratePrivateKeysTest extends TestCase {
 	/**
 	 * Body keys that are not entity fields.

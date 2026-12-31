@@ -1,0 +1,12 @@
+{
+    "conditionRefusals": {
+        "scalar": "Transition \"%s\" `condition` must be a rule object, in the JSON AST such as {\"not\": {\"eq\": [{\"prop\": \"object.motivering\"}, null]}} or in the legacy JSONLogic such as {\"!!\": {\"var\": \"object.motivering\"}}. A string or other scalar is refused: it would evaluate as a literal and allow every attempt. The \"@self.field == 'value'\" form belongs on an `actions[]` entry, not here.",
+        "empty": "Transition \"%s\" `condition` must not be empty.",
+        "invalid": "Transition \"%s\" `condition` is neither a valid JSON-AST expression such as {\"gt\": [{\"prop\": \"object.bedrag\"}, 500]} nor a valid JSONLogic one such as {\">\": [{\"var\": \"object.bedrag\"}, 500]}."
+    },
+    "autoWhenRefusals": {
+        "scalar": "Transition \"%s\" `autoWhen` must be a rule object, in the JSON AST such as {\"not\": {\"eq\": [{\"prop\": \"object.motivering\"}, null]}} or in the legacy JSONLogic such as {\"!!\": {\"var\": \"object.motivering\"}}. A string or other scalar is refused: it would evaluate as a literal and fire the transition on every write from its `from` state. The \"@self.field == 'value'\" form belongs on an `actions[]` entry, not here.",
+        "empty": "Transition \"%s\" `autoWhen` must not be empty.",
+        "invalid": "Transition \"%s\" `autoWhen` is neither a valid JSON-AST expression nor a valid JSONLogic one. Write it as a rule object, for example {\"not\": {\"eq\": [{\"prop\": \"object.motivering\"}, null]}}."
+    }
+}

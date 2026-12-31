@@ -53,7 +53,7 @@ class DeclarationsAndRanksDirectTest extends TestCase {
 			'empty map'                     => [['x-error-messages' => []]],
 			'a plain message'               => [['x-error-messages' => ['required' => 'Vul je naam in.']]],
 			'translated messages'           => [['x-error-messages' => ['pattern' => ['nl' => 'Ongeldig.', 'en-GB' => 'Invalid.']]]],
-			'every keyword'                 => [['x-error-messages' => array_fill_keys(ErrorMessagesDeclaration::KEYWORDS, 'Nee.')]],
+			'every keyword'                 => [['x-error-messages' => array_fill_keys(ErrorMessagesDeclaration::keywords(), 'Nee.')]],
 		];
 	}
 

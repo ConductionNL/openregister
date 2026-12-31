@@ -75,23 +75,33 @@ class SubjectExportJob extends QueuedJob {
 	protected function run($argument): void {
 		$uuid = self::exportUuidOf(argument: $argument);
 		if ($uuid === '') {
-			$this->logger->warning(
-				message: '[SubjectExportJob] Queued with no export uuid, so there is nothing to assemble'
-			);
+			$this->logger->warning(message: '[SubjectExportJob] Queued with no export uuid, so there is nothing to assemble');
 			return;
 		}
 
+		$this->assemble(uuid: $uuid);
+	}//end run()
+
+	/**
+	 * Assemble one export; an exception past the service is logged, not thrown.
+	 *
+	 * The service records its own failure on the row. This catch keeps one bad
+	 * export from taking the job runner down with it.
+	 *
+	 * @param string $uuid The export's uuid.
+	 *
+	 * @return void
+	 */
+	private function assemble(string $uuid): void {
 		try {
 			$this->exports->assemble(uuid: $uuid);
 		} catch (Throwable $e) {
-			// The service records its own failure on the row. This catch keeps
-			// one bad export from taking the job runner down with it.
 			$this->logger->error(
 				message: '[SubjectExportJob] The assembly threw past the service',
 				context: ['uuid' => $uuid, 'error' => $e->getMessage()]
 			);
 		}
-	}//end run()
+	}//end assemble()
 
 	/**
 	 * The export uuid a job was queued with; empty when it has none.
