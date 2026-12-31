@@ -3070,3 +3070,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T11:26:04Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T11:33:26Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T11:44:45Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T12:08:37Z bb-1 end ConductionNL/portaliq#5264 PR #6039 counts filinq signing requests in Alles and Contracten; claim kept, render still open
+- 2026-12-31T12:08:37Z bb-1 run-end 48m reason:other: auto mode refused one review post (openregister#23111, claim released); stack render not feasible in time stories:ConductionNL/portaliq#5264
