@@ -1819,6 +1819,7 @@ address of its main establishment, and Amersfoort as its statutory seat. The vof
 - GIVEN the `kvk` example set is installed
 - WHEN dossiq's company record for KVK number 90587214 is read
 - THEN its address is Polderweg 5, 8021PD Zwolle
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; the vof's address in the cast is asserted by KvkCastTest::testTheVofKeepsItsOwnAddress}
 
 ### Requirement: The KVK set carries the BAG addresses of its registration story
 
@@ -1850,6 +1851,7 @@ fleet-wide reports such as dossiq's lead time metrics answer him.
 - GIVEN the `kvk` example set is installed
 - WHEN ruud.hofstede requests dossiq's `/api/doorlooptijd/metrics?period=1m`
 - THEN the answer is 200, not 403
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; the cast half (ruud.hofstede in the group controllers, which names him its sub admin) is asserted by KvkCastTest::testTheTeamLeadIsInTheControllersGroup, the 200 of dossiq's metrics route is dossiq's own}
 
 #### Scenario: an existing controllers group survives removal of the set
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetGroupNamesTest::testAnUnnamedExistingGroupGetsTheDeclaredName}
