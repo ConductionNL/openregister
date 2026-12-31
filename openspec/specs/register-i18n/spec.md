@@ -574,6 +574,7 @@ Properties that use `$ref` to reference other objects SHALL NOT be translatable 
 - **WHEN** the list is rendered with `Accept-Language: en`
 - **THEN** the 2 translated categories SHALL show English names
 - **AND** the 1 untranslated category SHALL show the Dutch fallback name
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectExtendedReferenceLanguageTest.php::testAListOfReferencesShowsEachInEnglishOrItsDutchFallback (phpunit)
 
 ### Requirement: The translations sidecar MUST expose a REST surface for search, per-object retrieval, status promotion, and bulk machine-translation
 
