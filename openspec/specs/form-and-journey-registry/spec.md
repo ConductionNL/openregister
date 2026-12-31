@@ -220,6 +220,7 @@ reached through the UI or directly through the API.
 - **GIVEN** a `writes[]` step whose input fails a named format
 - **WHEN** the step commits
 - **THEN** no object is written
+- @e2e exclude a journey step commits through the form submit with no screen of its own; asserted by phpunit:Service\Form\FormSubmitServiceTest::testAValueFailingANamedFormatIsNeverWritten (a value failing its property's uuid format is refused with a 422 finding on that property, and nothing is saved; JourneyRunStore::commit submits a step's writes through this service)
 
 ### Requirement: Expired runs MUST be purged, and the purge MUST report its work
 
