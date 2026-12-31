@@ -2162,3 +2162,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T00:49:10Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:55:25Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T01:23:58Z cc-3 end ConductionNL/learniq#3614 PR #4423 opened (course-management slice); reviews posted: thematiq#4427, openregister#22859, #22865, larpinq#1711, learniq#4424; humaniq#2215 unclaimed (diff read was truncated)
+- 2026-12-31T01:23:58Z cc-3 run-end 30m reason:other: auto mode refused one review post, unclaimed it; stories:ConductionNL/learniq#3614
