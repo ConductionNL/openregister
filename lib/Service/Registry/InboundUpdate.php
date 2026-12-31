@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Registry;
  * One inbound registry update: whom it is for, the properties the registry
  * changed and the registry's own reference for the change.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
  */
 final class InboundUpdate {
 
@@ -42,7 +42,7 @@ final class InboundUpdate {
 	 *                                                `active` or `failed`, null when it says nothing.
 	 * @param string               $error          Why the connector could not subscribe, with `failed`.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	public function __construct(
 		public readonly RegistryIdentity $identity,
@@ -58,7 +58,7 @@ final class InboundUpdate {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	public function propertyNames(): array {
 		return array_keys($this->properties);

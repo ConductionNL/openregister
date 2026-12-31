@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -103,7 +103,7 @@ class OutboundUrlGuard {
 	 *
 	 * @throws RuntimeException When the URI is refused.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the per-hook allowPrivateTargets opt-in.
 	 */
@@ -282,7 +282,7 @@ class OutboundUrlGuard {
 	 *
 	 * @return bool True when any of its addresses is refused.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function isPrivateHost(string $host): bool {
 		if ($host === '') {
@@ -305,7 +305,7 @@ class OutboundUrlGuard {
 	 *
 	 * @return string|null The label, or null.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function blockedAddressReason(string $address): ?string {
 		$reason = $this->blockedIpv4Reason(ip: $address);
@@ -327,7 +327,7 @@ class OutboundUrlGuard {
 	 *
 	 * @return string|null The label, or null.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) An invalid address answers false and is checked; @ silences its warning.
 	 */
 	public function blockedIpv6Reason(string $ip): ?string {
@@ -394,7 +394,7 @@ class OutboundUrlGuard {
 	 *
 	 * @return string|null `loopback`, `RFC-1918` or `link-local/metadata`, or null.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function blockedIpv4Reason(string $ip): ?string {
 		$longIp = ip2long($ip);

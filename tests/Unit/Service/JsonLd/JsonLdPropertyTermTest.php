@@ -22,14 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\JsonLd;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Service\JsonLd\JsonLdPropertyTerm;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The mapped IRI wins over the fragment term; relations and URIs coerce to @id, dates to xsd.
- *
- * @covers \OCA\OpenRegister\Service\JsonLd\JsonLdPropertyTerm
  */
+#[CoversClass(\OCA\OpenRegister\Service\JsonLd\JsonLdPropertyTerm::class)]
 final class JsonLdPropertyTermTest extends TestCase {
 
 	/**
@@ -67,10 +68,10 @@ final class JsonLdPropertyTermTest extends TestCase {
 	 * @param array<string, mixed> $definition The property definition.
 	 * @param string               $coercion   The expected @type.
 	 *
-	 * @dataProvider coercions
 	 *
 	 * @return void
 	 */
+	#[DataProvider('coercions')]
 	public function testCoercedPropertyIsAnExpandedTerm(array $definition, string $coercion): void {
 		$this->assertSame(
 			['@id' => 'ctx#p', '@type' => $coercion],

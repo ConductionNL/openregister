@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 
 use OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,12 +33,11 @@ use PHPUnit\Framework\TestCase;
  * fixtures/schema-migration-planner-golden.json. Set UPDATE_GOLDEN=1 to
  * rewrite the fixture. Every date carries its own offset or format so the
  * grid depends neither on today's date nor on the default timezone.
- *
- * @covers \OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner
- * @uses \OCA\OpenRegister\Service\Schema\MigrationPlanResult
- * @uses \OCA\OpenRegister\Service\Schema\CastTarget
- * @uses \OCA\OpenRegister\Service\Schema\MigrationValueCaster
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\MigrationPlanResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\CastTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\MigrationValueCaster::class)]
 class SchemaMigrationPlannerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/schema-migration-planner-golden.json';
 

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\Security\ICrypto;
 
 /**
@@ -53,6 +54,52 @@ final class SourcePayload {
 		private readonly ICrypto $crypto,
 	) {
 	}//end __construct()
+
+	/**
+	 * The list query of the index: its filters and its page.
+	 *
+	 * `_page` (with `_limit`) wins over `_offset`.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return ListQuery The query for the source list.
+	 *
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
+	 */
+	public function listQuery(array $params): ListQuery {
+		// Remove special query params from filters.
+		$filters = $params;
+		unset($filters['_limit'], $filters['_offset'], $filters['_page'], $filters['_search'], $filters['_route']);
+
+		$limit  = $this->intParam(params: $params, key: '_limit');
+		$page   = $this->intParam(params: $params, key: '_page');
+		$offset = $this->intParam(params: $params, key: '_offset');
+		if ($page !== null && $limit !== null) {
+			$offset = (($page - 1) * $limit);
+		}
+
+		return new ListQuery(
+			limit: ($limit ?? ListQuery::UNBOUNDED),
+			offset: $offset,
+			filters: $filters
+		);
+	}//end listQuery()
+
+	/**
+	 * An integer parameter, or null when the key is absent.
+	 *
+	 * @param array<string, mixed> $params Parameters array.
+	 * @param string               $key    Parameter key.
+	 *
+	 * @return int|null Integer value or null.
+	 */
+	private function intParam(array $params, string $key): ?int {
+		if (($params[$key] ?? null) !== null) {
+			return (int)$params[$key];
+		}
+
+		return null;
+	}//end intParam()
 
 	/**
 	 * The data a new source is created from.

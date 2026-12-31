@@ -173,20 +173,31 @@ class RenameReferenceWarnings {
 	 *
 	 * @param mixed  $value The document.
 	 * @param string $name  The word.
-	 * @param string $path  The path of the value, for the recursion.
 	 *
 	 * @return list<string> The paths, `$` for the document itself.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
-	public static function pathsNaming(mixed $value, string $name, string $path = '$'): array {
+	public static function pathsNaming(mixed $value, string $name): array {
 		if ($name === '') {
 			return [];
 		}
 
+		return self::pathsAt(value: $value, at: new NameAtPath(name: $name));
+	}//end pathsNaming()
+
+	/**
+	 * The dotted paths under one value where it names the word.
+	 *
+	 * @param mixed      $value The value.
+	 * @param NameAtPath $at    The word and the value's path.
+	 *
+	 * @return list<string> The paths.
+	 */
+	private static function pathsAt(mixed $value, NameAtPath $at): array {
 		if (is_string($value) === true) {
-			if (self::textNames(text: $value, name: $name) === true) {
-				return [$path];
+			if (self::textNames(text: $value, name: $at->name) === true) {
+				return [$at->path];
 			}
 
 			return [];
@@ -196,28 +207,27 @@ class RenameReferenceWarnings {
 			return [];
 		}
 
-		return self::pathsInArray(items: $value, name: $name, path: $path);
-	}//end pathsNaming()
+		return self::pathsInArray(items: $value, at: $at);
+	}//end pathsAt()
 
 	/**
 	 * The dotted paths in an array where it names the word, as a key or deeper down.
 	 *
 	 * @param array<mixed> $items The array.
-	 * @param string       $name  The word.
-	 * @param string       $path  The path of the array.
+	 * @param NameAtPath   $at    The word and the array's path.
 	 *
 	 * @return list<string> The paths.
 	 */
-	private static function pathsInArray(array $items, string $name, string $path): array {
+	private static function pathsInArray(array $items, NameAtPath $at): array {
 		$paths = [];
 		foreach ($items as $key => $item) {
-			$itemPath = $path . '.' . $key;
-			if ((string)$key === $name) {
-				$paths[] = $itemPath;
+			$child = $at->child(key: $key);
+			if ($at->isKey(key: $key) === true) {
+				$paths[] = $child->path;
 				continue;
 			}
 
-			$paths = array_merge($paths, self::pathsNaming(value: $item, name: $name, path: $itemPath));
+			$paths = array_merge($paths, self::pathsAt(value: $item, at: $child));
 		}
 
 		return $paths;

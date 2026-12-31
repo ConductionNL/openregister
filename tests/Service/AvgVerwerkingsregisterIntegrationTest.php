@@ -7,7 +7,7 @@
  * `openspec/changes/avg-verwerkingsregister/design.md`:
  *
  *   1. Mapper round-trip: insert / find / update / soft-delete
- *      (`status='archived'`) of a Verwerkingsactiviteit.
+ *      (`status='archived'`) of a ProcessingActivity.
  *   2. Vocabulary validation: invalid `rechtsgrond` rejected with
  *      `InvalidArgumentException`; missing `naam` / `doelbinding`
  *      rejected.
@@ -42,18 +42,17 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class AvgVerwerkingsregisterIntegrationTest extends TestCase {
 
-	private VerwerkingsactiviteitMapper $vrwMapper;
+	private ProcessingActivityMapper $vrwMapper;
 
 	private SchemaMapper $schemaMapper;
 
@@ -84,7 +83,7 @@ class AvgVerwerkingsregisterIntegrationTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->vrwMapper = \OC::$server->get(VerwerkingsactiviteitMapper::class);
+		$this->vrwMapper = \OC::$server->get(ProcessingActivityMapper::class);
 		$this->schemaMapper = \OC::$server->get(SchemaMapper::class);
 		$this->registerMapper = \OC::$server->get(RegisterMapper::class);
 		$this->auditMapper = \OC::$server->get(AuditTrailMapper::class);
@@ -97,7 +96,7 @@ class AvgVerwerkingsregisterIntegrationTest extends TestCase {
 		foreach ($this->insertedActivityUuids as $uuid) {
 			try {
 				$qb = $db->getQueryBuilder();
-				$qb->delete('openregister_verwerkingsactiviteiten')
+				$qb->delete('openregister_processing_activities')
 					->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
 				$qb->executeStatement();
 			} catch (\Throwable) {
@@ -135,7 +134,7 @@ class AvgVerwerkingsregisterIntegrationTest extends TestCase {
 	public function testMapperRoundTrip(): void {
 		// Insert with the bare minimum so we can verify the mapper's
 		// auto-fill behaviour for uuid + status + timestamps.
-		$entity = new Verwerkingsactiviteit();
+		$entity = new ProcessingActivity();
 		$entity->setName('phpunit-roundtrip-' . uniqid());
 		$entity->setPurpose('phpunit purpose binding');
 		$entity->setLegalBasis('public_task');
@@ -167,7 +166,7 @@ class AvgVerwerkingsregisterIntegrationTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('legalBasis');
 
-		$entity = new Verwerkingsactiviteit();
+		$entity = new ProcessingActivity();
 		$entity->setName('phpunit-bad-legal-basis');
 		$entity->setPurpose('test purpose');
 		$entity->setLegalBasis('bogus_basis');
@@ -180,7 +179,7 @@ class AvgVerwerkingsregisterIntegrationTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('name');
 
-		$entity = new Verwerkingsactiviteit();
+		$entity = new ProcessingActivity();
 		$entity->setPurpose('test purpose');
 		$entity->setLegalBasis('public_task');
 
@@ -192,7 +191,7 @@ class AvgVerwerkingsregisterIntegrationTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('purpose');
 
-		$entity = new Verwerkingsactiviteit();
+		$entity = new ProcessingActivity();
 		$entity->setName('phpunit-no-purpose');
 		$entity->setLegalBasis('public_task');
 
@@ -315,8 +314,8 @@ class AvgVerwerkingsregisterIntegrationTest extends TestCase {
 
 	}//end testAuditTrailHookLeavesUnsetWhenNoAnnotation()
 
-	private function makeActivity(string $name, string $code): Verwerkingsactiviteit {
-		$entity = new Verwerkingsactiviteit();
+	private function makeActivity(string $name, string $code): ProcessingActivity {
+		$entity = new ProcessingActivity();
 		$entity->setName($name . '-' . uniqid());
 		$entity->setCode($code);
 		$entity->setPurpose('phpunit purpose binding');

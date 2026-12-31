@@ -28,13 +28,13 @@ use OCA\OpenRegister\Listener\FlowTriggerListener;
 use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugsInterface;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\FlowTriggerListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowTriggerListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
 final class FlowTriggerListenerChangedFieldsTest extends TestCase {
 
 	/**

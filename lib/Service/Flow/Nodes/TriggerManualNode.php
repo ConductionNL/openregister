@@ -120,7 +120,7 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	#[\Override]
 	public function configKeys(): array {
@@ -166,7 +166,7 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 *
 	 * @throws UnexpectedValueException When `next` is not one of the three words.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {

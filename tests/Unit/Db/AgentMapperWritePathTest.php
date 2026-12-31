@@ -42,28 +42,31 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The agent lookups and writes, as an admin with no active organisation.
- *
- * @covers \OCA\OpenRegister\Mcp\Db\AgentMapper
- * @uses   \OCA\OpenRegister\Mcp\Db\Agent
- * @uses   \OCA\OpenRegister\Mcp\Db\AgentColumns
- * @uses   \OCA\OpenRegister\Mcp\Db\AgentMapperPlatform
- * @uses   \OCA\OpenRegister\Event\AbstractAgentEvent
- * @uses   \OCA\OpenRegister\Event\AgentUpdatedEvent
- * @uses   \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\QueryPage
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Db\AgentMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\AgentColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\AgentMapperPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractAgentEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AgentUpdatedEvent::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 class AgentMapperWritePathTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

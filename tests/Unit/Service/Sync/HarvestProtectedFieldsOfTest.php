@@ -13,7 +13,7 @@
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
+ * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
  */
 
 declare(strict_types=1);
@@ -22,12 +22,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestSourceRules::protectedFieldsOf
- * @uses \OCA\OpenRegister\Db\Source
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestSourceRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 final class HarvestProtectedFieldsOfTest extends TestCase {
 
 	/**

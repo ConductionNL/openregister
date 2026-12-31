@@ -195,17 +195,16 @@ class ExampleSetStore {
 	 * is written in status draft for that scoped owner, as a saved portal form is. It
 	 * may not also name an account owner: the two owners would contradict each other.
 	 *
-	 * @param string               $register The register slug.
-	 * @param string               $schema   The schema slug.
-	 * @param array<string, mixed> $data     The row.
-	 * @param string|null          $owner    The account that owns the row; null for the system.
+	 * @param RegisterSchemaRef    $table The register slug and the schema slug the row is written to.
+	 * @param array<string, mixed> $data  The row.
+	 * @param string|null          $owner The account that owns the row; null for the system.
 	 *
 	 * @return array{id: string, error: string} The new id, or '' with why the write failed.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-second-install-writes-nothing-req-exs-005
 	 */
-	public function create(string $register, string $schema, array $data, ?string $owner=null): array {
-		return $this->parts->creates->create(register: $register, schema: $schema, data: $data, owner: $owner);
+	public function create(RegisterSchemaRef $table, array $data, ?string $owner=null): array {
+		return $this->parts->creates->create(table: $table, data: $data, owner: $owner);
 	}//end create()
 
 	/**

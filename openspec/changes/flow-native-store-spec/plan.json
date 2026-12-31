@@ -1,0 +1,14 @@
+{
+  "change": "flow-native-store-spec",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 21026,
+  "feature_branch": "feature/21026/flow-native-store-spec",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "Compare flow-native-store with flow-storage and FlowLocator", "status": "done"},
+    {"id": 2, "title": "Write the spec change", "status": "done"},
+    {"id": 3, "title": "Add the test for the restated scenario", "status": "done"}
+  ]
+}

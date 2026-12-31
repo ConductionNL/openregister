@@ -22,16 +22,16 @@ use OCA\OpenRegister\Event\FlowRunTerminalEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Listener\TaskRunTerminalListener;
 use OCA\OpenRegister\Service\Task\TaskService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The listener hands the run's identity to propagation and never rethrows.
- *
- * @covers \OCA\OpenRegister\Listener\TaskRunTerminalListener
- * @covers \OCA\OpenRegister\Event\FlowRunTerminalEvent
  */
+#[CoversClass(\OCA\OpenRegister\Listener\TaskRunTerminalListener::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FlowRunTerminalEvent::class)]
 class TaskRunTerminalListenerTest extends TestCase {
 
 	/**

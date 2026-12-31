@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 
 use OCA\OpenRegister\Search\Service\MapMarkerSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A map marker source owns its register/schema scope; callers cannot override it.
- *
- * @covers \OCA\OpenRegister\Search\Service\MapMarkerSource
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\MapMarkerSource::class)]
 class MapMarkerSourceTest extends TestCase {
 
 	/**

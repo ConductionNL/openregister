@@ -29,16 +29,16 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use OCA\OpenRegister\Service\Rbac\OwnershipCascade;
 use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\OwnershipCascade
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnedRecord
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipHandover
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\OwnershipCascade::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnedRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipHandover::class)]
 class OwnershipCascadeTest extends TestCase {
 
 	private function record(int $depth): OwnedRecord {

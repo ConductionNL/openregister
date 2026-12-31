@@ -111,7 +111,9 @@ final class OpenRegisterMapper {
 	}//end existingRequired()
 
 	/**
-	 * Guard one property definition and its nested items and properties.
+	 * Guard one top-level property definition and its nested items and properties.
+	 *
+	 * The top level carries its required names in the schema's own list, so its flag is dropped.
 	 *
 	 * @param array<string, mixed> $definition The property definition.
 	 * @param string               $path       Its path, for warnings.
@@ -119,13 +121,45 @@ final class OpenRegisterMapper {
 	 * @return array<string, mixed> The guarded definition.
 	 */
 	private function guardProperty(array $definition, string $path): array {
+		$guarded = $this->guardDefinition(definition: $definition, path: $path);
+		unset($guarded['required']);
+		return $guarded;
+	}//end guardProperty()
+
+	/**
+	 * Guard a property nested in another one; a `required: true` flag on it is kept, any other value is dropped.
+	 *
+	 * @param array<string, mixed> $definition The property definition.
+	 * @param string               $path       Its path, for warnings.
+	 *
+	 * @return array<string, mixed> The guarded definition.
+	 */
+	private function guardChild(array $definition, string $path): array {
+		$flagged = (($definition['required'] ?? false) === true);
+		$guarded = $this->guardDefinition(definition: $definition, path: $path);
+		unset($guarded['required']);
+		if ($flagged === true) {
+			$guarded['required'] = true;
+		}
+
+		return $guarded;
+	}//end guardChild()
+
+	/**
+	 * Guard one property definition and, recursively, its items and nested properties.
+	 *
+	 * @param array<string, mixed> $definition The property definition.
+	 * @param string               $path       Its path, for warnings.
+	 *
+	 * @return array<string, mixed> The guarded definition, `required` untouched.
+	 */
+	private function guardDefinition(array $definition, string $path): array {
 		$definition = $this->singleType(definition: $definition, path: $path);
 		$definition = $this->allowedFormat(definition: $definition, path: $path);
 		$definition = $this->withoutPresentation(definition: $definition, path: $path);
-		unset($definition['required']);
 
 		if (isset($definition['items']) === true && is_array($definition['items']) === true) {
-			$definition['items'] = $this->guardProperty(definition: $definition['items'], path: $path . '.items');
+			$definition['items'] = $this->guardChild(definition: $definition['items'], path: $path . '.items');
 		}
 
 		if (isset($definition['properties']) === true && is_array($definition['properties']) === true) {
@@ -133,7 +167,7 @@ final class OpenRegisterMapper {
 		}
 
 		return $definition;
-	}//end guardProperty()
+	}//end guardDefinition()
 
 	/**
 	 * Guard the nested properties of an object property; anything that is not a definition stays as it is.
@@ -146,7 +180,7 @@ final class OpenRegisterMapper {
 	private function guardNested(array $properties, string $path): array {
 		foreach ($properties as $name => $nested) {
 			if (is_array($nested) === true) {
-				$properties[$name] = $this->guardProperty(definition: $nested, path: $path . '.' . $name);
+				$properties[$name] = $this->guardChild(definition: $nested, path: $path . '.' . $name);
 			}
 		}
 

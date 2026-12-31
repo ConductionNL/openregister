@@ -10,13 +10,13 @@
 namespace OCA\OpenRegister\Tests\Unit\Mcp\Db;
 
 use OCA\OpenRegister\Mcp\Db\AgentColumns;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins how an agent array is read into its hydrated columns.
- *
- * @covers \OCA\OpenRegister\Mcp\Db\AgentColumns
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Db\AgentColumns::class)]
 final class AgentColumnsCharacterisationTest extends TestCase {
 
 	/**

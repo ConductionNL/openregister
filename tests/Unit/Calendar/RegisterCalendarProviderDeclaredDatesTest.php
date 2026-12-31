@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\NamedUserScope;
 use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Calendar\CalendarEventTransformer;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
+use OCA\OpenRegister\Calendar\PrincipalSavedViews;
 use OCA\OpenRegister\Calendar\ObjectDateCalendar;
 use OCA\OpenRegister\Calendar\RegisterCalendar;
 use OCA\OpenRegister\Calendar\RegisterCalendarProvider;
@@ -115,8 +116,7 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 			$this->sources,
 			new DeclaredDateCalendars(
 				$this->feed,
-				$this->userScope(),
-				$this->views,
+				new PrincipalSavedViews(userScope: $this->userScope(), views: $this->views),
 				$users,
 				$this->createMock(LoggerInterface::class)
 			)

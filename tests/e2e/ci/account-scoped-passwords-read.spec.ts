@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  * passwords and nothing else, and a refused read leaves the empty-state line
  * on screen without an error line.
  *
+ * @e2e account-self-service::the-account-page-shows-the-scoped-app-password-editor
  * @e2e account-self-service::the-section-reads-only-the-granted-app-passwords
  *
  * The section mounts on `/mijn-account`. Every request the page sends to the
@@ -14,6 +15,7 @@
  * with a 500 and asserts the empty-state paragraph shows and no
  * `.section__error` line appears.
  */
+
 import { expect, test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'
@@ -45,6 +47,11 @@ test.describe('the scoped app password section of the account page', () => {
 		await expect(
 			page.getByRole('button', { name: 'Scope an app password' }),
 		).toBeVisible()
+		// The account page offers only the scoped app password editor: none of
+		// the personal-settings actions Nextcloud itself already provides.
+		for (const name of ['Change password', 'Create new token', 'Export my data']) {
+			await expect(page.getByRole('button', { name })).toHaveCount(0)
+		}
 		// The read has settled once the empty line or a granted row shows.
 		await expect(
 			page

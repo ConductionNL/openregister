@@ -24,25 +24,23 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionProperty;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\BulkCacheInvalidator
- * @uses   \OCA\OpenRegister\Service\Object\SavedScopeIds
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Service\Object\AccessFlags
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkCacheInvalidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SavedScopeIds::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AccessFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices::class)]
 class ObjectServiceBulkSaveContextTest extends TestCase {
 
 	/**
@@ -75,8 +73,8 @@ class ObjectServiceBulkSaveContextTest extends TestCase {
 			'currentSchema'      => $schema,
 			'storage'            => new ObjectStorageServices(
 				fileService: $files,
-				cacheHandler: $this->createMock(originalClassName: CacheHandlerInterface::class),
-				objectSourceRegistry: $this->createMock(originalClassName: ObjectSourceRegistry::class)
+				cacheHandler: $this->createMock(type: CacheHandlerInterface::class),
+				objectSourceRegistry: $this->createMock(type: ObjectSourceRegistry::class)
 			),
 			'logger'             => $this->createMock(LoggerInterface::class),
 			'currentSchemaRef'   => 'a-schema-of-an-earlier-caller',

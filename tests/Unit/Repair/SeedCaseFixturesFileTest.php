@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Repair\SeedCaseFixtures;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -22,9 +23,8 @@ use ReflectionMethod;
  * permit defaults point at the class's own permit object and the defined
  * origin, and the zaaktype fixture keeps its out-of-order statustypen, its
  * roltypen and resultaattypen and the two elements the mapping does not cover.
- *
- * @covers \OCA\OpenRegister\Repair\SeedCaseFixtures
  */
+#[CoversClass(\OCA\OpenRegister\Repair\SeedCaseFixtures::class)]
 class SeedCaseFixturesFileTest extends TestCase {
 
 	/**

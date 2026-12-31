@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\EventDispatcher\Event;
 /**
  * The object, the note, who wrote it and who may see it.
  *
- * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class ObjectNoteAddedEvent extends Event {
 
@@ -44,7 +44,7 @@ class ObjectNoteAddedEvent extends Event {
 	 * @param string    $actorType  The author's actor type, e.g. `users` or `openregister_links`.
 	 * @param string    $actorId    The author's actor id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function __construct(
 		private readonly string $objectUuid,
@@ -60,7 +60,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function getObjectUuid(): string {
 		return $this->objectUuid;
@@ -71,7 +71,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function getNoteId(): string {
 		return $this->note->noteId;
@@ -82,7 +82,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function getActorType(): string {
 		return $this->actorType;
@@ -93,7 +93,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function getActorId(): string {
 		return $this->actorId;
@@ -104,7 +104,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function getVisibility(): string {
 		return $this->note->visibility;
@@ -125,7 +125,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function getMessage(): string {
 		return $this->note->message;

@@ -24,8 +24,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The table is created once, with the key column out of the reserved word and the two read indexes.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113120000
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class Version1Date20261113120000Test extends TestCase {

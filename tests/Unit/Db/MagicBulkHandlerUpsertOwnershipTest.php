@@ -22,15 +22,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicUpsertStatement;
 use OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUpsertStatement
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUpsertStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun::class)]
 class MagicBulkHandlerUpsertOwnershipTest extends TestCase {
 
 	/**

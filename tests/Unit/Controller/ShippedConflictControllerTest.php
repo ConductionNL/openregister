@@ -26,14 +26,15 @@ use OCA\OpenRegister\Controller\ShippedConflictController;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * GET lists, POST accepts; a refusal is 409 with its reason, an unknown schema 404.
- *
- * @covers \OCA\OpenRegister\Controller\ShippedConflictController
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ShippedConflictController::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ShippedConflictControllerTest extends TestCase {
 
 	/**

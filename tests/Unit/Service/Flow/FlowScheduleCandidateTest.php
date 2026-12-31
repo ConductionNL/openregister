@@ -16,13 +16,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Flow\FlowScheduleCandidate;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowScheduleCandidate
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\Flow
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowScheduleCandidate::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 final class FlowScheduleCandidateTest extends TestCase {
 
 	/**

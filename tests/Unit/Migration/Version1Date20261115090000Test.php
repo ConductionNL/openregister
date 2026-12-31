@@ -26,8 +26,6 @@ use RuntimeException;
 /**
  * The index is created where the expression index exists, skipped where they do not,
  * and a refusal never fails the upgrade.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261115090000
  */
 class Version1Date20261115090000Test extends TestCase {
 

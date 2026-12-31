@@ -35,7 +35,7 @@ interface MetricSourceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function kind(): string;
 
@@ -47,7 +47,7 @@ interface MetricSourceInterface {
 	 *
 	 * @return MetricSample[] One or more metric families (usually one).
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function collect(string $appId, MetricDescriptor $descriptor): array;
 }//end interface

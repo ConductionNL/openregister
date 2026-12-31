@@ -20,12 +20,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaDiffRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schema\SchemaDiffRun
- * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeSet
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaDiffRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeSet::class)]
 final class SchemaDiffRunTest extends TestCase {
 
 	public function testDefinitionsAreNormalised(): void {

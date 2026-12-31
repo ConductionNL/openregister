@@ -85,7 +85,7 @@ interface ScheduledReportMapperInterface {
 	/**
 	 * Update through the mapper (QBMapper).
 	 *
-	 * @param ScheduledReport $entity The entity.
+	 * @param ScheduledReportInterface&Entity $entity The entity.
 	 *
 	 * @return ScheduledReport The stored entity.
 	 */

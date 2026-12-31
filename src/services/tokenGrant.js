@@ -1,4 +1,4 @@
-/**
+/*!
  * The token grant as the grant editor edits it: a form of strings and
  * booleans, and the grant object the API stores (scoped-api-tokens 3.1).
  *
@@ -145,7 +145,10 @@ export function grantFromForm(form) {
 	if (errors.length > 0) return { grant: null, errors }
 
 	const base = { verbs, expiresAt: `${date}T23:59:59+00:00` }
-	return { grant: { ...base, ...optionalScope(form, { match, rateLimit }) }, errors: [] }
+	return {
+		grant: { ...base, ...optionalScope(form, { match, rateLimit }) },
+		errors: [],
+	}
 }
 
 /**
@@ -177,5 +180,7 @@ function optionalScope(form, parsed) {
 		match: parsed.match,
 		rateLimit: parsed.rateLimit,
 	}
-	return Object.fromEntries(Object.entries(optional).filter(([, value]) => value !== null))
+	return Object.fromEntries(
+		Object.entries(optional).filter(([, value]) => value !== null),
+	)
 }
