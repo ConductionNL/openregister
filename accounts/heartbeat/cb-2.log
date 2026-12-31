@@ -318,3 +318,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T17:08:43Z cb-2 end ConductionNL/dossiq#10899 closed-branch test pushed, PR waits on #11164
 - 2026-12-31T17:08:43Z cb-2 run-end 45m reason:other: used the run on reviews (shillinq#4999 FIXED, nextcloud-vue#3821 FIXED, openregister#23191 and #23185 APPROVE) and the dossiq#10899 continuation stories:ConductionNL/dossiq#10899
 - 2026-12-31T17:46:01Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2026-12-31T18:10:29Z cb-2 end ConductionNL/opencatalogi#4074 PR opencatalogi#4209 opened with auto-merge (decline button on the federation step); approved openregister#23204
+- 2026-12-31T18:10:29Z cb-2 run-end 36m reason:other: auto mode refused the review post on hermiq#3262 (unclaimed) stories:ConductionNL/opencatalogi#4074
