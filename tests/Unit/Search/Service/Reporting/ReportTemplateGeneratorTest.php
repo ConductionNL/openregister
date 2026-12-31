@@ -284,6 +284,27 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertArrayNotHasKey('none', $this->runs[0]['query']->filter);
 	}//end testATemplateWithoutADateWindowCountsWithoutAPeriodFilter()
 
+	public function testASectionWithoutADateWindowNamesNoPeriod(): void {
+		$template = $this->template();
+		$template['dateField'] = 'none';
+		$template['sections'] = [['key' => 'total', 'type' => 'total']];
+
+		$report = $this->generatedWidgets($template);
+
+		$this->assertSame('', $report['widgets'][0]['widget']['subtitle']);
+	}//end testASectionWithoutADateWindowNamesNoPeriod()
+
+	public function testADatedSectionStillNamesItsPeriod(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'total', 'type' => 'total']];
+
+		$report = $this->generatedWidgets($template);
+
+		$label = (new ReportPeriod('2026-01-01', '2026-12-31'))->label();
+		$this->assertNotSame('', $label);
+		$this->assertSame($label, $report['widgets'][0]['widget']['subtitle']);
+	}//end testADatedSectionStillNamesItsPeriod()
+
 	public function testATemplateWithoutADateWindowRefusesAComparisonBeforeReading(): void {
 		$template = $this->template();
 		$template['dateField'] = 'none';

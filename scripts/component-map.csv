@@ -5039,7 +5039,7 @@ Kernel/Contracts/Core/PresencePushInterface.php,,Kernel,,,,,Core
 Listener/SchemaFlowImportListenerInterface.php,,Listener,,,,,Kernel
 Listener/StateFieldSaveRun.php,,Listener,,,,,Processes
 Listener/SurvivorshipRecomputeRun.php,,Listener,,,,,Core
-Listener/UniqueConstraintListenerInterface.php,,Listener,,,,,Core
+Kernel/Contracts/Core/UniqueConstraintListenerInterface.php,,Kernel,,,,,Core
 Listener/UniqueConstraintRun.php,,Listener,,,,,Core
 Listener/ValidatesPreWriteObject.php,,Listener,,,,,Kernel
 Listener/ViewAlertAudience.php,,Listener,,,,,Processes
