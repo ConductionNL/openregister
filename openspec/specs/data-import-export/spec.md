@@ -137,6 +137,7 @@ When an import completes with errors, the system MUST provide a detailed error r
 - **WHEN** the import completes
 - **THEN** the `errors` array MUST be empty
 - **AND** the response MUST NOT include an `errorReportUrl`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testARunWithoutFailuresHasNoErrorsAndNoErrorReportUrl (a run where every row passes ends with an empty `errors` array and no `errorReportUrl`)
 
 ### Requirement: Import MUST support duplicate detection and upsert (idempotent import)
 

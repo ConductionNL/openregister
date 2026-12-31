@@ -17,6 +17,7 @@ use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Tests\Unit\Service\File\PdfAnonymiseHarness;
 use OCA\OpenRegister\Tests\Unit\Service\File\PdfImageFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
