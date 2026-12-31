@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  * linked objects; `hard-delete` deletes them permanently (never offered for an
  * app's source); `ignore` neither tombstones nor deletes.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 final class HarvestTombstonePass {
 
@@ -94,7 +94,7 @@ final class HarvestTombstonePass {
 	 *
 	 * @return string One of STRATEGIES.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public static function strategyOf(Source $source): string {
 		$strategy = (string)($source->getDeleteStrategy() ?? '');
@@ -113,7 +113,7 @@ final class HarvestTombstonePass {
 	 *
 	 * @return array{tombstoned: int, deleted: int} How many records were tombstoned and objects deleted.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function apply(Source $source, array $seenIds): array {
 		$strategy = self::strategyOf(source: $source);

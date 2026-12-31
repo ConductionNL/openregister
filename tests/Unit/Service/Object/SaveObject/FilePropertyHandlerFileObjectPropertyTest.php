@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler::class)]
 final class FilePropertyHandlerFileObjectPropertyTest extends TestCase {
 
 	/**

@@ -39,6 +39,8 @@ use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowServicePlatform;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -49,22 +51,21 @@ use ReflectionProperty;
  * an absent offset starts at zero, the sort and search are not passed on,
  * and no active organisation lists nothing. IssuedWebhookSecrets answers
  * the last save's secrets once.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowService
- * @uses \OCA\OpenRegister\Service\Flow\FlowAdoption
- * @uses \OCA\OpenRegister\Service\Flow\FlowSave
- * @uses \OCA\OpenRegister\Service\Flow\FlowSaveTarget
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Flow\FlowCaller
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDefinitionStore
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDeletionSweep
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunDispatch
- * @uses   \OCA\OpenRegister\Service\Flow\FlowServicePlatform
- * @uses \OCA\OpenRegister\Db\Flow\FlowViewer
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAdoption::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSaveTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeletionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowServicePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowViewer::class)]
 final class FlowServiceListFlowsDirectTest extends TestCase {
 
 	/**

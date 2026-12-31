@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
  */
 
 declare(strict_types=1);
@@ -33,17 +33,17 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\DestructionService
- * @uses   \OCA\OpenRegister\Service\Archival\ApprovalChoice
- * @uses   \OCA\OpenRegister\Service\Archival\ApprovalRequest
- * @uses   \OCA\OpenRegister\Service\Archival\DestructionApproval
- * @uses   \OCA\OpenRegister\Service\Archival\DestructionInfrastructure
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ApprovalChoice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ApprovalRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionApproval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionInfrastructure::class)]
 class DestructionServiceApproveTest extends TestCase {
 
 	private IJobList&MockObject $jobList;

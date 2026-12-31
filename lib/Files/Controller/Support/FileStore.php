@@ -23,13 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Controller\Support;
 
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
+use OCA\OpenRegister\Service\FileActionHandlersInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\File\UrlFileSource;
 use OCP\Files\IRootFolder;
 
 /**
- * The file and object services with the root folder and file mapper.
+ * The file and object services with the root folder, the file mapper and the action handlers.
  *
  * @spec openspec/specs/file-actions/spec.md
  */
@@ -42,6 +43,7 @@ final class FileStore {
 	 * @param IRootFolder   $rootFolder    The root folder.
 	 * @param ?FileMapperInterface   $fileMapper    The file mapper, null when absent.
 	 * @param ?UrlFileSource         $urlFileSource Fetches a file to create from a URL, null when absent.
+	 * @param ?FileActionHandlersInterface $handlers The batch, preview and versioning handlers, null when absent.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
@@ -51,6 +53,7 @@ final class FileStore {
 		public readonly IRootFolder $rootFolder,
 		public readonly ?FileMapperInterface $fileMapper = null,
 		public readonly ?UrlFileSource $urlFileSource = null,
+		public readonly ?FileActionHandlersInterface $handlers = null,
 	) {
 	}//end __construct()
 }//end class

@@ -28,17 +28,17 @@ use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Listener\TaskSequenceProgressListener;
 use OCA\OpenRegister\Service\Task\TaskSequenceService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\TaskSequenceProgressListener
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Event\TaskTerminalEvent
- * @uses \OCA\OpenRegister\Event\AbstractTaskEvent
- */
+#[CoversClass(\OCA\OpenRegister\Listener\TaskSequenceProgressListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Event\TaskTerminalEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractTaskEvent::class)]
 class TaskSequenceProgressListenerTest extends TestCase {
 
 	private TaskSequenceService&MockObject $sequences;

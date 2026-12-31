@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The `time-zone` format accepts an IANA zone name and nothing that only looks like one.
  *
- *
  * @spec openspec/changes/archive/2026-11-30-calendar-time-zone/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Formats\TimeZoneFormat::class)]

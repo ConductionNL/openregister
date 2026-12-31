@@ -42,39 +42,41 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaDeletionService
- * @covers \OCA\OpenRegister\Service\WholeTableRowLock
- * @covers \OCA\OpenRegister\Service\WholeTableRows
- * @covers \OCA\OpenRegister\Service\SchemaTeardownGuard
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\SchemaDeletionStores
- * @uses \OCA\OpenRegister\Service\TableDeletionOptions
- * @uses \OCA\OpenRegister\Service\TableDeletionRun
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Exception\LockedException
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaDeletionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\WholeTableRowLock::class)]
+#[CoversClass(\OCA\OpenRegister\Service\WholeTableRows::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaTeardownGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileWriteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDeletionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TableDeletionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TableDeletionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDefinitionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaObjectPorts::class)]
 final class WholeTableDeleteHoldsRowsTest extends TestCase {
 
 	private const REGISTER_ID = 7;

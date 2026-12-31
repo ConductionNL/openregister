@@ -15,6 +15,8 @@ use OCA\OpenRegister\Db\IdentifierSchemeRun;
 use OCA\OpenRegister\Service\Hardening\FloorBreach;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorException;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationRunningException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -22,13 +24,12 @@ use RuntimeException;
  * Two exceptions whose bodies no test reached: the identifier-scheme migration refusal
  * naming the running run, and the hardening floor refusal as the API returns it.
  *
- * @covers \OCA\OpenRegister\Service\IdentifierSchemeMigrationRunningException
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningFloorException
- * @uses \OCA\OpenRegister\Db\IdentifierSchemeRun
- * @uses \OCA\OpenRegister\Service\Hardening\FloorBreach
- *
  * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\IdentifierSchemeMigrationRunningException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningFloorException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdentifierSchemeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\FloorBreach::class)]
 class ExceptionBodiesDirectTest extends TestCase {
 
 	public function testARunningMigrationIsNamedInTheMessage(): void {

@@ -32,17 +32,18 @@ use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The repair step over its three tables.
- *
- * @covers \OCA\OpenRegister\Repair\ProtectStoredSecrets
- * @uses   \OCA\OpenRegister\Db\Support\SecretAtRest
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\Support\SealedSecret
  */
+#[CoversClass(\OCA\OpenRegister\Repair\ProtectStoredSecrets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\SecretAtRest::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\SealedSecret::class)]
 class ProtectStoredSecretsTest extends TestCase {
 
 	/**
@@ -90,7 +91,7 @@ class ProtectStoredSecretsTest extends TestCase {
 			}
 		);
 
-		(new ProtectStoredSecrets($this->database->idbConnection(), $crypto, $this->config))->run($output);
+		(new ProtectStoredSecrets($this->database->idbConnection(), new SecretAtRest(crypto: $crypto), $this->config))->run($output);
 
 		return $info;
 	}//end runStep()

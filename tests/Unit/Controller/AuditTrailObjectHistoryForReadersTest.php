@@ -219,6 +219,28 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 	}
 
 	/**
+	 * A reader of the object sees which run, node and step wrote an entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-attribution-is-visible-only-to-readers-of-the-row
+	 */
+	public function testAReaderSeesTheRunNodeAndStepOfAnEntry(): void {
+		$this->readableObject();
+		$entry = $this->updateEntry();
+		$entry->setFlowRun('run-abc');
+		$entry->setFlowNode('node-1');
+		$entry->setFlowStep(7);
+		$this->auditTrailMapper->method('findTrail')->willReturnCallback(AuditTrailListing::positional(static fn (...$args): array => [$entry]));
+
+		$result = $this->controllerFor('behandelaar', false, ['behandelaars'])->objects('dossiq', 'zaak', self::OBJECT_UUID);
+
+		$this->assertSame(200, $result->getStatus());
+		$row = $result->getData()['results'][0];
+		$this->assertSame(['run-abc', 'node-1', 7], [$row['flowRun'], $row['flowNode'], $row['flowStep']]);
+	}//end testAReaderSeesTheRunNodeAndStepOfAnEntry()
+
+	/**
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-property-hidden-from-the-reader-is-absent-from-the-history
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-write-only-value-never-reaches-the-reader
 	 */
@@ -301,6 +323,7 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 
 	/**
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-caller-who-may-not-read-the-object-gets-404
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-attribution-is-visible-only-to-readers-of-the-row
 	 */
 	public function testAUserWhoMayNotReadTheObjectGets404AndNoEntryIsRead(): void {
 		$this->readAccess->method('readableOrAmbiguous')->willReturn(null);

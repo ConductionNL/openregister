@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the file configuration selects: each select's attributes
  * and the option it draws through LabeledOption, with or without an icon.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import FileConfiguration from './FileConfiguration.vue'
 

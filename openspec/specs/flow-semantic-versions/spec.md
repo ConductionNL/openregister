@@ -31,6 +31,7 @@ version, not a replacement for its identity.
 - **WHEN** it is published
 - **THEN** its semantic version MUST be `1.0.0`
 - **AND** its ordinal MUST be unchanged by the derivation
+- @e2e exclude a version derivation with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowSemanticVersionTest::testTheFirstPublishIsOneZeroZeroWhateverTheDiffSaid (seen red with another first version)
 
 #### Scenario: A run still pins the ordinal
 
@@ -38,6 +39,7 @@ version, not a replacement for its identity.
 - **WHEN** the flow is published again
 - **THEN** the run MUST still name the ordinal it was pinned to
 - **AND** the semantic version MUST NOT be what the run resolves its graph by
+- @e2e exclude run resolution with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowPublishedGraphBehaviourTest::testARunResolvesItsGraphByItsPinnedOrdinal (the graph comes from the run's ordinal, the published version is never asked; seen red with the lookup going through the published version)
 
 ---
 
@@ -89,7 +91,7 @@ it would make an idempotent operation fail.
 - **GIVEN** a published flow
 - **WHEN** a draft adding a step, an edge and a config key is published
 - **THEN** the change MUST be classified MINOR
-- @e2e exclude covered by tests/Unit/Service/Flow/FlowGraphDiffTest.php::testAddingIsMinor (phpunit)
+- @e2e exclude a graph comparison with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowGraphDiffTest::testAddingIsMinor (a new step, a new edge and a new config key on a surviving step give MINOR; seen red with added steps counted as removed)
 
 #### Scenario: An identical republish is minor, not a refusal
 
@@ -116,6 +118,7 @@ number.
 - **WHEN** the author asks what publishing would do
 - **THEN** the answer MUST say the publish is major
 - **AND** it MUST name the removed step and the removed edge
+- @e2e exclude a publish preview with no screen of its own yet; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowSemanticVersionTest::testThePreviewNamesTheRemovedStepAndTheRemovedEdge (major, 2.0.0, the removed step and edge named; seen red with the removed edges left out of the preview)
 
 ---
 

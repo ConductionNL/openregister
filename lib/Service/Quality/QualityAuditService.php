@@ -42,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/specs/data-quality-scoring/spec.md
  */
-class QualityAuditService {
+class QualityAuditService implements QualityAuditServiceInterface {
 
 	/**
 	 * The population members read per page (ADR-009).
@@ -50,20 +50,6 @@ class QualityAuditService {
 	 * @var int
 	 */
 	private const PAGE = 200;
-
-	/**
-	 * Who a scheduled run was started by.
-	 *
-	 * @var string
-	 */
-	public const STARTED_BY_SCHEDULE = 'schedule';
-
-	/**
-	 * The verdict of a run that could not finish.
-	 *
-	 * @var string
-	 */
-	public const VERDICT_ERROR = 'error';
 
 	/**
 	 * Constructor.

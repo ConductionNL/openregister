@@ -37,7 +37,7 @@ use OCP\Migration\SimpleMigrationStep;
 /**
  * Add `source_language` to `openregister_translations`.
  *
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+ * @spec openspec/specs/i18n-source-of-truth/spec.md
  */
 class Version1Date20260520120000 extends SimpleMigrationStep {
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * Helpers for DOM golden tests of list tables.
  *
  * `tableText` reads what a table shows (its header labels and the text of
@@ -13,6 +13,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 const { h } = jest.requireActual('vue')
 
 /**

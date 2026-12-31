@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Keeps the state-history projection.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class StateHistoryProjector implements StateHistoryProjectorInterface, StateHistoryRecorderInterface {
 
@@ -75,7 +75,7 @@ class StateHistoryProjector implements StateHistoryProjectorInterface, StateHist
 	 *
 	 * @return bool True when an interval was written.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function record(ObjectTransitionedEvent $move, ?Schema $schema, DateTime $stampedAt): bool {
@@ -107,7 +107,7 @@ class StateHistoryProjector implements StateHistoryProjectorInterface, StateHist
 	 *
 	 * @return StateHistory The interval, without its schema and property.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private static function openInterval(ObjectTransitionedEvent $move, DateTime $enteredAt): StateHistory {
 		$interval = new StateHistory();
@@ -132,7 +132,7 @@ class StateHistoryProjector implements StateHistoryProjectorInterface, StateHist
 	 *
 	 * @psalm-return list<string>
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function projectedProperties(): array {
@@ -146,6 +146,19 @@ class StateHistoryProjector implements StateHistoryProjectorInterface, StateHist
 			return [];
 		}
 
+		return $this->distinctDeclared(schemas: $schemas);
+	}//end projectedProperties()
+
+	/**
+	 * The distinct lifecycle fields the given schemas declare, in first-seen order.
+	 *
+	 * @param iterable<Schema|null> $schemas The schemas to read.
+	 *
+	 * @return string[] The declared lifecycle fields, distinct.
+	 *
+	 * @psalm-return list<string>
+	 */
+	private function distinctDeclared(iterable $schemas): array {
 		$properties = [];
 		foreach ($schemas as $schema) {
 			$property = $this->declaredProperty(schema: $schema);
@@ -155,7 +168,7 @@ class StateHistoryProjector implements StateHistoryProjectorInterface, StateHist
 		}
 
 		return array_keys($properties);
-	}//end projectedProperties()
+	}//end distinctDeclared()
 
 	/**
 	 * The lifecycle field a schema declares, or null.

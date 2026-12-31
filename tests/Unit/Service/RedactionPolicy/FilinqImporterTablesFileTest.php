@@ -26,15 +26,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 
 use OCA\OpenRegister\Service\RedactionPolicy\FilinqRuleMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Each list reads its own filinq fields, anything but `always` reads the consent fields, and the
  * match types are the four the engine knows.
- *
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\FilinqRuleMapper
  */
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\FilinqRuleMapper::class)]
 class FilinqImporterTablesFileTest extends TestCase {
 	private static function call(string $method, mixed ...$args): array {
 		return (new ReflectionMethod(FilinqRuleMapper::class, $method))->invoke(null, ...$args);

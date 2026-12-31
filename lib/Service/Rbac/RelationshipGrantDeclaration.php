@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ use OCA\OpenRegister\Db\Schema;
  * save with {@see errorsOf()}. `manage` can never be granted: a relationship
  * is not a route to administration.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
  */
 final class RelationshipGrantDeclaration {
 
@@ -119,7 +119,7 @@ final class RelationshipGrantDeclaration {
 	 *
 	 * @return self|null The declaration.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public static function fromSchema(?Schema $schema): ?self {
 		if ($schema === null) {
@@ -136,7 +136,7 @@ final class RelationshipGrantDeclaration {
 	 *
 	 * @return self|null The declaration.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public static function fromBlock(mixed $block): ?self {
 		if ($block === null || self::errorsOf(block: $block) !== []) {
@@ -190,7 +190,7 @@ final class RelationshipGrantDeclaration {
 	 *
 	 * @return array<int, string> The faults, in a stable order.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public static function errorsOf(mixed $block): array {
 		if (is_array($block) === false || array_is_list($block) === true) {
@@ -231,7 +231,7 @@ final class RelationshipGrantDeclaration {
 	 *
 	 * @return array<int, string> The verbs.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function verbsFor(string $type): array {
 		return ($this->types[trim($type)] ?? []);
@@ -244,7 +244,7 @@ final class RelationshipGrantDeclaration {
 	 *
 	 * @return array<int, string> The types, in declared order.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function typesGranting(string $verb): array {
 		$types = [];

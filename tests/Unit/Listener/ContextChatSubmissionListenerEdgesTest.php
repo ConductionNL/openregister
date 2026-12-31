@@ -34,6 +34,8 @@ use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
@@ -41,19 +43,18 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatCandidate
- * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices
- * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatTargets
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatCandidate::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AuthorizationUnresolvableException::class)]
 class ContextChatSubmissionListenerEdgesTest extends TestCase {
 
 	/** @var SchemaMapperInterface&MockObject */
@@ -197,6 +198,23 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 	}
 
 	/**
+	 * A publicly readable object of a schema that has not opted in is neither
+	 * submitted nor removed: Context Chat never holds it.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
+	public function testAPublicObjectOfASchemaThatDidNotOptInIsNotSubmitted(): void {
+		$schema = new Schema();
+		$schema->setId(3);
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->publiclyReadable(['alice']);
+		$this->contentManager->expects($this->never())->method('submitContent');
+		$this->contentManager->expects($this->never())->method('deleteContent');
+
+		$this->assertFalse($this->listener()->submitIfEligible($this->object()));
+	}
+
+	/**
 	 * An object without a schema id is not looked up and not submitted.
 	 */
 	public function testAnObjectWithoutASchemaIsNotSubmitted(): void {
@@ -228,6 +246,8 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 	/**
 	 * An authorization that cannot be resolved fails closed: the object is
 	 * not submitted and any earlier submission is removed.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
 	public function testAnUnresolvableAuthorizationRemovesInsteadOfSubmitting(): void {
 		$this->schemaMapper->method('find')->willReturn($this->optedInSchema());
