@@ -2808,6 +2808,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T00:12:33Z bb-8 run-end 41m reason:other: 45-minute window used stories:ConductionNL/openregister#22288,ConductionNL/openregister#22289,ConductionNL/openregister#22818,ConductionNL/openregister#22828,ConductionNL/openregister#22826,ConductionNL/openregister#22829,ConductionNL/thematiq#4414,ConductionNL/integriq#6053
 2026-12-30T23:44:33Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:50:34Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T00:42:31Z bb-2 run-end 45m reason:other: review queue emptied, 6 coverage slices and 8 reviews done, see story comment stories:ConductionNL/openregister#22271
 2026-12-30T23:59:15Z bb-1 end ConductionNL/openregister#22271 two coverage slices: IdentifierSchemeBatch #22825, FilesServiceBindings #22827
 - 2026-12-30T23:59:15Z bb-1 run-end 14m reason:other: tool-limit, auto-mode refusals on first Bash attempts slowed the run stories:ConductionNL/openregister#22271
 2026-12-30T23:57:54Z bb-3 start
@@ -2827,3 +2829,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T00:32:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:45:09Z bb-5 end ConductionNL/portaliq#5242 rendered environment page at 1440 and 390, progress comment posted, claim released; approved thematiq#4421
 - 2026-12-31T00:45:09Z bb-5 run-end 38m reason:other: review claims lost to siblings; rendered portaliq#5242, approved thematiq#4421 stories:ConductionNL/portaliq#5242
+2026-12-31T00:44:09Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
