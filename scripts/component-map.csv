@@ -3995,6 +3995,7 @@ Service/RecordTemplate/RecordTemplateService.php,127,Service,Configuration,Confi
 Service/Reference/ObjectPreviewFormatter.php,305,Service,Configuration,Configuration/Service/Reference/ObjectPreviewFormatter.php,0,70,Configuration
 Service/Reference/ObjectPreviewText.php,100,Service,Configuration,Configuration/Service/Reference/ObjectPreviewText.php,0,,Configuration
 Service/RegisterDescriptorService.php,263,Service,Configuration,Configuration/Service/RegisterDescriptorService.php,0,,Configuration
+Service/RegisterSchemaCompleteness.php,,Service,,,,,Configuration
 Service/RegisterMappingFunctionsEvent.php,19,Service,Service,Service/RegisterMappingFunctionsEvent.php,4,,Integrations
 Service/RegisterResolverService.php,245,Service,Service,Service/RegisterResolverService.php,259,83,Core
 Service/RegisterSchemaLinkageRepairService.php,132,Service,Service,Service/RegisterSchemaLinkageRepairService.php,0,,Core
@@ -5089,10 +5090,8 @@ Service/BookmarkPeerMappers.php,,Service,,,,,Integrations
 Service/BulkActionRegistryInterface.php,,Service,,,,,Processes
 Kernel/Contracts/Core/BulkTranslationServiceInterface.php,,Kernel,,,,,Core
 Service/CalculationRun.php,,Service,,,,,Configuration
-Service/CalendarEventKey.php,,Service,,,,,Integrations
 Service/CalendarLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CalendarObjectRef.php,,Service,,,,,Integrations
-Service/CalendarPickerWindow.php,,Service,,,,,Integrations
 Service/CalendarScanRun.php,,Service,,,,,Integrations
 Service/CalendarVeventReader.php,,Service,,,,,Integrations
 Service/CaseTokenIssuance.php,,Service,,,,,Integrations

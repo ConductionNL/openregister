@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Value;
 use Error;
 use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
 use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(CredentialMintOptions::class)]
 final class CredentialMintTest extends TestCase {

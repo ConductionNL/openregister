@@ -30,11 +30,12 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Exception as DbException;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationDispatchLogMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDispatchLog::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\DuplicateDispatchException::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\DispatchIdempotencyKey::class)]
