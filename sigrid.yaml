@@ -209,7 +209,6 @@ components:
       - ".*/lib/Service/ObjectSource/SourcedObjectBinding[.]php"
       - ".*/lib/Service/ObjectSource/SourcedObjectUpdate[.]php"
       - ".*/lib/Service/ObjectSource/SourcedTable[.]php"
-      - ".*/lib/Service/ObjectSource/TablesCatalogueInterface[.]php"
       - ".*/lib/Service/ObjectSource/TablesSchemaReconcilerInterface[.]php"
       - ".*/lib/Service/Quality/QualityListingRequest[.]php"
       - ".*/lib/Service/Quality/QualityListingWindow[.]php"
