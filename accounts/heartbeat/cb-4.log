@@ -319,3 +319,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:32:38Z cb-4 end ConductionNL/integriq#5159 ten coverage slice PRs (#6054-#6068) into feature/test-coverage, 4 reviews posted (thematiq#4413, .github#1428, learniq#4415, openregister#22849)
 - 2026-12-31T00:32:38Z cb-4 run-end 34m reason:context-full stories:ConductionNL/integriq#5159
+2026-12-31T00:38:09Z cb-4 end ConductionNL/integriq#5159 eleven coverage slice PRs (#6054-#6069) into feature/test-coverage; four reviews posted (thematiq#4413, .github#1428, learniq#4415, openregister#22849)
+- 2026-12-31T00:38:09Z cb-4 run-end 39m reason:other: remaining uncovered integriq scenarios are browser-only or spec/code mismatches (named on the story); the 34m line above is superseded stories:ConductionNL/integriq#5159
