@@ -31,7 +31,9 @@ use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService;
 use OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -42,31 +44,33 @@ use OCA\OpenRegister\Search\Service\Quality\DedupRun;
  * active dismissals, then runs one public method. The recording holds the
  * result, every findAll query, every dismissal lookup and every log call.
  * Compared with fixtures/duplicate-detection-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses \OCA\OpenRegister\Search\Service\Quality\ComparedValues
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupConfig
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRun
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources
- * @uses \OCA\OpenRegister\Search\Service\Quality\DismissedPairStore
- * @uses \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
- * @uses \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
- * @uses \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRunSources
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupTextSources
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\ComparedValues::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupScoringSources::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DismissedPairStore::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\PayloadComparator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRunSources::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupTextSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Quality\DismissedPairFilter::class)]
 class DuplicateDetectionServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/duplicate-detection-golden.json';
 

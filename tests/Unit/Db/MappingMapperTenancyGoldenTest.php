@@ -37,26 +37,29 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\MappingMapper
- * @uses   \OCA\OpenRegister\Db\AuthorizationRulesTrait
- * @uses   \OCA\OpenRegister\Db\HydrateBySettersTrait
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- * @uses   \OCA\OpenRegister\Db\Mapping
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\MapperTenancy
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
- */
+#[CoversClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuthorizationRulesTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrateBySettersTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class MappingMapperTenancyGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

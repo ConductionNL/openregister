@@ -296,24 +296,69 @@ final class WorkingCalendarDefinition {
 	private function validate(): void {
 		$hours = $this->validHours();
 		$this->workingWeekdays = $this->validWeekdays();
+		$this->validateDates();
+		$this->refuseEnumeratedOnly();
+		$this->organisation = $this->validOrganisation();
+		$this->serviceHours = $this->validServiceHours();
+		$this->hoursPerWorkingDay = $this->effectiveHours(hours: $hours);
+		$this->validateClock();
+		$this->validateOptionalParts();
+	}//end validate()
+
+	/**
+	 * Validate the declared date rules and exceptions.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowTimerValidationException When a rule or an exception is refused.
+	 */
+	private function validateDates(): void {
 		$dates = new WorkingCalendarRules(slug: $this->slug);
 		$this->rules = $dates->validRules(value: ($this->raw['rules'] ?? []));
 		$this->exceptions = $dates->validExceptions(value: ($this->raw['exceptions'] ?? []));
-		$this->refuseEnumeratedOnly();
-		$this->organisation = $this->validOrganisation();
-		$this->serviceHours = ServiceHours::fromDeclaration(
+	}//end validateDates()
+
+	/**
+	 * Validate the declared service hours against the working weekdays.
+	 *
+	 * @return ServiceHours The declared windows.
+	 *
+	 * @throws FlowTimerValidationException When the service hours are refused.
+	 */
+	private function validServiceHours(): ServiceHours {
+		return ServiceHours::fromDeclaration(
 			value: ($this->raw['serviceHours'] ?? null),
 			declaration: new ServiceHoursDeclaration(
 				slug: $this->slug,
 				workingWeekdays: $this->workingWeekdays
 			)
 		);
-		$this->hoursPerWorkingDay = $this->effectiveHours(hours: $hours);
+	}//end validServiceHours()
+
+	/**
+	 * Validate the declared start of the day and the timezone.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowTimerValidationException When either is refused.
+	 */
+	private function validateClock(): void {
 		$clock = new WorkingCalendarClock(slug: $this->slug);
 		$this->dayStartsAtMinute = $clock->dayStartsAtMinute(value: ($this->raw['dayStartsAt'] ?? null));
 		$this->timezone = $clock->timezone(value: ($this->raw['timezone'] ?? null));
-		// Validated here, so a malformed declaration is refused on save (422)
-		// rather than on the first booking; built only when declared.
+	}//end validateClock()
+
+	/**
+	 * Validate the blackouts and the first week of the year, each only when declared.
+	 *
+	 * Validated here, so a malformed declaration is refused on save (422)
+	 * rather than on the first booking.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowTimerValidationException When either is refused.
+	 */
+	private function validateOptionalParts(): void {
 		if (($this->raw['blackouts'] ?? null) !== null) {
 			$this->blackouts = new CalendarBlackouts(slug: $this->slug, value: $this->raw['blackouts']);
 		}
@@ -321,7 +366,7 @@ final class WorkingCalendarDefinition {
 		if (($this->raw['firstWeekOfYear'] ?? null) !== null) {
 			$this->weekNumbering = new CalendarWeekNumbering(slug: $this->slug, value: $this->raw['firstWeekOfYear']);
 		}
-	}//end validate()
+	}//end validateOptionalParts()
 
 	/**
 	 * Validate the declared hours of a working day.

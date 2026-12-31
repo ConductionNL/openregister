@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 
 declare(strict_types=1);
@@ -58,14 +58,24 @@ final class RedactionPdfRouteReader {
 	 *
 	 * @return array<string, string>|null The region of each route.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function regions(string $bytes): ?array {
 		if (str_starts_with(ltrim($bytes, "\xEF\xBB\xBF \t\r\n"), '%PDF-') === false) {
 			return null;
 		}
 
-		$lower   = strtolower($this->inflated(bytes: $bytes));
+		return $this->routes(lower: strtolower($this->inflated(bytes: $bytes)));
+	}//end regions()
+
+	/**
+	 * The region of each leak route in a PDF's lowercased, inflated text.
+	 *
+	 * @param string $lower The PDF's text, inflated and lowercased.
+	 *
+	 * @return array<string, string> The text each leak route is checked in, keyed by route.
+	 */
+	private function routes(string $lower): array {
 		$objects = $this->objects(lower: $lower);
 
 		return [
@@ -77,7 +87,7 @@ final class RedactionPdfRouteReader {
 			RedactionLeakRoute::ANNOTATIONS_AND_FIELDS => $this->containing(objects: $objects, tokens: self::ANNOTATION_TOKENS),
 			RedactionLeakRoute::EMBEDDED_ATTACHMENT => $this->containing(objects: $objects, tokens: self::ATTACHMENT_TOKENS),
 		];
-	}//end regions()
+	}//end routes()
 
 	/**
 	 * The file with every stream that inflates replaced by its inflated form.

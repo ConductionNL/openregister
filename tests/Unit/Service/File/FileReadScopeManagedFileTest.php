@@ -33,18 +33,19 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * A handler gets the hit on the intake's attachment, a non-member does not.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\FileReadScope
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeTree
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeRules
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\FileReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeTree::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FileReadScopeManagedFileTest extends TestCase {
 
 	/**

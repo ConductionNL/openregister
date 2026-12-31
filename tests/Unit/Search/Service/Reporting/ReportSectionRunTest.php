@@ -26,11 +26,12 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 class ReportSectionRunTest extends TestCase {
 
 	private static function sectionRun(array $section): ReportSectionRun {

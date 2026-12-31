@@ -46,6 +46,10 @@ use Psr\Log\NullLogger;
 #[UsesClass(EmlBody::class)]
 #[UsesClass(EmlHeaderParser::class)]
 #[UsesClass(EmlStructure::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlFlattener::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
 class EmlParserBytesTest extends TestCase {
 
 	/** @var EmlParser The subject under test. */

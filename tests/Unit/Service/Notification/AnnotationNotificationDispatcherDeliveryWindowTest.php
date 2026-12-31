@@ -56,7 +56,7 @@ use Psr\Log\LoggerInterface;
  *    declaring nothing keep today's behaviour);
  *  - broadcast channels (webhook/talk) are unaffected by the gate.
  *
- * @spec openspec/changes/notification-delivery-windows/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class AnnotationNotificationDispatcherDeliveryWindowTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;

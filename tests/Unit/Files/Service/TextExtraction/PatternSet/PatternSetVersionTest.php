@@ -19,11 +19,11 @@ use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\DetectionPatternsVersionInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\FilesRegistrar::class)]
 final class PatternSetVersionTest extends TestCase {
 
 	/**

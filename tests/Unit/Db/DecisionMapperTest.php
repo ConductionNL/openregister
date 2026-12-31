@@ -16,17 +16,18 @@ use OCA\OpenRegister\Db\EntityRelation;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Decisions are stored with a uuid and a moment, and found by uuid or subject.
  *
- * @covers \OCA\OpenRegister\Db\DecisionMapper
- * @covers \OCA\OpenRegister\Db\Decision
- *
  * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
- * @uses \OCA\OpenRegister\Db\EntityRelation
  */
+#[CoversClass(\OCA\OpenRegister\Db\DecisionMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
 class DecisionMapperTest extends TestCase {
 
 	/**

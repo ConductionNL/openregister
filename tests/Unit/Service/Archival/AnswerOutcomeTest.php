@@ -23,16 +23,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
 use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An answer's outcome reaches the recorded decision, and its defaults record nothing extra.
  *
- * @covers \OCA\OpenRegister\Service\Archival\AnswerOutcome
- * @covers \OCA\OpenRegister\Service\Archival\DestructionReviewService::recordAnswer
- *
  * @spec openspec/specs/retention-management/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\AnswerOutcome::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionReviewService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ReviewerAnswer::class)]
 final class AnswerOutcomeTest extends TestCase {
 
 	private const CONFLICT = ['object' => 'linked-1', 'retainedUntil' => '2040-01-01'];

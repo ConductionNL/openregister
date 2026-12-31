@@ -23,15 +23,17 @@ use OCA\OpenRegister\Db\SyncRecordMapper;
 use OCA\OpenRegister\Db\SyncRecordTombstones;
 use OCA\OpenRegister\Db\TombstoneMoment;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * markTombstones(), objectUuidsTombstonedAt() and findByExternalId(); the other reads have their own tests.
- *
- * @covers \OCA\OpenRegister\Db\SyncRecordMapper
- * @covers \OCA\OpenRegister\Db\SyncRecordTombstones
- * @uses   \OCA\OpenRegister\Db\SyncRecord
  */
+#[CoversClass(\OCA\OpenRegister\Db\SyncRecordMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SyncRecordTombstones::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TombstoneMoment::class)]
 final class SyncRecordMapperTombstonesTest extends TestCase {
 	use RecordsQueries;
 

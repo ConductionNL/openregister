@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  * Hermetic: the case list and the policy pack are answered by
  * `page.route()`; read-only, nothing reaches the database.
  */
+
 import type { Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * SchemaListingInterface: schema lists of SchemaMapper.
+ * SchemaListingInterface: schema lists of the schema mapper.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaPage;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions;
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 
 /**
  * Lists of schemas: filtered and paged, by id set, or by a configuration or archive key.
@@ -87,7 +87,7 @@ interface SchemaListingInterface {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   Flags control security filtering behavior
 	 *
-	 * @deprecated Since this release; removed in the next major. Call SchemaMapper::listSchemas() with SchemaSearchConditions and a SchemaPage instead.
+	 * @deprecated Since this release; removed in the next major. Call listSchemas() with SchemaSearchConditions and a SchemaPage instead.
 	 */
 	public function findAll(
 		?int $limit = null, ?int $offset = null, ?array $filters = [], ?array $searchConditions = [], ?array $searchParams = [],

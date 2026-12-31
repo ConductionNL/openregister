@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Turns collected reveals into hash-chained audit rows, once per request.
  *
- * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 class RevealFlusher implements RevealFlusherInterface {
 
@@ -82,7 +82,7 @@ class RevealFlusher implements RevealFlusherInterface {
 	 *
 	 * @return int How many rows were written.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	#[\Override]
 	public function flush(): int {
@@ -184,26 +184,37 @@ class RevealFlusher implements RevealFlusherInterface {
 	 *
 	 * @return PlacedAuditEntry The entry, unsealed; the trail seals it.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function rowFor(array $entry): PlacedAuditEntry {
-		$user = (string)($entry['user'] ?? '');
-
 		return new PlacedAuditEntry(
-			entry: new AuditEntry(
-				uuid: Uuid::v4()->toRfc4122(),
-				change: new AuditChange(
-					action: RevealCollector::ACTION,
-					changed: self::changedFor(entry: $entry),
-					created: new DateTimeImmutable(),
-					objectUuid: self::objectOf(entry: $entry),
-				),
-				actor: new AuditActor(user: $user, userName: $user),
-			),
+			entry: self::auditEntryFor(entry: $entry),
 			register: self::idOf(value: ($entry['register'] ?? null)),
 			schema: self::idOf(value: ($entry['schema'] ?? null))
 		);
 	}//end rowFor()
+
+	/**
+	 * The unsealed audit entry of one collected reveal: the reveal action on the object, by the user who saw it.
+	 *
+	 * @param array<string, mixed> $entry One entry from the collector.
+	 *
+	 * @return AuditEntry The entry.
+	 */
+	private static function auditEntryFor(array $entry): AuditEntry {
+		$user = (string)($entry['user'] ?? '');
+
+		return new AuditEntry(
+			uuid: Uuid::v4()->toRfc4122(),
+			change: new AuditChange(
+				action: RevealCollector::ACTION,
+				changed: self::changedFor(entry: $entry),
+				created: new DateTimeImmutable(),
+				objectUuid: self::objectOf(entry: $entry),
+			),
+			actor: new AuditActor(user: $user, userName: $user),
+		);
+	}//end auditEntryFor()
 
 	/**
 	 * The uuid of the object the entry names, or null when it names none.

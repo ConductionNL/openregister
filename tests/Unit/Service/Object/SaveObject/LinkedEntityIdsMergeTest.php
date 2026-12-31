@@ -22,18 +22,19 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The ids of one Nc* type, gathered across properties, are carried together and merged after the ad-hoc links.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityIds
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityIds::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LinkedEntityIdsMergeTest extends TestCase {
 
 	/**

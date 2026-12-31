@@ -1,4 +1,4 @@
-/**
+/*!
  * The audit trail sidebar's filters and statistics: the count and totals, the
  * statistics, action and object lists, the route query it writes and reads
  * back, the filters it sends once to the store, and clearing them. Methods run
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import AuditTrailSideBar from './AuditTrailSideBar.vue'
 
 jest.mock('@nextcloud/vue', () => ({}))

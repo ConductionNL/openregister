@@ -343,3 +343,28 @@ A draft is removed for good and no tombstone of unsent input is kept (form-desti
 - **WHEN** the draft is removed
 - **THEN** both entries carry the redaction marker for `phone` and `name`, an `archival.anonymise` entry names the remover, and the chain is re-sealed
 - @e2e exclude {audit chain internals; pinned by DraftTrailRedactionTest::testEveryValueOfEveryEntryIsRedactedAndTheActNamesTheUser}
+
+### Requirement: A carried-out erasure is announced to the apps
+
+When an erasure request that is not a dry run has been carried out through the erase endpoint, the system SHALL dispatch `DataSubjectErasedEvent` with the trimmed subject, the type filter, the erase mode and the erasure summary, so that an app that keeps personal data outside OpenRegister can erase the same subject. A dry run, and a request whose subject is empty after trimming, SHALL dispatch nothing (openregister#20891).
+
+#### Scenario: A carried-out erasure is announced
+
+- **GIVEN** a data-subject erasure request that is not a dry run
+- **WHEN** the erase endpoint has carried it out
+- **THEN** a `DataSubjectErasedEvent` is dispatched with the subject, the type filter, the erase mode and the summary
+- @e2e exclude covered by DataSubjectRequestControllerRectifyEraseTest::testARealEraseDispatchesTheErasedEventWithTheSummary (phpunit)
+
+#### Scenario: A dry run announces nothing
+
+- **GIVEN** a dry-run erasure request
+- **WHEN** it is answered
+- **THEN** no event is dispatched
+- @e2e exclude covered by DataSubjectRequestControllerRectifyEraseTest::testADryRunEraseDispatchesNoEvent (phpunit)
+
+#### Scenario: A blank subject announces nothing
+
+- **GIVEN** an erasure request whose subject is only whitespace
+- **WHEN** it reaches the erase endpoint
+- **THEN** it is refused as a missing subject, nothing is erased and no event is dispatched
+- @e2e exclude covered by DataSubjectRequestControllerRectifyEraseTest::testEraseRejectsAWhitespaceSubjectWith422AndAnnouncesNothing (phpunit)

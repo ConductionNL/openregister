@@ -23,6 +23,8 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -30,24 +32,24 @@ use ReflectionMethod;
 
 /**
  * Drives the private lookups of a SaveObject and counts the mapper calls behind them.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Formats\UuidFormat
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 class SaveObjectLookupsGoldenTest extends TestCase {
 
 	private SaveObject $handler;
@@ -61,8 +63,9 @@ class SaveObjectLookupsGoldenTest extends TestCase {
 		$this->registers = $this->createMock(RegisterMapper::class);
 		$reflection = new ReflectionClass(SaveObject::class);
 		$this->handler = $reflection->newInstanceWithoutConstructor();
-		$reflection->getProperty('schemaMapper')->setValue($this->handler, $this->schemas);
-		$reflection->getProperty('registerMapper')->setValue($this->handler, $this->registers);
+		$tables = $this->createMock(originalClassName: \OCA\OpenRegister\Db\MagicMapperInterface::class);
+		$catalog = new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registers, schemas: $this->schemas, tables: $tables);
+		$reflection->getProperty('catalog')->setValue($this->handler, $catalog);
 	}//end setUp()
 
 	/**

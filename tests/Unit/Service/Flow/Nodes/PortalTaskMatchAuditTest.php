@@ -25,13 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\Nodes\PortalTaskMatchAudit;
 use OCA\OpenRegister\Service\Flow\Nodes\PortalTaskRound;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskMatchAudit
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskRound
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskMatchAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskRound::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 final class PortalTaskMatchAuditTest extends TestCase {
 
 	public function testTheEntryNamesTheTaskTheRoleTheCaseTheMatchedPartyAndTheCycle(): void {

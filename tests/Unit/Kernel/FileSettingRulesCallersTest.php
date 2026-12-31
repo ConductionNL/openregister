@@ -50,6 +50,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
 final class FileSettingRulesCallersTest extends TestCase {
 
 	public function testTheArchiveKeyIsTheKeyTheArchiveBoundsAreReadFrom(): void {

@@ -30,8 +30,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Exception\InvalidTransitionInputException;
-use RuntimeException;
 
 /**
  * Forms, side moves and reopen on a graph-mode lifecycle.
@@ -63,6 +61,16 @@ final class GraphMoveCatalogue {
 		'description' => null,
 		'inputs'      => [],
 	];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param GraphMoveForms $forms Publishes a move's form and checks the values posted to it.
+	 */
+	public function __construct(
+		private readonly GraphMoveForms $forms = new GraphMoveForms()
+	) {
+	}//end __construct()
 
 	/**
 	 * A declared form as `{properties, required}`, or null when none (or a malformed one) is declared.
@@ -205,128 +213,6 @@ final class GraphMoveCatalogue {
 	}//end isFinalOnly()
 
 	/**
-	 * A published action with its form: the `form` itself, and its properties as `inputs`.
-	 *
-	 * An action without a form is answered unchanged, so a graph that declares
-	 * none publishes exactly what it did before.
-	 *
-	 * @param array<string, mixed>                                       $action The published action.
-	 * @param array{properties: list<string>, required: list<string>}|null $form   The action's form.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	public function withForm(array $action, ?array $form): array {
-		if ($form === null) {
-			return $action;
-		}
-
-		$inputs = [];
-		foreach ($form['properties'] as $property) {
-			$inputs[] = ['field' => $property, 'required' => in_array($property, $form['required'], true)];
-		}
-
-		$action['inputs'] = $inputs;
-		$action['form'] = $form;
-		return $action;
-	}//end withForm()
-
-	/**
-	 * The posted values a form accepts.
-	 *
-	 * A key the form does not name is a malformed request; a required value
-	 * that is absent or empty refuses the move, naming the property.
-	 *
-	 * @param array{properties: list<string>, required: list<string>}|null $form   The action's form.
-	 * @param array<string, mixed>                                       $data   The posted values.
-	 * @param string                                                     $action The action name.
-	 *
-	 * @return array<string, mixed> The values to write with the move.
-	 *
-	 * @throws InvalidTransitionInputException When a key is not in the form.
-	 * @throws RuntimeException When a required value is missing.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	public function acceptedValues(?array $form, array $data, string $action): array {
-		self::refuseUnknownInput(form: $form, data: $data, action: $action);
-		self::refuseMissingInput(form: $form, data: $data, action: $action);
-
-		return $data;
-	}//end acceptedValues()
-
-	/**
-	 * Refuse posted keys the form does not name.
-	 *
-	 * @param array|null           $form   The action's form.
-	 * @param array<string, mixed> $data   The posted values.
-	 * @param string               $action The action.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidTransitionInputException When the data holds a key the form does not name.
-	 */
-	private static function refuseUnknownInput(?array $form, array $data, string $action): void {
-		$unknown = self::unknownKeys(data: $data, properties: ($form['properties'] ?? []));
-		if ($unknown !== []) {
-			throw new InvalidTransitionInputException(
-				message: sprintf('Transition "%s" does not accept input field(s): "%s".', $action, implode('", "', $unknown)),
-				fields: $unknown
-			);
-		}
-	}//end refuseUnknownInput()
-
-	/**
-	 * Refuse a post that leaves a required form value out.
-	 *
-	 * @param array|null           $form   The action's form.
-	 * @param array<string, mixed> $data   The posted values.
-	 * @param string               $action The action.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When a required value is missing.
-	 */
-	private static function refuseMissingInput(?array $form, array $data, string $action): void {
-		$missing = self::missingValues(data: $data, required: ($form['required'] ?? []));
-		if ($missing !== []) {
-			throw new RuntimeException(
-				sprintf('Transition "%s" is missing required form value(s): "%s".', $action, implode('", "', $missing))
-			);
-		}
-	}//end refuseMissingInput()
-
-	/**
-	 * The posted keys a form does not name.
-	 *
-	 * @param array<string, mixed> $data       The posted values.
-	 * @param list<string>         $properties The form's properties.
-	 *
-	 * @return list<string>
-	 */
-	private static function unknownKeys(array $data, array $properties): array {
-		return array_values(array_map('strval', array_diff(array_keys($data), $properties)));
-	}//end unknownKeys()
-
-	/**
-	 * The required properties whose posted value is absent, null or empty.
-	 *
-	 * @param array<string, mixed> $data     The posted values.
-	 * @param list<string>         $required The form's required properties.
-	 *
-	 * @return list<string>
-	 */
-	private static function missingValues(array $data, array $required): array {
-		return array_values(
-			array_filter(
-				$required,
-				static fn (string $property): bool => array_key_exists($property, $data) === false || $data[$property] === null || $data[$property] === ''
-			)
-		);
-	}//end missingValues()
-
-	/**
 	 * Whether a side move that sets its field to true holds it there: the ordered graph is frozen.
 	 *
 	 * @param array<string, mixed> $graph The `graph` block.
@@ -378,7 +264,7 @@ final class GraphMoveCatalogue {
 		foreach ($this->offeredSideMoves(graph: $graph, data: $data) as $name => $sideMove) {
 			$published    = ['action' => $name, 'to' => $current, 'label' => $sideMove['label']] + self::SIDE_MOVE_EXTRAS;
 			$candidates[] = [
-				'published' => $this->withForm(action: $published, form: $sideMove['form']),
+				'published' => $this->forms->withForm(action: $published, form: $sideMove['form']),
 				'write'     => $sideMove['write'],
 				'form'      => $sideMove['form'],
 			];

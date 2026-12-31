@@ -13,11 +13,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowStepCondition;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowStepCondition
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStepCondition::class)]
 final class FlowStepConditionTest extends TestCase {
 
 	/**

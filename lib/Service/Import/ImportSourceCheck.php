@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\ImportPreview;
  * Pure checks on a preview's source file: that one is named, and that a
  * commit names the same file the preview decided.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ImportSourceCheck {
 
@@ -44,7 +44,7 @@ final class ImportSourceCheck {
 	 *
 	 * @throws InvalidArgumentException When no readable file is named.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function requireFile(array $params): string {
 		$filePath = (string)($params['filePath'] ?? '');
@@ -66,7 +66,7 @@ final class ImportSourceCheck {
 	 *
 	 * @throws ImportPreviewRefusedException When the hash is missing or differs.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function assertSameSource(ImportPreview $preview, ?string $sourceHash): void {
 		if ($sourceHash === null || $sourceHash === '') {

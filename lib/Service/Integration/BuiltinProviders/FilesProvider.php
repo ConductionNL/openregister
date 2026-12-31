@@ -48,6 +48,25 @@ use Psr\Container\ContainerInterface;
  * deferred to controller refactor.
  */
 class FilesProvider extends CoreIntegrationProvider {
+
+	/**
+	 * The container ids that may resolve an ObjectEntity-producing mapper, in order of preference.
+	 *
+	 * @var string[]
+	 */
+	private const MAPPER_CANDIDATES = [
+		'\OCA\OpenRegister\Db\ObjectEntityMapper',
+		MagicObjectFinderInterface::class,
+		ObjectReaderFindInterface::class,
+	];
+
+	/**
+	 * Accessors read from a Files node, each answering a row key named after its noun.
+	 *
+	 * @var string[]
+	 */
+	private const NODE_ACCESSORS = ['getId', 'getName', 'getPath', 'getMimetype', 'getSize', 'getMTime'];
+
 	/**
 	 * Constructor.
 	 *
@@ -157,12 +176,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 * @return mixed|null ObjectEntity-shaped value, or null.
 	 */
 	private function resolveObject(string $objectId) {
-		foreach ([
-			'\OCA\OpenRegister\Db\ObjectEntityMapper',
-			MagicObjectFinderInterface::class,
-			ObjectReaderFindInterface::class,
-		] as $candidate
-		) {
+		foreach (self::MAPPER_CANDIDATES as $candidate) {
 			try {
 				$mapper = $this->container->get($candidate);
 				if (is_object($mapper) === true && method_exists($mapper, 'find') === true) {
@@ -212,20 +226,33 @@ class FilesProvider extends CoreIntegrationProvider {
 
 		$rows = [];
 		foreach ($nodes as $node) {
-			if (is_array($node) === true) {
-				$rows[] = $node;
-				continue;
+			$row = self::rowOf(node: $node);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
-
-			if (is_object($node) === false) {
-				continue;
-			}
-
-			$rows[] = self::nodeRow(node: $node);
 		}
 
 		return $rows;
 	}//end normalize()
+
+	/**
+	 * A node as a row: an array stays as it is, an object is read by its accessors, anything else is dropped.
+	 *
+	 * @param mixed $node A Files node, or an already built row.
+	 *
+	 * @return array<string,mixed>|null The row, or null when the node is neither.
+	 */
+	private static function rowOf(mixed $node): ?array {
+		if (is_array($node) === true) {
+			return $node;
+		}
+
+		if (is_object($node) === true) {
+			return self::nodeRow(node: $node);
+		}
+
+		return null;
+	}//end rowOf()
 
 	/**
 	 * A node's row: each accessor it has and that answers, keyed by the accessor's noun.
@@ -236,21 +263,33 @@ class FilesProvider extends CoreIntegrationProvider {
 	 */
 	private static function nodeRow(object $node): array {
 		$row = [];
-		foreach (['getId', 'getName', 'getPath', 'getMimetype', 'getSize', 'getMTime'] as $accessor) {
-			if (method_exists($node, $accessor) === false) {
-				continue;
+		foreach (self::NODE_ACCESSORS as $accessor) {
+			$answer = self::accessorAnswer(node: $node, accessor: $accessor);
+			if ($answer !== []) {
+				$row[lcfirst(substr($accessor, 3))] = $answer['value'];
 			}
-
-			try {
-				$value = $node->{$accessor}();
-			} catch (\Throwable $e) {
-				continue;
-			}
-
-			$key = lcfirst(substr($accessor, 3));
-			$row[$key] = $value;
 		}
 
 		return $row;
 	}//end nodeRow()
+
+	/**
+	 * What one accessor of a node answers.
+	 *
+	 * @param object $node     A Files node.
+	 * @param string $accessor The accessor name.
+	 *
+	 * @return array{value?: mixed} The answer under `value`, or an empty array when the node lacks the accessor or it threw.
+	 */
+	private static function accessorAnswer(object $node, string $accessor): array {
+		if (method_exists($node, $accessor) === false) {
+			return [];
+		}
+
+		try {
+			return ['value' => $node->{$accessor}()];
+		} catch (\Throwable $e) {
+			return [];
+		}
+	}//end accessorAnswer()
 }//end class

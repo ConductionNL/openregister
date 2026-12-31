@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
- * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
+ * @spec openspec/specs/text-extraction/spec.md
  */
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ArchiveLevel::class)]

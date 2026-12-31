@@ -25,6 +25,8 @@ use OCA\OpenRegister\Service\Flow\FlowStreamHop;
 use OCA\OpenRegister\Service\Flow\FlowStreamPass;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalk;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -32,17 +34,16 @@ use Symfony\Component\Workflow\MarkingStore\MarkingStoreInterface;
 use Symfony\Component\Workflow\Transition;
 use Symfony\Component\Workflow\Workflow;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowStreamHop
- * @uses   \OCA\OpenRegister\Service\Flow\FlowHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
- * @uses \OCA\OpenRegister\Service\Flow\FlowStop
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamHalt
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamPass
- * @uses \OCA\OpenRegister\Service\Flow\FlowSuspension
- * @uses \OCA\OpenRegister\Service\Flow\FlowFiring
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStreamHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamHalt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPendingCommit::class)]
 final class FlowStreamHopDirectTest extends TestCase {
 
 	/**

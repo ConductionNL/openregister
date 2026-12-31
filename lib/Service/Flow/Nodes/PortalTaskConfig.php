@@ -265,26 +265,53 @@ final class PortalTaskConfig {
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
 	public function taskData(PortalTaskRound $round, string $nodeType): array {
-		$config = $round->config;
 		$json = $this->common->representativeJson(items: $round->items);
-		$partyReference = $round->partyReference();
 
-		$data = [
-			'title' => $this->renderedTitle(config: $config, items: $round->items),
-			'description' => $this->common->renderedOrNull(value: ($config['description'] ?? null), json: $json),
-			'state' => Task::STATE_ACTIVE,
-			'performerType' => Task::PERFORMER_EXTERNAL,
-			'priority' => 'normal',
-			'assignee' => $partyReference,
+		return array_merge(
+			$this->heading(round: $round, json: $json),
+			['state' => Task::STATE_ACTIVE, 'performerType' => Task::PERFORMER_EXTERNAL, 'priority' => 'normal'],
+			['assignee' => $round->partyReference()],
+			$this->deadlines(config: $round->config, json: $json),
+			['metadata' => $this->metadata(round: $round, nodeType: $nodeType)],
+			$this->common->subjectAnchor(json: $json)
+		);
+	}//end taskData()
+
+	/**
+	 * The task's title and description, rendered from the configuration.
+	 *
+	 * @param PortalTaskRound      $round The ask.
+	 * @param array<string, mixed> $json  The representative record, for rendering.
+	 *
+	 * @return array<string, mixed> The `title` and `description` fields.
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 */
+	private function heading(PortalTaskRound $round, array $json): array {
+		return [
+			'title' => $this->renderedTitle(config: $round->config, items: $round->items),
+			'description' => $this->common->renderedOrNull(value: ($round->config['description'] ?? null), json: $json),
+		];
+	}//end heading()
+
+	/**
+	 * The task's due and expiry times, rendered from the configuration, and what happens on a timeout or rejection.
+	 *
+	 * @param array<string, mixed> $config The node configuration.
+	 * @param array<string, mixed> $json   The representative record, for rendering.
+	 *
+	 * @return array<string, mixed> The `dueAt`, `expiresAt`, `onTimeout` and `onReject` fields.
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 */
+	private function deadlines(array $config, array $json): array {
+		return [
 			'dueAt' => $this->common->renderedOrNull(value: ($config['dueAt'] ?? null), json: $json),
 			'expiresAt' => $this->common->renderedOrNull(value: ($config['expiresAt'] ?? null), json: $json),
 			'onTimeout' => $this->behaviourOrNull(value: ($config['onTimeout'] ?? '')),
 			'onReject' => $this->behaviourOrNull(value: ($config['onReject'] ?? '')),
-			'metadata' => $this->metadata(round: $round, nodeType: $nodeType),
 		];
-
-		return array_merge($data, $this->common->subjectAnchor(json: $json));
-	}//end taskData()
+	}//end deadlines()
 
 	/**
 	 * The task's metadata: which node asked, for which outcome and party, in which cycle and why.

@@ -32,12 +32,16 @@ use OCA\OpenRegister\Service\Flow\FlowStreamAdvance;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalk;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalkFactory;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowStreamWalkFactory
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStreamWalkFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStreamStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamAdvance::class)]
 final class FlowStreamWalkFactoryTest extends TestCase {
 
 	/**

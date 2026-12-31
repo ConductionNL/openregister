@@ -22,32 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnInstanceInterface;
+
 /**
- * The URN parsing and resolution the URN endpoint and capability call on UrnService.
+ * The URN parsing and resolution the URN endpoint calls on UrnService.
+ *
+ * The namespace identifier and the instance slug, which the URN capability
+ * reads too, come from UrnInstanceInterface.
  */
-interface UrnServiceInterface {
-
-	/**
-	 * Default URN namespace identifier (NID).
-	 *
-	 * Informal NID per RFC 8141 §5.1. Replace with a registered NID when
-	 * formal IANA registration lands.
-	 */
-	public const DEFAULT_NID = 'nl-or';
-
-	/**
-	 * Get the instance slug used in URN construction.
-	 *
-	 * Resolution order:
-	 *   1. App config `openregister.urn_instance` (operator override).
-	 *   2. Sanitised host portion of `overwrite.cli.url`.
-	 *   3. Fallback: `localhost`.
-	 *
-	 * @return string The instance slug.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-1
-	 */
-	public function getInstanceSlug(): string;
+interface UrnServiceInterface extends UrnInstanceInterface {
 
 	/**
 	 * Parse a URN string into its components.

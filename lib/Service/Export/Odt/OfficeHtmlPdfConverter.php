@@ -72,7 +72,7 @@ class OfficeHtmlPdfConverter implements HtmlPdfConverterInterface {
 	 */
 	#[\Override]
 	public function htmlToPdf(string $html): string {
-		$odt = $this->odtWriter->fromHtml(html: $html, landscape: false);
+		$odt = $this->odtWriter->fromHtml(html: $html, layout: new OdtLayout(landscape: false));
 
 		return $this->officeConverter->odtToPdf(odtBytes: $odt);
 	}//end htmlToPdf()
@@ -88,7 +88,7 @@ class OfficeHtmlPdfConverter implements HtmlPdfConverterInterface {
 	 */
 	#[\Override]
 	public function htmlToLandscapePdf(string $html): string {
-		$odt = $this->odtWriter->fromHtml(html: $html, landscape: true);
+		$odt = $this->odtWriter->fromHtml(html: $html, layout: new OdtLayout(landscape: true));
 
 		return $this->officeConverter->odtToPdf(odtBytes: $odt);
 	}//end htmlToLandscapePdf()

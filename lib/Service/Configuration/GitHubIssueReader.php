@@ -33,7 +33,7 @@ use OCP\Http\Client\IClient;
  *
  * @package OCA\OpenRegister\Service\Configuration
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 class GitHubIssueReader {
 	/**
@@ -72,8 +72,8 @@ class GitHubIssueReader {
 	 * @throws GuzzleException When the underlying HTTP client errors in a way not covered by the
 	 *                         rate-limit / 4xx / 5xx mapping (e.g. DNS failure).
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function listIssues(GitHubIssueSelection $selection): array {
 		$query = (new GitHubIssueQuery(owner: $selection->owner, repo: $selection->repo))
@@ -127,8 +127,8 @@ class GitHubIssueReader {
 	 *
 	 * @throws GuzzleException
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function fetchIssuesPage(GitHubIssueQuery $query, ?string $label): array {
 		$response = $this->client->request('GET', $query->url(apiBase: self::API_BASE), $query->requestOptions(label: $label));
@@ -150,7 +150,7 @@ class GitHubIssueReader {
 	 *
 	 * @return array Sanitized issue
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function stripIssueFields(array $issue): array {
 		$text = self::textFields(source: $issue, names: ['title', 'body', 'html_url', 'created_at', 'updated_at']);

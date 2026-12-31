@@ -218,13 +218,7 @@ class FlowTimerSweep implements FlowTimerSweepInterface {
 	 */
 	private function applyTimeout(Task $task, FlowTimerSweepTally $tally): void {
 		try {
-			$this->tasks?->taskService?->applyTimerOutcome(
-				uuid: (string)$task->getUuid(),
-				outcome: new TimerOutcome(
-					outcome: (string)$task->getOnTimeout(),
-					trigger: new TaskTrigger(source: self::TIMEOUT_SOURCE, reason: $this->timeoutReason(task: $task))
-				)
-			);
+			$this->tasks?->taskService?->applyTimerOutcome(uuid: (string)$task->getUuid(), outcome: $this->timeoutOutcome(task: $task));
 			$tally->add(counter: 'taskTimeouts', amount: 1);
 		} catch (Throwable $failure) {
 			$tally->add(counter: 'errors', amount: 1);
@@ -232,6 +226,20 @@ class FlowTimerSweep implements FlowTimerSweepInterface {
 		}
 
 	}//end applyTimeout()
+
+	/**
+	 * The outcome a swept timeout applies: the task's declared onTimeout, triggered by the sweep.
+	 *
+	 * @param Task $task The due task.
+	 *
+	 * @return TimerOutcome The outcome to apply.
+	 */
+	private function timeoutOutcome(Task $task): TimerOutcome {
+		return new TimerOutcome(
+			outcome: (string)$task->getOnTimeout(),
+			trigger: new TaskTrigger(source: self::TIMEOUT_SOURCE, reason: $this->timeoutReason(task: $task))
+		);
+	}//end timeoutOutcome()
 
 	/**
 	 * The reason a swept timeout records against the task.

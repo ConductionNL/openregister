@@ -26,15 +26,18 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpiryRequestInterface;
 use OCA\OpenRegister\Service\Retention\ExpiryRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The Core port answers from the schema's expiry declaration.
- *
- * @covers \OCA\OpenRegister\Service\Retention\ExpiryRequest
- * @uses   \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
- * @uses   \OCA\OpenRegister\Service\Retention\ExpiryDeclarationFaults
  */
+#[CoversClass(\OCA\OpenRegister\Service\Retention\ExpiryRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclarationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ExpiryRequestTest extends TestCase {
 
 	/**

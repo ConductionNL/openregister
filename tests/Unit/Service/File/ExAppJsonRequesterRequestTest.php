@@ -18,6 +18,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 use OCA\OpenRegister\Service\File\ExAppJsonRequester;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -64,10 +66,8 @@ class FakeExAppRequesterPublicFunctions {
 	}//end exAppRequest()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Service\File\ExAppJsonRequester
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\ExAppJsonRequester::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ExAppJsonRequesterRequestTest extends TestCase {
 
 	/**

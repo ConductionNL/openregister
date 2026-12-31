@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\Configuration\CacheHandler;
 use OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts;
+use OCA\OpenRegister\Service\Configuration\ConfigurationJsonImport;
 use OCA\OpenRegister\Service\Configuration\ConfigurationFileImport;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform;
 use OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers;
@@ -402,6 +403,8 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *     rules: array
 	 * }
 	 *
+	 * @deprecated Use importConfiguration(ConfigurationJsonImport) instead; this wrapper is removed in the next major version.
+	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)    Force flag to override version checks
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Configuration import requires many optional parameters
 	 *
@@ -416,12 +419,26 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		?string $version = null,
 		bool $force = false,
 	): array {
-		$this->enableOpenConnectorFor(data: $data);
-		return $this->getImportHandler()->importFromJson(
-			data: $data, configuration: $configuration, owner: $owner,
-			appId: $appId, version: $version, force: $force
-		);
+		$import = (new ConfigurationJsonImport(data: $data, configuration: $configuration))->ownedBy(owner: $owner)->forApp(appId: $appId);
+		return $this->importConfiguration(import: $import->atVersion(version: $version)->forced(force: $force));
 	}//end importFromJson()
+
+	/**
+	 * Import one configuration array, tracked on its Configuration entity (the typed form of importFromJson()).
+	 *
+	 * @param ConfigurationJsonImport $import The data, the Configuration it is tracked on, owner, app, version and force.
+	 *
+	 * @throws Exception If the import has no Configuration entity or fails.
+	 *
+	 * @return array Array of created/updated entities, keyed as importFromJson() returns them.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	#[\Override]
+	public function importConfiguration(ConfigurationJsonImport $import): array {
+		$this->enableOpenConnectorFor(data: $import->data);
+		return $this->getImportHandler()->importConfiguration(import: $import);
+	}//end importConfiguration()
 
 	/**
 	 * Enable installing OpenConnector resources when the data carries an OpenConnector-specific component.
@@ -686,17 +703,12 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		try {
 			return $this->recordRemoteVersion(configuration: $configuration, sourceUrl: $sourceUrl);
 		} catch (GuzzleException $e) {
-			$configId = $configuration->getId();
-			$this->logger->error(
-				message: "[ConfigurationService] Failed to check remote version for configuration {$configId}: {$e->getMessage()}",
-				context: $this->logContext()
-			);
+			$message = "[ConfigurationService] Failed to check remote version for configuration {$configuration->getId()}: {$e->getMessage()}";
+			$this->logger->error(message: $message, context: $this->logContext());
 			throw $e;
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[ConfigurationService] Unexpected error checking remote version: '.$e->getMessage(),
-				context: $this->logContext()
-			);
+			$message = '[ConfigurationService] Unexpected error checking remote version: '.$e->getMessage();
+			$this->logger->error(message: $message, context: $this->logContext());
 			return null;
 		}//end try
 	}//end checkVersionAt()
@@ -751,19 +763,15 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 */
 	private function remoteSourceUrl(Configuration $configuration): ?string {
 		if ($configuration->isRemoteSource() === false) {
-			$this->logger->info(
-				message: '[ConfigurationService] Configuration is not from a remote source, skipping version check',
-				context: $this->logContext()
-			);
+			$message = '[ConfigurationService] Configuration is not from a remote source, skipping version check';
+			$this->logger->info(message: $message, context: $this->logContext());
 			return null;
 		}
 
 		$sourceUrl = $configuration->getSourceUrl();
 		if (empty($sourceUrl) === true) {
-			$this->logger->warning(
-				message: '[ConfigurationService] Configuration has no source URL, cannot check remote version',
-				context: $this->logContext()
-			);
+			$message = '[ConfigurationService] Configuration has no source URL, cannot check remote version';
+			$this->logger->warning(message: $message, context: $this->logContext());
 			return null;
 		}
 

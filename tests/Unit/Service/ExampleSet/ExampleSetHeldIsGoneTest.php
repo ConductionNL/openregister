@@ -18,15 +18,16 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProof::class)]
 final class ExampleSetHeldIsGoneTest extends TestCase {
 
 	/**

@@ -39,20 +39,29 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\SliceBounds;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Union;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Values;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the plan tree of REQ-SEA-003 and the checks MagicQueryPlan makes before the executor compiles it.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\Scan
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\Slice
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\Values
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\SliceBounds
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Scan::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Slice::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Values::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\SliceBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Distinct::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Filter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Join::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Minus::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Project::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Sort::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Union::class)]
 final class MagicQueryPlanTest extends TestCase {
 
 	/**

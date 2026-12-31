@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\LegalHoldService;
 use OCA\OpenRegister\Service\Archival\LinkedRetentionConflictFinder;
 use OCA\OpenRegister\Service\Archival\ReferencingSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -41,16 +43,15 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Which linked records make destroying a list entry a conflict, and how they are found.
- *
- * @covers \OCA\OpenRegister\Service\Archival\LinkedRetentionConflictFinder
- * @covers \OCA\OpenRegister\Service\Archival\ReferencingSchema
- * @uses \OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator
- * @uses \OCA\OpenRegister\Service\Archival\LegalHoldService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\LinkedRetentionConflictFinder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ReferencingSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\LegalHoldService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 class LinkedRetentionConflictFinderTest extends TestCase {
 
 	private const CASE = '11111111-0000-4000-8000-000000000042';

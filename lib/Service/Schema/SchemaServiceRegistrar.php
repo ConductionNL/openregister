@@ -45,6 +45,21 @@ final class SchemaServiceRegistrar {
 	public static function register(IRegistrationContext $context): void {
 		$context->registerService(SchemaDiffService::class, static fn (): SchemaDiffService => new SchemaDiffService());
 		$context->registerService(SchemaMigrationPlanner::class, static fn (): SchemaMigrationPlanner => new SchemaMigrationPlanner());
+		self::registerVersioning(context: $context);
+		self::registerRevalidation(context: $context);
+		self::registerMigration(context: $context);
+	}//end register()
+
+	/**
+	 * Register the schema versioning service, with its changelog recorder and population runs.
+	 *
+	 * @param IRegistrationContext $context The app's registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/contracts/core.md
+	 */
+	private static function registerVersioning(IRegistrationContext $context): void {
 		$context->registerService(
 			SchemaVersioningService::class,
 			static fn (ContainerInterface $c): SchemaVersioningService => new SchemaVersioningService(
@@ -52,6 +67,18 @@ final class SchemaServiceRegistrar {
 				runs: self::populationRuns(container: $c)
 			)
 		);
+	}//end registerVersioning()
+
+	/**
+	 * Register the schema revalidation service, with its population runs and object validator.
+	 *
+	 * @param IRegistrationContext $context The app's registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/contracts/core.md
+	 */
+	private static function registerRevalidation(IRegistrationContext $context): void {
 		$context->registerService(
 			SchemaRevalidationService::class,
 			static fn (ContainerInterface $c): SchemaRevalidationService => new SchemaRevalidationService(
@@ -59,6 +86,18 @@ final class SchemaServiceRegistrar {
 				validateObject: $c->get(ValidateObject::class)
 			)
 		);
+	}//end registerRevalidation()
+
+	/**
+	 * Register the schema migration service, with its planner and population runs.
+	 *
+	 * @param IRegistrationContext $context The app's registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/contracts/core.md
+	 */
+	private static function registerMigration(IRegistrationContext $context): void {
 		$context->registerService(
 			SchemaMigrationService::class,
 			static fn (ContainerInterface $c): SchemaMigrationService => new SchemaMigrationService(
@@ -66,7 +105,7 @@ final class SchemaServiceRegistrar {
 				runs: self::populationRuns(container: $c)
 			)
 		);
-	}//end register()
+	}//end registerMigration()
 
 	/**
 	 * The population-run bundle every schema run service takes; the object source resolves lazily from the container.

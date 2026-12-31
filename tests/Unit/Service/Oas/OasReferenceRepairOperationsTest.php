@@ -21,14 +21,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\OasReferenceRepair;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Path-item entries that are no operation, or an operation without responses, are passed over without a report.
- *
- * @covers \OCA\OpenRegister\Service\Oas\OasReferenceRepair
- * @uses \OCA\OpenRegister\Service\Oas\OasValidationReport
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasDocumentReferenceWalk::class)]
 class OasReferenceRepairOperationsTest extends TestCase {
 
 	/**

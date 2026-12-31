@@ -308,18 +308,23 @@ never a bare chunk.
 
 ### Requirement: Excerpts MUST continue to derive from the rendered object
 
-An excerpt SHALL be derived from the object as rendered for that user, not
-from chunk text. Field-level redaction SHALL therefore apply to excerpts
-unchanged.
+An excerpt on an object hit SHALL be derived from the object as rendered for
+that user, never from file text. Field-level redaction SHALL therefore apply
+to object-hit excerpts unchanged. The excerpt of a file hit is the matching
+passage of the file itself and is governed by the user's right to read that
+file, not by field redaction on the owning object.
 
 #### Scenario: A redacted field does not appear in an excerpt via file text
 
 - **GIVEN** a user redacted out of a field, and an attached file whose
   extracted text contains that field's value
 - **WHEN** the object is returned as a content-search hit
-- **THEN** the excerpt does not contain the redacted value
-- **NOTE** this is the one way this change could turn a widened search into a
-  disclosure: the object stays correctly filtered while the excerpt leaks
+- **THEN** the object hit's excerpt does not contain the redacted value
+- **AND** the file hit's excerpt is the file's own passage, shown because the
+  user may read the file
+- **NOTE** decided 28 Dec 2026: the file's own read right governs its text, so
+  a file hit discloses nothing the user cannot already open
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ContentSearchFileHitsTest::testARedactedFieldValueInAFileIsNotInTheObjectHitExcerpt
 
 ### Requirement: Content search MUST be bounded and measured
 

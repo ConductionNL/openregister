@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Only a non-empty Bearer value passes.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 #[CoversClass(BearerHeader::class)]
 class BearerHeaderTest extends TestCase {

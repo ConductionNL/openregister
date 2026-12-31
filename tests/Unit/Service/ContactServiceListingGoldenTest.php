@@ -24,6 +24,8 @@ use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,15 +36,15 @@ use Throwable;
  * and createAndLinkContact(), compared with
  * tests/Unit/Service/fixtures/contact-service-listing-golden.json.
  * Run with UPDATE_GOLDEN=1 to re-record.
- *
- * @covers \OCA\OpenRegister\Service\ContactService
- * @uses   \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Db\ContactLink\ContactLinkJson
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\ContactCardRef
- * @uses \OCA\OpenRegister\Service\ContactPlacement
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\ContactService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink\ContactLinkJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContactCardRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContactPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\NewContactCard::class)]
 class ContactServiceListingGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/contact-service-listing-golden.json';

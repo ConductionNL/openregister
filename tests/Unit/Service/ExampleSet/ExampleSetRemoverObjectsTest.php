@@ -29,11 +29,10 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects::class)]
 class ExampleSetRemoverObjectsTest extends TestCase {
 	/**
 	 * Each collaborator is held as given.

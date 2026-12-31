@@ -56,10 +56,9 @@ class TokenGrantPreview {
 	/**
 	 * The preview of a grant on one object.
 	 *
-	 * @param TokenGrant        $grant  The candidate grant.
-	 * @param Schema            $schema The object's schema.
-	 * @param ObjectEntity      $object The chosen object.
-	 * @param DateTimeInterface $now    The moment to judge the end date against.
+	 * @param TokenGrant $grant The candidate grant.
+	 * @param array{schema: Schema, object: ObjectEntity, now: DateTimeInterface} $target The object's
+	 *        schema, the chosen object and the moment to judge the end date against.
 	 *
 	 * @return array{verbs: array<int, array{verb: string, holder: bool, token: bool}>, expired: bool, empty: bool}
 	 *         Per verb the two answers; `expired` when the token would be refused at
@@ -67,26 +66,38 @@ class TokenGrantPreview {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 	 */
-	public function preview(TokenGrant $grant, Schema $schema, ObjectEntity $object, DateTimeInterface $now): array {
-		$listing = new VerbListing(schema: $schema, object: $object);
+	public function preview(TokenGrant $grant, array $target): array {
+		$listing = new VerbListing(schema: $target['schema'], object: $target['object']);
 
 		$holder = $this->source->runWithoutGrant(fn (): array => $this->verbsFor(listing: $listing));
-		$token  = $this->source->runWithoutGrant(
-			function () use ($grant, $listing): array {
-				$this->source->bind(grant: $grant);
-
-				return $this->verbsFor(listing: $listing);
-			}
-		);
+		$token  = $this->tokenVerbsFor(grant: $grant, listing: $listing);
 		$this->permissions->clearPermissionCache();
 
-		$expired = $grant->isExpired(now: $now);
+		$expired = $grant->isExpired(now: $target['now']);
 		if ($expired === true) {
 			$token = [];
 		}
 
 		return ['verbs' => $this->verbRows(holder: $holder, token: $token), 'expired' => $expired, 'empty' => $grant->isEmpty()];
 	}//end preview()
+
+	/**
+	 * The verbs the token would be allowed on the listed object, judged with the grant bound.
+	 *
+	 * @param TokenGrant  $grant   The candidate grant.
+	 * @param VerbListing $listing The verbs to judge on the chosen object.
+	 *
+	 * @return array<int, string> The verbs the token is allowed.
+	 */
+	private function tokenVerbsFor(TokenGrant $grant, VerbListing $listing): array {
+		return $this->source->runWithoutGrant(
+			function () use ($grant, $listing): array {
+				$this->source->bind(grant: $grant);
+
+				return $this->verbsFor(listing: $listing);
+			}
+		);
+	}//end tokenVerbsFor()
 
 	/**
 	 * One row per verb the holder has, saying whether the token has it too.

@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObjects;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectQuota;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,16 +35,16 @@ use RuntimeException;
 /**
  * Creates up to the cap pass in order, the rest are refused; updates and rows
  * in no organisation are never counted; a failed count refuses the group.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectQuota
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects\BulkQuotaTally
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectQuota::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkQuotaTally::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkQuotaTallies::class)]
 final class BulkObjectQuotaTest extends TestCase {
 
 	private ObjectQuotaInterface&MockObject $quotas;

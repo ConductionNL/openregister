@@ -1,4 +1,4 @@
-/**
+/*!
  * The sidebar toggle the list views with a details sidebar share. Spread into
  * `methods`; the view keeps a `sidebarOpen` data flag.
  *
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 export const sidebarToggle = {
 	/**
 	 * Toggle sidebar visibility

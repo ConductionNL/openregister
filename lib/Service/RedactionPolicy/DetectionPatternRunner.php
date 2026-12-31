@@ -79,13 +79,24 @@ final class DetectionPatternRunner {
 				continue;
 			}
 
-			foreach ($found as $match) {
-				$detections[] = $this->detection(pattern: $pattern, match: $match);
-			}
+			array_push($detections, ...$this->detectionsOf(pattern: $pattern, found: $found));
 		}
 
 		return ['detections' => $detections, 'failed' => $failed];
 	}//end run()
+
+	/**
+	 * One pattern's matches as detections, in text order.
+	 *
+	 * @param array<string, mixed>                 $pattern The pattern that matched.
+	 * @param array<int, array{0: string, 1: int}> $found   Its matches: the text and its byte offset.
+	 *
+	 * @return array<int, array{entityType: string, text: string, start: int, end: int, confidence: float,
+	 *                    detectionMethod: string, bases: array<int, string>}> The detections.
+	 */
+	private function detectionsOf(array $pattern, array $found): array {
+		return array_map(fn (array $match): array => $this->detection(pattern: $pattern, match: $match), $found);
+	}//end detectionsOf()
 
 	/**
 	 * The patterns that apply: active, complete, and not a base pattern switched off locally.

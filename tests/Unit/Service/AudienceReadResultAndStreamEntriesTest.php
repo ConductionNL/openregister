@@ -33,20 +33,20 @@ use OCP\AppFramework\Http\Response;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience
- * @covers \OCA\OpenRegister\Controller\Support\ObjectReadResult
- * @covers \OCA\OpenRegister\Service\Flow\FlowStreamEntries
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunValues
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRef
- * @uses \OCA\OpenRegister\Db\FlowStream
- * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectReadResult::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStreamEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowStream::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException::class)]
 final class AudienceReadResultAndStreamEntriesTest extends TestCase {
 
 	private function audience(?array $readerGroups, bool $withGroups = true): TimelineAudience {
