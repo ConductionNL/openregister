@@ -308,3 +308,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T18:10:00Z ag-6 end ConductionNL/decidiq#3662 approved; ConductionNL/stackiq#3724 approved; decidiq#3657 unclaimed after post refused
 - 2026-12-31T18:10:00Z ag-6 run-end 13m reason:other: auto mode refused one review post (decidiq#3657), remaining queue is merge conflicts in large repos not started stories:ConductionNL/decidiq#3662,ConductionNL/stackiq#3724
 2026-12-31T18:58:00Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T19:37:00Z ag-6 end ConductionNL/integriq#6213 PR #6214 opened; reviews nextcloud-vue#3895, openregister#23222 approved; decidiq#3657 auto-merge refused by auto mode
+- 2026-12-31T19:37:00Z ag-6 run-end 40m reason:other: no stack for further stories; remaining review queue is large conflicting PRs stories:ConductionNL/integriq#6213,ConductionNL/hermiq#3250
