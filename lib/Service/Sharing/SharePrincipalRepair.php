@@ -109,7 +109,7 @@ final class SharePrincipalRepair {
 	 *
 	 * @return array{checked: int, repaired: int, failed: array<int, string>} This object's share of the report.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
 	 */
 	private function repairOne(ObjectEntity $object, Closure $write): array {
 		$outcome = ['checked' => 1, 'repaired' => 0, 'failed' => []];
@@ -136,7 +136,7 @@ final class SharePrincipalRepair {
 	 *
 	 * @return array{checked: int, repaired: int, failed: array<int, string>} The report with the outcome added.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
 	 */
 	private static function merged(array $report, array $outcome): array {
 		return [
