@@ -318,13 +318,25 @@ class UserTaskPerformers {
 				continue;
 			}
 
-			throw new UnexpectedValueException(
-				$l10n->t(
-					'This step asks a "%1$s" called "%2$s", and nothing on this server knows what a "%1$s" is. Is the app that provides it installed?',
-					[$reference->type, $reference->id]
-				)
-			);
+			throw $this->unknownTypeRefusal(reference: $reference, l10n: $l10n);
 		}
 
 	}//end refuseUnknownTypes()
+
+	/**
+	 * The refusal for a performer whose type nothing on this server knows.
+	 *
+	 * @param PrincipalReference $reference The performer.
+	 * @param IL10N              $l10n      For the refusal's wording.
+	 *
+	 * @return UnexpectedValueException The refusal.
+	 */
+	private function unknownTypeRefusal(PrincipalReference $reference, IL10N $l10n): UnexpectedValueException {
+		return new UnexpectedValueException(
+			$l10n->t(
+				'This step asks a "%1$s" called "%2$s", and nothing on this server knows what a "%1$s" is. Is the app that provides it installed?',
+				[$reference->type, $reference->id]
+			)
+		);
+	}//end unknownTypeRefusal()
 }//end class
