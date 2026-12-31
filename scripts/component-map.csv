@@ -3312,6 +3312,7 @@ Service/Import/Provenance.php,55,Service,Configuration,Configuration/Service/Imp
 Service/Import/SourceRowReader.php,138,Service,Configuration,Configuration/Service/Import/SourceRowReader.php,0,,Configuration
 Service/ImportService.php,1197,Service,Configuration,Configuration/Service/ImportService.php,0,,Configuration
 Service/Integration/PromotionIntegrationRows.php,,Service,,,,,Integrations
+Service/Integration/IdempotencyReservation.php,,Service,,,,,Integrations
 Service/Integration/IntegrationCreateRequest.php,,Service,,,,,Integrations
 Service/Integration/AbstractIntegrationProvider.php,51,Service,Integrations,Integrations/Service/Integration/AbstractIntegrationProvider.php,7,418,Integrations
 Service/Integration/ActivityFeedCriteria.php,,Service,,,,,Integrations
@@ -5340,7 +5341,6 @@ Service/Translation/GlossaryService.php,,Service,,,,,Configuration
 Service/Translation/TaskProcessingTranslationProvider.php,,Service,,,,,Configuration
 Service/Translation/TranslationOutcome.php,,Service,,,,,Configuration
 Service/UnclassifiedProcessing.php,,Service,,,,,Compliance
-Service/UrnServiceInterface.php,,Service,,,,,Core
 Service/UserDirectory.php,,Service,,,,,Integrations
 Service/UserLinkRequest.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/UserTaskListInterface.php,,Kernel,,,,,Core
@@ -7630,4 +7630,5 @@ Service/Sparql/Update/UpdateCatalogue.php,,Service,,,,,Core
 Service/Sparql/Update/UpdateRefusal.php,,Service,,,,,Core
 Service/TimeManagerNewRow.php,,Service,,,,,Integrations
 Service/TimeManagerOwnedRow.php,,Service,,,,,Integrations
+Kernel/Contracts/Core/UrnServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesCatalogueInterface.php,,Kernel,,,,,Core
