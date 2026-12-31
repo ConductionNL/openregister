@@ -1548,8 +1548,15 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T23:09:22Z ag-6 end ConductionNL/integriq#5873 Approvals pair PR integriq#6229 opened; reviewed openregister#23315 (APPROVE); hermiq#3250 relabelled in-review
 - 2026-12-31T23:09:22Z ag-6 run-end 30m reason:other: review post and auto-merge each refused once by safety check, slice PR up stories:ConductionNL/integriq#5873
 2026-12-31T23:04:06Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T23:41:32Z ag-7 end ConductionNL/decidiq#3651 portal answer action built and pushed (479fa97f), waits on portaliq#6080 and #3675
+2026-12-31T23:41:32Z ag-7 end ConductionNL/portaliq#6079 session.nextcloudUser built, PR #6080 up for review
+- 2026-12-31T23:41:32Z ag-7 run-end 39m reason:other: 45-minute budget used; reviewed openregister#23320 (changes), #23321, #23328, #23347, #23345, #23343 (approved), resolved nextcloud-vue#3816 conflict (fixed) stories:ConductionNL/decidiq#3651,ConductionNL/portaliq#6079
 - 2026-12-31T23:12:00Z ag-6 run-end 27m reason:other: no untested Flow class left for a coverage slice; one review post and auto-merge refused by safety check, one APPROVE refused for lack of the skill marker stories:ConductionNL/integriq#5873
 2026-12-31T23:11:05Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T23:43:05Z ag-8 end ConductionNL/openregister#22092 merge conflict resolved (class-alias map, one stale import), FIXED review posted; #21505 21 listed test classes green on feature/refactoring, progress posted; #22275 coverage list checked against main
+- 2026-12-31T23:43:05Z ag-8 run-end 45m reason:other: time used stories:ConductionNL/openregister#22092,ConductionNL/openregister#21505,ConductionNL/openregister#22275
 2026-12-31T23:23:09Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T23:44:27Z ag-1 end ConductionNL/openregister#21505 opened #23352 (two risky unit tests list the classes they use); approved openregister#23343, #23342, versioniq#1602
 - 2026-12-31T23:44:27Z ag-1 run-end 28m reason:other: review queue empty and the remaining coverage and refactoring slices were all held by siblings or already covered; one story slice built (#21505) stories:ConductionNL/openregister#21505
+2026-12-31T23:28:55Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T23:37:37Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
