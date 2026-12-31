@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener\Registrar;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -37,12 +37,11 @@ use OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar;
 use OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener;
 use OCA\OpenRegister\Listener\SchemaAuthorizationAuditListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar::class)]
 final class ComplianceListenerRegistrarTest extends TestCase {
 
 	/**
@@ -52,7 +51,7 @@ final class ComplianceListenerRegistrarTest extends TestCase {
 	 */
 	public static function slots(): array {
 		return [
-			'declarationChecks' => ['declarationChecks', [[SchemaDeclarationChecksEvent::class, ArchivalDeclarationChecksListener::class]]],
+			'declarationChecks' => ['declarationChecks', [[SchemaDeclarationChecksInterface::class, ArchivalDeclarationChecksListener::class]]],
 			'retentionRecalculation' => ['retentionRecalculation', [[ObjectUpdatedEvent::class, RelatedRetentionRecalculationListener::class]]],
 			'qualityScore' => ['qualityScore', [[ObjectCreatingEvent::class, QualityScoreOnSaveListener::class], [ObjectUpdatingEvent::class, QualityScoreOnSaveListener::class]]],
 			'contentReportRemoval' => ['contentReportRemoval', [[ObjectDeletedEvent::class, ContentReportRemovalListener::class]]],
@@ -109,7 +108,8 @@ final class ComplianceListenerRegistrarTest extends TestCase {
 		}
 
 		foreach ($this->pairs(context: $context) as [$event, $listener]) {
-			$this->assertTrue(class_exists($event), $event);
+			// The declaration checks are registered on their Kernel port's name.
+			$this->assertTrue(class_exists($event) || interface_exists($event), $event);
 			$this->assertTrue(class_exists($listener), $listener);
 		}
 	}//end testEverySlotListenerExists()

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  */
 
 declare(strict_types=1);
@@ -24,15 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Exact values and /patterns/ are reserved; a bad list or a broken pattern is refused at schema save.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
- * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
 final class GeneratedIdentifierReservedDeclarationTest extends TestCase {
 
 	/**

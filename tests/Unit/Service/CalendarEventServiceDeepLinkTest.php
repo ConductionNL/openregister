@@ -30,21 +30,22 @@ use OCP\IConfig;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Events read for an object: when no deep link can be built, and when unlinking one fails.
- *
- * @covers \OCA\OpenRegister\Service\CalendarEventService
- * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
- * @uses \OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector
- * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
- * @uses \OCA\OpenRegister\Service\CalendarScanRun
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
- * @uses \OCA\OpenRegister\Service\StoredEvent
  */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarEventService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\VeventCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarScanRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\StoredEvent::class)]
 class CalendarEventServiceDeepLinkTest extends TestCase {
 
 	private CalDavBackend&MockObject $calDavBackend;

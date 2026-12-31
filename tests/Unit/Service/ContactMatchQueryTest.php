@@ -19,11 +19,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\ContactMatchQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ContactMatchQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\ContactMatchQuery::class)]
 final class ContactMatchQueryTest extends TestCase {
 
 	public function testScoringAndPatternsAreCopies(): void {

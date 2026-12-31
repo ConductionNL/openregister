@@ -131,4 +131,40 @@ class DestructionListDraftTest extends TestCase {
 
 		$this->assertSame(expected: $published, actual: $entry['wooGepubliceerd']);
 	}//end testTheEntrySaysWhetherTheObjectIsWooPublished()
+
+	/**
+	 * An entry carries the conflicts found for it and whether that list was cut short.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryCarriesItsLinkConflicts(): void {
+		$entry = (new DestructionListDraft())->withConflicts(
+			entry: ['uuid' => 'a'],
+			found: ['conflicts' => [['uuid' => 'x'], ['uuid' => 'y']], 'truncated' => true]
+		);
+
+		$this->assertSame(
+			expected: ['uuid' => 'a', 'linkConflicts' => [['uuid' => 'x'], ['uuid' => 'y']], 'linkConflictsTruncated' => true],
+			actual: $entry
+		);
+	}//end testAnEntryCarriesItsLinkConflicts()
+
+	/**
+	 * The conflict count adds up the conflicts of every entry, and is zero without any.
+	 *
+	 * @return void
+	 */
+	public function testTheConflictCountAddsUpEveryEntry(): void {
+		$draft = new DestructionListDraft();
+
+		$this->assertSame(
+			expected: 3,
+			actual: $draft->conflictCount(entries: [
+				['linkConflicts' => [['uuid' => 'x'], ['uuid' => 'y']]],
+				['linkConflicts' => []],
+				['linkConflicts' => [['uuid' => 'z']]],
+			])
+		);
+		$this->assertSame(expected: 0, actual: $draft->conflictCount(entries: []));
+	}//end testTheConflictCountAddsUpEveryEntry()
 }//end class

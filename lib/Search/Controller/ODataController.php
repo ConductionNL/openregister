@@ -115,10 +115,8 @@ class ODataController extends Controller {
 	public function entitySet(string $register, string $schema): JSONResponse {
 		try {
 			$page = $this->odata->entitySet(
-				registerRef: $register,
-				schemaRef: $schema,
-				params: $this->request->getParams(),
-				serviceRoot: $this->serviceRoot()
+				address: ['root' => $this->serviceRoot(), 'register' => $register, 'schema' => $schema],
+				params: $this->request->getParams()
 			);
 		} catch (ODataRefusal $refusal) {
 			return self::odataJson(data: $refusal->body, status: $refusal->status);

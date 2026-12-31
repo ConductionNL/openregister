@@ -1,4 +1,4 @@
-/**
+/*!
  * The Nextcloud components every app-content page shell uses: the content
  * area, its buttons, the loading and empty states and the error note.
  *
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	NcAppContent,
 	NcButton,

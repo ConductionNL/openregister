@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @category Command
  * @package  OCA\OpenRegister\Command
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  */
 class EvaluateDetectorCommand extends Command {
 
@@ -61,7 +61,7 @@ class EvaluateDetectorCommand extends Command {
 	 *
 	 * @param ContainerInterface $container Serves the evaluation service when the command runs.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -74,7 +74,7 @@ class EvaluateDetectorCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	#[\Override]
 	protected function configure(): void {
@@ -83,6 +83,15 @@ class EvaluateDetectorCommand extends Command {
 				description: 'Measure precision and recall of a detection backend over an annotated corpus '
 					. 'and store them with the detector version'
 			);
+		$this->addOptions();
+	}//end configure()
+
+	/**
+	 * The corpus, method and json options.
+	 *
+	 * @return void
+	 */
+	private function addOptions(): void {
 		$this->addValueOption(
 			name: 'corpus',
 			description: 'The corpus directory (holding corpus.json); defaults to the shipped nl-woo-synthetic corpus'
@@ -92,7 +101,7 @@ class EvaluateDetectorCommand extends Command {
 			description: 'The backend to measure (regex, presidio, openanonymiser, llm, hybrid); defaults to the effective one'
 		);
 		$this->addOption(name: 'json', shortcut: null, mode: InputOption::VALUE_NONE, description: 'Print the result as JSON');
-	}//end configure()
+	}//end addOptions()
 
 	/**
 	 * Add an option that takes a value.
@@ -114,7 +123,7 @@ class EvaluateDetectorCommand extends Command {
 	 *
 	 * @return int 0 when measured, 1 when the corpus or the backend is refused.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
@@ -173,17 +182,27 @@ class EvaluateDetectorCommand extends Command {
 			sprintf('%s over %s version %s, measured %s:', $evaluation->method, $evaluation->corpus, $evaluation->corpusVersion, $evaluation->measuredAt)
 		);
 		foreach ($evaluation->types as $type => $figures) {
-			$output->writeln(
-				sprintf(
-					'  %-13s precision %s  recall %s  support %d',
-					$type,
-					self::share(value: $figures['precision']),
-					self::share(value: $figures['recall']),
-					$figures['support']
-				)
-			);
+			$output->writeln(self::figureLine(type: (string)$type, figures: $figures));
 		}
 	}//end printFigures()
+
+	/**
+	 * One entity type's line: precision, recall and support.
+	 *
+	 * @param string               $type    The entity type.
+	 * @param array<string, mixed> $figures Its precision, recall and support.
+	 *
+	 * @return string
+	 */
+	private static function figureLine(string $type, array $figures): string {
+		return sprintf(
+			'  %-13s precision %s  recall %s  support %d',
+			$type,
+			self::share(value: $figures['precision']),
+			self::share(value: $figures['recall']),
+			$figures['support']
+		);
+	}//end figureLine()
 
 	/**
 	 * The corpus directory: the option, else the shipped corpus.

@@ -21,14 +21,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\PropertySourceConfigShape;
 use OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
- * @covers \OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PropertySourceConfigShapeTest extends TestCase {
 
 	/**

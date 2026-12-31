@@ -70,7 +70,7 @@ sequenceDiagram
     participant DB as Database
 
     Client->>API: POST /api/objects/{register}/{schema}
-    API->>Mapper: insertObjectEntity()
+    API->>Mapper: insertObjectIn()
     Mapper->>Mapper: Dispatch ObjectCreatingEvent
     Mapper->>Hook: HookListener delegates to HookExecutor
     Hook->>n8n: POST CloudEvent to webhook URL

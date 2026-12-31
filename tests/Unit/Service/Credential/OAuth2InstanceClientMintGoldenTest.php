@@ -29,27 +29,28 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceClient;
 use OCA\OpenRegister\Service\Credential\OAuth2RegistrationFailedException;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2InstanceClient
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceHost
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2FlowClaims
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMint
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceClient::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceHost::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2FlowClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class OAuth2InstanceClientMintGoldenTest extends TestCase {
 	/** @var array<int, array<string, mixed>> Every mint call, with all its named arguments. */
 	private array $mints = [];

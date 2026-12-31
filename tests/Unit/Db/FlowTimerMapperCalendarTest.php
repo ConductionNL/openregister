@@ -25,12 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapper;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowTimerMapper
- * @uses   \OCA\OpenRegister\Db\FlowTimer
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
 class FlowTimerMapperCalendarTest extends TestCase {
 	use RecordsQueries;
 

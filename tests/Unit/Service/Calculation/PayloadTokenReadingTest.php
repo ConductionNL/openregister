@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Service\Calculation\AggregateReferenceResolver;
 use OCA\OpenRegister\Service\Calculation\ReferenceResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -33,12 +36,11 @@ use ReflectionMethod;
 
 /**
  * Token reading of ReferenceResolver and AggregateReferenceResolver.
- *
- * @covers \OCA\OpenRegister\Service\Calculation\ReferenceResolver
- * @covers \OCA\OpenRegister\Service\Calculation\AggregateReferenceResolver
- * @uses   \OCA\OpenRegister\Service\Calculation\CalculationPayload
- * @uses   \OCA\OpenRegister\Service\Calculation\PayloadPathWalking
  */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\ReferenceResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\AggregateReferenceResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationPayload::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Calculation\PayloadPathWalking::class)]
 class PayloadTokenReadingTest extends TestCase {
 
 	/**

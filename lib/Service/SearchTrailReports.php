@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use DateTime;
+use OCA\OpenRegister\Db\SearchTrail\CreatedRange;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
 
 /**
@@ -92,7 +93,7 @@ final class SearchTrailReports {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function getPopularSearchTerms(SearchPeriod $period=new SearchPeriod(), int $limit=10): array {
-		$terms = $this->searchTrailMapper->getPopularSearchTerms(limit: $limit, from: $period->from, to: $period->to);
+		$terms = $this->searchTrailMapper->getPopularSearchTerms(limit: $limit, range: new CreatedRange(from: $period->from, to: $period->to));
 
 		return $this->statistics->termsReport(terms: $terms, period: $period);
 	}//end getPopularSearchTerms()
@@ -108,7 +109,7 @@ final class SearchTrailReports {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function getSearchActivity(SearchPeriod $period=new SearchPeriod(), string $interval='day'): array {
-		$activity = $this->searchTrailMapper->getSearchActivityByTime(interval: $interval, from: $period->from, to: $period->to);
+		$activity = $this->searchTrailMapper->getSearchActivityByTime(interval: $interval, range: new CreatedRange(from: $period->from, to: $period->to));
 
 		return [
 			'activity' => $activity,
@@ -145,7 +146,7 @@ final class SearchTrailReports {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function getUserAgentStatistics(SearchPeriod $period=new SearchPeriod(), int $limit=10): array {
-		$stats = $this->searchTrailMapper->getUserAgentStatistics(limit: $limit, from: $period->from, to: $period->to);
+		$stats = $this->searchTrailMapper->getUserAgentStatistics(limit: $limit, range: new CreatedRange(from: $period->from, to: $period->to));
 		$enhancedStats = $this->userAgentParser->withBrowserInfo(stats: $stats);
 
 		return $this->statistics->userAgentReport(userAgentStats: $enhancedStats, period: $period);

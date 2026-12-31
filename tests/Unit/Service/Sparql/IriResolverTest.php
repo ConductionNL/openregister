@@ -26,15 +26,15 @@ use OCA\OpenRegister\Service\Sparql\IriResolver;
 use OCA\OpenRegister\Service\Sparql\ObjectRef;
 use OCA\OpenRegister\Service\Sparql\SchemaRef;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins REQ-SEA-002: IriResolver turns thing, skolem and register IRIs into rows and back.
- *
- * @covers \OCA\OpenRegister\Service\Sparql\IriResolver
- * @covers \OCA\OpenRegister\Service\Sparql\IriTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\Sparql\IriResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sparql\IriTarget::class)]
 final class IriResolverTest extends TestCase {
 
 	private const BASE = 'https://or.example/index.php/apps/openregister';

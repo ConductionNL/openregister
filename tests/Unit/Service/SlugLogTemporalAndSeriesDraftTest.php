@@ -27,19 +27,19 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClash;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugWant;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog
- * @covers \OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations
- * @covers \OCA\OpenRegister\Service\AnalyticsSeriesDraft
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClash
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugWant
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations::class)]
+#[CoversClass(\OCA\OpenRegister\Service\AnalyticsSeriesDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClash::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugWant::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class SlugLogTemporalAndSeriesDraftTest extends TestCase {
 
 	/**

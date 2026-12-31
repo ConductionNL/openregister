@@ -36,6 +36,7 @@ use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Service\Search\VectorResultFilter;
+use OCA\OpenRegister\Service\Search\VectorSearchAvailability;
 use OCA\OpenRegister\Service\Search\VectorSearchFacade;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\IUser;
@@ -59,7 +60,7 @@ use RuntimeException;
 #[UsesClass(SemanticSearchRequest::class)]
 #[UsesClass(HybridSearchRequest::class)]
 #[UsesClass(KeywordChunkSearch::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\VectorSearchAvailability::class)]
 class VectorSearchFacadeTest extends TestCase {
 
 	private VectorizationServiceInterface&MockObject $vectors;
@@ -99,8 +100,7 @@ class VectorSearchFacadeTest extends TestCase {
 			$this->vectors,
 			new VectorResultFilter($files, $objects, new StoredViewQueries($this->createMock(ViewMapperInterface::class), $this->views), $session),
 			$this->chunks,
-			$this->settings,
-			new NullLogger()
+			new VectorSearchAvailability($this->settings, new NullLogger())
 		);
 	}
 

@@ -1,10 +1,7 @@
 <?php
 
 /**
- * The acting identity an object-read step reads as.
- *
- * Split out of ObjectReadNode, whose class complexity sat over the configured
- * threshold. Behaviour and messages are unchanged.
+ * Resolves the user an object-read step acts as.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,26 +22,26 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use RuntimeException;
-use OCP\IUserManager;
-use OCP\IUser;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
+use OCP\IUser;
+use OCP\IUserManager;
+use RuntimeException;
 
 /**
- * Resolves and checks the run's acting identity for an object read.
+ * The run's acting identity (`runAs`) as an enabled user account, or a refusal.
  *
  * @spec openspec/specs/flow-nodes/spec.md
  */
-class ObjectReadOwner {
+final class ObjectReadOwner {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IUserManager         $userManager  Resolves the run owner.
-	 * @param FlowNodePresentation $presentation Translations.
+	 * @param IUserManager         $users        Finds the acting user.
+	 * @param FlowNodePresentation $presentation Translations for the refusals.
 	 */
 	public function __construct(
-		private readonly IUserManager $userManager,
+		private readonly IUserManager $users,
 		private readonly FlowNodePresentation $presentation,
 	) {
 	}//end __construct()
@@ -57,12 +54,10 @@ class ObjectReadOwner {
 	 * @return IUser The run owner.
 	 *
 	 * @throws RuntimeException When the run carries no resolvable owner.
-	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
 	public function resolve(array $context): IUser {
 		$uid  = $this->ownerUid(context: $context);
-		$user = $this->userManager->get($uid);
+		$user = $this->users->get($uid);
 		if ($user === null) {
 			throw new RuntimeException(
 				$this->presentation->l10n->t(

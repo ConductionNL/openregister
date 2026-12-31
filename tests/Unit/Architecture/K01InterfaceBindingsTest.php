@@ -26,12 +26,11 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHost;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class K01InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -103,9 +102,9 @@ final class K01InterfaceBindingsTest extends TestCase {
 		$class = self::BINDINGS[$contract];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertArrayHasKey($contract, IntegrationWiring::BINDINGS);
-		$this->assertSame($class, IntegrationWiring::BINDINGS[$contract]);
-		$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+		$this->assertArrayHasKey($contract, IntegrationWiring::bindings());
+		$this->assertSame($class, IntegrationWiring::bindings()[$contract]);
+		$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**

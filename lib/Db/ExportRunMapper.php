@@ -42,7 +42,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<ExportRun>
  */
-class ExportRunMapper extends QBMapper {
+class ExportRunMapper extends QBMapper implements ExportRunMapperInterface {
 
 	/**
 	 * The table the runs live in.
@@ -90,6 +90,7 @@ class ExportRunMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): ExportRun {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -111,6 +112,7 @@ class ExportRunMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function listForActor(?string $actor, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -203,20 +205,15 @@ class ExportRunMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function findDueForSweep(DateTime $now, int $limit = 100): array {
-		$qb = $this->db->getQueryBuilder();
+		$qb     = $this->db->getQueryBuilder();
+		$expiry = $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE);
 		$qb->select('*')
 			->from(self::TABLE)
 			->where($qb->expr()->isNotNull('expires_at'))
-			->andWhere(
-				$qb->expr()->lte(
-					'expires_at',
-					$qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE)
-				)
-			)
-			->andWhere(
-				$qb->expr()->eq('status', $qb->createNamedParameter(ExportRun::STATUS_AVAILABLE))
-			)
+			->andWhere($qb->expr()->lte('expires_at', $expiry))
+			->andWhere($qb->expr()->eq('status', $qb->createNamedParameter(ExportRun::STATUS_AVAILABLE)))
 			->orderBy('expires_at', 'ASC')
 			->setMaxResults($limit);
 
@@ -236,6 +233,7 @@ class ExportRunMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
 	 */
+	#[\Override]
 	public function findOpenForFile(int $fileId): ?ExportRun {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

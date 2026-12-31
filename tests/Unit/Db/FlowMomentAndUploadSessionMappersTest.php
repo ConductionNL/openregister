@@ -20,20 +20,23 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\FlowMoment;
+use OCA\OpenRegister\Db\FlowMomentKey;
 use OCA\OpenRegister\Db\FlowMomentMapper;
 use OCA\OpenRegister\Db\UploadSessionMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Neither mapper had a test that built it: the services that use them mock them.
- *
- * @covers \OCA\OpenRegister\Db\FlowMomentMapper
- * @covers \OCA\OpenRegister\Db\UploadSessionMapper
- * @uses   \OCA\OpenRegister\Db\FlowMoment
- * @uses   \OCA\OpenRegister\Db\UploadSession
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowMomentMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\UploadSessionMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowMomentKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\UploadSession::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowMomentAndUploadSessionMappersTest extends TestCase {
 	use RecordsQueries;
 
@@ -56,8 +59,8 @@ final class FlowMomentAndUploadSessionMappersTest extends TestCase {
 		$this->results[] = [];
 		$mapper = new FlowMomentMapper($this->recordingDb());
 
-		$this->assertSame(5, $mapper->findMoment('f-1', 'wait-1', 'o-1')?->getId());
-		$this->assertNull($mapper->findMoment('f-1', 'wait-1', 'o-2'), 'no row is no moment');
+		$this->assertSame(5, $mapper->findMoment(new FlowMomentKey(flowUuid: 'f-1', nodeId: 'wait-1'), 'o-1')?->getId());
+		$this->assertNull($mapper->findMoment(new FlowMomentKey(flowUuid: 'f-1', nodeId: 'wait-1'), 'o-2'), 'no row is no moment');
 
 		$this->assertSame(
 			'select(*) from(openregister_flow_moments) where(eq(flow_uuid, :p0)) andWhere(eq(node_id, :p1)) andWhere(eq(object_uuid, :p2)) setMaxResults(1) executeQuery()',

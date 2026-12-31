@@ -26,16 +26,17 @@ use OCA\OpenRegister\Collaboration\ObjectCollections;
 use OCA\OpenRegister\Collaboration\ObjectResourceId;
 use OCA\OpenRegister\Collaboration\ObjectResourceProvider;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins ObjectResourceId and that the provider and the collections answer the same.
- *
- * @covers \OCA\OpenRegister\Collaboration\ObjectResourceId
- * @covers \OCA\OpenRegister\Collaboration\ObjectResourceProvider
- * @covers \OCA\OpenRegister\Collaboration\ObjectCollections
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Collaboration\ObjectResourceId::class)]
+#[CoversClass(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Collaboration\ObjectCollections::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ObjectResourceIdTest extends TestCase {
 
 	/**

@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
@@ -103,10 +103,10 @@ class SurveyRecords {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog The registers, schemas and object tables.
+	 * @param RegisterSchemaCatalogInterface $catalog The registers, schemas and object tables.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 	) {
 	}//end __construct()
 
@@ -168,7 +168,8 @@ class SurveyRecords {
 	 */
 	public function questions(ObjectEntity $within, string $surveyUuid): array {
 		$questions = [];
-		foreach ($this->rowsOf(within: $within, slug: self::QUESTION, surveyUuid: $surveyUuid, limit: self::QUESTION_CAP) as $row) {
+		$query = SurveyRowsQuery::forSurvey(surveyUuid: $surveyUuid, limit: self::QUESTION_CAP);
+		foreach ($this->rowsOf(sibling: new SurveySibling(within: $within, slug: self::QUESTION), query: $query) as $row) {
 			$uuid = (string)$row->getUuid();
 			$slug = (string)$row->getSlug();
 			if ($slug === '') {
@@ -192,7 +193,8 @@ class SurveyRecords {
 	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function hasAnswers(ObjectEntity $within, string $surveyUuid): bool {
-		return $this->rowsOf(within: $within, slug: self::ANSWER_SET, surveyUuid: $surveyUuid, limit: 1) !== [];
+		$query = SurveyRowsQuery::forSurvey(surveyUuid: $surveyUuid, limit: 1);
+		return $this->rowsOf(sibling: new SurveySibling(within: $within, slug: self::ANSWER_SET), query: $query) !== [];
 	}//end hasAnswers()
 
 	/**
@@ -207,7 +209,8 @@ class SurveyRecords {
 	 */
 	public function answerSets(ObjectEntity $within, string $surveyUuid): array {
 		$answerSets = [];
-		foreach ($this->rowsOf(within: $within, slug: self::ANSWER_SET, surveyUuid: $surveyUuid, limit: self::ANSWER_SET_CAP) as $row) {
+		$query = SurveyRowsQuery::forSurvey(surveyUuid: $surveyUuid, limit: self::ANSWER_SET_CAP);
+		foreach ($this->rowsOf(sibling: new SurveySibling(within: $within, slug: self::ANSWER_SET), query: $query) as $row) {
 			$answerSets[] = array_merge((array)$row->getObject(), ['id' => (string)$row->getUuid()]);
 		}
 
@@ -233,19 +236,17 @@ class SurveyRecords {
 	/**
 	 * The rows of one sibling schema that name a survey.
 	 *
-	 * @param ObjectEntity $within     An object in the same register.
-	 * @param string       $slug       The sibling schema.
-	 * @param string       $surveyUuid The survey.
-	 * @param int          $limit      The most rows to read.
+	 * @param SurveySibling   $sibling The sibling schema, in the register of an object.
+	 * @param SurveyRowsQuery $query   The survey to read and the most rows.
 	 *
 	 * @return array<int, ObjectEntity> The rows.
 	 */
-	private function rowsOf(ObjectEntity $within, string $slug, string $surveyUuid, int $limit): array {
-		if ($surveyUuid === '') {
+	private function rowsOf(SurveySibling $sibling, SurveyRowsQuery $query): array {
+		if (($query->filters['survey'] ?? '') === '') {
 			return [];
 		}
 
-		return $this->rowsWhere(within: $within, slug: $slug, filters: ['survey' => $surveyUuid], limit: $limit);
+		return $this->rowsWhere(sibling: $sibling, query: $query);
 	}//end rowsOf()
 
 	/**
@@ -268,10 +269,8 @@ class SurveyRecords {
 		}
 
 		return $this->rowsWhere(
-			within: $within,
-			slug: self::INVITATION,
-			filters: ['respondent' => $respondent],
-			limit: self::INVITATION_CAP
+			sibling: new SurveySibling(within: $within, slug: self::INVITATION),
+			query: new SurveyRowsQuery(filters: ['respondent' => $respondent], limit: self::INVITATION_CAP)
 		);
 	}//end invitationsTo()
 
@@ -292,15 +291,13 @@ class SurveyRecords {
 	/**
 	 * The rows of a sibling schema matching the filters.
 	 *
-	 * @param ObjectEntity          $within  An object in the register.
-	 * @param string                $slug    The schema slug.
-	 * @param array<string, string> $filters The filters.
-	 * @param int                   $limit   The most rows to read.
+	 * @param SurveySibling   $sibling The sibling schema, in the register of an object.
+	 * @param SurveyRowsQuery $query   The filters and the most rows to read.
 	 *
 	 * @return array<int, ObjectEntity> The rows.
 	 */
-	private function rowsWhere(ObjectEntity $within, string $slug, array $filters, int $limit): array {
-		$table = $this->table(within: $within, slug: $slug);
+	private function rowsWhere(SurveySibling $sibling, SurveyRowsQuery $query): array {
+		$table = $this->table(within: $sibling->within, slug: $sibling->slug);
 		if ($table === null) {
 			return [];
 		}
@@ -308,7 +305,7 @@ class SurveyRecords {
 		return $this->catalog->tables()->findAllListed(
 			request: new MagicListRequest(
 				table: $table,
-				query: new ListQuery(limit: $limit, filters: array_merge($filters, self::SYSTEM_SCOPE))
+				query: new ListQuery(limit: $query->limit, filters: array_merge($query->filters, self::SYSTEM_SCOPE))
 			)
 		);
 	}//end rowsWhere()

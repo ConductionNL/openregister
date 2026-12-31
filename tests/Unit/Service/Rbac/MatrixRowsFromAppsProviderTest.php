@@ -27,29 +27,24 @@ use OCA\OpenRegister\Event\MatrixRowsRequestedEvent;
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
 use OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A matrix without a provider is untouched, no dispatcher means no rows, a provider
  * without a dot is owned by the app of that name, and answers are cached per schema.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps
- * @uses \OCA\OpenRegister\Event\MatrixRowsRequestedEvent
- * @uses \OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\DeclaredActions
- * @uses \OCA\OpenRegister\Service\Rbac\AppRowsRun
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixRowRun
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixShape
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\DeclaredActions
- * @uses   \OCA\OpenRegister\Service\Rbac\AppRowsRun
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowRun
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixShape
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps::class)]
+#[UsesClass(\OCA\OpenRegister\Event\MatrixRowsRequestedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AppRowsRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowWhere::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixShape::class)]
 class MatrixRowsFromAppsProviderTest extends TestCase {
 
 	/**

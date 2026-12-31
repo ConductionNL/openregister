@@ -393,6 +393,47 @@
 					}
 				},
 				{
+					"name": "POST an object body that is not valid JSON -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// A trailing comma after the last property (openregister#16731) used to reach the database as an empty object.",
+									"pm.test('a body that does not decode is refused with 400', () => pm.response.to.have.status(400));",
+									"pm.test('the error says the body is not valid JSON', () => {",
+									"  pm.expect(pm.response.json().error).to.equal('The request body is not valid JSON.');",
+									"});",
+									"pm.test('no SQL reaches the client', () => pm.expect(pm.response.text()).to.not.include('SQLSTATE'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"trailing comma\", \"link\": \"https://example.com\",}"
+						}
+					}
+				},
+				{
 					"name": "POST an object without a required property -> 400",
 					"event": [
 						{

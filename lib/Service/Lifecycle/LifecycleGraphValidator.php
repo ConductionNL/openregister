@@ -61,6 +61,11 @@ final class LifecycleGraphValidator {
 				. 'graph-mode automatic transitions are not supported while graph-mode '
 				. 'moves are unenforced on the save path. Declare `autoWhen` on a static transition.',
 		],
+		'firesAt' => [
+			'code' => 'lifecycle-firesat-graph-unsupported',
+			'message' => 'x-openregister-lifecycle.graph does not support `firesAt`: a graph move has no '
+				. 'named transition for a timer to run. Declare `firesAt` on a static transition.',
+		],
 	];
 
 	/**

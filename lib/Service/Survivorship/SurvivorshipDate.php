@@ -35,7 +35,7 @@ use Throwable;
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#3.2
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final class SurvivorshipDate {
 
@@ -46,7 +46,7 @@ final class SurvivorshipDate {
 	 *
 	 * @return DateTimeImmutable|null Parsed date, or null when absent/unparseable.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#3.2
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public static function parse(mixed $value): ?DateTimeImmutable {
 		if (is_string($value) === false || $value === '') {

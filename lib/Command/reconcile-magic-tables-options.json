@@ -1,0 +1,14 @@
+{
+    "apply": {
+        "mode": [
+            "none"
+        ],
+        "description": "Create the missing columns. Without this flag the command runs in dry-run mode and only reports the drift it would repair."
+    },
+    "register": {
+        "mode": [
+            "required"
+        ],
+        "description": "Limit to a single register id (default: every register)."
+    }
+}

@@ -45,14 +45,13 @@ use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Service\Object\ValidationErrorResponseInterface;
 use OCA\OpenRegister\Service\Object\WriteConstraintValidatorInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class A07InterfaceBindingsTest extends TestCase {
 
 	/**

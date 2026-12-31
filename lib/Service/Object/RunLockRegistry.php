@@ -45,11 +45,14 @@ namespace OCA\OpenRegister\Service\Object;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RunObjectLock;
-use OCA\OpenRegister\Db\RunObjectLockMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RunObjectLockMapperInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
+use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
  * Records and releases the object locks a flow run holds.
@@ -324,9 +327,8 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 * @return array{object: ObjectEntity, register: mixed, schema: mixed} The object and its address.
 	 */
 	private function findUnscoped(string $objectUuid): array {
-		return $this->recording->objects->findAcrossAllSources(
-			identifier: $objectUuid,
-			includeDeleted: true,
+		return $this->recording->objects->findAcross(
+			find: new MagicIdentifierFind(identifier: $objectUuid, includeDeleted: true),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -340,12 +342,9 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 * @return void
 	 */
 	private function breakLock(array $context): void {
-		$objectAfter = $this->recording->objects->unlockObjectEntity(
-			entity: $context['object'],
-			register: $context['register'],
-			schema: $context['schema'],
-			runUuid: null,
-			break: true
+		$objectAfter = $this->recording->objects->unlockIn(
+			table: new RegisterSchema(register: $context['register'], schema: $context['schema']),
+			unlock: new MagicObjectUnlock(entity: $context['object'], runUuid: null, break: true)
 		);
 
 		$this->recording->auditTrail->recordChange(change: new AuditedChange(old: $context['object'], new: $objectAfter, action: 'unlock'));

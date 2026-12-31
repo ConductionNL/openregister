@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * ToolInvocationDigest.
- *
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest::class)]
 class ToolInvocationDigestTest extends TestCase {
 
 	public function testTheDigestIsTheSha256OfTheCanonicalJson(): void {

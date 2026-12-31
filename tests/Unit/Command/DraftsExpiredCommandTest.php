@@ -23,6 +23,8 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\DraftExpiry;
 use OCA\OpenRegister\Service\Object\DraftExpiryInterface;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -30,28 +32,27 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Decision 228: an administrator looks before the job runs.
- *
- * @covers \OCA\OpenRegister\Command\DraftsExpiredCommand
- * @uses \OCA\OpenRegister\Service\Object\DraftExpiry
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\Object\DraftListLens
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeletedLens
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Service\Object\DraftExpiryBatch
- * @uses \OCA\OpenRegister\Service\Object\DraftExpiryPair
- * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftListRun
- * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftTally
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftLister
  */
+#[CoversClass(\OCA\OpenRegister\Command\DraftsExpiredCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftExpiry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeletedLens::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftExpiryBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftExpiryPair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExpiredDraftListRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExpiredDraftTally::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExpiredDraftLister::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class DraftsExpiredCommandTest extends TestCase {
 
 	/**

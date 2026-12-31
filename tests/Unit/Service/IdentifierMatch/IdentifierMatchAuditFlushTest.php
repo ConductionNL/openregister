@@ -27,16 +27,18 @@ use OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery;
 use OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
+use OCA\OpenRegister\Service\Rbac\RevealScope;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchAudit
- * @uses   \OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery
- * @uses   \OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal
- */
+#[CoversClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealScope::class)]
 class IdentifierMatchAuditFlushTest extends TestCase {
 
 	/**
@@ -48,8 +50,7 @@ class IdentifierMatchAuditFlushTest extends TestCase {
 		$collector = $this->createMock(RevealCollector::class);
 		$collector->expects($this->once())->method('recordIdentifierMatch')->with(
 			$this->isInstanceOf(IdentifierMatchReveal::class),
-			null,
-			5
+			$this->equalTo(new RevealScope(schemaId: null, registerId: 5))
 		);
 		$flusher = $this->createMock(RevealFlusherInterface::class);
 		$flusher->method('flush')->willThrowException(new RuntimeException('trail down'));

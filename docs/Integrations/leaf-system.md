@@ -332,6 +332,16 @@ on `openregister.integrations.leaves`, so a manifest app or admin UI can see how
 a leaf renders without loading its JS. A mount leaf is still render-and-read
 only: it invokes no command in the host (ADR-041).
 
+## The mount check in CI
+
+Every registered leaf is mounted on a real object page by the `Integration mount
+check` workflow (`.github/workflows/integration-mount.yml`). It starts a
+Nextcloud with OpenRegister and the backing apps, seeds one object and runs
+`npm run test:e2e:integrations` with `INTEGRATION_MOUNT_STRICT=1`. A leaf whose
+tab mounts nothing turns the job red, and the failure names that leaf. The job
+runs on pull requests that touch the integration registry, nightly and on
+demand, and is not yet blocking.
+
 ## What to read next
 
 - **[xWiki leaf](./xwiki.md)** — the worked external example (OpenConnector-backed).

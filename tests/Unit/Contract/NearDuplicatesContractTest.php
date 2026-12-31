@@ -52,6 +52,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -61,20 +63,20 @@ use ReflectionMethod;
  * request `GET /api/files/near-duplicates?objectIds[]=...`, response
  * `groups[].representative`, `groups[].members[].fileId|similarity|identicalText`
  * and `notCompared[].fileId|reason`. Every consumer requires OpenRegister.
- *
- * @covers \OCA\OpenRegister\Search\Controller\DuplicateController
- * @uses   \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScope
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeTree
- * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeRules
- * @uses   \OCA\OpenRegister\Files\Service\File\FileScopeReader
- * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroupFinder
- * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroups
- * @uses   \OCA\OpenRegister\Service\Quality\TextSignature
- * @uses   \OCA\OpenRegister\Db\TextSignature
  */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\DuplicateController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeTree::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileReadScopeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileScopeReader::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\TextGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
@@ -83,6 +85,9 @@ use ReflectionMethod;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicatePairDismissals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Controller\Support\NearDuplicateSearch::class)]
 final class NearDuplicatesContractTest extends TestCase {
 
 	public function testTheRouteIsFixed(): void {
@@ -170,11 +175,10 @@ final class NearDuplicatesContractTest extends TestCase {
 		return new DuplicateController(
 			$request,
 			new DuplicateControllerServices(
-				$duplicates,
+				new \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection($duplicates, new NearDuplicateScope(new FileScopeReader($files, new FileReadScope(new FileReadScopeTree($root, $session), new FileReadScopeRules(), new NullLogger())))),
 				$this->createMock(DismissedPairStore::class),
 				$this->createMock(ObjectOperationsInterface::class),
-				new ControllerSession($session, $this->createMock(IGroupManager::class), new NullLogger()),
-				new NearDuplicateScope(new FileScopeReader($files, new FileReadScope(new FileReadScopeTree($root, $session), new FileReadScopeRules(), new NullLogger())))
+				new ControllerSession($session, $this->createMock(IGroupManager::class), new NullLogger())
 			)
 		);
 	}//end controller()

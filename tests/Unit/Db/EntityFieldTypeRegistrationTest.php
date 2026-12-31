@@ -33,18 +33,10 @@ use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimer\FlowTimerFieldTypes;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersion\FlowVersionFieldTypes;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(ApplicationFieldTypes::class)]
-#[CoversClass(BulkJobFieldTypes::class)]
-#[CoversClass(CaseItemFieldTypes::class)]
-#[CoversClass(ExportRunFieldTypes::class)]
-#[CoversClass(FlowFieldTypes::class)]
-#[CoversClass(FlowTimerFieldTypes::class)]
-#[CoversClass(FlowVersionFieldTypes::class)]
 #[UsesClass(Application::class)]
 #[UsesClass(BulkJob::class)]
 #[UsesClass(CaseItem::class)]
@@ -61,13 +53,13 @@ final class EntityFieldTypeRegistrationTest extends TestCase {
 	 */
 	public static function entities(): array {
 		return [
-			'application' => [Application::class, ApplicationFieldTypes::TYPES],
-			'bulk job' => [BulkJob::class, BulkJobFieldTypes::TYPES],
-			'case item' => [CaseItem::class, CaseItemFieldTypes::TYPES],
-			'export run' => [ExportRun::class, ExportRunFieldTypes::TYPES],
-			'flow' => [Flow::class, FlowFieldTypes::TYPES],
-			'flow timer' => [FlowTimer::class, FlowTimerFieldTypes::TYPES],
-			'flow version' => [FlowVersion::class, FlowVersionFieldTypes::TYPES],
+			'application' => [Application::class, ApplicationFieldTypes::types()],
+			'bulk job' => [BulkJob::class, BulkJobFieldTypes::types()],
+			'case item' => [CaseItem::class, CaseItemFieldTypes::types()],
+			'export run' => [ExportRun::class, ExportRunFieldTypes::types()],
+			'flow' => [Flow::class, FlowFieldTypes::types()],
+			'flow timer' => [FlowTimer::class, FlowTimerFieldTypes::types()],
+			'flow version' => [FlowVersion::class, FlowVersionFieldTypes::types()],
 		];
 	}
 
@@ -124,7 +116,7 @@ final class EntityFieldTypeRegistrationTest extends TestCase {
 
 	public function testTheFlowVersionJsonOrderNamesOnlyRegisteredColumns(): void {
 		foreach (FlowVersionFieldTypes::JSON_ORDER as $field) {
-			$this->assertArrayHasKey($field, FlowVersionFieldTypes::TYPES);
+			$this->assertArrayHasKey($field, FlowVersionFieldTypes::types());
 		}
 	}
 }
