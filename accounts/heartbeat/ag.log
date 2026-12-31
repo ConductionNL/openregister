@@ -1247,3 +1247,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T04:30:16Z ag-2 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T04:51:12Z ag-2 end ConductionNL/openregister#22276,#22278,#22279 2 coverage excludes (PR #22956, #22957) + #22960, 3 reviews approved, 3 not-built findings posted
+- 2026-12-31T04:51:12Z ag-2 run-end 20m reason:other: tool results slow (review queue list takes 2 min) and context heavy; remaining queue items held by siblings stories:ConductionNL/openregister#22276,ConductionNL/openregister#22278,ConductionNL/openregister#22279
