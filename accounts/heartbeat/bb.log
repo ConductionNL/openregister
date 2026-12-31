@@ -2797,7 +2797,18 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T23:18:18Z bb-3 end ConductionNL/larpinq#1453 slice PR #1703 (pdf-export scenario links)
 - 2026-12-30T23:18:18Z bb-3 run-end 33m reason:other: 3 reviews posted (learniq#4410, #4409; humaniq#2205 post refused by safety check and unclaimed), openregister#22808 and pipelinq#6704 claimed by others; one coverage slice opened stories:ConductionNL/larpinq#1453
 2026-12-30T23:05:41Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:41:06Z bb-4 end reviews: larpinq#1702 filinq#3338 openregister#22120 dossiq#11117 openregister#22158 approved; openregister#22572 and #21001 brought up to date with main
+- 2026-12-30T23:41:06Z bb-4 run-end 37m reason:other: review queue emptied, no story slice built (coverage slices found only already-tested classes; two review claims lost to other workers; one review post refused by the safety check and released) stories:ConductionNL/openregister#22271
 2026-12-30T23:19:08Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:35:18Z bb-6 run-end 16m reason:other: auto mode refused review post on filinq#3338 (released the claim); no story built stories:none
 2026-12-30T23:26:47Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:32:31Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:44:33Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:59:15Z bb-1 end ConductionNL/openregister#22271 two coverage slices: IdentifierSchemeBatch #22825, FilesServiceBindings #22827
+- 2026-12-30T23:59:15Z bb-1 run-end 14m reason:other: tool-limit, auto-mode refusals on first Bash attempts slowed the run stories:ConductionNL/openregister#22271
+2026-12-30T23:57:54Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:03:33Z bb-7 end ConductionNL/openregister#22271 slices #22820 #22822 #22824; accepted openregister#21001; FIXED launchpad#5320 (risky tests); red-main fixes humaniq#2208 buildiq#2935 launchpad#5327 learniq#4413 #4414 (story learniq#4412 kept, 2 credential notice failures left)
+- 2026-12-31T00:03:33Z bb-7 run-end 38m reason:other: run time used stories:ConductionNL/openregister#22271,ConductionNL/humaniq#2207,ConductionNL/buildiq#2934,ConductionNL/launchpad#5326,ConductionNL/learniq#4412
