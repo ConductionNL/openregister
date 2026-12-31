@@ -1978,3 +1978,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T06:37:24Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T06:45:46Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:59:16Z cb-2 end ConductionNL/integriq#5159 two event unit-test slices opened as PR #6144 and #6145; review queue items already held by siblings
+- 2026-12-31T06:59:16Z cb-2 run-end 29m reason:other: ladder reached cleanup slices; run ended early on my own judgement, not by a budget stop stories:ConductionNL/integriq#5159
