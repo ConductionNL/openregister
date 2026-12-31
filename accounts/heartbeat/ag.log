@@ -1262,3 +1262,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T05:12:03Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T05:22:52Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:56:20Z ag-8 end ConductionNL/filinq#3432 Versions page declared as manifest config on feature/3432/declarative-pages-own-gap (head 0637c9ca), waits on nextcloud-vue#3847 release; claim kept
+2026-12-31T05:56:20Z ag-8 end ConductionNL/shillinq#5110 lease-reassessment slice checked, three scenarios not built, nothing to link
+2026-12-31T05:56:20Z ag-8 end ConductionNL/shillinq#5112 zzp-tax-regime slice checked, TaxSummaryReport aggregation not built
+2026-12-31T05:56:20Z ag-8 reviews approved: shillinq#5311 shillinq#5310 hermiq#3197 shillinq#5312 hermiq#3202 shillinq#5318 thematiq#4509
+- 2026-12-31T05:56:20Z ag-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/filinq#3432,ConductionNL/shillinq#5110,ConductionNL/shillinq#5112
