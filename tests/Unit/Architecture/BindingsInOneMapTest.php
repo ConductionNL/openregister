@@ -47,11 +47,10 @@ use OCA\OpenRegister\Service\NotificationsServiceBindings;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring;
 use OCA\OpenRegister\Service\PlatformServiceBindings;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class BindingsInOneMapTest extends TestCase {
 
 	/**

@@ -35,14 +35,13 @@ use OCA\OpenRegister\Service\Rules\AdministeredValidationEnforcer;
 use OCA\OpenRegister\Service\Rules\AdministeredValidationEnforcerInterface;
 use OCA\OpenRegister\Service\Rules\DependentValueTable;
 use OCA\OpenRegister\Service\Rules\DependentValueTableInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class A16InterfaceBindingsTest extends TestCase {
 
 	/**

@@ -27,14 +27,13 @@ use OCA\OpenRegister\Controller\ChatController;
 use OCA\OpenRegister\Controller\ChatHealthController;
 use OCA\OpenRegister\Controller\ConversationController;
 use OCA\OpenRegister\Controller\Support\ChatFamilyControllerInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class E18ChatFamilyInterfaceBindingsTest extends TestCase {
 
 	/**

@@ -18,6 +18,7 @@ use OCA\OpenRegister\Service\Quality\DedupAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Quality\MasterDataAnnotationValidators;
 use OCA\OpenRegister\Service\Quality\QualityAnnotationValidator;
 use OCA\OpenRegister\Service\Quality\QualityAnnotationValidatorInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -25,9 +26,8 @@ use PHPUnit\Framework\TestCase;
  * Each class here is reached from outside its lib/ component only through
  * an interface. A class the container resolves is checked for its binding,
  * since a missing one is a 500 at the first request no other unit test sees.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class F04MasterDataValidatorInterfacesTest extends TestCase {
 
 	/**

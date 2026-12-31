@@ -27,12 +27,11 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Lifecycle\Action\SetFieldsAction;
 use OCA\OpenRegister\Lifecycle\BuiltinLifecycleActionsInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F03InterfaceBindingsTest extends TestCase {
 
 	/**
