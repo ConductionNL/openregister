@@ -27,18 +27,18 @@ use OCA\OpenRegister\Service\Hardening\HardeningControl;
 use OCA\OpenRegister\Service\Hardening\HardeningControlLabel;
 use OCA\OpenRegister\Service\Hardening\HardeningReading;
 use OCA\OpenRegister\Service\PollDraft;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacPermissionCheck
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningControl
- * @covers \OCA\OpenRegister\Service\Edepot\Transport\TransportResult
- * @covers \OCA\OpenRegister\Service\PollDraft
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Hardening\FloorRule
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningControlLabel
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningReading
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacPermissionCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningControl::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\Transport\TransportResult::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PollDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\FloorRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningReading::class)]
 final class CallerFloorTransportAndPollMethodsTest extends TestCase {
 
 	public function testCallerOwnsOnlyANamedMatchingOwner(): void {

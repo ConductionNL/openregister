@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -40,31 +39,9 @@ use OCP\Migration\IOutput;
 class Version1Date20261114140000 extends TargetedMigrationStep {
 
 	/**
-	 * New columns per table: name, type, options.
-	 *
-	 * @var array<string, list<array{0: string, 1: string, 2: array<string, mixed>}>>
+	 * The JSON file beside this migration that holds the columns it adds, per table, as [name, type, options].
 	 */
-	private const COLUMNS = [
-		'openregister_sources' => [
-			['application', Types::STRING, ['notnull' => false, 'length' => 64]],
-			['config', Types::TEXT, ['notnull' => false]],
-			['run_as', Types::STRING, ['notnull' => false, 'length' => 64]],
-			['schedule', Types::STRING, ['notnull' => false, 'length' => 64]],
-			['flow_id', Types::STRING, ['notnull' => false, 'length' => 36]],
-			['identity_property', Types::STRING, ['notnull' => false, 'length' => 255]],
-			['protected_fields', Types::TEXT, ['notnull' => false]],
-			['provenance', Types::TEXT, ['notnull' => false]],
-			['conflict_rules', Types::TEXT, ['notnull' => false]],
-			['max_items_per_run', Types::INTEGER, ['notnull' => false, 'unsigned' => true]],
-		],
-		'openregister_sync_records' => [
-			['conflict_reason', Types::STRING, ['notnull' => false, 'length' => 32]],
-			['tombstoned', Types::BOOLEAN, ['notnull' => false, 'default' => false]],
-			['tombstoned_at', Types::DATETIME, ['notnull' => false]],
-			['last_applied_at', Types::DATETIME, ['notnull' => false]],
-			['resolutions', Types::TEXT, ['notnull' => false]],
-		],
-	];
+	private const DATA_FILE = __DIR__ . '/source-sync-columns.json';
 
 	/**
 	 * Change the database schema.
@@ -75,7 +52,7 @@ class Version1Date20261114140000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -84,17 +61,12 @@ class Version1Date20261114140000 extends TargetedMigrationStep {
 		 */
 		$schema = $schemaClosure();
 
-		foreach (self::COLUMNS as $tableName => $columns) {
+		foreach (array_keys((new MigrationData())->read(file: self::DATA_FILE)['columns']) as $tableName) {
 			if ($schema->hasTable($tableName) === false) {
 				continue;
 			}
 
-			$table = $schema->getTable($tableName);
-			foreach ($columns as [$columnName, $columnType, $columnOptions]) {
-				if ($table->hasColumn($columnName) === false) {
-					$table->addColumn($columnName, $columnType, $columnOptions);
-				}
-			}
+			$this->addMissingColumns(schema: $schema, tableName: $tableName);
 
 			$output->info('Harvest-for-apps columns present on ' . $tableName);
 		}
@@ -103,6 +75,23 @@ class Version1Date20261114140000 extends TargetedMigrationStep {
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add the columns of one table that it lacks, in order.
+	 *
+	 * @param ISchemaWrapper $schema    The schema, with the table.
+	 * @param string         $tableName The table, a key of the `columns` in DATA_FILE.
+	 *
+	 * @return void
+	 */
+	private function addMissingColumns(ISchemaWrapper $schema, string $tableName): void {
+		$table = $schema->getTable($tableName);
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['columns'][$tableName] as [$columnName, $columnType, $columnOptions]) {
+			if ($table->hasColumn($columnName) === false) {
+				$table->addColumn($columnName, $columnType, $columnOptions);
+			}
+		}
+	}//end addMissingColumns()
 
 	/**
 	 * Index the flow id (the job skips sources that have one) and the tombstone flag.

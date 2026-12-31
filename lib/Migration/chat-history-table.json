@@ -1,0 +1,74 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "length": 20
+            }
+        ],
+        "user_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "user_message": [
+            "text",
+            {
+                "notnull": true
+            }
+        ],
+        "ai_response": [
+            "text",
+            {
+                "notnull": true
+            }
+        ],
+        "context_sources": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "feedback": [
+            "string",
+            {
+                "notnull": false,
+                "length": 20,
+                "default": null
+            }
+        ],
+        "created_at": [
+            "bigint",
+            {
+                "notnull": true,
+                "default": 0
+            }
+        ]
+    },
+    "indexes": {
+        "idx_chat_user_id": [
+            [
+                "user_id"
+            ],
+            false
+        ],
+        "idx_chat_created_at": [
+            [
+                "created_at"
+            ],
+            false
+        ],
+        "idx_chat_user_created": [
+            [
+                "user_id",
+                "created_at"
+            ],
+            false
+        ]
+    }
+}

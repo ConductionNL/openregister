@@ -60,24 +60,43 @@ final class TranslationSearchRequest {
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	public static function fromParams(array $params): self {
-		$filter = new TranslationFilter(
+		return new self(filter: self::filterOf(params: $params), options: self::optionsOf(params: $params));
+	}//end fromParams()
+
+	/**
+	 * The row filters of a search: `language`, `status`, `objectUuid` and `sourceLanguage`.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return TranslationFilter The filters.
+	 */
+	private static function filterOf(array $params): TranslationFilter {
+		return new TranslationFilter(
 			language: self::text(params: $params, key: 'language'),
 			status: self::text(params: $params, key: 'status'),
 			objectUuid: self::text(params: $params, key: 'objectUuid'),
 			sourceLanguage: self::text(params: $params, key: 'sourceLanguage')
 		);
+	}//end filterOf()
+
+	/**
+	 * The listing and switches of a search: `query`, `limit` (clamped to 1..1000, default 100),
+	 * `isOutOfDate` and `compareToSource`.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return TranslationSearchOptions The options.
+	 */
+	private static function optionsOf(array $params): TranslationSearchOptions {
 		$limit   = (int)($params['limit'] ?? 100);
 		$listing = new ListQuery(limit: max(1, min(1000, $limit)), search: self::text(params: $params, key: 'query'));
 
-		return new self(
-			filter: $filter,
-			options: new TranslationSearchOptions(
-				listing: $listing,
-				isOutOfDate: self::text(params: $params, key: 'isOutOfDate'),
-				compareToSource: self::text(params: $params, key: 'compareToSource')
-			)
+		return new TranslationSearchOptions(
+			listing: $listing,
+			isOutOfDate: self::text(params: $params, key: 'isOutOfDate'),
+			compareToSource: self::text(params: $params, key: 'compareToSource')
 		);
-	}//end fromParams()
+	}//end optionsOf()
 
 	/**
 	 * A scalar parameter as a string, or null when absent or not scalar.

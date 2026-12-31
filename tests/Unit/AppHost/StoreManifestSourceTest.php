@@ -36,17 +36,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Store\StoreManifest
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestContent
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestPermissions
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestTarget
- * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Store\StoreManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestContent::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestPermissions::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallTarget::class)]
 class StoreManifestSourceTest extends TestCase {
 	/**
 	 * A block that declares no source keeps the behaviour it had before the

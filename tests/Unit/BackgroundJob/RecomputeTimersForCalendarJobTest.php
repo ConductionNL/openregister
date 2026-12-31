@@ -29,22 +29,22 @@ use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Service\Flow\Timer\CalendarBatch;
 use OCA\OpenRegister\Service\Flow\Timer\CalendarRecompute;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\RecomputeTimersForCalendarJob
- * @uses \OCA\OpenRegister\BackgroundJob\JobRuntime
- * @uses \OCA\OpenRegister\BackgroundJob\RecomputeTimersForCalendarJobServices
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarBatch
- * @uses \OCA\OpenRegister\Db\FlowTimer
- * @uses \OCA\OpenRegister\Db\IdCursor
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerChange
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\RecomputeTimersForCalendarJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\JobRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\RecomputeTimersForCalendarJobServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdCursor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerChange::class)]
 final class RecomputeTimersForCalendarJobTest extends TestCase {
 
 	/**

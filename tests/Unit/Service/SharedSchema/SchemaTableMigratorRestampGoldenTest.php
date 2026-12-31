@@ -32,24 +32,20 @@ use OCA\OpenRegister\Service\SharedSchema\SchemaTableMigrator;
 use OCP\DB\IPreparedStatement;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Pins the statements that repoint the moved rows at the new schema id, per dialect.
- *
- * @covers \OCA\OpenRegister\Service\SharedSchema\SchemaTableMigrator
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\SharedSchema\RowRestamp
- * @uses   \OCA\OpenRegister\Service\SharedSchema\TableCopy
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\SharedSchema\RowRestamp
- * @uses \OCA\OpenRegister\Service\SharedSchema\TableCopy
  */
+#[CoversClass(\OCA\OpenRegister\Service\SharedSchema\SchemaTableMigrator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\RowRestamp::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\TableCopy::class)]
 class SchemaTableMigratorRestampGoldenTest extends TestCase {
 
 	/**

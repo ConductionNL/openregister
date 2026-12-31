@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden test pinning the queries JobRunMapper builds for findRecent and countRecent.
+ * Golden test pinning the queries JobRunMapper builds for findPage and countMatching.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Db
@@ -19,21 +19,23 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\JobRunFilter;
 use OCA\OpenRegister\Db\JobRunMapper;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the SQL calls and the bound parameters of the run-log reads.
- *
- * @covers \OCA\OpenRegister\Db\JobRunMapper
- * @uses \OCA\OpenRegister\Db\JobRunFilter
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Db\JobRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JobRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class JobRunMapperNarrowGoldenTest extends TestCase {
 
 	/**
@@ -59,10 +61,9 @@ final class JobRunMapperNarrowGoldenTest extends TestCase {
 		$since = new DateTime('2026-01-02 03:04:05');
 		$until = new DateTime('2026-01-03 04:05:06');
 
-		$rows = $this->mapper(rows: [])->findRecent(
+		$rows = $this->mapper(rows: [])->findPage(
 			filter: new JobRunFilter(jobClass: 'OCA\\Job', outcome: 'failed', since: $since, until: $until),
-			limit: 900,
-			offset: -4
+			query: new ListQuery(limit: 900, offset: -4)
 		);
 
 		$this->assertSame([], $rows);
@@ -103,7 +104,7 @@ final class JobRunMapperNarrowGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindRecentWithoutFilters(): void {
-		$this->mapper(rows: [])->findRecent(filter: new JobRunFilter(jobClass: '', outcome: ''), limit: 0, offset: 7);
+		$this->mapper(rows: [])->findPage(filter: new JobRunFilter(jobClass: '', outcome: ''), query: new ListQuery(limit: 0, offset: 7));
 
 		$this->assertSame(
 			[
@@ -126,7 +127,7 @@ final class JobRunMapperNarrowGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindRecentDefaults(): void {
-		$this->mapper(rows: [])->findRecent();
+		$this->mapper(rows: [])->findPage(filter: new JobRunFilter(), query: new ListQuery(limit: JobRunMapper::DEFAULT_LIMIT, offset: 0));
 
 		$this->assertSame('setMaxResults(50)', $this->calls[4]);
 		$this->assertSame('setFirstResult(0)', $this->calls[5]);
@@ -141,7 +142,7 @@ final class JobRunMapperNarrowGoldenTest extends TestCase {
 	public function testCountRecentNarrowsTheSameWay(): void {
 		$since = new DateTime('2026-01-02 03:04:05');
 
-		$total = $this->mapper(rows: [['total' => '12']])->countRecent(jobClass: 'OCA\\Job', since: $since);
+		$total = $this->mapper(rows: [['total' => '12']])->countMatching(filter: new JobRunFilter(jobClass: 'OCA\\Job', since: $since));
 
 		$this->assertSame(12, $total);
 		$this->assertSame(
@@ -172,7 +173,7 @@ final class JobRunMapperNarrowGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testCountRecentWithoutARowIsZero(): void {
-		$this->assertSame(0, $this->mapper(rows: [])->countRecent(outcome: 'success'));
+		$this->assertSame(0, $this->mapper(rows: [])->countMatching(filter: new JobRunFilter(outcome: 'success')));
 		$this->assertSame([['success', IQueryBuilder::PARAM_STR]], $this->params);
 	}//end testCountRecentWithoutARowIsZero()
 

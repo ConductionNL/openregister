@@ -19,6 +19,8 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -31,15 +33,14 @@ use Psr\Log\LoggerInterface;
  * database's prepared statements and queries, the logger) and the response,
  * and compares the recording with fixtures/settings-database-info-golden.json.
  * The timestamp is replaced by a marker. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\SettingsController
- * @uses \OCA\OpenRegister\Controller\Support\DatabaseServerProfile
- * @uses \OCA\OpenRegister\Controller\Support\HybridSearchDiagnostics
- * @uses \OCA\OpenRegister\Controller\Support\SettingsStore
- * @uses \OCA\OpenRegister\Controller\Support\SettingsRuntime
- * @uses \OCA\OpenRegister\Controller\Support\SettingsControllerServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\SettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DatabaseServerProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HybridSearchDiagnostics::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SettingsStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SettingsRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SettingsControllerDatabaseInfoGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/settings-database-info-golden.json';
 

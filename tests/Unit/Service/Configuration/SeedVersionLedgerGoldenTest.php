@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\SeedVersionLedger;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\SeedVersionLedger
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\SeedVersionLedger::class)]
 class SeedVersionLedgerGoldenTest extends TestCase {
 	/**
 	 * Stored maps are read once, non-text versions dropped, and only changed maps written, once each.

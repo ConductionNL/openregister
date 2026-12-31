@@ -40,25 +40,25 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetProfiles
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccounts
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountDirectory
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProfiles::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccounts::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNewAccount::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetSmallUnitsGoldenTest extends TestCase {
 

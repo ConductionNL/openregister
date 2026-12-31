@@ -1,10 +1,11 @@
-/**
+/*!
  * Defaults of the EditWebhook form, as fresh objects so no two forms share one.
  *
  * @spec exclude Client-side form defaults.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { t } from '@nextcloud/l10n'
 
 /**

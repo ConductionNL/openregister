@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IRequest;
  * middlewares the way the dispatcher would, so each answer is shaped like the
  * answer of the action's own request.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 interface ControllerMiddlewareReplayInterface {
 
@@ -51,7 +51,7 @@ interface ControllerMiddlewareReplayInterface {
 	 *
 	 * @return Response|null The response, or null when the exception was not answered.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function afterException(Controller $controller, string $methodName, Exception $exception): ?Response;
 
@@ -64,7 +64,7 @@ interface ControllerMiddlewareReplayInterface {
 	 *
 	 * @return Response The shaped response.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function afterController(Controller $controller, string $methodName, Response $response): Response;
 
@@ -79,7 +79,7 @@ interface ControllerMiddlewareReplayInterface {
 	 *
 	 * @return string|null What keeps the actions out, or null.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function refusesInnerActions(IRequest $request): ?string;
 }//end interface

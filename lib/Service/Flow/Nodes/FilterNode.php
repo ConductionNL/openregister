@@ -143,15 +143,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 			throw new UnexpectedValueException($this->l10n->t('A filter needs a condition.'));
 		}
 
-		// A CONSTANT is not a filter. `FlowExpression::isValid()` accepts any
-		// scalar because a bare literal is legal JSONLogic — true where a value
-		// is wanted, useless where a predicate is. Evaluated per item a constant
-		// gives the same answer every time, so the step keeps everything or
-		// drops everything while reading like a rule.
-		//
-		// Measured: a condition of `'{{ status == "synced" }}'` passed this
-		// guard and then kept all eleven items. The run was green end to end and
-		// the sweep flagged every object instead of the nine it meant to.
+		// A constant is not a filter: see refuseConstant().
 		if (is_array($condition) === false) {
 			$this->refuseConstant(condition: $condition);
 		}
@@ -159,12 +151,18 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 		if ((new FlowExpression())->isValid(logic: $condition) === false) {
 			throw new UnexpectedValueException($this->l10n->t('That condition is not a valid expression.'));
 		}
-
 	}//end validateConfig()
 
 	/**
 	 * Refuse a condition that is not an expression: a template string gets
 	 * the template hint, anything else is named as a fixed value.
+	 *
+	 * A CONSTANT is not a filter. `FlowExpression::isValid()` accepts any
+	 * scalar because a bare literal is legal JSONLogic: true where a value is
+	 * wanted, useless where a predicate is. Evaluated per item a constant gives
+	 * the same answer every time, so the step keeps or drops everything while
+	 * reading like a rule. Measured: a condition of `'{{ status == "synced" }}'`
+	 * passed the guard and then kept all eleven items.
 	 *
 	 * @param mixed $condition The configured condition, not an array.
 	 *
@@ -174,15 +172,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 */
 	private function refuseConstant(mixed $condition): never {
 		if (is_string($condition) === true && str_contains($condition, '{{') === true) {
-			throw new UnexpectedValueException(
-				$this->l10n->t(
-					'A filter condition is an expression, not a template. Write {example} rather than "{given}".',
-					[
-						'example' => '{"==": [{"var": "json.status"}, "synced"]}',
-						'given' => $condition,
-					]
-				)
-			);
+			$this->refuseTemplate(condition: $condition);
 		}
 
 		throw new UnexpectedValueException(
@@ -192,6 +182,27 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 			)
 		);
 	}//end refuseConstant()
+
+	/**
+	 * Refuse a condition written as a template instead of an expression.
+	 *
+	 * @param string $condition The configured condition.
+	 *
+	 * @return never
+	 *
+	 * @throws UnexpectedValueException Always.
+	 */
+	private function refuseTemplate(string $condition): never {
+		throw new UnexpectedValueException(
+			$this->l10n->t(
+				'A filter condition is an expression, not a template. Write {example} rather than "{given}".',
+				[
+					'example' => '{"==": [{"var": "json.status"}, "synced"]}',
+					'given' => $condition,
+				]
+			)
+		);
+	}//end refuseTemplate()
 
 	/**
 	 * Keep the matching items.
@@ -224,16 +235,11 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 */
 	private function documentsFor(array $items, array $context): array {
 		$count = count($items);
+		$expression = new FlowExpression();
 		$documents = [];
 		foreach ($items as $index => $item) {
-			$documents[$index] = (new FlowExpression())->documentFor(
-				item: $item,
-				options: new FlowExpressionDataOptions(
-					itemIndex: $index,
-					itemCount: $count,
-					context: $context
-				)
-			);
+			$options = new FlowExpressionDataOptions(itemIndex: $index, itemCount: $count, context: $context);
+			$documents[$index] = $expression->documentFor(item: $item, options: $options);
 		}
 
 		return $documents;

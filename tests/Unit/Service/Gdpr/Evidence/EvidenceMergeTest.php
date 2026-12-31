@@ -24,16 +24,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Evidence;
 
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceItem;
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceMerge;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins how harvested evidence is merged into a case: deduplicated by content
  * hash against what the case already holds and within one harvest.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceMerge
- * @uses \OCA\OpenRegister\Service\Gdpr\Case\CasePayload
- * @uses \OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceItem
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Case\CasePayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceItem::class)]
 final class EvidenceMergeTest extends TestCase {
 
 	/**

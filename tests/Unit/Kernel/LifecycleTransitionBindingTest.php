@@ -38,7 +38,7 @@ use ReflectionProperty;
 final class LifecycleTransitionBindingTest extends TestCase {
 
 	public function testTheProcessesRegistrarBindsThePortToTheEngine(): void {
-		$this->assertSame(TransitionEngine::class, FlowRegistrar::BINDINGS[LifecycleTransitionInterface::class] ?? null);
+		$this->assertSame(TransitionEngine::class, FlowRegistrar::bindings()[LifecycleTransitionInterface::class] ?? null);
 	}
 
 	public function testTheEngineImplementsThePort(): void {

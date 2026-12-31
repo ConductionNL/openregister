@@ -1,4 +1,4 @@
-/**
+/*!
  * The register and schema slugs an object type is registered with, so a live
  * collection subscription does not read the register and schema again
  * (object-page-shares-its-context-reads).
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { ensureTypeWithSlugs, slugsOfPair } from './objectTypeSlugs.js'
 
 /**

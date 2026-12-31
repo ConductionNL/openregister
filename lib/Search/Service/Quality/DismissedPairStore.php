@@ -180,23 +180,35 @@ class DismissedPairStore {
 	private function rowsByPairKey(array $objects): array {
 		$rows = [];
 		foreach ($objects as $object) {
-			if ($object instanceof ObjectEntity === false) {
-				continue;
+			$row = self::pairRow(object: $object);
+			if ($row !== null) {
+				$rows[self::key(first: (string)$row['objectA'], second: (string)$row['objectB'])] = $row;
 			}
-
-			$data = $object->getObject();
-			$a = (string)($data['objectA'] ?? '');
-			$b = (string)($data['objectB'] ?? '');
-			if ($a === '' || $b === '') {
-				continue;
-			}
-
-			$data['id'] = $object->getUuid();
-			$rows[self::key(first: $a, second: $b)] = $data;
 		}
 
 		return $rows;
 	}//end rowsByPairKey()
+
+	/**
+	 * One stored dismissal as a row with its uuid as `id`; null when it is no object or lacks either uuid.
+	 *
+	 * @param mixed $object One stored dismissal object.
+	 *
+	 * @return array<string, mixed>|null The row.
+	 */
+	private static function pairRow(mixed $object): ?array {
+		if ($object instanceof ObjectEntity === false) {
+			return null;
+		}
+
+		$data = $object->getObject();
+		if ((string)($data['objectA'] ?? '') === '' || (string)($data['objectB'] ?? '') === '') {
+			return null;
+		}
+
+		$data['id'] = $object->getUuid();
+		return $data;
+	}//end pairRow()
 
 	/**
 	 * Record that two objects were reviewed and are not the same.
@@ -246,14 +258,8 @@ class DismissedPairStore {
 			$uuid = (string)$existing->getUuid();
 		}
 
-		$saved = $this->objectService->saveObject(
-			object: $row,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-				uuid: $uuid
-			)
-		);
-
+		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA);
+		$saved  = $this->objectService->saveObject(object: $row, options: new ObjectSaveOptions(target: $target, uuid: $uuid));
 		$stored = $saved->getObject();
 		$stored['id'] = $saved->getUuid();
 
@@ -301,13 +307,9 @@ class DismissedPairStore {
 	private function findRow(ReviewedPair $pair): ?ObjectEntity {
 		[$first, $second] = self::canonical(first: $pair->first, second: $pair->second);
 		$scope = $this->scopeFilters(registerSlug: $pair->registerSlug, schemaSlug: $pair->schemaSlug);
+		$query = ['filters' => $scope + ['objectA' => $first, 'objectB' => $second], 'limit' => 1];
 		try {
-			$objects = $this->objectService->findAll(
-				[
-					'filters' => $scope + ['objectA' => $first, 'objectB' => $second],
-					'limit' => 1,
-				]
-			);
+			$objects = $this->objectService->findAll($query);
 		} catch (Throwable $e) {
 			$this->logger->warning('[DismissedPairStore] dismissal row lookup failed: ' . $e->getMessage());
 			return null;

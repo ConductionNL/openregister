@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use Exception;
 use OCA\OpenRegister\Service\Schemas\FilePropertyOptionsValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The save-time guard on a file property's allowedTypes, maxSize, allowedTags and autoTags.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\FilePropertyOptionsValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\FilePropertyOptionsValidator::class)]
 final class FilePropertyOptionsValidatorTest extends TestCase {
 
 	private FilePropertyOptionsValidator $validator;

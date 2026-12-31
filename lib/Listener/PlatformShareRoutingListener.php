@@ -25,18 +25,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Sharing\PlatformShareGate;
+use OCA\OpenRegister\Service\Sharing\PlatformShareObjects;
 use OCA\OpenRegister\Service\Sharing\PlatformSharePermissions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\Files\Folder;
 use OCP\IRequest;
 use OCP\Share\Events\BeforeShareCreatedEvent;
-use OCP\Share\IShare;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -70,13 +66,6 @@ final class PlatformShareRoutingListener implements IEventListener {
 	public const PLATFORM_SHARE_API = '/apps/files_sharing/api/';
 
 	/**
-	 * The shape of an object folder's name: the object's uuid.
-	 *
-	 * @var string
-	 */
-	private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
-
-	/**
 	 * The refusal when the record is not offered for platform sharing.
 	 *
 	 * @var string
@@ -84,7 +73,7 @@ final class PlatformShareRoutingListener implements IEventListener {
 	private const NOT_OFFERED = 'This record is not offered for sharing here';
 
 	/**
-	 * The permission mapping.
+	 * The permission mapping; stateless, so the listener builds it.
 	 *
 	 * @var PlatformSharePermissions
 	 */
@@ -105,24 +94,20 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 * gate's graph is ~13 ms of construction, while only a share created
 	 * through OpenRegister's own share API reaches it.
 	 *
-	 * @param IRequest                      $request     The request the share is created in.
-	 * @param MagicMapperInterface          $objects     Finds the object a folder belongs to.
-	 * @param SchemaMapperInterface         $schemas     Loads the object's schema.
-	 * @param ContainerInterface            $container   Resolves the schema's opt-in.
-	 * @param LoggerInterface               $logger      Where an unreadable folder is reported.
-	 * @param PlatformSharePermissions|null $permissions The permission mapping; the default one when null.
+	 * @param IRequest             $request      The request the share is created in.
+	 * @param PlatformShareObjects $shareObjects Finds the object a folder belongs to and its schema.
+	 * @param ContainerInterface   $container    Resolves the schema's opt-in.
+	 * @param LoggerInterface      $logger       Where an unreadable folder is reported.
 	 *
 	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly MagicMapperInterface $objects,
-		private readonly SchemaMapperInterface $schemas,
+		private readonly PlatformShareObjects $shareObjects,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		?PlatformSharePermissions $permissions = null,
 	) {
-		$this->permissions = ($permissions ?? new PlatformSharePermissions());
+		$this->permissions = new PlatformSharePermissions();
 	}//end __construct()
 
 	/**
@@ -152,17 +137,10 @@ final class PlatformShareRoutingListener implements IEventListener {
 			return;
 		}
 
-		$share = $event->getShare();
 		try {
-			$object = $this->objectOf(share: $share);
+			$object = $this->shareObjects->objectOf(share: $event->getShare());
 		} catch (Throwable $e) {
-			// Fail closed: when we cannot tell whether the folder belongs to an
-			// object, the share is refused rather than created ungated.
-			$this->logger->warning(
-				message: '[PlatformShareRoutingListener] Could not tell whether a shared folder belongs to an object',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			$this->refuse(event: $event, reason: self::NOT_OFFERED);
+			$this->refuseUnknown(event: $event, error: $e);
 			return;
 		}
 
@@ -172,6 +150,25 @@ final class PlatformShareRoutingListener implements IEventListener {
 
 		$this->refuseWhenRefused(event: $event, object: $object);
 	}//end handle()
+
+	/**
+	 * Refuse a share whose folder cannot be told apart from an object's, and log why.
+	 *
+	 * Fail closed: when we cannot tell whether the folder belongs to an
+	 * object, the share is refused rather than created ungated.
+	 *
+	 * @param BeforeShareCreatedEvent $event The share about to be created.
+	 * @param Throwable               $error Why the folder's object could not be read.
+	 *
+	 * @return void
+	 */
+	private function refuseUnknown(BeforeShareCreatedEvent $event, Throwable $error): void {
+		$this->logger->warning(
+			message: '[PlatformShareRoutingListener] Could not tell whether a shared folder belongs to an object',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+		$this->refuse(event: $event, reason: self::NOT_OFFERED);
+	}//end refuseUnknown()
 
 	/**
 	 * Refuses the share when the object's sharing rules refuse it.
@@ -216,7 +213,7 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
 	public function refusal(ObjectEntity $object, int $permissions): ?string {
-		$schema = $this->schemaOf(object: $object);
+		$schema = $this->shareObjects->schemaOf(object: $object);
 		if ($schema === null || $this->gate()->isOffered(schema: $schema) === false) {
 			return self::NOT_OFFERED;
 		}
@@ -242,58 +239,4 @@ final class PlatformShareRoutingListener implements IEventListener {
 			return false;
 		}
 	}//end fromPlatformSurface()
-
-	/**
-	 * The object whose own folder the share is on, or null for any other node.
-	 *
-	 * The folder is named by the object's uuid; it is the object's folder only
-	 * when that object records this very folder, so a user's own folder that
-	 * happens to carry a uuid as its name is never taken for one.
-	 *
-	 * @param IShare $share The share.
-	 *
-	 * @return ObjectEntity|null
-	 *
-	 * @throws Throwable When the node or the object lookup cannot be read; the caller refuses the share.
-	 */
-	private function objectOf(IShare $share): ?ObjectEntity {
-		$node = $share->getNode();
-		if (($node instanceof Folder) === false || preg_match(self::UUID, (string)$node->getName()) !== 1) {
-			return null;
-		}
-
-		return $this->objectOwning(folder: $node);
-	}//end objectOf()
-
-	/**
-	 * The stored object whose folder this is, named after the object's uuid.
-	 *
-	 * @param Folder $folder The shared folder.
-	 *
-	 * @return ObjectEntity|null The object, or null when none owns the folder.
-	 */
-	private function objectOwning(Folder $folder): ?ObjectEntity {
-		foreach ($this->objects->findStoredAcrossAllMagicTables(uuids: [(string)$folder->getName()]) as $object) {
-			if ((string)$object->getFolder() === (string)$folder->getId()) {
-				return $object;
-			}
-		}
-
-		return null;
-	}//end objectOwning()
-
-	/**
-	 * The object's schema, or null when it cannot be loaded.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return Schema|null
-	 */
-	private function schemaOf(ObjectEntity $object): ?Schema {
-		try {
-			return $this->schemas->find(id: (string)$object->getSchema());
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end schemaOf()
 }//end class

@@ -467,7 +467,7 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/form-answers-land-in-the-extending-array/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
 	 */
 	private function answersExtendingForm(string $property, Schema $schema): bool {
 		return ExtendingFormValues::fromProperties(properties: $schema->getProperties())?->accepts(property: $property) === true;

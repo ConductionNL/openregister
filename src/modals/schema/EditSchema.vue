@@ -251,7 +251,7 @@ export default {
 		/**
 		 * The closed vocabularies of the dialog's Catalogue tab (classification and update frequency).
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.1
+		 * @spec openspec/specs/schema-catalogue-metadata/spec.md
 		 * @return {object}
 		 */
 		catalogueVocabulary() {
@@ -456,6 +456,17 @@ export default {
 				return
 			}
 			this.pendingBreaking = null
+			this.showSaveError(error)
+		},
+
+		/**
+		 * Show a failed save's message in the schema dialog.
+		 *
+		 * @param {Error} error - Why the save failed.
+		 * @return {void}
+		 * @spec exclude modal submit handler delegating to schemaStore.saveSchema
+		 */
+		showSaveError(error) {
 			this.$refs.schemaFormDialog.setResult({
 				error:
 					error.message

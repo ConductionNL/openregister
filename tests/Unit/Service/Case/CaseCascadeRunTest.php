@@ -17,15 +17,15 @@ use OCA\OpenRegister\Service\Case\CaseCascadeRun;
 use OCA\OpenRegister\Service\Case\CasePassState;
 use OCA\OpenRegister\Service\Case\CasePlanTree;
 use OCA\OpenRegister\Service\Case\CaseSentryOccasion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Case\CaseCascadeRun
- * @covers \OCA\OpenRegister\Service\Case\CaseSentryOccasion
- * @uses \OCA\OpenRegister\Service\Case\CasePassState
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTree
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseCascadeRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseSentryOccasion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePassState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CaseCascadeRunTest extends TestCase {
 
 	/**

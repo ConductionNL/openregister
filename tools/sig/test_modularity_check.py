@@ -8,13 +8,22 @@
 They pin the rank rule, the exposure count and every way the ratchet compares a measurement with
 its baseline.
 """
+import contextlib
+import io
+import json
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import check_sig_maintainability as tool  # noqa: E402
 import modularity_check as check  # noqa: E402
+
+APP = os.path.dirname(os.path.dirname(HERE))
+COMPONENTS = os.path.join(APP, "sigrid.components.yaml")
 
 ORDER = ["Kernel", "Core", "Processes"]
 AREA = {"k.php": "Kernel", "c.php": "Core", "p.php": "Processes", "p2.php": "Processes"}.get
@@ -36,6 +45,30 @@ class RankTest(unittest.TestCase):
         order = check.read_order()
         self.assertEqual(len(order), len(set(order)))
         self.assertEqual(order[0], "Kernel")
+
+
+class KernelContractOwnerTest(unittest.TestCase):
+    """A contract in lib/Kernel/Contracts/<Area>/ counts for its owning area, so a cycle through
+    the Kernel is a reference against the order like any other."""
+
+    def owner(self):
+        with mock.patch.dict(os.environ, {"SIG_COMPONENTS_YAML": COMPONENTS}):
+            return tool.pattern_component_of_factory(tool.pattern_components(APP))
+
+    def test_a_contract_counts_for_the_area_that_owns_it(self):
+        owner = self.owner()
+        self.assertEqual(owner("lib/Kernel/Contracts/Processes/Example.php"), "Processes")
+        self.assertEqual(owner("lib/Kernel/Contracts/Integrations/Example.php"), "Integrations")
+        self.assertEqual(owner("lib/Kernel/Contracts/Core/Example.php"), "Core")
+
+    def test_a_hidden_cycle_through_the_kernel_fails_on_the_lower_call(self):
+        owner = self.owner()
+        callers = {"lib/P.php": "Processes", "lib/I.php": "Integrations"}
+        contracts = ["lib/Kernel/Contracts/Integrations/Sink.php", "lib/Kernel/Contracts/Processes/Run.php"]
+        deps = {"lib/P.php": {contracts[0]}, "lib/I.php": {contracts[1]}, contracts[0]: set(), contracts[1]: set()}
+        area = lambda rel: callers.get(rel) or owner(rel)  # noqa: E731
+        self.assertEqual(check.against_order(deps, area, check.read_order()),
+                         ["lib/I.php -> lib/Kernel/Contracts/Processes/Run.php"])
 
 
 class ExposureTest(unittest.TestCase):
@@ -72,6 +105,45 @@ class CompareTest(unittest.TestCase):
     def test_degree_rise_fails_only_beyond_the_slack(self):
         self.assertEqual(check.compare(base(), base(violation_degree=0.1015))[0], [])
         self.assertTrue(check.compare(base(), base(violation_degree=0.103))[0])
+
+
+class LowerBaselineTest(unittest.TestCase):
+    """A refactor that removes the last outside reference passes, says the entry is gone, and
+    --write-baseline records the lower numbers."""
+
+    def run_main(self, args, now):
+        out = io.StringIO()
+        with mock.patch.object(check, "measure", return_value=now), contextlib.redirect_stdout(out):
+            code = check.main(args)
+        return code, out.getvalue()
+
+    def measured(self, **over):
+        now = base(exposed_loc={"Core": 5}, kernel_loc=3, total_loc=20)
+        now.update(over)
+        return now
+
+    def test_a_refactor_that_lowers_a_number_passes_and_is_recorded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "baseline.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(self.measured(), fh)
+            lower = self.measured(exposed_files=["k.php"], exposed_loc={"Core": 0})
+
+            code, out = self.run_main(["--check", "--baseline", path], lower)
+            self.assertEqual(code, 0)
+            self.assertIn("1 entry of exposed_files gone: lower the baseline", out)
+            self.assertIn("modularity check passed", out)
+
+            code, _ = self.run_main(["--write-baseline", "--baseline", path], lower)
+            self.assertEqual(code, 0)
+            with open(path, encoding="utf-8") as fh:
+                written = json.load(fh)
+            self.assertEqual(written["exposed_files"], ["k.php"])
+            self.assertEqual(written["exposed_loc"], {"Core": 0})
+
+            code, out = self.run_main(["--check", "--baseline", path], lower)
+            self.assertEqual(code, 0)
+            self.assertNotIn("gone", out)
 
 
 if __name__ == "__main__":

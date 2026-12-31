@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * The permission question itself is Core's, asked through the Kernel port
  * MandateEvidenceInterface about the named person, never as the system.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 class TaskMandateGuard {
 
@@ -62,7 +62,7 @@ class TaskMandateGuard {
 	 * @param MandateEvidenceInterface|null $mandates Whether a person holds a verb, and what granted it.
 	 * @param LoggerInterface|null          $logger   Where a check that broke is recorded.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	public function __construct(
 		private readonly ?MandateEvidenceInterface $mandates = null,
@@ -87,7 +87,7 @@ class TaskMandateGuard {
 	 *
 	 * @throws TaskMandateRefusedException When the person does not hold it, or it cannot be confirmed.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	public function assertHolds(Task $task, string $uid): ?array {
 		$required = trim((string)$task->getRequiredMandate());
@@ -96,21 +96,8 @@ class TaskMandateGuard {
 			return null;
 		}
 
-		$verb = $required;
-		if ($verb === '') {
-			$verb = self::READ_VERB;
-		}
-
-		$evidence = null;
-		try {
-			$evidence = $this->evidence(task: $task, uid: $uid, verb: $verb);
-		} catch (Throwable $failure) {
-			$this->logger?->warning(
-				'[TaskMandateGuard] The mandate check did not answer; refusing: ' . $failure->getMessage(),
-				['task' => $task->getUuid(), 'verb' => $verb, 'exception' => $failure]
-			);
-		}
-
+		$verb     = $this->verbFor(task: $task);
+		$evidence = $this->answeredEvidence(task: $task, uid: $uid);
 		if ($evidence === null) {
 			throw new TaskMandateRefusedException(verb: $verb, uid: $uid);
 		}
@@ -126,7 +113,7 @@ class TaskMandateGuard {
 	 *
 	 * @return array|null The evidence when held (an empty array when there was nothing to check), null when not.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function evidenceFor(Task $task, string $uid): ?array {
 		try {
@@ -143,7 +130,7 @@ class TaskMandateGuard {
 	 *
 	 * @return string The required mandate, or read.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	public function verbFor(Task $task): string {
 		$required = trim((string)$task->getRequiredMandate());
@@ -155,30 +142,44 @@ class TaskMandateGuard {
 	}//end verbFor()
 
 	/**
+	 * The evidence of the grant, or null when the person does not hold it or the check broke.
+	 *
+	 * A check that throws is logged and read as not held, so a broken mandate
+	 * source refuses the hand-over instead of letting it through.
+	 *
+	 * @param Task   $task The task, which names the verb asked ({@see verbFor()}).
+	 * @param string $uid  The person.
+	 *
+	 * @return array|null The evidence, or null.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 */
+	private function answeredEvidence(Task $task, string $uid): ?array {
+		$verb = $this->verbFor(task: $task);
+		try {
+			return $this->evidence(task: $task, uid: $uid);
+		} catch (Throwable $failure) {
+			$this->logger?->warning(
+				'[TaskMandateGuard] The mandate check did not answer; refusing: ' . $failure->getMessage(),
+				['task' => $task->getUuid(), 'verb' => $verb, 'exception' => $failure]
+			);
+			return null;
+		}
+	}//end answeredEvidence()
+
+	/**
 	 * The evidence of the grant, or null when the person does not hold it.
 	 *
-	 * @param Task   $task The task.
+	 * @param Task   $task The task, which names the verb asked ({@see verbFor()}).
 	 * @param string $uid  The person.
-	 * @param string $verb The verb asked.
 	 *
 	 * @return array|null The evidence, or null.
 	 */
-	private function evidence(Task $task, string $uid, string $verb): ?array {
+	private function evidence(Task $task, string $uid): ?array {
 		if ($this->mandates === null) {
 			return null;
 		}
 
-		$subject = trim((string)$task->getObjectUuid());
-		if ($subject === '') {
-			$subject = null;
-		}
-
-		return $this->mandates->evidence(
-			verb: $verb,
-			uid: $uid,
-			objectUuid: $subject,
-			registerId: $task->getRegisterId(),
-			schemaId: $task->getSchemaId()
-		);
+		return $this->mandates->evidence(verb: $this->verbFor(task: $task), uid: $uid, task: $task);
 	}//end evidence()
 }//end class

@@ -1,4 +1,4 @@
-/**
+/*!
  * The counters of a vectorization run, shared by the vectorization modals.
  *
  * @spec exclude UI plumbing shared by the vectorization modals.

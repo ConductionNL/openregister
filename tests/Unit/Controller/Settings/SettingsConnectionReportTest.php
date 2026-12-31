@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
+ * @spec openspec/specs/app-connections/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,6 +47,8 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -55,21 +57,20 @@ use RuntimeException;
 
 /**
  * Unit tests for the connection reports sent from the settings controllers.
- *
- * @covers \OCA\OpenRegister\Controller\Settings\LlmSettingsController
- * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsPlatform
- * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsDomain
- * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ConnectionReporting
- * @uses \OCA\OpenRegister\Controller\Support\EdepotSettingsDomain
- * @uses \OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices
- * @covers \OCA\OpenRegister\Controller\Settings\ApiTokenSettingsController
- * @covers \OCA\OpenRegister\Controller\Support\ApiTokenUserRequests
- * @covers \OCA\OpenRegister\Controller\Settings\EdepotSettingsController
- * @uses \OCA\OpenRegister\Service\Connection\ConnectionReporter
- * @uses \OCA\OpenRegister\Controller\Support\ApiTokenSettingsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ApiTokenProbe
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Settings\LlmSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LlmSettingsPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LlmSettingsDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConnectionReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EdepotSettingsDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Settings\ApiTokenSettingsController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ApiTokenUserRequests::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Settings\EdepotSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionReporter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ApiTokenSettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ApiTokenProbe::class)]
 class SettingsConnectionReportTest extends TestCase {
 
 	/**

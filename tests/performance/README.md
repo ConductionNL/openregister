@@ -167,3 +167,51 @@ Voor vragen over performance testing:
 - Check de logs: `docker logs master-nextcloud-1`
 - Review performance commits in git history
 - Contact het development team
+
+## Objects API budget (`objects-api-budget.py`)
+
+Times list, search, read and create on one register and schema (warm, median of five, at 1 and at N users), next to an authenticated Nextcloud request that OpenRegister does not handle. The difference with that baseline is OpenRegister's own share of the request. `--check` fails when an operation at 1 user is over budget (300 ms for list, search and read, 500 ms for create). Answers that ask the caller to retry (429 when throttled, 503 when the database is busy, as SQLite answers concurrent writes) are counted as refused, not timed.
+
+Measure against a server without Xdebug. The cloud sandbox loads Xdebug in `develop` mode, which on its own adds about 120 ms to a read and 175 ms to a create. Start a second server with it off and point `--url` at it:
+
+```bash
+php -d memory_limit=1G -d xdebug.mode=off -S 127.0.0.1:8081 -t /opt/nextcloud-35
+```
+
+Sign in with an app password, not the login password. Nextcloud checks a login password's hash on every request, which adds about 200 ms to every figure, the baseline included; an app password costs a token lookup. Make one with `occ user:auth-tokens:add admin` and pass it in a file:
+
+```bash
+python3 tests/performance/objects-api-budget.py --url http://127.0.0.1:8080 --user admin --password-file /path/to/app-password --users 10 --check
+```
+
+Figures on the story's stack (27 Dec 2026): Nextcloud 35.0.4 on PostgreSQL 16, APCu, PHP-FPM 8.4 (20 workers) behind nginx, no Xdebug, `feature/performance` with this script at 56cc986f0. Median of five, warm, in ms:
+
+| Operation | 1 user, app password | 10 users, app password | 1 user, login password | budget |
+|---|---|---|---|---|
+| baseline (Nextcloud alone) | 42 | 97 | 208 | |
+| list | 47 | 117 | 229 | 300 |
+| search | 55 | 136 | 227 | 300 |
+| read | 51 | 120 | 229 | 300 |
+| create | 62 | 142 | 236 | 500 |
+
+At 10 users, 17 of the 60 searches were throttled with 429 (one account searching ten at a time); they are counted, not timed.
+
+## First object read inside a request (`first-read-budget.php`)
+
+An app's listener that reads one configuration object during a create pays for the first read of that schema in the request. The budget for that read is 10 ms. The script times two reads by id through `ObjectService::find()`, the way a listener calls it, and `--check` fails when the median first read is over budget.
+
+Through the web server, in a warm PHP-FPM worker with APCu (the budget check):
+
+```bash
+ln -s "$PWD/tests/performance/first-read-budget.php" /opt/nextcloud-35/or-first-read-budget.php
+php tests/performance/first-read-budget.php --url http://127.0.0.1:8080/or-first-read-budget.php --check
+rm /opt/nextcloud-35/or-first-read-budget.php
+```
+
+On the command line, each run is its own process without the APCu cache that PHP-FPM workers share, so it shows the first read after a restart:
+
+```bash
+sudo -u www-data php tests/performance/first-read-budget.php --nextcloud /opt/nextcloud-35
+```
+
+On the stack above (27 Dec 2026), median of five: the first read takes 8.5 ms in a warm PHP-FPM worker and 28 ms on a cold cache; a later read of the same schema takes about 1 ms.

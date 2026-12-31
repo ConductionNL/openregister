@@ -41,8 +41,6 @@ use Psr\Log\LoggerInterface;
  *
  * The counter itself is a double that keeps one number per scope key, so the
  * tests read what the listener asked for the way the database would answer it.
- *
- * @coversDefaultClass \OCA\OpenRegister\Listener\GeneratedIdentifierListener
  */
 class GeneratedIdentifierPartitionTest extends TestCase {
 
@@ -99,12 +97,7 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 			}
 		);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
-		$this->listener = new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$this->createMock(LoggerInterface::class),
-			new ObjectEventGate($this->createMock(IEventDispatcher::class))
-		);
+		$this->listener = new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $this->createMock(LoggerInterface::class)), new RunningNumbers($this->sequences), $this->createMock(LoggerInterface::class)), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 
 		$schema = new Schema();
 		$schema->setProperties(['registrationNumber' => self::partitionedProperty()]);
@@ -224,12 +217,7 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->schemaMapper->method('find')->willReturn($schema);
-		$this->listener = new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$this->createMock(LoggerInterface::class),
-			new ObjectEventGate($this->createMock(IEventDispatcher::class))
-		);
+		$this->listener = new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $this->createMock(LoggerInterface::class)), new RunningNumbers($this->sequences), $this->createMock(LoggerInterface::class)), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 		$year = date('Y');
 		$finance = '6f1c0d3e-2b4a-4c5d-9e8f-0a1b2c3d4e5f';
 		$housing = '7a2d1e4f-3c5b-4d6e-8f9a-1b2c3d4e5f60';
