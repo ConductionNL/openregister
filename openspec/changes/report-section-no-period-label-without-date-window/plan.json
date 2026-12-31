@@ -1,0 +1,5 @@
+{
+    "change": "report-section-no-period-label-without-date-window",
+    "tracking_issue": 23182,
+    "feature_branch": "feature/23182/no-period-label-without-date-window"
+}

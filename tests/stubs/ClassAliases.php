@@ -46,6 +46,11 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core {
 	}
 }
 
+namespace OCA\OpenRegister\Listener {
+	interface UniqueConstraintListenerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
