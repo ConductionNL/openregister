@@ -72,6 +72,7 @@ A central register of all processing activities (verwerkingsactiviteiten) MUST b
 - **THEN** the activity MUST remain in the register with status `archived` (MUST NOT be deleted per Art 30 accountability principle)
 - **AND** schemas linked to this activity MUST display a warning that the processing activity is inactive
 - **AND** the deactivation MUST be recorded in the audit trail
+- @e2e exclude covered in part by VerwerkingsactiviteitMapperMigratedTest::testAnArchivedActivityStaysInTheRegister (phpunit): after the status is set to `archived` the activity is still found by id and in the listing, and only under the archived filter. Not built or not asserted here: the warning on linked schemas, the audit trail entry and the refusal to delete
 
 ### Requirement: Processing activities MUST be linked to schemas containing personal data
 Each schema in OpenRegister that contains personal data MUST be linked to one or more verwerkingsactiviteiten, establishing the legal basis and purpose for all operations on objects in that schema. This link enforces the purpose limitation principle (doelbinding) of Art 5(1)(b) AVG.
