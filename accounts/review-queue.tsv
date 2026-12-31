@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-31T02:23:48Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/integriq#6100	8d03c96d8bcc6d9359f59e5e418ecfb60252203e	-	2026-12-31	feature/test-coverage<-feature/5159/cov-cb6-data-residency	test(residency): the undeclared destination scenario names its test (slice)	review
-ConductionNL/learniq#4431	fd082e692a832dd79696a8aedde843e8b38be986	-	2026-12-31	feature/test-coverage<-feature/3614/cov-pupil-key-figures	test(pupil-dossier): the key figures scenario names its tests	review
-ConductionNL/thematiq#4447	ec95fbfcb90d7b22d473415ad38a5ac8795880fa	-	2026-12-31	feature/test-coverage<-feature/3757/cov-icon-assets-image-path	test(icon-assets): a pack icon and a logo resolve through the image-path API (sl	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-31T02:52:27Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/hermiq#3171	f56f3a542f648ef25ecaf1725197ae2880c02243	-	2026-12-31	feature/test-coverage<-feature/2604/coverage-slice-bb1	test(mcp): graph tool descriptors have a unit test	review
+ConductionNL/learniq#4451	932f06d120deab6514a6afcbe50dfc70aa14d75a	-	2026-12-31	feature/test-coverage<-feature/3614/personal-timetable-tests	test(timetable): PersonalTimetableService is covered (slice of #3614)	review
+ConductionNL/learniq#4452	c4f151ebc4a599022fcb36a8a5b4c56977b91159	-	2026-12-31	feature/test-coverage<-feature/3614/cov-cc7-send-preference	test(conferences): the preference form carries no time and stores none (slice)	review
