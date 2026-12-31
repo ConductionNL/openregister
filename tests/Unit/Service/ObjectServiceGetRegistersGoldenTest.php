@@ -28,19 +28,19 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 class ObjectServiceGetRegistersGoldenTest extends TestCase
 {
     public function testEachRegisterCarriesItsResolvableSchemas(): void

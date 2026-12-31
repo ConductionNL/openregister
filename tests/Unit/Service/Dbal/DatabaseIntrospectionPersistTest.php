@@ -376,8 +376,7 @@ class DatabaseIntrospectionPersistTest extends TestCase {
 		return new DatabaseIntrospectionService(
 			tools: new IntrospectionTools(
 				connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()),
-				typeMapper: new SqlTypeMapper(logger: new NullLogger()),
-				diffService: new SchemaDiffService()
+				typeMapper: new SqlTypeMapper(logger: new NullLogger())
 			),
 			registerMapper: $registerMapper,
 			schemaMapper: $schemaMapper,

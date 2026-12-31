@@ -26,7 +26,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\ContactLink;
+use OCA\OpenRegister\Db\ContactLink\PartyLinkPresence;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkPresenceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetParties;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
@@ -36,31 +38,25 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
 use OCA\OpenRegister\Service\Party\PartyLinkSeeds;
 use OCA\OpenRegister\Service\PersonLinkRef;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetParties
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses   \OCA\OpenRegister\Db\ContactLink
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Party\PartyLinkSeeds
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
- * @uses \OCA\OpenRegister\Service\Party\PartyHolding
- * @uses \OCA\OpenRegister\Service\PersonLinkRef
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
- * @uses   \OCA\OpenRegister\Service\Party\PartyHolding
- * @uses   \OCA\OpenRegister\Service\PersonLinkRef
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetParties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyLinkSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyHolding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkRef::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink\PartyLinkPresence::class)]
 class ExampleSetPartiesBehaviourTest extends TestCase {
 
 	/**
@@ -103,7 +99,7 @@ class ExampleSetPartiesBehaviourTest extends TestCase {
 		$map           = [
 			PartyLinkSeedInterface::class     => new PartyLinkSeeds(roles: $this->roles),
 			ObjectOperationsInterface::class  => $this->parties,
-			ContactLinkMapperInterface::class => $this->links,
+			PartyLinkPresenceInterface::class => new PartyLinkPresence(links: $this->links),
 		];
 		$container     = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => $map[$id]);

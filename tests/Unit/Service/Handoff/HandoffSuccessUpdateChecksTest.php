@@ -22,14 +22,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 
 use OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry;
 use OCA\OpenRegister\Service\Handoff\HandoffSuccessUpdateChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An `onSuccess.set` block may only name properties the source schema defines.
- *
- * @covers \OCA\OpenRegister\Service\Handoff\HandoffSuccessUpdateChecks
- * @uses   \OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry
  */
+#[CoversClass(\OCA\OpenRegister\Service\Handoff\HandoffSuccessUpdateChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry::class)]
 class HandoffSuccessUpdateChecksTest extends TestCase {
 
 	/**

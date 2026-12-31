@@ -18,11 +18,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Dmn;
 
 use OCA\OpenRegister\Service\Dmn\DecisionTableLocation;
 use OCA\OpenRegister\Service\Dmn\DecisionTableStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Dmn\DecisionTableLocation
- */
+#[CoversClass(\OCA\OpenRegister\Service\Dmn\DecisionTableLocation::class)]
 final class DecisionTableLocationTest extends TestCase {
 
 	/**

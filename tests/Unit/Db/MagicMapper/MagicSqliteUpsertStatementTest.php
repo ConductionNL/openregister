@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicSqliteUpsertStatement;
 use OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun;
 use OCA\OpenRegister\Db\MagicMapper\MagicUpsertStatement;
 use PDO;
@@ -157,10 +158,11 @@ final class MagicSqliteUpsertStatementTest extends TestCase {
 		$run->isSqlite      = true;
 		$run->fullTableName = self::TABLE;
 		$run->columns       = self::COLUMNS;
+		$run->freezeSlug    = $freezeSlug;
 
 		$placeholders = '('.implode(', ', array_fill(0, count(self::COLUMNS), '?')).')';
 
-		return (new MagicUpsertStatement())->sql(run: $run, valuesClause: $placeholders, freezeSlug: $freezeSlug);
+		return (new MagicUpsertStatement())->sql(run: $run, valuesClause: $placeholders);
 	}//end statement()
 
 	/**
@@ -208,4 +210,89 @@ final class MagicSqliteUpsertStatementTest extends TestCase {
 
 		return $query->fetch(PDO::FETCH_ASSOC);
 	}//end stored()
+
+	/**
+	 * A run over the test table with the given columns.
+	 *
+	 * @param list<string> $columns The columns written.
+	 *
+	 * @return MagicUpsertChunkRun
+	 */
+	private static function chunkRun(array $columns): MagicUpsertChunkRun {
+		$run = new MagicUpsertChunkRun(tableName: 'openregister_table_1_2', chunkNumber: 1);
+		$run->fullTableName = self::TABLE;
+		$run->isSqlite      = true;
+		$run->columns       = $columns;
+
+		return $run;
+	}//end chunkRun()
+
+	/**
+	 * The kept columns are never updated, _updated is stamped, and only a changed row is updated.
+	 *
+	 * @return void
+	 */
+	public function testTheStatementUpdatesOnlyChangedRowsAndKeepsTheKeptColumns(): void {
+		$sql = (new MagicSqliteUpsertStatement(run: self::chunkRun(['_uuid', '_created', '_owner', '_updated', 'title']), freezeSlug: false))
+			->sql(valuesClause: '(?, ?, ?, ?, ?)');
+
+		$this->assertSame(
+			'INSERT INTO "oc_openregister_table_1_2" ("_uuid", "_created", "_owner", "_updated", "title") VALUES (?, ?, ?, ?, ?)'
+			. ' ON CONFLICT (_uuid) DO UPDATE SET "_updated" = CURRENT_TIMESTAMP, "title" = excluded."title"'
+			. ' WHERE ("oc_openregister_table_1_2"."title" IS NOT excluded."title")',
+			$sql
+		);
+	}//end testTheStatementUpdatesOnlyChangedRowsAndKeepsTheKeptColumns()
+
+	/**
+	 * With only kept columns and _updated there is nothing to compare, so no WHERE is added.
+	 *
+	 * @return void
+	 */
+	public function testWithoutComparableColumnsThereIsNoWhere(): void {
+		$sql = (new MagicSqliteUpsertStatement(run: self::chunkRun(['_uuid', '_updated']), freezeSlug: false))->sql(valuesClause: '(?, ?)');
+
+		$this->assertStringEndsWith('DO UPDATE SET "_updated" = CURRENT_TIMESTAMP', $sql);
+		$this->assertStringNotContainsString(' WHERE ', $sql);
+	}//end testWithoutComparableColumnsThereIsNoWhere()
+
+	/**
+	 * A frozen slug keeps a stored, non-empty slug in the update and in the comparison.
+	 *
+	 * @return void
+	 */
+	public function testAFrozenSlugIsKeptInTheUpdateAndTheComparison(): void {
+		$frozen = (new MagicSqliteUpsertStatement(run: self::chunkRun(['_uuid', '_slug']), freezeSlug: true))->sql(valuesClause: '(?, ?)');
+		$keep   = 'COALESCE(NULLIF("oc_openregister_table_1_2"."_slug", \'\'), excluded."_slug")';
+
+		$this->assertStringContainsString('"_slug" = ' . $keep, $frozen);
+		$this->assertStringContainsString('"oc_openregister_table_1_2"."_slug" IS NOT ' . $keep, $frozen);
+
+		$free = (new MagicSqliteUpsertStatement(run: self::chunkRun(['_uuid', '_slug']), freezeSlug: false))->sql(valuesClause: '(?, ?)');
+		$this->assertStringContainsString('"_slug" = excluded."_slug"', $free);
+		$this->assertStringNotContainsString('COALESCE', $free);
+	}//end testAFrozenSlugIsKeptInTheUpdateAndTheComparison()
+
+	/**
+	 * Run on SQLite: an unchanged row keeps its _updated, a changed one is updated, _created and a frozen slug stay.
+	 *
+	 * @return void
+	 */
+	public function testSqliteRunsTheStatementAsDescribed(): void {
+		$pdo = new PDO('sqlite::memory:');
+		$pdo->exec('CREATE TABLE ' . self::TABLE . ' (_uuid VARCHAR(36) PRIMARY KEY, _created TEXT, _updated TEXT, _slug TEXT, title TEXT)');
+		$pdo->exec("INSERT INTO " . self::TABLE . " VALUES ('u-1', 'c-old', 'old', 'kept-slug', 'Same'), ('u-2', 'c-old', 'old', '', 'Before')");
+
+		$sql = (new MagicSqliteUpsertStatement(run: self::chunkRun(['_uuid', '_created', '_updated', '_slug', 'title']), freezeSlug: true))
+			->sql(valuesClause: '(?, ?, ?, ?, ?), (?, ?, ?, ?, ?)');
+		$pdo->prepare($sql)->execute(['u-1', 'c-new', 'x', 'kept-slug', 'Same', 'u-2', 'c-new', 'x', 'new-slug', 'After']);
+
+		$rows = $pdo->query('SELECT _uuid, _created, _updated, _slug, title FROM ' . self::TABLE . ' ORDER BY _uuid')->fetchAll(PDO::FETCH_ASSOC);
+
+		$this->assertSame(['_uuid' => 'u-1', '_created' => 'c-old', '_updated' => 'old', '_slug' => 'kept-slug', 'title' => 'Same'], $rows[0]);
+		$this->assertSame('c-old', $rows[1]['_created']);
+		$this->assertNotSame('old', $rows[1]['_updated']);
+		$this->assertSame('new-slug', $rows[1]['_slug']);
+		$this->assertSame('After', $rows[1]['title']);
+	}//end testSqliteRunsTheStatementAsDescribed()
 }//end class

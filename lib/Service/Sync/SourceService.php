@@ -20,14 +20,13 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sync;
 
-use Cron\CronExpression;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
@@ -43,7 +42,7 @@ use OCP\IUserSession;
  * A source with a schedule and an acting identity gets one flow, keyed by its
  * uuid; deleting the source deletes the flow and keeps its sync records.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SourceService {
 
@@ -51,6 +50,13 @@ class SourceService {
 	 * The fields a write is validated on.
 	 */
 	private const VALIDATED = ['type', 'config', 'schedule', 'runAs', 'conflictRules', 'deleteStrategy', 'application', 'maxItemsPerRun'];
+
+	/**
+	 * Checks a config against its fetcher's schema and a schedule against its runAs.
+	 *
+	 * @var SourceWriteChecks
+	 */
+	private readonly SourceWriteChecks $checks;
 
 	/**
 	 * Constructor.
@@ -66,6 +72,7 @@ class SourceService {
 		private readonly SourceHarvestFlow $flows,
 		private readonly SourceValidators $validators,
 	) {
+		$this->checks = new SourceWriteChecks(validators: $validators);
 	}//end __construct()
 
 	/**
@@ -79,7 +86,7 @@ class SourceService {
 	 *
 	 * @throws SourceRefused When a field is refused.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function create(array $data): Source {
 		if (trim((string)($data['deleteStrategy'] ?? '')) === '') {
@@ -104,7 +111,7 @@ class SourceService {
 	 * @throws SourceRefused When a field is refused.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the source is not the caller's to see.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function update(int $id, array $data): Source {
 		$current = $this->sources->find(id: $id);
@@ -124,7 +131,7 @@ class SourceService {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the source is not the caller's to see.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function delete(int $id): Source {
 		$source = $this->sources->find(id: $id);
@@ -177,11 +184,11 @@ class SourceService {
 	 *
 	 * @throws SourceRefused When a field is refused.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function validate(array $fields): void {
-		$this->validateConfig(type: (string)($fields['type'] ?? ''), config: ($fields['config'] ?? null));
-		$this->validateSchedule(schedule: ($fields['schedule'] ?? null), runAs: ($fields['runAs'] ?? null));
+		$this->checks->config(type: (string)($fields['type'] ?? ''), config: ($fields['config'] ?? null));
+		$this->checks->schedule(schedule: ($fields['schedule'] ?? null), runAs: ($fields['runAs'] ?? null));
 		$this->validateConflictRules(rules: ($fields['conflictRules'] ?? null));
 		$this->validateDeleteStrategy(strategy: ($fields['deleteStrategy'] ?? null), application: ($fields['application'] ?? null));
 		$this->validateMaxItems(max: ($fields['maxItemsPerRun'] ?? null));
@@ -228,158 +235,6 @@ class SourceService {
 
 		return $this->sources->update($source);
 	}//end withFlow()
-
-	/**
-	 * Refuse a config that fails the fetcher's JSON Schema.
-	 *
-	 * A type with no registered fetcher is not checked: its app may be
-	 * disabled, and the source must stay editable.
-	 *
-	 * @param string $type   The source type.
-	 * @param mixed  $config The config.
-	 *
-	 * @return void
-	 *
-	 * @throws SourceRefused When the config is not an object or fails the schema.
-	 */
-	private function validateConfig(string $type, mixed $config): void {
-		if ($config === null) {
-			return;
-		}
-
-		if (is_array($config) === false) {
-			throw new SourceRefused(field: 'config', message: 'config must be an object');
-		}
-
-		$schema = $this->configSchemaOf(type: $type);
-		if ($schema === null) {
-			return;
-		}
-
-		$errors = $this->validators->schemas->validate(body: (object)$config, schema: $schema);
-		if ($errors === []) {
-			return;
-		}
-
-		throw self::configRefusal(error: self::deepestError(errors: $errors));
-	}//end validateConfig()
-
-	/**
-	 * The config schema of a type's fetcher; null when there is nothing to check.
-	 *
-	 * @param string $type The source type.
-	 *
-	 * @return array<string, mixed>|null The schema; null for a type without a fetcher or with an empty schema.
-	 */
-	private function configSchemaOf(string $type): ?array {
-		$fetcher = $this->validators->fetchers->get($type);
-		if ($fetcher === null) {
-			return null;
-		}
-
-		$schema = $fetcher->getConfigSchema();
-		if ($schema === []) {
-			return null;
-		}
-
-		return $schema;
-	}//end configSchemaOf()
-
-	/**
-	 * The deepest of the schema errors: it names the field, the ones above it only say a child failed.
-	 *
-	 * @param non-empty-list<array<string, mixed>> $errors The schema errors.
-	 *
-	 * @return array<string, mixed> The first error with the longest path.
-	 */
-	private static function deepestError(array $errors): array {
-		$first = $errors[0];
-		foreach ($errors as $error) {
-			if (strlen((string)($error['path'] ?? '')) > strlen((string)($first['path'] ?? ''))) {
-				$first = $error;
-			}
-		}
-
-		return $first;
-	}//end deepestError()
-
-	/**
-	 * The refusal for one schema error, naming the config field it points at.
-	 *
-	 * @param array<string, mixed> $error The schema error.
-	 *
-	 * @return SourceRefused The refusal.
-	 */
-	private static function configRefusal(array $error): SourceRefused {
-		$path  = trim((string)($error['path'] ?? ''), '/');
-		$field = 'config';
-		if ($path !== '') {
-			$field = 'config.'.str_replace('/', '.', $path);
-		}
-
-		return new SourceRefused(field: $field, message: (string)($error['message'] ?? 'config does not match the type\'s schema'));
-	}//end configRefusal()
-
-	/**
-	 * Refuse a schedule that is not a cron expression or has no resolvable enabled runAs.
-	 *
-	 * @param mixed $schedule The cron expression.
-	 * @param mixed $runAs    The user id the harvest runs as.
-	 *
-	 * @return void
-	 *
-	 * @throws SourceRefused When either is refused.
-	 */
-	private function validateSchedule(mixed $schedule, mixed $runAs): void {
-		$schedule = trim((string)$schedule);
-		$runAs    = trim((string)$runAs);
-		if ($schedule !== '') {
-			self::validateCron(schedule: $schedule, runAs: $runAs);
-		}
-
-		if ($runAs !== '') {
-			$this->validateRunAs(runAs: $runAs);
-		}
-	}//end validateSchedule()
-
-	/**
-	 * Refuse a set schedule that is not a cron expression or names no runAs.
-	 *
-	 * @param string $schedule The trimmed, non-empty cron expression.
-	 * @param string $runAs    The trimmed user id the harvest runs as.
-	 *
-	 * @return void
-	 *
-	 * @throws SourceRefused When either is refused.
-	 */
-	private static function validateCron(string $schedule, string $runAs): void {
-		try {
-			// The parser refuses what isValidExpression() would call invalid; only the refusal matters here.
-			new CronExpression(expression: $schedule);
-		} catch (InvalidArgumentException) {
-			throw new SourceRefused(field: 'schedule', message: 'schedule must be a cron expression');
-		}
-
-		if ($runAs === '') {
-			throw new SourceRefused(field: 'runAs', message: 'A scheduled source needs runAs: the account the harvest runs as');
-		}
-	}//end validateCron()
-
-	/**
-	 * Refuse a runAs that names no existing, enabled account.
-	 *
-	 * @param string $runAs The trimmed, non-empty user id.
-	 *
-	 * @return void
-	 *
-	 * @throws SourceRefused When the account is missing or disabled.
-	 */
-	private function validateRunAs(string $runAs): void {
-		$user = $this->validators->users->get($runAs);
-		if ($user === null || $user->isEnabled() === false) {
-			throw new SourceRefused(field: 'runAs', message: 'runAs must name an existing, enabled account');
-		}
-	}//end validateRunAs()
 
 	/**
 	 * Refuse conflict rules the decision-table evaluator cannot run.

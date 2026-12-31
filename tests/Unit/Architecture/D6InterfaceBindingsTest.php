@@ -72,11 +72,10 @@ use OCA\OpenRegister\Service\Flow\Nodes\WaitNode;
 use OCA\OpenRegister\Service\Flow\Nodes\WaitNodeInterface;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweep;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D6InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -137,7 +136,7 @@ final class D6InterfaceBindingsTest extends TestCase {
 	 */
 	public function testEachInterfaceIsBoundInItsRegistrar(): void {
 		foreach (self::HIDDEN as $class => [$interface, $registrar]) {
-			$bindings = constant($registrar . '::BINDINGS');
+			$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 			$this->assertSame($class, $bindings[$interface] ?? null, $interface . ' is bound in ' . $registrar);
 		}
 	}//end testEachInterfaceIsBoundInItsRegistrar()

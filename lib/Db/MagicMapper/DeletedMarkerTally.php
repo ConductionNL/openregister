@@ -82,22 +82,54 @@ final class DeletedMarkerTally {
 	 */
 	public function add(mixed $marker): void {
 		$this->total++;
+		$this->countWindows(marker: $marker);
+
+		$this->countDeleter(marker: $marker);
+		$this->trackOldest(marker: $marker);
+	}//end add()
+
+	/**
+	 * Count the marker under its deleting user, when it records one.
+	 *
+	 * @param mixed $marker The raw `_deleted` column value.
+	 *
+	 * @return void
+	 */
+	private function countDeleter(mixed $marker): void {
+		$deleter = self::deletedBy(marker: $marker);
+		if ($deleter !== null) {
+			$this->byDeleter[$deleter] = (($this->byDeleter[$deleter] ?? 0) + 1);
+		}
+	}//end countDeleter()
+
+	/**
+	 * Keep the marker's deletion moment when it is earlier than the oldest seen.
+	 *
+	 * @param mixed $marker The raw `_deleted` column value.
+	 *
+	 * @return void
+	 */
+	private function trackOldest(mixed $marker): void {
+		$deletedAt = DeletionMoment::of(marker: $marker);
+		if ($deletedAt !== null && ($this->oldest === null || $deletedAt < $this->oldest)) {
+			$this->oldest = $deletedAt;
+		}
+	}//end trackOldest()
+
+	/**
+	 * Count the marker in every window that admits it.
+	 *
+	 * @param mixed $marker The raw `_deleted` column value.
+	 *
+	 * @return void
+	 */
+	private function countWindows(mixed $marker): void {
 		foreach ($this->windows as $key => $window) {
 			if ($window->admitsMarker(marker: $marker) === true) {
 				$this->since[$key]++;
 			}
 		}
-
-		$deleter = self::deletedBy(marker: $marker);
-		if ($deleter !== null) {
-			$this->byDeleter[$deleter] = (($this->byDeleter[$deleter] ?? 0) + 1);
-		}
-
-		$deletedAt = DeletionMoment::of(marker: $marker);
-		if ($deletedAt !== null && ($this->oldest === null || $deletedAt < $this->oldest)) {
-			$this->oldest = $deletedAt;
-		}
-	}//end add()
+	}//end countWindows()
 
 	/**
 	 * The tally.
@@ -132,11 +164,21 @@ final class DeletedMarkerTally {
 			return null;
 		}
 
-		$deleter = ($decoded['deletedBy'] ?? null);
-		if (is_string($deleter) === false || trim($deleter) === '') {
+		return self::nonBlank(value: ($decoded['deletedBy'] ?? null));
+	}//end deletedBy()
+
+	/**
+	 * A value as a string when it is a non-blank one, else null.
+	 *
+	 * @param mixed $value The value as stored.
+	 *
+	 * @return string|null
+	 */
+	private static function nonBlank(mixed $value): ?string {
+		if (is_string($value) === false || trim($value) === '') {
 			return null;
 		}
 
-		return $deleter;
-	}//end deletedBy()
+		return $value;
+	}//end nonBlank()
 }//end class

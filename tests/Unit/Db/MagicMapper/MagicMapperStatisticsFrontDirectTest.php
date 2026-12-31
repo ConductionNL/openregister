@@ -28,17 +28,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 final class MagicMapperStatisticsFrontDirectTest extends TestCase {
 
 	/**
@@ -76,7 +77,7 @@ final class MagicMapperStatisticsFrontDirectTest extends TestCase {
 	 * @return void
 	 */
 	private function set(string $name, mixed $value): void {
-		(new ReflectionProperty(MagicMapper::class, $name))->setValue($this->mapper, $value);
+		MagicMapperFields::set($name, $this->mapper, $value);
 	}//end set()
 
 	/**
@@ -87,8 +88,9 @@ final class MagicMapperStatisticsFrontDirectTest extends TestCase {
 	 * @return mixed The value.
 	 */
 	private function get(string $name): mixed {
-		return (new ReflectionProperty(MagicMapper::class, $name))->getValue($this->mapper);
+		return MagicMapperFields::get($name, $this->mapper);
 	}//end get()
+
 
 	/**
 	 * The statistics calls reach the handler with their arguments and return its answer.
@@ -130,16 +132,16 @@ final class MagicMapperStatisticsFrontDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvalidateTableMemosClearsAllThree(): void {
-		$this->set(name: 'tableExistsMemo', value: ['oc_openregister_table_1_2' => true]);
+		$this->set(name: 'tableExists', value: ['oc_openregister_table_1_2' => true]);
 		$this->set(name: 'listedTablesMarked', value: 5);
-		$this->set(name: 'liveMagicTablesMemo', value: ['oc_openregister_table_1_2']);
+		$this->set(name: 'liveMagicTables', value: ['oc_openregister_table_1_2']);
 		$this->statistics->expects($this->once())->method('forgetMagicTableList');
 
 		$this->mapper->invalidateTableMemos();
 
-		$this->assertSame([], $this->get('tableExistsMemo'));
+		$this->assertSame([], $this->get('tableExists'));
 		$this->assertSame(-1, $this->get('listedTablesMarked'));
-		$this->assertNull($this->get('liveMagicTablesMemo'));
+		$this->assertNull($this->get('liveMagicTables'));
 	}//end testInvalidateTableMemosClearsAllThree()
 
 	/**
@@ -149,10 +151,10 @@ final class MagicMapperStatisticsFrontDirectTest extends TestCase {
 	 */
 	public function testInvalidateTableMemosWithoutAStatisticsHandler(): void {
 		$this->set(name: 'statisticsHandler', value: null);
-		$this->set(name: 'tableExistsMemo', value: ['t' => false]);
+		$this->set(name: 'tableExists', value: ['t' => false]);
 
 		$this->mapper->invalidateTableMemos();
 
-		$this->assertSame([], $this->get('tableExistsMemo'));
+		$this->assertSame([], $this->get('tableExists'));
 	}//end testInvalidateTableMemosWithoutAStatisticsHandler()
 }//end class

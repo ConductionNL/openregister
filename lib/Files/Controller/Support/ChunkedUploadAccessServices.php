@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Controller\Support;
 
-use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\ObjectFileAccessInterface;
 use OCA\OpenRegister\Service\Object\FileWriteGuardInterface;
 use OCP\IUserSession;
 
@@ -36,14 +36,14 @@ final class ChunkedUploadAccessServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ObjectFileAccess        $access      The object rule: update on the object to add files.
+	 * @param ObjectFileAccessInterface        $access      The object rule: update on the object to add files.
 	 * @param FileWriteGuardInterface $writeGuard  Refuses file writes on a frozen or archived object.
 	 * @param IUserSession            $userSession The signed-in caller.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
 	 */
 	public function __construct(
-		public readonly ObjectFileAccess $access,
+		public readonly ObjectFileAccessInterface $access,
 		public readonly FileWriteGuardInterface $writeGuard,
 		public readonly IUserSession $userSession,
 	) {

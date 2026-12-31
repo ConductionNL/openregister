@@ -21,14 +21,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\SchemaMapper\SchemaLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The not-found message of one schema lookup.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaLookup
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SchemaLookupTest extends TestCase {
 	/**
 	 * The not-found message names the id as given and both flags.

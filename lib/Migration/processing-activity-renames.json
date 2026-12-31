@@ -1,0 +1,25 @@
+{
+    "column_map": {
+        "naam": "name",
+        "beschrijving": "description",
+        "doelbinding": "purpose",
+        "rechtsgrond": "legal_basis",
+        "categorieen_betrokkenen": "data_subject_categories",
+        "categorieen_persoonsgegevens": "personal_data_categories",
+        "bewaartermijn": "retention_period",
+        "ontvangers": "recipients",
+        "doorgifte_buiten_eu": "international_transfers",
+        "technische_maatregelen": "technical_measures",
+        "organisatorische_maatregelen": "organisational_measures",
+        "verwerkingsverantwoordelijke": "controller",
+        "contactgegevens_fg": "dpo_contact_details"
+    },
+    "legal_basis_value_map": {
+        "toestemming": "consent",
+        "overeenkomst": "contract",
+        "wettelijke_verplichting": "legal_obligation",
+        "vitaal_belang": "vital_interests",
+        "publieke_taak": "public_task",
+        "gerechtvaardigd_belang": "legitimate_interest"
+    }
+}

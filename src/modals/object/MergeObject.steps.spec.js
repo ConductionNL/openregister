@@ -1,4 +1,4 @@
-/**
+/*!
  * The merge dialog's own steps and helpers: starting, searching candidates,
  * moving between steps, the per-property choice it seeds and records, the
  * request it sends, the merged object it opens, and its display helpers.
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import MergeObject from './MergeObject.vue'
 import {
 	navigationStore,

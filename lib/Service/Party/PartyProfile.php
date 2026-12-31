@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md
+ * @spec openspec/specs/party-model/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Party;
 /**
  * A shipped profile, and where a schema's properties depart from it.
  *
- * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+ * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
  */
 final class PartyProfile {
 
@@ -51,7 +51,7 @@ final class PartyProfile {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
 	 */
 	public function name(): string {
 		return $this->name;
@@ -62,7 +62,7 @@ final class PartyProfile {
 	 *
 	 * @return array<string, mixed> The properties.
 	 *
-	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
 	 */
 	public function properties(): array {
 		return $this->properties;
@@ -78,80 +78,99 @@ final class PartyProfile {
 	 *
 	 * @return array<int, array{code: string, message: string}> One entry per departure; empty when the schema carries the profile.
 	 *
-	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
 	 */
 	public function departures(array $declared): array {
-		return $this->compare(expected: $this->properties, declared: $declared, prefix: '');
+		return $this->compare(pair: new ProfilePropertyPair(expected: $this->properties, declared: $declared), prefix: '');
 	}//end departures()
 
 	/**
 	 * Compare one level of properties, then descend into objects and array items.
 	 *
-	 * @param array<string, mixed> $expected The profile's properties at this level.
-	 * @param array<string, mixed> $declared The schema's properties at this level.
-	 * @param string               $prefix   The dotted path of this level, '' at the top.
+	 * @param ProfilePropertyPair $pair   The profile's and the schema's properties at this level.
+	 * @param string              $prefix The dotted path of this level, '' at the top.
 	 *
 	 * @return array<int, array{code: string, message: string}> The departures.
 	 */
-	private function compare(array $expected, array $declared, string $prefix): array {
+	private function compare(ProfilePropertyPair $pair, string $prefix): array {
 		$departures = [];
-		foreach ($expected as $name => $definition) {
-			$path = $prefix.$name;
-			if (is_array(($declared[$name] ?? null)) === false) {
-				$departures[] = $this->departure(
-					code: 'party.profile-missing-property',
-					message: sprintf('does not declare "%s".', $path)
-				);
+		foreach ($pair->expected as $name => $definition) {
+			$path     = $prefix.$name;
+			$declared = ($pair->declared[$name] ?? null);
+			if (is_array($declared) === false) {
+				$departures[] = [$this->missingProperty(path: $path)];
 				continue;
 			}
 
-			$departures = array_merge(
-				$departures,
-				$this->compareProperty(expected: (array) $definition, declared: $declared[$name], path: $path)
-			);
+			$departures[] = $this->compareProperty(pair: new ProfilePropertyPair(expected: (array) $definition, declared: $declared), path: $path);
 		}
 
-		return $departures;
+		return array_merge([], ...$departures);
 	}//end compare()
+
+	/**
+	 * The departure for a property the profile expects and the schema does not declare.
+	 *
+	 * @param string $path The dotted path of the property.
+	 *
+	 * @return array{code: string, message: string} The departure.
+	 */
+	private function missingProperty(string $path): array {
+		return $this->departure(code: 'party.profile-missing-property', message: sprintf('does not declare "%s".', $path));
+	}//end missingProperty()
 
 	/**
 	 * Compare one property: its type, then what it contains.
 	 *
-	 * @param array<string, mixed> $expected The profile's definition.
-	 * @param array<string, mixed> $declared The schema's definition.
-	 * @param string               $path     The dotted path of the property.
+	 * @param ProfilePropertyPair $pair The profile's and the schema's definition.
+	 * @param string              $path The dotted path of the property.
 	 *
 	 * @return array<int, array{code: string, message: string}> The departures.
 	 */
-	private function compareProperty(array $expected, array $declared, string $path): array {
-		$type = ($expected['type'] ?? null);
-		if (is_string($type) === true && ($declared['type'] ?? null) !== $type) {
-			return [
-				$this->departure(
-					code: 'party.profile-type-mismatch',
-					message: sprintf('declares "%s" as %s, the profile as %s.', $path, json_encode(($declared['type'] ?? null)), $type)
-				),
-			];
+	private function compareProperty(ProfilePropertyPair $pair, string $path): array {
+		$type = $pair->expectedType();
+		if (is_string($type) === true && ($pair->declared['type'] ?? null) !== $type) {
+			return [$this->typeMismatch(pair: $pair, path: $path)];
 		}
 
-		if ($type === 'object' && is_array(($expected['properties'] ?? null)) === true) {
-			return $this->compare(
-				expected: $expected['properties'],
-				declared: (array) ($declared['properties'] ?? []),
-				prefix: $path.'.'
-			);
+		return $this->compareContents(pair: $pair, path: $path);
+	}//end compareProperty()
+
+	/**
+	 * The departure for a property declared with another type than the profile's.
+	 *
+	 * @param ProfilePropertyPair $pair The profile's definition, which names a type, and the schema's.
+	 * @param string              $path The dotted path of the property.
+	 *
+	 * @return array{code: string, message: string} The departure.
+	 */
+	private function typeMismatch(ProfilePropertyPair $pair, string $path): array {
+		return $this->departure(
+			code: 'party.profile-type-mismatch',
+			message: sprintf('declares "%s" as %s, the profile as %s.', $path, json_encode(($pair->declared['type'] ?? null)), (string) $pair->expectedType())
+		);
+	}//end typeMismatch()
+
+	/**
+	 * Compare what an object property holds, or what an array property's items hold.
+	 *
+	 * @param ProfilePropertyPair $pair The profile's definition, its type under `type` when it names one, and the schema's.
+	 * @param string              $path The dotted path of the property.
+	 *
+	 * @return array<int, array{code: string, message: string}> The departures.
+	 */
+	private function compareContents(ProfilePropertyPair $pair, string $path): array {
+		$type = $pair->expectedType();
+		if ($type === 'object' && is_array(($pair->expected['properties'] ?? null)) === true) {
+			return $this->compare(pair: $pair->below(key: 'properties'), prefix: $path.'.');
 		}
 
-		if ($type === 'array' && is_array(($expected['items'] ?? null)) === true) {
-			return $this->compareProperty(
-				expected: $expected['items'],
-				declared: (array) ($declared['items'] ?? []),
-				path: $path.'[]'
-			);
+		if ($type === 'array' && is_array(($pair->expected['items'] ?? null)) === true) {
+			return $this->compareProperty(pair: $pair->below(key: 'items'), path: $path.'[]');
 		}
 
 		return [];
-	}//end compareProperty()
+	}//end compareContents()
 
 	/**
 	 * One departure, its message naming the profile.

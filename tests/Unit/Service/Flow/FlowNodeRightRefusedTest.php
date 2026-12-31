@@ -21,12 +21,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightRefused::class)]
 final class FlowNodeRightRefusedTest extends TestCase {
 
 	/**

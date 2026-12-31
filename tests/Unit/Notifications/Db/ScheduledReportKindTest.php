@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Db;
 
 use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Service\Connection\ConnectionReportKind;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The scheduled report owns its kind values; the connection report kind reads them.
- *
- * @covers \OCA\OpenRegister\Notifications\Db\ScheduledReport
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\ScheduledReport::class)]
 final class ScheduledReportKindTest extends TestCase {
 
 	/**

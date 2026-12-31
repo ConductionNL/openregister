@@ -14,10 +14,12 @@ use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
 use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleAudience;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceContext;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
@@ -1444,7 +1446,7 @@ class AnnotationNotificationDispatcherTest extends TestCase {
 				ncSender: new NcNotificationSender(
 					notificationManager: $this->notificationManager,
 					logger: $this->logger,
-					userManager: $this->userManager
+					webPush: new NcWebPushQueue(userManager: $this->userManager)
 				),
 				emailSender: new EmailSender(
 					userManager: $this->userManager,
@@ -1480,7 +1482,7 @@ class AnnotationNotificationDispatcherTest extends TestCase {
 					logger: $this->logger,
 					serverContainer: $this->serverContainer
 				),
-				config: $config
+				context: new AudienceContext(config: $config)
 			),
 			rendering: new MessageRendering(
 				templating: new NotificationTemplating(

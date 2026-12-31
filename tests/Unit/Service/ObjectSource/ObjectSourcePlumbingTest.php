@@ -145,7 +145,7 @@ class ObjectSourcePlumbingTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('appProviders')]
-	public function testResolveService(string $class): void {
+	public function testResolveService(string $class, string $app): void {
 		$id = (new ReflectionClass($class))->newInstanceWithoutConstructor()->getId();
 		$this->assertServiceResolution(
 			label: $id,
@@ -206,7 +206,7 @@ class ObjectSourcePlumbingTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('appProviders')]
-	public function testGetters(string $class): void {
+	public function testGetters(string $class, string $app): void {
 		$provider = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 		$entity   = new class {
 			public function getN(): string { return '42'; }

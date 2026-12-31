@@ -248,7 +248,7 @@ class ContentReport extends Entity implements JsonSerializable {
 	 * Register the entity's typed columns.
 	 */
 	public function __construct() {
-		foreach (ContentReportFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ContentReportFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -24,16 +24,16 @@ use OCA\OpenRegister\Service\Hardening\HardeningFloorException;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorGuard;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningFloorGuard
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningControl
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningFloorException
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningPolicy
- * @uses \OCA\OpenRegister\Service\Hardening\FloorBreach
- * @uses \OCA\OpenRegister\Service\Hardening\FloorRule
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningFloorGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningFloorException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\FloorBreach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\FloorRule::class)]
 class HardeningFloorGuardTest extends TestCase {
 
 	/**

@@ -23,15 +23,15 @@ use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraph;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowPublishedGraph
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Db\FlowVersion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowPublishedGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
 class FlowPublishedGraphBehaviourTest extends TestCase {
 
 	/**
@@ -124,6 +124,28 @@ class FlowPublishedGraphBehaviourTest extends TestCase {
 	public function testOfPinnedRun(): void {
 		$this->versions->expects($this->once())->method('find')->with('f-1', 3)->willReturn($this->version('h1'));
 		$this->assertSame(['pinned'], $this->graphs->ofRun($this->flowRun(3))['nodes']);
+	}
+
+	/**
+	 * A run's graph is looked up by the ordinal it was pinned to, never by
+	 * whichever version is published now and never by a semantic version, so
+	 * publishing the flow again does not move the run.
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARunResolvesItsGraphByItsPinnedOrdinal(): void {
+		$pinnedVersion = $this->version(hash: 'h1');
+		$pinnedVersion->setVersion(3);
+		$pinnedVersion->setSemver('1.0.0');
+
+		$this->versions->expects($this->once())->method('find')->with('f-1', 3)->willReturn($pinnedVersion);
+		$this->versions->expects($this->never())->method('findPublished');
+		$run = $this->flowRun(version: 3);
+
+		$this->assertSame(expected: ['pinned'], actual: $this->graphs->ofRun(run: $run)['nodes']);
+		$this->assertSame(expected: 3, actual: $run->getFlowVersion());
 	}
 
 	/**

@@ -23,8 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Exception;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\Schema;
 
 /**
  * Saves and upserts objects in bulk.
@@ -53,25 +51,18 @@ interface MagicBulkWriterInterface {
 	/**
 	 * Ultra-fast bulk save operation with automatic routing.
 	 *
-	 * Returns complete objects with database-computed classification (created/updated/unchanged).
+	 * Saves a batch of new objects and returns complete objects with database-computed
+	 * classification (created/updated/unchanged). Without a schema in the group, objects
+	 * of different schemas are saved per register+schema.
 	 *
-	 * @param array $insertObjects Objects to insert/upsert
-	 * @param array $updateObjects Objects to update (legacy parameter)
-	 * @param Register|null $register Optional register context
-	 * @param Schema|null $schema Optional schema context
-	 * @param bool $needsPreUpdateState Whether anything downstream will read the
-	 *                                  pre-update rows (audit changeset or update
-	 *                                  event). False narrows the fetch to the uuid.
+	 * @param MagicBulkSaveGroup $group The objects, the pre-update-state flag and the
+	 *                                  register and schema, if known.
 	 *
 	 * @return array Array of complete objects with object_status field
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Every parameter must stay optional: the method implements
-	 *                                             AbstractObjectMapper::ultraFastBulkSave(array, array).
+	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
-	public function ultraFastBulkSave(
-		array $insertObjects = [], array $updateObjects = [], ?Register $register = null, ?Schema $schema = null,
-		bool $needsPreUpdateState = true
-	): array;
+	public function ultraFastBulkSaveGroup(MagicBulkSaveGroup $group): array;
 }//end interface

@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 
 use OCA\OpenRegister\Service\Handoff\HandoffKindBinding;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Without a field map nothing is declared and nothing is bound; with one, fields and targets are read from it.
- *
- * @covers \OCA\OpenRegister\Service\Handoff\HandoffKindBinding
  */
+#[CoversClass(\OCA\OpenRegister\Service\Handoff\HandoffKindBinding::class)]
 class HandoffKindBindingEmptyMapTest extends TestCase {
 
 	/**

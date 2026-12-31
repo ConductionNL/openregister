@@ -28,14 +28,14 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\EmptyJsonHydration
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmptyJsonHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class DeferredEventSnapshotsTest extends TestCase {
 
 	protected function tearDown(): void {
@@ -105,6 +105,19 @@ class DeferredEventSnapshotsTest extends TestCase {
 		self::assertNull((new DeferredEventSnapshots($db))->take(3));
 		self::assertSame(['select', 'delete'], $trail);
 	}//end testAMissingRowIsNullAndAZeroIdAsksNothing()
+
+	public function testAnEmptyOrNonObjectPayloadIsNullAndItsRowStillGoes(): void {
+		foreach (['', 'not json', '"a string"'] as $stored) {
+			$trail = [];
+			$db    = $this->createMock(IDBConnection::class);
+			$db->method('getQueryBuilder')->willReturnCallback(function () use (&$trail, $stored) {
+				return $this->queryBuilder($trail, $stored);
+			});
+
+			self::assertNull((new DeferredEventSnapshots($db))->take(5), 'payload '.var_export($stored, true));
+			self::assertSame(['select', 'delete'], $trail);
+		}
+	}//end testAnEmptyOrNonObjectPayloadIsNullAndItsRowStillGoes()
 
 	public function testTheTableCheckIsAskedOncePerProcess(): void {
 		$db = $this->createMock(IDBConnection::class);

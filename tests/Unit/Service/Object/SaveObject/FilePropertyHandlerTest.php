@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite;
 use OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest;
 use OCP\Files\File;
@@ -172,8 +173,7 @@ class FilePropertyHandlerTest extends TestCase {
 		$this->fileService = $this->createMock(FileService::class);
 
 		$this->handler = new FilePropertyHandler(
-			$this->logger,
-			$this->fileService,
+			new FilePropertyParts($this->logger, $this->fileService),
 			urlFetcher: new UrlFileFetcher(opener: new WrapperStreamOpener()),
 			malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
 		);
@@ -1971,7 +1971,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->matchesRegularExpression('/^document_\d+_[a-f0-9]+\.txt$/')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === true && $this->isType('array')->evaluate($upload->tags, '', true))
+				$this->callback(fn (FileUpload $upload): bool => $this->matchesRegularExpression('/^document_\d+_[a-f0-9]+\.txt$/')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === true && $this->isArray()->evaluate($upload->tags, '', true))
 			)
 			->willReturn($fileMock);
 
@@ -2003,7 +2003,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->isType('string')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === true && $this->isType('array')->evaluate($upload->tags, '', true))
+				$this->callback(fn (FileUpload $upload): bool => $this->isString()->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === true && $this->isArray()->evaluate($upload->tags, '', true))
 			)
 			->willReturn($fileMock);
 
@@ -2040,7 +2040,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->isType('string')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $upload->tags === ['property:photo', 'category:profile', 'public'])
+				$this->callback(fn (FileUpload $upload): bool => $this->isString()->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $upload->tags === ['property:photo', 'category:profile', 'public'])
 			)
 			->willReturn($fileMock);
 
@@ -2262,7 +2262,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->matchesRegularExpression('/^images_3_\d+_[a-f0-9]+\.txt$/')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $this->isType('array')->evaluate($upload->tags, '', true))
+				$this->callback(fn (FileUpload $upload): bool => $this->matchesRegularExpression('/^images_3_\d+_[a-f0-9]+\.txt$/')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $this->isArray()->evaluate($upload->tags, '', true))
 			)
 			->willReturn($fileMock);
 
@@ -2413,11 +2413,11 @@ class FilePropertyHandlerTest extends TestCase {
 	}
 
 	// =========================================================================
-	// Extension lists — COMMON_FILE_EXTENSIONS
+	// Extension lists — FileTypeTables::commonFileExtensions()
 	// =========================================================================
 
 	public function testGetCommonFileExtensionsContainsExpectedTypes(): void {
-		$result = (new \ReflectionClassConstant(FilePropertyHandler::class, 'COMMON_FILE_EXTENSIONS'))->getValue();
+		$result = \OCA\OpenRegister\Service\Object\SaveObject\FileTypeTables::commonFileExtensions();
 
 		$this->assertContains('pdf', $result);
 		$this->assertContains('jpg', $result);
@@ -2430,11 +2430,11 @@ class FilePropertyHandlerTest extends TestCase {
 	}
 
 	// =========================================================================
-	// Extension lists — DANGEROUS_EXECUTABLE_EXTENSIONS
+	// Extension lists — DangerousFileExtensions::all()
 	// =========================================================================
 
 	public function testGetDangerousExecutableExtensionsContainsExpected(): void {
-		$result = (new \ReflectionClassConstant(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts::class, 'DANGEROUS_EXECUTABLE_EXTENSIONS'))->getValue();
+		$result = \OCA\OpenRegister\Service\File\DangerousFileExtensions::all();
 
 		$this->assertContains('exe', $result);
 		$this->assertContains('bat', $result);
@@ -2608,7 +2608,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->isType('string')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $this->isType('array')->evaluate($upload->tags, '', true))
+				$this->callback(fn (FileUpload $upload): bool => $this->isString()->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $this->isArray()->evaluate($upload->tags, '', true))
 			)
 			->willReturn($fileMock);
 
@@ -2694,13 +2694,13 @@ class FilePropertyHandlerTest extends TestCase {
 	public function testTheFetchGoesThroughTheSharedFetcher(): void {
 		$fetcher = $this->createMock(UrlFileFetcher::class);
 		$fetcher->expects($this->exactly(2))
-			->method('fetch')
-			->with('http://93.184.216.34/a.pdf', PHP_INT_MAX, false)
+			->method('fetchLenient')
+			->with('http://93.184.216.34/a.pdf', PHP_INT_MAX)
 			->willReturnOnConsecutiveCalls(
 				'%PDF-1.4 bytes',
 				$this->throwException(new \OCA\OpenRegister\Service\File\UrlFetchRefused(reason: 'status', message: 'The URL answered with status 404.'))
 			);
-		$handler = new FilePropertyHandler($this->logger, $this->fileService, urlFetcher: $fetcher, malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck());
+		$handler = new FilePropertyHandler(new FilePropertyParts($this->logger, $this->fileService), urlFetcher: $fetcher, malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck());
 		$method = new ReflectionMethod($handler, 'fetchFileFromUrl');
 
 		$this->assertSame('%PDF-1.4 bytes', $method->invoke($handler, 'http://93.184.216.34/a.pdf'));
@@ -2716,7 +2716,7 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutASharedFetcherALoopbackAddressIsStillRefused(): void {
-		$handler = new FilePropertyHandler($this->logger, $this->fileService);
+		$handler = new FilePropertyHandler(new FilePropertyParts($this->logger, $this->fileService));
 		$method  = new ReflectionMethod($handler, 'fetchFileFromUrl');
 
 		$this->expectException(InvalidArgumentException::class);

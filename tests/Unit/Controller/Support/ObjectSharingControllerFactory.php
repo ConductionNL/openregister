@@ -40,10 +40,19 @@ final class ObjectSharingControllerFactory {
 		return [
 			$request,
 			new \OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices(
-				objectService: $objectService,
-				catalog: new MapperBackedSchemaCatalog(registers: $registerMapper, schemas: $schemaMapper),
-				sharing: $sharing,
-				logger: $logger,
+				reads: new \OCA\OpenRegister\Controller\Support\ObjectSharingReads(
+					targets: new \OCA\OpenRegister\Controller\Support\ObjectSharingTargets(
+						objectService: $objectService,
+						catalog: new MapperBackedSchemaCatalog(registers: $registerMapper, schemas: $schemaMapper)
+					),
+					logger: $logger
+				),
+				writes: new \OCA\OpenRegister\Controller\Support\ObjectSharingWrites(
+					stores: new \OCA\OpenRegister\Controller\Support\ObjectSharingStores(
+						sharing: $sharing
+					),
+					granter: new \OCA\OpenRegister\Controller\Support\ObjectSharingGranter()
+				)
 			),
 		];
 	}

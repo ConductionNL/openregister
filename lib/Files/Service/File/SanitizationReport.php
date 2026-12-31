@@ -57,56 +57,56 @@ final class SanitizationReport implements JsonSerializable {
 	 *
 	 * @var int
 	 */
-	public readonly int $commentsRemoved;
+	public private(set) int $commentsRemoved;
 
 	/**
 	 * Insert ranges accepted (unwrapped).
 	 *
 	 * @var int
 	 */
-	public readonly int $trackedChangesAccepted;
+	public private(set) int $trackedChangesAccepted;
 
 	/**
 	 * Delete ranges dropped.
 	 *
 	 * @var int
 	 */
-	public readonly int $trackedChangesDropped;
+	public private(set) int $trackedChangesDropped;
 
 	/**
 	 * Revision (rsid) attributes removed.
 	 *
 	 * @var int
 	 */
-	public readonly int $revisionAttributesStripped;
+	public private(set) int $revisionAttributesStripped;
 
 	/**
 	 * Hyperlinks flattened to plain text.
 	 *
 	 * @var int
 	 */
-	public readonly int $hyperlinksFlattened;
+	public private(set) int $hyperlinksFlattened;
 
 	/**
 	 * Metadata fields replaced with sentinel.
 	 *
 	 * @var int
 	 */
-	public readonly int $metadataFieldsScrubbed;
+	public private(set) int $metadataFieldsScrubbed;
 
 	/**
 	 * Custom XML parts removed.
 	 *
 	 * @var int
 	 */
-	public readonly int $customXmlPartsDropped;
+	public private(set) int $customXmlPartsDropped;
 
 	/**
 	 * Person-identity field codes removed.
 	 *
 	 * @var int
 	 */
-	public readonly int $fieldCodesStripped;
+	public private(set) int $fieldCodesStripped;
 
 	/**
 	 * The sentinel string used for scrubbing.
@@ -149,18 +149,40 @@ final class SanitizationReport implements JsonSerializable {
 		?SanitizationHiddenCounts $hidden = null,
 		?array $unmaskableFields = null,
 	) {
-		$this->commentsRemoved = $revisions->commentsRemoved;
-		$this->trackedChangesAccepted = $revisions->trackedChangesAccepted;
-		$this->trackedChangesDropped = $revisions->trackedChangesDropped;
-		$this->revisionAttributesStripped = $revisions->revisionAttributesStripped;
-		$this->hyperlinksFlattened = $structure->hyperlinksFlattened;
-		$this->metadataFieldsScrubbed = $structure->metadataFieldsScrubbed;
-		$this->customXmlPartsDropped = $structure->customXmlPartsDropped;
-		$this->fieldCodesStripped = $structure->fieldCodesStripped;
+		$this->copyRevisionCounts(revisions: $revisions);
+		$this->copyStructureCounts(structure: $structure);
 		$this->sentinelApplied = $sentinelApplied;
 		$this->hidden = $hidden;
 		$this->unmaskableFields = $unmaskableFields;
 	}//end __construct()
+
+	/**
+	 * Copy the revision counts onto their own properties.
+	 *
+	 * @param SanitizationRevisionCounts $revisions Comments and tracked changes removed.
+	 *
+	 * @return void
+	 */
+	private function copyRevisionCounts(SanitizationRevisionCounts $revisions): void {
+		$this->commentsRemoved = $revisions->commentsRemoved;
+		$this->trackedChangesAccepted = $revisions->trackedChangesAccepted;
+		$this->trackedChangesDropped = $revisions->trackedChangesDropped;
+		$this->revisionAttributesStripped = $revisions->revisionAttributesStripped;
+	}//end copyRevisionCounts()
+
+	/**
+	 * Copy the structure counts onto their own properties.
+	 *
+	 * @param SanitizationStructureCounts $structure Hyperlinks, metadata, custom XML and field codes removed.
+	 *
+	 * @return void
+	 */
+	private function copyStructureCounts(SanitizationStructureCounts $structure): void {
+		$this->hyperlinksFlattened = $structure->hyperlinksFlattened;
+		$this->metadataFieldsScrubbed = $structure->metadataFieldsScrubbed;
+		$this->customXmlPartsDropped = $structure->customXmlPartsDropped;
+		$this->fieldCodesStripped = $structure->fieldCodesStripped;
+	}//end copyStructureCounts()
 
 	/**
 	 * Serialise to a stable, ordered associative array.

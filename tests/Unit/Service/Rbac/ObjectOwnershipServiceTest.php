@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
 use OCA\OpenRegister\Service\Rbac\ClaimReach;
@@ -469,8 +470,9 @@ class ObjectOwnershipServiceTest extends TestCase {
 		$this->signIn('root', ['admin']);
 		$this->expectNotification();
 
-		$this->magicMapper->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier) {
+		$this->magicMapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find) {
+				$identifier = $find->identifier;
 				return [
 					'object' => $this->record((string)$identifier, 'alice'),
 					'register' => new Register(),
@@ -506,8 +508,9 @@ class ObjectOwnershipServiceTest extends TestCase {
 		$this->expectNotification();
 		$this->auditTrailMapper->method('recordChange')->willReturn(new AuditTrail());
 
-		$this->magicMapper->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier) {
+		$this->magicMapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find) {
+				$identifier = $find->identifier;
 				if ($identifier === 'gone') {
 					throw new \RuntimeException('Object not found');
 				}
@@ -665,9 +668,9 @@ class ObjectOwnershipServiceTest extends TestCase {
 				return [];
 			}
 		);
-		$this->magicMapper->method('findAcrossAllSources')->willReturnCallback(
-			fn (string|int $identifier): array => [
-				'object' => $this->record((string)$identifier, 'alice'),
+		$this->magicMapper->method('findAcross')->willReturnCallback(
+			fn (MagicIdentifierFind $find): array => [
+				'object' => $this->record((string)$find->identifier, 'alice'),
 				'register' => new Register(),
 				'schema' => new Schema(),
 			]
@@ -704,7 +707,7 @@ class ObjectOwnershipServiceTest extends TestCase {
 		$slim->setUuid('uuid-child');
 		$slim->setOwner('alice');
 		$this->magicMapper->method('findByRelationUsingRelationsColumn')->willReturn([$slim]);
-		$this->magicMapper->method('findAcrossAllSources')->willThrowException(new \RuntimeException('not readable'));
+		$this->magicMapper->method('findAcross')->willThrowException(new \RuntimeException('not readable'));
 
 		$written = [];
 		$this->ownerWriter->method('writeOwner')->willReturnCallback(

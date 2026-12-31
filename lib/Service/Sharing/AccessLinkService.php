@@ -77,6 +77,34 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	private const ANCHOR_LENGTH = 43;
 
 	/**
+	 * The link store.
+	 *
+	 * @var AccessLinkMapperInterface
+	 */
+	private readonly AccessLinkMapperInterface $mapper;
+
+	/**
+	 * The audit trail every use is written to, and the log.
+	 *
+	 * @var AccessLinkUseLog
+	 */
+	private readonly AccessLinkUseLog $useLog;
+
+	/**
+	 * The RNG for the anchor and the password hasher.
+	 *
+	 * @var AccessLinkSecrets
+	 */
+	private readonly AccessLinkSecrets $secrets;
+
+	/**
+	 * The URL generator, for the link a holder is given.
+	 *
+	 * @var IURLGenerator
+	 */
+	private readonly IURLGenerator $urlGenerator;
+
+	/**
 	 * The refusals a mint answers before anything is written.
 	 *
 	 * @var AccessLinkTermsValidator
@@ -86,17 +114,14 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param AccessLinkMapperInterface $mapper The link store.
-	 * @param AccessLinkUseLog $useLog The audit trail every use is written to, and the log.
-	 * @param AccessLinkSecrets $secrets The RNG for the anchor and the password hasher.
-	 * @param IURLGenerator $urlGenerator The URL generator, for the link a holder is given.
+	 * @param AccessLinkLedger  $ledger  The link store and the audit trail of its uses.
+	 * @param AccessLinkIssuing $issuing The secrets a link carries and the URL generator for its address.
 	 */
-	public function __construct(
-		private readonly AccessLinkMapperInterface $mapper,
-		private readonly AccessLinkUseLog $useLog,
-		private readonly AccessLinkSecrets $secrets,
-		private readonly IURLGenerator $urlGenerator,
-	) {
+	public function __construct(AccessLinkLedger $ledger, AccessLinkIssuing $issuing) {
+		$this->mapper = $ledger->mapper;
+		$this->useLog = $ledger->useLog;
+		$this->secrets = $issuing->secrets;
+		$this->urlGenerator = $issuing->urlGenerator;
 		$this->terms = new AccessLinkTermsValidator();
 	}//end __construct()
 
@@ -123,7 +148,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 		$kind = $this->terms->requireSubjectType(subjectType: $request->subjectType);
 		$subject = $this->terms->requireSubjectId(subjectId: $request->subjectId);
 		$declared = $this->requireCapabilities(subjectType: $kind, capabilities: $request->terms->capabilities);
-		$journey = $this->requireJourneyTerms(subjectType: $kind, declared: $declared, journey: $request->terms->journey);
+		$journey = $this->requireJourneyTerms(request: $request, declared: $declared);
 		$expiry = $this->terms->requireExpiry(expiresAt: $request->terms->expiresAt);
 
 		$link = $this->newLink(subjectType: $kind, subjectId: $subject);
@@ -375,7 +400,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	public function recordUse(AccessLink $link, AccessLinkUse $use): void {
 		if ($use->object !== null) {
 			try {
-				$this->useLog->recorder->recordLinkUse(link: $link, use: $use);
+				$this->useLog->recorder->recordLinkUse(link: $link->usedAs(), use: $use);
 			} catch (Throwable $failure) {
 				// An audit write that fails must be visible, and it must not
 				// silently turn a recorded act into an unrecorded one.
@@ -530,9 +555,8 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 * object. Whether that journey may change that object is
 	 * LinkJourneyGuard's question, asked before mint().
 	 *
-	 * @param string             $subjectType The validated subject kind.
-	 * @param array<int, string> $declared    The normalised capabilities.
-	 * @param string|null        $journey     The requested journey.
+	 * @param LinkMintRequest    $request  The mint request: its subject kind and its requested journey.
+	 * @param array<int, string> $declared The normalised capabilities.
 	 *
 	 * @return string|null The journey's uuid, or null for a link without `edit`.
 	 *
@@ -540,8 +564,8 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-1
 	 */
-	private function requireJourneyTerms(string $subjectType, array $declared, ?string $journey): ?string {
-		$journey = $this->trimmedOrNull(value: $journey);
+	private function requireJourneyTerms(LinkMintRequest $request, array $declared): string|null {
+		$journey = $this->trimmedOrNull(value: $request->terms->journey);
 		$edits = in_array(AccessLink::CAP_EDIT, $declared, true);
 		if ($edits === false && $journey === null) {
 			return null;
@@ -551,7 +575,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 			throw new InvalidArgumentException('Only a link that declares edit can carry a journey.');
 		}
 
-		return $this->terms->requireObjectJourney(subjectType: $subjectType, journey: $journey);
+		return $this->terms->requireObjectJourney(subjectType: $this->terms->requireSubjectType(subjectType: $request->subjectType), journey: $journey);
 	}//end requireJourneyTerms()
 
 	/**

@@ -40,20 +40,20 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\AutomationRecordsController
- * @uses   \OCA\OpenRegister\Db\AutomationRecordFilter
- * @uses   \OCA\OpenRegister\Db\AutomationRecordPage
- * @uses   \OCA\OpenRegister\Db\AutomationRecordScope
- * @uses   \OCA\OpenRegister\Db\AutomationRecordWindow
- * @uses   \OCA\OpenRegister\Db\AutomationRecord
- * @uses   \OCA\OpenRegister\Service\AutomationOutcome
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\AutomationRecordsController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecordFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecordPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecordScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecordWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AutomationOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AutomationRecordsControllerTest extends TestCase {
 
 	private AutomationRecordService&MockObject $records;

@@ -23,16 +23,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ApiCaller;
 
 use OCA\OpenRegister\Service\ApiCaller\CallerPolicy;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An unreadable map is treated as not configured, exactly like an empty one;
  * the paired test shows a readable map does restrict.
- *
- * @covers \OCA\OpenRegister\Service\ApiCaller\CallerPolicy
- * @uses   \OCA\OpenRegister\Service\ApiCaller\IpRange
  */
+#[CoversClass(\OCA\OpenRegister\Service\ApiCaller\CallerPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\IpRange::class)]
 class CallerPolicyUnreadableConfigTest extends TestCase
 {
     public function testAnUnreadableMapImposesNoLimitAndNoBinding(): void

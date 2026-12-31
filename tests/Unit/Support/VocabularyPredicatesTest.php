@@ -8,7 +8,7 @@
  * AuditCategory::isCategory, ScheduledFilterGrammar::isCombinator /
  * isOperator / operandKey, PrincipalReach::isRevocable (group is listed but
  * never revocable, ADR-010), SchemaDeclarationOrder::isSlot / sectionOf,
- * ObjectTextSimilarity::isTextRule, Verwerkingsactiviteit::isValidLegalBasis
+ * ObjectTextSimilarity::isTextRule, ProcessingActivity::isValidLegalBasis
  * and OptOutAuthority::normaliseCategory.
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
@@ -23,24 +23,23 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use LogicException;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar;
 use OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Service\Rbac\PrincipalReach;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\AuditCategory
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
- * @covers \OCA\OpenRegister\Service\Rbac\PrincipalReach
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder
- * @covers \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
- * @covers \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\PrincipalReach::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority::class)]
 final class VocabularyPredicatesTest extends TestCase {
 
 	public function testAuditCategoryAcceptsOnlyItsTwoNamesExactly(): void {
@@ -147,11 +146,11 @@ final class VocabularyPredicatesTest extends TestCase {
 
 	public function testLegalBasisIsOneOfTheSixGdprGrounds(): void {
 		foreach (['consent', 'contract', 'legal_obligation', 'vital_interests', 'public_task', 'legitimate_interest'] as $basis) {
-			$this->assertTrue(Verwerkingsactiviteit::isValidLegalBasis($basis), $basis);
+			$this->assertTrue(ProcessingActivity::isValidLegalBasis($basis), $basis);
 		}
 
 		foreach ([null, '', 'Consent', 'consent ', 'legal obligation', 'other'] as $basis) {
-			$this->assertFalse(Verwerkingsactiviteit::isValidLegalBasis($basis), var_export($basis, true));
+			$this->assertFalse(ProcessingActivity::isValidLegalBasis($basis), var_export($basis, true));
 		}
 	}
 

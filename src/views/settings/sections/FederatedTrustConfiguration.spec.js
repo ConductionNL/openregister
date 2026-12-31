@@ -1,4 +1,4 @@
-/**
+/*!
  * The shared-configuration trust section reads the trust configuration and the
  * instance public key, and saves only the settings that changed.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import FederatedTrustConfiguration from './FederatedTrustConfiguration.vue'
