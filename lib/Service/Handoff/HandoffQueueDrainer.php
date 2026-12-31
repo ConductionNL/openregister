@@ -120,12 +120,7 @@ final class HandoffQueueDrainer {
 		}
 
 		// Cheap pre-check: still no provider → leave parked.
-		$this->providers->semanticTypeResolver->clearCache();
-		$provider = (new HandoffBindings(providers: $this->providers))->resolveProvider(
-			kindUri: $entry->getTargetKind(),
-			consumingRegisterId: $entry->getSourceRegister()
-		);
-		if ($provider === null) {
+		if ($this->hasProvider(entry: $entry) === false) {
 			return 'skipped';
 		}
 
@@ -135,6 +130,23 @@ final class HandoffQueueDrainer {
 
 		return 'failed';
 	}//end drainOutcome()
+
+	/**
+	 * Whether a provider is bound to the entry's target kind now.
+	 *
+	 * @param HandoffQueueEntry $entry The parked entry.
+	 *
+	 * @return bool True when the kind resolves to a provider.
+	 */
+	private function hasProvider(HandoffQueueEntry $entry): bool {
+		$this->providers->semanticTypeResolver->clearCache();
+		$provider = (new HandoffBindings(providers: $this->providers))->resolveProvider(
+			kindUri: $entry->getTargetKind(),
+			consumingRegisterId: $entry->getSourceRegister()
+		);
+
+		return $provider !== null;
+	}//end hasProvider()
 
 	/**
 	 * Drain a single parked entry as its recorded requesting user.
