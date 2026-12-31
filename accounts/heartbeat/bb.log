@@ -2847,3 +2847,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T01:17:56Z bb-2 end priority dependabot phpunit-13 findings on pipelinq#6538; larpinq#1453 PRs #1705 #1710; reviews openregister#22858 #22857 #22864 integriq#6079 approved. Correction: the earlier run-end line said 41m, real elapsed was about 30m
 - 2026-12-31T01:17:56Z bb-2 run-end 33m reason:other: priority PRs already approved, remaining dependabot bumps need migrations; stopped to keep the next run clean stories:ConductionNL/larpinq#1453
 2026-12-31T01:11:27Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:19:28Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
