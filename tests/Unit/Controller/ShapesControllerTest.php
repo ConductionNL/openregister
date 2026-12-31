@@ -132,7 +132,8 @@ final class ShapesControllerTest extends TestCase {
 		$this->assertSame(expected: 'Accept', actual: $headers['Vary']);
 		$this->assertSame(expected: 'public, max-age=3600', actual: $headers['Cache-Control']);
 		$this->assertMatchesRegularExpression(pattern: '/^"[0-9a-f]{32}"$/', string: $headers['ETag']);
-		$this->assertStringContainsString(needle: '<http://www.w3.org/ns/shacl#NodeShape>', haystack: $response->getData());
+		// EasyRdf's prefix table is process-wide: once another test has registered "sh", Turtle writes sh:NodeShape.
+		$this->assertMatchesRegularExpression(pattern: '~(<http://www\.w3\.org/ns/shacl#NodeShape>|sh:NodeShape)~', string: $response->getData());
 		$this->assertStringContainsString(needle: '<'.self::URL.'#Shape>', haystack: $response->getData());
 	}//end testAPublishedSchemaDereferencesAsTurtleForAnAnonymousCaller()
 
