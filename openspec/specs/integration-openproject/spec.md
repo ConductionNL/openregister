@@ -86,6 +86,8 @@ Capabilities response SHALL include `authStatus` in the `openproject` integratio
 - **WHEN** the OCS capabilities response is generated
 - **THEN** the system MUST include `authStatus` in the `openproject` integrations entry
 
+`@e2e exclude covered by tests/Unit/Capabilities/IntegrationsCapabilityTest.php::testAdminCapabilitiesCarryTheAuthStatusOfTheOpenprojectEntry (phpunit), seen failing with authStatus left out of the admin row`
+
 ### Requirement: Permission Inheritance
 
 The system SHALL expose `requiresPermission() === null`; OpenProject's own ACLs govern per-WP visibility transitively.
