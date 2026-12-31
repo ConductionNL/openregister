@@ -325,12 +325,38 @@ class SubFlowNode extends LogicNodeBase implements
 			return null;
 		}
 
-		$flowId = ($this->resolvers->resolveFlowReference(
+		$flowId = $this->resolvedFlowId(reference: $reference, context: $context);
+		$stack  = $this->guardRecursion(flowId: $flowId, context: $context);
+		$flow   = $this->requiredFlow(flowId: $flowId);
+
+		return new SubFlowTarget(flow: $flow, flowId: $flowId, stack: $stack);
+	}//end targetFor()
+
+	/**
+	 * The id of the flow a step names, resolved from the calling flow, or the reference itself.
+	 *
+	 * @param string               $reference The flow reference the step names.
+	 * @param array<string, mixed> $context   The run context.
+	 *
+	 * @return string The flow id.
+	 */
+	private function resolvedFlowId(string $reference, array $context): string {
+		return ($this->resolvers->resolveFlowReference(
 			reference: $reference,
 			fromFlowId: (string)($context[FlowRunServiceInterface::FLOW_ID_CONTEXT_KEY] ?? '')
 		) ?? $reference);
-		$stack  = $this->guardRecursion(flowId: $flowId, context: $context);
+	}//end resolvedFlowId()
 
+	/**
+	 * The flow with this id.
+	 *
+	 * @param string $flowId The flow id.
+	 *
+	 * @return array<string, mixed> The flow.
+	 *
+	 * @throws UnexpectedValueException When the flow cannot be found.
+	 */
+	private function requiredFlow(string $flowId): array {
 		$flow = $this->resolvers->resolveFlow(flowId: $flowId);
 		if ($flow === null) {
 			throw new UnexpectedValueException(
@@ -338,8 +364,8 @@ class SubFlowNode extends LogicNodeBase implements
 			);
 		}
 
-		return new SubFlowTarget(flow: $flow, flowId: $flowId, stack: $stack);
-	}//end targetFor()
+		return $flow;
+	}//end requiredFlow()
 
 	/**
 	 * Call the sub-flow once for all items, or once per item.
