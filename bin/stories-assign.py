@@ -69,7 +69,12 @@ def opus(i):
 
 def assigned_at(i, login):
     o, r = i["repository_url"].rsplit("/", 2)[-2:]
-    ev = gh(f"repos/{o}/{r}/issues/{i['number']}/events?per_page=100")
+    try:
+        ev = gh(f"repos/{o}/{r}/issues/{i['number']}/events?per_page=100")
+    except RuntimeError:
+        # A repo outside the token's scope (31 Dec 2026: openproject-thematiq crashed every coordinator round): treat the
+        # assignment as fresh, so the story is neither released nor the run stopped.
+        return datetime.now(timezone.utc)
     at = [e["created_at"] for e in ev if e.get("event") == "assigned" and (e.get("assignee") or {}).get("login") == login]
     return datetime.fromisoformat(max(at).replace("Z", "+00:00")) if at else datetime.now(timezone.utc)
 
