@@ -278,6 +278,29 @@ final class PrincipalResolverRegistryTest extends TestCase {
 	}//end testAListResolvesToTheUnion()
 
 	/**
+	 * Scenario "An app contributes a type the engine has never heard of": a `position` resolver an app
+	 * registers makes the type known, and a reference to it resolves through that resolver.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md#scenario-an-app-contributes-a-type-the-engine-has-never-heard-of
+	 *
+	 * @return void
+	 */
+	public function testAContributedTypeIsAcceptedAndResolvedByItsResolver(): void {
+		$positions = new MutableResolver(type: 'position');
+		$positions->members['voorzitter'] = ['dewi'];
+
+		$registry = $this->registryOf(resolvers: [$positions]);
+
+		$this->assertTrue(condition: $registry->has(type: 'position'));
+		$this->assertContains(needle: 'position', haystack: $registry->types());
+
+		$ids = $registry->resolve(reference: PrincipalReference::from(value: ['type' => 'position', 'id' => 'voorzitter']));
+
+		$this->assertSame(expected: ['dewi'], actual: $ids);
+		$this->assertSame(expected: 1, actual: $positions->calls);
+	}//end testAContributedTypeIsAcceptedAndResolvedByItsResolver()
+
+	/**
 	 * A resolver naming no type is refused.
 	 *
 	 * @return void
