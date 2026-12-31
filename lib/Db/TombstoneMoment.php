@@ -30,7 +30,7 @@ use DateTime;
  * The pass marks records with this time and then reads back the objects
  * tombstoned at exactly this time, so both calls take the same moment.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 final readonly class TombstoneMoment {
 	/**

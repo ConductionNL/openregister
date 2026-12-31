@@ -95,6 +95,13 @@ class NlGovResponseProbe {
 	private int $sent = 0;
 
 	/**
+	 * Judges each response the probe reads.
+	 *
+	 * @var NlGovResponseFindings
+	 */
+	private readonly NlGovResponseFindings $findings;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IClientService $clients The HTTP client factory.
@@ -110,6 +117,7 @@ class NlGovResponseProbe {
 		private readonly ITimeFactory $time,
 		private readonly ?IRequest $request = null,
 	) {
+		$this->findings = new NlGovResponseFindings();
 	}//end __construct()
 
 	/**
@@ -208,7 +216,7 @@ class NlGovResponseProbe {
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public static function isFullVersion(string $value): bool {
-		return preg_match('/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/', trim($value)) === 1;
+		return (new NlGovResponseFindings())->isFullVersion(value: $value);
 	}//end isFullVersion()
 
 	/**
@@ -268,9 +276,9 @@ class NlGovResponseProbe {
 		}
 
 		return [
-			'/core/version-header' => self::verdict(findings: self::versionFindings(response: $response, path: $path)),
-			'/core/transport/security-headers' => self::verdict(findings: self::securityFindings(response: $response, path: $path)),
-			'/core/date-time/timezone' => self::verdict(findings: self::timezoneFindings(body: (string) $response->getBody(), path: $path)),
+			'/core/version-header' => self::verdict(findings: $this->findings->version(response: $response, path: $path)),
+			'/core/transport/security-headers' => self::verdict(findings: $this->findings->security(response: $response, path: $path)),
+			'/core/date-time/timezone' => self::verdict(findings: $this->findings->timezone(body: (string) $response->getBody(), path: $path)),
 		];
 	}//end checkCollection()
 
@@ -340,113 +348,6 @@ class NlGovResponseProbe {
 			'nextcloud' => ['allow_local_address' => true],
 		];
 	}//end requestOptions()
-
-	/**
-	 * What is wrong with the version header.
-	 *
-	 * @param IResponse $response The response.
-	 * @param string    $path     The path read.
-	 *
-	 * @return list<array{path: string, message: string}>
-	 */
-	private static function versionFindings(IResponse $response, string $path): array {
-		$value = $response->getHeader('API-Version');
-		if ($value === '') {
-			return [['path' => $path, 'message' => 'The response carries no API-Version header.']];
-		}
-
-		if (self::isFullVersion(value: $value) === false) {
-			return [['path' => $path, 'message' => sprintf('API-Version is "%s", not a full major.minor.patch version.', $value)]];
-		}
-
-		return [];
-	}//end versionFindings()
-
-	/**
-	 * Which mandatory security headers are missing or wrong.
-	 *
-	 * @param IResponse $response The response.
-	 * @param string    $path     The path read.
-	 *
-	 * @return list<array{path: string, message: string}>
-	 */
-	private static function securityFindings(IResponse $response, string $path): array {
-		$findings = [];
-		foreach (array_keys(self::SECURITY_HEADERS) as $name) {
-			$message = self::securityMessage(response: $response, name: $name);
-			if ($message !== null) {
-				$findings[] = ['path' => $path, 'message' => $message];
-			}
-		}
-
-		return $findings;
-	}//end securityFindings()
-
-	/**
-	 * What is wrong with one mandatory security header, or null when it is present and as expected.
-	 *
-	 * @param IResponse $response The response.
-	 * @param string    $name     The header, a key of SECURITY_HEADERS.
-	 *
-	 * @return string|null
-	 */
-	private static function securityMessage(IResponse $response, string $name): ?string {
-		$value    = $response->getHeader($name);
-		$expected = self::SECURITY_HEADERS[$name];
-		if ($value === '') {
-			return sprintf('The response carries no %s header.', $name);
-		}
-
-		if ($expected !== null && stripos($value, $expected) === false) {
-			return sprintf('%s is "%s", expected "%s".', $name, $value, $expected);
-		}
-
-		return null;
-	}//end securityMessage()
-
-	/**
-	 * Which date-time values in a JSON body carry no time zone offset.
-	 *
-	 * @param string $body The response body.
-	 * @param string $path The path read.
-	 *
-	 * @return list<array{path: string, message: string}>
-	 */
-	private static function timezoneFindings(string $body, string $path): array {
-		$decoded = json_decode($body, true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		$naked = self::nakedDateTimes(decoded: $decoded);
-		if ($naked === []) {
-			return [];
-		}
-
-		$message = sprintf('%d date-time values carry no time zone offset, for example "%s".', count($naked), $naked[0]);
-		return [['path' => $path, 'message' => $message]];
-	}//end timezoneFindings()
-
-	/**
-	 * The date-time strings anywhere in a decoded body that carry no time zone offset, in document order.
-	 *
-	 * @param array<array-key, mixed> $decoded The decoded body.
-	 *
-	 * @return list<string>
-	 */
-	private static function nakedDateTimes(array $decoded): array {
-		$naked = [];
-		array_walk_recursive(
-			$decoded,
-			static function (mixed $value) use (&$naked): void {
-				if (is_string($value) === true && preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/', $value) === 1) {
-					$naked[] = $value;
-				}
-			}
-		);
-
-		return $naked;
-	}//end nakedDateTimes()
 
 	/**
 	 * A rule's verdict from its findings.

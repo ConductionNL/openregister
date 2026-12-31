@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The configuration `type` column becomes NOT NULL with default 'default'.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251107120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251107120000Test extends TestCase {

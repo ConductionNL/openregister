@@ -32,11 +32,12 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface;
-use OCA\OpenRegister\Listener\Support\RequiredFieldAnswers;
 use OCA\OpenRegister\Listener\Support\StateFieldVersion;
+use OCA\OpenRegister\Listener\Support\StateFieldRequired;
 use OCA\OpenRegister\Listener\Support\StateFieldWrite;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluatorInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateCrossing;
+use OCA\OpenRegister\Service\Lifecycle\ObjectInState;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolverInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateSave;
 use OCA\OpenRegister\Service\Rules\NamedConditionScope;
@@ -141,15 +142,10 @@ class StateFieldRuleListener implements IEventListener {
 	 * @return void
 	 */
 	private function enforce(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $newObject): void {
-		$schema = $this->loadSchema(object: $newObject);
-		if ($schema === null) {
+		$run = $this->runFor(event: $event, newObject: $newObject);
+		if ($run === null) {
 			return;
 		}
-
-		$run = new StateFieldSaveRun();
-		$run->newObject = $newObject;
-		$run->oldObject = self::oldObjectOf(event: $event);
-		$run->schema = $schema;
 
 		$refusal = $this->refusalForSave(run: $run);
 		if ($refusal === null) {
@@ -160,6 +156,27 @@ class StateFieldRuleListener implements IEventListener {
 		$event->setErrors($refusal);
 		$event->stopPropagation();
 	}//end enforce()
+
+	/**
+	 * The run over one save: the object before and after, and its schema.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The save event.
+	 * @param ObjectEntity $newObject The object as it would be saved.
+	 *
+	 * @return StateFieldSaveRun|null Null when the object has no schema to check against.
+	 */
+	private function runFor(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $newObject): ?StateFieldSaveRun {
+		$schema = $this->loadSchema(object: $newObject);
+		if ($schema === null) {
+			return null;
+		}
+
+		$run = new StateFieldSaveRun();
+		$run->newObject = $newObject;
+		$run->oldObject = self::oldObjectOf(event: $event);
+		$run->schema = $schema;
+		return $run;
+	}//end runFor()
 
 	/**
 	 * The object as currently stored on an update, null on a create.
@@ -267,7 +284,7 @@ class StateFieldRuleListener implements IEventListener {
 			return null;
 		}
 
-		$rules = $this->resolver->resolveFromAnnotation(annotation: $write->annotation, data: $write->oldData(), state: $state);
+		$rules = $this->resolver->resolveInState(annotation: $write->annotation, object: new ObjectInState(data: $write->oldData(), state: $state));
 		return ($this->readOnlyRefusal(rules: $rules, write: $write) ?? $this->hiddenRefusal(rules: $rules, write: $write));
 	}//end frozenRefusal()
 
@@ -332,32 +349,9 @@ class StateFieldRuleListener implements IEventListener {
 			return null;
 		}
 
-		$rules = $this->resolver->resolveFromAnnotation(annotation: $write->annotation, data: $write->newData, state: $state);
-		return self::requiredRefusalFor(rules: $rules, write: $write);
+		$rules = $this->resolver->resolveInState(annotation: $write->annotation, object: new ObjectInState(data: $write->newData, state: $state));
+		return (new StateFieldRequired())->refusal(rules: $rules, write: $write);
 	}//end requiredRefusal()
-
-	/**
-	 * The refusal the first required property the write leaves unanswered earns, or null.
-	 *
-	 * @param StateFieldRulesInterface $rules The rules of the state the object ends in.
-	 * @param StateFieldWrite          $write The save; it ends in a state.
-	 *
-	 * @return array<string, mixed>|null The structured refusal, or null.
-	 */
-	private static function requiredRefusalFor(StateFieldRulesInterface $rules, StateFieldWrite $write): ?array {
-		$property = (new RequiredFieldAnswers())->firstUnanswered(required: $rules->getRequired(), data: $write->newData);
-		if ($property === null) {
-			return null;
-		}
-
-		$state = (string)$write->toState;
-		return [
-			'code' => self::CODE_REQUIRED,
-			'field' => $property,
-			'state' => $state,
-			'message' => ($rules->messageFor(property: $property) ?? sprintf('Field "%s" is required in state "%s".', $property, $state)),
-		];
-	}//end requiredRefusalFor()
 
 	/**
 	 * Record the refusal against the state's rule, for the run log.

@@ -17,15 +17,15 @@ use OCA\OpenRegister\Service\Import\BaseColumn;
 use OCA\OpenRegister\Service\Import\BaseImportPass;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\BaseImportPass
- * @uses \OCA\OpenRegister\Service\Import\BaseColumn
- * @uses \OCA\OpenRegister\Service\Import\BaseSet
- * @uses \OCA\OpenRegister\Service\Import\BaseTable
- * @uses \OCA\OpenRegister\Service\Import\BaseAttachments
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseAttachments::class)]
 final class BaseImportPassTest extends TestCase {
 
 	/**
@@ -35,9 +35,11 @@ final class BaseImportPassTest extends TestCase {
 	 */
 	public function testRememberAndUuidOf(): void {
 		$pass = $this->pass([]);
-		$pass->remember('klanten', '1', 'u-1');
+		$pass->remember('klanten', ['1' => 'u-1', '3' => 'u-3']);
+		$pass->remember('klanten', ['3' => 'u-3b']);
 
 		$this->assertSame('u-1', $pass->uuidOf('klanten', '1'));
+		$this->assertSame('u-3b', $pass->uuidOf('klanten', '3'), 'A row remembered again takes its new object.');
 		$this->assertNull($pass->uuidOf('klanten', '2'));
 		$this->assertNull($pass->uuidOf('orders', '1'));
 	}
@@ -105,8 +107,8 @@ final class BaseImportPassTest extends TestCase {
 	 */
 	public function testFirstPassDefersOwnTableLinksEvenWhenKnown(): void {
 		$pass = $this->pass([]);
-		$pass->remember('klanten', '1', 'u-1');
-		$pass->remember('2024', '11', 'o-11');
+		$pass->remember('klanten', ['1' => 'u-1']);
+		$pass->remember('2024', ['11' => 'o-11']);
 
 		$rows = $pass->rowsOf('2024', false);
 
@@ -121,8 +123,8 @@ final class BaseImportPassTest extends TestCase {
 	 */
 	public function testFirstPassResolvesLinksToImportedTables(): void {
 		$pass = $this->pass([]);
-		$pass->remember('klanten', '1', 'u-1');
-		$pass->remember('klanten', '2', 'u-2');
+		$pass->remember('klanten', ['1' => 'u-1']);
+		$pass->remember('klanten', ['2' => 'u-2']);
 
 		$rows = $pass->rowsOf('contacten', false);
 
@@ -141,8 +143,8 @@ final class BaseImportPassTest extends TestCase {
 	 */
 	public function testDeferredPassResolvesWhatItKnows(): void {
 		$pass = $this->pass([]);
-		$pass->remember('klanten', '1', 'u-1');
-		$pass->remember('2024', '10', 'o-10');
+		$pass->remember('klanten', ['1' => 'u-1']);
+		$pass->remember('2024', ['10' => 'o-10']);
 
 		$rows = $pass->rowsOf('2024', true);
 

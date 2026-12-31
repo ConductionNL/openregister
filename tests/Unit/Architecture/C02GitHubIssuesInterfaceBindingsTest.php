@@ -30,14 +30,13 @@ use OCA\OpenRegister\Service\Configuration\GitHubRequestValidatorInterface;
 use OCA\OpenRegister\Service\Configuration\RateLimiterService;
 use OCA\OpenRegister\Service\Configuration\RateLimiterServiceInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C02GitHubIssuesInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -95,7 +94,7 @@ final class C02GitHubIssuesInterfaceBindingsTest extends TestCase {
 		foreach (self::CLASSES[$class] as $contract) {
 			$this->assertTrue(interface_exists($contract), $contract . ' exists');
 			$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-			$this->assertSame($class, ContractBindings::BINDINGS[$contract] ?? null, $contract . ' is bound');
+			$this->assertSame($class, ContractBindings::bindings()[$contract] ?? null, $contract . ' is bound');
 		}
 	}//end testEachInterfaceIsImplementedAndBound()
 

@@ -34,23 +34,23 @@ use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\ValidationLookups;
 use OCA\OpenRegister\Service\PoiDraft;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle
- * @covers \OCA\OpenRegister\Service\PoiDraft
- * @covers \OCA\OpenRegister\Db\MagicMapper\MultiSchemaSearch
- * @covers \OCA\OpenRegister\Service\Flow\FlowDeadEndSteps
- * @covers \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\CoalesceBucket
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PoiDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MultiSchemaSearch::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowDeadEndSteps::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\CoalesceBucket::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class ThrottleDraftAndLookupServicesTest extends TestCase {
 
 	private function firing(): RuleFiring {

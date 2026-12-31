@@ -10,16 +10,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\ArrayStructure;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use TypeError;
 
 /**
  * Objects in configuration data become arrays at any depth.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ArrayStructure
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ArrayStructure::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ArrayStructureTest extends TestCase {
 
 	/**

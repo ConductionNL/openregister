@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\AppHost\Scheduling;
 
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use Throwable;
 
 /**
@@ -46,11 +46,11 @@ class ApplicationRegister {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface        $catalog Names an object's register and schema.
+	 * @param RegisterSchemaCatalogInterface        $catalog Names an object's register and schema.
 	 * @param RegisterSlugResolverInterface $slugs   Finds the slug this instance carries.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly RegisterSlugResolverInterface $slugs,
 	) {
 	}//end __construct()

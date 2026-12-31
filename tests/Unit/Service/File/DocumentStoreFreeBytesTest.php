@@ -25,13 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\DocumentStore
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentStore::class)]
 class DocumentStoreFreeBytesTest extends TestCase {
 
 	/**

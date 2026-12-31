@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\UserMigration;
 
-use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\UserMigration\IExportDestination;
@@ -51,6 +50,7 @@ use Throwable;
  * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
  */
 class PersonalStateMigrator implements IMigrator {
+	use ExportValues;
 	use TMigratorBasicVersionHandling;
 
 	/**
@@ -126,73 +126,16 @@ class PersonalStateMigrator implements IMigrator {
 	public const FEED_SCOPE_SCHEMA = 'schema';
 
 	/**
-	 * The kinds the manifest counts under `contains`, in the order it lists them.
-	 *
-	 * @var list<string>
-	 */
-	private const MANIFEST_COUNTS = [
-		'views',
-		'watches',
-		'feedTokens',
-		'notes',
-		'timelineEntries',
-		'recents',
-		'notificationPreferences',
-	];
-
-	/**
-	 * What the export command says it writes.
-	 *
-	 * @var string
-	 */
-	private const EXPORT_NOTICE = 'Exporting OpenRegister saved views, watches, recently opened objects, notification preferences, '
-		. 'feed token details, notes and timeline entries…';
-
-	/**
-	 * The export file of each kind of item, in the order they are written.
-	 *
-	 * @var array<string, string>
-	 */
-	private const FILES = [
-		'views' => self::VIEWS,
-		'watches' => self::WATCHES,
-		'feedTokens' => self::FEED_TOKENS,
-		'notes' => self::NOTES,
-		'timelineEntries' => self::TIMELINE,
-		'recents' => self::RECENTS,
-		'notificationPreferences' => self::NOTIFICATION_PREFERENCES,
-	];
-
-	/**
-	 * The notes the manifest carries for whoever reads the export.
-	 *
-	 * @var list<string>
-	 */
-	private const MANIFEST_NOTES = [
-		'Objects are not exported: they belong to the organisation that holds them.',
-		'A watch names an object by its uuid; the object itself is not in this export.',
-		'Register and schema references are slugs; an import resolves them on the target and creates none.',
-		'Views are restored private.',
-		'Calendar feed tokens are listed by label, scope and dates; their values are not exported and an import creates none.',
-		'Your own notes and timeline entries are an archive to read; an import does not restore them.',
-		'Recently opened objects are listed by uuid and moment; an import does not restore them, the target reads its own audit trail.',
-		'Your own notification preferences are exported by key; an import restores each one this account has not set itself. '
-			. 'Group defaults are not exported.',
-	];
-
-	/**
 	 * Constructor.
 	 *
-	 * @param PersonalStateStores       $stores The readers of the personal state and the watch store.
-	 * @param PersonalStateViewTransfer $views The views' export and restore.
-	 * @param IL10N                     $l10n   The display name and description.
-	 * @param IConfig|null              $config Stores a restored notification preference.
+	 * @param PersonalStateStores $stores The readers of the personal state and the watch store.
+	 * @param PersonalStateRestore $restore Restores the views, watches and notification preferences.
+	 * @param IL10N               $l10n   The display name and description.
 	 */
 	public function __construct(
 		private readonly PersonalStateStores $stores,
-		private readonly PersonalStateViewTransfer $views,
+		private readonly PersonalStateRestore $restore,
 		private readonly IL10N $l10n,
-		private readonly ?IConfig $config = null,
 	) {
 	}//end __construct()
 
@@ -212,12 +155,11 @@ class PersonalStateMigrator implements IMigrator {
 	 */
 	#[\Override]
 	public function export(IUser $user, IExportDestination $exportDestination, OutputInterface $output): void {
-		$output->writeln(self::EXPORT_NOTICE);
-				$items = ['views' => $this->views->exported(userId: $user->getUID())]
-			+ (new PersonalStateExport(stores: $this->stores))->collect(uid: $user->getUID());
+		$output->writeln(self::exportTables()['exportNotice']);
+		$items = (new PersonalStateExport(stores: $this->stores))->collect(uid: $user->getUID());
 
 		try {
-			foreach (self::FILES as $kind => $path) {
+			foreach (self::exportTables()['files'] as $kind => $path) {
 				$exportDestination->addFileContents($path, self::json(data: $items[$kind]));
 			}
 
@@ -248,11 +190,70 @@ class PersonalStateMigrator implements IMigrator {
 			return;
 		}
 
-		$import = (new PersonalStateImport(views: $this->views, stores: $this->stores))->storingPreferencesIn(config: $this->config);
-		foreach ($import->run(source: $importSource, userId: $user->getUID()) as $line) {
+		$report = new ImportReport();
+		$this->restore->restoreAll(source: $importSource, userId: $user->getUID(), report: $report);
+		self::reportSkipped(source: $importSource, report: $report);
+
+		foreach ($report->lines() as $line) {
 			$output->writeln($line);
 		}
 	}//end import()
+
+	/**
+	 * Report what the export holds that is not restored: recents, feed tokens, notes and timeline entries.
+	 *
+	 * @param IImportSource $source The export.
+	 * @param ImportReport  $report The report to add to.
+	 *
+	 * @return void
+	 */
+	private static function reportSkipped(IImportSource $source, ImportReport $report): void {
+		self::reportRecents(recents: count(self::listIn(source: $source, path: self::RECENTS)), report: $report);
+
+		foreach (self::listIn(source: $source, path: self::FEED_TOKENS) as $token) {
+			$report->skipped(
+				what: 'calendar feed token "' . self::reference(value: ($token['label'] ?? '')) . '"',
+				reason: 'a token is not migrated; create a new one on this instance'
+			);
+		}
+
+		$archived = (count(self::listIn(source: $source, path: self::NOTES)) + count(self::listIn(source: $source, path: self::TIMELINE)));
+		self::reportArchived(archived: $archived, report: $report);
+	}//end reportSkipped()
+
+	/**
+	 * Report the recently opened objects the export lists, which are not restored.
+	 *
+	 * @param int          $recents How many the export lists.
+	 * @param ImportReport $report  The report to add to.
+	 *
+	 * @return void
+	 */
+	private static function reportRecents(int $recents, ImportReport $report): void {
+		if ($recents > 0) {
+			$report->skipped(
+				what: $recents . ' recently opened objects',
+				reason: 'recently opened is read from this instance\'s audit trail and starts afresh here; the list stays in the export'
+			);
+		}
+	}//end reportRecents()
+
+	/**
+	 * Report the notes and timeline entries the export archives, which are not restored.
+	 *
+	 * @param int          $archived How many the export archives.
+	 * @param ImportReport $report   The report to add to.
+	 *
+	 * @return void
+	 */
+	private static function reportArchived(int $archived, ImportReport $report): void {
+		if ($archived > 0) {
+			$report->skipped(
+				what: $archived . ' notes and timeline entries',
+				reason: 'they are kept in the export as an archive; the objects they were written on are not in it'
+			);
+		}
+	}//end reportSkipped()
 
 	/**
 	 * The migrator's id.
@@ -307,7 +308,7 @@ class PersonalStateMigrator implements IMigrator {
 	 */
 	public static function manifest(array $counts): array {
 		$contains = [];
-		foreach (self::MANIFEST_COUNTS as $kind) {
+		foreach (array_keys(self::exportTables()['files']) as $kind) {
 			$contains[$kind] = (int)($counts[$kind] ?? 0);
 		}
 
@@ -315,7 +316,7 @@ class PersonalStateMigrator implements IMigrator {
 			'contains' => $contains,
 			'objectsIncluded' => false,
 			'secretsIncluded' => false,
-			'notes' => self::MANIFEST_NOTES,
+			'notes' => self::exportTables()['manifestNotes'],
 		];
 	}//end manifest()
 
@@ -329,4 +330,24 @@ class PersonalStateMigrator implements IMigrator {
 	private static function json(array $data): string {
 		return json_encode($data, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 	}//end json()
+	/**
+	 * The export's fixed texts and files, read once per process from
+	 * personal-state-export.json beside this class.
+	 *
+	 * - `exportNotice`: what the export command says it writes.
+	 * - `files`: the export file of each kind of item, in the order they are
+	 *   written; each path is one of the public path constants. Its keys are
+	 *   also the kinds the manifest counts under `contains`, in that order.
+	 * - `manifestNotes`: the notes the manifest carries for whoever reads the
+	 *   export.
+	 *
+	 * @return array{exportNotice: string, files: array<string, string>, manifestNotes: list<string>} The tables
+	 */
+	private static function exportTables(): array {
+		static $export = null;
+		$export ??= json_decode((string) file_get_contents(__DIR__ . '/personal-state-export.json'), true, 3, JSON_THROW_ON_ERROR);
+
+		return $export;
+	}//end exportTables()
+
 }//end class

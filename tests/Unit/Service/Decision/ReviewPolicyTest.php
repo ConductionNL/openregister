@@ -10,16 +10,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Decision;
 
 use OCA\OpenRegister\Service\Decision\ReviewPolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A review policy read from a declaration falls back to today's behaviour
  * only when nothing is declared.
  *
- * @covers \OCA\OpenRegister\Service\Decision\ReviewPolicy
- *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
  */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
 class ReviewPolicyTest extends TestCase {
 
 	/**

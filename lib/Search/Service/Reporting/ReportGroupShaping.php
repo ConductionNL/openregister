@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
  * Shapes a section's counted data for ReportTemplateGenerator: a section with
@@ -85,13 +86,81 @@ class ReportGroupShaping {
 			return $data;
 		}
 
+		return $this->withVocabularyRows(shape: $shape);
+	}//end shapedGroups()
+
+	/**
+	 * The data with the section's vocabulary rows, then ordered and cut when it was counted without its options.
+	 *
+	 * @param array<string, mixed> $shape `source`, `section` and `data` (as counted).
+	 *
+	 * @return array<string, mixed> The data.
+	 */
+	private function withVocabularyRows(array $shape): array {
+		['source' => $source, 'section' => $section, 'data' => $data] = $shape;
 		$vocabulary = $this->grouped->vocabulary;
-		if ($vocabulary !== null) {
-			return $vocabulary->apply(source: $source, section: $section, data: $data);
+		if ($vocabulary === null) {
+			return $data;
+		}
+
+		$data = $vocabulary->apply(source: $source, section: $section, data: $data);
+		if ($this->labelsVocabulary(section: $section) === true && is_array($data['groups'] ?? null) === true && isset($data['pivot']) === false) {
+			// Counted without its ordering options (countedSection()), so the vocabulary's own rows are ranked too.
+			$data['groups'] = (new ReportSectionRows())->ranked(groups: $data['groups'], section: self::rankedAs(section: $section));
 		}
 
 		return $data;
-	}//end shapedGroups()
+	}//end withVocabularyRows()
+
+	/**
+	 * The section as its groups are ranked: a `currentValue` section always counts, so its rest row sums whatever metric it names.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function rankedAs(array $section): array {
+		if (isset($section['currentValue']) === false) {
+			return $section;
+		}
+
+		return ['metric' => AggregationQuery::METRIC_COUNT] + $section;
+	}//end rankedAs()
+
+	/**
+	 * The section as it is to be counted: without its ordering options when its vocabulary rows are added afterwards.
+	 *
+	 * Ranking before the vocabulary rows are in would let them back in as 0 after the cut, so such a
+	 * section is ordered and cut here, after labelling (shapedGroups()).
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array<string, mixed> The section to count.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function countedSection(array $section): array {
+		if ($this->labelsVocabulary(section: $section) === false) {
+			return $section;
+		}
+
+		return array_diff_key($section, array_flip(ReportGroupRanking::OPTIONS));
+	}//end countedSection()
+
+	/**
+	 * Whether this shaping adds the section's vocabulary rows: a reader is wired, the section names a vocabulary and does not roll up.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUpSection::config() and ReportVocabularyRows::names() are stateless checks of the section.
+	 */
+	private function labelsVocabulary(array $section): bool {
+		return $this->grouped->vocabulary !== null
+			&& ReportRollUpSection::config(section: $section) === null
+			&& ReportVocabularyRows::names(section: $section) === true;
+	}//end labelsVocabulary()
 
 	/**
 	 * A grouped section's groups rolled up along its tree.

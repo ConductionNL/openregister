@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\ContentSearchHandler;
+use OCA\OpenRegister\Service\Object\ContentSearchProbes;
 use OCA\OpenRegister\Service\Object\FacetBucketSum;
 use PHPUnit\Framework\TestCase;
 
@@ -106,7 +107,12 @@ class FacetBucketSumTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheChunkArmFacetQueryNamesTheOwnersNotTheTerm(): void {
-		$query = (new \ReflectionClass(ContentSearchHandler::class))->newInstanceWithoutConstructor()->chunkArmFacetQuery(
+		// Built without its constructor, so the stateless probes it reads are set by hand.
+		$reflection = new \ReflectionClass(ContentSearchHandler::class);
+		$handler    = $reflection->newInstanceWithoutConstructor();
+		$reflection->getProperty('probes')->setValue($handler, new ContentSearchProbes());
+
+		$query = $handler->chunkArmFacetQuery(
 			countQuery: [
 				'_search' => 'Klimaatakkoord',
 				'_content_search' => true,

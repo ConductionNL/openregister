@@ -29,7 +29,7 @@ use OCP\IConfig;
 /**
  * The system configuration, the app configuration and the app manager the security reader inspects.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 final class PlatformConfiguration {
 	/**

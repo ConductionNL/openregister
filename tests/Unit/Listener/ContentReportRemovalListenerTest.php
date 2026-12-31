@@ -102,13 +102,13 @@ final class ContentReportRemovalListenerTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('object-uuid');
 
-		$reports = $this->createMock(originalClassName: ContentReportService::class);
+		$reports = $this->createMock(type: ContentReportService::class);
 		$reports->expects(self::never())->method('noteRemoval');
 
-		$audit = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$audit = $this->createMock(type: AuditTrailMapper::class);
 		$audit->expects(self::never())->method('writeObjectEvent');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		(new ContentReportRemovalListener(reports: $reports, auditTrail: $audit, logger: $logger))
 			->handle((new ObjectDeletedEvent(object: $object))->asSoft());
 	}//end testASoftDeleteIsNoRemovalYet()

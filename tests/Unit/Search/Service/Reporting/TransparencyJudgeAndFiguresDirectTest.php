@@ -37,7 +37,10 @@ final class TransparencyJudgeAndFiguresDirectTest extends TestCase {
 	}//end row()
 
 	private static function judge(array $row): array {
-		return TransparencyComplianceReport::judge($row, new TransparencyReportFields(), new DateTimeImmutable(self::TODAY));
+		return TransparencyComplianceReport::judge(
+			$row,
+			new TransparencyReportRequest(registerRef: 'woo', schemaRef: '', year: 2026, fields: new TransparencyReportFields(), today: new DateTimeImmutable(self::TODAY))
+		);
 	}//end judge()
 
 	/**

@@ -22,18 +22,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendState;
+use OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F11ValueInterfacesTest extends TestCase {
 
 	/**
@@ -60,14 +59,9 @@ final class F11ValueInterfacesTest extends TestCase {
 	 * The e-Depot background jobs below still inject the classes; they are left for
 	 * the lane that owns lib/BackgroundJob.
 	 *
-	 * The Core field rules port returns the class: PropertyRbacHandlerInterface::stateFieldRulesFor()
-	 * publishes StateFieldRules to its callers, and the port answers that method.
-	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const KEPT_CALLERS = [
-		StateFieldRules::class => ['Kernel/Contracts/Core/FieldRulesSourceInterface.php'],
-	];
+	private const KEPT_CALLERS = [];
 
 	/**
 	 * One case per class.
@@ -84,7 +78,7 @@ final class F11ValueInterfacesTest extends TestCase {
 	}//end classes()
 
 	/**
-	 * The class implements its interface, declared in its own component or in the Kernel contracts.
+	 * The class implements its interface, declared in its own component.
 	 *
 	 * @param class-string $class The class.
 	 *
@@ -96,8 +90,7 @@ final class F11ValueInterfacesTest extends TestCase {
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
 		if (str_starts_with($registrar, 'OCA\\OpenRegister\\Kernel\\Contracts\\') === true) {
-			// A contract moved into the Kernel contracts of its area (task 5.1 of
-			// functional-areas-depend-in-one-direction) is declared there on purpose.
+			// A contract moved into the Kernel contracts of its area is declared there on purpose.
 			$this->assertTrue(interface_exists($registrar), $registrar . ' is a Kernel contract');
 			return;
 		}

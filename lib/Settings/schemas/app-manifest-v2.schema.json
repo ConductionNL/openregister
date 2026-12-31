@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.227.0",
+	"version": "2.257.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -94,7 +94,7 @@
 						"required": ["id", "type"],
 						"properties": {
 							"id": { "type": "string", "description": "Unique step id; also the #step-<id> slot name." },
-							"type": { "type": "string", "enum": ["info", "config-fields", "choice", "run-action", "summary", "component"], "description": "Built-in step renderer." },
+							"type": { "type": "string", "enum": ["info", "config-fields", "choice", "run-action", "summary", "component", "example-sets"], "description": "Built-in step renderer. `example-sets` lists the app's example sets from the setup status (`exampleSets`) with a check and a load per set (CnExampleSetStep)." },
 							"title": { "type": "string" },
 							"body": { "type": "string", "description": "info: explanatory copy." },
 							"note": { "type": "string", "minLength": 1, "description": "choice: a footnote under the options, translated like body. summary: an info card under the rows." },
@@ -150,7 +150,9 @@
 							"noteStyle": { "type": "string", "enum": ["line", "card"], "default": "line", "description": "choice: how `note` is drawn: a muted line under the options (`line`) or an info note card (`card`)." },
 							"suggestMap": { "type": "object", "description": "choice: map of suggestFrom value → suggested option value. Used to auto-suggest a default (e.g. RGS template suggested from organisation type).", "additionalProperties": { "type": "string" } },
 							"multiple": { "type": "boolean", "default": false, "description": "choice: allow multi-select." },
-							"loadAction": { "type": "string", "minLength": 1, "description": "choice with display cards: an actionId each option card loads itself with. Every card except the one whose value is `none` gets its own Load button, which POSTs { dataset: <value> } to /api/setup/action/{loadAction}, spins while it runs and shows the result on that card. A successful load also selects the card. With loadAction the separate run-action step that loaded the picked dataset is no longer needed; manifests that keep it still work." },
+							"loadAction": { "type": "string", "minLength": 1, "description": "choice with display cards: the actionId that loads the checked datasets. The cards are checkboxes and the card whose value is `none` is exclusive. While a checked dataset is not loaded, a primary Load button takes Next's place in the footer. It POSTs { dataset: <value> } to /api/setup/action/{loadAction} for every checked set, one after the other; each card shows its own progress and then the result. A failed set keeps its error and Load stays available for a retry. Once every checked set has loaded, Next is back. With loadAction the separate run-action step that loaded the picked dataset is no longer needed; manifests that keep it still work. example-sets: the actionId the step POSTs { set, adopt? } to; defaults to `load-example-set`." },
+							"removeAction": { "type": "string", "minLength": 1, "description": "example-sets: the actionId a loaded set's Remove button POSTs { set } to. Without it the step offers no Remove." },
+							"runOptions": { "type": "boolean", "default": false, "description": "example-sets: offer one password for every account the set creates, a daily refresh and admin hardening; the load then POSTs password?, daily and hardening as well. Never sent with the dry run." },
 							"requires": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "App ids this step needs. When any of them is not installed and enabled, the wizard skips the step and the summary shows it as skipped, naming the missing apps. Setup status then counts the step as not applicable, neither met nor unmet, so it never reopens the wizard or gates the app. This holds for a required step too." },
 							"action": { "type": "string", "description": "run-action: actionId POSTed to /api/setup/action/{action}. config-fields: the step posts its values to that action as the request body instead of to /api/setup/config (setup-wizard-recap-and-repeatable)." },
 							"summaryHint": { "type": "string", "description": "A line under this step's row in the summary recap, through the app's translate (setup-wizard-recap-and-repeatable)." },
@@ -185,6 +187,8 @@
 							"trigger": { "type": "string", "enum": ["first-visit", "version-bump", "empty-index", "manual"], "default": "manual", "description": "When the tour auto-starts." },
 							"minAppVersion": { "type": "string", "description": "Semver; the tour is inert below this app version." },
 							"startOn": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true, "description": "Route names the tour may auto-start on. A user who first lands anywhere else, such as on a case opened from a link, does not get the tour there: it waits until they reach one of these routes. Without it a tour whose first step is centered starts wherever the user lands. Has no effect on a tour started by hand." },
+							"x-flows-stop": { "type": "string", "enum": ["not-applicable"], "description": "Declares that this tour cannot carry a stop at the Flows surface, for example because it runs on the admin settings page where the app navigation does not exist. Read by hydra gate 70 (walkthrough-flows-stop), which skips the tour only together with a non-empty x-flows-stop-reason. Has no runtime effect." },
+							"x-flows-stop-reason": { "type": "string", "minLength": 1, "description": "Why x-flows-stop is set; gate 70 prints it with the skipped tour, so the exemption stays reviewable." },
 							"steps": {
 								"type": "array",
 								"description": "Ordered steps.",
@@ -376,6 +380,11 @@
 					"minLength": 1,
 					"description": "i18n key / text for the line on the search field in Nextcloud's header (screens-board-top-bar-search, 2.118.0), naming what the app's search finds, for example \"Search cases, documents or contacts\". Applied by CnAppRoot under `look: \"board\"` on a page with `#header`; it replaces only the text of the resting field. Omitted, the field keeps Nextcloud's own line."
 				},
+				"pageSearch": {
+					"type": "boolean",
+					"default": false,
+					"description": "Show a 'Find a page' search at the top of the navigation that finds every menu entry by its name, entries inside groups included: a second way to each page beside the menu (WCAG 2.1 SC 2.4.5). CnAppNav's pageSearch prop overrides it."
+				},
 				"featureRequestRepo": {
 					"type": "string",
 					"description": "`<owner>/<repo>` slug on the forge that the in-product feature-request deep-link targets (provided to descendants as `cnFeatureRequestRepo`). Falls back to `Conduction/<appId>` when omitted."
@@ -446,6 +455,94 @@
 			"items": { "$ref": "#/$defs/adminSettingsEntry" },
 			"description": "Admin-only settings sections rendered by CnAppRoot's generic admin NcAppSettingsDialog, gated on app-owner-group membership (not OC.isUserAdmin()). An absent key or an empty array yields no admin nav entry and no admin dialog. See the manifest-admin-settings and admin-settings-owner-gating capabilities."
 		},
+		"connectors": {
+			"type": "array",
+			"default": [],
+			"description": "Connector adapters this app ships (ADR-024), one entry per adapter, so a consuming app can find an adapter without reading PHP. The entry is the contract (ADR-031): the adapter reads its capabilities and auth modes from it, never from a PHP constant. Consumed by the app's own backend, NOT by the Vue renderer. Optional and additive.",
+			"items": {
+				"type": "object",
+				"required": ["id", "category", "subCategory", "adapterClass", "label", "icon", "authModes", "capabilities", "rateLimits", "pollingMode", "schemaDiscovery", "documentationUrl"],
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "Stable kebab-case slot slug. Sibling apps reference the adapter by this literal value."
+					},
+					"category": {
+						"type": "string",
+						"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "Connector category, e.g. \"data-infra\"."
+					},
+					"subCategory": {
+						"type": "string",
+						"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+						"description": "Sub-category within the category, e.g. \"rdbms\" or \"objectstore\" for data-infra."
+					},
+					"adapterClass": {
+						"type": "string",
+						"pattern": "^\\\\?[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)+$",
+						"description": "Fully qualified PHP class implementing the adapter."
+					},
+					"label": {
+						"type": "string",
+						"minLength": 1,
+						"description": "Display name, as a translation key (ADR-024 §6), not a literal."
+					},
+					"icon": {
+						"type": "string",
+						"minLength": 1,
+						"description": "MDI glyph name or asset path."
+					},
+					"authModes": {
+						"type": "array",
+						"minItems": 1,
+						"uniqueItems": true,
+						"items": {
+							"type": "string",
+							"enum": ["apiKey", "basicAuth", "bearerToken", "serviceAccountJwt", "oauth2", "tls-client-cert", "aws-sigv4", "gcp-adc", "azure-msi", "none"]
+						},
+						"description": "How the adapter authenticates. \"none\" only for a read-only public source."
+					},
+					"capabilities": {
+						"type": "array",
+						"minItems": 1,
+						"uniqueItems": true,
+						"items": {
+							"type": "string",
+							"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+						},
+						"description": "What the adapter can do, e.g. read, write, schema-discover, subscribe-cdc, subscribe-events, bulk-export, bulk-import, query."
+					},
+					"rateLimits": {
+						"type": "object",
+						"required": ["requestsPerSecond", "burst", "dailyQuota"],
+						"additionalProperties": false,
+						"properties": {
+							"requestsPerSecond": { "type": ["integer", "null"], "minimum": 0, "description": "Sustained requests per second; null for unlimited." },
+							"burst": { "type": ["integer", "null"], "minimum": 0, "description": "Burst size; null for unlimited." },
+							"dailyQuota": { "type": ["integer", "null"], "minimum": 0, "description": "Requests per day; null for unlimited." }
+						},
+						"description": "Upstream rate limits the adapter honours."
+					},
+					"pollingMode": {
+						"type": "string",
+						"enum": ["pull", "push", "hybrid"],
+						"description": "Whether the adapter polls, is pushed to, or both."
+					},
+					"schemaDiscovery": {
+						"type": "string",
+						"enum": ["introspection", "manifest", "none"],
+						"description": "How the adapter learns the shape of the upstream data."
+					},
+					"documentationUrl": {
+						"type": "string",
+						"pattern": "^https?://",
+						"description": "Link to the upstream vendor documentation the adapter targets."
+					}
+				}
+			}
+		},
 		"credentials": {
 			"type": "array",
 			"description": "External-provider credentials this app can use via the OpenRegister credential broker (github, gitlab, …). Each entry declares which provider, why, and at what scope; the app never receives the secret — the broker performs the outbound call on the user's behalf. See the credential-broker capability.",
@@ -475,7 +572,7 @@
 					"id": { "type": "string", "description": "Stable identifier for this schedule, unique within the manifest. The reconciled job is keyed on applicationId + this id, so renaming it creates a new job and orphans the old one (which is then garbage-collected)." },
 					"interval": { "type": "integer", "minimum": 1, "description": "Run cadence in seconds (e.g. 604800 = weekly). Exactly one of `interval` or `cron` must be set." },
 					"cron": { "type": "string", "description": "Standard 5-field cron expression (e.g. \"0 3 * * 1\"). The reconciler computes the job's nextRun from it. Exactly one of `interval` or `cron` must be set." },
-					"action": { "type": "string", "pattern": "^[a-z0-9]+:[a-z0-9-]+$", "description": "A server-allow-listed generic action type, NOT a PHP class name. Only vetted types are accepted (\"openregister:flow\" with `arguments.flowId`, runs that flow; \"openconnector:synchronization\" with `arguments.synchronizationId`, the classic dialect, deprecated by ADR-092); the reconciler maps the type to a trusted jobClass — a manifest-supplied class name is never executed. A non-allow-listed action is rejected and logged." },
+					"action": { "type": "string", "pattern": "^[a-z0-9]+:[a-z0-9-]+$", "description": "A server-allow-listed generic action type, NOT a PHP class name. Only vetted types are accepted (v1: \"openconnector:synchronization\"); the reconciler maps the type to a trusted jobClass — a manifest-supplied class name is never executed. A non-allow-listed action is rejected and logged." },
 					"arguments": { "type": "object", "description": "Free-form arguments passed to the action (e.g. the synchronization id/ref). Interpreted by the vetted action, not by the reconciler.", "additionalProperties": true },
 					"enabled": { "type": "boolean", "description": "Whether this schedule is active. Defaults to true. Setting false disables the reconciled job (preserving its run history) rather than deleting it." }
 				}
@@ -620,6 +717,26 @@
 		}
 	},
 	"$defs": {
+		"expressionCondition": {
+			"type": "object",
+			"required": ["expression"],
+			"additionalProperties": false,
+			"description": "sandboxed-code-frame: a form field's visibility from an expression over `values`, `user` and `route`, evaluated in the page's sandboxed evaluator frame. A failed evaluation hides the field. Only a form field's `visibleWhen` takes it; everywhere else `visibleWhen` refuses `expression`.",
+			"properties": {
+				"expression": { "type": "string", "minLength": 1 }
+			}
+		},
+		"codeBlock": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "Maker code that runs only in a sandboxed frame (sandboxed-code-frame). `html`, `css` and `js` are the document's parts; the host serves the document (CnAppRoot codeFrameUrl), the library never writes it. `inputs` names what the page posts into the frame, a subset of object, rows, route and user. On a page it lives in `config.code` of a `type: custom` page without `component`; on a widget it sits beside `widgetKey: \"code-frame\"`, which then needs an `id` (`code` is the QR / barcode widget).",
+			"properties": {
+				"html": { "type": "string" },
+				"css": { "type": "string" },
+				"js": { "type": "string" },
+				"inputs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "enum": ["object", "rows", "route", "user"] } }
+			}
+		},
 		"recordListFooterAction": {
 			"type": "object",
 			"additionalProperties": true,
@@ -702,6 +819,10 @@
 							"type": "string",
 							"description": "The line under that text input while `requiresApp` is missing, translated (options-from-requires-app, 2.178.0)."
 						},
+						"emptyText": {
+							"type": "string",
+							"description": "The line under the text input when the source answered with no options, translated, in place of 'could not be loaded' (a read that fails keeps that line; 2.247.0)."
+						},
 						"keepFields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Values of the row each option carries along as `data`, such as a programme's terms url a create form links to (create-form-widget)." }
 					}
 				},
@@ -727,6 +848,10 @@
 						"missingText": {
 							"type": "string",
 							"description": "The line under that text input while `requiresApp` is missing, translated (options-from-requires-app, 2.178.0)."
+						},
+						"emptyText": {
+							"type": "string",
+							"description": "The line under the text input when the source answered with no options, translated, in place of 'could not be loaded' (a read that fails keeps that line; 2.247.0)."
 						},
 						"keepFields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Values of the row each option carries along as `data`, such as a programme's terms url a create form links to (create-form-widget)." }
 					}
@@ -999,8 +1124,8 @@
 		},
 		"sentinelFilterToken": {
 			"type": "string",
-			"pattern": "^@(?:me(?:\\.(?:displayName|email))?|myGroups|myTeam|now|today|monthStart|monthEnd|nextMonthStart|quarterStart|yearStart)$|^@today[+-](?:[0-9]+|\\{@config\\.[A-Za-z][A-Za-z0-9_.]*\\})d$",
-			"description": "Filter-value context: relative fetch-time tokens resolved by resolveFilterTokens (@me, @me.displayName, @me.email, @myGroups (the current user's group ids, an IN list), @myTeam (the current user's primary team as the app answers it; dropped for a user in no team), @now, @today, @today±Nd (N may be {@config.<key>}), @monthStart, @monthEnd, @nextMonthStart, @quarterStart, @yearStart). Mirrors SENTINEL_TOKEN_PATTERNS.filter in src/utils/sentinelTokens.js (byte-equality enforced by a unit test)."
+			"pattern": "^@(?:me(?:\\.(?:displayName|email))?|myGroups|myTeam|now|today|monthStart|monthEnd|nextMonthStart|weekStart|nextWeekStart|quarterStart|yearStart)$|^@today[+-](?:[0-9]+|\\{@config\\.[A-Za-z][A-Za-z0-9_.]*\\})d$",
+			"description": "Filter-value context: relative fetch-time tokens resolved by resolveFilterTokens (@me, @me.displayName, @me.email, @myGroups (the current user's group ids, an IN list), @myTeam (the current user's primary team as the app answers it; dropped for a user in no team), @now, @today, @today±Nd (N may be {@config.<key>}), @monthStart, @monthEnd, @nextMonthStart, @weekStart, @nextWeekStart, @quarterStart, @yearStart). Mirrors SENTINEL_TOKEN_PATTERNS.filter in src/utils/sentinelTokens.js (byte-equality enforced by a unit test)."
 		},
 		"sentinelConfigToken": {
 			"type": "string",
@@ -1072,6 +1197,11 @@
 			"pattern": "^@subject\\.[A-Za-z][A-Za-z0-9_.]*$",
 			"description": "Subject context: a field of the record an attention card names (the first row of its ordered `visibleWhen` source query), read by the banner widget's action route params and query (@subject.<field>, dot path allowed). Mirrors SENTINEL_TOKEN_PATTERNS.subject."
 		},
+		"sentinelItemToken": {
+			"type": "string",
+			"pattern": "^@(?:item|group)\\.[A-Za-z][A-Za-z0-9_.@]*$",
+			"description": "Item context: a field of the card an item action runs on, or of its group (@item.<path>, @group.<path>, dot path allowed), read by the grouped-cards widget's itemActions (2.247.0). Mirrors SENTINEL_TOKEN_PATTERNS.item."
+		},
 		"sentinelTokenAny": {
 			"$comment": "Union of every canonical context plus the deprecated-during-window overlay. Single source the shared resolver + gate import.",
 			"anyOf": [
@@ -1089,6 +1219,7 @@
 				{ "$ref": "#/$defs/sentinelContextToken" },
 				{ "$ref": "#/$defs/sentinelSourceToken" },
 				{ "$ref": "#/$defs/sentinelInputToken" },
+				{ "$ref": "#/$defs/sentinelItemToken" },
 				{ "$ref": "#/$defs/sentinelDeprecatedToken" }
 			]
 		},
@@ -1158,6 +1289,11 @@
 							"type": "boolean",
 							"default": false,
 							"description": "ADR-040: when true the engine emits permissive CORS headers on the /api/health response."
+						},
+						"upFollowsHealth": {
+							"type": "boolean",
+							"default": false,
+							"description": "When true the implicit `{app}_up` gauge reports 0 while the health status is not 'ok'; without it `up` stays a constant 1 (OpenRegister production-observability, 2.249.0)."
 						}
 					}
 				},
@@ -1573,6 +1709,11 @@
 					"minLength": 1,
 					"description": "Dot-path to the value on the record."
 				},
+				"fallbackField": {
+					"type": "string",
+					"minLength": 1,
+					"description": "With `field`: the dot-path read while `field` is empty, through the same `labels`, `colorMap` and `values` (an organisation shows its legal form, a resident its type)."
+				},
 				"values": {
 					"type": "array",
 					"items": { "type": "string" },
@@ -1823,6 +1964,19 @@
 					"additionalProperties": { "type": ["string", "number", "boolean"] },
 					"description": "Optional vue-router query parameters merged into the target route link (e.g. a filter like { caseType: '<uuid>' }). Deep-links a nav entry to a pre-filtered index page."
 				},
+				"activeWhen": {
+					"type": "array",
+					"description": "More addresses that mark this entry as the page the reader is on, each a route name with an optional query that must all match, e.g. [{ \"route\": \"Cases\", \"query\": { \"savedView\": \"default:my-work\" } }] for a view of another page that belongs under this entry. While one matches, an entry that would be marked only by its bare route steps back, so exactly one entry is marked.",
+					"items": {
+						"type": "object",
+						"required": ["route"],
+						"additionalProperties": false,
+						"properties": {
+							"route": { "type": "string", "description": "Route name the address must have." },
+							"query": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] }, "description": "Query keys the address must carry, compared as strings." }
+						}
+					}
+				},
 				"params": {
 					"type": "object",
 					"additionalProperties": { "type": ["string", "number"], "minLength": 1 },
@@ -1929,6 +2083,19 @@
 					"type": "object",
 					"additionalProperties": { "type": ["string", "number", "boolean"] },
 					"description": "Optional vue-router query parameters merged into the target route link (e.g. a filter like { caseType: '<uuid>' }). Deep-links a nav entry to a pre-filtered index page."
+				},
+				"activeWhen": {
+					"type": "array",
+					"description": "More addresses that mark this entry as the page the reader is on, each a route name with an optional query that must all match, e.g. [{ \"route\": \"Cases\", \"query\": { \"savedView\": \"default:my-work\" } }] for a view of another page that belongs under this entry. While one matches, an entry that would be marked only by its bare route steps back, so exactly one entry is marked.",
+					"items": {
+						"type": "object",
+						"required": ["route"],
+						"additionalProperties": false,
+						"properties": {
+							"route": { "type": "string", "description": "Route name the address must have." },
+							"query": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] }, "description": "Query keys the address must carry, compared as strings." }
+						}
+					}
 				},
 				"params": {
 					"type": "object",
@@ -2208,6 +2375,7 @@
 					"type": "string",
 					"description": "Registry key identifying the widget component. Resolved against the customComponents map passed to CnAppRoot at boot."
 				},
+				"code": { "$ref": "#/$defs/codeBlock" },
 				"slot": {
 					"$ref": "#/$defs/slotValue",
 					"description": "Placement slot. Valid values: body, sidebar, header-actions, footer, modal (literals) or tab:<id> / section:<id> (pattern). Per-slot grid constraints are enforced via allOf/if-then below."
@@ -2524,10 +2692,15 @@
 										"type": "string",
 										"description": "Attention card: the line that says why this needs attention. `{value}` is replaced by the value visibleWhen read."
 									},
+									"maxActions": {
+										"type": "integer",
+										"minimum": 1,
+										"description": "Attention card: how many actions it shows. Default two, four under the board look (screens-banner-actions-parity, 2.237.0)."
+									},
 									"actions": {
 										"type": "array",
-										"maxItems": 2,
-										"description": "Attention card: at most two actions. The first is the primary one unless an action sets `primary: true`.",
+										"maxItems": 4,
+										"description": "Attention card: up to four actions; it shows `maxActions` of them (default two, four under the board look). The first is the primary one unless an action sets `primary: true`.",
 										"items": {
 											"type": "object",
 											"required": ["label"],
@@ -3039,9 +3212,9 @@
 											},
 											"style": {
 												"type": "string",
-												"enum": ["radio", "select", "chips", "toggle"],
+												"enum": ["radio", "select", "chips", "toggle", "input"],
 												"default": "radio",
-												"description": "Choice style: 'radio' (default) list, 'select' dropdown, 'chips' (one compact segmented group with a count after each label; screens-page-lenses, 2.87.0) or 'toggle' (a switch writing `onValue` / `offValue`; screens-page-controls, 2.88.0)."
+												"description": "Choice style: 'radio' (default) list, 'select' dropdown, 'chips' (one compact segmented group with a count after each label; screens-page-lenses, 2.87.0) 'toggle' (a switch writing `onValue` / `offValue`; screens-page-controls, 2.88.0) or 'input' (a labelled text field with a load button that writes only a valid value: `inputType` 'quarter' or 'year', or a `pattern`; `submitLabel`, `exportTable`; workspace-filter-input, 2.249.0)."
 											},
 											"layout": {
 												"type": "string",
@@ -3463,7 +3636,7 @@
 				},
 				"type": {
 					"type": "string",
-					"enum": ["handler", "open-modal", "open-page", "navigate", "object-op", "export", "open-form", "refresh", "api-call", "agent", "run-node", "toggle", "object-action", "transition"],
+					"enum": ["handler", "open-modal", "open-page", "navigate", "object-op", "patch", "export", "open-form", "refresh", "api-call", "agent", "run-node", "toggle", "object-action", "transition"],
 					"default": "handler",
 					"description": "Action behaviour discriminator. Defaults to 'handler' when omitted (back-compat with v1.3.0). handler: calls a registry function; open-modal: opens a modal by target id; open-page: navigates to a named route; navigate: navigates to a URL; object-op: dispatches a declarative mutation (patch | delete | create) of an OpenRegister object via the shared object store; export: opens the shared CnMassExportDialog export launcher configured via entities[]/formats[] — the confirm payload ({format, entity?}) routes to the action's `handler` in the manifest actions map (the app's export service does the download). open-form (#91 Wave 3): CnActionButtons opens a schema-driven create dialog (CnAdvancedFormDialog) for the action's register/schema, saves + toasts + refreshes + optionally navigates to onSuccessRoute. refresh (#91 Wave 3): bumps the page-level cn:page:refresh event-bus signal so every endpoint-bound widget refetches. api-call (#91 Wave 3): POST/PUT the token-interpolated url with payload/params (JSON body, payload resolves @-tokens recursively at any depth) + success/error toast + auto page-refresh (unless refresh:false); confirm gating is surface-consumed intent (object-op precedent); download:true requests a binary blob and triggers a browser file download instead (auto-refresh defaults to OFF in that mode). agent (hermiq#41): run a governed hermiq agent against the page object — POSTs { register, schema, objectId, resultField?, skill?, prompt? } to /apps/hermiq/api/agents/{agent}/run-on-object (object-RBAC-scoped; dispatches the governed AgentRunRequestedEvent). register/schema/objectId default to the page's @register/@schema/@objectId object context. A first-class companion to api-call (which remains the fallback for a bespoke body); hermiq is NOT hard-required — an app-level 404 surfaces a graceful 'agent runtime unavailable' toast. toggle (#91 Wave 3): a stateful two-way state button rendered by CnActionButtons (GET stateSource on mount, optimistic write on click) — NOT dispatchable through dispatchAction. object-op declares mutation INTENT only — authority is enforced server-side by OpenRegister RBAC (ADR-022/ADR-023); authorization-shaped fields have no client-side effect and are not accepted here."
 				},
@@ -3476,6 +3649,11 @@
 					"type": "object",
 					"additionalProperties": true,
 					"description": "object-op only: the verb's payload. For patch: the partial object merged over the row's object. For create: the new object's properties. Omitted for delete."
+				},
+				"set": {
+					"type": "object",
+					"additionalProperties": true,
+					"description": "patch only: the fields saved on the row's object, as object-op `op: 'patch'` saves its `values` (widget-chrome). `@user` names the signed-in user."
 				},
 				"confirm": {
 					"type": "boolean",
@@ -3498,6 +3676,26 @@
 					"type": "string",
 					"description": "confirm: true: a CnIcon name drawn on the confirm button, e.g. 'Check'. Absent: no icon."
 				},
+				"confirmCounts": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "object",
+						"properties": {
+							"register": { "type": "string" },
+							"schema": { "type": "string" },
+							"filter": { "type": "object", "additionalProperties": true },
+							"url": { "type": "string" },
+							"params": { "type": "object", "additionalProperties": true },
+							"zeroWhenMissing": { "type": "boolean", "default": false, "description": "Count an unresolved filter token or a 404 answer as 0: nothing can point to a record that has no such key." }
+						},
+						"additionalProperties": false
+					},
+					"description": "confirm: true: what the act touches, counted when the confirmation opens. Key to an OpenRegister list ({ register, schema, filter }) or an endpoint ({ url, params }); filter and params run the action token grammar. Each count fills {count.<key>} in confirmMessage; {object.<path>} fills from the page's record."
+				},
+				"confirmMessageWithoutCounts": {
+					"type": "string",
+					"description": "confirm: true with confirmCounts: the message shown when a count cannot be known, so the reader never sees a raw token or a guessed number. Through the host translate."
+				},
 				"target": {
 					"type": "string",
 					"description": "Destination for open-modal (modal id), open-page (route name), or navigate (URL). Ignored for handler type."
@@ -3517,6 +3715,16 @@
 					"required": ["key", "handler"],
 					"properties": {
 						"key": { "type": "string", "description": "The field whose value the layout is asked for, e.g. caseType." },
+						"handler": { "type": "string", "description": "Registry handler name (a kind:'handler' entry, a function-valued entry, or a legacy customComponents function)." }
+					},
+					"additionalProperties": false
+				},
+				"draftFrom": {
+					"type": "object",
+					"description": "open-form: a draft kept elsewhere for the value one field holds, offered on the create form like a draft from an earlier visit. Whenever the form's `key` field changes, the registry handler named by `handler` is called with (value, formData) and answers { values, updated } or null. Offered with Restore and Discard, never applied by itself. Absent, a null answer or a failed call: nothing is offered.",
+					"required": ["key", "handler"],
+					"properties": {
+						"key": { "type": "string", "description": "The field whose value the draft is asked for, e.g. caseType." },
 						"handler": { "type": "string", "description": "Registry handler name (a kind:'handler' entry, a function-valued entry, or a legacy customComponents function)." }
 					},
 					"additionalProperties": false
@@ -3561,6 +3769,14 @@
 				"formConfirmLabel": {
 					"type": "string",
 					"description": "open-form: the create dialog's confirm button label, e.g. 'Create case'. Through the host translate. Absent: 'Create' (or 'Save' when editing)."
+				},
+				"allowDraft": {
+					"type": "boolean",
+					"description": "open-form: offer Save draft on the create form (CnFormDialog's allowDraft). The draft is saved like a confirm, with the draft field set and @self.status draft. Inert unless the schema declares draftField. Default false."
+				},
+				"draftField": {
+					"type": "string",
+					"description": "open-form: the boolean property that marks a record as a draft. Default 'isDraft'."
 				},
 				"size": {
 					"type": "string",
@@ -3678,6 +3894,11 @@
 					"additionalProperties": true,
 					"description": "Two distinct uses depending on the action's dispatch. (1) api-call / toggle: the JSON request body (legacy — prefer `payload` for anything with nested objects/arrays; ignored when `payload` is set). Values run the shared filter-token grammar ONE level deep (@me, @today±Nd, @workspace.<key>/@config.<key> with a trailing `?` for optional values dropped when unresolved; a required unresolved token skips the call). (2) handler: 'navigate' (index-page row actions, manifestActionDispatch): vue-router params merged OVER the default { id: row[rowKey] }. OMIT it for the ordinary 'open this row's detail page' action — the row id is already injected. String values run the `{field}` ROW-token grammar (NOT the @-token grammar): \"{id}\" resolves to row.id with its type preserved, \"run-{id}\" interpolates as text, and a brace-less \"new\" stays literal (that is what makes a 'New X' action navigate with { id: 'new' }). A token naming a field the row does not carry is dropped with a console.warn — so `id` falls back to the row id — instead of being pushed as a literal %7Bid%7D path segment."
 				},
+				"query": {
+					"type": "object",
+					"additionalProperties": { "type": ["string", "number", "boolean"] },
+					"description": "Optional vue-router query for `handler: \"navigate\"`, pushed with the route (#330). String values run the same `{field}` row-token grammar as `params` (e.g. `{ \"object\": \"{id}\" }` pre-fills the target page's filter); a token naming a field the row lacks is dropped. Ignored for other handlers."
+				},
 				"openResponse": {
 					"description": "api-call only: after a successful call, open the address the answer holds: `true` reads `url`, a string names the field (a dot-path), and `{ field?, newTab? }` also opens it in a new tab. Only an http(s) URL or a server-relative path opens; anything else is ignored (api-call-open-response, 2.179.0).",
 					"oneOf": [
@@ -3749,7 +3970,7 @@
 					"description": "open-form / agent / run-node: OpenRegister schema slug. open-form: the create dialog fetches this schema and saves the new object against it. agent / run-node: the schema the subject object belongs to — falls back to the page object context's @schema."
 				},
 				"onSuccessRoute": {
-					"description": "open-form only: optional post-save navigation target (#91). A bare route NAME (string) navigates with the saved object's id merged into the route params under `id` (harmless when the route has no `:id` segment — backward compatible). The object form { name, paramField?, objectParam? } names the id param (`paramField`, default `id`) and, when `objectParam` is set, also passes the whole saved object under that param key (for a props:true detail route to render without a refetch). The id is read from saved.id, then saved.uuid, then saved['@self'].id.",
+					"description": "open-form, and api-call: optional post-save navigation target (#91). An api-call (for example a DELETE that ends the page's record) navigates there instead of refreshing the page. A bare route NAME (string) navigates with the saved object's id merged into the route params under `id` (harmless when the route has no `:id` segment — backward compatible). The object form { name, paramField?, objectParam? } names the id param (`paramField`, default `id`) and, when `objectParam` is set, also passes the whole saved object under that param key (for a props:true detail route to render without a refetch). The id is read from saved.id, then saved.uuid, then saved['@self'].id.",
 					"oneOf": [
 						{ "type": "string" },
 						{
@@ -3786,7 +4007,7 @@
 				},
 				"variant": {
 					"type": "string",
-					"description": "CnActionButtons button variant (e.g. 'primary', 'secondary', 'error'). 'error' also styles the confirm dialog as destructive. A 'primary' action is never collapsed into CnActionButtons' overflow menu and consumes none of its `inline` slots: NcActions paints all of its inline actions with one shared variant, so a lone primary among them is not expressible."
+					"description": "CnActionButtons button variant (e.g. 'primary', 'secondary', 'error'). 'error' also styles the confirm dialog as destructive. On an inline row action: secondary (default) is the tonal pill, primary the filled pill (widget-chrome). A 'primary' action is never collapsed into CnActionButtons' overflow menu and consumes none of its `inline` slots: NcActions paints all of its inline actions with one shared variant, so a lone primary among them is not expressible."
 				},
 				"children": {
 					"type": "array",
@@ -3891,6 +4112,7 @@
 				"$ref": "#/$defs/actionFields",
 				"properties": {
 					"children": { "items": { "$ref": "#/$defs/headerAction" } },
+					"placement": { "type": "string", "enum": ["menu"], "description": "Dashboard pages: `menu` makes this action an item of the page's Actions menu at every width instead of a header button (board PqMyWork: New ticket and New contact under Acties). A link (`href`) takes `placement` too." },
 					"tabs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "As a `primaryActionByStage` entry: the body tabs beside which its header button shows (2.155.0)." },
 					"notTabs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "As a `primaryActionByStage` entry: the body tabs beside which its header button stands aside; it stays in the Actions menu (2.155.0)." },
 					"labelFrom": { "type": "string", "minLength": 1, "description": "On a detail page: a path in the record's context (`@context.caseType.sessions.0.actionLabel`, `@object.kind`) whose value, a string or a language map read in the user's language, the action shows as its label; `label` stays the fallback when the path answers nothing (header-action-label-from)." }
@@ -3919,7 +4141,8 @@
 				"adminOnly": { "type": "boolean", "default": false, "description": "Detail page header actions only: show the link to instance admins alone, as on any action." },
 				"visibleWhen": { "$ref": "#/$defs/visibleWhen", "description": "An optional predicate gating whether the link renders, as on any action." },
 				"children": { "type": "array", "description": "Sub-actions in the link's own chevron dropdown, as on any action.", "items": { "$ref": "#/$defs/headerAction" } },
-				"childrenLabel": { "type": "string", "description": "Name of the sub-action chevron, as on any action." }
+				"childrenLabel": { "type": "string", "description": "Name of the sub-action chevron, as on any action." },
+				"placement": { "type": "string", "enum": ["description", "menu"], "description": "Dashboard pages: `description` ends the page's description line with this link instead of putting it among the header actions (supervision-plan-board-gaps, board DqSupervisionPlan \"Categorieën en capaciteit instellen\"). `menu` makes it an item of the page's Actions menu at every width instead of a header button (board PqMyWork: New ticket and New contact under Acties)." }
 			}
 		},
 		"fieldValidation": {
@@ -4393,6 +4616,14 @@
 					"type": "string",
 					"description": "i18n translation key for the page title."
 				},
+				"description": {
+					"type": "string",
+					"description": "i18n translation key for the page description. CnPageRenderer forwards it to the dispatched page component (#598)."
+				},
+				"icon": {
+					"type": "string",
+					"description": "MDI icon name for the page header. CnPageRenderer forwards it to the dispatched page component (#598)."
+				},
 				"permission": {
 					"type": "string",
 					"description": "Optional permission identifier required to access this page."
@@ -4493,6 +4724,13 @@
 						}
 					],
 					"properties": {
+						"code": { "$ref": "#/$defs/codeBlock" },
+						"slotColumns": {
+							"type": "object",
+							"additionalProperties": { "type": "integer", "minimum": 1 },
+							"description": "Per-page column count for a widget slot (slot name to a positive integer), overriding the slot's default (12 for body, header-actions, footer, tab:* and section:*). CnPageRenderer provides it to CnWidgetGrid; a grid's own `columns` prop still wins. The bound gridX + gridWidth <= the resolved count is checked by validateManifestV2 after the schema, through resolveSlotColumns.",
+							"examples": [{ "body": 16 }]
+						},
 						"favourite": {
 							"type": "boolean",
 							"description": "Deprecated and ignored: there is no star any more, a favourite is a follow with notifications off. Kept so existing manifests stay valid; use follow."
@@ -4779,13 +5017,21 @@
 								"additionalProperties": true,
 								"properties": {
 									"visibleWhen": {
-										"$ref": "#/$defs/visibleWhen",
+										"oneOf": [{ "$ref": "#/$defs/expressionCondition" }, { "$ref": "#/$defs/visibleWhen" }],
 										"description": "manifest-form-logic: optional conditional-visibility predicate. LOCAL mode (neither `endpoint` nor `source`) resolves `field` as a dot-path into the live form data — the first dot-segment MUST match a declared `config.fields[].key` (validateManifestV2 post-schema check). `endpoint` / `source` modes keep their existing fail-safe, evaluated-once-at-mount semantics."
 									},
+									"expressionDefault": { "type": "string", "minLength": 1, "description": "sandboxed-code-frame: the field's starting value from an expression over `values`, `user` and `route`, evaluated in the page's sandboxed evaluator frame. A timeout or error leaves the field empty." },
 									"validation": {
 										"$ref": "#/$defs/fieldValidation",
 										"description": "manifest-form-logic: optional per-field validation rules, enforced client-side by CnFormPage before dispatch. See `$defs/fieldValidation` for the per-type semantics table."
-									}
+									},
+									"allowTyped": { "type": "boolean", "description": "type='signature': offer typing the name, sent as a PNG image in the signature font." },
+									"allowDrawn": { "type": "boolean", "description": "type='signature': offer the drawing pad (default true). A signature field must allow drawing or typing." },
+									"maxSeconds": { "type": "integer", "minimum": 5, "maximum": 120, "description": "type='audio': longest clip in seconds; recording stops by itself at the limit." },
+									"latField": { "type": "string", "minLength": 1, "description": "type='location': the property the latitude is written to (required)." },
+									"lngField": { "type": "string", "minLength": 1, "description": "type='location': the property the longitude is written to (required)." },
+									"accuracyField": { "type": "string", "minLength": 1, "description": "type='location': the property the accuracy in metres is written to." },
+									"allowMapPick": { "type": "boolean", "description": "type='location': offer a map where a click places the pin (default true)." }
 								}
 							}
 						},
@@ -4870,7 +5116,7 @@
 								},
 								{
 									"type": "string",
-									"enum": ["cards", "canvas"],
+									"enum": ["cards", "canvas", "full"],
 									"description": "type='flow' / 'flow-detail' in the board look: `canvas` draws the page as boards PqFlow and PqFlowRun do (actions under the title, floating toolbar and inspector); `cards` (default) keeps the DqFlow grid."
 								}
 							]
@@ -5099,7 +5345,13 @@
 													"widget": { "type": "string", "minLength": 1 },
 													"register": { "type": "string" },
 													"schema": { "type": "string" },
-													"when": { "type": "object", "additionalProperties": true }
+													"when": {
+														"oneOf": [
+															{ "type": "object", "additionalProperties": true },
+															{ "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": true } }
+														],
+														"description": "The condition a row must meet, read like `visibleWhen`. A list holds when any of its conditions holds (nextcloud-vue#3180)."
+													}
 												}
 											}
 										}
@@ -5151,6 +5403,16 @@
 							"description": "Bulk actions rendered in the contextual selection strip that appears while rows are selected. Same shape as the row-level `actions[]` ($ref action), but the handler receives the SELECTION rather than a row: `{ actionId, selectedIds, count }`. For `type: \"open-modal\"` the selection is merged into the modal's props as `selectedIds` and `count`, so a manifest-declared modal component can act on the selection without the page hand-writing anything. Reserved ids (`copy`, `delete`) are dropped at render time: the strip already ships both as built-ins. Before this existed the strip had only a `#selection-actions` slot, which only a hand-written host component could fill \u2014 so a page declared in a manifest could carry row actions and header actions but never a bulk one.",
 							"items": { "$ref": "#/$defs/action" }
 						},
+						"bulkEdit": {
+							"type": "object",
+							"description": "type='index': adds the built-in Change a field to the selection strip. `fields` names the properties a user may set on every selected row at once, as one previewed OpenRegister bulk job (CnBulkEditDialog). Hidden when the instance's /api/bulk-actions lacks openregister:set-properties. Maps to CnIndexPage `bulkEdit`.",
+							"properties": {
+								"fields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The property keys offered, in this order." }
+							},
+							"required": ["fields"],
+							"additionalProperties": false
+						},
+						"bulkTransitions": { "type": "boolean", "description": "type='index': adds the built-in Run a step to the selection strip: one lifecycle action, from those the selected rows allow, as one previewed bulk job. Hidden when the instance lacks openregister:transition. Maps to CnIndexPage `bulkTransitions`." },
 						"actions": {
 							"type": "array",
 							"items": {
@@ -5337,6 +5599,13 @@
 							"type": "object",
 							"additionalProperties": { "$ref": "#/$defs/fieldOverride" },
 							"description": "Per-field overrides merged over the schema-derived field descriptors in the page's built-in Add/Edit form dialog (e.g. `{ \"description\": { \"widget\": \"textarea\" } }`). Which widget a field renders as belongs to the surface, not to the schema. Maps to CnIndexPage / CnDetailPage `fieldOverrides`."
+						},
+						"requiredFields": {
+							"oneOf": [
+								{ "type": "array", "items": { "type": "string" } },
+								{ "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+							],
+							"description": "Extra required property names for the page's built-in Add/Edit form dialog, merged with the schema's `required` for marking and checking: a list, or a map from schema slug (or id) to a list. The server stays the enforcement. Maps to CnIndexPage `requiredFields`."
 						},
 						"createDefaults": {
 							"type": "object",
@@ -5971,6 +6240,7 @@
 									"label": { "type": "string", "description": "Control label (i18n key or plain text)." },
 									"type": { "type": "string", "enum": ["select", "quarter", "year"], "default": "select", "description": "Control type, carried over from v1. \"quarter\" and \"year\" generate their options: the current quarter or year first, then `count - 1` before it, valued YYYY-Qn or YYYY." },
 									"count": { "type": "integer", "minimum": 1, "description": "With type \"quarter\" or \"year\": how many to offer (default 8 quarters, 5 years)." },
+									"ahead": { "type": "integer", "minimum": 0, "default": 0, "description": "With type \"year\": how many coming years to offer above the current one; the filter still starts on the current year (supervision-plan-board-gaps, board DqSupervisionPlan)." },
 									"control": { "type": "string", "enum": ["select", "segmented", "none"], "default": "select", "description": "How the filter is drawn: a select, a compact segmented group, or none (the value is seeded for the widgets and the description, and no control is drawn)." },
 									"clearable": { "type": "boolean", "default": false, "description": "Lets the reader clear the select back to all; `placeholder` names that state (2.130.0)." },
 									"placeholder": { "type": "string", "description": "What a cleared select shows, e.g. \"All case types\", through the app's translate (2.130.0)." },
@@ -6035,6 +6305,12 @@
 							"type": "boolean",
 							"default": false,
 							"description": "type='dashboard': an \"Arrange page\" header button that opens a side panel where the user shows, hides and reorders the page's sections, with \"Back to default\" and \"Save layout\" (dashboard-layout-panel, 2.189.0). Stored per user in the app's preferences, as `userLayout`, which this turns on. Maps to CnDashboardPage `layoutPanel`."
+						},
+						"layoutPanelPlacement": {
+							"type": "string",
+							"enum": ["header", "menu"],
+							"default": "header",
+							"description": "type='dashboard': where Arrange page sits, a header button (`header`) or an item of the page's Actions menu at every width (`menu`, board PqMyWork). Maps to CnDashboardPage `layoutPanelPlacement`."
 						},
 						"notificationsBadge": {
 							"oneOf": [
@@ -6318,6 +6594,8 @@
 									"variant": { "type": "string", "enum": ["primary", "secondary"], "default": "secondary" },
 									"icon": { "type": "string", "minLength": 1, "description": "MDI icon name." },
 									"format": { "type": "string", "enum": ["csv", "excel"], "default": "csv", "description": "For `export`." },
+									"menu": { "type": "array", "minItems": 1, "description": "For `export`: the button opens a menu with one entry per format instead of exporting in `format` at once (index-export-menu). Each entry's label is bold, its description muted; both are i18n keys.", "items": { "type": "object", "additionalProperties": false, "required": ["format", "label"], "properties": { "format": { "type": "string", "enum": ["csv", "excel"] }, "label": { "type": "string", "minLength": 1 }, "description": { "type": "string" } } } },
+									"note": { "type": "string", "minLength": 1, "description": "For an `export` with `menu`: a muted line after the formats (i18n key)." },
 									"run": { "type": "string", "minLength": 1, "description": "For `export`: the id of a `headerActions` entry the button runs instead of the export dialog. On a named or endpoint source an Export without `run` (and without a mass-export listener) is not drawn (2.127.0)." },
 									"placement": { "type": "string", "enum": ["header", "tabs"], "default": "header", "description": "For `actions-menu`: `tabs` draws the menu at the end of the page tabs' row instead of in the header, as PqBiExport and PqFlows draw \"Acties\" beside their tabs; a page without page tabs keeps it in the header (index-actions-menu-beside-tabs)." },
 									"items": { "type": "array", "minItems": 1, "items": { "anyOf": [ { "type": "string", "minLength": 1 }, { "type": "object", "additionalProperties": false, "required": ["heading"], "properties": { "heading": { "type": "string", "minLength": 1, "description": "i18n key of a group heading." } } } ] }, "description": "For `actions-menu`: the menu's entries, in order. Each is `header-actions` (every header action), the id of one `headerActions` entry, or a built-in of the actions bar's own menu, which the bar drops while header buttons show: `import`, `export`, `refresh`, `copy-selected`, `delete-selected` (disabled until a row is selected) or `documentation` (a link to the page's documentationUrl, left out without one). An unknown name is left out. Absent: the header actions only (screens-index-header-actions-menu, 2.90.0). Entries can be grouped: `{ \"heading\": \"<i18n key>\" }` draws a group heading and `\"separator\"` a rule, each only when an entry follows it, so a group whose entries are all left out leaves no empty heading (screens-index-header-menu-headings, 2.93.0)." }
@@ -6349,6 +6627,11 @@
 							"type": "boolean",
 							"default": true,
 							"description": "type='detail': `false` drops the type eyebrow (the type label above the record name) once the record resolves, for a header that says the type in a pill instead (zuiddrecht-pixel-gaps). Maps to CnDetailPage `showTypeEyebrow`."
+						},
+						"eyebrow": {
+							"type": "string",
+							"minLength": 1,
+							"description": "type='index' (page-header-eyebrow): a short line over the page title, such as the app and team the list belongs to (\"Dossiq · Dienstverlening\"), run through the app's translations. Maps to CnIndexPage `eyebrow`."
 						},
 						"breadcrumb": {
 							"description": "A breadcrumb line. type='detail' (zuiddrecht-pixel-gaps): one crumb naming the list the record belongs to (`route` + optional `params`, or `href`); the record's display name follows as the current crumb. Maps to CnDetailPage `breadcrumb`. type='index' | 'dashboard' | 'settings' (page-header-breadcrumb): one crumb or a list, drawn under the title in the same row style; the page title follows as the current crumb. Maps to the page's `breadcrumb`.",
@@ -6423,6 +6706,10 @@
 									"state": { "type": "string", "pattern": "^[a-z0-9-]+$" }
 								}
 							}
+						},
+						"layoutLeaf": {
+							"type": "string",
+							"description": "type='detail': leaf id of a page-layout provider, for example buildiq-page-layout (runtime-detail-layout). Once the record loads the page reads that leaf for it and lets the first answered layout replace, part by part, headerFields (header.fields), the order and labels of sidebarTabs (tabs) and the body widgets (widgets); a part the answer does not carry keeps this config's. No answer or a failing read renders this config unchanged. Maps to CnDetailPage `layoutLeaf`."
 						},
 						"headerFieldsPlain": {
 							"type": "boolean",

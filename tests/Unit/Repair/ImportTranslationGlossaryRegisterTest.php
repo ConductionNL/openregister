@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/specs
+ * @spec openspec/specs/register-i18n/spec.md#requirement-a-shared-glossary-and-style-guide-steer-the-translation
  */
 
 declare(strict_types=1);
@@ -37,16 +37,16 @@ use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\ImportTranslationGlossaryRegister
- * @covers \OCA\OpenRegister\Repair\AbstractRegisterImportStep
- * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
- * @uses \OCA\OpenRegister\Repair\DescriptorVersion
- */
+#[CoversClass(\OCA\OpenRegister\Repair\ImportTranslationGlossaryRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\AbstractRegisterImportStep::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\RegisterDescriptorImport::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
 class ImportTranslationGlossaryRegisterTest extends TestCase {
 
 	/**

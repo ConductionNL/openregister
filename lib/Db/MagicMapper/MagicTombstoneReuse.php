@@ -54,7 +54,7 @@ final class MagicTombstoneReuse {
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/object-identifier-reuse/spec.md#requirement-a-soft-deleted-object-does-not-block-re-creating-its-identifier-req-fesr-030
 	 */
-	public function rowOver(?array $stored, array $row): array {
+	public function rowOver(array|null $stored, array $row): array {
 		if ($stored === null || $this->isDeleted(row: $stored) === false || $this->isDeleted(row: $row) === true) {
 			return $row;
 		}

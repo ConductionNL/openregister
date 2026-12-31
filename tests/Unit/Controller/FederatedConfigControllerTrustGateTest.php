@@ -43,22 +43,23 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Reading and writing the trust configuration is administrators only.
- *
- * @covers \OCA\OpenRegister\Controller\FederatedConfigController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Service\Config\FederatedConfigService
- * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
- * @uses \OCA\OpenRegister\Service\Config\FederatedConfigTransport
- * @uses \OCA\OpenRegister\Service\Settings\SettingsAuditTrail
- * @uses \OCA\OpenRegister\Service\Config\FederatedConfigRuntime
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FederatedConfigController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigService::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsAuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FederatedConfigControllerTrustGateTest extends TestCase {
 
 	/**

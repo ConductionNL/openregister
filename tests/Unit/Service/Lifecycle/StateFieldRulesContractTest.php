@@ -44,7 +44,7 @@ class StateFieldRulesContractTest extends TestCase {
 		$this->assertTrue(is_subclass_of(StateFieldRules::class, StateFieldRulesInterface::class));
 		$this->assertTrue(is_subclass_of(StateFieldRules::class, $former));
 		$this->assertSame(
-			['getHidden', 'getReadOnly', 'getRequired', 'messageFor'],
+			['getState', 'isEmpty', 'getHidden', 'getReadOnly', 'getRequired', 'messageFor', 'jsonSerialize'],
 			array_map(
 				static fn ($method): string => $method->getName(),
 				(new ReflectionClass(StateFieldRulesInterface::class))->getMethods()

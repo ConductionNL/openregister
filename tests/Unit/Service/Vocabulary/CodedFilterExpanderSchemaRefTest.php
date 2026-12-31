@@ -37,23 +37,24 @@ use OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy;
 use OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle;
 use OCA\OpenRegister\Service\Vocabulary\ConceptRepository;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Vocabulary\CodedFilterExpander
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Vocabulary\BranchFilter
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedNarrowing
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueRules
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptBranch
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptRelations
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess
- */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\CodedFilterExpander::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\BranchFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptBranch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptRelations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle::class)]
 class CodedFilterExpanderSchemaRefTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;
@@ -71,7 +72,7 @@ class CodedFilterExpanderSchemaRefTest extends TestCase {
 		$lifecycle = new ConceptLifecycle();
 		$this->expander = new CodedFilterExpander(
 			new \OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess($concepts, new ConceptHierarchy($lifecycle), $lifecycle),
-			new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables($this->schemas, new CodedPropertyDeclarationFactory(), $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))
+			new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables($this->schemas,  $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))
 		);
 	}
 

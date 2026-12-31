@@ -54,7 +54,7 @@ use Throwable;
  *   resolved via `OCP\Server::get` behind a `class_exists` guard so OpenRegister
  *   carries no compile-time dependency on the optional app (design D-2).
  *
- * @spec openspec/changes/archive/2026-10-05-per-app-doriath-application/tasks.md#1-per-app-doriath-registration-seam-d-2-d-6
+ * @spec openspec/specs/credential-broker/spec.md
  */
 class DoriathApplicationRegistrar implements DoriathApplicationRegistrarInterface {
 	/**
@@ -230,15 +230,12 @@ class DoriathApplicationRegistrar implements DoriathApplicationRegistrarInterfac
 		try {
 			// Admin-scoped in-process read; throws when the row no longer exists.
 			$applicationService->get($applicationId, '', true);
+			return true;
 		} catch (Throwable $e) {
-			$this->settings->logger->info(
-				sprintf('[DoriathApplicationRegistrar:%s] persisted application UUID is stale — re-registering', $appId),
-				['error' => $e->getMessage()]
-			);
+			$message = sprintf('[DoriathApplicationRegistrar:%s] persisted application UUID is stale — re-registering', $appId);
+			$this->settings->logger->info($message, ['error' => $e->getMessage()]);
 			return false;
 		}
-
-		return true;
 	}//end applicationExists()
 
 	/**

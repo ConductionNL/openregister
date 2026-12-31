@@ -22,12 +22,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\FlowTemplateExpressionCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTemplateExpressionCheck
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTemplateExpressionCheck::class)]
 final class FlowTemplateExpressionCheckTest extends TestCase {
 
 	/**

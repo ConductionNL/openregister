@@ -67,16 +67,25 @@ final class ObjectFileMovedCopy {
 			return false;
 		}
 
-		try {
-			$existing = $target->get($name);
-			if ($existing instanceof File === false || $existing->getSize() !== $file->getSize()) {
-				return false;
-			}
+		if ($this->matchesTargetFile(file: $file, target: $target) === false) {
+			return false;
+		}
 
-			$hash = $file->hash('sha256');
-			if (is_string($hash) === false || $hash === '' || $hash !== $existing->hash('sha256')) {
-				return false;
-			}
+		return $this->shareReowner->hasShares(fileId: (int)$file->getId()) === false;
+	}//end isMovedCopy()
+
+	/**
+	 * Whether the file of the same name in the target is this file. A comparison that fails
+	 * counts as a different file, so the source moves under a free name.
+	 *
+	 * @param File   $file   The source file.
+	 * @param Folder $target The folder that holds a node of the same name.
+	 *
+	 * @return bool
+	 */
+	private function matchesTargetFile(File $file, Folder $target): bool {
+		try {
+			return $this->isSameFile(file: $file, existing: $target->get($file->getName()));
 		} catch (Throwable $e) {
 			$this->logger->info(
 				'OpenRegister could not compare {path} with the file of the same name in the openregister account; it moves under a free name.',
@@ -84,7 +93,24 @@ final class ObjectFileMovedCopy {
 			);
 			return false;
 		}
+	}//end matchesTargetFile()
 
-		return $this->shareReowner->hasShares(fileId: (int)$file->getId()) === false;
-	}//end isMovedCopy()
+	/**
+	 * Whether the node already in the target is a file of the same size and SHA-256 content hash.
+	 *
+	 * @param File $file     The source file.
+	 * @param Node $existing The node of the same name in the target folder.
+	 *
+	 * @return bool False also when the source has no usable hash.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private function isSameFile(File $file, Node $existing): bool {
+		if ($existing instanceof File === false || $existing->getSize() !== $file->getSize()) {
+			return false;
+		}
+
+		$hash = $file->hash('sha256');
+		return is_string($hash) === true && $hash !== '' && $hash === $existing->hash('sha256');
+	}//end isSameFile()
 }//end class

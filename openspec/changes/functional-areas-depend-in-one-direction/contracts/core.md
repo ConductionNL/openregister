@@ -76,7 +76,7 @@ list is summarised here, grouped into capabilities:
 
 | Capability | What callers use | Today's files (examples) | Outside callers |
 |---|---|---|---|
-| Read objects | `find`, `findMultiple`, `findAcrossAllSources`, `findBySchema`, `findInRegisterSchemaTable`, `findAllInRegisterSchemaTable`, `searchObjects`, `findByLinkedEntity`, read-state `markSeen`/`uuidsForUser`, `getTranslatableProperties` | `MagicMapperInterface` (62 callers, 31× `find`), `MagicObjectFinderInterface`, `MagicTableRowReaderInterface`, `GetObject`, `RelationHandler` | 106 files, all areas |
+| Read objects | `find`, `findMultiple`, `findAcross`, `findBySchema`, `findInRegisterSchemaTable`, `findAllInRegisterSchemaTable`, `searchObjects`, `findByLinkedEntity`, read-state `markSeen`/`uuidsForUser`, `getTranslatableProperties` | `MagicMapperInterface` (62 callers, 31× `find`), `MagicObjectFinderInterface`, `MagicTableRowReaderInterface`, `GetObject`, `RelationHandler` | 106 files, all areas |
 | Write objects | `update` (16×), `saveObject`, `validateObject`, `releaseRunLocks`, `recompute`, bulk-action `register`/`describe` | `MagicMapperInterface`, `SaveObjectWriterInterface`, `ObjectValidatorInterface` | 89 |
 | Object tables | `ensureTableForRegisterSchema`, `tableExistsForRegisterSchema`, `getTableNameForRegisterSchema`, `listMagicTableNames`, column inspect/heal/widen, `TABLE_PREFIX`, table reconcile | `MagicMapperInterface`, `MagicColumnDriftInterface`, `TablesSchemaReconcilerInterface`, `MigrationServiceInterface` | 80 (mostly Configuration repair commands and Compliance) |
 | Drafts | own draft lookup, draft owner, promotion policy, `create` | `DraftFinder`, `DraftOwner`, `DraftStatusPolicy`, `DraftService` | 7 (Processes) |
@@ -198,7 +198,7 @@ Methods, one line each (the parameter value objects in brackets exist today unle
 ```php
 interface ObjectReaderInterface {
 	public function find(string|int $identifier, ObjectFindTarget $target=new ObjectFindTarget()): ObjectEntity;
-	public function findAcrossAllSources(string|int $identifier, bool $includeDeleted=false): ObjectEntity;
+	public function findAcross(MagicIdentifierFind $find): array;
 	public function findMultiple(array $ids): array;
 	public function findBySchema(int $schemaId, ListQuery $listing=new ListQuery()): array;
 	public function findInTable(string|int $identifier, RegisterSchema $table): ObjectEntity;

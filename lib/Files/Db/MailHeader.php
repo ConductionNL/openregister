@@ -126,15 +126,7 @@ class MailHeader extends Entity implements JsonSerializable {
 		$row->setMessageId(self::storableId(id: $headers['messageId'] ?? null));
 		$row->setInReplyTo(self::storableId(id: $headers['inReplyTo'] ?? null));
 
-		$references = [];
-		foreach ((array)($headers['references'] ?? []) as $reference) {
-			$id = self::storableId(id: $reference);
-			if ($id !== '') {
-				$references[] = $id;
-			}
-		}
-
-		$row->setReferenceIds((string)json_encode($references, JSON_UNESCAPED_SLASHES));
+		$row->setReferenceIds((string)json_encode(self::referenceIds(headers: $headers), JSON_UNESCAPED_SLASHES));
 
 		$date = ($headers['date'] ?? null);
 		if ($date instanceof DateTimeInterface) {
@@ -143,6 +135,25 @@ class MailHeader extends Entity implements JsonSerializable {
 
 		return $row;
 	}//end fromHeaders()
+
+	/**
+	 * The storable ids of the References header, in order, without the ones that do not store.
+	 *
+	 * @param array<string, mixed> $headers The parsed headers.
+	 *
+	 * @return array<int, string> The reference ids.
+	 */
+	private static function referenceIds(array $headers): array {
+		$references = [];
+		foreach ((array)($headers['references'] ?? []) as $reference) {
+			$id = self::storableId(id: $reference);
+			if ($id !== '') {
+				$references[] = $id;
+			}
+		}
+
+		return $references;
+	}//end referenceIds()
 
 	/**
 	 * The References chain, oldest first.

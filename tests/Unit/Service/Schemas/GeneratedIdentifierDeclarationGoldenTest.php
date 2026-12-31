@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyException;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -97,7 +98,7 @@ class GeneratedIdentifierDeclarationGoldenTest extends TestCase {
 		foreach ($moments as $label => $moment) {
 			$periods[$label] = $declaration->periodAt($moment);
 			foreach ([0, 1, 42, 123456] as $number) {
-				$value = $declaration->render($number, $moment);
+				$value = $declaration->render(draw: new SequenceDraw(value: $number), moment: $moment);
 				$rendered[$label . ' ' . $number] = ['value' => $value, 'parsed' => $declaration->parse($value)];
 			}
 		}

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * The object is resolved through the RBAC boundary, so an object the caller may not read is a 404.
  * Closing and reopening also need the right to manage the object's timeline (403 otherwise).
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 class TimelineClosureController extends Controller {
 
@@ -54,7 +54,7 @@ class TimelineClosureController extends Controller {
 	 * @param EntryClosureService       $closures Closes, reopens and reads the closure.
 	 * @param LoggerInterface           $logger   Logs a failure nobody expected.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function __construct(
 		IRequest $request,
@@ -76,7 +76,7 @@ class TimelineClosureController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	#[NoAdminRequired]
 	public function show(string $register, string $schema, string $id): JSONResponse {
@@ -99,7 +99,7 @@ class TimelineClosureController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	#[NoAdminRequired]
 	public function close(string $register, string $schema, string $id): JSONResponse {
@@ -130,7 +130,7 @@ class TimelineClosureController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	#[NoAdminRequired]
 	public function reopen(string $register, string $schema, string $id): JSONResponse {
@@ -162,23 +162,33 @@ class TimelineClosureController extends Controller {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		try {
-			// Register first, then schema, then the object: setObject() throws for an unknown
-			// object and for one the caller may not read.
-			$this->objects->setRegister($path['register']);
-			$this->objects->setSchema($path['schema']);
-			$this->objects->setObject($path['id']);
-			$object = $this->objects->getObject();
-		} catch (Throwable) {
-			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
-		}
-
+		$object = $this->loadObject(path: $path);
 		if (($object instanceof ObjectEntity) === false) {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
 
 		return $object;
 	}//end resolve()
+
+	/**
+	 * Load the object a path names, as the caller may read it.
+	 *
+	 * @param array<string, string> $path The register, schema and object id.
+	 *
+	 * @return mixed The object, or null when it is unknown or the caller may not read it.
+	 */
+	private function loadObject(array $path): mixed {
+		try {
+			// Register first, then schema, then the object: setObject() throws for an unknown
+			// object and for one the caller may not read.
+			$this->objects->setRegister($path['register']);
+			$this->objects->setSchema($path['schema']);
+			$this->objects->setObject($path['id']);
+			return $this->objects->getObject();
+		} catch (Throwable) {
+			return null;
+		}
+	}//end loadObject()
 
 	/**
 	 * The submitted `reason`, or '' when it is missing or not a string.

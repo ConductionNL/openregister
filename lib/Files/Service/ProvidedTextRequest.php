@@ -52,4 +52,15 @@ final class ProvidedTextRequest {
 		public readonly array $policyContext = [],
 	) {
 	}//end __construct()
+
+	/**
+	 * The extraction options this request asks for: its entity types and its redaction policy context.
+	 *
+	 * @return FileExtractionOptions The options, with no forced re-extraction.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function extractionOptions(): FileExtractionOptions {
+		return new FileExtractionOptions(entityTypes: $this->entityTypes, policyContext: $this->policyContext);
+	}//end extractionOptions()
 }//end class

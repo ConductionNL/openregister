@@ -34,14 +34,12 @@ use OCA\OpenRegister\Db\ConfigurationDraftMapper;
 use OCA\OpenRegister\Db\ConfigurationDraftSet;
 use OCA\OpenRegister\Db\ConfigurationDraftSetMapper;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftService;
-use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationKeyRegistry;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationProvenance;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
-use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -114,25 +112,21 @@ final class ConfigurationDraftServiceTest extends TestCase {
 		$draftMapper->method('save')->willReturnArgument(0);
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturn(
+		$store->method('readAt')->willReturn(
 			new ConfigurationSnapshot(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac'), ['enabled' => true], true, new ConfigurationProvenance('dep-1'))
 		);
+		$store->method('instanceFlag')->willReturnMap([[ConfigurationDraftService::FOUR_EYES_KEY, $fourEyes]]);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueBool')->willReturn($fourEyes);
-
 		$service = new ConfigurationDraftService(
 			$sets,
 			$draftMapper,
 			$store,
-			new ConfigurationKeyRegistry(),
-			$session,
-			$appConfig
+			$session
 		);
 
 		return [$service, $store, $draftMapper];
@@ -146,7 +140,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 		// The whole of REQ-CAD-001's first scenario: drafting writes no live
 		// value, so a read afterwards still answers with the old one.
 		$store->expects($this->never())->method('write');
-		$store->expects($this->never())->method('remove');
+		$store->expects($this->never())->method('removeAt');
 
 		$draft = $service->draftValue(new ConfigurationDraftTarget('set-1', new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac')), ['enabled' => false]);
 
@@ -175,7 +169,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 		$draftMapper->expects($this->never())->method('createFromArray');
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturn(
+		$store->method('readAt')->willReturn(
 			new ConfigurationSnapshot(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac'), ['enabled' => true], true)
 		);
 
@@ -188,9 +182,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 			$sets,
 			$draftMapper,
 			$store,
-			new ConfigurationKeyRegistry(),
-			$session,
-			$this->createMock(IAppConfig::class)
+			$session
 		);
 
 		$draft = $service->draftValue(new ConfigurationDraftTarget('set-1', new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac')), ['enabled' => true]);
@@ -201,7 +193,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 
 	public function testDraftingARemovalIsItsOwnActNotAFlag(): void {
 		[$service, $store] = $this->service($this->set());
-		$store->expects($this->never())->method('remove');
+		$store->expects($this->never())->method('removeAt');
 
 		$draft = $service->draftRemoval(new ConfigurationDraftTarget('set-1', new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac')));
 
@@ -224,7 +216,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 
 	public function testANewDraftIsWrittenAgainstTheLiveValueFieldForField(): void {
 		[$service, $store] = $this->service($this->set(), [], false, 'author');
-		$store->expects($this->once())->method('read')->with(ConfigurationLayer::INSTANCE, null, 'rbac')->willReturn(
+		$store->expects($this->once())->method('readAt')->with(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac'))->willReturn(
 			new ConfigurationSnapshot(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac'), ['enabled' => true], true, new ConfigurationProvenance('dep-1'))
 		);
 
@@ -248,7 +240,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 
 	public function testAnAddressRefusalNamesTheAddressAndReadsNothing(): void {
 		[$service, $store] = $this->service($this->set());
-		$store->expects($this->never())->method('read');
+		$store->expects($this->never())->method('readAt');
 
 		foreach ([[ConfigurationLayer::INSTANCE, null, 'whatever'], [ConfigurationLayer::REGISTER, null, 'integration.mail']] as [$layer, $ref, $key]) {
 			try {
@@ -393,9 +385,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 			$sets,
 			$this->createMock(ConfigurationDraftMapper::class),
 			$this->createMock(ConfigurationValueStore::class),
-			new ConfigurationKeyRegistry(),
-			$this->createMock(IUserSession::class),
-			$this->createMock(IAppConfig::class)
+			$this->createMock(IUserSession::class)
 		);
 
 		$this->assertCount(1, $service->listSets(ConfigurationDraftSet::STATE_OPEN, 5));

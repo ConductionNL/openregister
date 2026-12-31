@@ -166,7 +166,7 @@ class JoinNode extends LogicNodeBase implements IFlowNode, JoinNodeInterface, IF
 	 * @return array The joined items.
 	 *
 	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
-	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		if (trim((string)($call->config['key'] ?? '')) === '') {
