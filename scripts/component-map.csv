@@ -7580,3 +7580,5 @@ Service/NewContactCard.php,,Service,,,,,Integrations
 Service/JsonLd/JsonLdPaginationTerms.php,,Service,,,,,Core
 Service/BulkJob/BulkJobSchemaVersions.php,,Service,,,,,Core
 Service/BulkJob/BulkJobReversalWindow.php,,Service,,,,,Core
+Service/Deferral/DeferredCauseSegments.php,,Service,,,,,Core
+Service/Deferral/DeferredEntryLog.php,,Service,,,,,Core
