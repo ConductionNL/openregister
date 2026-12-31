@@ -2032,3 +2032,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T08:36:14Z cb-5 run-end 46m reason:other: review queue emptied, one coverage slice built and PR opened, then time used stories:ConductionNL/shillinq#5113
 - 2026-12-31T08:37:13Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T09:12:47Z cb-1 end openregister#22273 and #22274: three coverage slices opened (PRs 23037, 23038, 23044), seven reviews approved
+- 2026-12-31T09:12:47Z cb-1 run-end 38m reason:other: two review posts were refused by the safety check stories:ConductionNL/openregister#22273,ConductionNL/openregister#22274
