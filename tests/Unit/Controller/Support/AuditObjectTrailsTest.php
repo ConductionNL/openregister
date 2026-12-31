@@ -39,6 +39,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TrailPageOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Support\NameList::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AuditHistoryObject::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AuditLookupFailure::class)]

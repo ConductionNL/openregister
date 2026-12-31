@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\DatabaseSourceResponses::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDomain::class)]
