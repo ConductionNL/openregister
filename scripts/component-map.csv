@@ -7577,3 +7577,4 @@ Controller/Support/SupportDiagnosticsControllerServices.php,,Controller,,,,,Plat
 Controller/Support/SupportLogControllerServices.php,,Controller,,,,,Platform
 Service/BugReport/,,Service,,,,,Platform
 Service/NewContactCard.php,,Service,,,,,Integrations
+Service/JsonLd/JsonLdPaginationTerms.php,,Service,,,,,Core
