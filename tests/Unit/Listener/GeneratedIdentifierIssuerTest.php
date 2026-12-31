@@ -28,6 +28,7 @@ use OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations;
 use OCA\OpenRegister\Listener\GeneratedIdentifierIssuer;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,6 +38,10 @@ use RuntimeException;
  * The issuer fills an empty declared property, keeps a supplied one and refuses a create it cannot number.
  */
 #[CoversMethod(\OCA\OpenRegister\Listener\GeneratedIdentifierIssuer::class, 'fill')]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations::class)]
 class GeneratedIdentifierIssuerTest extends TestCase {
 
 	/**

@@ -38,11 +38,10 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Service\GenericActionAuthService
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Service\GenericActionAuthService::class)]
 class ActionAuthEveryoneTest extends TestCase {
 
 	/**

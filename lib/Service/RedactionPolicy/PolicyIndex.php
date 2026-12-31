@@ -99,7 +99,7 @@ final class PolicyIndex {
 	 *
 	 * @return TermRule|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.3
+	 * @spec openspec/specs/redaction-policy/spec.md
 	 */
 	public function find(string $uuid): ?TermRule {
 		foreach ($this->byList as $rules) {

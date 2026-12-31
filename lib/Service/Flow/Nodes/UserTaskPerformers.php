@@ -105,16 +105,8 @@ class UserTaskPerformers {
 	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function refuseIfNobodyHoldsThem(array $config): void {
-		if ($this->principals === null) {
-			return;
-		}
-
-		$named = $this->config->performers(config: $config);
+		$named = $this->namedWithoutHolders(config: $config);
 		if ($named === []) {
-			return;
-		}
-
-		if ($this->principals->resolveAll(references: $named) !== []) {
 			return;
 		}
 
@@ -128,6 +120,26 @@ class UserTaskPerformers {
 		);
 
 	}//end refuseIfNobodyHoldsThem()
+
+	/**
+	 * The performers the step names when nobody currently holds any of them, otherwise an empty list.
+	 *
+	 * @param array<string, mixed> $config The node configuration.
+	 *
+	 * @return array The named performers that nobody holds.
+	 */
+	private function namedWithoutHolders(array $config): array {
+		if ($this->principals === null) {
+			return [];
+		}
+
+		$named = $this->config->performers(config: $config);
+		if ($named === [] || $this->principals->resolveAll(references: $named) !== []) {
+			return [];
+		}
+
+		return $named;
+	}//end namedWithoutHolders()
 
 	/**
 	 * Which named performers do not exist and which exist with nobody in them.

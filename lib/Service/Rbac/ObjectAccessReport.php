@@ -95,14 +95,7 @@ class ObjectAccessReport implements ObjectAccessReportInterface {
 	 * @return array<string, mixed> The access set.
 	 */
 	private function setIn(ObjectEntity $object, ReportedPlace $place): array {
-		$set = $this->holders->holders(
-			blocks: [
-				'object' => $object->getAuthorization(),
-				'schema' => $place->schema?->getAuthorization(),
-				'register' => $place->register?->getAuthorization(),
-			],
-			roleDefinitions: $this->roleDefinitionsOf(register: $place->register)
-		);
+		$set = $this->holdersIn(object: $object, place: $place);
 
 		return [
 			'object' => $object->getUuid(),
@@ -114,6 +107,25 @@ class ObjectAccessReport implements ObjectAccessReportInterface {
 			'denyEnforcement' => $this->enforcement->current(),
 		];
 	}//end setIn()
+
+	/**
+	 * The holders and denials of one object, read from its own, its schema's and its register's authorization.
+	 *
+	 * @param ObjectEntity  $object The object.
+	 * @param ReportedPlace $place  Its register and schema, either possibly unresolved.
+	 *
+	 * @return array<string, mixed> The holder set, with `holders` and `denied`.
+	 */
+	private function holdersIn(ObjectEntity $object, ReportedPlace $place): array {
+		return $this->holders->holders(
+			blocks: [
+				'object' => $object->getAuthorization(),
+				'schema' => $place->schema?->getAuthorization(),
+				'register' => $place->register?->getAuthorization(),
+			],
+			roleDefinitions: $this->roleDefinitionsOf(register: $place->register)
+		);
+	}//end holdersIn()
 
 	/**
 	 * How that set changed, and what it was at a named moment.

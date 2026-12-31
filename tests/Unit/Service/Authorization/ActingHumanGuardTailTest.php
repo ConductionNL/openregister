@@ -33,28 +33,29 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * With no session user, the token's owner is the principal a grant is looked up for.
- *
- * @covers \OCA\OpenRegister\Service\Authorization\ActingHumanGuard
- * @uses \OCA\OpenRegister\Db\DelegationGrant
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier
- * @uses \OCA\OpenRegister\Service\Audit\TokenContext
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity
- * @uses \OCA\OpenRegister\Service\Authorization\ActingHumanContext
- * @uses \OCA\OpenRegister\Service\Delegation\DelegationRequest
- * @uses \OCA\OpenRegister\Service\Delegation\DelegationResolver
- * @uses \OCA\OpenRegister\Service\Delegation\DelegationVerdict
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices
- * @uses \OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\ActingHumanGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DelegationGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TokenContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\ActingHumanContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationVerdict::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ActingHumanGuardTailTest extends TestCase {
 
 	/**

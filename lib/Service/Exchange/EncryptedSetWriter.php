@@ -57,19 +57,49 @@ class EncryptedSetWriter {
 	 * @throws RuntimeException When the output cannot be written.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) EncryptedSetHeader's named constructor and key checks are pure functions of their arguments.
 	 */
 	public function write($plain, $encrypted, string $key, EncryptedSetHeader $header): void {
+		self::assertKeyFitsHeader(key: $key, header: $header);
+
+		[$state, $streamHeader] = sodium_crypto_secretstream_xchacha20poly1305_init_push($key);
+		$this->put(stream: $encrypted, bytes: $header->bytes . $streamHeader);
+		$this->pushChunks(plain: $plain, encrypted: $encrypted, state: $state, additional: $header->bytes);
+	}//end write()
+
+	/**
+	 * Refuse a key that is not 32 bytes, or that is not the export key the header names.
+	 *
+	 * @param string             $key    The key.
+	 * @param EncryptedSetHeader $header The header naming how the key was made.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the key does not fit the header.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EncryptedSetHeader's key checks are pure functions of their arguments.
+	 */
+	private static function assertKeyFitsHeader(string $key, EncryptedSetHeader $header): void {
 		EncryptedSetHeader::assertKey(key: $key);
 		if ($header->usesKey() === true && $header->fields['keyFingerprint'] !== EncryptedSetHeader::fingerprint(key: $key)) {
 			throw new InvalidArgumentException('The header names another export key.');
 		}
+	}//end assertKeyFitsHeader()
 
-		[$state, $streamHeader] = sodium_crypto_secretstream_xchacha20poly1305_init_push($key);
-		$this->put(stream: $encrypted, bytes: $header->bytes . $streamHeader);
-
-		$additional = $header->bytes;
+	/**
+	 * Push the plaintext through the stream one chunk at a time, tagging the last chunk final.
+	 *
+	 * The first chunk carries the header as additional data, so the header cannot be swapped.
+	 *
+	 * @param resource $plain      The set in the clear, read to its end.
+	 * @param resource $encrypted  Where the encrypted chunks are written.
+	 * @param string   $state      The secretstream state from init_push.
+	 * @param string   $additional The additional data of the first chunk: the header bytes.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the output cannot be written.
+	 */
+	private function pushChunks($plain, $encrypted, string $state, string $additional): void {
 		$chunk = self::readChunk(stream: $plain);
 		do {
 			$next = self::readChunk(stream: $plain);
@@ -82,7 +112,7 @@ class EncryptedSetWriter {
 			$additional = '';
 			$chunk = $next;
 		} while ($tag !== SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL);
-	}//end write()
+	}//end pushChunks()
 
 	/**
 	 * Up to one chunk of plaintext, reading on through short reads; '' at the end.

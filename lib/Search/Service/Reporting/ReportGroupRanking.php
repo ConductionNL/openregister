@@ -55,6 +55,13 @@ final class ReportGroupRanking {
 	public const DIRECTIONS = ['asc', 'desc'];
 
 	/**
+	 * The ordering options with a fixed set of values, and those values.
+	 *
+	 * @var array<string, list<string>>
+	 */
+	private const CHOICES = ['orderBy' => self::ORDER_FIELDS, 'direction' => self::DIRECTIONS];
+
+	/**
 	 * The label of the rest row when the section names none.
 	 *
 	 * @var string
@@ -122,18 +129,31 @@ final class ReportGroupRanking {
 	 * @return string|null
 	 */
 	private static function choiceProblem(array $section): ?string {
-		foreach (['orderBy' => self::ORDER_FIELDS, 'direction' => self::DIRECTIONS] as $option => $allowed) {
-			if ($option === 'orderBy' && is_array($section['orderBy'] ?? null) === true) {
-				continue;
-			}
-
-			if (isset($section[$option]) === true && in_array(needle: $section[$option], haystack: $allowed, strict: true) === false) {
+		foreach (self::CHOICES as $option => $allowed) {
+			if (self::choiceIsAllowed(option: $option, value: ($section[$option] ?? null)) === false) {
 				return sprintf('`%s` MUST be one of: %s', $option, implode(', ', $allowed));
 			}
 		}
 
 		return null;
 	}//end choiceProblem()
+
+	/**
+	 * Whether one ordering option holds an allowed value. An absent option is
+	 * allowed, and so is an `orderBy` list, which is checked elsewhere.
+	 *
+	 * @param string $option The option name, a key of CHOICES.
+	 * @param mixed  $value  The option's value in the section.
+	 *
+	 * @return bool
+	 */
+	private static function choiceIsAllowed(string $option, mixed $value): bool {
+		if ($value === null || ($option === 'orderBy' && is_array($value) === true)) {
+			return true;
+		}
+
+		return in_array(needle: $value, haystack: self::CHOICES[$option], strict: true);
+	}//end choiceIsAllowed()
 
 	/**
 	 * What is wrong with `limit`, or null.
@@ -143,13 +163,23 @@ final class ReportGroupRanking {
 	 * @return string|null
 	 */
 	private static function limitProblem(array $section): ?string {
-		$limit = ($section['limit'] ?? null);
-		if ($limit !== null && (is_int($limit) === false || $limit < 1)) {
+		if (self::isValidLimit(limit: ($section['limit'] ?? null)) === false) {
 			return '`limit` MUST be a whole number of 1 or more';
 		}
 
 		return null;
 	}//end limitProblem()
+
+	/**
+	 * Whether `limit` is absent or a whole number of 1 or more.
+	 *
+	 * @param mixed $limit The section's `limit`.
+	 *
+	 * @return bool
+	 */
+	private static function isValidLimit(mixed $limit): bool {
+		return $limit === null || (is_int($limit) === true && $limit >= 1);
+	}//end isValidLimit()
 
 	/**
 	 * What is wrong with `other`, or null: it is a label or false, and an average has no rest row.
@@ -214,12 +244,23 @@ final class ReportGroupRanking {
 			return $other;
 		}
 
+		return self::defaultOtherLabel(section: $section);
+	}//end otherLabel()
+
+	/**
+	 * The default rest-row label, or null for an average, which has no rest row.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return string|null
+	 */
+	private static function defaultOtherLabel(array $section): ?string {
 		if (self::averages(section: $section) === true) {
 			return null;
 		}
 
 		return self::OTHER_LABEL;
-	}//end otherLabel()
+	}//end defaultOtherLabel()
 
 	/**
 	 * The groups sorted on the section's field and direction, ties by key, groups without a number last.

@@ -14,6 +14,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleCallerPermission;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\TransitionGate;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -73,4 +74,46 @@ final class LifecycleCallerPermissionTest extends TestCase
 		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $session);
 		$this->assertTrue($check->may(schema: new Schema(), object: new ObjectEntity(), action: 'update'));
 	}//end testAnonymousCallerAsksWithoutUid()
+
+	/**
+	 * A move without an `authorization` list, or with an empty one, is open to every caller without asking the handler.
+	 *
+	 * @return void
+	 */
+	public function testAMoveWithoutAnAuthorizationListIsOpen(): void {
+		$handler = $this->createMock(originalClassName: ObjectAccessInterface::class);
+		$handler->expects($this->never())->method('isTransitionAuthorized');
+		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $this->createMock(originalClassName: IUserSession::class));
+
+		$this->assertTrue($check->mayMove(spec: ['from' => ['open'], 'to' => 'closed'], schema: new Schema()));
+		$this->assertTrue($check->mayMove(spec: ['from' => ['open'], 'to' => 'closed', 'authorization' => []], schema: new Schema()));
+		$this->assertTrue($check->mayMove(spec: ['authorization' => 'hr'], schema: new Schema()));
+	}//end testAMoveWithoutAnAuthorizationListIsOpen()
+
+	/**
+	 * A move's `authorization` list is asked for the caller and the schema, and the handler's answer is returned.
+	 *
+	 * @return void
+	 */
+	public function testAMoveWithAnAuthorizationListAsksTheHandler(): void {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('teacher');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$schema  = new Schema();
+		$asked   = [];
+		$handler = $this->createMock(originalClassName: ObjectAccessInterface::class);
+		$handler->method('isTransitionAuthorized')->willReturnCallback(
+			static function (TransitionGate $gate, ?string $userId) use (&$asked, $schema): bool {
+				$asked[] = [$gate->authorizationList, $gate->schema === $schema, $userId];
+				return $gate->authorizationList === ['hr'];
+			}
+		);
+		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $session);
+
+		$this->assertTrue($check->mayMove(spec: ['authorization' => ['hr']], schema: $schema));
+		$this->assertFalse($check->mayMove(spec: ['authorization' => ['compliance-officers']], schema: $schema));
+		$this->assertSame([[['hr'], true, 'teacher'], [['compliance-officers'], true, 'teacher']], $asked);
+	}//end testAMoveWithAnAuthorizationListAsksTheHandler()
 }//end class

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRelationPaths;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRelationSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -48,9 +49,17 @@ final class ReportRelationPathsTest extends TestCase {
 	/** @var list<string> */
 	private array $unreadable = [];
 
+	/**
+	 * Schema ids by slug; a slug outside it is a schema the caller may not see.
+	 *
+	 * @var array<string, int>
+	 */
+	private array $schemaIds = ['case-types' => 13, 'people' => 14, 'addresses' => 15, 'elsewhere' => 99];
+
 	protected function setUp(): void {
 		$this->register = new Register();
 		$this->register->setId(4);
+		$this->register->setSchemas([12, 13, 14, 15]);
 		$this->source = new Schema();
 		$this->source->setId(12);
 		$this->source->setSlug('cases');
@@ -59,6 +68,9 @@ final class ReportRelationPathsTest extends TestCase {
 				'caseType' => ['type' => 'string', 'format' => 'uuid', '$ref' => '#/components/schemas/case-types'],
 				'person' => ['type' => 'string', '$ref' => 'people'],
 				'title' => ['type' => 'string'],
+				'tags' => ['type' => 'array', 'items' => ['type' => 'string', '$ref' => 'tags']],
+				'owner' => ['type' => 'string', '$ref' => 'elsewhere'],
+				'hidden' => ['type' => 'string', '$ref' => 'secret-types'],
 			]
 		);
 		$this->related = new Schema();
@@ -72,7 +84,12 @@ final class ReportRelationPathsTest extends TestCase {
 					return [$this->register, $this->source];
 				}
 
+				if (isset($this->schemaIds[$schemaRef]) === false) {
+					throw new DoesNotExistException('no schema '.$schemaRef);
+				}
+
 				$schema = new Schema();
+				$schema->setId($this->schemaIds[$schemaRef]);
 				$schema->setSlug($schemaRef);
 				return [$this->register, $schema];
 			}
@@ -272,5 +289,66 @@ final class ReportRelationPathsTest extends TestCase {
 			source: $source,
 			call: ['filter' => [], 'args' => ['later' => 'closedAt', 'earlier' => 'caseType.deadline', 'unit' => 'days']]
 		);
+	}
+
+	public function testARelatedSchemaTheCallerMayNotSeeCountsUnderUnknownAndTheRenderGoesOn(): void {
+		$this->objects['cases'] = [
+			self::object(uuid: 'r1', data: ['hidden' => 'h-1']),
+			self::object(uuid: 'r2', data: ['hidden' => null]),
+		];
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+
+		$result = $this->relationGroups()->groups(source: $source, call: ['section' => ['groupBy' => 'hidden.name'], 'filter' => []]);
+
+		self::assertSame([['key' => 'unknown', 'value' => 2]], $result);
+		self::assertCount(1, $this->reads, 'only the source is read; the hidden schema is never queried');
+	}
+
+	public function testARelatedSchemaInAnotherRegisterIsRefusedNamingTheRelation(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"owner" references a schema in another register');
+
+		$this->fill(rows: [['owner' => 'o-1']], fields: ['owner.name']);
+	}
+
+	public function testARelatedSchemaTheRegisterListsIsRead(): void {
+		$this->objects['people'] = [self::object(uuid: 'p-1', data: ['name' => 'Ann'])];
+
+		$filled = $this->fill(rows: [['person' => 'p-1']], fields: ['person.name']);
+
+		self::assertSame('Ann', $filled[0]['person.name']);
+	}
+
+	public function testANestedRelatedFieldIsRefusedBeforeAnythingIsRead(): void {
+		try {
+			$this->fill(rows: [['person' => 'p-1']], fields: ['person.address.city']);
+			self::fail('a nested path is refused');
+		} catch (InvalidArgumentException $e) {
+			self::assertStringContainsString('"person.address.city" reads a nested field', $e->getMessage());
+		}
+
+		self::assertSame([], $this->reads);
+	}
+
+	public function testMetadataOfTheRelatedObjectIsNotANestedPath(): void {
+		$this->objects['people'] = [['@self' => ['uuid' => 'p-1', 'created' => '2026-01-01']]];
+
+		$filled = $this->fill(rows: [['person' => 'p-1']], fields: ['person.@self.created']);
+
+		self::assertSame('2026-01-01', $filled[0]['person.@self.created']);
+	}
+
+	public function testAOneToManyRelationIsRefusedNamingTheLimit(): void {
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+		$this->objects['cases'] = [self::object(uuid: 'r1', data: ['tags' => ['t-1', 't-2']])];
+
+		try {
+			$this->relationGroups()->groups(source: $source, call: ['section' => ['groupBy' => 'tags.name'], 'filter' => []]);
+			self::fail('a one-to-many relation is refused');
+		} catch (InvalidArgumentException $e) {
+			self::assertStringContainsString('"tags" is a one-to-many relation', $e->getMessage());
+		}
+
+		self::assertCount(1, $this->reads, 'the related schema is never read');
 	}
 }

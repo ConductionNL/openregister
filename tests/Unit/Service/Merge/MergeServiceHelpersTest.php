@@ -35,34 +35,41 @@ use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
 use OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Merge\MergeService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\MergeInstruction
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses   \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Service\SchemaProperty
- * @uses   \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Service\CauseFrame
- * @uses   \OCA\OpenRegister\Service\Merge\MergePair
- * @uses   \OCA\OpenRegister\Service\Merge\MergeReportingServices
- * @uses   \OCA\OpenRegister\Service\Merge\MergeRun
- * @uses   \OCA\OpenRegister\Service\Merge\MergeSurvivorshipServices
- * @uses   \OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan
- * @uses   \OCA\OpenRegister\Service\Merge\ReferenceRelinker
- * @uses   \OCA\OpenRegister\Service\Survivorship\SourceRecordResolver
- * @uses   \OCA\OpenRegister\Service\WriteCause
- */
+#[CoversClass(\OCA\OpenRegister\Service\Merge\MergeService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MergeInstruction::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\MergePair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\MergeReportingServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\MergeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\MergeSurvivorshipServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\ReferenceRelinker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SourceRecordResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\TrustTierResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Survivorship\SourceSchemaIds::class)]
 final class MergeServiceHelpersTest extends TestCase {
 
 	private ObjectService&MockObject $objectService;

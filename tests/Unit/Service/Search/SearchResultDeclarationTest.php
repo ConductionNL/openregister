@@ -59,6 +59,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 class SearchResultDeclarationTest extends TestCase {
 
 	/**
@@ -160,8 +162,8 @@ class SearchResultDeclarationTest extends TestCase {
 		self::assertSame([], SearchResultDeclaration::faults(['titleProperty' => 'identifier', 'orderDateProperty' => 'receivedAt'], $properties));
 		self::assertSame(
 			[
-				'x-openregister-search-result.sublineProperty ""onderwerp"" is not a property of this schema.',
-				'x-openregister-search-result.orderDateProperty "12" is not a property of this schema.',
+				'x-openregister-search-result.sublineProperty "onderwerp" is not a property of this schema.',
+				'x-openregister-search-result.orderDateProperty 12 is not a property of this schema.',
 			],
 			SearchResultDeclaration::faults(['titleProperty' => 'identifier', 'sublineProperty' => 'onderwerp', 'orderDateProperty' => 12], $properties)
 		);

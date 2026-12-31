@@ -119,39 +119,44 @@ final class TransitionEngineParts {
 		$this->permission = new LifecycleCallerPermission(permissionHandler: $services->permissionHandler, userSession: $platform->userSession);
 		$this->words      = new LifecycleActionWords(l10nFactory: $platform->l10nFactory);
 		$this->inputs     = new TransitionInputs();
-		$this->announcer  = new TransitionAnnouncer(
-			eventDispatcher: $dispatch->eventDispatcher,
+		$this->announcer  = self::announcer(services: $services);
+
+		$announce = $this->announcer->announce(...);
+		$modes = new TransitionEngineModes(
+			services: $services,
+			inputs: $this->inputs,
+			save: $this->save,
+			permission: $this->permission,
+			announce: $announce,
+			loadSchema: $loadSchema
+		);
+		$this->providerMode = $modes->providerMode;
+		$this->graphMode    = $modes->graphMode;
+	}//end __construct()
+
+	/**
+	 * The announcer of transitions, over the engine's event dispatch and event scope.
+	 *
+	 * @param TransitionEngineServices $services The subjects, the dispatch and the platform.
+	 *
+	 * @return TransitionAnnouncer The announcer.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function announcer(TransitionEngineServices $services): TransitionAnnouncer {
+		$platform = $services->platform;
+
+		return new TransitionAnnouncer(
+			eventDispatcher: $services->dispatch->eventDispatcher,
 			userSession: $platform->userSession,
-			writeBoundary: $dispatch->writeBoundary,
+			writeBoundary: $services->dispatch->writeBoundary,
 			scope: new TransitionEventScope(
-				registerMapper: $subjects->catalog->registers(),
-				schemaMapper: $subjects->catalog->schemas(),
+				registerMapper: $services->subjects->catalog->registers(),
+				schemaMapper: $services->subjects->catalog->schemas(),
 				appConfig: $platform->appConfig,
 				logger: $platform->logger
 			),
 			logger: $platform->logger
 		);
-
-		$announce = $this->announcer->announce(...);
-		$this->providerMode = new LifecycleProviderMode(
-			move: new LifecycleProviderMove(
-				registry: $dispatch->providerRegistry,
-				objectService: $subjects->objectService,
-				userSession: $platform->userSession,
-				logger: $platform->logger
-			),
-			inputs: $this->inputs,
-			announce: $announce
-		);
-		$this->graphMode    = new LifecycleGraphMode(
-			candidates: new LifecycleGraphCandidates(
-				objectService: $subjects->objectService,
-				permission: $this->permission,
-				loadSchema: $loadSchema(...)
-			),
-			inputs: $this->inputs,
-			save: $this->save,
-			announce: $announce
-		);
-	}//end __construct()
+	}//end announcer()
 }//end class

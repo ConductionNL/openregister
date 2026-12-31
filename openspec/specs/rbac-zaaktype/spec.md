@@ -23,17 +23,23 @@ Each schema in a register MUST support an authorization policy that defines whic
 - THEN the system MUST return HTTP 403 Forbidden
 
 #### Scenario: Define full access for a group
-@e2e exclude an authorisation rule (read,write,delete grant lets a group member create, update and delete) with no screen of its own; asserted by PHPUnit
-- GIVEN schema `vergunningen` with group `vth-behandelaars` granted `read,write,delete`
-- WHEN a user in `vth-behandelaars` creates, updates, or deletes a vergunning object
+@e2e exclude an authorisation rule (a group named on all four verbs lets a member create, read, update and delete) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAGroupNamedOnEveryVerbMayUseAllFour
+- GIVEN schema `vergunningen` with an authorization block that names group `vth-behandelaars` on `create`, `read`, `update` and `delete`
+- WHEN a user in `vth-behandelaars` creates, reads, updates, or deletes a vergunning object
 - THEN all operations MUST succeed
 
 #### Scenario: Deny access to unauthorized users
-@e2e exclude an authorisation rule (403 on any CRUD and schema hidden from listing for a user outside the authorised group) with no screen of its own; asserted by PHPUnit
+@e2e exclude an authorisation rule (a user outside the authorised group is refused on every CRUD verb) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerRbacTest::testTheRestrictedSchemaRefusesAUserOutsideTheGroup and phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAUserOutsideTheGroupIsRefusedOnEveryVerbWithTheSameMessage
 - GIVEN schema `bezwaarschriften` with only `juridisch-team` authorized
 - WHEN a user NOT in `juridisch-team` attempts any CRUD operation on bezwaarschriften
 - THEN the system MUST return HTTP 403 Forbidden
-- AND the schema MUST NOT appear in the user's schema listing
+
+#### Scenario: Schema metadata stays readable to a user outside the group
+@e2e exclude a deliberate openness (SchemasController leaves reading schema metadata open for frontends and puts only object data behind PermissionHandler) with no screen of its own; the refusal that does apply is asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAUserOutsideTheGroupIsRefusedOnEveryVerbWithTheSameMessage
+- GIVEN schema `bezwaarschriften` with only `juridisch-team` authorized
+- WHEN a user NOT in `juridisch-team` lists or reads the schema
+- THEN the schema's definition MUST still be returned, because the authorization block governs the objects of the schema and not its definition
+- AND the same user MUST get HTTP 403 Forbidden on every CRUD operation on its objects
 
 ### Requirement: Authorization policies MUST support user-level overrides
 Individual users MUST be grantable permissions independent of group membership for delegation scenarios.
@@ -109,19 +115,19 @@ Each schema in a register MUST support an authorization policy that defines whic
 - **THEN** the system MUST return HTTP 403 Forbidden
 
 #### Scenario: Define full CRUD access for a group on a zaaktype
-@e2e exclude an authorisation rule (PermissionHandler::hasPermission true for every CRUD action of a fully authorised group) with no screen of its own; asserted by PHPUnit
+@e2e exclude an authorisation rule (PermissionHandler::hasPermission true for every CRUD action of a fully authorised group) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAGroupNamedOnEveryVerbMayUseAllFour
 - **GIVEN** schema `vergunningen` with authorization: `{ "read": ["vth-behandelaars"], "create": ["vth-behandelaars"], "update": ["vth-behandelaars"], "delete": ["vth-behandelaars"] }`
 - **WHEN** a user in `vth-behandelaars` creates, reads, updates, or deletes a vergunning object
 - **THEN** all operations MUST succeed
 - **AND** `PermissionHandler::hasPermission()` MUST return `true` for each action
 
 #### Scenario: Deny access to unauthorized users for a zaaktype
-@e2e exclude an authorisation rule (PermissionHandler::checkPermission throws and RBAC-filtered schema listing omits the schema) with no screen of its own; asserted by PHPUnit
+@e2e exclude an authorisation rule (PermissionHandler::checkPermission throws "does not have permission" on every CRUD verb for a user outside the group) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAUserOutsideTheGroupIsRefusedOnEveryVerbWithTheSameMessage
 - **GIVEN** schema `bezwaarschriften` with only `juridisch-team` authorized for all CRUD operations
 - **WHEN** a user NOT in `juridisch-team` attempts any CRUD operation on bezwaarschriften
 - **THEN** the system MUST return HTTP 403 Forbidden
 - **AND** `PermissionHandler::checkPermission()` MUST throw an Exception with message containing "does not have permission"
-- **AND** the schema MUST NOT appear in the user's schema listing when using RBAC-filtered queries
+- **AND** the schema's definition stays readable, as in "Schema metadata stays readable to a user outside the group"
 
 #### Scenario: Separate read and write permissions per zaaktype
 @e2e exclude an authorisation rule (create allowed but update 403 when create and update name different groups) with no screen of its own; asserted by PHPUnit

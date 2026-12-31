@@ -46,8 +46,6 @@ use Psr\Log\LoggerInterface;
  * filter on a property by that name, which answers `1 = 0`: an empty page with
  * no explanation. So every assertion here is about what LEAVES the query and
  * what replaces it.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\SearchQueryHandler
  */
 class SearchQueryHandlerPersonalLensesTest extends TestCase {
 

@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Webhook;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * A payload passes when every filter matches; a disabled webhook or a failed filter is a skip with its reason.
  */
 #[CoversClass(WebhookPayloadFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 final class WebhookPayloadFilterTest extends TestCase {
 
 	/**

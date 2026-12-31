@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRecordRef::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRegisterLookupAccess::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRegisterLookupSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 final class ExternalRegisterLookupTest extends TestCase {
 
 	private const CONFIG = ['source' => 'bag', 'find' => '/adressen/{key}'];

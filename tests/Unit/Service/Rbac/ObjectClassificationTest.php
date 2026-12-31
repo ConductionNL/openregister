@@ -23,6 +23,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectClassification::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassifiedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ObjectClassificationTest extends TestCase {
 
 	/**

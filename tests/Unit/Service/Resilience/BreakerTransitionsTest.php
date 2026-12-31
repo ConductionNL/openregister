@@ -34,22 +34,25 @@ use OCA\OpenRegister\Service\Resilience\BreakerReporting;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 require_once __DIR__ . '/FakeMemcache.php';
 
-/**
- * @covers \OCA\OpenRegister\Service\Resilience\CircuitBreaker
- * @covers \OCA\OpenRegister\Service\Resilience\BreakerRegistry
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
- */
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\CircuitBreaker::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\BreakerRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerTrip::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackends::class)]
 class BreakerTransitionsTest extends TestCase {
 
 	private FakeMemcache $cache;

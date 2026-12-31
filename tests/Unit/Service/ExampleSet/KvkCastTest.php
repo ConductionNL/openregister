@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -32,6 +32,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
@@ -94,6 +95,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEntryCompleteness::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEventIcs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedShape::class)]
 class KvkCastTest extends ExampleSetTestCase {
 
 	/**
@@ -200,7 +204,7 @@ class KvkCastTest extends ExampleSetTestCase {
 		foreach ($plan['cast']['people'] as $key => $person) {
 			$this->assertStringEndsWith('.example', $person['email'], $key);
 			if (isset($person['bsn']) === true) {
-				$this->assertTrue(ExampleSetPeople::passesElevenTest(bsn: $person['bsn']), $key.' '.$person['bsn']);
+				$this->assertTrue(ExampleSetPeopleRefusals::passesElevenTest(bsn: $person['bsn']), $key.' '.$person['bsn']);
 				$this->assertStringStartsWith('999997', $person['bsn'], $key);
 			}
 		}

@@ -133,10 +133,8 @@ class DeclaredProviderLoader {
 		}
 
 		$outcomes     = $this->validateAll(appId: $appId, providers: $providers);
-		$declarations = [];
-		foreach ($this->ownEntries(appId: $appId, providers: $providers) as $key => $entry) {
-			$declarations[$key] = ['app' => $appId, 'entry' => $entry] + $outcomes[$key];
-		}
+		$entries      = $this->ownEntries(appId: $appId, providers: $providers);
+		$declarations = array_replace_recursive($this->tagged(appId: $appId, entries: $entries), array_intersect_key($outcomes, $entries));
 
 		$fileError = $this->firstError(outcomes: $outcomes);
 		if ($fileError === '') {
@@ -146,6 +144,18 @@ class DeclaredProviderLoader {
 		$this->logger->warning('[DeclaredProviderLoader] declaration of app "' . $appId . '" admits nothing: ' . $fileError);
 		return $this->poisoned(declarations: $declarations);
 	}//end loadApp()
+
+	/**
+	 * Each entry of an app next to the app that declares it, keyed like the entries.
+	 *
+	 * @param string                                 $appId   The app.
+	 * @param array<array-key, array<string, mixed>> $entries The app's own entries.
+	 *
+	 * @return array<array-key, array{app: string, entry: array<string, mixed>}>
+	 */
+	private function tagged(string $appId, array $entries): array {
+		return array_map(static fn (array $entry): array => ['app' => $appId, 'entry' => $entry], $entries);
+	}//end tagged()
 
 	/**
 	 * The validation outcome of every entry an app declares, keyed like the entries.

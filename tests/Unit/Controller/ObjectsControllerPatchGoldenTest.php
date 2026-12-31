@@ -132,6 +132,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\MalformedJsonBody::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RawRequestBody::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
 class ObjectsControllerPatchGoldenTest extends TestCase {
 	use AdminFollowsGroups;
 

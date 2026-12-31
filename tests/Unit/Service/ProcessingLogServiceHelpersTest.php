@@ -17,13 +17,14 @@ use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
 use OCA\OpenRegister\Service\ProcessingLogLookups;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ProcessingLogService
- * @uses   \OCA\OpenRegister\Db\ProcessingLogReadScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\ProcessingLogService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProcessingLogLookups::class)]
 final class ProcessingLogServiceHelpersTest extends TestCase {
 
 	/**

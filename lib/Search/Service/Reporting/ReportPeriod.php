@@ -168,9 +168,7 @@ final class ReportPeriod {
 	 */
 	public function previousPeriod(): self {
 		if ($this->isHours() === true) {
-			$start = new DateTimeImmutable((string)$this->fromMoment);
-			$hours = (int)(((new DateTimeImmutable((string)$this->toMoment))->getTimestamp() - $start->getTimestamp()) / 3600);
-			return self::lastHours(end: $start, hours: $hours);
+			return $this->previousHours();
 		}
 
 		$start = new DateTimeImmutable($this->from);
@@ -182,13 +180,37 @@ final class ReportPeriod {
 			return new self(from: $first->format('Y-m-d'), to: $start->modify('-1 day')->format('Y-m-d'));
 		}
 
+		return self::previousDays(start: $start, end: $end);
+	}//end previousPeriod()
+
+	/**
+	 * The same number of hours just before a period of hours.
+	 *
+	 * @return self
+	 */
+	private function previousHours(): self {
+		$start = new DateTimeImmutable((string)$this->fromMoment);
+		$hours = (int)(((new DateTimeImmutable((string)$this->toMoment))->getTimestamp() - $start->getTimestamp()) / 3600);
+
+		return self::lastHours(end: $start, hours: $hours);
+	}//end previousHours()
+
+	/**
+	 * The same number of days just before a period of days.
+	 *
+	 * @param DateTimeImmutable $start The first day of the period.
+	 * @param DateTimeImmutable $end   The last day of the period.
+	 *
+	 * @return self
+	 */
+	private static function previousDays(DateTimeImmutable $start, DateTimeImmutable $end): self {
 		$days = ((int)$start->diff($end)->days + 1);
 
 		return new self(
 			from: $start->modify(sprintf('-%d days', $days))->format('Y-m-d'),
 			to: $start->modify('-1 day')->format('Y-m-d')
 		);
-	}//end previousPeriod()
+	}//end previousDays()
 
 	/**
 	 * This period and the same days in the years before it, oldest first.

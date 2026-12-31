@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
 use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
+use OCA\OpenRegister\Service\Webhook\WebhookAttemptRunner;
 use OCA\OpenRegister\Service\Webhook\WebhookDeliveryQueue;
 use OCA\OpenRegister\Service\Webhook\WebhookInterception;
 use OCA\OpenRegister\Service\Webhook\WebhookInterceptionMatcher;
@@ -66,7 +67,7 @@ use RuntimeException;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Webhook delivery requires mapping, formatting, and logging dependencies
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
-class WebhookService {
+class WebhookService implements WebhookServiceInterface {
 
 	/**
 	 * HTTP client
@@ -220,6 +221,7 @@ class WebhookService {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-request-interception-must-support-pre-event-webhooks
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	public function dispatchEvent(
 		string|Event|null $eventName = null,
 		array|string|null $payload = null,
@@ -265,6 +267,7 @@ class WebhookService {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
 	 */
+	#[\Override]
 	public function hasWebhooksFor(string $eventName): bool {
 		return $this->webhooksForEvent(eventName: $eventName) !== [];
 	}//end hasWebhooksFor()
@@ -380,7 +383,7 @@ class WebhookService {
 	 *
 	 * @return bool True to queue no job; always false for an administrator's webhook.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) OwnedWebhookView is a stateless helper over its arguments; there is nothing to inject.
 	 */
@@ -453,35 +456,21 @@ class WebhookService {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	public function deliverWebhook(WebhookDelivery $delivery): bool {
 		$delivery = $this->sendableDelivery(delivery: $delivery);
 		if ($delivery === null) {
 			return false;
 		}
 
-		$webhookPayload = $this->payloadBuilder()->build(delivery: $delivery);
-		$attempt = $this->startAttempt(delivery: $delivery, webhookPayload: $webhookPayload);
-		$recorder = $this->deliveryRecorder();
-
-		$breaker    = $this->receiverBreaker();
-		$breakerKey = $breaker->key(webhook: $delivery->webhook);
-		$refusal    = $breaker->refusal(key: $breakerKey);
-		if ($refusal !== null) {
-			return $breaker->defer(delivery: $attempt, refusal: $refusal);
-		}
-
-		try {
-			$response = $this->timedRequest(delivery: $delivery, payload: $webhookPayload, log: $attempt->log);
-			$breaker->count(key: $breakerKey, statusCode: (int) $response['status_code']);
-			return $recorder->recordResponse(delivery: $attempt, response: $response);
-		} catch (RequestException | ConnectException $e) {
-			// A ConnectException is not a RequestException in Guzzle 7, but a failed delivery all the
-			// same: counted as the receiver's failure and retried while the webhook has retries left.
-			$breaker->count(key: $breakerKey, statusCode: self::failureStatus(exception: $e));
-			return $recorder->recordRequestFailure(delivery: $attempt, exception: $e);
-		} catch (\Exception $e) {
-			return $recorder->recordUnexpectedFailure(delivery: $attempt, exception: $e);
-		}
+		$payload = $this->payloadBuilder()->build(delivery: $delivery);
+		$attempt = $this->startAttempt(delivery: $delivery, webhookPayload: $payload);
+		$send    = fn (): array => $this->timedRequest(delivery: $delivery, payload: $payload, log: $attempt->log);
+		return (new WebhookAttemptRunner(
+			recorder: $this->deliveryRecorder(),
+			breaker: $this->receiverBreaker(),
+			failureStatus: self::failureStatus(...)
+		))->run(attempt: $attempt, send: $send);
 	}//end deliverWebhook()
 
 	/**
@@ -554,11 +543,8 @@ class WebhookService {
 	private function timedRequest(WebhookDelivery $delivery, array $payload, WebhookLog $log): array {
 		$started = hrtime(true);
 		try {
-			$sender = new WebhookRequestSender(
-				client: $this->client,
-				guard: $this->urlGuard(),
-				capBody: fn (string $body): string => $this->deliveryRecorder()->capResponseBody(body: $body)
-			);
+			$cap    = $this->deliveryRecorder()->capResponseBody(...);
+			$sender = new WebhookRequestSender(client: $this->client, guard: $this->urlGuard(), capBody: $cap);
 			return $sender->send(
 				delivery: $delivery,
 				payload: $payload,
@@ -581,7 +567,7 @@ class WebhookService {
 	 *
 	 * @return WebhookDelivery|null The delivery to send, or null.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
 	private function ownerView(WebhookDelivery $delivery): ?WebhookDelivery {
 		if (trim((string)$delivery->webhook->getOwner()) === '') {
@@ -593,12 +579,7 @@ class WebhookService {
 			return null;
 		}
 
-		return new WebhookDelivery(
-			webhook: $delivery->webhook,
-			event: $event,
-			attempt: $delivery->attempt,
-			timeoutCapSeconds: $delivery->timeoutCapSeconds
-		);
+		return $delivery->withEvent(event: $event);
 	}//end ownerView()
 
 	/**
@@ -611,6 +592,7 @@ class WebhookService {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	public function previewPayload(Webhook $webhook, WebhookEvent $event): array {
 		return $this->payloadBuilder()->preview(webhook: $webhook, event: $event);
 	}//end previewPayload()
@@ -644,6 +626,7 @@ class WebhookService {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
 	 */
+	#[\Override]
 	public function interceptRequest(IRequest $request, string $eventType): array {
 		return $this->interception()->interceptRequest(request: $request, eventType: $eventType);
 	}//end interceptRequest()

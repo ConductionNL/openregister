@@ -95,19 +95,9 @@ class CacheHandler {
 		$sessionKey = self::SESSION_KEY_PREFIX . $orgUuid;
 
 		// Step 3: Check if configurations are cached in session.
-		$cachedData = $this->session->get($sessionKey);
-		if (is_string($cachedData) === true) {
-			// SEC-SVC-10: restrict unserialize to the expected entity/value
-			// classes so a tampered session blob cannot instantiate arbitrary
-			// objects (PHP object injection).
-			// NOSEMGREP: php.lang.security.unserialize-use.unserialize-use -- Only Configuration and DateTime may load; only a Configuration list is used.
-			$cached = unserialize(
-				$cachedData,
-				['allowed_classes' => [Configuration::class, \DateTime::class]]
-			);
-			if ($this->isConfigurationList(value: $cached) === true) {
-				return $cached;
-			}
+		$cached = $this->sessionConfigurations(sessionKey: $sessionKey);
+		if ($cached !== null) {
+			return $cached;
 		}
 
 		// Step 4: Not cached - fetch configurations from database.
@@ -119,6 +109,31 @@ class CacheHandler {
 		// Step 6: Return fetched configurations.
 		return $configurations;
 	}//end getConfigurationsForActiveOrganisation()
+
+	/**
+	 * The configurations cached in the session under a key, or null when none is cached or the blob is not a list of them.
+	 *
+	 * @param string $sessionKey The session key of the active organisation.
+	 *
+	 * @return Configuration[]|null
+	 */
+	private function sessionConfigurations(string $sessionKey): ?array {
+		$cachedData = $this->session->get($sessionKey);
+		if (is_string($cachedData) === false) {
+			return null;
+		}
+
+		// SEC-SVC-10: restrict unserialize to the expected entity/value
+		// classes so a tampered session blob cannot instantiate arbitrary
+		// objects (PHP object injection).
+		// NOSEMGREP: php.lang.security.unserialize-use.unserialize-use -- Only Configuration and DateTime may load; only a Configuration list is used.
+		$cached = unserialize(
+			$cachedData,
+			['allowed_classes' => [Configuration::class, \DateTime::class]]
+		);
+
+		return ($this->isConfigurationList(value: $cached) === true) ? $cached : null;
+	}//end sessionConfigurations()
 
 	/**
 	 * Whether a value read back from the session is a list of configurations.

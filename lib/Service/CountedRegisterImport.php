@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 /**
  * Runs a re-import under the decision and counts registers and schemas.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 class CountedRegisterImport {
 
@@ -59,7 +59,7 @@ class CountedRegisterImport {
 	 *
 	 * @return array<string, mixed> The reimport() result.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function runCall(RegisterImportDocument $document, RegisterImportCall $call): array {
 		return $this->counted(

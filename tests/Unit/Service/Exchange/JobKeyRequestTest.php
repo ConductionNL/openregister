@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Exchange\JobKeyRequest
  * @uses   \OCA\OpenRegister\Service\Exchange\BrokeredKeyRecord
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class JobKeyRequestTest extends TestCase {
 

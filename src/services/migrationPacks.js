@@ -1,4 +1,4 @@
-/**
+/*!
  * Migration packs over `/api/migration-packs`: list, read, save, delete,
  * import, export and the sample-row preview.
  *
@@ -11,6 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
+
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'

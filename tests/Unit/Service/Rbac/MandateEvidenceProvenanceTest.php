@@ -59,6 +59,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 final class MandateEvidenceProvenanceTest extends TestCase {
 
 	/**

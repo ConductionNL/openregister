@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * result; Configuration renders them (titles with fallbacks, the icon through its
  * MDI renderer) and binds its answer in its own bindings.
  *
- * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md
  */
 interface RegisterSchemaLabelsInterface {
 
@@ -37,7 +37,7 @@ interface RegisterSchemaLabelsInterface {
 	 *
 	 * @return string The title.
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function resolveRegisterName(int $registerId): string;
 
@@ -48,7 +48,7 @@ interface RegisterSchemaLabelsInterface {
 	 *
 	 * @return string The title.
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function resolveSchemaName(int $schemaId): string;
 
@@ -59,7 +59,7 @@ interface RegisterSchemaLabelsInterface {
 	 *
 	 * @return string|null The icon URL.
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function resolveMdiIconUrl(int $schemaId): ?string;
 }//end interface

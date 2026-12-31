@@ -38,6 +38,7 @@ use RuntimeException;
  */
 #[CoversClass(WebhookDeliveryQueue::class)]
 #[UsesClass(WebhookEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 final class WebhookDeliveryQueueTest extends TestCase {
 
 	/**

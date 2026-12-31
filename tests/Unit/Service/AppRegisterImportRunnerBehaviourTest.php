@@ -27,16 +27,16 @@ use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\AppRegisterImportRunner;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\AppRegisterImportRunner
- * @uses   \OCA\OpenRegister\Service\RegisterImportRoute
- */
+#[CoversClass(\OCA\OpenRegister\Service\AppRegisterImportRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterImportRoute::class)]
 class AppRegisterImportRunnerBehaviourTest extends TestCase
 {
     private const SETTINGS = 'OCA\\Demo\\Service\\SettingsService';

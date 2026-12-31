@@ -101,16 +101,26 @@ final class SchemaMigrationActions {
 			return $registerId;
 		}
 
+		return $this->preview(request: new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan));
+	}//end previewMigration()
+
+	/**
+	 * The dry-run result of a migration on a sample of objects, with the plan's rename warnings.
+	 *
+	 * @param MigrationRequest $request The schema, register and plan.
+	 *
+	 * @return JSONResponse The sample results and the warnings.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	private function preview(MigrationRequest $request): JSONResponse {
 		return new JSONResponse(
 			[
-				'results' => $this->domain->migrationService->previewSample(
-					request: new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan),
-					sampleSize: $this->input->sampleSize()
-				),
-				'warnings' => $this->renameWarnings(plan: $plan),
+				'results' => $this->domain->migrationService->previewSample(request: $request, sampleSize: $this->input->sampleSize()),
+				'warnings' => $this->renameWarnings(plan: $request->plan),
 			]
 		);
-	}//end previewMigration()
+	}//end preview()
 
 	/**
 	 * Start a migration run for a schema.
@@ -132,19 +142,34 @@ final class SchemaMigrationActions {
 			return $registerId;
 		}
 
+		$run = $this->start(
+			request: new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan, options: $this->input->options())
+		);
+		if ($run instanceof JSONResponse) {
+			return $run;
+		}
+
+		return $this->enqueued(run: $run);
+	}//end migrate()
+
+	/**
+	 * Start a migration run, or the refusal: 422 for an invalid plan, 409 while another run holds the schema.
+	 *
+	 * @param MigrationRequest $request The schema, register, plan and options.
+	 *
+	 * @return SchemaRun|JSONResponse The started run, or the refusal.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	private function start(MigrationRequest $request): SchemaRun|JSONResponse {
 		try {
-			$run = $this->domain->migrationService->startMigration(
-				request: new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan, options: $this->input->options()),
-				startedBy: $this->currentUid()
-			);
+			return $this->domain->migrationService->startMigration(request: $request, startedBy: $this->currentUid());
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(['error' => 'Invalid migration plan', 'problems' => [$e->getMessage()]], 422);
 		} catch (SchemaRunConcurrencyException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 409);
 		}
-
-		return $this->enqueued(run: $run);
-	}//end migrate()
+	}//end start()
 
 	/**
 	 * Roll a finished migration run back.
@@ -180,7 +205,7 @@ final class SchemaMigrationActions {
 	 *
 	 * @return array<mixed> The warnings.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	private function renameWarnings(array $plan): array {
 		if ($this->domain->renameWarnings === null) {

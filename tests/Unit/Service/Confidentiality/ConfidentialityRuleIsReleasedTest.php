@@ -16,13 +16,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Confidentiality;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule
- * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
 final class ConfidentialityRuleIsReleasedTest extends TestCase {
 
 	private const PROPERTIES = [

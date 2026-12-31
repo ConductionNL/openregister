@@ -94,23 +94,35 @@ class GitHubRepoReader {
 	 */
 	public function files(GitHubRepoRead $read, GitHubFileSelection $selection): array {
 		$wanted = $this->paths->matcher(paths: $selection->paths);
-		$budget = $selection->budget;
 
-		$archive = $this->archive(read: $read, filter: ['wanted' => $wanted, 'maxBytes' => $budget->maxBytes]);
+		$archive = $this->archive(read: $read, filter: ['wanted' => $wanted, 'maxBytes' => $selection->budget->maxBytes]);
 		if ($archive !== null) {
 			return ['files' => $archive, 'truncated' => false, 'source' => self::SOURCE_ARCHIVE];
 		}
 
+		return $this->filesFromTree(read: $read, filter: ['wanted' => $wanted, 'budget' => $selection->budget]);
+	}//end files()
+
+	/**
+	 * The wanted files read through the tree, one contents call each, or none when the tree is unreadable.
+	 *
+	 * @param GitHubRepoRead                                     $read   The repository, ref and identity.
+	 * @param array{wanted: callable, budget: GitHubFileBudget} $filter Whether a path is wanted, and the bounds.
+	 *
+	 * @return array{files: array<string, string>, truncated: bool, source: string}
+	 */
+	private function filesFromTree(GitHubRepoRead $read, array $filter): array {
 		$blobs = $this->blobPaths(read: $read);
 		if ($blobs === null) {
 			return ['files' => [], 'truncated' => false, 'source' => self::SOURCE_NONE];
 		}
 
+		$budget = $filter['budget'];
 		return $this->filesOneByOne(
 			read: $read,
-			plan: ['paths' => array_values(array_filter($blobs, $wanted)), 'bytes' => $budget->maxBytes, 'files' => $budget->maxFiles]
+			plan: ['paths' => array_values(array_filter($blobs, $filter['wanted'])), 'bytes' => $budget->maxBytes, 'files' => $budget->maxFiles]
 		);
-	}//end files()
+	}//end filesFromTree()
 
 	/**
 	 * One file's contents at the read's ref, or null when it is absent or unreadable.
@@ -184,15 +196,7 @@ class GitHubRepoReader {
 	 */
 	private function brokeredGet(GitHubRepoRead $read, string $fullPath): ?array {
 		try {
-			$result = $this->transport->broker->request(
-				credentialId: $read->access->credentialId,
-				appId: $read->access->identity->appId,
-				method: 'GET',
-				path: $fullPath,
-				headers: ['Accept' => 'application/vnd.github+json'],
-				actingUserId: $read->access->identity->actingUserId
-			);
-			return self::answer(response: ['status' => (int)($result['status'] ?? 0), 'body' => (string)($result['body'] ?? '')], brokerUsed: true);
+			return $this->brokerRequest(read: $read, fullPath: $fullPath);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[GitHubRepoReader] broker refused a read, retrying anonymously: ' . $e->getMessage(),
@@ -201,6 +205,29 @@ class GitHubRepoReader {
 			return null;
 		}
 	}//end brokeredGet()
+
+	/**
+	 * One GET through the credential broker, named for the read's app and acting user.
+	 *
+	 * @param GitHubRepoRead $read     The read, with its credential and identity.
+	 * @param string         $fullPath The API path to read.
+	 *
+	 * @return array{ok: bool, status: int, body: string, brokerUsed: bool} The answer.
+	 *
+	 * @throws Throwable When the broker refuses the read.
+	 */
+	private function brokerRequest(GitHubRepoRead $read, string $fullPath): array {
+		$result = $this->transport->broker->request(
+			credentialId: $read->access->credentialId,
+			appId: $read->access->identity->appId,
+			method: 'GET',
+			path: $fullPath,
+			headers: ['Accept' => 'application/vnd.github+json'],
+			actingUserId: $read->access->identity->actingUserId
+		);
+
+		return self::answer(response: ['status' => (int)($result['status'] ?? 0), 'body' => (string)($result['body'] ?? '')], brokerUsed: true);
+	}//end brokerRequest()
 
 	/**
 	 * Read anonymously from the GitHub API; a transport failure answers status 0.
@@ -250,35 +277,53 @@ class GitHubRepoReader {
 	 * @return array{files: array<string, string>, truncated: bool, source: string}
 	 */
 	private function filesOneByOne(GitHubRepoRead $read, array $plan): array {
-		$paths = $plan['paths'];
-		sort($paths, SORT_STRING);
-		$files     = [];
-		$bytes     = 0;
-		$truncated = false;
-		foreach ($paths as $path) {
-			if (count($files) >= $plan['files']) {
-				$truncated = true;
-				break;
-			}
-
-			$contents = $this->file(read: $read, path: $path);
-			if ($contents === null) {
-				continue;
-			}
-
-			if ($bytes + strlen($contents) > $plan['bytes']) {
-				$truncated = true;
-				break;
-			}
-
-			$bytes += strlen($contents);
-			$files[$path] = $contents;
-		}//end foreach
+		sort($plan['paths'], SORT_STRING);
+		[$files, $truncated] = $this->readWithinBounds(read: $read, plan: $plan);
 
 		$this->warnWhenTruncated(read: $read, truncated: $truncated);
 
 		return ['files' => $files, 'truncated' => $truncated, 'source' => self::SOURCE_TREE];
 	}//end filesOneByOne()
+
+	/**
+	 * Read the paths in order, one contents call each, until the file count or the byte total would pass its bound.
+	 *
+	 * A path whose contents cannot be read is skipped and counts toward neither bound.
+	 *
+	 * @param GitHubRepoRead                                           $read The repository, ref and identity.
+	 * @param array{paths: array<int, string>, bytes: int, files: int} $plan The wanted paths, in reading order, and the bounds.
+	 *
+	 * @return array{0: array<string, string>, 1: bool} The files read, and whether a bound stopped the read.
+	 */
+	private function readWithinBounds(GitHubRepoRead $read, array $plan): array {
+		$files = [];
+		foreach ($plan['paths'] as $path) {
+			if (count($files) >= $plan['files']) {
+				return [$files, true];
+			}
+
+			// An unreadable path comes back null: it counts toward neither bound and is dropped below.
+			$next = $files + [$path => $this->file(read: $read, path: $path)];
+			if (self::byteTotal(files: $next) > $plan['bytes']) {
+				return [$files, true];
+			}
+
+			$files = array_filter($next, 'is_string');
+		}
+
+		return [$files, false];
+	}//end readWithinBounds()
+
+	/**
+	 * The bytes the readable files hold together; an unreadable (null) entry holds none.
+	 *
+	 * @param array<string, string|null> $files The files by path.
+	 *
+	 * @return int
+	 */
+	private static function byteTotal(array $files): int {
+		return (int)array_sum(array_map('strlen', array_filter($files, 'is_string')));
+	}//end byteTotal()
 
 	/**
 	 * Warn that a file-by-file read stopped at its bound, when it did.

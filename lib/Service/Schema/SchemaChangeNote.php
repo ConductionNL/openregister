@@ -70,10 +70,23 @@ final class SchemaChangeNote {
 			return null;
 		}
 
+		return self::withinMax(text: $text);
+	}//end of()
+
+	/**
+	 * Refuse a note longer than the maximum.
+	 *
+	 * @param string $text The trimmed, tag-free note.
+	 *
+	 * @return string The same note.
+	 *
+	 * @throws InvalidArgumentException When it is longer than MAX characters.
+	 */
+	private static function withinMax(string $text): string {
 		if (mb_strlen($text) > self::MAX) {
 			throw new InvalidArgumentException(sprintf('changeNotice may be at most %s characters.', (string)self::MAX));
 		}
 
 		return $text;
-	}//end of()
+	}//end withinMax()
 }//end class

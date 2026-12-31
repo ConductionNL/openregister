@@ -35,9 +35,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Interaction\ReadHistoryService
- */
 class ReadHistoryServiceTest extends TestCase {
 
 	/**

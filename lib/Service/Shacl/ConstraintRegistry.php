@@ -66,6 +66,8 @@ final class ConstraintRegistry {
 	 * The component IRIs with their parameter IRIs.
 	 *
 	 * @return array<string, array<int, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function table(): array {
 		return array_map(static fn (ConstraintComponent $component): array => $component->parameters(), $this->components);
@@ -79,6 +81,8 @@ final class ConstraintRegistry {
 	 * @return ConstraintComponent
 	 *
 	 * @throws InvalidArgumentException When the engine does not know it.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function component(string $iri): ConstraintComponent {
 		if (isset($this->components[$iri]) === false) {
@@ -95,6 +99,8 @@ final class ConstraintRegistry {
 	 * @param Resource $shape  The shape.
 	 *
 	 * @return array<int, array{0: string, 1: array<string, array<int, array<string, string>>>}>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function declaredBy(Graph $shapes, Resource $shape): array {
 		$uses = [];

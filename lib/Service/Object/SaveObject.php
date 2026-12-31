@@ -51,8 +51,8 @@ use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\NamedActor;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -478,14 +478,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		try {
-			$resolver->assertWritable(
-				row: new DeclaredRow(table: SharedMasterDataService::REGISTERS, id: $target->registerId),
-				activeOrgUuids: $activeOrgUuids
-			);
-			$resolver->assertWritable(
-				row: new DeclaredRow(table: SharedMasterDataService::SCHEMAS, id: $target->schemaId),
-				activeOrgUuids: $activeOrgUuids
-			);
+			$this->assertTargetWritable(resolver: $resolver, target: $target, activeOrgUuids: $activeOrgUuids);
 		} catch (SharedMasterDataWriteException $refusal) {
 			$this->recordSharedMasterDataRefusal(
 				refusal: $refusal,
@@ -495,6 +488,28 @@ class SaveObject implements SaveObjectInterface {
 			throw $refusal;
 		}//end try
 	}//end refuseSharedMasterDataWrite()
+
+	/**
+	 * Ask the shared master data guard whether the target's register and schema rows accept this write.
+	 *
+	 * @param SharedMasterDataService $resolver       The shared master data guard.
+	 * @param ObjectWriteTarget       $target         The register and schema being written.
+	 * @param array<int, string>      $activeOrgUuids The caller's active organisations.
+	 *
+	 * @return void
+	 *
+	 * @throws SharedMasterDataWriteException When either row is shared and not writable.
+	 */
+	private function assertTargetWritable(SharedMasterDataService $resolver, ObjectWriteTarget $target, array $activeOrgUuids): void {
+		$resolver->assertWritable(
+			row: new DeclaredRow(table: SharedMasterDataService::REGISTERS, id: $target->registerId),
+			activeOrgUuids: $activeOrgUuids
+		);
+		$resolver->assertWritable(
+			row: new DeclaredRow(table: SharedMasterDataService::SCHEMAS, id: $target->schemaId),
+			activeOrgUuids: $activeOrgUuids
+		);
+	}//end assertTargetWritable()
 
 	/**
 	 * The caller's active organisations, as the shared master data guard reads them.
@@ -860,7 +875,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return OrganisationFromProperty The resolver.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	private function organisationFromProperty(): OrganisationFromProperty {
 		return new OrganisationFromProperty(
@@ -2121,20 +2136,11 @@ class SaveObject implements SaveObjectInterface {
 		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
 
 		$call = new ObjectSaveCall();
-		$call->flags = new ObjectSaveFlags();
+		$call->flags = $this->saveFlags(options: $options, guards: $guards);
 		$call->data = $data;
 		$call->selfData = $selfData;
 		$call->uuid = $uuid;
-		$call->flags->rbac = $guards->rbac;
-		$call->flags->multitenancy = $guards->multitenancy;
-		$call->flags->persist = $guards->persist;
-		$call->flags->silent = $options->policy->silent;
-		$call->flags->currentUser = $options->actor->currentUser;
-		$call->flags->failIfExists = $options->policy->failIfExists;
-		$call->flags->unowned = $options->actor->unowned;
-		$call->flags->dedupOverride = $options->policy->dedupOverride;
-		$call->flags->owner = $options->actor->owner;
-		$call->flags->organisation = $options->actor->organisation;
+		$call->stored = $guards->stored;
 		$this->takeDedupOverrideFromBody(call: $call);
 		$this->readClientCauseAttempt(call: $call);
 
@@ -2146,6 +2152,32 @@ class SaveObject implements SaveObjectInterface {
 
 		return $this->saveInNestedTransaction(call: $call);
 	}//end saveObject()
+
+	/**
+	 * The flags of one save, read from its options and guards.
+	 *
+	 * @param ObjectSaveOptions $options The save's policy and actor.
+	 * @param ObjectSaveGuards  $guards  Whether RBAC and multitenancy apply and whether the object is persisted.
+	 *
+	 * @return ObjectSaveFlags The flags the save runs with.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function saveFlags(ObjectSaveOptions $options, ObjectSaveGuards $guards): ObjectSaveFlags {
+		$flags = new ObjectSaveFlags();
+		$flags->rbac = $guards->rbac;
+		$flags->multitenancy = $guards->multitenancy;
+		$flags->persist = $guards->persist;
+		$flags->silent = $options->policy->silent;
+		$flags->currentUser = $options->actor->currentUser;
+		$flags->failIfExists = $options->policy->failIfExists;
+		$flags->unowned = $options->actor->unowned;
+		$flags->dedupOverride = $options->policy->dedupOverride;
+		$flags->owner = $options->actor->owner;
+		$flags->organisation = $options->actor->organisation;
+
+		return $flags;
+	}//end saveFlags()
 
 	/**
 	 * Save an object; a persisting save runs as one transaction.
@@ -3350,17 +3382,107 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function findStoredObject(ObjectSaveCall $call): ObjectEntity {
-		// Always disable RBAC and multitenancy for internal object lookup
-		// to avoid permission errors when validating existing objects.
-		return $this->objectEntityMapper->find(
-			identifier: (string)$call->uuid,
-			register: $call->register,
-			schema: $call->schema,
-			includeDeleted: false,
-			_rbac: false,
-			_multitenancy: false
-		);
+		// One lookup per save: the translation merge and the update share it.
+		// Only a row or a miss is kept; any other failure is tried again.
+		if ($call->storedRow !== null) {
+			return $call->storedRow;
+		}
+
+		if ($call->storedMiss !== null) {
+			throw $call->storedMiss;
+		}
+
+		$call->storedRow = (self::knownStoredObject(call: $call) ?? $this->lookUpStoredObject(call: $call));
+		return $call->storedRow;
 	}//end findStoredObject()
+
+	/**
+	 * Look the save call's object up in the mapper, past RBAC and multitenancy; a miss is kept on the call.
+	 *
+	 * RBAC and multitenancy are always off for this internal lookup, to avoid
+	 * permission errors when validating an existing object.
+	 *
+	 * @param ObjectSaveCall $call The save call: the object UUID, register and schema.
+	 *
+	 * @return ObjectEntity The stored object.
+	 *
+	 * @throws DoesNotExistException When no object matches.
+	 */
+	private function lookUpStoredObject(ObjectSaveCall $call): ObjectEntity {
+		try {
+			return $this->objectEntityMapper->find(
+				identifier: (string)$call->uuid,
+				register: $call->register,
+				schema: $call->schema,
+				includeDeleted: false,
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (DoesNotExistException $e) {
+			$call->storedMiss = $e;
+			throw $e;
+		}
+	}//end lookUpStoredObject()
+
+	/**
+	 * A copy of the row the caller already found, when it is the row this save's lookup would find.
+	 *
+	 * The caller (ObjectService) found the row once to judge the write. That row is
+	 * reused only when it is the live row of this uuid in this register and schema;
+	 * otherwise the save looks it up itself. A copy is handed out because an update
+	 * changes the row in place (openregister#21028).
+	 *
+	 * @param ObjectSaveCall $call The save call: the uuid, register, schema and the caller's row.
+	 *
+	 * @return ObjectEntity|null A copy of the caller's row, or null to look it up.
+	 *
+	 * @spec exclude Performance only: the same row the lookup would return, without a second query.
+	 */
+	private static function knownStoredObject(ObjectSaveCall $call): ?ObjectEntity {
+		$stored = $call->stored;
+		if ($stored === null || $call->uuid === null) {
+			return null;
+		}
+
+		if (self::isLiveRowOfCall(stored: $stored, call: $call) === false) {
+			return null;
+		}
+
+		return clone $stored;
+	}//end knownStoredObject()
+
+	/**
+	 * Whether the caller's row is the live row of the call's uuid, register and schema.
+	 *
+	 * @param ObjectEntity   $stored The row the caller already found.
+	 * @param ObjectSaveCall $call   The save call: the uuid, register and schema.
+	 *
+	 * @return bool True when the row has the call's uuid, sits in its register and schema, and is not deleted.
+	 *
+	 * @spec exclude Performance only: the same row the lookup would return, without a second query.
+	 */
+	private static function isLiveRowOfCall(ObjectEntity $stored, ObjectSaveCall $call): bool {
+		return strcasecmp((string) $stored->getUuid(), (string) $call->uuid) === 0
+			&& self::inScopeOfCall(stored: $stored, call: $call) === true
+			&& empty($stored->getDeleted()) === true;
+	}//end isLiveRowOfCall()
+
+	/**
+	 * Whether the row sits in the call's register and schema; a call without one accepts any.
+	 *
+	 * @param ObjectEntity   $stored The row the caller already found.
+	 * @param ObjectSaveCall $call   The save call: the register and schema.
+	 *
+	 * @return bool True when neither the register nor the schema rules the row out.
+	 *
+	 * @spec exclude Performance only: the same row the lookup would return, without a second query.
+	 */
+	private static function inScopeOfCall(ObjectEntity $stored, ObjectSaveCall $call): bool {
+		$registerFits = ($call->register === null || (string) $stored->getRegister() === (string) $call->register->getId());
+		$schemaFits   = ($call->schema === null || (string) $stored->getSchema() === (string) $call->schema->getId());
+
+		return $registerFits === true && $schemaFits === true;
+	}//end inScopeOfCall()
 
 	/**
 	 * Refuse a write to an object another user or run holds the lock on.
@@ -3759,7 +3881,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return string `unchanged` or `updated`.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private static function previewUpdateOutcome(?array $prepared, ?array $stored): string {
 		if ($prepared === $stored) {
@@ -5211,23 +5333,37 @@ class SaveObject implements SaveObjectInterface {
 			$entity = $this->saveStreamedObject(run: $run, data: $rowData, target: $target);
 			$this->recordStreamOutcome(run: $run, uuid: (string)$entity->getUuid());
 		} catch (Exception $e) {
-			$rowUuid = self::streamRowUuid(row: $run->row);
-			$run->status->recordFailed(
-				failure: new RowFailure(uuid: $rowUuid, message: $e->getMessage(), exceptionClass: $e::class, index: $run->rowIndex)
-			);
-
-			$this->logger->warning(
-				message: '[SaveObject] saveObjectsStreaming row failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $rowUuid,
-					'index' => $run->rowIndex,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->recordStreamRowFailure(run: $run, error: $e);
 		}//end try
 	}//end saveStreamRow()
+
+	/**
+	 * Record a streamed row that threw as failed and log it.
+	 *
+	 * @param StreamRun $run   The batch, on the failed row.
+	 * @param Exception $error The exception the row's save threw.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/widget-record-import/spec.md
+	 */
+	private function recordStreamRowFailure(StreamRun $run, Exception $error): void {
+		$rowUuid = self::streamRowUuid(row: $run->row);
+		$run->status->recordFailed(
+			failure: new RowFailure(uuid: $rowUuid, message: $error->getMessage(), exceptionClass: $error::class, index: $run->rowIndex)
+		);
+
+		$this->logger->warning(
+			message: '[SaveObject] saveObjectsStreaming row failed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuid' => $rowUuid,
+				'index' => $run->rowIndex,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end recordStreamRowFailure()
 
 	/**
 	 * Save one streamed row; in a dry run, prepare and check it without writing.
@@ -5241,7 +5377,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return ObjectEntity The saved object, or in a dry run the prepared one.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private function saveStreamedObject(StreamRun $run, array $data, ObjectFindTarget $target): ObjectEntity {
 		$this->verdict()->previewing = $run->dryRun;

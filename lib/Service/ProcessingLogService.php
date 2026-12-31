@@ -153,17 +153,30 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 			return;
 		}
 
-		$entry   = $this->newEntry(run: $run);
-		$subject = $this->extractSubject(object: $object, config: $run->config);
+		$entry = $this->newEntry(run: $run);
+		$this->describeSingleObject(entry: $entry, object: $object, config: $run->config);
+
+		$this->buffer[] = $entry;
+	}//end captureRead()
+
+	/**
+	 * Put the one object a read touched, and its data subject, on its entry.
+	 *
+	 * @param ProcessingLogEntry $entry  The entry to fill.
+	 * @param ObjectEntity  $object The object read.
+	 * @param array         $config The processing-log config of the schema or register.
+	 *
+	 * @return void
+	 */
+	private function describeSingleObject(ProcessingLogEntry $entry, ObjectEntity $object, array $config): void {
+		$subject = $this->extractSubject(object: $object, config: $config);
 		$entry->setObjectUuid((string)$object->getUuid());
 		$entry->setSubjectIdType($subject['type']);
 		$entry->setSubjectIdValue($subject['value']);
 		$entry->setObjectCount(1);
 		$entry->setConfidential(false);
 		$entry->setOrganisationId((string)$object->getOrganisation());
-
-		$this->buffer[] = $entry;
-	}//end captureRead()
+	}//end describeSingleObject()
 
 	/**
 	 * The capture of a read when its first object's schema or register logs reads; null otherwise.
@@ -379,11 +392,7 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 */
 	private function extractSubject(ObjectEntity $object, array $config): array {
 		$fields = $this->asArray(value: ($config['subjectIdFields'] ?? null));
-		if ($fields === []) {
-			return ['type' => null, 'value' => null];
-		}
-
-		$data = $object->getObject();
+		$data   = $object->getObject();
 		foreach ($fields as $idType => $fieldName) {
 			$value = ($data[$fieldName] ?? null);
 			if (is_scalar($value) === true && (string)$value !== '') {

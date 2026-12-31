@@ -30,8 +30,6 @@ namespace OCA\OpenRegister\Service\Credential;
  * The broker runs Guards 1 and 2 before it calls this class, so an app they refuse
  * never makes it contact an outside vault or mint a GitHub App token.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) OutsideCustody::isOutside, a pure read of the custody field.
- *
  * @spec openspec/specs/credential-broker/spec.md
  */
 final class InjectableSecretRead {
@@ -50,7 +48,7 @@ final class InjectableSecretRead {
 	 * @param CredentialOutbound $outbound The token minters and the logger.
 	 */
 	public function __construct(
-		private readonly CredentialSources $sources,
+		CredentialSources $sources,
 		private readonly CredentialOutbound $outbound,
 	) {
 		$this->secrets = new CredentialSecretReader(sources: $sources, outbound: $outbound);
@@ -80,9 +78,9 @@ final class InjectableSecretRead {
 
 		// Both guards ran in resolveInjectableFor() before this point, so an app
 		// they refuse never makes the broker contact an outside vault.
-		$secret = $this->requiredStoredSecret(data: $data, credentialId: $credentialId);
+		$secret = $this->secrets->requiredSecret(data: $data, credentialId: $credentialId);
 		if ($kind->kind === CredentialKind::GITHUB_APP) {
-			return $this->installationToken(document: $secret, credentialId: $credentialId);
+			return $this->secrets->installationToken(document: $secret, credentialId: $credentialId);
 		}
 
 		return $secret;
@@ -150,7 +148,7 @@ final class InjectableSecretRead {
 	 * @return bool
 	 */
 	private function answersOneField(array $data, CredentialKind $kind): bool {
-		if ($this->sources->credentialStore instanceof CredentialFieldReader === false || OutsideCustody::isOutside(data: $data) === true) {
+		if ($this->secrets->holdsFields(data: $data) === false) {
 			return true;
 		}
 
@@ -175,25 +173,6 @@ final class InjectableSecretRead {
 
 		return $fields;
 	}//end requiredFields()
-
-	/**
-	 * The stored secret of an inject-only credential, which must have one.
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The `credential` object UUID.
-	 *
-	 * @return string The stored secret.
-	 *
-	 * @throws CredentialAccessDeniedException When no secret is stored.
-	 */
-	private function requiredStoredSecret(array $data, string $credentialId): string {
-		$secret = $this->secrets->storedSecret(data: $data, credentialId: $credentialId);
-		if ($secret === null) {
-			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
-		}
-
-		return (string)$secret;
-	}//end requiredStoredSecret()
 
 	/**
 	 * Whether a credential of this kind keeps its secret in the broker's custody, refusing an outside-vault one.
@@ -231,25 +210,6 @@ final class InjectableSecretRead {
 
 		return false;
 	}//end staysInCustody()
-
-	/**
-	 * A one-hour installation token for a stored GitHub App key document, which itself stays in custody.
-	 *
-	 * @param string $document     The stored App key document.
-	 * @param string $credentialId The `credential` object UUID.
-	 *
-	 * @return string The installation token.
-	 *
-	 * @throws CredentialAccessDeniedException When GitHub App token minting is unavailable.
-	 */
-	private function installationToken(#[\SensitiveParameter] string $document, string $credentialId): string {
-		$minter = $this->outbound->tokens->githubAppTokens;
-		if ($minter === null) {
-			$this->deny(reason: 'GitHub App token minting is unavailable', credentialId: $credentialId);
-		}
-
-		return $minter->tokenFor(document: $document, credentialId: $credentialId);
-	}//end installationToken()
 
 	/**
 	 * Log a secret-free reason and throw the static access-denied exception, as the broker does.

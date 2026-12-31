@@ -150,13 +150,7 @@ class SearchQueryHandler {
 		int|string|array|null $schema = null,
 		?array $ids = null,
 	): array {
-		$searched = new SearchedSchema(schema: $schema, register: $register);
-		$params   = $this->withFieldTerms(
-			params: $this->searchableParams(requestParams: $requestParams, searched: $searched),
-			searched: $searched
-		);
-		$scope = (new SearchScopeFilters(resolver: $this->services->schemas->referenceResolver))->forScope(register: $register, schema: $schema);
-		$parts = $this->splitSearchParams(params: $params, self: $scope);
+		$parts = $this->scopedParts(requestParams: $requestParams, searched: new SearchedSchema(schema: $schema, register: $register));
 		$query = array_merge(['@self' => $parts->self], $this->expandedFilters(filters: $parts->objectFilters, schema: $schema));
 
 		if ($ids !== null) {
@@ -165,6 +159,28 @@ class SearchQueryHandler {
 
 		return $this->lenses()->apply(query: $this->mergeSpecialParams(query: $query, special: $parts->special));
 	}//end buildSearchQuery()
+
+	/**
+	 * The request parameters split into `@self` filters, object filters and special parameters.
+	 *
+	 * Field terms of `_search` become property filters first, and the register
+	 * and schema scope is added to the `@self` filters.
+	 *
+	 * @param array          $requestParams Request parameters from HTTP request.
+	 * @param SearchedSchema $searched      The schema and register searched.
+	 *
+	 * @return SearchQueryParts The split parameters.
+	 */
+	private function scopedParts(array $requestParams, SearchedSchema $searched): SearchQueryParts {
+		$params = $this->withFieldTerms(
+			params: $this->searchableParams(requestParams: $requestParams, searched: $searched),
+			searched: $searched
+		);
+		$scope  = (new SearchScopeFilters(resolver: $this->services->schemas->referenceResolver))
+			->forScope(register: $searched->register, schema: $searched->schema);
+
+		return $this->splitSearchParams(params: $params, self: $scope);
+	}//end scopedParts()
 
 	/**
 	 * Turn the field terms of `_search` (`behandelaar:me`) into property filters.
@@ -189,8 +205,29 @@ class SearchQueryHandler {
 			return $params;
 		}
 
-		$split = (new SearchFieldTerms())->split(search: trim($search), schema: $this->fieldSchema(params: $params, searched: $searched));
-		foreach ($split->filters as $property => $value) {
+		$split  = (new SearchFieldTerms())->split(search: trim($search), schema: $this->fieldSchema(params: $params, searched: $searched));
+		$params = $this->withTermFilters(params: $params, filters: $split->filters, search: $search);
+
+		return self::withRemainingSearch(params: $params, remaining: $split->remaining);
+	}//end withFieldTerms()
+
+	/**
+	 * Add the property filters a search names; a filter also given as a parameter is refused.
+	 *
+	 * The value `me` stands for the caller (a placeholder no object carries
+	 * when nobody is signed in).
+	 *
+	 * @param array<string, mixed> $params  The searchable parameters.
+	 * @param array<string, mixed> $filters The property filters named in the search.
+	 * @param string               $search  The search, for the error.
+	 *
+	 * @throws SearchTermSyntaxException When a filter is named twice.
+	 *
+	 * @return array<string, mixed> The parameters with the filters.
+	 */
+	private function withTermFilters(array $params, array $filters, string $search): array {
+		$caller = ($this->services->lenses->userSession?->getUser()?->getUID() ?? '__no-field-term-caller__');
+		foreach ($filters as $property => $value) {
 			if (array_key_exists($property, $params) === true) {
 				throw new SearchTermSyntaxException(
 					reason: "The field '$property' is named twice",
@@ -199,11 +236,11 @@ class SearchQueryHandler {
 				);
 			}
 
-			$params[$property] = $this->fieldTermValue(value: $value);
+			$params[$property] = match (mb_strtolower($value)) { 'me' => $caller, default => $value };
 		}
 
-		return self::withRemainingSearch(params: $params, remaining: $split->remaining);
-	}//end withFieldTerms()
+		return $params;
+	}//end withTermFilters()
 
 	/**
 	 * The searched schema's properties and the active language, for resolving field terms.
@@ -306,21 +343,6 @@ class SearchQueryHandler {
 
 		return $preferred;
 	}//end requestedLanguage()
-
-	/**
-	 * A field term's value as a filter: `me` is the caller, and without a caller nobody.
-	 *
-	 * @param string $value The typed value.
-	 *
-	 * @return string The filter value.
-	 */
-	private function fieldTermValue(string $value): string {
-		if (mb_strtolower($value) !== 'me') {
-			return $value;
-		}
-
-		return ($this->services->lenses->userSession?->getUser()?->getUID() ?? '__no-field-term-caller__');
-	}//end fieldTermValue()
 
 	/**
 	 * The lenses of this request.

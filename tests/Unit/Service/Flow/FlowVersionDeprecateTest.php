@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Tests for {@see FlowVersionService::deprecate()} and the failure path of {@see FlowVersionService::createDraft()}.
+ * Tests for {@see FlowVersionService::deprecate()} and {@see FlowVersionService::createDraft()}.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowVersionService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionGraphs::class)]
@@ -243,4 +243,27 @@ final class FlowVersionDeprecateTest extends TestCase {
 		$this->expectExceptionObject($failure);
 		$this->service()->createDraft(flow: $this->flow());
 	}//end testAFailedDraftRollsBackAndRethrows()
+
+	/**
+	 * A draft is inserted at the next version number as a draft row of the flow, and becomes the flow's head.
+	 *
+	 * @return void
+	 */
+	public function testADraftIsStoredAtTheNextVersionAndBecomesTheHead(): void {
+		$flow = $this->flow();
+		$flow->setOwner('alice');
+		$flow->setOrganisation('org-1');
+		$this->versions->method('highestVersion')->willReturn(3);
+		$this->versions->expects(self::once())->method('insert')->willReturnCallback(static fn (FlowVersion $row): FlowVersion => $row);
+		$this->flows->expects(self::once())->method('update')->with(self::identicalTo(value: $flow));
+
+		$draft = $this->service()->createDraft(flow: $flow);
+
+		self::assertSame(
+			expected: ['flow-1', 4, FlowVersion::STATUS_DRAFT, 'alice', 'org-1'],
+			actual: [$draft->getFlowUuid(), $draft->getVersion(), $draft->getStatus(), $draft->getOwner(), $draft->getOrganisation()]
+		);
+		self::assertNotNull(actual: $draft->getCreated());
+		self::assertSame(expected: [4, FlowVersion::STATUS_DRAFT], actual: [$flow->getVersion(), $flow->getLifecycleStatus()]);
+	}//end testADraftIsStoredAtTheNextVersionAndBecomesTheHead()
 }//end class

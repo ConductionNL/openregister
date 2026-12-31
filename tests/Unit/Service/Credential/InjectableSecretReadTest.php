@@ -210,4 +210,30 @@ class InjectableSecretReadTest extends TestCase {
 
 		$this->assertNull(actual: $reader->fields(data: self::DATA, credentialId: 'c-1', kind: new CredentialKind(provider: [])));
 	}//end testAProxyCredentialInAFieldStoreAnswersNull()
+
+	/**
+	 * An outside-vault connection is refused on the field path too: in a field store, and
+	 * for a credential whose data says it is held outside.
+	 *
+	 * @return void
+	 */
+	public function testAnOutsideVaultConnectionIsRefusedOnTheFieldPath(): void {
+		$kind = new CredentialKind(provider: ['inject_only' => true, 'kind' => 'outside-vault']);
+
+		$fieldStore = $this->reader(fieldStore: true);
+		$this->store->expects($this->never())->method('getFields');
+		$this->logger->expects($this->once())->method('warning')
+			->with($this->stringContains(string: 'outside-vault'), ['credential' => 'c-1']);
+		try {
+			$fieldStore->fields(data: self::DATA, credentialId: 'c-1', kind: $kind);
+			$this->fail(message: 'A field store answered an outside-vault connection.');
+		} catch (CredentialAccessDeniedException $denied) {
+			$this->assertSame(expected: 'Request not permitted', actual: $denied->getMessage());
+		}
+
+		$single = $this->reader();
+		$this->store->expects($this->never())->method('get');
+		$this->expectException(exception: CredentialAccessDeniedException::class);
+		$single->fields(data: self::DATA, credentialId: 'c-1', kind: $kind);
+	}//end testAnOutsideVaultConnectionIsRefusedOnTheFieldPath()
 }//end class
