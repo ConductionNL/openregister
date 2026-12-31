@@ -65,8 +65,8 @@ final class MagicBulkRowPreparerCreatedTest extends TestCase {
 
 		$stamped = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $created, $before->getTimezone());
 		$this->assertNotFalse(condition: $stamped, message: 'the column holds a Y-m-d H:i:s date-time, got '.$created);
-		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp() - 1, actual: $stamped->getTimestamp());
-		$this->assertLessThanOrEqual(expected: $after->getTimestamp() + 1, actual: $stamped->getTimestamp());
+		$this->assertGreaterThanOrEqual(minimum: $before->getTimestamp() - 1, actual: $stamped->getTimestamp());
+		$this->assertLessThanOrEqual(maximum: $after->getTimestamp() + 1, actual: $stamped->getTimestamp());
 	}//end testAnAbsentCreatedIsTheCurrentDateTime()
 
 	/**

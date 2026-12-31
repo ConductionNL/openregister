@@ -82,8 +82,8 @@ final class OrganisationHaltTrailTest extends TestCase {
 		$this->assertSame(expected: 'organisation.halted', actual: $entry->change->action);
 		$this->assertSame(expected: ['organisation' => 'org-1', 'reason' => 'audit'], actual: $entry->change->changed);
 		$this->assertNull(actual: $entry->change->objectUuid);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $entry->change->created);
-		$this->assertLessThanOrEqual(expected: $after, actual: $entry->change->created);
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: $entry->change->created);
+		$this->assertLessThanOrEqual(maximum: $after, actual: $entry->change->created);
 		$this->assertSame(expected: 'alice', actual: $entry->actor->user);
 		$this->assertSame(expected: 'Alice Admin', actual: $entry->actor->userName);
 		$this->assertNull(actual: $entry->flowHop);
