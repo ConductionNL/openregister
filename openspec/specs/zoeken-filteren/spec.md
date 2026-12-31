@@ -649,18 +649,21 @@ The search-trail sidebar (`SearchTrailSideBar.vue`) MUST render a read-only anal
 - **WHEN** `loadStatistics()` handles the error
 - **THEN** all statistic fields MUST be reset to zero defaults (totals `0`, `queryComplexity = { simple: 0, medium: 0, complex: 0 }`)
 - **AND** no exception MUST propagate to the caller
+- @e2e exclude {a component contract below the screen; asserted by jest:src/sidebars/logs/SearchTrailSideBar.logic.spec.js 'degrades a failing statistics loader to zero defaults without throwing' (a rejected `getStatistics()` resolves `loadStatistics()` and leaves totals and `queryComplexity` at zero)}
 
 #### Scenario: Changing the activity period reloads bucketed activity
 - **GIVEN** the user selects a different activity period (e.g. `monthly`)
 - **WHEN** `loadActivityData()` runs
 - **THEN** `searchTrailStore.getActivity(period)` MUST be called with the selected period
 - **AND** the selected period MUST be reflected in the `/search-trails` route query via `updateRouteQueryFromState()`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/sidebars/logs/SearchTrailSideBar.logic.spec.js 'reloads activity for the selected period and mirrors it in the route query' (`monthly` calls `getActivity('monthly')` and `updateRouteQueryFromState()` runs once)}
 
 #### Scenario: Complexity percentage is computed against the bucket total
 - **GIVEN** `queryComplexity = { simple: 3, medium: 1, complex: 0 }`
 - **WHEN** `getComplexityPercentage('simple')` runs
 - **THEN** it MUST return `75`
 - **AND** when the total is `0` it MUST return `0` without dividing by zero
+- @e2e exclude {a component contract below the screen; asserted by jest:src/sidebars/logs/SearchTrailSideBar.logic.spec.js 'computes the complexity percentage against the bucket total and never divides by zero' (`getComplexityPercentage('simple')` returns 75 for 3 of 4, and 0 once every bucket is 0)}
 
 ### Requirement: Postgres backend MUST translate operator filters to SQL
 
