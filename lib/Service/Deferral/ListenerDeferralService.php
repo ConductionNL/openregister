@@ -38,6 +38,7 @@ namespace OCA\OpenRegister\Service\Deferral;
 use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUserSession;
 
 /**
@@ -169,7 +170,14 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 			return $this->argumentLimit;
 		}
 
-		return DeferredEntryLog::serverLimit(constantName: self::SERVER_LIMIT_CONSTANT, fallback: self::ARGUMENT_LENGTH_NC32);
+		if (defined(self::SERVER_LIMIT_CONSTANT) === true) {
+			$serverLimit = constant(self::SERVER_LIMIT_CONSTANT);
+			if (is_int($serverLimit) === true && $serverLimit > 0) {
+				return $serverLimit;
+			}
+		}
+
+		return self::ARGUMENT_LENGTH_NC32;
 	}//end getArgumentLimit()
 
 	/**
@@ -273,7 +281,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 */
 	private function buffer(string $jobClass, array $entry): void {
 		$this->buffers[$jobClass]['entries'][] = $entry;
-		$this->buffers[$jobClass]['causes'][]  = DeferredCauseSegments::now();
+		$this->buffers[$jobClass]['causes'][]  = self::causeNow();
 	}//end buffer()
 
 	/**
@@ -401,12 +409,75 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 		$this->buffers[$jobClass]['causes'] = [];
 		$this->buffers[$jobClass]['dedupe'] = [];
 
-		foreach (DeferredCauseSegments::split(entries: $entries, causes: $causes) as $segment) {
+		foreach (self::causeSegments(entries: $entries, causes: $causes) as $segment) {
 			foreach ($this->chunksUnderLimit(jobClass: $jobClass, segment: $segment) as $chunk) {
 				$this->enqueue(jobClass: $jobClass, segment: ['entries' => $chunk, 'cause' => $segment['cause']]);
 			}
 		}
 	}//end flushBuffer()
+
+	/**
+	 * The cause of the write being made now, or null when it is a person's.
+	 *
+	 * @return CauseFrame|null The cause and its run.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private static function causeNow(): ?CauseFrame {
+		$current = (new WriteCause())->current();
+		if ($current['cause'] === WriteCause::PERSON) {
+			return null;
+		}
+
+		return new CauseFrame(cause: $current['cause'], run: $current['run']);
+	}//end causeNow()
+
+	/**
+	 * The entries split into consecutive runs that share one cause, in order.
+	 *
+	 * A job carries one cause, so entries deferred under different causes go
+	 * out in different jobs. Only consecutive entries are joined, which keeps
+	 * the order the entries were deferred in.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The buffered entries.
+	 * @param array<int, CauseFrame|null>      $causes  The cause of each entry, by position.
+	 *
+	 * @return array<int, array{cause: CauseFrame|null, entries: array<int, array<string, mixed>>}> The segments.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private static function causeSegments(array $entries, array $causes): array {
+		$segments = [];
+		$last = -1;
+		foreach (array_values($entries) as $position => $entry) {
+			$cause = ($causes[$position] ?? null);
+			if ($last >= 0 && self::sameCause(first: $segments[$last]['cause'], second: $cause) === true) {
+				$segments[$last]['entries'][] = $entry;
+				continue;
+			}
+
+			$segments[] = ['cause' => $cause, 'entries' => [$entry]];
+			$last++;
+		}
+
+		return $segments;
+	}//end causeSegments()
+
+	/**
+	 * Whether two captured causes are the same cause of the same run.
+	 *
+	 * @param CauseFrame|null $first  One cause.
+	 * @param CauseFrame|null $second The other.
+	 *
+	 * @return bool
+	 */
+	private static function sameCause(CauseFrame|null $first, CauseFrame|null $second): bool {
+		if ($first === null || $second === null) {
+			return $first === $second;
+		}
+
+		return $first->cause === $second->cause && $first->run === $second->run;
+	}//end sameCause()
 
 	/**
 	 * The entries in consecutive chunks whose job argument stays within the
@@ -458,7 +529,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 			return $aside;
 		}
 
-		DeferredEntryLog::oversized(logger: $this->queue->logger, fitted: $fitted, budget: $budget, limit: $this->getArgumentLimit());
+		$this->logOversizedEntry(fitted: $fitted, budget: $budget);
 		return null;
 	}//end fitEntry()
 
@@ -481,17 +552,68 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 		try {
 			$stub = $this->queue->aside->put(entry: $entry);
 		} catch (\Throwable $e) {
-			DeferredEntryLog::asideFailed(logger: $this->queue->logger, about: ['jobClass' => $budget->jobClass, 'uuid' => (string)($entry['uuid'] ?? '')], error: $e);
+			$this->logAsideFailure(about: ['jobClass' => $budget->jobClass, 'uuid' => (string)($entry['uuid'] ?? '')], error: $e);
 			return null;
 		}
 
-		DeferredEntryLog::storedAside(
-			logger: $this->queue->logger,
+		$this->logStoredAside(
 			about: ['jobClass' => $budget->jobClass, 'uuid' => $stub['uuid'], 'length' => $this->jobArgumentLength(entry: $entry)]
 		);
 
 		return ['entry' => $stub, 'length' => $this->jobArgumentLength(entry: $stub)];
 	}//end storedAside()
+
+	/**
+	 * Log that an entry too large for a job could not be stored aside.
+	 *
+	 * @param array<string, mixed> $about The job class and the entry's uuid.
+	 * @param \Throwable           $error What the store threw.
+	 *
+	 * @return void
+	 */
+	private function logAsideFailure(array $about, \Throwable $error): void {
+		$this->queue->logger->error(
+			message: '[ListenerDeferralService] A deferred listener entry too large for a background job could not be stored aside',
+			context: ['file' => __FILE__, 'line' => __LINE__, ...$about, 'error' => $error->getMessage()]
+		);
+	}//end logAsideFailure()
+
+	/**
+	 * Log that an entry too large for a job was stored aside.
+	 *
+	 * @param array<string, mixed> $about The job class, the stub's uuid and the entry's length.
+	 *
+	 * @return void
+	 */
+	private function logStoredAside(array $about): void {
+		$this->queue->logger->info(
+			message: '[ListenerDeferralService] A deferred listener entry was too large for a background job; '
+				. 'it was stored aside and the job carries a reference',
+			context: ['file' => __FILE__, 'line' => __LINE__, ...$about]
+		);
+	}//end logStoredAside()
+
+	/**
+	 * Log an entry that does not fit a background job's arguments even without its old data.
+	 *
+	 * @param array{entry: array<string, mixed>, length: int} $fitted The entry as trimmed, with its encoded length.
+	 * @param JobArgumentBudget                               $budget The job class and the room left.
+	 *
+	 * @return void
+	 */
+	private function logOversizedEntry(array $fitted, JobArgumentBudget $budget): void {
+		$this->queue->logger->error(
+			message: '[ListenerDeferralService] A deferred listener entry is larger than a background job may carry; it was not enqueued',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'jobClass' => $budget->jobClass,
+				'uuid' => (string)($fitted['entry']['uuid'] ?? ''),
+				'length' => $fitted['length'],
+				'limit' => $this->getArgumentLimit(),
+			]
+		);
+	}//end logOversizedEntry()
 
 	/**
 	 * An entry with its encoded length; an oversized entry whose previous data
@@ -520,7 +642,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 			return ['entry' => $entry, 'length' => $length];
 		}
 
-		DeferredEntryLog::oldDataDropped(logger: $this->queue->logger, entry: $entry, budget: $budget, limit: $this->getArgumentLimit());
+		$this->logOldDataDropped(entry: $entry, budget: $budget);
 		return ['entry' => $reduced, 'length' => $reducedLength];
 	}//end withoutOldDataWhenTooLarge()
 
@@ -537,6 +659,30 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	private function jobArgumentLength(array $entry): int {
 		return (strlen((string)json_encode($entry)) + 1);
 	}//end jobArgumentLength()
+
+	/**
+	 * Warn that an entry was enqueued without its previous data, because with it the job would not fit.
+	 *
+	 * @param array<string, mixed> $entry  The entry as it was deferred, with its previous data.
+	 * @param JobArgumentBudget    $budget The job class and the room left in its arguments.
+	 *
+	 * @return void
+	 */
+	private function logOldDataDropped(array $entry, JobArgumentBudget $budget): void {
+		$this->queue->logger->warning(
+			message: '[ListenerDeferralService] A deferred listener entry was too large for a background job; '
+				. 'it was enqueued without its previous data; conditioned updated rules and '
+				. 'calculatedChange rules are skipped for this object',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'jobClass' => $budget->jobClass,
+				'uuid' => (string)($entry['uuid'] ?? ''),
+				'length' => $this->jobArgumentLength(entry: $entry),
+				'limit' => $this->getArgumentLimit(),
+			]
+		);
+	}//end logOldDataDropped()
 
 	/**
 	 * Enqueue one chunk job.
