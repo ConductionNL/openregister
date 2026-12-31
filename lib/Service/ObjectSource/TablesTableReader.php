@@ -39,6 +39,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface;
 
 /**
  * Guarded plain-array reader over the Nextcloud Tables internal services.
