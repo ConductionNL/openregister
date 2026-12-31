@@ -1458,6 +1458,7 @@ A change to the rules an import writes by SHALL invalidate the app-level fast-sk
 - **GIVEN** a remembered hash equal to the shipped content
 - **WHEN** the app imports again
 - **THEN** the stored object, edits included, is left alone
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ShippedSeedContentTest::testUnchangedContentLeavesAnEditedSeedAlone
 
 #### Scenario: only the seed data changed
 - **GIVEN** a configuration imported before, with the same version and the same `components`, whose `x-openregister.seedData` now holds one more object
