@@ -84,7 +84,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 */
 	public function testARefusedActionIsLoggedAndTheRestRegistered(): void {
 		$ids      = [];
-		$registry = $this->createMock(originalClassName: BulkActionRegistryInterface::class);
+		$registry = $this->createMock(type: BulkActionRegistryInterface::class);
 		$registry->method('register')->willReturnCallback(
 			static function (BulkActionInterface $action) use (&$ids): void {
 				if ($action->getId() === 'assign') {
@@ -94,7 +94,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 				$ids[] = $action->getId();
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			self::anything(),
 			['action' => 'assign', 'error' => 'duplicate id']
@@ -111,7 +111,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIgnoresOtherEvents(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::never())->method('warning');
 
 		$this->listener(withOptional: true, logger: $logger)->handle(new Event());
@@ -126,7 +126,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 * @return BulkActionRegistryInterface
 	 */
 	private function registryRecording(array &$ids): BulkActionRegistryInterface {
-		$registry = $this->createMock(originalClassName: BulkActionRegistryInterface::class);
+		$registry = $this->createMock(type: BulkActionRegistryInterface::class);
 		$registry->method('register')->willReturnCallback(
 			static function (BulkActionInterface $action) use (&$ids): void {
 				$ids[] = $action->getId();
@@ -161,7 +161,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 		return new BulkActionRegistrationListener(
 			editing: $editing,
 			sets: $sets,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -174,7 +174,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 * @return mixed
 	 */
 	private function action(string $interface, string $id): mixed {
-		$action = $this->createMock(originalClassName: $interface);
+		$action = $this->createMock(type: $interface);
 		$action->method('getId')->willReturn($id);
 
 		return $action;

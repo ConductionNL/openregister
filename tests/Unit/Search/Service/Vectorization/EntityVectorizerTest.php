@@ -62,7 +62,7 @@ final class EntityVectorizerTest extends TestCase {
 	 * @return VectorizationStrategyInterface
 	 */
 	private function strategy(array $items): VectorizationStrategyInterface {
-		$strategy = $this->createMock(originalClassName: VectorizationStrategyInterface::class);
+		$strategy = $this->createMock(type: VectorizationStrategyInterface::class);
 		$strategy->method('getEntityIdentifier')->willReturn('id-1');
 		$strategy->method('extractVectorizationItems')->willReturn($items);
 		$strategy->method('prepareVectorMetadata')->willReturnCallback(
@@ -77,7 +77,7 @@ final class EntityVectorizerTest extends TestCase {
 	 * @return EntityVectorizer
 	 */
 	private function vectorizer(): EntityVectorizer {
-		$vectors = $this->createMock(originalClassName: VectorEmbeddingsInterface::class);
+		$vectors = $this->createMock(type: VectorEmbeddingsInterface::class);
 		$vectors->method('generateEmbedding')->willReturnCallback(
 			static function (string $text): array {
 				if ($text === 'b') {
@@ -100,7 +100,7 @@ final class EntityVectorizerTest extends TestCase {
 			}
 		);
 
-		return new EntityVectorizer(vectorService: $vectors, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new EntityVectorizer(vectorService: $vectors, logger: $this->createMock(type: LoggerInterface::class));
 	}//end vectorizer()
 
 	/**

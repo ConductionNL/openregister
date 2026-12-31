@@ -49,7 +49,7 @@ class FlowVersionTransactionTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function connection(bool $commitFails=false): IDBConnection {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('beginTransaction')->willReturnCallback(function (): void {
 			$this->calls[] = 'begin';
 		});
@@ -72,7 +72,7 @@ class FlowVersionTransactionTest extends TestCase {
 	 * @return void
 	 */
 	public function testCommitsAndReturnsTheStoredRow(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 		$stored = new FlowVersion();
 
@@ -95,7 +95,7 @@ class FlowVersionTransactionTest extends TestCase {
 	 * @return void
 	 */
 	public function testRollsBackLogsAndRethrowsAFailedChange(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'[FlowVersionService] Publish failed for flow "flow-1": flow row locked',
 			$this->callback(callback: static fn (array $context): bool => $context['flow'] === 'flow-1')
@@ -123,7 +123,7 @@ class FlowVersionTransactionTest extends TestCase {
 	 * @return void
 	 */
 	public function testRollsBackAFailedCommit(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'[FlowVersionService] Could not create a draft of flow "flow-2": serialization failure'
 		);

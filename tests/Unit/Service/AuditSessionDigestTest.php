@@ -38,7 +38,7 @@ class AuditSessionDigestTest extends TestCase {
 	 * @return AuditSessionDigest The digest.
 	 */
 	private function digest(string $secret): AuditSessionDigest {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturnMap(
 			[
 				['secret', '', $secret],

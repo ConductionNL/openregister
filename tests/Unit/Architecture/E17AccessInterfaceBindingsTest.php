@@ -76,7 +76,7 @@ final class E17AccessInterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('bindings')]
-	public function testTheClassImplementsTheInterface(string $interface, string $class): void {
+	public function testTheClassImplementsTheInterface(string $interface, string $class, string $registrar): void {
 		$this->assertTrue(interface_exists($interface), $interface . ' exists');
 		$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
 	}//end testTheClassImplementsTheInterface()

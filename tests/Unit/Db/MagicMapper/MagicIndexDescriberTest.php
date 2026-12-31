@@ -23,10 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicIndexDescriber;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicIndexDescriber
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicIndexDeclarations
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/magic-table-columns/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicIndexDescriber::class)]
 class MagicIndexDescriberTest extends TestCase {
 
 	/**

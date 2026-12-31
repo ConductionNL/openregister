@@ -46,7 +46,7 @@ class AnonymisationLogWriterTest extends TestCase {
 	 */
 	public function testPlainTextRunRecordsEngineCountAndProfile(): void {
 		$inserted = null;
-		$mapper   = $this->createMock(originalClassName: AnonymisationLogMapper::class);
+		$mapper   = $this->createMock(type: AnonymisationLogMapper::class);
 		$mapper->expects(self::once())->method('insert')->willReturnCallback(
 			static function (AnonymisationLog $entity) use (&$inserted): AnonymisationLog {
 				$inserted = $entity;
@@ -82,7 +82,7 @@ class AnonymisationLogWriterTest extends TestCase {
 	 */
 	public function testPdfRunNamesThePdfEngine(): void {
 		$inserted = null;
-		$mapper   = $this->createMock(originalClassName: AnonymisationLogMapper::class);
+		$mapper   = $this->createMock(type: AnonymisationLogMapper::class);
 		$mapper->method('insert')->willReturnCallback(
 			static function (AnonymisationLog $entity) use (&$inserted): AnonymisationLog {
 				$inserted = $entity;
@@ -112,14 +112,14 @@ class AnonymisationLogWriterTest extends TestCase {
 	 */
 	public function testSanitisedOfficeRunStoresTheReport(): void {
 		$inserted = null;
-		$mapper   = $this->createMock(originalClassName: AnonymisationLogMapper::class);
+		$mapper   = $this->createMock(type: AnonymisationLogMapper::class);
 		$mapper->method('insert')->willReturnCallback(
 			static function (AnonymisationLog $entity) use (&$inserted): AnonymisationLog {
 				$inserted = $entity;
 				return $entity;
 			}
 		);
-		$sanitizer = $this->createMock(originalClassName: OfficeDocumentSanitizer::class);
+		$sanitizer = $this->createMock(type: OfficeDocumentSanitizer::class);
 		$sanitizer->method('isSanitizable')->willReturn(true);
 
 		$report = new SanitizationReport();
@@ -144,14 +144,14 @@ class AnonymisationLogWriterTest extends TestCase {
 	 */
 	public function testDetectorRecordIsStored(): void {
 		$inserted = null;
-		$mapper   = $this->createMock(originalClassName: AnonymisationLogMapper::class);
+		$mapper   = $this->createMock(type: AnonymisationLogMapper::class);
 		$mapper->method('insert')->willReturnCallback(
 			static function (AnonymisationLog $entity) use (&$inserted): AnonymisationLog {
 				$inserted = $entity;
 				return $entity;
 			}
 		);
-		$detectors = $this->createMock(originalClassName: DetectorRecordInterface::class);
+		$detectors = $this->createMock(type: DetectorRecordInterface::class);
 		$detectors->method('detectorRecord')->willReturn('{"backend":"local"}');
 
 		$this->writer(mapper: $mapper, detectors: $detectors)->persist(
@@ -175,10 +175,10 @@ class AnonymisationLogWriterTest extends TestCase {
 	public function testWithoutAMapperNothingHappens(): void {
 		$writer = new AnonymisationLogWriter(
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(originalClassName: EntityRelationMapperInterface::class),
-				sanitizer: $this->createMock(originalClassName: OfficeDocumentSanitizer::class),
+				entityRelationMapper: $this->createMock(type: EntityRelationMapperInterface::class),
+				sanitizer: $this->createMock(type: OfficeDocumentSanitizer::class),
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$writer->persist(1, 'text/plain', 1, [], null, null, null);
@@ -192,9 +192,9 @@ class AnonymisationLogWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingInsertIsLoggedAndSwallowed(): void {
-		$mapper = $this->createMock(originalClassName: AnonymisationLogMapper::class);
+		$mapper = $this->createMock(type: AnonymisationLogMapper::class);
 		$mapper->method('insert')->willThrowException(new Exception('db down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			self::stringContains(string: 'persistence failed'),
 			self::callback(callback: static fn (array $context): bool => $context['fileId'] === 9 && $context['error'] === 'db down')
@@ -221,11 +221,11 @@ class AnonymisationLogWriterTest extends TestCase {
 	): AnonymisationLogWriter {
 		return new AnonymisationLogWriter(
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(originalClassName: EntityRelationMapperInterface::class),
-				sanitizer: ($sanitizer ?? $this->createMock(originalClassName: OfficeDocumentSanitizer::class)),
+				entityRelationMapper: $this->createMock(type: EntityRelationMapperInterface::class),
+				sanitizer: ($sanitizer ?? $this->createMock(type: OfficeDocumentSanitizer::class)),
 				records: new DocumentRedactionRecords(anonymisationLogs: $mapper, detectors: $detectors),
 			),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class)),
 		);
 	}//end writer()
 }//end class

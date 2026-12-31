@@ -123,7 +123,7 @@ class ObjectTransferControllerTest extends TestCase {
 	public function testTheRootReadIsALookup(): void {
 		(new WriteCause())->reset();
 		$seen = [];
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->method('find')->willReturnCallback(
 			static function () use (&$seen): ObjectEntity {
 				$seen[] = (new WriteCause())->current()['cause'];
@@ -131,7 +131,7 @@ class ObjectTransferControllerTest extends TestCase {
 			}
 		);
 
-		$transfer = $this->createMock(originalClassName: ObjectGraphTransfer::class);
+		$transfer = $this->createMock(type: ObjectGraphTransfer::class);
 		$this->controller(body: ['targetOrganisation' => 'org-b'], objects: $objects, transfer: $transfer)
 			->preview('zaken', 'zaak', 'case-1');
 

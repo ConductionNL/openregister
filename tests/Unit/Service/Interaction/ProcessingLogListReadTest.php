@@ -162,7 +162,7 @@ class ProcessingLogListReadTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$service = (new ReflectionClass(ObjectService::class))->newInstanceWithoutConstructor();
-		$facets = $this->createMock(originalClassName: FacetHandler::class);
+		$facets = $this->createMock(type: FacetHandler::class);
 		(function () use ($container, $queryHandler, $searchQueryHandler, $facets, $logger): void {
 			$this->container = $container;
 			$this->search = new ObjectSearchServices(searchQueryHandler: $searchQueryHandler, queryHandler: $queryHandler, facetHandler: $facets);

@@ -42,7 +42,7 @@ class ExportValuesTest extends TestCase
      */
     private function source(array $files): IImportSource
     {
-        $source = $this->createMock(originalClassName: IImportSource::class);
+        $source = $this->createMock(type: IImportSource::class);
         $source->method('pathExists')->willReturnCallback(static fn (string $path): bool => isset($files[$path]));
         $source->method('getFileContents')->willReturnCallback(static fn (string $path): string => $files[$path]);
 

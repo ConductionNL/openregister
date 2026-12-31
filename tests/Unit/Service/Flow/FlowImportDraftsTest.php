@@ -50,7 +50,7 @@ final class FlowImportDraftsTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function db(): IDBConnection {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('beginTransaction')->willReturnCallback(function (): void { $this->calls[] = 'begin'; });
 		$db->method('commit')->willReturnCallback(function (): void { $this->calls[] = 'commit'; });
 		$db->method('rollBack')->willReturnCallback(function (): void { $this->calls[] = 'rollback'; });
@@ -67,7 +67,7 @@ final class FlowImportDraftsTest extends TestCase {
 	 * @return FlowVersionServiceInterface
 	 */
 	private function versions(Flow $flow, ?RuntimeException $failure=null): FlowVersionServiceInterface {
-		$versions = $this->createMock(originalClassName: FlowVersionServiceInterface::class);
+		$versions = $this->createMock(type: FlowVersionServiceInterface::class);
 		$versions->expects($this->once())->method('createDraft')->with($flow)->willReturnCallback(
 			function () use ($failure): FlowVersion {
 				$this->calls[] = 'draft';

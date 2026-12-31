@@ -292,7 +292,7 @@ final class ConceptDeleteGuardListenerDeletingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableSchemaFailsOpen(): void {
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schemas->method('find')->willThrowException(new RuntimeException('schema gone'));
 		$this->schemas = $schemas;
 		$this->logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'allowing the delete: schema gone'));
@@ -351,7 +351,7 @@ final class ConceptDeleteGuardListenerDeletingTest extends TestCase {
 		$event = $this->handled(schema: '7', data: ['uri' => 'https://example.org/v', 'inScheme' => 'scheme-id']);
 		$this->assertSame(expected: ConceptDeleteGuardListener::ERROR_CODE_UNCHECKED, actual: $event->getErrors()['code']);
 
-		$this->guard = $this->createMock(originalClassName: ConceptDeleteGuardInterface::class);
+		$this->guard = $this->createMock(type: ConceptDeleteGuardInterface::class);
 		$this->guard->method('isConcept')->willReturn(true);
 		$this->guard->method('isSystemDefined')->willThrowException(new RuntimeException('flag unreadable'));
 

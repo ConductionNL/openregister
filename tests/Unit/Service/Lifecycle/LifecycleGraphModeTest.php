@@ -44,7 +44,7 @@ final class LifecycleGraphModeTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->announced = [];
-		$this->objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$this->objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$this->objects->method('findAll')->willReturn([self::step(uuid: 'c', order: 3), self::step(uuid: 'a', order: 1), self::step(uuid: 'b', order: 2)]);
 	}
 
@@ -65,12 +65,12 @@ final class LifecycleGraphModeTest extends TestCase {
 	}
 
 	private function mode(): LifecycleGraphMode {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 
 		return new LifecycleGraphMode(
 			candidates: new LifecycleGraphCandidates(
 				objectService: $this->objects,
-				permission: new LifecycleCallerPermission(permissionHandler: $this->createMock(originalClassName: ObjectAccessInterface::class), userSession: $session),
+				permission: new LifecycleCallerPermission(permissionHandler: $this->createMock(type: ObjectAccessInterface::class), userSession: $session),
 				loadSchema: static fn (ObjectEntity $object): mixed => null
 			),
 			inputs: new TransitionInputs(),

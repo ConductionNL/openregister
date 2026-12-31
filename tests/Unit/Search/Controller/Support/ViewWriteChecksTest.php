@@ -29,15 +29,16 @@ use OCA\OpenRegister\Search\Controller\Support\ViewPatch;
 use OCA\OpenRegister\Search\Controller\Support\ViewResponses;
 use OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks;
 use OCA\OpenRegister\Search\Db\View;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks
  * @uses   \OCA\OpenRegister\Search\Controller\Support\ViewPatch
  * @uses   \OCA\OpenRegister\Search\Controller\Support\ViewResponses
  */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks::class)]
 class ViewWriteChecksTest extends TestCase {
 
 	/**

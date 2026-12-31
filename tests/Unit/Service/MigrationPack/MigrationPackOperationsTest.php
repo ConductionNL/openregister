@@ -36,13 +36,13 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\MigrationPack\MigrationPackOperations
  * @uses   \OCA\OpenRegister\Controller\Support\MigrationPacksControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses   \OCA\OpenRegister\Service\MigrationPack\PackRevision
@@ -52,6 +52,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/migration-mapping-packs/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\MigrationPack\MigrationPackOperations::class)]
 final class MigrationPackOperationsTest extends TestCase {
 
 	/**

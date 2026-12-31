@@ -40,16 +40,16 @@ class LifecycleEdgesTest extends TestCase {
 	 */
 	private function dispatch(?LifecycleEdges $edges): TransitionDispatch {
 		return new TransitionDispatch(
-			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			eventDispatcher: $this->createMock(type: IEventDispatcher::class),
 			writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()),
-			providerRegistry: $this->createMock(originalClassName: LifecycleActionProviderRegistry::class),
+			providerRegistry: $this->createMock(type: LifecycleActionProviderRegistry::class),
 			edges: $edges
 		);
 	}//end dispatch()
 
 	public function testTheDispatchExposesTheResolverAndVerdictsItWasGiven(): void {
-		$resolver = new LifecycleEdgeResolver(container: $this->createMock(originalClassName: ContainerInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class));
-		$verdicts = new LifecycleEdgeVerdicts(guards: $this->createMock(originalClassName: LifecycleGuardRegistryInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$resolver = new LifecycleEdgeResolver(container: $this->createMock(type: ContainerInterface::class), logger: $this->createMock(type: LoggerInterface::class));
+		$verdicts = new LifecycleEdgeVerdicts(guards: $this->createMock(type: LifecycleGuardRegistryInterface::class), logger: $this->createMock(type: LoggerInterface::class));
 
 		$dispatch = $this->dispatch(edges: new LifecycleEdges(resolver: $resolver, verdicts: $verdicts));
 
@@ -58,7 +58,7 @@ class LifecycleEdgesTest extends TestCase {
 	}//end testTheDispatchExposesTheResolverAndVerdictsItWasGiven()
 
 	public function testOnlyTheResolverLeavesTheVerdictsOut(): void {
-		$resolver = new LifecycleEdgeResolver(container: $this->createMock(originalClassName: ContainerInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$resolver = new LifecycleEdgeResolver(container: $this->createMock(type: ContainerInterface::class), logger: $this->createMock(type: LoggerInterface::class));
 
 		$dispatch = $this->dispatch(edges: new LifecycleEdges(resolver: $resolver));
 

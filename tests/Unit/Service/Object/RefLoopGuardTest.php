@@ -11,16 +11,16 @@ use OCA\OpenRegister\Service\Object\RefLoopGuard;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\KeywordValidator;
 use Opis\JsonSchema\ValidationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The guard passes validation on to the next keyword, except when the same data place is
  * already being validated further up, which a `$ref` loop would otherwise recurse into forever.
  *
- * @covers \OCA\OpenRegister\Service\Object\RefLoopGuard
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RefLoopGuard::class)]
 class RefLoopGuardTest extends TestCase {
 
 	public function testWithoutANextKeywordItPasses(): void {

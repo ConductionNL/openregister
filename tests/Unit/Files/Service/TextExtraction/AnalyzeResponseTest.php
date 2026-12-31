@@ -18,11 +18,10 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use Error;
 use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeResponse
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeResponse::class)]
 final class AnalyzeResponseTest extends TestCase {
 
 	public function testAnAnsweredCallKeepsItsStatusAndBody(): void {

@@ -37,7 +37,7 @@ final class PhotoGpsSweepTest extends TestCase {
 			['fileId' => 1, 'exif' => ['Make' => 'Canon', 'GPSLatitude' => ['52/1']]],
 			['fileId' => 2, 'exif' => ['Make' => 'Nikon']],
 		];
-		$store = $this->createMock(originalClassName: PhotoExifStore::class);
+		$store = $this->createMock(type: PhotoExifStore::class);
 		$store->method('rowsAfter')->willReturn($rows);
 		$written = [];
 		$store->method('replaceExif')->willReturnCallback(
@@ -62,7 +62,7 @@ final class PhotoGpsSweepTest extends TestCase {
 		}
 
 		$asked = [];
-		$store = $this->createMock(originalClassName: PhotoExifStore::class);
+		$store = $this->createMock(type: PhotoExifStore::class);
 		$store->method('rowsAfter')->willReturnCallback(
 			static function (int $afterFileId, int $limit) use (&$asked, $first): array {
 				$asked[] = $afterFileId;
@@ -85,7 +85,7 @@ final class PhotoGpsSweepTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyCacheWritesNothing(): void {
-		$store = $this->createMock(originalClassName: PhotoExifStore::class);
+		$store = $this->createMock(type: PhotoExifStore::class);
 		$store->method('rowsAfter')->willReturn([]);
 		$store->expects($this->never())->method('replaceExif');
 

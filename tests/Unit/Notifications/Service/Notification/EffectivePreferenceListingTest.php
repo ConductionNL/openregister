@@ -49,20 +49,20 @@ class EffectivePreferenceListingTest extends TestCase {
 	 * @param array<int, string> $members The reader's organisation uuids; null for no reader.
 	 */
 	private function listing(array $active, array $all = [], ?array $members = null): EffectivePreferenceListing {
-		$mapper = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$mapper = $this->createMock(type: SchemaMapperInterface::class);
 		$mapper->method('findAll')->willReturnCallback(
 			fn (...$args): array => (($args[7] ?? true) === false) ? $all : $active
 		);
 		$organisations = null;
 		if ($members !== null) {
-			$organisations = $this->createMock(originalClassName: ActiveOrganisationReaderInterface::class);
+			$organisations = $this->createMock(type: ActiveOrganisationReaderInterface::class);
 			$organisations->method('memberOrganisationUuids')->willReturn($members);
 		}
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturn('');
 		$config->method('getAppValue')->willReturn('');
-		$preferences = new NotificationPreferenceService(config: $config, schemaMapper: $mapper, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$preferences = new NotificationPreferenceService(config: $config, schemaMapper: $mapper, logger: $this->createMock(type: LoggerInterface::class));
 
 		return new EffectivePreferenceListing(schemaMapper: $mapper, preferences: $preferences, organisations: $organisations);
 	}
@@ -130,7 +130,7 @@ class EffectivePreferenceListingTest extends TestCase {
 	}
 
 	public function testSchemasOrNoneListsTheSchemasWhenTheyCanBeRead(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$schemas = $this->listing(active: [$this->schema(id: 1, slug: 'melding')])->schemasOrNone(logger: $logger);
@@ -140,11 +140,11 @@ class EffectivePreferenceListingTest extends TestCase {
 	}
 
 	public function testSchemasOrNoneLogsAFailedEnumerationAndListsNothing(): void {
-		$mapper = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$mapper = $this->createMock(type: SchemaMapperInterface::class);
 		$mapper->method('findAll')->willThrowException(new \RuntimeException('database gone'));
-		$preferences = new NotificationPreferenceService(config: $this->createMock(originalClassName: IConfig::class), schemaMapper: $mapper, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$preferences = new NotificationPreferenceService(config: $this->createMock(type: IConfig::class), schemaMapper: $mapper, logger: $this->createMock(type: LoggerInterface::class));
 		$listing = new EffectivePreferenceListing(schemaMapper: $mapper, preferences: $preferences);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('[NotificationPreferenceService] schema enumeration failed: database gone');
 
 		$this->assertSame(expected: [], actual: $listing->schemasOrNone(logger: $logger));

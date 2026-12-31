@@ -27,12 +27,11 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportReadScope
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadScope::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow::class)]
 final class ReportReadScopeTest extends TestCase {
 
 	private function source(array $filters = []): ReportSectionSource {

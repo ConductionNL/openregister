@@ -50,8 +50,8 @@ final class TransitionBoundaryTest extends TestCase {
 	private ObjectEntity $saved;
 
 	protected function setUp(): void {
-		$this->objects     = $this->createMock(originalClassName: ObjectService::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionHandler::class);
+		$this->objects     = $this->createMock(type: ObjectService::class);
+		$this->permissions = $this->createMock(type: PermissionHandler::class);
 		$this->saved       = new ObjectEntity();
 
 		$subject = new ObjectEntity();
@@ -62,9 +62,9 @@ final class TransitionBoundaryTest extends TestCase {
 
 	private function boundary(): TransitionBoundary {
 		$services = new TransitionEngineServices(
-			subjects: new TransitionSubjects(objectService: $this->objects, catalog: new SchemaCatalog(registers: $this->createMock(originalClassName: RegisterMapper::class), schemas: $this->createMock(originalClassName: SchemaMapper::class), tables: $this->createMock(originalClassName: MagicMapperInterface::class))),
-			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(originalClassName: LifecycleActionProviderRegistry::class)),
-			platform: new TransitionPlatform(userSession: $this->createMock(originalClassName: IUserSession::class), appConfig: $this->createMock(originalClassName: IAppConfig::class), logger: new NullLogger()),
+			subjects: new TransitionSubjects(objectService: $this->objects, catalog: new SchemaCatalog(registers: $this->createMock(type: RegisterMapper::class), schemas: $this->createMock(type: SchemaMapper::class), tables: $this->createMock(type: MagicMapperInterface::class))),
+			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(type: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(type: LifecycleActionProviderRegistry::class)),
+			platform: new TransitionPlatform(userSession: $this->createMock(type: IUserSession::class), appConfig: $this->createMock(type: IAppConfig::class), logger: new NullLogger()),
 			permissionHandler: $this->permissions
 		);
 
@@ -87,7 +87,7 @@ final class TransitionBoundaryTest extends TestCase {
 	}
 
 	public function testWithAnActorTheWholeMoveRunsAsThatUser(): void {
-		$actor = $this->createMock(originalClassName: IUser::class);
+		$actor = $this->createMock(type: IUser::class);
 		$this->permissions->method('hasPermission')->willReturn(true);
 		$this->objects->method('saveObject')->willReturn($this->saved);
 		$this->objects->expects($this->once())->method('runAs')

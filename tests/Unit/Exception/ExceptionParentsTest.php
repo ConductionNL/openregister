@@ -144,7 +144,7 @@ final class ExceptionParentsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('bareExceptions')]
-	public function testABareExceptionPassesMessageCodeAndCauseOn(string $class): void {
+	public function testABareExceptionPassesMessageCodeAndCauseOn(string $class, string $parent): void {
 		$cause     = new RuntimeException('cause');
 		$exception = new $class('Something was refused.', 12, $cause);
 

@@ -23,12 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use DateTime;
 use OCA\OpenRegister\Service\Flow\FlowRunEnding;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunEnding
  * @uses   \OCA\OpenRegister\Service\Flow\FlowStreamRelease
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunEnding::class)]
 class FlowRunEndingTest extends TestCase {
 
 	public function testAnEnabledFlowThatEndedOnItsOwnStaysEnabled(): void {

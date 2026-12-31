@@ -51,7 +51,7 @@ final class SupportLogServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->reader = $this->createMock(originalClassName: NextcloudLogReader::class);
+		$this->reader = $this->createMock(type: NextcloudLogReader::class);
 	}//end setUp()
 
 	/**
@@ -63,11 +63,11 @@ final class SupportLogServiceTest extends TestCase {
 	 */
 	private function service(array $entries): SupportLogService {
 		$this->reader->method('newestEntries')->willReturn($entries);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('getDisplayName')->willReturnMap([['alice', 'Alice Admin'], ['bob', 'Bob Builder']]);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturn('/srv/data');
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(type: ITimeFactory::class);
 		$clock->method('getTime')->willReturn(self::NOW);
 
 		return new SupportLogService(reader: $this->reader, redactor: new LogMessageRedactor(), userManager: $users, config: $config, timeFactory: $clock);

@@ -26,16 +26,16 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Case\UnarmedTimerMarkers;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * One app-config key per item: marking keeps the first moment, clearing removes it, and listing reads only markers.
  *
- * @covers \OCA\OpenRegister\Service\Case\UnarmedTimerMarkers
- *
  * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\UnarmedTimerMarkers::class)]
 class UnarmedTimerMarkersTest extends TestCase {
 
 	/**
@@ -138,7 +138,7 @@ class UnarmedTimerMarkersTest extends TestCase {
 		$refusing = $this->createMock(IAppConfig::class);
 		$refusing->method('getValueString')->willReturn('');
 		$refusing->expects($this->once())->method('setValueString')
-			->with(AppIdentity::APP_ID, 'case_unarmed_' . self::ITEM, $this->isType('string'), true)
+			->with(AppIdentity::APP_ID, 'case_unarmed_' . self::ITEM, $this->isString(), true)
 			->willReturn(false);
 		$this->assertFalse((new UnarmedTimerMarkers(appConfig: $refusing))->add(itemUuid: self::ITEM));
 	}//end testAddReportsAFailingStore()

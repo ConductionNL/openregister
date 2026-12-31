@@ -26,12 +26,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\DeckPickerRows;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\DeckPickerRows
- */
+#[CoversClass(\OCA\OpenRegister\Service\DeckPickerRows::class)]
 class DeckPickerRowsTest extends TestCase
 {
     private function item(mixed $id, mixed $title): object

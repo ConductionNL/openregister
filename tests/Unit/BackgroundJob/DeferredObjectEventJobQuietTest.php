@@ -44,25 +44,25 @@ class DeferredObjectEventJobQuietTest extends TestCase {
 	 */
 	private function dispatched(array $argument): array {
 		$seen = [];
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(type: IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(static function (object $event) use (&$seen): void {
 			$seen[] = $event;
 		});
 
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(type: MagicMapperInterface::class);
 		$objects->method('find')->willReturn(new ObjectEntity());
 
 		$job = new DeferredObjectEventJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			lookup: new DeferredObjectEventLookup(
 				catalog: new SchemaCatalog(
-					registers: $this->createMock(originalClassName: RegisterMapperInterface::class),
-					schemas: $this->createMock(originalClassName: SchemaMapperInterface::class),
+					registers: $this->createMock(type: RegisterMapperInterface::class),
+					schemas: $this->createMock(type: SchemaMapperInterface::class),
 					tables: $objects
 				),
-				snapshots: $this->createMock(originalClassName: DeferredEventSnapshots::class)
+				snapshots: $this->createMock(type: DeferredEventSnapshots::class)
 			),
-			actor: new DeferredObjectEventActor(userSession: $this->createMock(originalClassName: IUserSession::class), userManager: $this->createMock(originalClassName: IUserManager::class)),
+			actor: new DeferredObjectEventActor(userSession: $this->createMock(type: IUserSession::class), userManager: $this->createMock(type: IUserManager::class)),
 			platform: new DeferredObjectEventPlatform(eventDispatcher: $events, logger: new NullLogger())
 		);
 

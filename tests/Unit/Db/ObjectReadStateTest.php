@@ -14,12 +14,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectReadState;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\ObjectReadState
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectReadState::class)]
 class ObjectReadStateTest extends TestCase {
 
 	public function testTheColumnTypesAreDeclared(): void {

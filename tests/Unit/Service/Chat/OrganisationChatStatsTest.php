@@ -31,11 +31,11 @@ class OrganisationChatStatsTest extends TestCase {
 	 * @return IDBConnection The mock connection.
 	 */
 	private function connection(array $answers, array &$tables): IDBConnection {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(function () use ($answers, &$tables) {
-			$qb = $this->createMock(originalClassName: IQueryBuilder::class);
-			$qb->method('func')->willReturn($this->createMock(originalClassName: IFunctionBuilder::class));
-			$qb->method('expr')->willReturn($this->createMock(originalClassName: IExpressionBuilder::class));
+			$qb = $this->createMock(type: IQueryBuilder::class);
+			$qb->method('func')->willReturn($this->createMock(type: IFunctionBuilder::class));
+			$qb->method('expr')->willReturn($this->createMock(type: IExpressionBuilder::class));
 			$qb->method('select')->willReturnSelf();
 			$qb->method('where')->willReturnSelf();
 			$qb->method('createNamedParameter')->willReturn(':p');
@@ -45,7 +45,7 @@ class OrganisationChatStatsTest extends TestCase {
 			});
 			$qb->method('executeQuery')->willReturnCallback(function () use ($answers, &$tables) {
 				$table  = end($tables);
-				$result = $this->createMock(originalClassName: IResult::class);
+				$result = $this->createMock(type: IResult::class);
 				$rows   = ($answers['ids'] ?? []);
 				if ($table === 'openregister_conversations' && count($tables) === 3) {
 					$queue = array_map(fn (int $id) => ['id' => $id], $rows);

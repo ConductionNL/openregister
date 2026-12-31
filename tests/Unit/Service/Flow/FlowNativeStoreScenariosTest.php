@@ -44,13 +44,13 @@ final class FlowNativeStoreScenariosTest extends TestCase {
 	private function locator(FlowMapper $mapper): FlowLocator {
 		$stores = new FlowLocatorStores(
 			mapper: $mapper,
-			triggerMapper: $this->createMock(originalClassName: FlowTriggerMapper::class),
-			versions: $this->createMock(originalClassName: FlowVersionMapper::class)
+			triggerMapper: $this->createMock(type: FlowTriggerMapper::class),
+			versions: $this->createMock(type: FlowVersionMapper::class)
 		);
 
 		return new FlowLocator(
 			stores: $stores,
-			container: new OneServiceContainer(id: ObjectOperationsInterface::class, service: $this->createMock(originalClassName: ObjectService::class)),
+			container: new OneServiceContainer(id: ObjectOperationsInterface::class, service: $this->createMock(type: ObjectService::class)),
 			logger: new NullLogger()
 		);
 	}//end locator()
@@ -76,7 +76,7 @@ final class FlowNativeStoreScenariosTest extends TestCase {
 		$flow->setNodes($nodes);
 		$flow->setEdges($edges);
 
-		$mapper = $this->createMock(originalClassName: FlowMapper::class);
+		$mapper = $this->createMock(type: FlowMapper::class);
 		$mapper->expects($this->once())->method('findByUuid')->with('flow-1')->willReturn($flow);
 
 		$document = $this->locator(mapper: $mapper)->resolveFlow(flowId: 'flow-1');
@@ -95,7 +95,7 @@ final class FlowNativeStoreScenariosTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAFlowStoreAnEventListsNoFlows(): void {
-		$mapper = $this->createMock(originalClassName: FlowMapper::class);
+		$mapper = $this->createMock(type: FlowMapper::class);
 		$mapper->method('findByTrigger')->willThrowException(new RuntimeException(message: 'Table oc_openregister_flows does not exist'));
 
 		$flows = $this->locator(mapper: $mapper)->flowsForEvent(event: 'object.created', table: new RegisterSchemaRef(register: 'r', schema: 's'));

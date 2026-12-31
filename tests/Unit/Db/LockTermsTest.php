@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\LockTerms;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Lock terms write the stored lock payload: a run lock when a run uuid is given, a user lock otherwise.
- *
- * @covers \OCA\OpenRegister\Db\LockTerms
  */
+#[CoversClass(\OCA\OpenRegister\Db\LockTerms::class)]
 class LockTermsTest extends TestCase {
 
 	public function testWithoutARunTheLockIsTheUsersWithTheDefaultHour(): void {

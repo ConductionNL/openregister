@@ -161,7 +161,7 @@ final class ExampleSetAccessLinksHeldTest extends TestCase {
 	 */
 	public function testARowWithoutLabelMintsAnUnlabelledLink(): void {
 		$this->actingAs->expects($this->once())->method('run')
-			->with('anna', $this->isType('callable'))
+			->with('anna', $this->isCallable())
 			->willReturnCallback(static fn (string $uid, callable $operation): mixed => $operation());
 		$this->guard->method('mayMint')->willReturn(true);
 		$this->service->expects($this->once())->method('mint')->with(

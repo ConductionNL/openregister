@@ -79,7 +79,7 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 				$stmt->method('execute')->willReturnCallback(
 					function (array $params) use ($rows) {
 						$this->executed[] = $params;
-						$result = $this->createMock(originalClassName: IResult::class);
+						$result = $this->createMock(type: IResult::class);
 						$result->method('fetchAll')->willReturn($rows);
 						return $result;
 					}
