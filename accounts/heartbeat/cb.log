@@ -2207,3 +2207,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T18:32:00Z cb-3 end ConductionNL/learniq#4154 merged main into the compliance PR #4195 (conflict resolved, 09c41890); ConductionNL/nextcloud-vue#3891 built as PR #3892; decidiq#3664 fixed and handed back (test added); APPROVE post on nextcloud-vue#3812 refused by auto mode, claim released
 - 2026-12-31T18:32:00Z cb-3 run-end 40m reason:other: auto mode refused the nextcloud-vue#3812 APPROVE post and the learniq#4195 auto-merge call; other work done stories:ConductionNL/learniq#4154,ConductionNL/nextcloud-vue#3891
 2026-12-31T18:15:40Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T18:22:00Z cb-6 end ConductionNL/humaniq#2230 reviewed and approved (6 tests, no findings)
+- 2026-12-31T18:22:00Z cb-6 run-end 25m reason:other: stopped after one review; no story built stories:none
+2026-12-31T18:22:47Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T18:27:05Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T18:39:33Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
