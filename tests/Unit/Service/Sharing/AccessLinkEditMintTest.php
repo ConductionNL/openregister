@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 declare(strict_types=1);
@@ -33,8 +33,8 @@ use OCP\IURLGenerator;
 use OCP\Security\IHasher;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -48,6 +48,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkMintRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTermsValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkIssuing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkLedger::class)]
 class AccessLinkEditMintTest extends TestCase {
 
 	private const JOURNEY = '9b2e4c1a-0000-4000-8000-00000000j001';

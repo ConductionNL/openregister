@@ -30,8 +30,8 @@ use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCA\OpenRegister\Service\Sharing\PlatformShareGate;
 use OCP\Constants;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Sharing\PlatformShareGate::class)]

@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Service\Anonymisation\CapacitySuggester;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\CapacitySuggester
- * @covers \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\CapacitySuggester::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CapacitySuggesterTest extends TestCase {
 
 	private const OFFICIALS = [

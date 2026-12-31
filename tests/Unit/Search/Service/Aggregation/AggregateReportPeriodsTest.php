@@ -256,8 +256,6 @@ class AggregateReportPeriodsTest extends TestCase {
 		];
 	}//end gapSteps()
 
-	/**
-	 */
 	#[DataProvider('gapSteps')]
 	public function testTheDefaultRangeStepsOneBucketPerGap(string $gap, string $from, string $to): void {
 		$range = AggregateReportPeriods::defaultRange(gap: $gap, now: new DateTimeImmutable('2026-05-14T10:30:15Z'));

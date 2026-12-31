@@ -26,13 +26,13 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use DateTime;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ApiCallRecordMapper
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\ApiCallRecordMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ApiCallRecordMapperCallersOfRoutesTest extends TestCase {
 	use RecordsQueries;
 

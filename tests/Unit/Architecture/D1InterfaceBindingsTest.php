@@ -33,15 +33,15 @@ use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A missing binding is a 500 at the first request, which no other unit
  * test catches, so every hidden class is checked for its binding here.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class D1InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -100,7 +100,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('hiddenClasses')]
-	public function testTheClassImplementsItsInterface(string $class, string $interface): void {
+	public function testTheClassImplementsItsInterface(string $class, string $interface, string $registrar, string $component): void {
 		$this->assertTrue(interface_exists($interface), $interface . ' exists');
 		$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
 	}//end testTheClassImplementsItsInterface()
@@ -115,7 +115,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('hiddenClasses')]
-	public function testTheRegistrarBindsTheInterface(string $class, string $interface, string $registrar): void {
+	public function testTheRegistrarBindsTheInterface(string $class, string $interface, string $registrar, string $component): void {
 		$this->assertSame($class, \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar)[$interface] ?? null, $interface . ' is bound in ' . $registrar);
 	}//end testTheRegistrarBindsTheInterface()
 

@@ -30,17 +30,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjects;
 use OCA\OpenRegister\Service\Flow\FlowSubjectClaim;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
 
 /**
  * Tests for {@see FlowRunSubjects}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunSubjects
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectClaim
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectClaim::class)]
 final class FlowRunSubjectsTest extends TestCase {
 
 	/**
@@ -245,6 +246,8 @@ final class FlowRunSubjectsTest extends TestCase {
 	 * The trigger subject is the run's own subject columns, trimmed, under the `trigger` role.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-run-subjects/spec.md#scenario-a-run-with-no-declarations-holds-only-its-trigger
 	 */
 	public function testTheTriggerSubjectComesFromTheRunsSubjectColumns(): void {
 		$run = $this->newRun();
@@ -254,7 +257,9 @@ final class FlowRunSubjectsTest extends TestCase {
 
 		$this->subjects()->recordTrigger(run: $run);
 
-		$recorded = $this->subjects()->all(run: $run)['trigger'];
+		$held = $this->subjects()->all(run: $run);
+		$this->assertSame(expected: ['trigger'], actual: array_keys(array: $held), message: 'a run with no declarations holds only its trigger');
+		$recorded = $held['trigger'];
 		$this->assertSame('obj-9', $recorded['uuid']);
 		$this->assertSame('3', $recorded['register']);
 		$this->assertSame('7', $recorded['schema']);

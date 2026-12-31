@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Settings;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCP\App\IAppManager;
+use OCP\BackgroundJob\IJobList;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -39,6 +40,7 @@ final class ConfigurationSettingsSupport {
 	 * @param IAppManager                    $appManager     App manager, read for the app's own version info.
 	 * @param AuditSettingsInterface|null    $auditSettings  Tells the administrators when a marked setting moves, and reads the read-event groups.
 	 * @param OwnSettingsChangeRecorder|null $changeRecorder Records every save on the audit trail, and announces it.
+	 * @param IJobList|null                 $jobList        Queues the photo GPS sweep when stripping is turned on.
 	 *
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
@@ -47,6 +49,7 @@ final class ConfigurationSettingsSupport {
 		public readonly IAppManager $appManager,
 		public readonly ?AuditSettingsInterface $auditSettings = null,
 		public readonly ?OwnSettingsChangeRecorder $changeRecorder = null,
+		public readonly ?IJobList $jobList = null,
 	) {
 	}//end __construct()
 }//end class

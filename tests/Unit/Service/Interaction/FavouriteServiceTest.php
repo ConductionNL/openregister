@@ -29,8 +29,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Every star verb answers through the follow, so the two cannot disagree.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Interaction\FavouriteService
  */
 class FavouriteServiceTest extends TestCase {
 

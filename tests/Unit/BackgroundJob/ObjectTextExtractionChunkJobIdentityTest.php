@@ -52,6 +52,9 @@ use RuntimeException;
 #[UsesClass(SystemOperationContext::class)]
 #[UsesClass(ActorForwardedJob::class)]
 #[UsesClass(DeferredEntryStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\Support\OrganisationDriftLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 final class ObjectTextExtractionChunkJobIdentityTest extends TestCase {
 
 	/**

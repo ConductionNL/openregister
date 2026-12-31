@@ -1,4 +1,4 @@
-/**
+/*!
  * The shared selection of the bulk object dialogs: taking objects out writes
  * the remaining ids back to the store and closes the dialog once none remain.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import selectedObjectsDialog from './selectedObjectsDialog.js'
 
 jest.mock('../../store/store.js', () => ({

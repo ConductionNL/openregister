@@ -32,21 +32,19 @@ use OCA\OpenRegister\Service\ContactMatchingMappers;
 use OCA\OpenRegister\Service\ContactMatchingService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ContactMatchingService
- * @covers \OCA\OpenRegister\Service\ContactMatchQuery
- * @uses   \OCA\OpenRegister\Service\ContactMatchingMappers
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ContactDetails
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\ContactMatchingService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ContactMatchQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContactMatchingMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ContactDetails::class)]
 class ContactMatchingServiceBehaviourTest extends TestCase
 {
     /** @var ObjectOperationsInterface&MockObject */
@@ -77,10 +75,19 @@ class ContactMatchingServiceBehaviourTest extends TestCase
         $this->logger       = $this->createMock(LoggerInterface::class);
     }//end setUp()
 
+    /**
+     * Whether createDistributed() is already configured in this test.
+     *
+     * @var boolean
+     */
+    private bool $cacheWired = false;
+
     private function service(bool $withCache = true): ContactMatchingService
     {
-        if ($withCache === true) {
+        // PHPUnit 13 refuses a second with() for the same arguments, so the cache is wired once per test.
+        if ($withCache === true && $this->cacheWired === false) {
             $this->cacheFactory->method('createDistributed')->with('openregister_contacts')->willReturn($this->cache);
+            $this->cacheWired = true;
         }
 
         return new ContactMatchingService(

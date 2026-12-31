@@ -28,12 +28,12 @@ use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
 use OCP\DB\Exception as DbException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowTimerFireMapper
- * @uses   \OCA\OpenRegister\Db\FlowTimerFire
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerFireMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimerFire::class)]
 class FlowTimerFireMapperClaimTest extends TestCase {
 	use RecordsQueries;
 

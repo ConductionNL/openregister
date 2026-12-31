@@ -362,12 +362,12 @@ class ExecutableContentDetector implements ExecutableContentScreenInterface {
 	 *
 	 * @param string $extension The extension, for example `exe`.
 	 *
-	 * @return bool True when the extension is in {@see DangerousFileExtensions::ALL}.
+	 * @return bool True when the extension is in {@see DangerousFileExtensions::all()}.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	#[\Override]
 	public function isDangerousExtension(string $extension): bool {
-		return in_array($extension, DangerousFileExtensions::ALL, true);
+		return in_array($extension, DangerousFileExtensions::all(), true);
 	}//end isDangerousExtension()
 }//end class

@@ -97,7 +97,7 @@ final class MagicQueryPlan {
 		}
 
 		$sides = array_map(fn (PlanNode $child): array => $this->aliasesOf(node: $child), $node->children());
-		if ($node instanceof Join || $node instanceof LeftJoin || $node instanceof Minus) {
+		if ($node instanceof PairedPlan) {
 			self::checkPairs(node: $node, sides: $sides);
 		}
 
@@ -130,14 +130,14 @@ final class MagicQueryPlan {
 	/**
 	 * Check that each pair of a join names a left scan first and a right scan second.
 	 *
-	 * @param Join|LeftJoin|Minus       $node  The join.
+	 * @param PairedPlan                $node  The join, left join, minus or exists.
 	 * @param list<array<string, true>> $sides The aliases on the left and on the right.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidPlan When a pair names a scan that is not on its side.
 	 */
-	private static function checkPairs(Join|LeftJoin|Minus $node, array $sides): void {
+	private static function checkPairs(PairedPlan $node, array $sides): void {
 		foreach ($node->pairs as [$leftColumn, $rightColumn]) {
 			if (isset($sides[0][$leftColumn->alias]) === false || isset($sides[1][$rightColumn->alias]) === false) {
 				$pair = $leftColumn->name() . ' = ' . $rightColumn->name();

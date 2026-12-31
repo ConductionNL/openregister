@@ -25,19 +25,20 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the save-time refusal of a malformed `x-openregister-processing` annotation.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals
- * @covers \OCA\OpenRegister\Service\Schemas\ProcessingAnnotationValidator
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ProcessingAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 final class SchemaProcessingAnnotationRefusalTest extends TestCase {
 
 	/**
@@ -69,15 +70,15 @@ final class SchemaProcessingAnnotationRefusalTest extends TestCase {
 	 */
 	public function testAnUnknownLegalBasisFailsTheSaveAndNamesTheField(): void {
 		$schema = self::schemaWith(
-			['x-openregister-processing' => ['activities' => [['code' => 'mail', 'rechtsgrond' => 'marketing']]]]
+			configuration: ['x-openregister-processing' => ['activities' => [['code' => 'mail', 'rechtsgrond' => 'marketing']]]]
 		);
 
 		try {
 			$this->checks()->checkProcessing(schema: $schema);
-			$this->fail('The save went through.');
+			$this->fail(message: 'The save went through.');
 		} catch (Exception $refusal) {
-			$this->assertStringContainsString('x-openregister-processing', $refusal->getMessage());
-			$this->assertStringContainsString('activities[0].rechtsgrond', $refusal->getMessage());
+			$this->assertStringContainsString(needle: 'x-openregister-processing', haystack: $refusal->getMessage());
+			$this->assertStringContainsString(needle: 'activities[0].rechtsgrond', haystack: $refusal->getMessage());
 		}
 	}//end testAnUnknownLegalBasisFailsTheSaveAndNamesTheField()
 
@@ -86,16 +87,16 @@ final class SchemaProcessingAnnotationRefusalTest extends TestCase {
 	 */
 	public function testALogReadsThatIsNotABooleanFailsTheSave(): void {
 		try {
-			$this->checks()->checkProcessing(schema: self::schemaWith(['x-openregister-processing' => ['logReads' => 'yes']]));
-			$this->fail('The save went through.');
+			$this->checks()->checkProcessing(schema: self::schemaWith(configuration: ['x-openregister-processing' => ['logReads' => 'yes']]));
+			$this->fail(message: 'The save went through.');
 		} catch (Exception $refusal) {
-			$this->assertStringContainsString('logReads must be true or false', $refusal->getMessage());
+			$this->assertStringContainsString(needle: 'logReads must be true or false', haystack: $refusal->getMessage());
 		}
 	}//end testALogReadsThatIsNotABooleanFailsTheSave()
 
 	public function testAnAnnotationThatIsNotAnObjectFailsTheSave(): void {
-		$this->expectException(Exception::class);
-		$this->checks()->checkProcessing(schema: self::schemaWith(['x-openregister-processing' => 'yes']));
+		$this->expectException(exception: Exception::class);
+		$this->checks()->checkProcessing(schema: self::schemaWith(configuration: ['x-openregister-processing' => 'yes']));
 	}//end testAnAnnotationThatIsNotAnObjectFailsTheSave()
 
 	/**
@@ -103,7 +104,7 @@ final class SchemaProcessingAnnotationRefusalTest extends TestCase {
 	 */
 	public function testAValidLegacyOrAbsentAnnotationSaves(): void {
 		$valid = self::schemaWith(
-			[
+			configuration: [
 				'x-openregister-processing' => [
 					'logReads'   => true,
 					'activities' => [['code' => 'permit', 'rechtsgrond' => 'public-task'], ['code' => 'mail', 'legalBasis' => 'consent']],
@@ -111,9 +112,9 @@ final class SchemaProcessingAnnotationRefusalTest extends TestCase {
 			]
 		);
 		$this->checks()->checkProcessing(schema: $valid);
-		$this->checks()->checkProcessing(schema: self::schemaWith(['x-openregister-processing-activity' => '3f2c0a1e-0000-4000-8000-000000000001']));
-		$this->checks()->checkProcessing(schema: self::schemaWith([]));
+		$this->checks()->checkProcessing(schema: self::schemaWith(configuration: ['x-openregister-processing-activity' => '3f2c0a1e-0000-4000-8000-000000000001']));
+		$this->checks()->checkProcessing(schema: self::schemaWith(configuration: []));
 
-		$this->assertTrue($valid->getConfiguration()['x-openregister-processing']['logReads']);
+		$this->assertTrue(condition: $valid->getConfiguration()['x-openregister-processing']['logReads']);
 	}//end testAValidLegacyOrAbsentAnnotationSaves()
 }//end class

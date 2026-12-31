@@ -54,6 +54,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkSecrets::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkUseLog::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkIssuing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkLedger::class)]
 class AccessLinkServiceBlankAndRepeatTest extends TestCase {
 
 	private AccessLinkMapper&MockObject $mapper;

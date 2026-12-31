@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/harden-credential-token-binding/specs/credential-broker/spec.md
+ * @spec openspec/specs/credential-broker/spec.md
  */
 
 declare(strict_types=1);

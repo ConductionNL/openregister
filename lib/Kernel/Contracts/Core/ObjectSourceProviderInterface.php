@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-1.1
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ interface ObjectSourceProviderInterface {
 	 *
 	 * @return string The provider id (e.g. 'caldav-vtodo').
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.1
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function getId(): string;
 
@@ -62,7 +62,7 @@ interface ObjectSourceProviderInterface {
 	 *
 	 * @return bool True when the provider is usable.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.1
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function isEnabled(): bool;
 
@@ -78,7 +78,7 @@ interface ObjectSourceProviderInterface {
 	 *
 	 * @return ObjectEntity|null The virtual object, or null when absent/denied.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.1
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function find(SourcedTable $source, string $id): ?ObjectEntity;
 
@@ -94,7 +94,7 @@ interface ObjectSourceProviderInterface {
 	 *
 	 * @return ObjectEntity[] The matching virtual objects (possibly empty).
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.1
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function findAll(SourcedTable $source, array $query = []): array;
 
@@ -106,7 +106,7 @@ interface ObjectSourceProviderInterface {
 	 *
 	 * @return int The number of matching virtual objects.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.1
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function count(SourcedTable $source, array $query = []): int;
 }//end interface

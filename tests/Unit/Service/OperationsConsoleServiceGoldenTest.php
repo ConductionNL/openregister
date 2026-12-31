@@ -123,8 +123,15 @@ final class OperationsConsoleServiceGoldenTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['class' => BulkJobRunner::class, 'name' => 'BulkJobRunner', 'queued' => 3, 'lastRun' => 12, 'observed' => true],
-				['class' => NotificationQueueFlushJob::class, 'name' => 'NotificationQueueFlushJob', 'queued' => 1, 'lastRun' => 9, 'observed' => false],
+				['class' => BulkJobRunner::class, 'name' => 'BulkJobRunner', 'queued' => 3, 'lastRun' => 12, 'observed' => true, 'recordedIn' => null],
+				[
+					'class' => NotificationQueueFlushJob::class,
+					'name' => 'NotificationQueueFlushJob',
+					'queued' => 1,
+					'lastRun' => 9,
+					'observed' => false,
+					'recordedIn' => null,
+				],
 			],
 			$jobs['registered']
 		);

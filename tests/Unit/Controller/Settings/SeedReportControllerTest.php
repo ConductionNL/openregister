@@ -51,19 +51,31 @@ class SeedReportControllerTest extends TestCase {
 	public function testTheLastReportIsReturned(): void {
 		$importer = $this->createMock(SeedDirectoryImporter::class);
 		$importer->expects(self::once())->method('lastReport')->willReturn(['status' => 'partial', 'files' => []]);
+		$importer->method('configuredDirectory')->willReturn('/srv/seed');
 
 		$response = (new SeedReportController(request: $this->createMock(IRequest::class), importer: $importer))->show();
 
 		self::assertSame(200, $response->getStatus());
-		self::assertSame(['report' => ['status' => 'partial', 'files' => []]], $response->getData());
+		self::assertSame(['report' => ['status' => 'partial', 'files' => []], 'directory' => '/srv/seed'], $response->getData());
 	}//end testTheLastReportIsReturned()
 
 	public function testNoRunAnswersANullReport(): void {
 		$importer = $this->createMock(SeedDirectoryImporter::class);
 		$importer->method('lastReport')->willReturn(null);
+		$importer->method('configuredDirectory')->willReturn('/srv/seed');
 
 		$response = (new SeedReportController(request: $this->createMock(IRequest::class), importer: $importer))->show();
 
-		self::assertSame(['report' => null], $response->getData());
+		self::assertSame(['report' => null, 'directory' => '/srv/seed'], $response->getData());
 	}//end testNoRunAnswersANullReport()
+
+	public function testNoConfiguredDirectoryIsNamedAsNull(): void {
+		$importer = $this->createMock(SeedDirectoryImporter::class);
+		$importer->method('lastReport')->willReturn(null);
+		$importer->method('configuredDirectory')->willReturn(null);
+
+		$response = (new SeedReportController(request: $this->createMock(IRequest::class), importer: $importer))->show();
+
+		self::assertSame(['report' => null, 'directory' => null], $response->getData());
+	}//end testNoConfiguredDirectoryIsNamedAsNull()
 }//end class

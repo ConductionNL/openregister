@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use JsonSerializable;
  * (register, schema) pair no app claimed, so each pair has exactly one
  * identity.
  *
- * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
  */
 final class SearchProviderIdentity implements JsonSerializable {
 
@@ -45,23 +45,48 @@ final class SearchProviderIdentity implements JsonSerializable {
 	public const OPENREGISTER = 'openregister';
 
 	/**
+	 * The identity id: the claiming app's id in lower case, or `openregister`.
+	 *
+	 * @var string
+	 */
+	public readonly string $id;
+
+	/**
+	 * What the search bar calls it.
+	 *
+	 * @var string
+	 */
+	public readonly string $name;
+
+	/**
+	 * Where it sorts among the providers; lower first.
+	 *
+	 * @var integer
+	 */
+	public readonly int $order;
+
+	/**
+	 * The claimed pairs as lower-case `register::schema` keys; empty for OpenRegister.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $pairs;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string             $id    The identity id: the claiming app's id in lower case, or `openregister`.
-	 * @param string             $name  What the search bar calls it.
-	 * @param int                $order Where it sorts among the providers; lower first.
-	 * @param array<int, string> $pairs The claimed pairs as lower-case `register::schema` keys; empty for OpenRegister.
+	 * @param SearchProviderClaim   $claim   The identity id and the pairs it claimed.
+	 * @param SearchProviderDisplay $display What the search bar calls it and where it sorts.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
-	public function __construct(
-		public readonly string $id,
-		public readonly string $name,
-		public readonly int $order,
-		public readonly array $pairs = [],
-	) {
+	public function __construct(SearchProviderClaim $claim, SearchProviderDisplay $display) {
+		$this->id    = $claim->id;
+		$this->pairs = $claim->pairs;
+		$this->name  = $display->name;
+		$this->order = $display->order;
 	}//end __construct()
 
 	/**
@@ -69,7 +94,7 @@ final class SearchProviderIdentity implements JsonSerializable {
 	 *
 	 * @return bool True for the OpenRegister identity.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function isOpenRegister(): bool {
 		return $this->id === self::OPENREGISTER;
@@ -83,7 +108,7 @@ final class SearchProviderIdentity implements JsonSerializable {
 	 *
 	 * @return bool True when the pair is one of this identity's claims.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function claims(string $registerSlug, string $schemaSlug): bool {
 		return in_array(self::pairKey(registerSlug: $registerSlug, schemaSlug: $schemaSlug), $this->pairs, true);
@@ -97,7 +122,7 @@ final class SearchProviderIdentity implements JsonSerializable {
 	 *
 	 * @return string The `register::schema` key.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public static function pairKey(string $registerSlug, string $schemaSlug): string {
 		return strtolower(trim($registerSlug)).'::'.strtolower(trim($schemaSlug));
@@ -108,7 +133,7 @@ final class SearchProviderIdentity implements JsonSerializable {
 	 *
 	 * @return array{id: string, name: string, order: int} The identity.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {

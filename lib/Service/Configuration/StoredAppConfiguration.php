@@ -117,14 +117,25 @@ final class StoredAppConfiguration
 
 			return $configuration;
 		} catch (Exception $e) {
-			// No configuration found by sourceUrl.
-			$this->logger->debug(
-				message: '[ImportHandler] No configuration found by source URL',
-				context: ['sourceUrl' => $sourceUrl, 'exception' => $e->getMessage()]
-			);
+			$this->logNoneBySourceUrl(sourceUrl: $sourceUrl, failure: $e);
 			return null;
 		}
 	}//end findConfigurationBySourceUrl()
+
+	/**
+	 * Log that no Configuration was found by its source URL.
+	 *
+	 * @param mixed     $sourceUrl The source URL looked up.
+	 * @param Exception $failure   What the lookup threw.
+	 *
+	 * @return void
+	 */
+	private function logNoneBySourceUrl(mixed $sourceUrl, Exception $failure): void {
+		$this->logger->debug(
+			message: '[ImportHandler] No configuration found by source URL',
+			context: ['sourceUrl' => $sourceUrl, 'exception' => $failure->getMessage()]
+		);
+	}//end logNoneBySourceUrl()
 
 	/**
 	 * Log the Configuration an app import found by its source URL.

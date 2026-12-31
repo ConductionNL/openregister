@@ -21,13 +21,13 @@ use OCA\OpenRegister\Service\SequenceScope;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\DB\Exception as DbException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SequenceService
- * @uses \OCA\OpenRegister\Db\Sequence
- * @uses \OCA\OpenRegister\Service\SequenceScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\SequenceService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Sequence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SequenceScope::class)]
 final class SequenceServiceAdvanceRaceTest extends TestCase {
 
 	/**
