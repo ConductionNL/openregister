@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -106,15 +107,8 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 	 */
 	#[\Override]
 	public function recordNotificationRun(NotificationRun $run): void {
-		$subject = $run->subject;
-		$result  = $run->result;
-		$record  = AutomationRecordDraft::of(
-			kind: AutomationRecord::KIND_NOTIFICATION,
-			key: $subject->key,
-			name: $subject->name,
-			object: $subject->object
-		);
-		$record->setEventId($subject->eventId);
+		$result = $run->result;
+		$record = self::notificationRecord(subject: $run->subject);
 		$record->setOutcome($result->outcome);
 		$record->setReason($result->reason);
 		if ($result->message !== null) {
@@ -124,4 +118,24 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 		$record->setChannels($result->channels);
 		$this->write(record: $record);
 	}//end recordNotificationRun()
+
+	/**
+	 * The record of a notification rule, for the rule, object and event it was evaluated for.
+	 *
+	 * @param NotificationRunSubject $subject The rule, its object and the event.
+	 *
+	 * @return AutomationRecord
+	 *
+	 * @spec openspec/changes/automation-run-records/design.md
+	 */
+	private static function notificationRecord(NotificationRunSubject $subject): AutomationRecord {
+		$record = AutomationRecordDraft::of(
+			kind: AutomationRecord::KIND_NOTIFICATION,
+			key: $subject->key,
+			name: $subject->name,
+			object: $subject->object
+		);
+		$record->setEventId($subject->eventId);
+		return $record;
+	}//end notificationRecord()
 }//end class
