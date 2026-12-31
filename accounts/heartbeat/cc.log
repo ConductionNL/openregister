@@ -2338,3 +2338,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T08:30:32Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:40:38Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T09:00:19Z cc-1 end ConductionNL/learniq#3614 slice enrolment 'window has closed' PR learniq#4491; approved openregister#22981
+- 2026-12-31T09:00:19Z cc-1 run-end 45m reason:other: time used, learniq slice PR open stories:ConductionNL/learniq#3614
