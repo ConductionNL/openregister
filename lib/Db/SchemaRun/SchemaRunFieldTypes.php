@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\SchemaRun;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a schema run, in registration order.
  *
@@ -30,26 +32,13 @@ namespace OCA\OpenRegister\Db\SchemaRun;
 final class SchemaRunFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from schema-run-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'schemaId' => 'integer',
-		'registerId' => 'integer',
-		'type' => 'string',
-		'state' => 'string',
-		'proposedDefinition' => 'json',
-		'plan' => 'json',
-		'options' => 'json',
-		'processed' => 'integer',
-		'total' => 'integer',
-		'cursor' => 'integer',
-		'report' => 'json',
-		'startedBy' => 'string',
-		'rolledBackFrom' => 'integer',
-		'created' => 'datetime',
-		'updated' => 'datetime',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/schema-run-field-types.json');
+	}//end types()
 }//end class

@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction\PatternSet;
 
 use OCA\OpenRegister\Formats\IdentifierFormats;
 use Opis\JsonSchema\Format;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
 
 /**
  * Recognises Dutch identifiers in text.
@@ -35,12 +35,12 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
  * separated by a dot or a space, that passes the elfproef. The elfproef is
  * the one in the Formats component; no second copy is written here. A nine-digit
  * token that fails it is not a BSN and is not reported. A BSN is reported as
- * {@see EntityRecognitionHandler::ENTITY_TYPE_SSN}, the citizen service number
+ * {@see EntityVocabulary::ENTITY_TYPE_SSN}, the citizen service number
  * type the risk service rates very high.
  *
  * A licence plate in any of the fourteen sidecodes is found by
  * {@see NlLicensePlates}, with its false-positive guard, and reported as
- * {@see EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE}. A span already
+ * {@see EntityVocabulary::ENTITY_TYPE_LICENSE_PLATE}. A span already
  * claimed by a BSN is not also a plate.
  *
  * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/tasks.md#task-2.2
@@ -50,14 +50,14 @@ class NlPatternSet implements JurisdictionPatternSet {
 	 * The version of these patterns. Raise it whenever a pattern, a confidence
 	 * or the false-positive guard changes, and set CHANGED_AT to that day.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	public const VERSION = '1.0.0';
 
 	/**
 	 * The day these patterns last changed (ISO 8601 date).
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
 	 */
 	public const CHANGED_AT = '2026-11-13';
 
@@ -173,16 +173,28 @@ class NlPatternSet implements JurisdictionPatternSet {
 				continue;
 			}
 
-			$entities[] = [
-				'type' => EntityRecognitionHandler::ENTITY_TYPE_SSN,
-				'value' => $candidate,
-				'category' => EntityRecognitionHandler::CATEGORY_SENSITIVE_PII,
-				'position_start' => $offset,
-				'position_end' => $offset + strlen($candidate),
-				'confidence' => self::BSN_CONFIDENCE,
-			];
+			$entities[] = self::bsnEntity(candidate: $candidate, offset: $offset);
 		}
 
 		return $entities;
 	}//end detectBsns()
+
+	/**
+	 * The entity of one valid BSN found in the text.
+	 *
+	 * @param string $candidate The BSN as written, with its dots or spaces.
+	 * @param int    $offset    Where it starts in the text, in bytes.
+	 *
+	 * @return array<string, mixed> The entity.
+	 */
+	private static function bsnEntity(string $candidate, int $offset): array {
+		return [
+			'type' => EntityVocabulary::ENTITY_TYPE_SSN,
+			'value' => $candidate,
+			'category' => EntityVocabulary::CATEGORY_SENSITIVE_PII,
+			'position_start' => $offset,
+			'position_end' => $offset + strlen($candidate),
+			'confidence' => self::BSN_CONFIDENCE,
+		];
+	}//end bsnEntity()
 }//end class

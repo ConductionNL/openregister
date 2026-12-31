@@ -87,16 +87,11 @@ class ActivityFeedController extends Controller {
 	 *   otherwise, and filters the feed to the visibility the caller may see (visibility->effectiveFilter).
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		$query = [];
-		foreach (self::QUERY as $name) {
-			$value = $this->request->getParam($name);
-			if ($value !== null) {
-				$query[$name] = $value;
-			}
-		}
-
 		try {
-			$page = $this->reader->page(address: new ActivityFeedObject(register: $register, schema: $schema, id: $id), query: $query);
+			$page = $this->reader->page(
+				address: new ActivityFeedObject(register: $register, schema: $schema, id: $id),
+				query: $this->requestedQuery()
+			);
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to read the activity feed of an object');
 		}
@@ -107,6 +102,23 @@ class ActivityFeedController extends Controller {
 
 		return new JSONResponse($page);
 	}//end index()
+
+	/**
+	 * The feed's query parameters the request carries, by name.
+	 *
+	 * @return array<string, mixed> The parameters that are set.
+	 */
+	private function requestedQuery(): array {
+		$query = [];
+		foreach (self::QUERY as $name) {
+			$value = $this->request->getParam($name);
+			if ($value !== null) {
+				$query[$name] = $value;
+			}
+		}
+
+		return $query;
+	}//end requestedQuery()
 
 	/**
 	 * The rows the caller has on screen, as CSV.

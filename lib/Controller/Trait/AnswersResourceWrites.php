@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Trait;
 
 use Doctrine\DBAL\Exception as DbalException;
+use OCA\OpenRegister\Controller\Support\ResourceWrite;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\Exception as DbException;
@@ -48,7 +49,7 @@ trait AnswersResourceWrites
 	 *
 	 * @return JSONResponse|null
 	 */
-	private function missingField(array $data, array $fields): ?JSONResponse {
+	private function missingField(array $data, array $fields): JSONResponse|null {
 		foreach ($fields as $field) {
 			$value = $data[$field] ?? null;
 			if ($value === null || (is_string($value) === true && trim($value) === '')) {
@@ -62,14 +63,13 @@ trait AnswersResourceWrites
 	/**
 	 * The answer for a write that threw: 404 when the id does not exist, otherwise 400 with a non-database message.
 	 *
-	 * @param Throwable $error The failure.
-	 * @param string    $noun  The resource, capitalised ("Agent").
-	 * @param string    $verb  The write ("update").
+	 * @param Throwable     $error The failure.
+	 * @param ResourceWrite $write The resource and the write ("Agent", "update").
 	 *
 	 * @return JSONResponse
 	 */
-	private function writeFailed(Throwable $error, string $noun, string $verb): JSONResponse {
-		$answer = $this->writeFailedWithoutDetail(error: $error, noun: $noun, verb: $verb);
+	private function writeFailed(Throwable $error, ResourceWrite $write): JSONResponse {
+		$answer = $this->writeFailedWithoutDetail(error: $error, write: $write);
 		if ($answer->getStatus() === 404 || $this->isDatabaseError(error: $error) === true || $error->getMessage() === '') {
 			return $answer;
 		}
@@ -80,18 +80,17 @@ trait AnswersResourceWrites
 	/**
 	 * The answer for a write that threw, without the failure's message: 404 when the id does not exist, otherwise 400.
 	 *
-	 * @param Throwable $error The failure.
-	 * @param string    $noun  The resource, capitalised ("Agent").
-	 * @param string    $verb  The write ("delete").
+	 * @param Throwable     $error The failure.
+	 * @param ResourceWrite $write The resource and the write ("Agent", "delete").
 	 *
 	 * @return JSONResponse
 	 */
-	private function writeFailedWithoutDetail(Throwable $error, string $noun, string $verb): JSONResponse {
+	private function writeFailedWithoutDetail(Throwable $error, ResourceWrite $write): JSONResponse {
 		if ($error instanceof DoesNotExistException) {
-			return new JSONResponse(data: ['error' => $noun.' not found'], statusCode: 404);
+			return new JSONResponse(data: ['error' => $write->notFound()], statusCode: 404);
 		}
 
-		return new JSONResponse(data: ['error' => 'Failed to '.$verb.' '.strtolower($noun)], statusCode: 400);
+		return new JSONResponse(data: ['error' => $write->failed()], statusCode: 400);
 	}//end writeFailedWithoutDetail()
 
 	/**

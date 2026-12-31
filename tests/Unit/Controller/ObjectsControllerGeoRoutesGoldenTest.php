@@ -23,6 +23,8 @@ use OCA\OpenRegister\Service\Geo\GeocodeOptions;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -34,19 +36,18 @@ use ReflectionClass;
  * Every case records each collaborator call in order and the answer, and
  * compares them with fixtures/objects-geo-routes-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @covers \OCA\OpenRegister\Search\Controller\GeoController
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs
- * @uses   \OCA\OpenRegister\Controller\Support\GeoServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Search\Service\Geo\FeatureShape
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory
- * @uses \OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest
- * @uses \OCA\OpenRegister\Service\Geo\GeocodeOptions
- * @uses \OCA\OpenRegister\Search\Service\Geo\SpatialFilter
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Controller\GeoController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\FeatureShape::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Geo\GeocodeOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\SpatialFilter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectsControllerGeoRoutesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-geo-routes-golden.json';
 

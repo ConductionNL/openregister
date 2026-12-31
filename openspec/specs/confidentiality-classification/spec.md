@@ -146,11 +146,13 @@ failure MUST be logged at `error` level, not `warning`, naming the schema and th
   neither the owner nor an admin
 - **THEN** the read MUST be denied
 - **AND** an `error`-level log entry MUST record the schema slug and the specific validation defect
+- @e2e exclude a read decision with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Confidentiality\ConfidentialityReadGateTest::testAnInvalidBlockFailsClosedAndLogsAnError
 
 #### Scenario: A schema with no confidentiality annotation is unaffected
 - **GIVEN** a schema that does not declare `x-openregister-confidentiality`
 - **WHEN** any object on that schema is read
 - **THEN** this capability MUST NOT alter the read outcome in any way
+- @e2e exclude a read decision with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Confidentiality\ConfidentialityReadGateTest::testASchemaWithoutTheBlockIsUnaffected
 
 ### Requirement: The resolved classification MUST be exposed on render as `@self.confidentiality`
 When a schema declares `x-openregister-confidentiality`, a rendered object MUST include

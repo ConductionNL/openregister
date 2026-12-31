@@ -58,6 +58,50 @@ interface AccessLinkInterface {
 	public const SUBJECT_OBJECT_DRAFT = 'object-draft';
 
 	/**
+	 * Read the subject.
+	 *
+	 * @var string
+	 */
+	public const CAP_READ = 'read';
+
+	/**
+	 * Leave a comment on the subject.
+	 *
+	 * @var string
+	 */
+	public const CAP_COMMENT = 'comment';
+
+	/**
+	 * Add a file to the subject.
+	 *
+	 * @var string
+	 */
+	public const CAP_UPLOAD = 'upload';
+
+	/**
+	 * Change the subject object through one journey whose mode is `update`.
+	 *
+	 * Only ever declared together with that journey's id: a link that carries
+	 * no journey does not declare it, whatever its stored set says.
+	 *
+	 * @var string
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+	 */
+	public const CAP_EDIT = 'edit';
+
+	/**
+	 * Every capability a link may declare.
+	 *
+	 * A capability this list does not name cannot be declared, and a capability
+	 * a link did not declare is refused. Adding a member here therefore widens
+	 * nothing that already exists: an old link keeps the set it was minted with.
+	 *
+	 * @var array<int, string>
+	 */
+	public const CAPABILITIES = [self::CAP_READ, self::CAP_COMMENT, self::CAP_UPLOAD, self::CAP_EDIT];
+
+	/**
 	 * The kind of subject the link opens.
 	 *
 	 * @return string|null The subject type.

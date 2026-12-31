@@ -30,17 +30,17 @@ use OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator;
 use OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary;
 use OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnExporter;
 use OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnReading
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator::class)]
 class ParallelGatewayImportTest extends TestCase {
 
 	/**

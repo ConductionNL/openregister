@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\JobRun\JobRunFieldTypes;
-use OCA\OpenRegister\Service\Operations\JobRunContext;
+use OCA\OpenRegister\Kernel\Contracts\JobRunContext;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -182,7 +182,7 @@ class JobRun extends Entity implements JsonSerializable {
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (JobRunFieldTypes::TYPES as $fieldName => $type) {
+		foreach (JobRunFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

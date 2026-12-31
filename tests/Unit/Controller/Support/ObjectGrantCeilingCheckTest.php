@@ -25,6 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ObjectGrantCeilingCheck;
 use OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices;
+use OCA\OpenRegister\Controller\Support\ObjectSharingGranter;
+use OCA\OpenRegister\Controller\Support\ObjectSharingReads;
+use OCA\OpenRegister\Controller\Support\ObjectSharingStores;
+use OCA\OpenRegister\Controller\Support\ObjectSharingTargets;
+use OCA\OpenRegister\Controller\Support\ObjectSharingWrites;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -70,12 +75,22 @@ final class ObjectGrantCeilingCheckTest extends TestCase {
 
 	private function services(?GrantCeiling $ceiling, ?LoggerInterface $logger = null, ?IUserSession $session = null): ObjectSharingControllerServices {
 		return new ObjectSharingControllerServices(
-			objectService: $this->createMock(ObjectOperationsInterface::class),
-			catalog: $this->createMock(SchemaCatalogInterface::class),
-			sharing: $this->createMock(ObjectSharingServiceInterface::class),
-			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
-			ceiling: $ceiling,
-			userSession: $session,
+			reads: new ObjectSharingReads(
+				targets: new ObjectSharingTargets(
+					objectService: $this->createMock(ObjectOperationsInterface::class),
+					catalog: $this->createMock(SchemaCatalogInterface::class)
+				),
+				logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			),
+			writes: new ObjectSharingWrites(
+				stores: new ObjectSharingStores(
+					sharing: $this->createMock(ObjectSharingServiceInterface::class)
+				),
+				granter: new ObjectSharingGranter(
+					ceiling: $ceiling,
+					userSession: $session
+				)
+			)
 		);
 	}//end services()
 }//end class

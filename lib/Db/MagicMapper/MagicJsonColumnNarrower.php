@@ -132,7 +132,7 @@ class MagicJsonColumnNarrower {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
 	 */
-	public function narrowPending(?int $maxTableBytes=null, ?float $budgetSeconds=null): array {
+	public function narrowPending(int|null $maxTableBytes=null, float|null $budgetSeconds=null): array {
 		$pending = $this->pending();
 		if ($pending === []) {
 			return ['narrowed' => [], 'failed' => [], 'left' => []];

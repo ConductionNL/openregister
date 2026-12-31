@@ -14,12 +14,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowActingUser;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowActingUser
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowActingUser::class)]
 final class FlowActingUserTest extends TestCase {
 
 	private function actingUser(?IUser $user): FlowActingUser {

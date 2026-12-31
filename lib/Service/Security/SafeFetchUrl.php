@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Security;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
 
 /**
  * Asserts that a user-supplied URL is safe to fetch server-side.
@@ -33,6 +34,20 @@ use InvalidArgumentException;
  * @spec openspec/specs/apphost-store-plane/spec.md#requirement-every-outbound-registry-url-must-be-ssrf-guarded-and-must-not-follow-redirects
  */
 final class SafeFetchUrl {
+
+	/**
+	 * The address guard the outbound URL checks resolve and classify hosts with.
+	 *
+	 * Callers in other components take it from here so they name only the Kernel contract.
+	 *
+	 * @return OutboundAddressesInterface A new address guard.
+	 *
+	 * @spec exclude address classification shared by the outbound URL checks.
+	 */
+	public static function addressGuard(): OutboundAddressesInterface {
+		return new OutboundAddressGuard();
+	}//end addressGuard()
+
 
 	/**
 	 * Assert that a user-supplied URL is safe to fetch server-side (anti-SSRF).
@@ -48,7 +63,9 @@ final class SafeFetchUrl {
 	 * or disable redirect following entirely, because this check is a
 	 * point-in-time DNS resolution and does not pin the connection IP.
 	 *
-	 * @param string $url The user-supplied URL to validate.
+	 * @param string                          $url       The user-supplied URL to validate.
+	 * @param OutboundAddressesInterface|null $addresses The address guard; null means a new OutboundAddressGuard.
+	 *                                                   Only a test run passes one, to answer name lookups from fixtures.
 	 *
 	 * @return void
 	 *
@@ -56,12 +73,12 @@ final class SafeFetchUrl {
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-every-outbound-registry-url-must-be-ssrf-guarded-and-must-not-follow-redirects
 	 */
-	public static function assert(string $url): void {
-		$guard = new OutboundAddressGuard();
+	public static function assert(string $url, ?OutboundAddressesInterface $addresses = null): void {
+		$guard = $addresses ?? new OutboundAddressGuard();
 		$ips   = $guard->addressesOf(host: self::fetchableHost(url: $url));
 		if (empty($ips) === true) {
 			// Fail closed: a host we cannot resolve must not be fetched.
-			throw new InvalidArgumentException('URL host could not be resolved.');
+			throw new UnresolvedHostException('URL host could not be resolved.');
 		}
 
 		foreach ($ips as $ip) {

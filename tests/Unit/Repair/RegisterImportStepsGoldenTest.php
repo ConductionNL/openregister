@@ -27,6 +27,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClassConstant;
@@ -35,23 +37,22 @@ use RuntimeException;
 /**
  * Pins name, output, log and import call of each step, for a missing, a broken,
  * a good and a failing import, against a golden recorded before the steps shared a base.
- *
- * @covers \OCA\OpenRegister\Repair\AbstractRegisterImportStep
- * @covers \OCA\OpenRegister\Repair\ImportCredentialBrokerRegister
- * @covers \OCA\OpenRegister\Repair\ImportDecisionTableRegister
- * @covers \OCA\OpenRegister\Repair\ImportTranslationGlossaryRegister
- * @covers \OCA\OpenRegister\Repair\ImportDestructionListRegister
- * @covers \OCA\OpenRegister\Repair\ImportDismissedPairRegister
- * @covers \OCA\OpenRegister\Repair\ImportEdepotTransferRegister
- * @covers \OCA\OpenRegister\Repair\ImportFlowRegister
- * @covers \OCA\OpenRegister\Repair\ImportMergeOperationRegister
- * @covers \OCA\OpenRegister\Repair\ImportFormsRegister
- * @covers \OCA\OpenRegister\Repair\ImportSurveyRegister
- * @covers \OCA\OpenRegister\Repair\ImportTrustConfigurationRegister
- * @covers \OCA\OpenRegister\Repair\ImportRedactionPolicyRegister
- * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
- * @uses \OCA\OpenRegister\Repair\DescriptorVersion
  */
+#[CoversClass(\OCA\OpenRegister\Repair\AbstractRegisterImportStep::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\ImportCredentialBrokerRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\ImportDecisionTableRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\ImportTranslationGlossaryRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\ImportDestructionListRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\ImportDismissedPairRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\ImportEdepotTransferRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\ImportFlowRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\ImportMergeOperationRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\ImportFormsRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\ImportSurveyRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\ImportTrustConfigurationRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\ImportRedactionPolicyRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\RegisterDescriptorImport::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
 class RegisterImportStepsGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/Golden/register-import-steps.json';

@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Builds the retention evaluator, so a caller outside the component never names the class.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-archivalretentiontask-sweeps-expired-rows-hourly
  */
 final class RetentionEvaluatorFactory {
 
@@ -38,7 +38,7 @@ final class RetentionEvaluatorFactory {
 	 *
 	 * @return RetentionEvaluatorInterface
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-archivalretentiontask-sweeps-expired-rows-hourly
 	 */
 	public function create(LoggerInterface $logger): RetentionEvaluatorInterface {
 		return new RetentionEvaluator(logger: $logger);

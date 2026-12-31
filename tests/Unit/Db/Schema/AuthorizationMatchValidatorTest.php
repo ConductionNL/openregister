@@ -20,14 +20,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator
- * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationEntry
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationEntry::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AuthorizationMatchValidatorTest extends TestCase
 {
     public function testSupportedOperatorsDynamicTokensAndNonOperatorKeysPass(): void

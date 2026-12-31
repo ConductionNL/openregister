@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Support;
 
 use OCA\OpenRegister\Files\Controller\Support\FileExtractionListing;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden in-PHP sort of the extraction listing.
- *
- * @covers \OCA\OpenRegister\Files\Controller\Support\FileExtractionListing
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionListing::class)]
 final class FileExtractionListingSortGoldenTest extends TestCase {
 
 	/**

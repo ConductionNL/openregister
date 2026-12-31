@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
- * @uses   \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
 class SchemaEdgeReadsTest extends TestCase {
 
 	/**

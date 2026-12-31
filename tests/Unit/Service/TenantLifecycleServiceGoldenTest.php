@@ -32,16 +32,16 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\TenantLifecycleService
- * @uses \OCA\OpenRegister\Db\Application
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Service\TenantDirectory
- */
+#[CoversClass(\OCA\OpenRegister\Service\TenantLifecycleService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenantDirectory::class)]
 final class TenantLifecycleServiceGoldenTest extends TestCase {
 
 	/**

@@ -36,26 +36,21 @@ use OCP\Files\Node;
 use OCP\Share\IAttributes;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectGrantResolver
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Service\Rbac\GrantLookup
- * @uses \OCA\OpenRegister\Service\Rbac\PermissionBit
- * @uses \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses \OCA\OpenRegister\Service\Rbac\ShareGrantRun
- * @uses   \OCA\OpenRegister\Formats\UuidFormat
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantLookup
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionBit
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantRun
- * @uses   \OCA\OpenRegister\Service\Rbac\StoredFolderShares
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionBit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredFolderShares::class)]
 final class ObjectGrantResolverGoldenTest extends TestCase {
 
 	private const UUID_A = '11111111-1111-4111-8111-111111111111';

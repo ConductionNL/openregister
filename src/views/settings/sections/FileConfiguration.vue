@@ -1139,6 +1139,121 @@ import {
 } from './anonymisationDisclosure.js'
 import { saveMessageMethods } from './saveMessage.js'
 
+// The index of the extraction mode used when the stored one is unknown.
+const DEFAULT_EXTRACTION_MODE_INDEX = 1
+
+/**
+ * Resolve the stored extraction mode (an id or an object) to a selectable mode.
+ *
+ * @param {object|null} settings The object settings from the store.
+ * @param {Array} modes The selectable extraction modes.
+ * @return {object|null} The mode to select, or null when none is stored.
+ */
+function resolveExtractionMode(settings, modes) {
+	const stored = settings?.objectExtractionMode
+	if (!stored) {
+		return null
+	}
+	const modeId = typeof stored === 'string' ? stored : stored.id
+	return modes.find((m) => m.id === modeId) || modes[DEFAULT_EXTRACTION_MODE_INDEX]
+}
+
+/**
+ * Copy the stored file settings into the form state.
+ *
+ * @param {object} vm The component.
+ * @param {object} settings The stored file settings.
+ */
+function applyFileSettings(vm, settings) {
+	applySelectedOptions(vm, settings)
+	applyPlainSettings(vm.fileSettings, settings)
+	applyEnabledFileTypes(vm.fileTypes, settings)
+	applyPatternSets(vm.fileSettings, settings)
+	applyRequireReview(vm.fileSettings, settings)
+}
+
+/**
+ * The password to send: only when it was typed, so a save keeps the stored one otherwise.
+ *
+ * @param {object} vm The component.
+ * @return {object} The password field, or an empty object.
+ */
+function passwordField(vm) {
+	return vm.openAnonymiserPasswordChanged
+		? { openAnonymiserPassword: vm.openAnonymiserPassword }
+		: {}
+}
+
+/**
+ * The error shown under a disclosure row whose retention is not valid.
+ *
+ * @return {string} The translated error.
+ */
+function retentionError() {
+	return t(
+		'openregister',
+		'Retention is none, unknown or an ISO 8601 duration such as P30D.',
+	)
+}
+
+/**
+ * The error shown under a disclosure row that could not be saved.
+ *
+ * @return {string} The translated error.
+ */
+function saveError() {
+	return t('openregister', 'The statement could not be saved.')
+}
+
+/**
+ * Say how a connection test went.
+ *
+ * @param {string} service The service name shown in the message.
+ * @param {object} response The store's test response.
+ * @return {{message: string, type: string}} The message and its type.
+ */
+function connectionOutcome(service, response) {
+	return response.success
+		? { message: `${service} connection successful!`, type: 'success' }
+		: { message: `Connection failed: ${response.error}`, type: 'error' }
+}
+
+/**
+ * Say how a backend probe went.
+ *
+ * @param {object|null} probe The probe result.
+ * @return {{message: string, type: string}} The message and its type.
+ */
+function probeOutcome(probe) {
+	if (probe && probe.reachable) {
+		return {
+			message: t('openregister', 'Connection successful'),
+			type: 'success',
+		}
+	}
+	return {
+		message: t('openregister', 'Connection failed: {error}', {
+			error: probe?.error || 'unknown',
+		}),
+		type: 'error',
+	}
+}
+
+/**
+ * Build the feedback for a bulk file action.
+ *
+ * @param {string} text The text when nothing failed.
+ * @param {number} failed How many items failed.
+ * @param {string} failedSuffix What follows the failed count.
+ * @return {{message: string, type: string}} The message and its type.
+ */
+function bulkActionFeedback(text, failed, failedSuffix) {
+	return {
+		message: failed > 0 ? `${text}, ${failed} ${failedSuffix}` : text,
+		type: failed > 0 ? 'error' : 'success',
+	}
+}
+
 /**
  * File configuration settings component for managing file upload and text extraction.
  * Allows users to control when and how text extraction occurs.
@@ -1208,7 +1323,7 @@ const MEBIBYTE = 1048576
  *
  * @param {object} settings The stored file settings.
  * @return {number} The ceiling in MB
- * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-5
+ * @spec openspec/specs/file-actions/spec.md
  */
 function ceilingMegabytes(settings) {
 	const maxBytes = Number(settings?.textExtraction?.maxBytes)
@@ -1224,7 +1339,7 @@ function ceilingMegabytes(settings) {
  *
  * @param {number} megabytes The ceiling the form holds, in MB; anything but a positive number saves 100.
  * @return {object} The `textExtraction` settings
- * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-5
+ * @spec openspec/specs/file-actions/spec.md
  */
 function ceilingField(megabytes) {
 	const value = Number(megabytes)
@@ -1839,7 +1954,7 @@ export default {
 		 * detector version, and its training use and retention.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 		 */
 		disclosureRows() {
 			return disclosureRows(this.backendState, BACKEND_LABELS)
@@ -1849,7 +1964,7 @@ export default {
 		 * The training-use values a statement can hold.
 		 *
 		 * @return {Array<string>}
-		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 		 */
 		trainingUses() {
 			return TRAINING_USES
@@ -1974,7 +2089,7 @@ export default {
 		 *
 		 * @param {string} use excluded, permitted or unknown
 		 * @return {string}
-		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 		 */
 		trainingUseLabel(use) {
 			const labels = {
@@ -1990,7 +2105,7 @@ export default {
 		 *
 		 * @param {object} row A disclosure row.
 		 * @return {{trainingUse: string, retention: string}}
-		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 		 */
 		statementDraft(row) {
 			return this.statementDrafts[row.name] || row.statement
@@ -2002,7 +2117,7 @@ export default {
 		 * @param {object} row A disclosure row.
 		 * @param {string} field trainingUse or retention
 		 * @param {string} value The new value.
-		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 		 */
 		setStatementDraft(row, field, value) {
 			this.statementDrafts = {
@@ -2017,46 +2132,69 @@ export default {
 		 *
 		 * @param {object} row A disclosure row.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 		 */
 		async saveStatement(row) {
 			const draft = this.statementDraft(row)
-			if (!isRetention(draft.retention)) {
-				this.statementErrors = {
-					...this.statementErrors,
-					[row.name]: t(
-						'openregister',
-						'Retention is none, unknown or an ISO 8601 duration such as P30D.',
-					),
-				}
+			if (!this.retentionIsValid(row, draft)) {
 				return
 			}
-			this.statementErrors = { ...this.statementErrors, [row.name]: '' }
 			this.savingStatement = row.name
 			try {
-				await this.settingsStore.saveFileSettings({
-					...this.fileSettingsPayload(),
-					anonymisation: {
-						statements: statementsPayload(this.backendState, {
-							name: row.name,
-							statement: draft,
-						}),
-					},
-				})
-				const { [row.name]: saved, ...rest } = this.statementDrafts
-				this.statementDrafts = rest
-				await this.loadBackendState()
+				await this.persistStatement(row, draft)
 			} catch {
-				this.statementErrors = {
-					...this.statementErrors,
-					[row.name]: t(
-						'openregister',
-						'The statement could not be saved.',
-					),
-				}
+				this.setStatementError(row.name, saveError())
 			} finally {
 				this.savingStatement = null
 			}
+		},
+
+		/**
+		 * Check a statement's retention and show or clear the error under its row.
+		 *
+		 * @param {object} row A disclosure row.
+		 * @param {object} draft The statement being saved.
+		 * @spec exclude UI plumbing — per-row validation message.
+		 * @return {boolean} Whether the retention is valid.
+		 */
+		retentionIsValid(row, draft) {
+			const valid = isRetention(draft.retention)
+			this.setStatementError(row.name, valid ? '' : retentionError())
+			return valid
+		},
+
+		/**
+		 * Set (or clear with an empty string) the error shown under one disclosure row.
+		 *
+		 * @param {string} name The backend name of the row.
+		 * @param {string} message The error, or an empty string.
+		 * @spec exclude UI plumbing — per-row error state.
+		 */
+		setStatementError(name, message) {
+			this.statementErrors = { ...this.statementErrors, [name]: message }
+		},
+
+		/**
+		 * Save one disclosure statement, drop its draft and reload the backend state.
+		 *
+		 * @param {object} row A disclosure row.
+		 * @param {object} draft The statement to save.
+		 * @spec exclude UI plumbing — store-delegated save of a disclosure statement.
+		 * @return {Promise<void>}
+		 */
+		async persistStatement(row, draft) {
+			await this.settingsStore.saveFileSettings({
+				...this.fileSettingsPayload(),
+				anonymisation: {
+					statements: statementsPayload(this.backendState, {
+						name: row.name,
+						statement: draft,
+					}),
+				},
+			})
+			const { [row.name]: saved, ...rest } = this.statementDrafts
+			this.statementDrafts = rest
+			await this.loadBackendState()
 		},
 
 		/**
@@ -2086,11 +2224,7 @@ export default {
 				const objectSettings = this.loadObjectSettings()
 				const settings = await this.settingsStore.getFileSettings()
 				if (settings) {
-					applySelectedOptions(this, settings)
-					applyPlainSettings(this.fileSettings, settings)
-					applyEnabledFileTypes(this.fileTypes, settings)
-					applyPatternSets(this.fileSettings, settings)
-					applyRequireReview(this.fileSettings, settings)
+					applyFileSettings(this, settings)
 				}
 				await objectSettings
 			} catch (error) {
@@ -2135,14 +2269,9 @@ export default {
 		async loadObjectSettings() {
 			try {
 				const settings = await this.settingsStore.getObjectSettings()
-				if (settings && settings.objectExtractionMode) {
-					const modeId =
-						typeof settings.objectExtractionMode === 'string'
-							? settings.objectExtractionMode
-							: settings.objectExtractionMode.id
-					this.objectSettings.extractionMode =
-						this.extractionModes.find((m) => m.id === modeId)
-						|| this.extractionModes[1] // default to 'background'
+				const mode = resolveExtractionMode(settings, this.extractionModes)
+				if (mode) {
+					this.objectSettings.extractionMode = mode
 				}
 			} catch (error) {
 				console.error('Failed to load object settings:', error)
@@ -2217,26 +2346,56 @@ export default {
 		async testBackend(method) {
 			try {
 				this.testingBackendMethod = method
-				const probe =
-					await this.settingsStore.testAnonymisationBackend(method)
-				if (method === 'openanonymiser') {
-					this.openAnonymiserError = probe?.error || null
-				}
-				this.reportProbe(method, probe)
-				// Refresh the resolved state so availability indicators reflect the probe.
-				const state = await this.settingsStore.getAnonymisationBackendState()
-				if (state) {
-					this.backendState = state
-				}
+				this.reportProbe(method, await this.probeBackend(method))
+				await this.refreshBackendState()
 			} catch (error) {
-				console.error('Failed to probe backend:', error)
-				this.recordBackendTest(method, 'error')
-				this.showSaveMessage(
-					t('openregister', 'Connection test failed'),
-					'error',
-				)
+				this.failBackendProbe(method, error)
 			} finally {
 				this.testingBackendMethod = ''
+			}
+		},
+
+		/**
+		 * Record and announce a backend probe that threw.
+		 *
+		 * @param {string} method The probed backend method.
+		 * @param {Error} error What the probe threw.
+		 * @spec exclude UI plumbing — failed probe message.
+		 */
+		failBackendProbe(method, error) {
+			console.error('Failed to probe backend:', error)
+			this.recordBackendTest(method, 'error')
+			this.showSaveMessage(
+				t('openregister', 'Connection test failed'),
+				'error',
+			)
+		},
+
+		/**
+		 * Probe a backend and keep the OpenAnonymiser error for its install hint.
+		 *
+		 * @param {string} method The backend method to probe.
+		 * @spec exclude UI plumbing — thin store-delegated probe.
+		 * @return {Promise<object|null>} The probe result.
+		 */
+		async probeBackend(method) {
+			const probe = await this.settingsStore.testAnonymisationBackend(method)
+			if (method === 'openanonymiser') {
+				this.openAnonymiserError = probe?.error || null
+			}
+			return probe
+		},
+
+		/**
+		 * Refresh the resolved backend state so availability indicators reflect a probe.
+		 *
+		 * @spec exclude UI plumbing — store-delegated state refresh.
+		 * @return {Promise<void>}
+		 */
+		async refreshBackendState() {
+			const state = await this.settingsStore.getAnonymisationBackendState()
+			if (state) {
+				this.backendState = state
 			}
 		},
 
@@ -2248,21 +2407,9 @@ export default {
 		 * @spec exclude UI plumbing — formats a probe outcome message.
 		 */
 		reportProbe(method, probe) {
-			const reachable = Boolean(probe && probe.reachable)
-			this.recordBackendTest(method, reachable ? 'success' : 'error')
-			if (reachable) {
-				this.showSaveMessage(
-					t('openregister', 'Connection successful'),
-					'success',
-				)
-				return
-			}
-			this.showSaveMessage(
-				t('openregister', 'Connection failed: {error}', {
-					error: probe?.error || 'unknown',
-				}),
-				'error',
-			)
+			const { message, type } = probeOutcome(probe)
+			this.recordBackendTest(method, type)
+			this.showSaveMessage(message, type)
 		},
 
 		/**
@@ -2335,11 +2482,8 @@ export default {
 		 * @spec exclude UI plumbing — builds the file settings payload.
 		 */
 		fileSettingsPayload() {
-			const passwordField = this.openAnonymiserPasswordChanged
-				? { openAnonymiserPassword: this.openAnonymiserPassword }
-				: {}
 			return {
-				...passwordField,
+				...passwordField(this),
 				...extractionFields(this.fileSettings),
 				...recognitionFields(this.fileSettings),
 				...openAnonymiserFields(this.fileSettings),
@@ -2483,16 +2627,9 @@ export default {
 		 */
 		async runConnectionTest(service, request) {
 			try {
-				const response = await request()
-				if (response.success) {
-					this.showSaveMessage(
-						`${service} connection successful!`,
-						'success',
-					)
-					return 'success'
-				}
-				this.showSaveMessage(`Connection failed: ${response.error}`, 'error')
-				return 'error'
+				const { message, type } = connectionOutcome(service, await request())
+				this.showSaveMessage(message, type)
+				return type
 			} catch (error) {
 				console.error(`Failed to test ${service} connection:`, error)
 				this.showSaveMessage('Connection test failed', 'error')
@@ -2517,33 +2654,47 @@ export default {
 		},
 
 		/**
+		 * Run a bulk file action: toggle its busy flag, say what happened and refresh the stats.
+		 *
+		 * @param {string} busyFlag The data flag that marks the action as running.
+		 * @param {() => Promise<object>} request The store call that runs the action.
+		 * @param {(data: object) => {message: string, type: string}} describe Builds the feedback from the result data.
+		 * @param {{log: string, message: string}} failure The log label and the message when the call throws.
+		 * @spec exclude UI plumbing — store-delegated action trigger + feedback message.
+		 * @return {Promise<void>}
+		 */
+		async runBulkAction(busyFlag, request, describe, failure) {
+			this[busyFlag] = true
+			try {
+				const result = await request()
+				const { message, type } = describe(result?.data || {})
+				this.showSaveMessage(message, type)
+				await this.loadExtractionStats()
+			} catch (error) {
+				console.error(`Failed to ${failure.log}:`, error)
+				this.showSaveMessage(failure.message, 'error')
+			} finally {
+				this[busyFlag] = false
+			}
+		},
+
+		/**
 		 * Discover files in Nextcloud that aren't tracked yet
 		 *
 		 * @spec exclude UI plumbing — store-delegated action trigger + feedback message.
 		 */
 		async discoverFiles() {
-			this.discoveringFiles = true
-			try {
-				const result = await this.settingsStore.discoverFiles()
-
-				// Show detailed feedback about what happened
-				const data = result?.data || {}
-				const discovered = data.discovered || 0
-				const failed = data.failed || 0
-
-				let message = `Discovered ${discovered} new files`
-				if (failed > 0) {
-					message += `, ${failed} failed to stage`
-				}
-
-				this.showSaveMessage(message, failed > 0 ? 'error' : 'success')
-				await this.loadExtractionStats()
-			} catch (error) {
-				console.error('Failed to discover files:', error)
-				this.showSaveMessage('Failed to discover files', 'error')
-			} finally {
-				this.discoveringFiles = false
-			}
+			await this.runBulkAction(
+				'discoveringFiles',
+				() => this.settingsStore.discoverFiles(),
+				(data) =>
+					bulkActionFeedback(
+						`Discovered ${data.discovered || 0} new files`,
+						data.failed || 0,
+						'failed to stage',
+					),
+				{ log: 'discover files', message: 'Failed to discover files' },
+			)
 		},
 
 		/**
@@ -2552,29 +2703,17 @@ export default {
 		 * @spec exclude UI plumbing — store-delegated action trigger + feedback message.
 		 */
 		async extractAllPendingFiles() {
-			this.extractingFiles = true
-			try {
-				const result =
-					await this.settingsStore.triggerFileExtraction('pending')
-
-				// Show detailed feedback about what happened
-				const data = result?.data || {}
-				const processed = data.processed || 0
-				const failed = data.failed || 0
-
-				let message = `Processed ${processed} pending files`
-				if (failed > 0) {
-					message += `, ${failed} failed`
-				}
-
-				this.showSaveMessage(message, failed > 0 ? 'error' : 'success')
-				await this.loadExtractionStats()
-			} catch (error) {
-				console.error('Failed to process files:', error)
-				this.showSaveMessage('Failed to extract files', 'error')
-			} finally {
-				this.extractingFiles = false
-			}
+			await this.runBulkAction(
+				'extractingFiles',
+				() => this.settingsStore.triggerFileExtraction('pending'),
+				(data) =>
+					bulkActionFeedback(
+						`Processed ${data.processed || 0} pending files`,
+						data.failed || 0,
+						'failed',
+					),
+				{ log: 'process files', message: 'Failed to extract files' },
+			)
 		},
 
 		/**
@@ -2583,29 +2722,17 @@ export default {
 		 * @spec exclude UI plumbing — store-delegated action trigger + feedback message.
 		 */
 		async reprocessFailedFiles() {
-			this.retryingFiles = true
-			try {
-				const result =
-					await this.settingsStore.triggerFileExtraction('failed')
-
-				// Show detailed feedback about what happened
-				const data = result?.data || {}
-				const retried = data.retried || 0
-				const failed = data.failed || 0
-
-				let message = `Retried ${retried} failed extractions`
-				if (failed > 0) {
-					message += `, ${failed} failed again`
-				}
-
-				this.showSaveMessage(message, failed > 0 ? 'error' : 'success')
-				await this.loadExtractionStats()
-			} catch (error) {
-				console.error('Failed to reprocess files:', error)
-				this.showSaveMessage('Failed to retry extractions', 'error')
-			} finally {
-				this.retryingFiles = false
-			}
+			await this.runBulkAction(
+				'retryingFiles',
+				() => this.settingsStore.triggerFileExtraction('failed'),
+				(data) =>
+					bulkActionFeedback(
+						`Retried ${data.retried || 0} failed extractions`,
+						data.failed || 0,
+						'failed again',
+					),
+				{ log: 'reprocess files', message: 'Failed to retry extractions' },
+			)
 		},
 
 		/**
@@ -2758,6 +2885,7 @@ export default {
 }
 
 .compatibility-note {
+	position: relative;
 	display: flex;
 	gap: 12px;
 	padding: 12px 16px;
@@ -2769,12 +2897,30 @@ export default {
 
 .compatibility-note.info-note {
 	background: var(--color-primary-element-light);
-	border-left: 3px solid var(--color-primary-element);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.compatibility-note.info-note::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .compatibility-note.success-note {
 	background: rgba(70, 180, 130, 0.1);
-	border-left: 3px solid var(--color-success);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.compatibility-note.success-note::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-success);
+	pointer-events: none;
 }
 
 .compatibility-note ul {
@@ -2941,6 +3087,7 @@ export default {
 }
 
 .backend-status-item {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -2949,8 +3096,14 @@ export default {
 	background-color: var(--color-background-hover);
 }
 
-.backend-status-item.is-active {
-	border-left: 3px solid var(--color-primary-element);
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.backend-status-item.is-active::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .backend-status-item .backend-name {

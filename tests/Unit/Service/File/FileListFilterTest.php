@@ -29,11 +29,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\FileListFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\FileListFilter
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileListFilter::class)]
 class FileListFilterTest extends TestCase {
 
 	public function testPageReadsUnderscoreParametersFirstAndReindexes(): void {

@@ -94,6 +94,24 @@ function searchTrailInsightsState() {
 	}
 }
 
+/**
+ * How the store keeps each panel of the sidebar's combined answer, keyed by
+ * the panel's name in that answer.
+ *
+ * @param {object} store The search trail store.
+ * @param {string} period The activity interval the panels were read for.
+ * @return {Object<string, Function>} A setter per panel.
+ */
+function sidebarPanelSetters(store, period) {
+	return {
+		statistics: (data) => store.setStatistics(data),
+		popularTerms: (data) => store.setPopularTerms(data),
+		registerSchemaStats: (data) => store.setRegisterSchemaStats(data),
+		userAgentStats: (data) => store.setUserAgentStats(data),
+		activity: (data) => store.setActivity({ [period]: data }),
+	}
+}
+
 export const useSearchTrailStore = defineStore('searchTrail', {
 	state: () => ({
 		// Loading states
@@ -409,13 +427,7 @@ export const useSearchTrailStore = defineStore('searchTrail', {
 				// own read, and those log what fails.
 				log: () => {},
 			})
-			const keep = {
-				statistics: (data) => this.setStatistics(data),
-				popularTerms: (data) => this.setPopularTerms(data),
-				registerSchemaStats: (data) => this.setRegisterSchemaStats(data),
-				userAgentStats: (data) => this.setUserAgentStats(data),
-				activity: (data) => this.setActivity({ [period]: data }),
-			}
+			const keep = sidebarPanelSetters(this, period)
 			return Object.keys(keep).filter((panel) => {
 				const answer = answers?.[panel]
 				if (answer?.status !== 200) {

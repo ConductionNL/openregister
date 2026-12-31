@@ -29,15 +29,16 @@ use OCA\OpenRegister\Controller\Support\BulkSaveCounts;
 use OCA\OpenRegister\Controller\Support\BulkSaveReport;
 use OCA\OpenRegister\Controller\Support\BulkSaveSummary;
 use OCA\OpenRegister\Dto\BulkSaveOutcomeInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A bulk save answers 200 when complete or partial was asked, 422 otherwise, and says what was rejected.
- *
- * @covers \OCA\OpenRegister\Controller\Support\BulkSaveReport
- * @covers \OCA\OpenRegister\Controller\Support\BulkSaveSummary
- * @uses \OCA\OpenRegister\Controller\Support\BulkSaveCounts
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\BulkSaveReport::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\BulkSaveSummary::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveCounts::class)]
 class BulkSaveReportTest extends TestCase {
 	/**
 	 * An outcome with the given failures.

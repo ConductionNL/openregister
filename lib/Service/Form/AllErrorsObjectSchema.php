@@ -32,7 +32,7 @@ use Opis\JsonSchema\ValidationContext;
  * after) that fails. With stopAtFirstError off this one runs every group and
  * reports every error, as Ajv does with `allErrors`.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
  */
 final class AllErrorsObjectSchema extends ObjectSchema {
 
@@ -41,7 +41,7 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 	 *
 	 * @param ObjectSchema $schema The schema Opis parsed, without a keyword validator.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	public function __construct(ObjectSchema $schema) {
 		parent::__construct(info: $schema->info(), keywordValidator: null, types: $schema->types, before: $schema->before, after: $schema->after);
@@ -57,7 +57,7 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 	 * @psalm-suppress InternalMethod Opis marks doValidate() internal; this subclass overrides it and keeps
 	 *                                 Opis' own first-error path by deferring to it.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	#[\Override]
 	public function doValidate(ValidationContext $context): ?ValidationError {

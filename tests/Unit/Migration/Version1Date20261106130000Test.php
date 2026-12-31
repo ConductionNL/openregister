@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Removing the flow oversight column and its stored setting.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261106130000
  */
 class Version1Date20261106130000Test extends TestCase {
 	use SchemaTableMockTrait;

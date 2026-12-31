@@ -91,7 +91,7 @@ final class FlowRunWiring {
 			FlowRunnableGuard::class,
 			static function ($c) {
 				return new FlowRunnableGuard(
-					flows: $c->get(\OCA\OpenRegister\Service\Flow\FlowService::class),
+					flows: $c->get(\OCA\OpenRegister\Service\Flow\FlowServiceInterface::class),
 					access: $c->get(\OCA\OpenRegister\Service\Flow\FlowAccess::class),
 				);
 			}

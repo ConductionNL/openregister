@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use DateTimeInterface;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -47,6 +48,13 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	 * @var string
 	 */
 	private const RUNS_TABLE = 'openregister_flow_runs';
+
+	/**
+	 * The most delete statements one orphan sweep runs.
+	 *
+	 * @var int
+	 */
+	private const ORPHAN_MAX_BATCHES = 20;
 
 	/**
 	 * Constructor.
@@ -135,15 +143,15 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	/**
 	 * The most recent steps of one node type, optionally of one status: "which runs failed at this node".
 	 *
-	 * @param string      $nodeType The namespaced node type, e.g. `openregister.set-fields`.
-	 * @param string|null $status   Only steps with this status (null: any).
-	 * @param int         $limit    The most rows to return.
+	 * @param string                               $nodeType The namespaced node type, e.g. `openregister.set-fields`.
+	 * @param array{status?: string|null, limit?: int} $filter   Only steps with this status (absent or null: any), and the most rows (default 100).
 	 *
 	 * @return array<int, FlowRunStep> The steps, newest first.
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-execution-history/spec.md
 	 */
-	public function findByNodeType(string $nodeType, ?string $status = null, int $limit = 100): array {
+	public function findByNodeType(string $nodeType, array $filter = []): array {
+		[$status, $limit] = [($filter['status'] ?? null), ($filter['limit'] ?? 100)];
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'node_type', value: $nodeType));
 		if ($status !== null) {
 			$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter($status)));
@@ -176,27 +184,98 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	}//end deleteOlderThan()
 
 	/**
+	 * Delete steps recorded before a moment whose run row is already gone, in bounded batches.
+	 *
+	 * Each batch reads at most `$batchSize` step ids and deletes them by id, so
+	 * no statement holds a long lock; one call runs at most ORPHAN_MAX_BATCHES batches.
+	 *
+	 * @param DateTimeInterface $before    Only steps created before this moment are removed.
+	 * @param int               $batchSize The most rows one statement removes.
+	 *
+	 * @return integer The number of rows removed.
+	 *
+	 * @spec openspec/specs/flow-runs/spec.md
+	 */
+	#[\Override]
+	public function deleteOrphansBefore(DateTimeInterface $before, int $batchSize=10000): int {
+		$batchSize = max(1, $batchSize);
+		$removed   = 0;
+
+		for ($batch = 0; $batch < self::ORPHAN_MAX_BATCHES; $batch++) {
+			$ids      = $this->orphanIdsBefore(before: $before, limit: $batchSize);
+			$removed += $this->deleteIds(ids: $ids);
+			if (count($ids) < $batchSize) {
+				break;
+			}
+		}
+
+		return $removed;
+	}//end deleteOrphansBefore()
+
+	/**
+	 * Delete the steps with these ids in one statement.
+	 *
+	 * @param array<int, int> $ids The step ids.
+	 *
+	 * @return integer The number of rows removed.
+	 */
+	private function deleteIds(array $ids): int {
+		if ($ids === []) {
+			return 0;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete($this->getTableName())
+			->where($qb->expr()->in('id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)));
+
+		return (int)$qb->executeStatement();
+	}//end deleteIds()
+
+	/**
+	 * The ids of steps older than a moment whose run row no longer exists.
+	 *
+	 * @param DateTimeInterface $before Only steps created before this moment.
+	 * @param int               $limit  The most ids returned.
+	 *
+	 * @return array<int, int> The step ids.
+	 */
+	private function orphanIdsBefore(DateTimeInterface $before, int $limit): array {
+		$runs = $this->db->getQueryBuilder();
+		$runs->select('uuid')->from(self::RUNS_TABLE);
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from($this->getTableName())
+			->where($qb->expr()->lt('created', $qb->createNamedParameter($before, IQueryBuilder::PARAM_DATE)))
+			->andWhere($qb->createFunction('run_uuid NOT IN ('.$runs->getSQL().')'))
+			->setMaxResults($limit);
+
+		$result = $qb->executeQuery();
+		$ids    = array_map(static fn (array $row): int => (int)$row['id'], $result->fetchAll());
+		$result->closeCursor();
+
+		return $ids;
+	}//end orphanIdsBefore()
+
+	/**
 	 * Per node of one flow: executions, failures and the average duration of
 	 * the successful ones, over the runs the window counts.
 	 *
 	 * One grouped query on (flow_id, ...) with the window's runs as a subquery,
 	 * whatever the number of runs.
 	 *
-	 * @param string   $flowId       The flow.
-	 * @param string   $organisation Count only this organisation's runs.
-	 * @param DateTime $from         Runs created from this moment.
-	 * @param DateTime $to           Runs created up to this moment.
+	 * @param string        $flowId The flow.
+	 * @param FlowRunWindow $window Count only this organisation's runs created in this window.
 	 *
 	 * @return array<string, array{executions: int, failed: int, averageMs: float|null}> Keyed by node id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	#[\Override]
-	public function aggregatesByNode(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
-
+	public function aggregatesByNode(string $flowId, FlowRunWindow $window): array {
 		$qb = $this->db->getQueryBuilder();
 		$this->selectNodeAggregates(qb: $qb);
-		$this->fromWindowRuns(qb: $qb, scope: [$flowId, $organisation], between: [$from, $to], status: null)->groupBy('node_id');
+		$this->fromWindowRuns(qb: $qb, query: [$flowId, $window, null])->groupBy('node_id');
 
 		$aggregates = [];
 		$result = $qb->executeQuery();
@@ -215,22 +294,20 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	 * A run whose steps retention already pruned is absent, so the caller
 	 * counts it as duration unknown rather than averaging it as zero.
 	 *
-	 * @param string   $flowId       The flow.
-	 * @param string   $organisation Count only this organisation's runs.
-	 * @param DateTime $from         Runs created from this moment.
-	 * @param DateTime $to           Runs created up to this moment.
+	 * @param string        $flowId The flow.
+	 * @param FlowRunWindow $window Count only this organisation's runs created in this window.
 	 *
 	 * @return array<string, DateTime> Last finish keyed by run uuid.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	#[\Override]
-	public function lastFinishedByRun(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
+	public function lastFinishedByRun(string $flowId, FlowRunWindow $window): array {
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('run_uuid')
 			->selectAlias($qb->func()->max('finished'), 'last_finished');
-		$this->fromWindowRuns(qb: $qb, scope: [$flowId, $organisation], between: [$from, $to], status: FlowRun::STATUS_COMPLETED)
+		$this->fromWindowRuns(qb: $qb, query: [$flowId, $window, FlowRun::STATUS_COMPLETED])
 			->groupBy('run_uuid');
 
 		return $this->lastFinishes(result: $qb->executeQuery());
@@ -302,20 +379,18 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	/**
 	 * Restrict a step query to one flow's steps of the window's runs.
 	 *
-	 * @param IQueryBuilder                   $qb      The step query.
-	 * @param array{0: string, 1: string}     $scope   The flow and the organisation.
-	 * @param array{0: DateTime, 1: DateTime} $between The window's first and last moment.
-	 * @param string|null                     $status  Only runs in this status, or null for every run.
+	 * @param IQueryBuilder                                  $qb    The step query.
+	 * @param array{0: string, 1: FlowRunWindow, 2: ?string} $query The flow, the window, and the run status or null.
 	 *
 	 * @return IQueryBuilder The same query, for chaining.
 	 */
-	private function fromWindowRuns(IQueryBuilder $qb, array $scope, array $between, ?string $status): IQueryBuilder {
+	private function fromWindowRuns(IQueryBuilder $qb, array $query): IQueryBuilder {
 		return $qb->from($this->getTableName())
-			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($scope[0])))
+			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($query[0])))
 			->andWhere(
 				$qb->expr()->in(
 					'run_uuid',
-					$qb->createFunction($this->windowRunsSql(qb: $qb, scope: $scope, between: $between, status: $status))
+					$qb->createFunction($this->windowRunsSql(qb: $qb, query: $query))
 				)
 			);
 	}//end fromWindowRuns()
@@ -323,21 +398,20 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	/**
 	 * The uuids of the window's runs, as subquery SQL bound on the outer query.
 	 *
-	 * @param IQueryBuilder                   $qb      The outer query, which carries the parameters.
-	 * @param array{0: string, 1: string}     $scope   The flow and the organisation.
-	 * @param array{0: DateTime, 1: DateTime} $between The window's first and last moment.
-	 * @param string|null                     $status  Only runs in this status, or null for every run.
+	 * @param IQueryBuilder                                  $qb    The outer query, which carries the parameters.
+	 * @param array{0: string, 1: FlowRunWindow, 2: ?string} $query The flow, the window, and the run status or null.
 	 *
 	 * @return string The subquery.
 	 */
-	private function windowRunsSql(IQueryBuilder $qb, array $scope, array $between, ?string $status): string {
+	private function windowRunsSql(IQueryBuilder $qb, array $query): string {
+		[$flowId, $window, $status] = $query;
 		$runs = $this->db->getQueryBuilder();
 		$runs->select('progressrun.uuid')
 			->from(self::RUNS_TABLE, 'progressrun')
-			->where($runs->expr()->eq('progressrun.flow_id', $qb->createNamedParameter($scope[0])))
-			->andWhere($runs->expr()->eq('progressrun.organisation', $qb->createNamedParameter($scope[1])))
-			->andWhere($runs->expr()->gte('progressrun.created', $qb->createNamedParameter($between[0], IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->andWhere($runs->expr()->lte('progressrun.created', $qb->createNamedParameter($between[1], IQueryBuilder::PARAM_DATETIME_MUTABLE)));
+			->where($runs->expr()->eq('progressrun.flow_id', $qb->createNamedParameter($flowId)))
+			->andWhere($runs->expr()->eq('progressrun.organisation', $qb->createNamedParameter($window->organisation)))
+			->andWhere($runs->expr()->gte('progressrun.created', $qb->createNamedParameter($window->from, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
+			->andWhere($runs->expr()->lte('progressrun.created', $qb->createNamedParameter($window->to, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
 		if ($status !== null) {
 			$runs->andWhere($runs->expr()->eq('progressrun.status', $qb->createNamedParameter($status)));
 		}

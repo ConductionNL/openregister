@@ -115,6 +115,48 @@ class RiskLevelServiceTest extends TestCase {
 		$this->assertSame(RiskLevelService::RISK_LOW, $this->service->computeRiskLevel(1));
 	}
 
+	public function testComputeRiskLevelTreatsAMissingEntityTypeAsLow(): void {
+		$this->entityRelationMapper->method('findEntitiesForFile')->willReturn([['text' => 'no type']]);
+		$this->assertSame(RiskLevelService::RISK_LOW, $this->service->computeRiskLevel(1));
+	}
+
+	public function testComputeRiskLevelKeepsTheHigherTierWhenALowerOneFollows(): void {
+		$this->entityRelationMapper->method('findEntitiesForFile')->willReturn([
+			['entity_type' => EntityRecognitionHandler::ENTITY_TYPE_SSN],
+			['entity_type' => EntityRecognitionHandler::ENTITY_TYPE_LOCATION],
+		]);
+		$this->assertSame(RiskLevelService::RISK_VERY_HIGH, $this->service->computeRiskLevel(1));
+	}
+
+	public function testComputeRiskLevelEscalatesHighToVeryHigh(): void {
+		$entities = array_fill(0, 51, ['entity_type' => EntityRecognitionHandler::ENTITY_TYPE_EMAIL]);
+		$this->entityRelationMapper->method('findEntitiesForFile')->willReturn($entities);
+		$this->assertSame(RiskLevelService::RISK_VERY_HIGH, $this->service->computeRiskLevel(1));
+	}
+
+	public function testUpdateRiskLevelLogsTheFileTheLevelAndTheError(): void {
+		$this->entityRelationMapper->method('findEntitiesForFile')->willReturn([]);
+		$this->metadataManager->method('getMetadata')->willThrowException(new \Exception('Metadata error'));
+
+		$this->logger->expects($this->once())->method('warning')->with(
+			'[RiskLevelService] Failed to save risk level metadata',
+			['fileId' => 7, 'riskLevel' => RiskLevelService::RISK_NONE, 'error' => 'Metadata error']
+		);
+
+		$this->service->updateRiskLevel(7);
+	}
+
+	public function testGetRiskLevelLogsTheFileAndTheError(): void {
+		$this->metadataManager->method('getMetadata')->willThrowException(new \Exception('Read error'));
+
+		$this->logger->expects($this->once())->method('debug')->with(
+			'[RiskLevelService] Could not read risk level metadata',
+			['fileId' => 9, 'error' => 'Read error']
+		);
+
+		$this->assertSame(RiskLevelService::RISK_NONE, $this->service->getRiskLevel(9));
+	}
+
 	// ── updateRiskLevel ──
 
 	public function testUpdateRiskLevelComputesAndPersists(): void {

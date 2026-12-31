@@ -32,21 +32,22 @@ use OCA\OpenRegister\Command\SchemaDedupRun;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
  * RematerialiseRun and SchemaDedupRun.
- *
- * @covers \OCA\OpenRegister\Command\RematerialiseRun
- * @covers \OCA\OpenRegister\Command\SchemaDedupRun
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Command\RematerialiseRun::class)]
+#[CoversClass(\OCA\OpenRegister\Command\SchemaDedupRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 class RematerialiseAndDedupRunTest extends TestCase {
 
 	private function remat(?array $configuration, ?BufferedOutput $output=null): RematerialiseRun {
@@ -151,23 +152,22 @@ class RematerialiseAndDedupRunTest extends TestCase {
 		$output = new BufferedOutput();
 		$run    = $this->remat([], $output);
 		$run->fail('u-1', 'forbidden');
-		$run->fail('u-2', 'not_found', 'u-2 is gone');
+		$run->fail('u-2', 'not_found');
 
 		$this->assertSame(2, $run->failed);
 		$this->assertSame(
 			[['id' => 'u-1', 'reason' => 'forbidden'], ['id' => 'u-2', 'reason' => 'not_found']],
 			$run->failures
 		);
-		$this->assertSame("u-2 is gone\n", $output->fetch());
 	}//end testEachFailureKeepsItsRowAndReasonInOrder()
 
-	public function testAFailureWithoutAMessageWritesNothing(): void {
+	public function testAFailureWritesNoLineOfItsOwn(): void {
 		$output = new BufferedOutput();
 		$run    = $this->remat([], $output);
 		$run->fail('u-1', 'calculation');
 
 		$this->assertSame('', $output->fetch());
-	}//end testAFailureWithoutAMessageWritesNothing()
+	}//end testAFailureWritesNoLineOfItsOwn()
 
 	public function testTheDedupSummarySaysWouldSplitOnADryRun(): void {
 		$run = new SchemaDedupRun(new BufferedOutput(), false);

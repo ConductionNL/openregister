@@ -34,14 +34,14 @@ use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategy;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategy
- * @uses \OCA\OpenRegister\Files\Db\Chunk
- */
+#[CoversClass(\OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategy::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
 class FileVectorizationStrategyTest extends TestCase {
 
 	private ChunkMapperInterface&MockObject $chunkMapper;

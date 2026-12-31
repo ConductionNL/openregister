@@ -40,24 +40,25 @@ use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\ExportService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ExportProfileService.
- *
- * @covers \OCA\OpenRegister\Service\Export\ExportProfileService
- * @uses \OCA\OpenRegister\Service\Export\ExportProfileStores
- * @uses \OCA\OpenRegister\Service\Export\ExportProfileSteps
- * @uses \OCA\OpenRegister\Service\Export\ExportProfileValidator
- * @uses \OCA\OpenRegister\Service\Export\ExportRequest
- * @uses \OCA\OpenRegister\Service\Export\ProfileExportRun
- * @uses \OCA\OpenRegister\Service\Export\ProfileProjection
- * @uses \OCA\OpenRegister\Db\ExportProfile
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Export\ExportProfileService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportProfileStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportProfileSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportProfileValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ProfileExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ProfileProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ExportProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportCompletion::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportScope::class)]
 class ExportProfileServiceStoreTest extends TestCase {
@@ -87,7 +88,7 @@ class ExportProfileServiceStoreTest extends TestCase {
 
 		$this->service = new ExportProfileService(
 			new ExportProfileStores($this->mapper, $catalog),
-			new ExportProfileSteps($this->exportService, $this->writer, new ExportProfileValidator()),
+			new ExportProfileSteps($this->exportService, $this->writer),
 			$this->createMock(ExportRightService::class),
 			$this->createMock(ExportAuditRecorder::class)
 		);

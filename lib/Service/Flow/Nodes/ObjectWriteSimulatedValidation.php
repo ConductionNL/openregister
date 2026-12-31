@@ -248,14 +248,30 @@ final class ObjectWriteSimulatedValidation {
 			$excused[(string)$name] = ObjectEntity::STATUS_DRAFT;
 		}
 
-		foreach ($plan->schema->getProperties() as $name => $property) {
-			if (is_array($property) === true && ($property['required'] ?? false) === true) {
-				$excused[(string)$name] = ObjectEntity::STATUS_DRAFT;
-			}
+		foreach (self::requiredByProperty(properties: $plan->schema->getProperties()) as $name) {
+			$excused[$name] = ObjectEntity::STATUS_DRAFT;
 		}
 
 		return $excused;
 	}//end excused()
+
+	/**
+	 * The names of the properties that mark themselves required.
+	 *
+	 * @param array $properties The schema's properties, by name.
+	 *
+	 * @return list<string>
+	 */
+	private static function requiredByProperty(array $properties): array {
+		$names = [];
+		foreach ($properties as $name => $property) {
+			if (is_array($property) === true && ($property['required'] ?? false) === true) {
+				$names[] = (string)$name;
+			}
+		}
+
+		return $names;
+	}//end requiredByProperty()
 
 	/**
 	 * The data the save would store.

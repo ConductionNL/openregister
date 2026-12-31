@@ -100,7 +100,19 @@ class PreservedListLens {
 			return self::EXCLUDE;
 		}
 
-		$raw = $query[self::PARAMETER];
+		return $this->modeForValue(raw: $query[self::PARAMETER]);
+	}//end modeFor()
+
+	/**
+	 * The mode a given `_preserved` value asks for.
+	 *
+	 * @param mixed $raw The parameter's value as passed.
+	 *
+	 * @return string One of EXCLUDE, ONLY and ANY.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 */
+	private function modeForValue(mixed $raw): string {
 		if (is_string($raw) === true && strtolower(trim($raw)) === self::ANY) {
 			return self::ANY;
 		}
@@ -110,7 +122,7 @@ class PreservedListLens {
 		}
 
 		return self::EXCLUDE;
-	}//end modeFor()
+	}//end modeForValue()
 
 	/**
 	 * The clause for a listing, or null when it puts no condition on the list.
@@ -128,15 +140,42 @@ class PreservedListLens {
 		}
 
 		if ($this->offered(schema: $listing->schema) === false || $listing->columnMissing === true) {
-			// No object of this table is in the regime: the working set is
-			// every row and the preserved lens is empty.
-			if ($listing->mode === self::ONLY) {
-				return '1=0';
-			}
-
-			return null;
+			return $this->outsideRegimeClause(mode: $listing->mode);
 		}
 
+		return $this->stateClause(listing: $listing, columnPrefix: $columnPrefix);
+	}//end clauseFor()
+
+	/**
+	 * The clause for a table none of whose objects is in the regime.
+	 *
+	 * The working set is every row and the preserved lens is empty.
+	 *
+	 * @param string $mode One of EXCLUDE and ONLY.
+	 *
+	 * @return string|null The predicate, or null when the list keeps every row.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 */
+	private function outsideRegimeClause(string $mode): ?string {
+		if ($mode === self::ONLY) {
+			return '1=0';
+		}
+
+		return null;
+	}//end outsideRegimeClause()
+
+	/**
+	 * The clause that reads the status column of a table in the regime.
+	 *
+	 * @param PreservedListing $listing      The mode, the schema and the table it reads.
+	 * @param string           $columnPrefix The table alias with its dot, or empty for an unaliased UNION member.
+	 *
+	 * @return string The predicate, without a leading AND.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 */
+	private function stateClause(PreservedListing $listing, string $columnPrefix): string {
 		$status = 'LOWER(' . $this->statusSql(column: $columnPrefix . self::COLUMN, platform: $listing->platform) . ')';
 		$states = $this->statesSql();
 
@@ -145,7 +184,7 @@ class PreservedListLens {
 		}
 
 		return 'COALESCE(' . $status . ", '') NOT IN (" . $states . ')';
-	}//end clauseFor()
+	}//end stateClause()
 
 	/**
 	 * Whether the schema offers the preservation regime.
