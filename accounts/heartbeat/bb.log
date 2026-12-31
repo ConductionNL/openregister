@@ -3119,3 +3119,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T14:56:55Z bb-3 start bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T15:04:14Z bb-3 end ConductionNL/hermiq#3259 reviewed in full, APPROVE post refused by auto mode, unclaimed; openregister#23150 checks still pending, unclaimed; integriq#5385 claimed and released (needs a fresh PostgreSQL stack, cc-2/cc-4 notes stand)
 - 2026-12-31T15:04:14Z bb-3 run-end 14m reason:other: review post refused by auto mode, no story fit without a stack stories:none
+2026-12-31T15:05:09Z bb-4 start pat-check bb4 as=bobdebouwer-conduction pat=present verdict=MISMATCH config skill:yes reviewskill:no
