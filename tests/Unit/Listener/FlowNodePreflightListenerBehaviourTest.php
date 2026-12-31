@@ -25,7 +25,6 @@ use OCA\OpenRegister\Service\Flow\FlowNodePreflightInterface;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,7 +35,7 @@ use UnexpectedValueException;
 #[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
-#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
 class FlowNodePreflightListenerBehaviourTest extends TestCase {
 

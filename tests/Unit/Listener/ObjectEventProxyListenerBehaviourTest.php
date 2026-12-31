@@ -34,7 +34,6 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -51,7 +50,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
-#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
 final class ProxyBehaviourSpyListener implements IEventListener {

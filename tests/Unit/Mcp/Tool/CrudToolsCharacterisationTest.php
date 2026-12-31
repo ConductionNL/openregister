@@ -82,6 +82,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeSet::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Tool\CreateApplicationCommand::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Tool\CreateSchemaCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class CrudToolsCharacterisationTest extends TestCase
 {

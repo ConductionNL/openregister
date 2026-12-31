@@ -28,7 +28,6 @@ use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -39,7 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectDeletingEvent::class)]
-#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class FrozenObjectDeleteGuardRefusalMessageTest extends TestCase {
 

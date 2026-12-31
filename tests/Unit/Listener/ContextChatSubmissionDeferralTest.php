@@ -46,6 +46,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\IntegrationsJobHandlesInterface::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]

@@ -41,7 +41,6 @@ use OCA\OpenRegister\Listener\LifecycleEdit;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class)]
@@ -57,7 +56,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowReader::class)]
-#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowFields::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMoment::class)]

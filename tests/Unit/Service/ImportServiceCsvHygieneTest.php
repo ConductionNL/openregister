@@ -71,6 +71,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Import\ImportValueCaster::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\MappedSheet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RowImportTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RefusedRowNumbers::class)]
 class ImportServiceCsvHygieneTest extends TestCase {
 

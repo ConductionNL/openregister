@@ -25,13 +25,13 @@ use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
 #[CoversClass(\OCA\OpenRegister\Service\Settings\ObjectRetentionHandler::class)]
-#[UsesTrait(\OCA\OpenRegister\Service\Settings\SettingsSectionDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsSectionDefaults::class)]
 class ObjectRetentionHandlerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/object-retention-handler-golden.json';

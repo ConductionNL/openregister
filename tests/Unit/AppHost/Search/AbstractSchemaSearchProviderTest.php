@@ -44,7 +44,6 @@ use OCP\IUser;
 use OCP\Search\ISearchQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -70,7 +69,7 @@ final class TestLeadSearchProvider extends AbstractSchemaSearchProvider {
  */
 #[CoversClass(\OCA\OpenRegister\AppHost\Search\AbstractSchemaSearchProvider::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Search\SchemaSearchPage::class)]
-#[UsesTrait(\OCA\OpenRegister\AppHost\SchemaScopedProvider::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\SchemaScopedProvider::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
@@ -79,6 +78,8 @@ final class TestLeadSearchProvider extends AbstractSchemaSearchProvider {
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
 class AbstractSchemaSearchProviderTest extends TestCase {
 
