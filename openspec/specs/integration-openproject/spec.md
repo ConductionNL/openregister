@@ -85,7 +85,9 @@ Capabilities response SHALL include `authStatus` in the `openproject` integratio
 
 - **WHEN** the OCS capabilities response is generated
 - **THEN** the system MUST include `authStatus` in the `openproject` integrations entry
-- @e2e exclude covered by IntegrationsCapabilityTest::testOpenProjectEntryCarriesAuthStatus (phpunit)
+- @e2e exclude a capabilities payload with no screen of its own; asserted by phpunit:Capabilities\OpenProjectAuthStatusCapabilityTest::testAuthStatusPresentInCapabilities (an administrator's `openproject` entry carries the router's probe as `authStatus`; a non-admin entry leaves it out)
+
+`@e2e exclude covered by tests/Unit/Capabilities/IntegrationsCapabilityTest.php::testAdminCapabilitiesCarryTheAuthStatusOfTheOpenprojectEntry (phpunit), seen failing with authStatus left out of the admin row`
 
 ### Requirement: Permission Inheritance
 

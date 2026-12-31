@@ -804,6 +804,32 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertNull($org->getObjectQuotaSchema(), 'an empty schema counts every schema');
 	}
 
+	public function testUpdateSavesTheQuotaTabOfAnOrganisationWithoutLimits(): void {
+		$org = $this->createRealOrganisation();
+
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willReturn($org);
+		$this->request->method('getParams')->willReturn([
+			'quota' => [
+				'storage' => 10485760,
+				'requests' => 0,
+				'users' => 50,
+				'objects' => 5000,
+				'objectsSchema' => 'case',
+			],
+		]);
+		$this->organisationMapper->method('save')->willReturn($org);
+
+		$result = $this->controller->update('uuid-1');
+
+		$this->assertSame(Http::STATUS_OK, $result->getStatus());
+		$this->assertSame(10485760, $org->getStorageQuota());
+		$this->assertSame(50, $org->getUserQuota());
+		$this->assertSame(5000, $org->getObjectQuota());
+		$this->assertSame('case', $org->getObjectQuotaSchema());
+		$this->assertNull($org->getRequestQuota(), 'a request limit of 0 is stored as unlimited');
+	}
+
 	public function testUpdatePrefersAFlatQuotaKeyOverTheNestedOne(): void {
 		$org = $this->createRealOrganisation();
 
