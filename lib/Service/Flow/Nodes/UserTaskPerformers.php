@@ -301,17 +301,19 @@ class UserTaskPerformers {
 			return;
 		}
 
-		foreach ($this->config->performers(config: $config) as $reference) {
-			if ($this->principals->has(type: $reference->type) === true) {
-				continue;
-			}
+		foreach ($this->config->performersByField(config: $config) as $field => $references) {
+			foreach ($references as $reference) {
+				if ($this->principals->has(type: $reference->type) === true) {
+					continue;
+				}
 
-			throw new UnexpectedValueException(
-				$l10n->t(
-					'This step asks a "%1$s" called "%2$s", and nothing on this server knows what a "%1$s" is. Is the app that provides it installed?',
-					[$reference->type, $reference->id]
-				)
-			);
+				throw new UnexpectedValueException(
+					$l10n->t(
+						'The field "%3$s" of this step asks a "%1$s" called "%2$s", and nothing on this server knows what a "%1$s" is. Is the app that provides it installed?',
+						[$reference->type, $reference->id, $field]
+					)
+				);
+			}
 		}
 
 	}//end refuseUnknownTypes()
