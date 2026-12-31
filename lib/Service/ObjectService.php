@@ -4413,13 +4413,28 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $properties = array_map(static fn (array $v): string => $v['property'], $violations);
 
+        return $this->describeRefusedProperties(properties: $properties, verb: $verb);
+    }//end describeViolations()
+
+    /**
+     * Build "Cannot <verb> property: a" or "Cannot <verb> properties: a, b".
+     *
+     * @param array<int,string> $properties The property names refused.
+     * @param string            $verb       What the caller tried to do, for the message.
+     *
+     * @return string The sentence.
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md
+     */
+    private function describeRefusedProperties(array $properties, string $verb): string
+    {
         $suffix = 'ies';
-        if (count($violations) === 1) {
+        if (count($properties) === 1) {
             $suffix = 'y';
         }
 
         return 'Cannot '.$verb.' propert'.$suffix.': '.implode(', ', $properties);
-    }//end describeViolations()
+    }//end describeRefusedProperties()
 
     /**
      * Refuse a write that names a lens property.
@@ -4451,26 +4466,35 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return;
         }
 
-        $suffix = 'ies';
-        if (count($named) === 1) {
-            $suffix = 'y';
-        }
+        $this->logRefusedLensWrite(named: $named);
 
-        $message = 'Cannot write lens propert'.$suffix.': '.implode(', ', $named)
-            .'. A lens reads a referenced record and is never stored.';
+        throw new ValidationException(
+            message: $this->describeRefusedProperties(properties: $named, verb: 'write lens')
+                .'. A lens reads a referenced record and is never stored.'
+        );
+    }//end enforceLensesAreReadOnly()
 
+    /**
+     * Log a refused lens write with the schema and the properties it named.
+     *
+     * @param array<int,string> $named The lens properties the payload named.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/linked-entity-types/spec.md
+     */
+    private function logRefusedLensWrite(array $named): void
+    {
         $this->logger->info(
             message: '[ObjectService] lens write refused',
             context: [
                 'file'       => __FILE__,
                 'line'       => __LINE__,
-                'schemaId'   => $this->currentSchema->getId(),
+                'schemaId'   => $this->currentSchema?->getId(),
                 'properties' => $named,
             ]
         );
-
-        throw new ValidationException(message: $message);
-    }//end enforceLensesAreReadOnly()
+    }//end logRefusedLensWrite()
 
     /**
      * Normalize date values in object data before validation.
