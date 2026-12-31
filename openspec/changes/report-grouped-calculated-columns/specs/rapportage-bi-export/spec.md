@@ -45,3 +45,8 @@ A grouped section's `metrics` MAY hold entries with an `expression` (and `decima
 - GIVEN `SUM(total, status)` or `SUM(total,)`
 - WHEN the template is validated
 - THEN it is refused before any object is read
+
+#### Scenario: An unknown condition field is refused
+- GIVEN `SUM(total, nothing='x')` on a schema without that field
+- WHEN the section renders
+- THEN it is refused, naming the field, before any object is read
