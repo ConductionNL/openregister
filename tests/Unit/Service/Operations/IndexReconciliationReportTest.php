@@ -108,6 +108,45 @@ class IndexReconciliationReportTest extends TestCase {
 	}//end testRunKeepsIndexProbesCutsSamplesAndStoresTheReport()
 
 	/**
+	 * Three missing files and two orphaned chunks are reported with their counts, their ids and the run time.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-an-administrator-sees-what-the-index-is-missing
+	 */
+	public function testAnAdministratorSeesWhatTheIndexIsMissing(): void {
+		$this->check->method('slugs')->willReturn(['index-file-missing', 'index-chunk-orphaned']);
+		$this->check->method('checkOne')->willReturnCallback(
+			static fn (string $slug): ?array => match ($slug) {
+				'index-file-missing' => ['slug' => $slug, 'title' => 'Files the index never read', 'count' => 3, 'objects' => [101, 102, 103]],
+				'index-chunk-orphaned' => ['slug' => $slug, 'title' => 'Chunks of a file that is gone', 'count' => 2, 'objects' => [7, 8]],
+				default => null,
+			}
+		);
+
+		$stored = null;
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			function () use (&$stored): string {
+				return (string) $stored;
+			}
+		);
+
+		$this->report()->run(ranAt: new DateTimeImmutable('2026-12-29T03:00:00+00:00'));
+		$shown = $this->report()->latest();
+
+		$this->assertSame(expected: '2026-12-29T03:00:00+00:00', actual: $shown['ranAt']);
+		$this->assertSame(expected: [3, 2], actual: array_column(array: $shown['findings'], column_key: 'count'));
+		$this->assertSame(expected: [101, 102, 103], actual: $shown['findings'][0]['samples']);
+		$this->assertSame(expected: [7, 8], actual: $shown['findings'][1]['samples']);
+	}//end testAnAdministratorSeesWhatTheIndexIsMissing()
+
+	/**
 	 * A probe that could not run keeps its reason and has no samples.
 	 *
 	 * @return void

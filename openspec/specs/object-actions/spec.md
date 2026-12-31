@@ -108,6 +108,7 @@ the saver of the schema.
 - **WHEN** a steps action runs
 - **THEN** the answer carries a run uuid
 - **AND** `/api/flow-runs/{uuid}` shows each step with its outcome
+- @e2e exclude an action's answer with no screen of its own; asserted by phpunit:Service\ObjectAction\ObjectActionRunnerTest::testInputsReachTheStepsRunAndTheRunIsAudited (the answer carries the run uuid and the link `/api/flow-runs/{uuid}`, and the audit entry records each step with its kind; seen red with the link changed); reading the run itself is the flow-runs endpoint's own scenario
 
 ### Requirement: An action may run asynchronously and report its run
 

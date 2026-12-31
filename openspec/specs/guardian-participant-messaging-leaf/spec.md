@@ -11,6 +11,7 @@ A schema's configuration MUST be allowed to carry `x-openregister-talk-participa
 #### Scenario: A schema declares the opt-in
 - **WHEN** a schema's configuration is saved with `x-openregister-talk-participants: true`
 - **THEN** the schema save MUST succeed and a subsequent read of the schema MUST return the key with value `true`
+- @e2e exclude a schema configuration key with no screen of its own; asserted by phpunit:Db\Schema\TalkParticipantsOptInTest::testASchemaDeclaresTheOptIn (the save-time configuration check keeps the key, and a schema hydrated from the serialised one reads it as `true`; seen red with the key removed from the annotation vocabulary)
 
 #### Scenario: A schema without the opt-in refuses an invite
 - **GIVEN** a schema whose configuration does not carry `x-openregister-talk-participants`

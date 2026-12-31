@@ -1577,6 +1577,7 @@ The calculation engine MUST provide a `pick` operator taking `{from, where, equa
 - **GIVEN** the same case
 - **WHEN** the `pick` of drempel from `properties` is evaluated
 - **THEN** the result MUST be null
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\BandAndPickScenarioTest::testNothingMatches and OCA\OpenRegister\Tests\Unit\Service\Calculation\PickOperatorTest::testNothingMatchingYieldsNull
 
 ### Requirement: A malformed pick is refused (REQ-PICK-02)
 
