@@ -22,8 +22,6 @@
 
 declare(strict_types=1);
 
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
-
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\GeoListingParams;
@@ -42,7 +40,7 @@ class GeoListingParamsTest extends TestCase {
 	public function testTheNestedFormNextcloudParsesIsRemoved(): void {
 		$params = (new GeoListingParams())->withoutFilter(params: ['geo' => ['near' => '5.12,52.09', 'radius' => '1000'], 'status' => 'open']);
 
-		$this->assertSame(['status' => 'open'], $params);
+		$this->assertSame(expected: ['status' => 'open'], actual: $params);
 	}//end testTheNestedFormNextcloudParsesIsRemoved()
 
 	/**
@@ -55,7 +53,7 @@ class GeoListingParamsTest extends TestCase {
 			params: ['geo.bbox' => '5.10,52.05,5.15,52.10', 'geo.property' => 'locatie', 'geo.near' => '5.12,52.09', 'geo.radius' => '1000', '_limit' => '20']
 		);
 
-		$this->assertSame(['_limit' => '20'], $params);
+		$this->assertSame(expected: ['_limit' => '20'], actual: $params);
 	}//end testTheDottedFormIsRemoved()
 
 	/**
@@ -66,7 +64,7 @@ class GeoListingParamsTest extends TestCase {
 	public function testTheUnderscoredFormPhpMakesOfADotIsRemoved(): void {
 		$params = (new GeoListingParams())->withoutFilter(params: ['geo_near' => '5.12,52.09', 'geo_radius' => '1000', 'status' => 'open']);
 
-		$this->assertSame(['status' => 'open'], $params);
+		$this->assertSame(expected: ['status' => 'open'], actual: $params);
 	}//end testTheUnderscoredFormPhpMakesOfADotIsRemoved()
 
 	/**
@@ -79,9 +77,9 @@ class GeoListingParamsTest extends TestCase {
 			params: ['geo_near' => '5.12,52.09', 'geo' => ['radius' => '1000'], 'geo.property' => 'locatie', 'geo_property' => 'other']
 		);
 
-		$this->assertSame('5.12,52.09', $params['geo.near']);
-		$this->assertSame('1000', $params['geo.radius']);
-		$this->assertSame('locatie', $params['geo.property']);
+		$this->assertSame(expected: '5.12,52.09', actual: $params['geo.near']);
+		$this->assertSame(expected: '1000', actual: $params['geo.radius']);
+		$this->assertSame(expected: 'locatie', actual: $params['geo.property']);
 	}//end testEverySpellingIsHoistedToTheDottedName()
 
 	/**
@@ -93,7 +91,7 @@ class GeoListingParamsTest extends TestCase {
 		$scalar = ['geo' => 'utrecht', 'status' => 'open'];
 		$nested = ['geo' => ['near' => '5.12,52.09', 'city' => 'utrecht']];
 
-		$this->assertSame($scalar, (new GeoListingParams())->withoutFilter(params: $scalar));
-		$this->assertSame($nested, (new GeoListingParams())->withoutFilter(params: $nested));
+		$this->assertSame(expected: $scalar, actual: (new GeoListingParams())->withoutFilter(params: $scalar));
+		$this->assertSame(expected: $nested, actual: (new GeoListingParams())->withoutFilter(params: $nested));
 	}//end testAPropertyCalledGeoStillFilters()
 }//end class

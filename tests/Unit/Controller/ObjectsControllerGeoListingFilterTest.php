@@ -22,8 +22,6 @@
 
 declare(strict_types=1);
 
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
-
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
@@ -71,11 +69,11 @@ class ObjectsControllerGeoListingFilterTest extends TestCase {
 	private function listed(array $params): array {
 		$reflection = new ReflectionClass(ObjectsController::class);
 		$controller = $reflection->newInstanceWithoutConstructor();
-		$filter = new SpatialFilter(parser: new GeoFilterParser(), applier: new GeoFilterApplier(new GeoSpatialEvaluator()));
+		$filter = new SpatialFilter(parser: new GeoFilterParser(), applier: new GeoFilterApplier(evaluator: new GeoSpatialEvaluator()));
 		$reflection->getProperty('geo')->setValue($controller, new GeoServices(spatialFilter: $filter, pdokGeocoder: null));
 		$reflection->getProperty('withheldListParams')->setValue($controller, []);
 
-		$objectService = $this->createMock(ObjectOperationsInterface::class);
+		$objectService = $this->createMock(type: ObjectOperationsInterface::class);
 		$objectService->method('buildSearchQuery')->willReturnCallback(function (array $requestParams): array {
 			$this->requestParams = $requestParams;
 			return $requestParams;
@@ -104,9 +102,9 @@ class ObjectsControllerGeoListingFilterTest extends TestCase {
 	public function testASpatialAndAPropertyFilterCombine(): void {
 		$result = $this->listed(params: ['geo' => ['near' => '5.12,52.09', 'radius' => '1000'], 'status' => 'open']);
 
-		$this->assertSame(['status' => 'open'], $this->requestParams);
-		$this->assertSame(['open-near'], array_column($result['results'], 'id'));
-		$this->assertSame(1, $result['total']);
+		$this->assertSame(expected: ['status' => 'open'], actual: $this->requestParams);
+		$this->assertSame(expected: ['open-near'], actual: array_column($result['results'], 'id'));
+		$this->assertSame(expected: 1, actual: $result['total']);
 	}//end testASpatialAndAPropertyFilterCombine()
 
 	/**
@@ -117,8 +115,8 @@ class ObjectsControllerGeoListingFilterTest extends TestCase {
 	public function testTheUnderscoredParametersPhpHandsOverCombine(): void {
 		$result = $this->listed(params: ['geo_near' => '5.12,52.09', 'geo_radius' => '1000', 'status' => 'open']);
 
-		$this->assertSame(['status' => 'open'], $this->requestParams);
-		$this->assertSame(['open-near'], array_column($result['results'], 'id'));
+		$this->assertSame(expected: ['status' => 'open'], actual: $this->requestParams);
+		$this->assertSame(expected: ['open-near'], actual: array_column($result['results'], 'id'));
 	}//end testTheUnderscoredParametersPhpHandsOverCombine()
 
 	/**
@@ -129,7 +127,7 @@ class ObjectsControllerGeoListingFilterTest extends TestCase {
 	public function testABoundingBoxAloneIsNoPropertyFilter(): void {
 		$result = $this->listed(params: ['geo.bbox' => '5.10,52.05,5.15,52.10']);
 
-		$this->assertSame([], $this->requestParams);
-		$this->assertSame(['open-near', 'closed-near'], array_column($result['results'], 'id'));
+		$this->assertSame(expected: [], actual: $this->requestParams);
+		$this->assertSame(expected: ['open-near', 'closed-near'], actual: array_column($result['results'], 'id'));
 	}//end testABoundingBoxAloneIsNoPropertyFilter()
 }//end class
