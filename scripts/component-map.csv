@@ -7582,6 +7582,8 @@ Controller/Support/SupportDiagnosticsControllerServices.php,,Controller,,,,,Plat
 Controller/Support/SupportLogControllerServices.php,,Controller,,,,,Platform
 Service/BugReport/,,Service,,,,,Platform
 Service/NewContactCard.php,,Service,,,,,Integrations
+Service/Deferral/DeferredCauseSegments.php,,Service,,,,,Core
+Service/Deferral/DeferredEntryLog.php,,Service,,,,,Core
 Service/JsonLd/JsonLdPaginationTerms.php,,Service,,,,,Core
 Service/BulkJob/BulkJobSchemaVersions.php,,Service,,,,,Core
 Service/BulkJob/BulkJobReversalWindow.php,,Service,,,,,Core
