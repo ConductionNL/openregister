@@ -1283,3 +1283,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T06:09:06Z ag-6 run-end 25m reason:other: reviewed keepiq#3188, opened thematiq#4514 stories:ConductionNL/thematiq#3742
 2026-12-31T06:04:04Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T06:12:07Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:51:04Z ag-8 end ConductionNL/integriq#5159 reviewed 9 PRs (7 approve, 1 fixed), opened integriq#6141 and #6142
+- 2026-12-31T06:51:04Z ag-8 run-end 41m reason:other: run window nearly used after reviews and two coverage slices stories:ConductionNL/integriq#5159
