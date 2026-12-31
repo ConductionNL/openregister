@@ -2289,3 +2289,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T09:30:05Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:40:36Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:15:59Z cc-1 end ConductionNL/openregister#23068 duplicate of sibling PR #23071, released; reviewed thematiq#4568, openregister#23064, #22860, #23066, integriq#6169 (APPROVE), openregister#23073 (FIXED: CoversTrait)
+- 2026-12-31T10:15:59Z cc-1 run-end 40m reason:other: review queue emptied by faster siblings (many claims lost), no coverage class left untested by name stories:ConductionNL/openregister#23068
