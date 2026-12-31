@@ -223,6 +223,7 @@ components:
       - ".*/lib/Service/Registers/RegisterCacheHandlerInterface[.]php"
       - ".*/lib/Service/Resilience/Sheddable[.]php"
       - ".*/lib/Service/Resolver/Exception/ResolverConfigKey[.]php"
+      - ".*/lib/Service/Retention/ExpiredObjectStoreInterface[.]php"
       - ".*/lib/Service/Schema/IncomingDefinition[.]php"
       - ".*/lib/Service/Schema/SchemaChangeRecord[.]php"
       - ".*/lib/Service/Schema/SchemaChangeSet[.]php"

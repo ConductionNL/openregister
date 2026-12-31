@@ -417,6 +417,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Resolver/Exception/ResolverConfigKey[.]php$'
             - type: directory
+              value: 'lib/Service/Retention/ExpiredObjectStoreInterface[.]php$'
+            - type: directory
               value: 'lib/Service/Schema/IncomingDefinition[.]php$'
             - type: directory
               value: 'lib/Service/Schema/SchemaChangeRecord[.]php$'
