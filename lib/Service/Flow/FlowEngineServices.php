@@ -36,7 +36,7 @@ final class FlowEngineServices {
 	 *
 	 * @param FlowTokenRouter       $router     Decides which exit a token takes.
 	 * @param FlowItemPlacement     $placement  Decides which items sit on which place.
-	 * @param FlowRunContext|null   $runContext The ambient attribution stack; absent,
+	 * @param FlowRunContextInterface|null $runContext The ambient attribution stack; absent,
 	 *                                          writes are simply unattributed rather
 	 *                                          than mis-attributed.
 	 * @param FlowTaskMootness|null $mootness   Told which places a routing decision
@@ -48,7 +48,7 @@ final class FlowEngineServices {
 	public function __construct(
 		public readonly FlowTokenRouter $router=new FlowTokenRouter(),
 		public readonly FlowItemPlacement $placement=new FlowItemPlacement(),
-		public readonly ?FlowRunContext $runContext=null,
+		public readonly ?FlowRunContextInterface $runContext=null,
 		public readonly ?FlowTaskMootness $mootness=null,
 	) {
 	}//end __construct()

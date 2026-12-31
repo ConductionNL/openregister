@@ -259,7 +259,11 @@ describe('reports widgets sharing a data source', () => {
 		const store = useReportsStore()
 
 		await store.fetchDashboardData({
-			widgets: [{ dataSource: AGG }, { dataSource: OTHER }, { dataSource: AGG }],
+			widgets: [
+				{ dataSource: AGG },
+				{ dataSource: OTHER },
+				{ dataSource: AGG },
+			],
 		})
 
 		expect(axios.get).toHaveBeenCalledTimes(2)
@@ -283,7 +287,10 @@ describe('reports widgets sharing a data source', () => {
 		const store = useReportsStore()
 
 		await store.fetchDashboardData({ widgets: [{ dataSource: AGG }] })
-		await store.fetchDashboardData({ widgets: [{ dataSource: AGG }, { dataSource: AGG }] }, true)
+		await store.fetchDashboardData(
+			{ widgets: [{ dataSource: AGG }, { dataSource: AGG }] },
+			true,
+		)
 
 		expect(axios.get).toHaveBeenCalledTimes(3)
 	})

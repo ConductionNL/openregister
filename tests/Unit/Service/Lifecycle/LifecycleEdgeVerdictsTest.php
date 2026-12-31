@@ -23,17 +23,18 @@ use OCA\OpenRegister\Lifecycle\LifecycleInputsInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeQuestion;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeVerdicts;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistryInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * An edges-mode move list carries each edge guard's verdict for the reader.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeVerdicts
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeQuestion
- * @uses \OCA\OpenRegister\Lifecycle\GuardResult
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeVerdicts::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\GuardResult::class)]
 class LifecycleEdgeVerdictsTest extends TestCase {
 
 	/**

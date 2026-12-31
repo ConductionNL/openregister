@@ -41,8 +41,8 @@ final class TaskCompletionCommand {
 	public function __construct(
 		public readonly PortalSubject $subject,
 		public readonly string $uuid,
-		public readonly PortalCompletion $completion,
-		public readonly string $viaApp,
+		public readonly PortalCompletion $completion=new PortalCompletion(),
+		public readonly string $viaApp='',
 	) {
 	}//end __construct()
 }//end class

@@ -28,14 +28,14 @@ use OCA\OpenRegister\Notifications\Service\WebPush\HexIconService;
 use OCP\App\IAppManager;
 use OCP\Files\IAppData;
 use OCP\Files\SimpleFS\ISimpleFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\WebPush\HexIconService
- * @uses \OCA\OpenRegister\Notifications\Service\WebPush\IconCacheEntry
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\WebPush\HexIconService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\WebPush\IconCacheEntry::class)]
 final class HexIconCompositeTest extends TestCase {
 
 	/** A glyph that fills its whole view box. */
@@ -54,8 +54,8 @@ final class HexIconCompositeTest extends TestCase {
 	/** @var ISimpleFolder&MockObject */
 	private ISimpleFolder $folder;
 
-	/** Temporary app root holding img/app.svg files. */
-	private string $root;
+	/** Temporary app root holding img/app.svg files; empty until setUp() makes it. */
+	private string $root = '';
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -74,6 +74,12 @@ final class HexIconCompositeTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		// PHPUnit 13 runs tearDown() after a skip in setUp(), before the root exists.
+		if ($this->root === '') {
+			parent::tearDown();
+			return;
+		}
+
 		foreach (glob($this->root . '/*/img/app.svg') ?: [] as $file) {
 			unlink($file);
 			rmdir(dirname($file));
@@ -144,7 +150,7 @@ final class HexIconCompositeTest extends TestCase {
 
 	public function testBadgeIsTheWhiteGlyphOnTransparencyAndIsCachedUnderTheBadgeKey(): void {
 		$this->makeApp('myapp', self::SQUARE_GLYPH);
-		$this->folder->expects($this->once())->method('newFile')->with('myapp-badge.png', $this->isType('string'));
+		$this->folder->expects($this->once())->method('newFile')->with('myapp-badge.png', $this->isString());
 
 		$badge = $this->service()->getBadge('myapp');
 

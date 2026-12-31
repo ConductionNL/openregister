@@ -11,12 +11,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions and reflection calls.
+
 use OCA\OpenRegister\Service\Rbac\RevealFlusher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RevealFlusher
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RevealFlusher::class)]
 final class RevealFlusherChangedFieldTest extends TestCase {
 
 	/**
@@ -39,4 +40,34 @@ final class RevealFlusherChangedFieldTest extends TestCase {
 			$changed
 		);
 	}//end testAnIdentifierMatchRecordsIdentifierAppAndMatchFlag()
+
+	/**
+	 * A process entry records its process, run and reveal count instead of a property.
+	 *
+	 * @return void
+	 */
+	public function testAProcessEntryRecordsTheRunInsteadOfAProperty(): void {
+		$changed = (new \ReflectionMethod(RevealFlusher::class, 'changedFor'))->invoke(
+			null,
+			['property' => 'bsn', 'process' => 'export', 'run' => 42, 'revealed' => '3']
+		);
+
+		$this->assertSame(['process' => 'export', 'run' => '42', 'revealed' => 3], $changed);
+	}//end testAProcessEntryRecordsTheRunInsteadOfAProperty()
+
+	/**
+	 * A process entry with a match keeps both, the run first; a plain entry without a property records ''.
+	 *
+	 * @return void
+	 */
+	public function testAProcessEntryWithAMatchKeepsBothAndAnEmptyEntryHasAnEmptyProperty(): void {
+		$method  = new \ReflectionMethod(RevealFlusher::class, 'changedFor');
+		$changed = $method->invoke(null, ['process' => 'export', 'match' => ['identifier' => 'bsn']]);
+
+		$this->assertSame(
+			['process' => 'export', 'run' => '', 'revealed' => 0, 'identifierMatch' => 'bsn', 'callingApp' => '', 'matched' => 0],
+			$changed
+		);
+		$this->assertSame(['property' => ''], $method->invoke(null, []));
+	}//end testAProcessEntryWithAMatchKeepsBothAndAnEmptyEntryHasAnEmptyProperty()
 }//end class

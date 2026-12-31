@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceKeys;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
@@ -28,6 +29,8 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,14 +41,13 @@ use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
  * groups, and compares each answer and every config read with
  * `fixtures/preference-resolve-golden.json`. Set `OR_GOLDEN_WRITE=1` to
  * regenerate the fixture.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\PreferenceLookup
- * @uses \OCA\OpenRegister\Kernel\Contracts\PreferenceAddress
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\UserGroupServices
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PreferenceAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\UserGroupServices::class)]
 final class NotificationPreferenceResolveGoldenTest extends TestCase {
 
 	/**
@@ -148,11 +150,7 @@ final class NotificationPreferenceResolveGoldenTest extends TestCase {
 		$this->calls = [];
 		[$schemaDefault, $stored, $scopes, $groupIds] = $case;
 
-		$keys = new NotificationPreferenceService(
-			config: $this->createMock(IConfig::class),
-			schemaMapper: $this->createMock(SchemaMapper::class),
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$keys = new NotificationPreferenceKeys();
 		$store = [];
 		foreach ($stored as [$party, $scope, $value]) {
 			$raw = is_string($value) === true ? $value : (string)json_encode($value);

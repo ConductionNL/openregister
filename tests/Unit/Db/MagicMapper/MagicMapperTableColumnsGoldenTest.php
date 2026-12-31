@@ -24,31 +24,31 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicObjectReferenceShape
- * @uses   \OCA\OpenRegister\Db\ObjectHandling
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses   \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectReferenceShape::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectHandling::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicMapperTableColumnsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/table-columns-golden.json';
 

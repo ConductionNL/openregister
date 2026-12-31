@@ -28,13 +28,13 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\OrganisationScopeFilter;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Narrowing a query to the caller's organisations.
- *
- * @covers \OCA\OpenRegister\Controller\Support\OrganisationScopeFilter
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\OrganisationScopeFilter::class)]
 class OrganisationScopeFilterTest extends TestCase {
 	public function testNoScopeLeavesTheQueryAlone(): void {
 		$qb = $this->createMock(IQueryBuilder::class);

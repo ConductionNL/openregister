@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * Characterisation of UpsertOnKeyHandler::upsert().
  *
- * @spec openspec/changes/api-upsert-on-a-declared-key/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 class UpsertOnKeyHandlerCharacterisationTest extends TestCase {
 

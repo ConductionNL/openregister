@@ -42,25 +42,25 @@ use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses \OCA\OpenRegister\Db\Flow\FlowJson
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitions
- * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionVersions
- * @uses \OCA\OpenRegister\Service\Flow\FlowNewOwnership
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionVersions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNewOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
 class ExampleSetFlowsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-flows-golden.json';
 

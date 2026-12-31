@@ -84,7 +84,7 @@ class TimeseriesRequestValidator implements TimeseriesRequestValidatorInterface 
 	 *   for the value object.
 	 *
 	 * @spec openspec/specs/aggregations-backend-native/spec.md
-	 * @spec openspec/changes/aggregations-a-shipped-report-may-rely-on/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
 	 */
 	#[\Override]
 	public function validate(array $input, Schema $schema): AggregationQuery {
@@ -95,7 +95,7 @@ class TimeseriesRequestValidator implements TimeseriesRequestValidatorInterface 
 		return AggregationQuery::create(
 			metric: $this->requestedMetric(input: $input),
 			field: $request->metricField,
-			filter: (new TimeseriesDateRangeFilter())->apply(input: $input, schema: $schema, filter: (array) ($input['filter'] ?? [])),
+			filter: (new TimeseriesDateRangeFilter())->apply(input: $input, schema: $schema),
 			layout: new AggregationLayout(
 				groupBy: $request->groupBy,
 				dateBucket: $request->dateBucket,

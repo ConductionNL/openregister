@@ -58,7 +58,7 @@ class ExternalSourceConfig {
 	 *
 	 * @return array<string,mixed> The source's `configuration` array (possibly empty).
 	 *
-	 * @spec openspec/changes/integration-mock-mode/tasks.md
+	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public function readSourceConfiguration($source): array {
 		if (is_array($source) === true) {
@@ -141,7 +141,7 @@ class ExternalSourceConfig {
 	 *
 	 * @return array<string,mixed> The canned upstream-shaped body.
 	 *
-	 * @spec openspec/changes/integration-mock-mode/tasks.md
+	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public function resolveMockBody(array $config, string $sourceId): array {
 		$body = ($config['mockResponse'] ?? []);
@@ -171,7 +171,7 @@ class ExternalSourceConfig {
 	 *
 	 * @return array{status: int, durationMs: int, correlationId: ?string, headers: array<string,string>}
 	 *
-	 * @spec openspec/changes/integration-mock-mode/tasks.md
+	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public function mockMeta(array $config): array {
 		$override      = $this->arrayOrEmpty(value: ($config['mockMeta'] ?? []));

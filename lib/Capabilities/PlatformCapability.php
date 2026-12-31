@@ -86,38 +86,64 @@ class PlatformCapability implements IPublicCapability {
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-capability-block-names-no-register-and-no-secret-and-agrees-with-the-api-answer-req-pca-002
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 */
 	#[\Override]
 	public function getCapabilities(): array {
-		$api  = $this->apiCapabilities->publicCapabilities();
 		$apps = $this->appBlocks(registrations: $this->registrations());
 
+		return [
+			self::APP_ID => [
+				'platform' => array_merge($this->versionFields(), self::appFields(apps: $apps)),
+			],
+		];
+	}//end getCapabilities()
+
+	/**
+	 * The platform's version, API versions and limits, and the batch reads it serves.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 */
+	private function versionFields(): array {
+		$api = $this->apiCapabilities->publicCapabilities();
+
+		return [
+			'version' => $this->appManager->getAppVersion(self::APP_ID),
+			'currentVersion' => $api['currentVersion'],
+			'versionHeader' => $api['versionHeader'],
+			'apiPath' => ApiPathAliases::VERSION_PREFIX,
+			'apiVersions' => $api['apiVersions'],
+			'limits' => $api['limits'],
+			// Clients send the aggregation reads of one page together (POST /api/objects/aggregations/batch).
+			'aggregationBatch' => true,
+			// Clients send the object list reads of one page together (POST /api/objects/reads).
+			'objectReadBatch' => true,
+		];
+	}//end versionFields()
+
+	/**
+	 * The deep links of every app together, the integration switches and the app blocks.
+	 *
+	 * @param array<string, array{deepLinks: list<string>}> $apps The app blocks.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
+	 */
+	private static function appFields(array $apps): array {
 		$patterns = [];
 		foreach ($apps as $app) {
 			$patterns = array_merge($patterns, $app['deepLinks']);
 		}
 
 		return [
-			self::APP_ID => [
-				'platform' => [
-					'version' => $this->appManager->getAppVersion(self::APP_ID),
-					'currentVersion' => $api['currentVersion'],
-					'versionHeader' => $api['versionHeader'],
-					'apiPath' => ApiPathAliases::VERSION_PREFIX,
-					'apiVersions' => $api['apiVersions'],
-					'limits' => $api['limits'],
-					// Clients send the aggregation reads of one page together (POST /api/objects/aggregations/batch).
-					'aggregationBatch' => true,
-					// Clients send the object list reads of one page together (POST /api/objects/reads).
-					'objectReadBatch' => true,
-					'deepLinks' => array_values(array_unique($patterns)),
-					'integrations' => PlatformIntegrations::switches(),
-					'apps' => $apps,
-				],
-			],
+			'deepLinks' => array_values(array_unique($patterns)),
+			'integrations' => PlatformIntegrations::switches(),
+			'apps' => $apps,
 		];
-	}//end getCapabilities()
+	}//end appFields()
 
 	/**
 	 * The deep link registrations; none when the registry cannot be read.
@@ -151,32 +177,73 @@ class PlatformCapability implements IPublicCapability {
 		$apps = [];
 		foreach ($registrations as $registration) {
 			$appId = $registration->appId;
-			if ($appId === '') {
-				continue;
+			if ($appId !== '') {
+				$block = ($apps[$appId] ?? self::emptyBlock(appId: $appId));
+				$apps[$appId] = $this->withRegistration(block: $block, registration: $registration);
 			}
-
-			$apps[$appId] ??= [
-				'id' => $appId,
-				'displayName' => $appId,
-				'deepLinks' => [],
-				'integrations' => PlatformIntegrations::enabled(),
-			];
-
-			if ($registration->displayName !== null && $registration->displayName !== '' && $apps[$appId]['displayName'] === $appId) {
-				$apps[$appId]['displayName'] = $registration->displayName;
-			}
-
-			if ($this->namesTheDataModel(registration: $registration) === false
-				&& in_array($registration->urlTemplate, $apps[$appId]['deepLinks'], true) === false
-			) {
-				$apps[$appId]['deepLinks'][] = $registration->urlTemplate;
-			}
-		}//end foreach
+		}
 
 		ksort($apps, SORT_STRING);
 
 		return $apps;
 	}//end appBlocks()
+
+	/**
+	 * The block of an app before any of its registrations is read.
+	 *
+	 * @param string $appId The claiming app.
+	 *
+	 * @return array{id: string, displayName: string, deepLinks: list<string>, integrations: list<string>}
+	 */
+	private static function emptyBlock(string $appId): array {
+		return [
+			'id' => $appId,
+			'displayName' => $appId,
+			'deepLinks' => [],
+			'integrations' => PlatformIntegrations::enabled(),
+		];
+	}//end emptyBlock()
+
+	/**
+	 * An app block with one more registration read into it.
+	 *
+	 * The first display name wins; a pattern is added once, and never when it names the data model.
+	 *
+	 * @param array{id: string, displayName: string, deepLinks: list<string>, integrations: list<string>} $block        The block so far.
+	 * @param DeepLinkRegistration                                                                     $registration The registration.
+	 *
+	 * @return array{id: string, displayName: string, deepLinks: list<string>, integrations: list<string>}
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-capability-block-names-no-register-and-no-secret-and-agrees-with-the-api-answer-req-pca-002
+	 */
+	private function withRegistration(array $block, DeepLinkRegistration $registration): array {
+		$block['displayName'] = self::displayName(block: $block, registration: $registration);
+
+		if ($this->namesTheDataModel(registration: $registration) === false
+			&& in_array($registration->urlTemplate, $block['deepLinks'], true) === false
+		) {
+			$block['deepLinks'][] = $registration->urlTemplate;
+		}
+
+		return $block;
+	}//end withRegistration()
+
+	/**
+	 * The block's display name: the registration's, unless the block already has one of its own.
+	 *
+	 * @param array{id: string, displayName: string} $block        The block so far.
+	 * @param DeepLinkRegistration                   $registration The registration.
+	 *
+	 * @return string The display name.
+	 */
+	private static function displayName(array $block, DeepLinkRegistration $registration): string {
+		$name = $registration->displayName;
+		if ($name === null || $name === '' || $block['displayName'] !== $block['id']) {
+			return $block['displayName'];
+		}
+
+		return $name;
+	}//end displayName()
 
 	/**
 	 * Whether a pattern is empty or spells out its register or schema slug as a segment.

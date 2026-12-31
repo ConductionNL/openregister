@@ -30,14 +30,15 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\FacetColumnFilter;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins every builder call FacetColumnFilter makes.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\FacetColumnFilter
- * @uses   \OCA\OpenRegister\Support\FilterParams
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\FacetColumnFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
 class FacetColumnFilterTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

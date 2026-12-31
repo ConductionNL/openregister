@@ -54,6 +54,20 @@ use Symfony\Component\Uid\Uuid;
  * @link https://www.OpenRegister.app
  */
 class CloudEventFormatter implements CloudEventFormatterInterface {
+
+	/**
+	 * The common request headers an event about a request carries, when the request sent them.
+	 *
+	 * @var array<int, string>
+	 */
+	private const REQUEST_HEADERS = [
+		'Content-Type',
+		'Accept',
+		'Authorization',
+		'User-Agent',
+		'X-Requested-With',
+	];
+
 	/**
 	 * Format an event payload as a CloudEvent
 	 *
@@ -153,14 +167,7 @@ class CloudEventFormatter implements CloudEventFormatterInterface {
 	 */
 	private function envelope(array $attributes, array $data): array {
 		// Build CloudEvent payload according to CloudEvents 1.0 specification.
-		return [
-			// Required CloudEvent attributes.
-			'specversion' => '1.0',
-			'type' => $attributes['type'],
-			'source' => $attributes['source'],
-			'id' => Uuid::v4()->toRfc4122(),
-			'time' => date('c'),
-
+		return $this->requiredAttributes(attributes: $attributes) + [
 			// Optional CloudEvent attributes.
 			'datacontenttype' => $attributes['datacontenttype'],
 			'subject' => $attributes['subject'],
@@ -176,6 +183,23 @@ class CloudEventFormatter implements CloudEventFormatterInterface {
 			],
 		];
 	}//end envelope()
+
+	/**
+	 * The attributes CloudEvents 1.0 requires of every event: a fresh id and the current time included.
+	 *
+	 * @param array<string, string|null> $attributes The `type` and `source` among them.
+	 *
+	 * @return array<string, string|null> specversion, type, source, id and time.
+	 */
+	private function requiredAttributes(array $attributes): array {
+		return [
+			'specversion' => '1.0',
+			'type' => $attributes['type'],
+			'source' => $attributes['source'],
+			'id' => Uuid::v4()->toRfc4122(),
+			'time' => date('c'),
+		];
+	}//end requiredAttributes()
 
 	/**
 	 * The request's JSON body merged with its parameters (parameters win).
@@ -239,7 +263,7 @@ class CloudEventFormatter implements CloudEventFormatterInterface {
 	 * @param IRequest $request The HTTP request
 	 *
 	 * @return null|string Event subject identifier or null
-	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	private function getSubject(IRequest $request): ?string {
 		$path = $request->getPathInfo();
@@ -268,17 +292,7 @@ class CloudEventFormatter implements CloudEventFormatterInterface {
 	 */
 	private function getRequestHeaders(IRequest $request): array {
 		$headers = [];
-
-		// Get common headers.
-		$headerKeys = [
-			'Content-Type',
-			'Accept',
-			'Authorization',
-			'User-Agent',
-			'X-Requested-With',
-		];
-
-		foreach ($headerKeys as $key) {
+		foreach (self::REQUEST_HEADERS as $key) {
 			$value = $request->getHeader($key);
 			if ($value !== '') {
 				$headers[$key] = $value;

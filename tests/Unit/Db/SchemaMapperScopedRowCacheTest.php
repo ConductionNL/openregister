@@ -32,38 +32,39 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCP\ICacheFactory;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\MultiTenancyTrait
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaComposition
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ParentReference
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyMerge
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyDelta
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads
- * @uses \OCA\OpenRegister\Db\MappingMapper
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Service\WritePhase
- * @uses \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses \OCA\OpenRegister\Db\IdentifierArms
- * @uses \OCA\OpenRegister\Db\RequestIdentityMap
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDelta::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdentifierArms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SchemaMapperScopedRowCacheTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -169,7 +170,7 @@ class SchemaMapperScopedRowCacheTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-schema-bulk-read-caches-the-entity/tasks.md#task-2
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 *
 	 * @return void
 	 */

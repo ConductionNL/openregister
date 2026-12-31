@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -35,6 +37,13 @@ use Psr\Log\NullLogger;
 /**
  * A stand-in for flow-business-timers' fired event, with its published surface.
  */
+#[CoversClass(\OCA\OpenRegister\Listener\PortalTaskReminderListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowTimerFiredEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerFiring::class)]
 final class FakeTimerFiredEvent extends Event {
 
 	/**
@@ -81,14 +90,6 @@ final class FakeTimerFiredEvent extends Event {
 
 /**
  * Tests for {@see PortalTaskReminderListener}.
- *
- * @covers \OCA\OpenRegister\Listener\PortalTaskReminderListener
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\PortalTaskDelivery
- * @uses \OCA\OpenRegister\Db\FlowTimer
- * @uses \OCA\OpenRegister\Event\FlowTimerFiredEvent
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationNotice
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerFiring
  */
 class PortalTaskReminderListenerTest extends TestCase {
 
@@ -197,6 +198,8 @@ class PortalTaskReminderListenerTest extends TestCase {
 	 * even when the timers listed them as a recipient.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-a-breach-escalates-inward-not-to-the-party
 	 */
 	public function testABreachRungDeliversNothingToTheParty(): void {
 		$this->tasks->method('get')->willReturn($this->externalTask());

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCA\OpenRegister\Exception\RegistryLensException;
  * bound through the caller's binder, so it lands on the OUTER query builder,
  * whose parameters are the ones bound at execution.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
  */
 final class RegistryLens {
 
@@ -100,7 +100,7 @@ final class RegistryLens {
 	 *
 	 * @throws RegistryLensException When the lens names an unknown key, state or an unreadable moment.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
 	public function parse(array $query): ?array {
 		if (array_key_exists(self::KEY, $query) === false) {
@@ -125,7 +125,7 @@ final class RegistryLens {
 	 *
 	 * @return string The condition; `1 = 1` when the lens asks for nothing.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
 	public function condition(array $lens, string $outerUuid, callable $bind): string {
 		$where = self::clauses(lens: $lens, bind: $bind);

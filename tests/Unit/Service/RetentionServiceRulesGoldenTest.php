@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\RetentionClock;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
@@ -133,7 +134,7 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 		);
 		$calculator = $this->createMock(ArchiveActionDateCalculator::class);
 		$calculator->method('calculate')->willReturnCallback(
-			fn (ObjectEntity $object, Schema $schema, string $period): string => 'date-for-'.$period
+			fn (RetentionClock $clock): string => 'date-for-'.$clock->retentionPeriod
 		);
 		$resolver = $this->createMock(SelectielijstResolver::class);
 		$resolver->method('entryFor')->willReturnCallback(

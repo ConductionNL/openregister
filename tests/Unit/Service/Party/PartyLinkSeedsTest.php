@@ -16,14 +16,14 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Party\PartyHolding;
 use OCA\OpenRegister\Service\Party\PartyLinkSeeds;
 use OCA\OpenRegister\Service\Party\PartyRoleService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Party\PartyLinkSeeds
- * @uses \OCA\OpenRegister\Service\Party\PartyHolding
- * @uses \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyLinkSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyHolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class PartyLinkSeedsTest extends TestCase {
 
 	/**

@@ -14,11 +14,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\View;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\View\ViewObjectQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\View\ViewObjectQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\View\ViewObjectQuery::class)]
 final class ViewObjectQueryTest extends TestCase {
 
 	/**

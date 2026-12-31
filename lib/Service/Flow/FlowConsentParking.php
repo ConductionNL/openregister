@@ -60,8 +60,9 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
-use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -95,15 +96,33 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	 * Constructor.
 	 *
 	 * @param FlowRunMapperInterface     $runs       Reads and writes runs.
-	 * @param DelegationService $delegation Re-resolves the grant.
+	 * @param DelegationVerdictsInterface $delegation Re-resolves the grant.
 	 * @param LoggerInterface   $logger     Records releases and failures.
 	 */
 	public function __construct(
 		private readonly FlowRunMapperInterface $runs,
-		private readonly DelegationService $delegation,
+		private readonly DelegationVerdictsInterface $delegation,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * A parking that resolves the delegation service from the container.
+	 *
+	 * Lets a caller outside the delegation area build a parking without naming
+	 * the Core delegation service itself.
+	 *
+	 * @param FlowRunMapperInterface $runs      Reads and writes runs.
+	 * @param ContainerInterface     $container Resolves the delegation verdicts port.
+	 * @param LoggerInterface        $logger    Records releases and failures.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	public static function resolved(FlowRunMapperInterface $runs, ContainerInterface $container, LoggerInterface $logger): self {
+		return new self(runs: $runs, delegation: $container->get(DelegationVerdictsInterface::class), logger: $logger);
+	}//end resolved()
 
 	/**
 	 * Park a run until `$declaredBy` is allowed to act as `$runAs`.
@@ -122,8 +141,8 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	public function parkFor(FlowRun $run, ConsentAsk $ask): FlowRun {
 		$context = ($run->getContext() ?? []);
 		$context[self::CONTEXT_KEY] = [
-			'principal' => $ask->declaredBy,
-			'actingAs' => $ask->runAs,
+			'principal' => $ask->parties->declaredBy,
+			'actingAs' => $ask->parties->runAs,
 			'reason' => $ask->reason,
 			'since' => (new DateTime())->format('c'),
 		];
@@ -134,7 +153,7 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 		// would hand the run to the timed-resume sweep, which would start it
 		// before anybody had answered.
 		$run->setResumeAt(null);
-		$run->setError(sprintf('Waiting for "%s" to allow "%s" to act as them.', $ask->runAs, $ask->declaredBy));
+		$run->setError(sprintf('Waiting for "%s" to allow "%s" to act as them.', $ask->parties->runAs, $ask->parties->declaredBy));
 
 		return $this->runs->update($run);
 	}//end parkFor()
@@ -201,11 +220,11 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 			return 'waiting';
 		}
 
-		if ($verdict->permitted === true) {
+		if ($verdict->permitted() === true) {
 			return $this->release(run: $run);
 		}
 
-		if ($verdict->reason === DelegationVerdict::REASON_PENDING) {
+		if ($verdict->reason() === DelegationVerdictInterface::REASON_PENDING) {
 			return $this->expireIfOverdue(run: $run, wait: $wait);
 		}
 
@@ -267,9 +286,9 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	 * @param FlowRun           $run     The parked run.
 	 * @param DelegationRequest $request The question.
 	 *
-	 * @return DelegationVerdict|null The answer, or null to leave the run parked.
+	 * @return DelegationVerdictInterface|null The answer, or null to leave the run parked.
 	 */
-	private function readVerdict(FlowRun $run, DelegationRequest $request): ?DelegationVerdict {
+	private function readVerdict(FlowRun $run, DelegationRequest $request): ?DelegationVerdictInterface {
 		try {
 			return $this->delegation->verdictFor(request: $request);
 		} catch (Throwable $e) {
@@ -291,18 +310,18 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	/**
 	 * The failure message for a delegation that answered no.
 	 *
-	 * @param DelegationRequest $request The question asked.
-	 * @param DelegationVerdict $verdict The refusal.
+	 * @param DelegationRequest          $request The question asked.
+	 * @param DelegationVerdictInterface $verdict The refusal.
 	 *
 	 * @return string The message.
 	 */
-	private function refusal(DelegationRequest $request, DelegationVerdict $verdict): string {
+	private function refusal(DelegationRequest $request, DelegationVerdictInterface $verdict): string {
 		return sprintf(
 			'Refused: "%s" may not act as "%s" (%s). %s',
 			$request->principal,
 			$request->actingAs,
-			$verdict->reason,
-			$verdict->detail
+			$verdict->reason(),
+			$verdict->detail()
 		);
 	}//end refusal()
 

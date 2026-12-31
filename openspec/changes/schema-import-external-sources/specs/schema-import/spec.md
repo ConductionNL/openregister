@@ -102,6 +102,15 @@ The GGM export upload path is removed; a GGM export file is not a published shap
 - AND a property both declare is reported as "also defined on parent AdresseerbaarObject"
 - @e2e exclude {PHPUnit over a recorded excerpt of the model-wide Turtle}
 
+#### Scenario: A remote allOf parent is offered as a reference
+- GIVEN a JSON Schema whose `allOf` member is a remote `$ref` on an allowed host
+- WHEN it is previewed
+- THEN the parent is fetched like any other reference and its properties show in the preview
+- AND the reference list holds the parent with `kind: allOf`, suggested `imported`
+- AND importing with `imported` creates the parent as its own schema, the child sets `allOf` to its slug and no longer repeats the inherited properties
+- AND importing with `inline` keeps the merged properties and sets no `allOf`
+- @e2e exclude {PHPUnit over the fake reference source}
+
 #### Scenario: The hierarchy index is built once per release
 - GIVEN the model-wide Turtle was indexed for commit `abc123`
 - WHEN a second class of the same release is previewed
@@ -221,14 +230,14 @@ OpenRegister SHALL keep a list of schema providers. Three presets SHALL exist an
 - GIVEN a fresh installation
 - WHEN an administrator reads `GET /api/schema-providers`
 - THEN `don`, `ggm` and `schemaorg` are listed, each with `preset`, `kind`, `dialect`, `license`, `enabled` and `hasSecret: false`
-- @e2e exclude {Newman}
+- @e2e exclude {asserted by tests/Unit/Service/SchemaImport/Provider/SchemaProviderStoreTest.php::testPresetsAreListedWithTheirState; no Newman collection calls this endpoint yet}
 
 #### Scenario: A custom Objecttypen provider is added and probed
 - GIVEN an administrator posts a provider of kind `objecttypen-api` with `baseUrl` and a token
 - WHEN they call `POST /api/schema-providers/{id}/probe`
 - THEN the probe reports reachable, the API version and the number of objecttypes
 - AND reading the provider back shows `hasSecret: true` and no token
-- @e2e exclude {fake HTTP; PHPUnit and Newman}
+- @e2e exclude {fake HTTP; asserted by tests/Unit/Controller/SchemaProvidersControllerTest.php::testProbeAnswersTheProbeResult and tests/Unit/Service/SchemaImport/Provider/SchemaProviderStoreTest.php::testCustomProviderRoundTripNeverListsTheSecret}
 
 #### Scenario: A preset cannot be deleted or re-pointed
 - WHEN an administrator sends `DELETE /api/schema-providers/don` or a `PUT` that changes `config.fetchBase`
@@ -266,6 +275,25 @@ All HTTP requests made while browsing, probing, importing or updating from a pro
 - THEN the fetch sends `If-None-Match` and a `304` answer is accepted as live
 - @e2e exclude {PHPUnit}
 
+#### Scenario: A name lookup that fails once is retried
+- GIVEN a host whose first name lookup returns no address and whose second returns a public address
+- WHEN the guard resolves it
+- THEN it asks again, at most twice and with a short wait, and allows the public address
+- @e2e exclude {a flaky resolver cannot be produced from the browser; asserted by tests/Unit/Service/Security/OutboundAddressGuardTest.php::testALookupThatFailsOnceIsRetriedAndAllowed and testALookupThatKeepsFailingStopsAfterTwoRetries}
+
+#### Scenario: A host that cannot be looked up is not called unsafe
+- GIVEN a host that still has no address after the retries
+- WHEN a fetch is attempted
+- THEN it fails with HTTP 502 `host_unresolved` and a message that the address could not be looked up and to try again
+- AND a host that resolves to a private, loopback or reserved address still fails with HTTP 400 `unsafe_url`
+- @e2e exclude {needs a resolver that fails on demand; asserted by tests/Unit/Service/SchemaImport/Fetch/FetchUrlGuardTest.php and tests/Unit/Service/Security/OutboundAddressGuardTest.php::testAPrivateAnswerIsNotRetried}
+
+#### Scenario: A new pick clears the old fetch error
+- GIVEN the import wizard shows a fetch error for a picked item
+- WHEN another item is picked, or "Next" is pressed again
+- THEN the old error banner is gone before anything new is fetched
+- @e2e exclude {asserted by src/modals/schema/ImportSchemaWizard.dom.spec.js "clears a preview error when another item is picked"}
+
 ### Requirement: `$ref` is resolved at import through a confirmed reference plan (REQ-SIE-003)
 
 The importer SHALL resolve `$ref` values before mapping: relative references against the document's `$id` (or its fetch URL), with the provider's `idRewrite` applied; `#/$defs/*`, `#/definitions/*` and `#/components/schemas/*` within the document; other references by fetching. A referenced non-object definition SHALL be inlined. Each referenced object SHALL appear in the preview's reference list with a suggestion: `bound` when a local schema already has that upstream URL as `importSource.upstream.url` or `source`, otherwise `imported`. The import SHALL refuse with HTTP 409 `reference_plan_required` while any reference is undecided. The plan options are `imported` (the referenced schema is imported in the same batch, recursively, depth at most five, a URL imported at most once per batch, a cycle closed by binding to the schema already in the batch), `bound` (an existing local schema by slug) and `inline`. Imported and bound references become OpenRegister relation properties. A reference whose URL fails the fetch guard or lies outside the allowed hosts SHALL be reported as `ref_unresolvable` and kept as a string property with `x-source-ref`.
@@ -296,9 +324,38 @@ The importer SHALL resolve `$ref` values before mapping: relative references aga
 - AND no schema is created
 - @e2e exclude {PHPUnit}
 
+#### Scenario: A file the static site does not serve yet is read from the repository
+- GIVEN a tree provider whose listing names a file at a commit and the static site answers 404 for it
+- WHEN the schema is previewed
+- THEN the document is read from the repository at the listed commit
+- AND the preview carries a note that it was served from the repository and is not yet published on the static site
+- AND a file missing in both places still answers the not-found error
+- @e2e exclude {asserted by tests/Unit/Service/SchemaImport/JsonSchema/JsonSchemaImporterTest.php::testAFileTheSiteLacksIsReadFromTheRepositoryAtTheListedCommit and testAFileMissingEverywhereStillSurfacesTheNotFoundError}
+
 ### Requirement: Mapping to OpenRegister respects the platform's limits and reports every drop (REQ-SIE-004)
 
 The mapper SHALL never emit a `type` array; a nullable union takes its first non-null member, `nullable: true` is dropped, and a warning is recorded. A `format` not in `PropertyValidatorHandler::STRING_FORMATS` SHALL be moved to `x-source-format` with a warning. The mapper SHALL write no presentation hint. The schema.org marker SHALL be `configuration['x-schema-org']`. `required` SHALL be set only from the source's own required, cardinality or required list. Every import response SHALL report `requested`, `created`, `updated`, `skipped` and `dropped`, each drop with a reference, a reason and, where known, a path. Title and slug are proposed from the source, the slug prefixed with the provider's `slugPrefix` and editable in the wizard before import; referenced schemas imported in the same batch take the same prefix. A slug collision in the target register blocks the import until the slug is changed or the existing schema is chosen for update.
+
+#### Scenario: An imported property keeps its examples
+- GIVEN a JSON Schema property with `examples: ["Basisregistratie Adressen", "Haal Centraal BRP"]`
+- WHEN the schema is previewed
+- THEN the property carries the same `examples`
+- AND a property without `examples` gets none
+- @e2e exclude {asserted by tests/Unit/Service/SchemaImport/JsonSchema/JsonSchemaImporterTest.php::testAnImportedPropertyKeepsItsExamples}
+
+#### Scenario: A nested object's required list is kept
+- GIVEN `don/Api` whose property `contact` lists `email`, `name` and `url` as required
+- WHEN the schema is previewed and imported
+- THEN `contact.email`, `contact.name` and `contact.url` are required in the preview and in the stored schema
+- AND the same holds for the items of an array property and for `Repository.publiccode`
+- @e2e exclude {asserted by tests/Unit/Service/SchemaImport/JsonSchema/JsonSchemaImporterTest.php::testALiveDocumentsNestedRequiredListSurvivesTheGuard and tests/Unit/Service/SchemaImport/OpenRegisterMapperTest.php::testANestedRequiredFlagSurvivesAndAFlagThatIsNotTrueDoesNot}
+
+#### Scenario: Every keyword the mapping does not keep is listed in the drop report
+- GIVEN a published DON schema with keywords the mapping has no place for
+- WHEN it is previewed
+- THEN each such keyword is listed in the warnings with the code `keyword_dropped` and its path
+- AND no keyword is missing from both the mapped property and the drop report
+- @e2e exclude {asserted by tests/Unit/Service/SchemaImport/JsonSchema/JsonSchemaImporterTest.php::testEveryDroppedKeywordIsListedWithItsPath and testAPublishedSchemaLosesNothingSilently over the live DON fixtures}
 
 #### Scenario: A nullable union does not drop the schema
 - GIVEN an OpenAPI component with `type: ["string", "null"]` on one property
@@ -389,6 +446,20 @@ The schemas index SHALL offer "Import from provider" beside "Add schema", and a 
 - AND the apply button reads "Apply breaking update" and is enabled only after the acknowledgement checkbox
 - AND after applying, the schema version is bumped and the changelog names both properties
 - @e2e tests/e2e/schema-import/update-from-source.spec.ts
+
+#### Scenario: A folder reference is refused with a clear message
+- GIVEN a tree provider and a reference that is a folder in its listing (no `.json` file)
+- WHEN preview or import is called
+- THEN the answer is 400 `not_a_schema` with the message "This is a folder. Pick a schema inside it."
+- AND no outbound fetch is made
+- @e2e exclude {asserted by tests/Unit/Service/SchemaImport/JsonSchema/JsonSchemaImporterTest.php::testAFolderReferenceIsRefusedBeforeAnythingIsFetched}
+
+#### Scenario: A folder of a tree provider opens in the wizard
+- GIVEN a tree provider whose listing holds a folder and the user is on the find step
+- WHEN the user picks the folder
+- THEN the wizard lists the folder's content instead of choosing the folder as the schema
+- AND the folder is marked as a folder and no preview is requested for it
+- @e2e exclude {asserted by src/modals/schema/ImportSchemaWizard.dom.spec.js "opens a folder of a tree provider instead of choosing it as the schema"}
 
 #### Scenario: An administrator adds and tests a provider
 - GIVEN an administrator on Settings, Integrations, Schema providers

@@ -1,4 +1,4 @@
-/**
+/*!
  * The search sidebar's methods: the route query it writes and compares, the
  * register and schema selection, search terms, facet configuration and facet
  * options. Each method runs against a plain `this` and stub stores.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SearchSideBar from './SearchSideBar.vue'
 
 jest.mock('@nextcloud/dialogs', () => ({

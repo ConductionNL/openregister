@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\StoredSecretSealerInterface;
 use OCP\Security\ICrypto;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -38,7 +39,7 @@ use Throwable;
  *
  * @spec openspec/specs/auth-system/spec.md
  */
-final class SecretAtRest {
+final class SecretAtRest implements StoredSecretSealerInterface {
 	/**
 	 * The prefix of a sealed value.
 	 *
@@ -88,7 +89,7 @@ final class SecretAtRest {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
-	public function seal(?string $value): ?string {
+	public function seal(string|null $value): string|null {
 		if ($value === null || $value === '' || SealedSecret::isSealed(value: $value) === true) {
 			return $value;
 		}

@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\Import\RefusedRowNumbers;
 use OCA\OpenRegister\Service\ImportService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\ImportService
- * @uses   \OCA\OpenRegister\Service\Import\RefusedRowNumbers
- */
+#[CoversClass(\OCA\OpenRegister\Service\ImportService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RefusedRowNumbers::class)]
 class ImportServiceRefusedRowTest extends TestCase {
 	private static function refusedRow(RefusedRowNumbers $rows, mixed $invalidItem): ?int {
 		$method = new ReflectionMethod(ImportService::class, 'refusedRow');

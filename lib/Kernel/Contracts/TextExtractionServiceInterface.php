@@ -41,18 +41,14 @@ interface TextExtractionServiceInterface {
 	 * within one, so a caller that knows the uuid passes it.
 	 *
 	 * @param int|string $objectId Object ID, or object UUID
-	 * @param bool $forceReExtract Force re-extraction even if object hasn't changed
 	 *
 	 * @return void
 	 *
 	 * @throws Exception If extraction fails
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   Boolean flag needed for force re-extraction behavior
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function extractObject(int|string $objectId, bool $forceReExtract = false): void;
-
+	public function extractObject(int|string $objectId): void;
 
 	/**
 	 * Extract a file's text again, chunk it and detect entities, even when its chunks are up to date.

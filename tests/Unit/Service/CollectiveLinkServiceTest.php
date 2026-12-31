@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-collectives/tasks.md
+ * @spec openspec/specs/integration-collectives/spec.md
  */
 
 declare(strict_types=1);
@@ -41,6 +41,7 @@ use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -57,9 +58,8 @@ foreach (['CollectiveService', 'PageService'] as $collectivesClass) {
  * CollectiveLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- *
- * @group requires-app-collectives
  */
+#[Group('requires-app-collectives')]
 class CollectiveLinkServiceTest extends TestCase {
 
 	private CollectiveLinkMapper&MockObject $mapper;

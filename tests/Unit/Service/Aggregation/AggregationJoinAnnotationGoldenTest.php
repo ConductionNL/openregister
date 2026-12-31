@@ -25,19 +25,20 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationJoinAnnotationValidator;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationSpecEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the full error list (codes, messages, order) of the `join` clause
  * validation. Compared with fixtures/aggregation-join-annotation-golden.json;
  * set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregationJoinAnnotationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationSpecEntry
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\JoinClause
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationJoinAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationSpecEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\JoinClause::class)]
 class AggregationJoinAnnotationGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/aggregation-join-annotation-golden.json';

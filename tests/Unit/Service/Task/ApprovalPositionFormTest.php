@@ -48,6 +48,7 @@ use OCA\OpenRegister\Service\Task\TaskPerformerResolver;
 use OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard;
 use OCA\OpenRegister\Service\Task\TaskSequenceService;
 use OCA\OpenRegister\Service\Task\TaskSequenceServices;
+use OCA\OpenRegister\Service\Task\TaskDecisionGuards;
 use OCA\OpenRegister\Service\Task\TaskGuards;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
@@ -186,7 +187,7 @@ final class ApprovalPositionFormTest extends TestCase {
 				intake: new TaskIntake(builder: new TaskBuilder(), forms: $this->reader()),
 				resolver: $this->createMock(TaskPerformerResolver::class)
 			),
-			guards: new TaskGuards(sequenceGuard: new TaskSequenceDecisionGuard(sequences: $this->createMock(TaskSequenceMapper::class)))
+			guards: new TaskGuards(decisions: new TaskDecisionGuards(sequenceGuard: new TaskSequenceDecisionGuard(sequences: $this->createMock(TaskSequenceMapper::class))))
 		);
 
 		$sequenceRows = $this->createMock(TaskSequenceMapper::class);
@@ -219,7 +220,7 @@ final class ApprovalPositionFormTest extends TestCase {
 	private function provision(TaskSequenceService $service, Schema $schema): void {
 		$template = (new ApprovalChainAnnotationInstaller(logger: new NullLogger()))->compile(schema: $schema, chainKey: 'budget');
 		self::assertIsArray($template);
-		$service->provision(chain: $service->chain(template: $template), anchor: $service->anchorOf(objectUuid: 'obj-1', requesterId: 'jan', registerId: 3));
+		$service->provision(chain: $service->chain(template: $template), anchor: $service->anchorOf(objectUuid: 'obj-1', requesterId: 'jan')->inRegister(registerId: 3));
 	}//end provision()
 
 	public function testTheDeclaredSpellingBecomesTheTaskFormRecord(): void {

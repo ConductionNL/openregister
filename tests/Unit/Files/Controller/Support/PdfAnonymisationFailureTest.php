@@ -59,7 +59,7 @@ class PdfAnonymisationFailureTest extends TestCase {
 	 */
 	#[DataProvider('reasons')]
 	public function testTheResponseNamesTheReason(string $reason, int $status): void {
-		$failure  = new PdfAnonymisationFailure(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$failure  = new PdfAnonymisationFailure(logger: $this->createMock(type: LoggerInterface::class));
 		$response = $failure->respond(exception: new PdfAnonymisationException(reason: $reason, diagnostic: ['page' => 2]), fileId: 41);
 
 		$this->assertSame(expected: $status, actual: $response->getStatus());
@@ -75,7 +75,7 @@ class PdfAnonymisationFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFailureIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'[FileTextController] PDF anonymisation failed',
 			$this->callback(

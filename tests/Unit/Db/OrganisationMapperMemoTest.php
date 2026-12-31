@@ -27,6 +27,8 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,11 +43,10 @@ use Psr\Log\LoggerInterface;
  * one read, that distinct users are cached
  * independently, that a "no active organisation" (null) result is cached too, and that
  * writing through setActiveOrganisationForUser() keeps the memo coherent.
- *
- * @covers \OCA\OpenRegister\Db\OrganisationMapper
- * @uses \OCA\OpenRegister\Db\Support\ConfigServices
- * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
  */
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\ConfigServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
 class OrganisationMapperMemoTest extends TestCase {
 
 	/**
@@ -199,7 +200,7 @@ class OrganisationMapperMemoTest extends TestCase {
 	 */
 	public function testSetterWritesThroughUserConfig(): void {
 		$written = [];
-		$config  = $this->createMock(originalClassName: IConfig::class);
+		$config  = $this->createMock(type: IConfig::class);
 		$config->expects(matcher: $this->once())
 			->method(constraint: 'setUserValue')
 			->willReturnCallback(
@@ -210,9 +211,9 @@ class OrganisationMapperMemoTest extends TestCase {
 
 		$mapper = new OrganisationMapper(
 			db: $this->db,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
-			configs: new ConfigServices(appConfig: $this->createMock(originalClassName: IAppConfig::class), config: $config)
+			logger: $this->createMock(type: LoggerInterface::class),
+			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(type: IEventDispatcher::class)),
+			configs: new ConfigServices(appConfig: $this->createMock(type: IAppConfig::class), config: $config)
 		);
 
 		$mapper->setActiveOrganisationForUser(userId: 'erin', organisationUuid: 'org-uuid');

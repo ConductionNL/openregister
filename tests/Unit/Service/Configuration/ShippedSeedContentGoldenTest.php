@@ -24,14 +24,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\ShippedSeedContent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Configuration\ShippedSeed;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\ShippedSeedContent
- * @uses \OCA\OpenRegister\Service\Configuration\ShippedSeed
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ShippedSeedContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedSeed::class)]
 class ShippedSeedContentGoldenTest extends TestCase {
 	/**
 	 * The hash ignores `@self` and key order, but not list order.

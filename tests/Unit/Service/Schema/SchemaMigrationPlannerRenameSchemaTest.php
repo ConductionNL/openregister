@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\Schema\MigrationRequest;
 use OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner;
 use OCA\OpenRegister\Service\Schema\SchemaMigrationService;
 use OCA\OpenRegister\Service\Schema\SchemaPopulationRuns;
+use OCA\OpenRegister\Service\Schema\SchemaSlugMove;
 use OCA\OpenRegister\Service\Schema\SchemaSlugRename;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SchemaRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schema\PropertyRenameDeclarations::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\SchemaSlugRenamePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaSlugMove::class)]
 class SchemaMigrationPlannerRenameSchemaTest extends TestCase {
 
 	private SchemaMigrationService $service;
@@ -233,6 +235,6 @@ class SchemaMigrationPlannerRenameSchemaTest extends TestCase {
 	}
 
 	public function testRenamingBackToAFormerSlugDropsItFromTheList(): void {
-		$this->assertSame(['a', 'signaal'], SchemaSlugRename::formerSlugsAfter(former: ['a', 'melding'], from: 'signaal', to: 'melding'));
+		$this->assertSame(['a', 'signaal'], (new SchemaSlugMove(from: 'signaal', to: 'melding'))->formerSlugsAfter(former: ['a', 'melding']));
 	}
 }

@@ -37,8 +37,6 @@ use OCA\OpenRegister\Exception\CaseValidationException;
 /**
  * Ensures plan items with recorded states, idempotently.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One verb whose steps are each a small check (states, history, anchor,
- * insert, post-commit arming); the total sums them, no single method is complex.
  *
  * @spec openspec/specs/flow-cases/spec.md#requirement-plan-items-can-be-ensured-convergently-with-their-recorded-states
  */
@@ -66,21 +64,19 @@ class CasePlanEnsurer {
 	private readonly CasePlanEnsureArming $arming;
 
 	/**
-	 * Constructor.
+	 * Constructor. The one lifecycle table, CasePlanTransitions, holds no state, so the ensurer builds it itself.
 	 *
 	 * @param CasePlanStore $store The plan-item table, the append-only audit and the transaction.
 	 * @param CasePlanDefinition $definitions The one definition validator.
-	 * @param CasePlanTransitions $transitions The one lifecycle table.
 	 * @param CasePlanItemTimers|null $timers Arms the due and expiry timers of an item ensured as active: no transition
 	 *                                        event is dispatched for it, so the listener that arms them never hears of it.
 	 */
 	public function __construct(
 		private readonly CasePlanStore $store,
 		private readonly CasePlanDefinition $definitions,
-		CasePlanTransitions $transitions,
 		?CasePlanItemTimers $timers = null,
 	) {
-		$this->checks = new CasePlanEnsureChecks(transitions: $transitions);
+		$this->checks = new CasePlanEnsureChecks(transitions: new CasePlanTransitions());
 		$this->writer = new CasePlanEnsureWriter(store: $store, definitions: $definitions);
 		$this->arming = new CasePlanEnsureArming(timers: $timers);
 

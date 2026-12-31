@@ -89,12 +89,25 @@ class RewriteLegacyEmbeddings implements IRepairStep {
 		}
 
 		try {
-			[$rewritten, $last, $complete] = $this->convert(afterId: (int)$cursor, budget: self::BUDGET_SECONDS);
+			$outcome = $this->convert(afterId: (int)$cursor, budget: self::BUDGET_SECONDS);
 		} catch (Throwable $e) {
 			$output->warning('Embeddings could not be rewritten as JSON now (' . $e->getMessage() . '); the next upgrade retries. Both formats are read.');
 			return;
 		}
 
+		$this->recordProgress(output: $output, outcome: $outcome);
+	}//end run()
+
+	/**
+	 * Store where the next upgrade continues, and say how far this one got.
+	 *
+	 * @param IOutput                        $output  The repair output.
+	 * @param array{0: int, 1: int, 2: bool} $outcome Rows rewritten, last id checked, whether the table is done.
+	 *
+	 * @return void
+	 */
+	private function recordProgress(IOutput $output, array $outcome): void {
+		[$rewritten, $last, $complete] = $outcome;
 		$cursor = (string)$last;
 		$suffix = ' The next upgrade continues after vector '.$last.'; both formats are read until then.';
 		if ($complete === true) {
@@ -104,7 +117,7 @@ class RewriteLegacyEmbeddings implements IRepairStep {
 
 		$this->appConfig->setValueString('openregister', self::CURSOR_KEY, $cursor);
 		$output->info(sprintf('Rewrote %d embedding(s) as JSON.', $rewritten) . $suffix);
-	}//end run()
+	}//end recordProgress()
 
 	/**
 	 * Convert rows after an id until none are left or the budget is spent.
@@ -175,12 +188,24 @@ class RewriteLegacyEmbeddings implements IRepairStep {
 			return 0;
 		}
 
+		$this->writeJson(id: $id, embedding: $embedding);
+
+		return 1;
+	}//end rewriteRow()
+
+	/**
+	 * Store one embedding as JSON.
+	 *
+	 * @param int          $id        The vector id.
+	 * @param array<mixed> $embedding The decoded embedding.
+	 *
+	 * @return void
+	 */
+	private function writeJson(int $id, array $embedding): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update('openregister_vectors')
 			->set('embedding', $qb->createNamedParameter(EmbeddingCodec::encode(embedding: $embedding), IQueryBuilder::PARAM_LOB))
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
 		$qb->executeStatement();
-
-		return 1;
-	}//end rewriteRow()
+	}//end writeJson()
 }//end class

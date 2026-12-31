@@ -33,7 +33,8 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\ExportCall;
 use OCA\OpenRegister\Controller\Support\ExportServiceLookup;
 use OCA\OpenRegister\Controller\Support\ObjectExportDesk;
-use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
+use OCA\OpenRegister\Controller\Support\ObjectExportServices;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
 use OCP\AppFramework\Controller;
@@ -43,8 +44,6 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Serves the export of a register and schema's objects.
@@ -64,29 +63,26 @@ class ObjectExportController extends Controller {
 	private ObjectExportDesk $desk;
 
 	/**
+	 * Resolves the caller; none means the public path.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string                  $appName       The app name.
-	 * @param IRequest                $request       The request: filters and format.
-	 * @param IUserSession            $userSession   Resolves the caller; none means the public path.
-	 * @param ObjectExporterInterface $exportService Writes the rows in each format.
-	 * @param ContainerInterface      $container     Resolves the right service, the recorders and the public export.
-	 * @param LoggerInterface         $logger        Logs an unresolvable collaborator.
+	 * @param IRequest             $request  The HTTP request.
+	 * @param ObjectExportServices $services The controller's services.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function __construct(
-		string $appName,
-		IRequest $request,
-		private readonly IUserSession $userSession,
-		ObjectExporterInterface $exportService,
-		ContainerInterface $container,
-		LoggerInterface $logger,
-	) {
-		parent::__construct(appName: $appName, request: $request);
+	public function __construct(IRequest $request, ObjectExportServices $services) {
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->userSession = $services->userSession;
 		$this->desk = new ObjectExportDesk(
-			lookup: new ExportServiceLookup(container: $container, logger: $logger),
-			exporter: $exportService
+			lookup: new ExportServiceLookup(container: $services->container, logger: $services->logger),
+			exporter: $services->exportService
 		);
 	}//end __construct()
 

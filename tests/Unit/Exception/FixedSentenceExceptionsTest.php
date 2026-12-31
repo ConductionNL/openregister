@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 use OCA\OpenRegister\Exception\InvalidNoteParentException;
 use OCA\OpenRegister\Exception\NoteEditForbiddenException;
 use OCA\OpenRegister\Exception\NoteWriteRefusedException;
-use OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException;
 use OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\ExportKeyException;
@@ -56,7 +55,6 @@ final class FixedSentenceExceptionsTest extends TestCase {
 	public static function fixedSentences(): array {
 		return [
 			'report forbidden'  => [new ConnectionReportForbiddenException(), 'Only administrators can create or change a connection report.'],
-			'registry missing'  => [new ConnectionRegistryMissingException(), 'integriq is not installed, so there are no connection rows to report on'],
 			'export key'        => [new ExportKeyException(), 'This key cannot be used.'],
 			'encrypted set'     => [new EncryptedSetException(), 'This file was changed or the key is wrong.'],
 			'note reply parent' => [new InvalidNoteParentException(), 'The note you reply to is not on this record.'],
