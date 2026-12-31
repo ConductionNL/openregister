@@ -116,11 +116,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 		foreach ($this->appManager->getInstalledApps() as $appId) {
 			foreach ($this->descriptors->descriptorsFor(appId: $appId) as $descriptor) {
 				$rows = array_merge($rows, $this->descriptorRows(descriptor: $descriptor, installed: $installed));
-				if (($descriptor['data']['x-openregister']['type'] ?? '') !== 'mock') {
-					foreach ($this->shippedSchemas(descriptor: $descriptor) as $registerSlug => $slugs) {
-						$shipped[$registerSlug] = array_values(array_unique(array_merge(($shipped[$registerSlug] ?? []), $slugs)));
-					}
-				}
+				$shipped = $this->withShipped(shipped: $shipped, descriptor: $descriptor);
 			}
 		}
 
@@ -168,6 +164,26 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	}//end descriptorRows()
 
 	/**
+	 * The shipped schema slugs so far, with those of one more descriptor added up.
+	 *
+	 * @param array<string, array<int, string>> $shipped    Lowercased register slug to the schema slugs so far.
+	 * @param array<string, mixed>              $descriptor The descriptor; a mock adds nothing.
+	 *
+	 * @return array<string, array<int, string>> The slugs, two descriptors of one register added up.
+	 */
+	private function withShipped(array $shipped, array $descriptor): array {
+		if (($descriptor['data']['x-openregister']['type'] ?? '') === 'mock') {
+			return $shipped;
+		}
+
+		foreach ($this->shippedSchemas(descriptor: $descriptor) as $registerSlug => $slugs) {
+			$shipped[$registerSlug] = array_values(array_unique(array_merge(($shipped[$registerSlug] ?? []), $slugs)));
+		}
+
+		return $shipped;
+	}//end withShipped()
+
+	/**
 	 * The schema slugs a descriptor ships for each register it declares.
 	 *
 	 * An app's own `<app>_register.json` is read with its `register.d` fragments, the
@@ -213,16 +229,28 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 		}
 
 		$missing = $this->completeness->missing(shipped: $shipped);
-		foreach ($rows as $index => $row) {
-			$slug = strtolower((string)$row['slug']);
-			if ($row['state'] !== self::STATE_ABSENT && isset($missing[$slug]) === true) {
-				$rows[$index]['state']          = self::STATE_INCOMPLETE;
-				$rows[$index]['missingSchemas'] = $missing[$slug];
-			}
+
+		return array_map(
+			fn (array $row): array => $this->markIncomplete(row: $row, missing: ($missing[strtolower((string)$row['slug'])] ?? [])),
+			$rows
+		);
+	}//end withMissingSchemas()
+
+	/**
+	 * One row, marked incomplete when its register is on the instance and misses schemas.
+	 *
+	 * @param array<string, mixed> $row     The inventory row.
+	 * @param array<int, string>   $missing The schema slugs its register misses.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function markIncomplete(array $row, array $missing): array {
+		if ($row['state'] === self::STATE_ABSENT || $missing === []) {
+			return $row;
 		}
 
-		return $rows;
-	}//end withMissingSchemas()
+		return ['state' => self::STATE_INCOMPLETE, 'missingSchemas' => $missing] + $row;
+	}//end markIncomplete()
 
 	/**
 	 * The slug and title of one declared register.

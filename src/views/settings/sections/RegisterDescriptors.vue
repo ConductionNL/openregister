@@ -280,10 +280,7 @@ export default {
 		 */
 		stateLabel(state, row = null) {
 			if (state === 'incomplete') {
-				const slugs = (row?.missingSchemas ?? []).join(', ')
-				return slugs === ''
-					? this.t('openregister', 'Missing')
-					: this.t('openregister', 'Missing') + ': ' + slugs
+				return this.incompleteLabel(row)
 			}
 			if (state === 'absent') {
 				return this.t('openregister', 'Missing')
@@ -292,6 +289,20 @@ export default {
 				return this.t('openregister', 'Out of date')
 			}
 			return this.t('openregister', 'Present')
+		},
+
+		/**
+		 * The label of an incomplete register: the missing schema slugs after the word.
+		 *
+		 * @param {object|null} row The inventory row.
+		 * @return {string} The translated label.
+		 *
+		 * @spec openspec/specs/register-descriptor-admin/spec.md
+		 */
+		incompleteLabel(row) {
+			const slugs = (row?.missingSchemas ?? []).join(', ')
+			const word = this.t('openregister', 'Missing')
+			return slugs === '' ? word : word + ': ' + slugs
 		},
 
 		/**
@@ -374,10 +385,9 @@ export default {
 		 */
 		showInventory(data) {
 			this.rows = data.results ?? []
-			this.total = data.total ?? 0
-			this.absent = data.absent ?? 0
-			this.behind = data.behind ?? 0
-			this.incomplete = data.incomplete ?? 0
+			for (const key of ['total', 'absent', 'behind', 'incomplete']) {
+				this[key] = data[key] ?? 0
+			}
 		},
 
 		/**

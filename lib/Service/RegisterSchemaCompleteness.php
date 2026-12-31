@@ -63,35 +63,56 @@ final class RegisterSchemaCompleteness {
 	 */
 	public function shippedSlugs(array $document): array {
 		$registers = (array)($document['components']['registers'] ?? []);
-		$defined   = $this->definedSlugs(document: $document);
-		$shipped   = [];
+		$defined   = [];
+		if (count($registers) === 1) {
+			$defined = $this->definedSlugs(document: $document);
+		}
+
+		$shipped = [];
 		foreach ($registers as $key => $register) {
-			$slug = (string)$key;
-			if (is_array($register) === true && isset($register['slug']) === true) {
-				$slug = (string)$register['slug'];
-			}
+			$listed = array_merge($this->listedSlugs(register: $register), $defined);
 
-			$names = [];
-			if (is_array($register) === true) {
-				$names = (array)($register['schemas'] ?? []);
-			}
-
-			$listed = [];
-			foreach ($names as $schemaSlug) {
-				if (is_string($schemaSlug) === true && $schemaSlug !== '') {
-					$listed[] = $schemaSlug;
-				}
-			}
-
-			if (count($registers) === 1) {
-				$listed = array_merge($listed, $defined);
-			}
-
-			$shipped[strtolower($slug)] = array_values(array_unique($listed));
+			$shipped[strtolower($this->registerSlug(key: $key, register: $register))] = array_values(array_unique($listed));
 		}
 
 		return $shipped;
 	}//end shippedSlugs()
+
+	/**
+	 * The slug of one declared register: its own `slug`, else its key.
+	 *
+	 * @param int|string $key      The register's key.
+	 * @param mixed      $register The register declaration.
+	 *
+	 * @return string The slug.
+	 */
+	private function registerSlug(int|string $key, mixed $register): string {
+		if (is_array($register) === true && isset($register['slug']) === true) {
+			return (string)$register['slug'];
+		}
+
+		return (string)$key;
+	}//end registerSlug()
+
+	/**
+	 * The schema slugs a register lists itself.
+	 *
+	 * @param mixed $register The register declaration.
+	 *
+	 * @return array<int, string> The slugs.
+	 */
+	private function listedSlugs(mixed $register): array {
+		if (is_array($register) === false) {
+			return [];
+		}
+
+		return array_values(
+			array_filter(
+				(array)($register['schemas'] ?? []),
+				static fn (mixed $name): bool => is_string($name) === true && $name !== ''
+			)
+		);
+	}//end listedSlugs()
 
 	/**
 	 * The slugs of the schemas a document defines under components.schemas.
