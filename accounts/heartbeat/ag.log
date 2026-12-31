@@ -1374,3 +1374,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T10:37:50Z ag-2 run-end 18m reason:other: session clock shows 10:5x; two refactor slices opened, review queue claims all lost to siblings stories:ConductionNL/openregister#16954
 2026-12-31T10:37:06Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T10:43:04Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T11:28:48Z ag-4 end ConductionNL/openregister#21505 PR 23084 fixes BulkJob component rows; reviewed learniq#4523 (approved)
+- 2026-12-31T11:28:48Z ag-4 run-end 56m reason:story-done-next-taken stories:ConductionNL/openregister#21505,ConductionNL/learniq#4523
