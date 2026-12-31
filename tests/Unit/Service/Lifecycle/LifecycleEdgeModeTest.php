@@ -72,10 +72,10 @@ final class LifecycleEdgeModeTest extends TestCase {
 		$verdicts->expects($this->never())->method('mark');
 
 		$withVerdicts = new LifecycleEdgeMode(resolver: null, verdicts: $verdicts, userSession: $this->session(), inputs: new TransitionInputs());
-		self::assertSame(expected: $available, actual: $withVerdicts->withVerdicts(annotation: ['transitions' => []], available: $available, object: []));
+		self::assertSame(expected: $available, actual: $withVerdicts->withVerdicts(annotation: ['transitions' => []], listing: ['available' => $available, 'object' => []]));
 
 		$withoutVerdicts = new LifecycleEdgeMode(resolver: null, verdicts: null, userSession: $this->session(), inputs: new TransitionInputs());
-		self::assertSame(expected: $available, actual: $withoutVerdicts->withVerdicts(annotation: ['edges' => []], available: $available, object: []));
+		self::assertSame(expected: $available, actual: $withoutVerdicts->withVerdicts(annotation: ['edges' => []], listing: ['available' => $available, 'object' => []]));
 	}
 
 	public function testTheVerdictsAreAskedForTheReaderWithEachEdgesDeclaredInputs(): void {
@@ -92,8 +92,7 @@ final class LifecycleEdgeModeTest extends TestCase {
 		$mode = new LifecycleEdgeMode(resolver: null, verdicts: $verdicts, userSession: $this->session(), inputs: new TransitionInputs());
 		$result = $mode->withVerdicts(
 			annotation: ['edges' => ['schema' => 'edge'], 'transitions' => ['close' => ['inputs' => [['field' => 'reason', 'required' => true], ['field' => 'note']]]]],
-			available: $available,
-			object: ['status' => 'open']
+			listing: ['available' => $available, 'object' => ['status' => 'open']]
 		);
 
 		self::assertSame(expected: $marked, actual: $result);
