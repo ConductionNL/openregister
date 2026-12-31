@@ -293,24 +293,29 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	public function previewInput(IRequest $request): array {
 		$definition = $request->getParam('definition');
 		if (is_array($definition) === false) {
-			throw new MigrationPackRequestException(
-				errorCode: 'invalid-request',
-				userMessage: $this->l10n->t('The request must contain a pack definition object')
-			);
+			throw $this->invalidRequest(userMessage: $this->l10n->t('The request must contain a pack definition object'));
 		}
 
 		$rows = $this->sampleRows(rows: $request->getParam('rows', []));
 
 		$size = strlen((string)json_encode([$definition, $rows], JSON_PARTIAL_OUTPUT_ON_ERROR));
 		if ($size > self::MAX_PREVIEW_BYTES) {
-			throw new MigrationPackRequestException(
-				errorCode: 'invalid-request',
-				userMessage: $this->l10n->t('The preview request is too large')
-			);
+			throw $this->invalidRequest(userMessage: $this->l10n->t('The preview request is too large'));
 		}
 
 		return ['definition' => $definition, 'rows' => $rows];
 	}//end previewInput()
+
+	/**
+	 * The refusal of a malformed preview request.
+	 *
+	 * @param string $userMessage The translated message for the caller.
+	 *
+	 * @return MigrationPackRequestException
+	 */
+	private function invalidRequest(string $userMessage): MigrationPackRequestException {
+		return new MigrationPackRequestException(errorCode: 'invalid-request', userMessage: $userMessage);
+	}//end invalidRequest()
 
 	/**
 	 * Check that the sample rows are a list of at most MAX_PREVIEW_ROWS objects.
