@@ -3429,24 +3429,45 @@ class SaveObject implements SaveObjectInterface {
 			return null;
 		}
 
-		if (strcasecmp((string) $stored->getUuid(), $call->uuid) !== 0) {
-			return null;
-		}
-
-		if ($call->register !== null && (string) $stored->getRegister() !== (string) $call->register->getId()) {
-			return null;
-		}
-
-		if ($call->schema !== null && (string) $stored->getSchema() !== (string) $call->schema->getId()) {
-			return null;
-		}
-
-		if (empty($stored->getDeleted()) === false) {
+		if (self::isLiveRowOfCall(stored: $stored, call: $call) === false) {
 			return null;
 		}
 
 		return clone $stored;
 	}//end knownStoredObject()
+
+	/**
+	 * Whether the caller's row is the live row of the call's uuid, register and schema.
+	 *
+	 * @param ObjectEntity   $stored The row the caller already found.
+	 * @param ObjectSaveCall $call   The save call: the uuid, register and schema.
+	 *
+	 * @return bool True when the row has the call's uuid, sits in its register and schema, and is not deleted.
+	 *
+	 * @spec exclude Performance only: the same row the lookup would return, without a second query.
+	 */
+	private static function isLiveRowOfCall(ObjectEntity $stored, ObjectSaveCall $call): bool {
+		return strcasecmp((string) $stored->getUuid(), (string) $call->uuid) === 0
+			&& self::inScopeOfCall(stored: $stored, call: $call) === true
+			&& empty($stored->getDeleted()) === true;
+	}//end isLiveRowOfCall()
+
+	/**
+	 * Whether the row sits in the call's register and schema; a call without one accepts any.
+	 *
+	 * @param ObjectEntity   $stored The row the caller already found.
+	 * @param ObjectSaveCall $call   The save call: the register and schema.
+	 *
+	 * @return bool True when neither the register nor the schema rules the row out.
+	 *
+	 * @spec exclude Performance only: the same row the lookup would return, without a second query.
+	 */
+	private static function inScopeOfCall(ObjectEntity $stored, ObjectSaveCall $call): bool {
+		$registerFits = ($call->register === null || (string) $stored->getRegister() === (string) $call->register->getId());
+		$schemaFits   = ($call->schema === null || (string) $stored->getSchema() === (string) $call->schema->getId());
+
+		return $registerFits === true && $schemaFits === true;
+	}//end inScopeOfCall()
 
 	/**
 	 * Refuse a write to an object another user or run holds the lock on.
