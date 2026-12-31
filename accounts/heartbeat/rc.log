@@ -2287,4 +2287,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-31T21:50:03Z rc-8 run-end 36m reason:other: review queue held only claimed conflicts, a review post was refused, last story claimed with progress comments stories:ConductionNL/integriq#5178,ConductionNL/portaliq#5223,ConductionNL/openregister#21665,ConductionNL/nextcloud-vue#3893
 2026-12-31T21:51:08Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T21:55:19Z rc-4 ladder1 done: accepted openregister#20316 stackiq#3431, closed duplicate stackiq#3430 portaliq#5613
+- 2026-12-31T21:58:54Z rc-4 approved openregister#23277; post of #23275 refused by auto mode (hand-typed marker line), unclaimed
 2026-12-31T21:56:10Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T22:00:11Z rc-4 progress comment on shillinq#5021 (design findings, no code)
+- 2026-12-31T22:00:32Z rc-4 run-end 12m reason:other: story shillinq#5021 needs the nextcloud-vue bump and a reference stack for the manifest conversion; one review post (openregister#23275) refused by auto mode and unclaimed stories:ConductionNL/shillinq#5021
