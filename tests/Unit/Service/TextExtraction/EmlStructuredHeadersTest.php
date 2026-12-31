@@ -94,7 +94,7 @@ final class EmlStructuredHeadersTest extends TestCase {
 		$this->assertStringContainsString(needle: 'Subject: Ändering', haystack: $text);
 		$this->assertStringContainsString(needle: 'Hallo wereld, dit is de inhoud.', haystack: $text);
 		$this->assertLessThan(
-			expected: strpos(haystack: $text, needle: 'Hallo wereld'),
+			maximum: strpos(haystack: $text, needle: 'Hallo wereld'),
 			actual: strpos(haystack: $text, needle: 'Subject:')
 		);
 	}//end testTheFlatTextHoldsTheHeadersAndTheBody()
