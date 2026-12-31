@@ -316,3 +316,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-30T05:28:41Z rc-1 start
 2026-12-30T05:28:41Z rc-1 budget-stop n/a/99
 - 2026-12-30T05:28:41Z rc-1 run-end 7m reason:other: budget-stop week 99% (USAGE 05:07Z) stories:
+2026-12-31T21:28:43Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T21:50:06Z rc-1 end reviews: versioniq#1600, portaliq#6073, portaliq#6075 approved; openregister#20316 accept refused (author rc-4); #23272 and thematiq#4627 claims lost to other workers
+- 2026-12-31T21:50:06Z rc-1 run-end 28m reason:other: review queue emptied for me (remaining items claimed by others or not mine), no story started stories:ConductionNL/versioniq#1600,ConductionNL/portaliq#6073,ConductionNL/portaliq#6075
