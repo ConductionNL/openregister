@@ -2057,3 +2057,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T10:02:43Z cb-7 run-end 43m reason:other: run time used; reviews launchpad#5332 shillinq#5367 openregister#23056 openregister#23055 approved, openregister#23058 and integriq#6164 fixed, openregister#23053 changes; openregister#22803 unclaimed with PHPUnit still running stories:ConductionNL/shillinq#5115,ConductionNL/portaliq#5229
 2026-12-31T10:05:10Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T10:20:09Z cb-5 end ConductionNL/integriq#5159 six coverage slice PRs (#6171 #6172 #6174 #6175 #6176 #6177), stackiq#3715 approved
+- 2026-12-31T10:20:09Z cb-5 run-end 15m reason:other: review claims on every queued PR lost to siblings; slices done, context kept short stories:ConductionNL/integriq#5159
