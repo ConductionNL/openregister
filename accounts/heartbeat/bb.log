@@ -3024,3 +3024,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:19:01Z bb-1 end ConductionNL/larpinq#1453 slice skill-requirement-enforcement: PR larpinq#1724 (3 spec links); reviewed larpinq#1723, thematiq#4570-4572,4577-4583, learniq#4510 (all approved)
 - 2026-12-31T10:19:01Z bb-1 run-end 47m reason:other: review queue emptied (siblings held the rest), one coverage slice built; stories:ConductionNL/larpinq#1453
+2026-12-31T10:31:16Z bb-6 end ConductionNL/versioniq#1207 slice multi-instance, PR #1584
+- 2026-12-31T10:31:16Z bb-6 run-end 38m reason:context-full stories:ConductionNL/versioniq#1207
