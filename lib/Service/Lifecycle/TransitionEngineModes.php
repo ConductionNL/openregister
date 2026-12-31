@@ -72,22 +72,72 @@ final class TransitionEngineModes
 		\Closure $announce,
 		callable $loadSchema
 	) {
-		$objectService = $services->subjects->objectService;
-		$platform      = $services->platform;
+		$this->providerMode = self::buildProviderMode(services: $services, inputs: $inputs, announce: $announce);
+		$this->graphMode    = self::buildGraphMode(
+			services: $services,
+			inputs: $inputs,
+			save: $save,
+			permission: $permission,
+			announce: $announce,
+			loadSchema: $loadSchema
+		);
+	}//end __construct()
 
-		$this->providerMode = new LifecycleProviderMode(
+	/**
+	 * Build the provider mode: a registered lifecycle provider moves the object.
+	 *
+	 * @param TransitionEngineServices $services The subjects, the dispatch and the platform.
+	 * @param TransitionInputs         $inputs   Reads a transition's inputs.
+	 * @param \Closure                 $announce The announcer's announce, called after a move.
+	 *
+	 * @return LifecycleProviderMode The provider mode.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function buildProviderMode(
+		TransitionEngineServices $services,
+		TransitionInputs $inputs,
+		\Closure $announce
+	): LifecycleProviderMode {
+		$platform = $services->platform;
+
+		return new LifecycleProviderMode(
 			move: new LifecycleProviderMove(
 				registry: $services->dispatch->providerRegistry,
-				objectService: $objectService,
+				objectService: $services->subjects->objectService,
 				userSession: $platform->userSession,
 				logger: $platform->logger
 			),
 			inputs: $inputs,
 			announce: $announce
 		);
-		$this->graphMode    = new LifecycleGraphMode(
+	}//end buildProviderMode()
+
+	/**
+	 * Build the graph mode: the object moves along its schema's declared transitions.
+	 *
+	 * @param TransitionEngineServices  $services   The subjects, the dispatch and the platform.
+	 * @param TransitionInputs          $inputs     Reads a transition's inputs.
+	 * @param TransitionSave            $save       Saves the moved object.
+	 * @param LifecycleCallerPermission $permission Whether the caller may take a transition.
+	 * @param \Closure                  $announce   The announcer's announce, called after a move.
+	 * @param callable                  $loadSchema The engine's schema load, given an object, answering its schema or null.
+	 *
+	 * @return LifecycleGraphMode The graph mode.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function buildGraphMode(
+		TransitionEngineServices $services,
+		TransitionInputs $inputs,
+		TransitionSave $save,
+		LifecycleCallerPermission $permission,
+		\Closure $announce,
+		callable $loadSchema
+	): LifecycleGraphMode {
+		return new LifecycleGraphMode(
 			candidates: new LifecycleGraphCandidates(
-				objectService: $objectService,
+				objectService: $services->subjects->objectService,
 				permission: $permission,
 				loadSchema: $loadSchema(...)
 			),
@@ -95,5 +145,5 @@ final class TransitionEngineModes
 			save: $save,
 			announce: $announce
 		);
-	}//end __construct()
+	}//end buildGraphMode()
 }//end class
