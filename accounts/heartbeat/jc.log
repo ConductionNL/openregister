@@ -2015,9 +2015,23 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T03:51:38Z jc-7 run-end 43m reason:other: 45-minute run used stories:ConductionNL/openregister#16959,ConductionNL/openregister#22205
 - 2026-12-31T03:56:57Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T04:35:40Z jc-5 end ConductionNL/openregister#16959 9 refactor slices into feature/refactoring (PRs 22932, 22935, 22936, 22937, 22940, 22941-22943, 22945, 22948, 22954); approved openregister#22946; thematiq#4317 released, stacked on #4417
+- 2026-12-31T04:35:40Z jc-5 run-end 40m reason:other: queue empty or claimed by others, story slices built to the time limit stories:ConductionNL/openregister#16959,ConductionNL/thematiq#4317
 2026-12-31T04:00:14Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T04:10:48Z jc-6 run-end 25m reason:other: review queue held by another worker, story 4317 blocked on #4417, 1 coverage slice done (thematiq#4493) stories:ConductionNL/thematiq#3757
 2026-12-31T04:08:02Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:43:50Z jc-7 end ConductionNL/thematiq#3757 reviews: approved shillinq#5282 #5281 #5280 #5284, learniq#4458, openregister#22227 #22950 #22956, integriq#6120; fixed shillinq#5291 (story shillinq#5295); changes hermiq#3182; slices thematiq#4496 (apps-menu-opening, story thematiq#4497) and thematiq#4498 (extended-token-sets, partial)
+- 2026-12-31T04:43:50Z jc-7 run-end 38m reason:other: review queue held only a PR too large for the minutes left (portaliq#6015, ~900 lines) stories:ConductionNL/thematiq#3757
 2026-12-31T04:14:27Z jc-6 run-end 25m reason:other: no story fit beyond coverage slices (review queue item held by another worker, #4317 blocked on #4417); 3 PRs thematiq#4493 #4494 #4495 stories:ConductionNL/thematiq#3757
 2026-12-31T04:15:03Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:56:27Z jc-8 end ConductionNL/openregister#16959 three unit-size slices (#22949 #22953 #22959); reviews: openregister#22951 APPROVE, learniq#4459 CHANGES, openregister#22958 APPROVE, versioniq#1578 APPROVE, dossiq#11123 APPROVE
+- 2026-12-31T04:56:27Z jc-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#16959
 2026-12-31T04:26:15Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T04:36:26Z jc-1 end openregister#22950 approved; shillinq#5290 review post refused by auto mode, unclaimed
+- 2026-12-31T04:36:26Z jc-1 run-end 22m reason:other: auto mode refused a review post; one review posted, no story built stories:ConductionNL/openregister#22950
+2026-12-31T04:47:23Z jc-4 start
+- 2026-12-31T04:52:15Z jc-4 run-end 12m reason:other: auto mode refused review post on design-system#1652 (review claimed a read of generated board files not read in full); claim released stories:none
+2026-12-31T04:56:49Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:00:54Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
