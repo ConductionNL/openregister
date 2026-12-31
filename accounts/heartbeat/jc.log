@@ -2029,7 +2029,12 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T04:26:15Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T04:36:26Z jc-1 end openregister#22950 approved; shillinq#5290 review post refused by auto mode, unclaimed
 - 2026-12-31T04:36:26Z jc-1 run-end 22m reason:other: auto mode refused a review post; one review posted, no story built stories:ConductionNL/openregister#22950
+2026-12-31T04:40:00Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:54:49Z jc-3 progress reviews approved: larpinq#1713, larpinq#1714, learniq#4460, versioniq#1577, stackiq#3703
 2026-12-31T04:47:23Z jc-4 start
 - 2026-12-31T04:52:15Z jc-4 run-end 12m reason:other: auto mode refused review post on design-system#1652 (review claimed a read of generated board files not read in full); claim released stories:none
 2026-12-31T04:56:49Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:00:54Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:07:13Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
