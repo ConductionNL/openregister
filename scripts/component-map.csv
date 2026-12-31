@@ -7592,6 +7592,7 @@ Search/Service/Reporting/ReportGroupShares.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonCache.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonSection.php,,Search,,,,,Search
 Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
+Service/Archival/ArchivistRole.php,,Service,,,,,Compliance
 Service/Aggregation/AggregationPeriod.php,,Service,,,,,Core
 Service/BugReport/,,Service,,,,,Platform
 Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
