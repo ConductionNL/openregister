@@ -137,6 +137,8 @@ final class ImportedSchemaTables
 				_rbac: false,
 				_multitenancy: false
 			);
+			// A column check remembered before the import must not hide a column the import's schema declares.
+			$this->magicMapper->forgetVerifiedColumns(register: $register, schema: $schema);
 			$this->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
 		} catch (\Exception $e) {
 			$this->logger->warning(

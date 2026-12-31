@@ -44,6 +44,18 @@ interface ObjectTableLifecycleInterface {
 	public function ensureTableForRegisterSchema(Register $register, Schema $schema): bool;
 
 	/**
+	 * Forget the remembered column check of a register/schema pair, so the next ensure verifies the columns again.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
+	 */
+	public function forgetVerifiedColumns(Register $register, Schema $schema): void;
+
+	/**
 	 * Whether the table of a register/schema pair exists (cached).
 	 *
 	 * @param Register $register The register.

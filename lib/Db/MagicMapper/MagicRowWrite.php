@@ -46,6 +46,13 @@ final class MagicRowWrite {
 	public ?int $insertedId = null;
 
 	/**
+	 * Whether the table was already mended for a missing column during this write.
+	 *
+	 * @var boolean
+	 */
+	public bool $healed = false;
+
+	/**
 	 * The prepared column values, filled by the save.
 	 *
 	 * @var array<string, mixed>

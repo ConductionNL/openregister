@@ -107,6 +107,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableHit;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableScan;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicRowWrite;
+use OCA\OpenRegister\Db\MagicMapper\MissingColumnHealing;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
@@ -1577,6 +1578,35 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		return $this->slots()->pgTrgmProbe;
 	}//end trgmProbe()
+
+	/**
+	 * Forget the remembered column check of a register+schema pair.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
+	 */
+	#[\Override]
+	public function forgetVerifiedColumns(Register $register, Schema $schema): void {
+		$this->invalidateTableCache(cacheKey: $this->getCacheKey(registerId: (int) $register->getId(), schemaId: (int) $schema->getId()));
+	}//end forgetVerifiedColumns()
+
+	/**
+	 * The healing of a table that lacks a column its schema declares.
+	 *
+	 * @return MissingColumnHealing
+	 */
+	private function columnHealing(): MissingColumnHealing {
+		return new MissingColumnHealing(
+			mend: function (Register $register, Schema $schema): void {
+				$this->forgetVerifiedColumns(register: $register, schema: $schema);
+				$this->ensureTableForRegisterSchema(register: $register, schema: $schema);
+			}
+		);
+	}//end columnHealing()
 
 	/**
 	 * Create or update table for a specific register+schema combination
@@ -4759,6 +4789,10 @@ class MagicMapper extends AbstractObjectMapper implements
 			$write->insertedId = $this->insertObjectInRegisterSchemaTable(data: $write->row, tableName: $write->tableName);
 		} catch (\Throwable $e) {
 			$this->closeSavepoint(open: $savepoint, keep: false);
+			if ($this->columnHealing()->mends(error: $e, write: $write) === true) {
+				return $this->insertClaimedRow(write: $write);
+			}
+
 			return $this->raceOrRethrow(write: $write, error: $e);
 		}
 
@@ -5524,8 +5558,20 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return int The number of rows changed.
 	 */
 	private function updateObjectInRegisterSchemaTable(MagicRowWrite $write, ?string $onlyFromStatus = null): int {
-		$qb      = $this->rowUpdateQuery(write: $write, onlyFromStatus: $onlyFromStatus);
-		$changed = $this->executeLiveGuardedUpdate(qb: $qb, uuid: $write->uuid);
+		$savepoint = $this->openSavepoint();
+		try {
+			$qb      = $this->rowUpdateQuery(write: $write, onlyFromStatus: $onlyFromStatus);
+			$changed = $this->executeLiveGuardedUpdate(qb: $qb, uuid: $write->uuid);
+		} catch (\Throwable $e) {
+			$this->closeSavepoint(open: $savepoint, keep: false);
+			if ($this->columnHealing()->mends(error: $e, write: $write) === true) {
+				return $this->updateObjectInRegisterSchemaTable(write: $write, onlyFromStatus: $onlyFromStatus);
+			}
+
+			throw $e;
+		}
+
+		$this->closeSavepoint(open: $savepoint, keep: true);
 		if ($changed > 0) {
 			$this->objectIndex()?->record(tableName: $write->tableName, row: array_merge($write->row, [self::METADATA_PREFIX . 'uuid' => $write->uuid]));
 		}
