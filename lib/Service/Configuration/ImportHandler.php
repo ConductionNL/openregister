@@ -585,9 +585,6 @@ class ImportHandler {
 	private function wireImportSteps(ImportHandlerServices $services): void {
 		$logger      = $services->logger;
 		$schemaSteps = $services->schemaSteps;
-		$this->shippedContent = new ShippedSeedContent();
-		$this->administratorOwned = new AdministratorOwnedFields();
-		$this->relatedItems = new SeedRelatedItems(logger: $logger);
 		$this->duplicates = new ImportDuplicates(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, logger: $logger);
 		$this->shippedBaseline = new ShippedSchemaBaseline(guard: $schemaSteps->shippedGuard, logger: $logger);
 		$this->registerBaseline = new ShippedRegisterBaseline(guard: $schemaSteps->shippedGuard);
@@ -597,10 +594,24 @@ class ImportHandler {
 			configurationMapper: $this->configurationMapper,
 			logger: $logger
 		);
-		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
-		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
-		$this->firstPass = new FirstPassWrites();
+		$this->wireContentSteps(services: $services);
 	}//end wireImportSteps()
+
+	/**
+	 * Build the steps that read or check the content an import brings, which need no mapper.
+	 *
+	 * @param ImportHandlerServices $services The schema steps and logger.
+	 *
+	 * @return void
+	 */
+	private function wireContentSteps(ImportHandlerServices $services): void {
+		$this->shippedContent = new ShippedSeedContent();
+		$this->administratorOwned = new AdministratorOwnedFields();
+		$this->relatedItems = new SeedRelatedItems(logger: $services->logger);
+		$this->schemaShape = new ImportedSchemaShape(validator: $services->schemaSteps->shapeValidator, logger: $services->logger);
+		$this->rejectedSchemas = new RejectedSchemaReport(logger: $services->logger);
+		$this->firstPass = new FirstPassWrites();
+	}//end wireContentSteps()
 
 	/**
 	 * The OwnUnlinkedSchemas, made on first use.
@@ -4772,9 +4783,9 @@ class ImportHandler {
 			return;
 		}
 
-		$existingObject = $this->orSuffixedSeed(found: $existingObject, object: $object);
-		if ($existingObject !== null) {
-			$this->keepStoredSeed(seed: $seed, object: $object, existingObject: $existingObject);
+		$object->stored = $this->orSuffixedSeed(found: $existingObject, object: $object);
+		if ($object->stored !== null) {
+			$this->keepStoredSeed(seed: $seed, object: $object);
 			return;
 		}
 
@@ -4784,15 +4795,15 @@ class ImportHandler {
 	/**
 	 * Keep the stored object a seed object matches: log the skip, list it in the result and note its uuid.
 	 *
-	 * @param SeedImport     $seed           The seed pass, positioned on the schema.
-	 * @param SeedDataObject $object         The seed object.
-	 * @param ObjectEntity   $existingObject The stored object it matches.
+	 * @param SeedImport     $seed   The seed pass, positioned on the schema.
+	 * @param SeedDataObject $object The seed object, with the stored object it matches.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function keepStoredSeed(SeedImport $seed, SeedDataObject $object, ObjectEntity $existingObject): void {
+	private function keepStoredSeed(SeedImport $seed, SeedDataObject $object): void {
+		$existingObject = $object->stored;
 		$this->logger->debug(
 			message: '[ImportHandler] Seed object already exists - skipping',
 			context: [
