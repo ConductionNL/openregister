@@ -1374,28 +1374,6 @@
             "#1 executeQuery()"
         ]
     },
-    "watcher countForObject": {
-        "result": 3,
-        "queries": [
-            "#1 selectAlias(COUNT(*), watcher_count)",
-            "#1 from(openregister_watchers, NULL)",
-            "#1 param :p1 = o-1, 2",
-            "#1 expr.eq(object_uuid, :p1, NULL)",
-            "#1 where(eq(object_uuid, :p1, NULL))",
-            "#1 executeQuery()"
-        ]
-    },
-    "watcher countForObject none": {
-        "result": 0,
-        "queries": [
-            "#1 selectAlias(COUNT(*), watcher_count)",
-            "#1 from(openregister_watchers, NULL)",
-            "#1 param :p1 = o-1, 2",
-            "#1 expr.eq(object_uuid, :p1, NULL)",
-            "#1 where(eq(object_uuid, :p1, NULL))",
-            "#1 executeQuery()"
-        ]
-    },
     "watcher countsForObjects": {
         "result": {
             "o-1": 2

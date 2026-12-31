@@ -34,6 +34,7 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
@@ -50,6 +51,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -58,51 +61,52 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\AliasedRows
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacFilterCall
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchSql
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacQueryMatch
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\DenyRowTest
- * @uses \OCA\OpenRegister\Service\Rbac\GrantedRows
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
- * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
- * @uses \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
- * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
- * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
- * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
- * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
- * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
- * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AliasedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacFilterCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacQueryMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyRowTest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacFallbacks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReadRuleTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationListTerm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearances::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClearanceResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate::class)]
 class MagicRbacHandlerGoldenTest extends TestCase {
 	use AdminFollowsGroups;
 
@@ -259,7 +263,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 			$out['sql read'] = $this->capture(fn () => $handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema, columnPrefix: ''))->forAction('read')->onTable('openregister_table_1_2')));
 			$out['sql update prefixed'] = $this->capture(fn () => $handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema, columnPrefix: 'r.'))->forAction('update')));
 			$out['alias predicate'] = $this->capture(fn () => $handler->buildRbacPredicateForAlias($schema, new AliasedRows('rel', 'read')));
-			$out['row predicate'] = $this->capture(fn () => $handler->buildRbacRowPredicateSql((new RbacAccessCall(schema: $schema))->forAction('read')));
+			$out['row predicate'] = $this->capture(fn () => (new RbacRowPredicate($handler))->forCall((new RbacAccessCall(schema: $schema))->forAction('read')));
 			$out['qualifies read'] = $this->capture(fn () => $handler->callerQualifiesForAction($schema, 'read'));
 			$out['qualifies update'] = $this->capture(fn () => $handler->callerQualifiesForAction($schema, 'update'));
 			$out['bypasses multitenancy'] = $this->capture(fn () => $handler->hasConditionalRulesBypassingMultitenancy($schema, 'read'));
@@ -269,7 +273,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 			$out['has cross organisation'] = $this->capture(fn () => $handler->hasCrossOrganisationBranch($schema));
 			$out['cross organisation sql'] = $this->capture(fn () => $handler->getCrossOrganisationBranchSql($schema));
 			$out['holds grants'] = $this->capture(fn () => $handler->currentCallerHoldsObjectGrants());
-			$out['quoted groups'] = $this->capture(fn () => $handler->quotedCallerGroups());
+			$out['quoted groups'] = $this->capture(fn () => \Closure::bind(fn (): array => $this->quotedCallerGroups(), $handler, \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)());
 
 			$qb = $this->recordingBuilder();
 			$branch = $this->capture(fn () => $handler->getCrossOrganisationBranch($qb, $schema));

@@ -44,7 +44,7 @@ final class SchemaImportControllerFactory {
 				importService: $importService,
 				schemaMapper: $schemaMapper,
 				registerMapper: $registerMapper,
-				schemaVersioning: $schemaVersioning,
+				updates: new \OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices(versioning: $schemaVersioning),
 			),
 			$logger,
 		];

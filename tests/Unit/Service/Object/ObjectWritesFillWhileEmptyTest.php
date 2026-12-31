@@ -30,6 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\ObjectWriteRunState;
+use OCA\OpenRegister\Service\Object\ObjectWriteChecks;
 use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use PHPUnit\Framework\TestCase;
@@ -48,12 +50,11 @@ class ObjectWritesFillWhileEmptyTest extends TestCase {
 
 	private function writes(): ObjectWrites {
 		return new ObjectWrites(
-			$this->createMock(MagicObjectWriterInterface::class),
-			$this->createMock(SaveObjectWriterInterface::class),
-			$this->createMock(ObjectValidatorInterface::class),
-			$this->createMock(RunLockReleaseInterface::class),
-			$this->createMock(MasterRecomputeInterface::class)
-		);
+$this->createMock(MagicObjectWriterInterface::class),
+$this->createMock(SaveObjectWriterInterface::class),
+new ObjectWriteChecks($this->createMock(ObjectValidatorInterface::class)),
+new ObjectWriteRunState($this->createMock(RunLockReleaseInterface::class), $this->createMock(MasterRecomputeInterface::class))
+);
 	}
 
 	public function testTheClaimIsHeldDuringTheWriteAndTheWritesAnswerComesBack(): void {

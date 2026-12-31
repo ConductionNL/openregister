@@ -19,9 +19,11 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\Support\SyncDataServices;
+use OCA\OpenRegister\BackgroundJob\Support\SyncDataSources;
 use OCA\OpenRegister\BackgroundJob\SyncDataJob;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
+use OCA\OpenRegister\Db\SyncEnabledSourcesInterface;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
@@ -36,14 +38,14 @@ use Psr\Log\LoggerInterface;
  */
 class SyncDataJobBehaviourTest extends TestCase {
 
-	private function runJob(SourceMapperInterface $sources, HarvestPipelineServiceInterface $pipeline, LoggerInterface $logger): void {
+	private function runJob(SourceMapperInterface&SyncEnabledSourcesInterface $sources, HarvestPipelineServiceInterface $pipeline, LoggerInterface $logger): void {
 		$schedule = $this->createMock(SyncScheduleInterface::class);
 		$schedule->method('selectDueSources')->willReturnCallback(static fn (array $sources): array => $sources);
 		$fetchers = $this->createMock(SourceFetcherLookupInterface::class);
 		$fetchers->method('get')->willReturn($this->createMock(SourceFetcherInterface::class));
 		$job = new SyncDataJob(
 			$this->createMock(ITimeFactory::class),
-			new SyncDataServices($sources, $schedule, $fetchers, $pipeline),
+			new SyncDataServices(new SyncDataSources($sources, $sources), $schedule, $fetchers, $pipeline),
 			$logger
 		);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
@@ -59,7 +61,7 @@ class SyncDataJobBehaviourTest extends TestCase {
 	public function testWithoutTokenTheLastSyncDateIsTheSince(): void {
 		$source = $this->source();
 		$source->setLastSyncDate(new DateTime('2026-03-04T05:06:07+00:00'));
-		$sources = $this->createMock(SourceMapperInterface::class);
+		$sources = $this->createMockForIntersectionOfInterfaces([SourceMapperInterface::class, SyncEnabledSourcesInterface::class]);
 		$sources->method('findBySyncEnabled')->willReturn([$source]);
 		$pipeline = $this->createMock(HarvestPipelineServiceInterface::class);
 		$pipeline->expects($this->once())->method('run')
@@ -73,7 +75,7 @@ class SyncDataJobBehaviourTest extends TestCase {
 
 	public function testANeverSyncedSourceIsHarvestedFromTheStart(): void {
 		$source = $this->source();
-		$sources = $this->createMock(SourceMapperInterface::class);
+		$sources = $this->createMockForIntersectionOfInterfaces([SourceMapperInterface::class, SyncEnabledSourcesInterface::class]);
 		$sources->method('findBySyncEnabled')->willReturn([$source]);
 		$pipeline = $this->createMock(HarvestPipelineServiceInterface::class);
 		$pipeline->expects($this->once())->method('run')
@@ -84,7 +86,7 @@ class SyncDataJobBehaviourTest extends TestCase {
 	}
 
 	public function testSourceLookupFailureIsLoggedAndHarvestsNothing(): void {
-		$sources = $this->createMock(SourceMapperInterface::class);
+		$sources = $this->createMockForIntersectionOfInterfaces([SourceMapperInterface::class, SyncEnabledSourcesInterface::class]);
 		$sources->method('findBySyncEnabled')->willThrowException(new \RuntimeException('no table'));
 		$sources->expects($this->never())->method('update');
 		$pipeline = $this->createMock(HarvestPipelineServiceInterface::class);

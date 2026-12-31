@@ -37,6 +37,7 @@ fork or duplicate the schema.
 - **WHEN** the OpenRegister Vue bundle is built
 - **THEN** `src/manifest.json` is present, parses as valid JSON, and matches
   the canonical schema (passes the build-time `npm run check:manifest` gate)
+- @e2e exclude {a build-time file check with no screen of its own; asserted by jest:tests/validate-manifest.spec.js, which parses src/manifest.json and 'passes the shipped manifest with exit 0' through the gate}
 
 #### Scenario: Schema is referenced, not duplicated
 
@@ -50,13 +51,15 @@ fork or duplicate the schema.
 
 ### Requirement: REQ-OR-MAN-002 Manifest declares zero Conduction-app dependencies
 
-The manifest's `dependencies` field SHALL be an empty array `[]`. OpenRegister
-is the platform foundation; it has no upstream Conduction-app dependencies.
+The manifest SHALL declare no Conduction-app dependencies: `dependencies` is
+absent or an empty array `[]`. OpenRegister is the platform foundation; it has
+no upstream Conduction-app dependencies.
 
 #### Scenario: Foundation declares no dependencies
 
 - **WHEN** `src/manifest.json` is loaded
-- **THEN** `manifest.dependencies` is the empty array `[]`
+- **THEN** `manifest.dependencies` is absent or the empty array `[]`
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testTheFoundationDeclaresNoDependencies (phpunit)
 
 #### Scenario: Loader skips dependency check on empty deps
 
@@ -70,7 +73,7 @@ is the platform foundation; it has no upstream Conduction-app dependencies.
 ### Requirement: REQ-OR-MAN-003 Manifest declares one entry per route
 
 The manifest's `pages[]` SHALL contain exactly one entry per route OR exposes
-(currently 31, excluding the `*` catch-all). Each entry SHALL set `id` (= route
+(excluding the `*` catch-all; the count is not pinned here, it follows the routes). Each entry SHALL set `id` (= route
 name, matched against `$route.name` by `CnPageRenderer`), `route` (= path
 pattern), `type`, and `title` (i18n key).
 
@@ -89,8 +92,10 @@ not feasible.
 
 
 - **WHEN** the build runs `check:manifest`
-- **THEN** `manifest.pages[].length` equals the number of declared menu
-  destinations (currently 31) and every `id` is unique
+- **THEN** every `id` in `manifest.pages[]` is unique and every menu entry
+  that names a `route` names a declared page id (the page count itself is not
+  pinned: some pages are reached from another page, not from the menu)
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testEveryPageIdIsUniqueAndEveryMenuRouteIsAPage (phpunit)
 
 #### Scenario: Every page resolves to a registry component
 
@@ -207,6 +212,7 @@ and SHALL fail the job on schema errors.
 
 - **WHEN** CI runs `npm run check:manifest` on a valid `src/manifest.json`
 - **THEN** the script exits 0 and the job continues
+- @e2e exclude {a build gate with no screen of its own; asserted by jest:tests/validate-manifest.spec.js 'passes the shipped manifest with exit 0'}
 
 #### Scenario: Invalid manifest fails the gate
 
@@ -214,6 +220,7 @@ and SHALL fail the job on schema errors.
   violation (missing required field, unknown `type`, duplicate `id`, etc.)
 - **THEN** the script exits non-zero, prints the validation error path
   inside the JSON, and the job fails
+- @e2e exclude {a build gate with no screen of its own; asserted by jest:tests/validate-manifest.spec.js 'fails an unknown page type with exit 1 and the path of the error' and 'fails a page without its required id with exit 1' (Ajv path), 'refuses a duplicate page id' (structural fallback)}
 
 #### Scenario: Gate is wired into the composite check
 
@@ -226,20 +233,23 @@ and SHALL fail the job on schema errors.
 ### Requirement: REQ-OR-MAN-008 Manifest version reflects the adoption tier
 
 The manifest's top-level `version` SHALL be a semver string declaring the
-adoption tier. Tier-4 / full-shell adoption SHALL be expressed as `"1.0.0"`
-(no longer sub-1.0.0 — the original Tier-1/Tier-2 numbering in the superseded
+adoption tier. Tier-4 / full-shell adoption SHALL be expressed as a version of
+`1.0.0` or above (no longer sub-1.0.0 — the original Tier-1/Tier-2 numbering in the superseded
 proposal is superseded by the shell-swap shipping the full shell at once).
 
-#### Scenario: Tier-4 ships at 1.0.0
+#### Scenario: Tier-4 ships at 1.0.0 or above
 
 - **WHEN** the manifest is loaded
-- **THEN** `manifest.version` is `"1.0.0"`
+- **THEN** `manifest.version` is a semver string of `1.0.0` or above (the exact
+  version is not pinned here)
+- @e2e exclude covered by tests/Unit/Architecture/AppManifestShellTest.php::testTheVersionIsSemverAtOrAboveOnePointZero (phpunit)
 
 #### Scenario: Validator enforces the field
 
 - **WHEN** the validator runs (Ajv against v2 schema, with structuralLint as
   a no-Ajv fallback)
 - **THEN** an absent or empty-string `version` fails the gate
+- @e2e exclude {a build gate with no screen of its own; asserted by jest:tests/validate-manifest.spec.js 'fails an absent version with exit 1', 'fails an empty version with exit 1' (Ajv) and structuralLint 'refuses an absent version' / 'refuses an empty version'}
 
 ---
 
@@ -264,6 +274,7 @@ landed — the driving use case was per-user `runtime.user` context for host app
   bundled manifest
 
 ---
+- @e2e exclude an HTTP contract (404) with no screen of its own; asserted by phpunit:Controller\ManifestControllerGoldenTest::testMissingManifestFileIsA404AndLogsDebug (an installed app without src/manifest.json answers 404) and phpunit:Controller\ManifestControllerGoldenTest::testUnknownAppIsA404AndLogsDebug
 
 ### Requirement: REQ-OR-MAN-012 Backend manifest endpoint serves a host app's bundled manifest
 

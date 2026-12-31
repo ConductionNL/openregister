@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-a-read-repairs-a-missing-column/specs/magic-table-reads/spec.md#requirement-a-read-on-a-table-missing-a-schema-column-repairs-the-table-once
+ * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-read-on-a-table-missing-a-schema-column-repairs-the-table-once
  */
 
 declare(strict_types=1);
@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -69,6 +70,10 @@ class MagicMapperColumnDriftReadTest extends TestCase {
 					throw $first;
 				}
 
+				if ($answer instanceof \Throwable) {
+					throw $answer;
+				}
+
 				return $answer;
 			}
 		);
@@ -86,7 +91,7 @@ class MagicMapperColumnDriftReadTest extends TestCase {
 			MagicMapper::class
 		)();
 		(new ReflectionProperty(MagicMapper::class, 'logger'))->setValue($mapper, new NullLogger());
-		(new ReflectionProperty(MagicMapper::class, 'searchHandler'))->setValue($mapper, $handler);
+		MagicMapperFields::set('searchHandler', $mapper, $handler);
 
 		return $mapper;
 	}//end mapper()
@@ -170,4 +175,20 @@ class MagicMapperColumnDriftReadTest extends TestCase {
 		$this->expectException(DbException::class);
 		$mapper->searchObjectsInRegisterSchemaTable(new RegisterSchema(register: $register, schema: $schema), []);
 	}//end testAnyOtherFailureStillFailsTheSearchWithoutASync()
+
+	public function testARepairThatDoesNotHelpFailsTheReadWithoutASecondRepair(): void {
+		[$register, $schema] = $this->table();
+		$still  = $this->failure(DbException::REASON_INVALID_FIELD_NAME);
+		$mapper = $this->mapper(first: $this->failure(DbException::REASON_INVALID_FIELD_NAME), answer: $still);
+		$mapper->expects($this->once())->method('syncTableForRegisterSchema')->willReturn(['success' => true]);
+
+		try {
+			$mapper->searchObjectsInRegisterSchemaTable(new RegisterSchema(register: $register, schema: $schema), ['_search' => 'x']);
+			$this->fail('a read that still fails after the sync must throw');
+		} catch (DbException $e) {
+			$this->assertSame($still, $e);
+		}
+
+		$this->assertSame(2, $this->asked, 'the read is tried once more after the sync, never a third time');
+	}//end testARepairThatDoesNotHelpFailsTheReadWithoutASecondRepair()
 }//end class

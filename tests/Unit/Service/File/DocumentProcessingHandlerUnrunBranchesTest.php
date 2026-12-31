@@ -29,10 +29,14 @@ use Exception;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
+use OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
+use OCA\OpenRegister\Files\Service\File\DossierFiles;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\DocumentReplacement;
+use OCA\OpenRegister\Files\Service\File\WordDocumentReplacement;
+use OCA\OpenRegister\Files\Service\File\OfficeContainerReplacement;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator;
@@ -49,6 +53,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
@@ -83,8 +88,39 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 	}//end tearDown()
 
 	/**
+	 * The handler's dossier lookup, over the same root folder.
+	 */
+	private function dossierFiles(): DossierFiles {
+		return new DossierFiles(rootFolder: $this->rootFolder);
+	}//end dossierFiles()
+
+	/**
+	 * The Word replacement over a clearer that deletes an existing output.
+	 */
+	private function words(): WordDocumentReplacement {
+		return new WordDocumentReplacement(removeExistingOutput: static function (DocumentReplacement $job): void {
+			$folder = $job->node->getParent();
+			if ($folder->nodeExists($job->outputName) === true) {
+				$folder->get($job->outputName)->delete();
+			}
+		}, logger: new NullLogger());
+	}//end words()
+
+	/**
 	 * Call one private method of the handler.
 	 */
+	/**
+	 * The Office container replacement over a no-op output clearer.
+	 */
+	private function containers(): OfficeContainerReplacement {
+		return new OfficeContainerReplacement(removeExistingOutput: static function (DocumentReplacement $job): void {
+			$folder = $job->node->getParent();
+			if ($folder->nodeExists($job->outputName) === true) {
+				$folder->get($job->outputName)->delete();
+			}
+		}, logger: new \Psr\Log\NullLogger());
+	}//end containers()
+
 	private function call(string $name, array $args): mixed {
 		return (new ReflectionMethod(DocumentProcessingHandler::class, $name))->invokeArgs($this->handler, $args);
 	}//end call()
@@ -170,7 +206,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$node->method('getParent')->willReturn($parent);
 		$this->rootFolder->expects($this->once())->method('getById')->with(12)->willThrowException(new RuntimeException('db down'));
 
-		$this->assertSame($parent, $this->call('resolveFileFolder', [$node, ' 12 ']));
+		$this->assertSame($parent, $this->dossierFiles()->folderFor($node, ' 12 '));
 	}//end testAFolderIdThatCannotBeLookedUpFallsBackToTheParentFolder()
 
 	public function testTheDossierWalkIncludesTheFilesOfSubFolders(): void {
@@ -179,7 +215,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$dossier = $this->createMock(Folder::class);
 		$dossier->method('getDirectoryListing')->willReturn([$sub, $this->fileWithId(30)]);
 
-		$this->assertSame([31, 30], $this->call('collectDescendantFileIds', [$dossier]));
+		$this->assertSame([31, 30], $this->dossierFiles()->fileIdsIn($dossier));
 	}//end testTheDossierWalkIncludesTheFilesOfSubFolders()
 
 	public function testAFolderThatCannotBeListedKeepsWhatWasFound(): void {
@@ -188,8 +224,8 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$dossier = $this->createMock(Folder::class);
 		$dossier->method('getDirectoryListing')->willReturn([$this->fileWithId(40), $broken, $this->fileWithId(41)]);
 
-		$this->assertSame([40, 41], $this->call('collectDescendantFileIds', [$dossier]));
-		$this->assertSame([], $this->call('collectDescendantFileIds', [$broken]));
+		$this->assertSame([40, 41], $this->dossierFiles()->fileIdsIn($dossier));
+		$this->assertSame([], $this->dossierFiles()->fileIdsIn($broken));
 	}//end testAFolderThatCannotBeListedKeepsWhatWasFound()
 
 	public function testTheLoggedMimeTypeIsEmptyForAFolderOrAFailedLookup(): void {
@@ -213,7 +249,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$target = tempnam(sys_get_temp_dir(), 'or_copy_');
 
 		try {
-			$this->call('copyNodeTo', [$node, $target]);
+			(new ReflectionMethod(WordDocumentReplacement::class, 'copyNodeTo'))->invoke($this->words(), $node, $target);
 			$this->fail('An unopenable document must not be copied.');
 		} catch (Exception $e) {
 			$this->assertSame('Failed to open the document for processing', $e->getMessage());
@@ -224,7 +260,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 
 	public function testAnEncryptedPdfIsRefusedAsEncrypted(): void {
 		try {
-			$this->call('extractPdfText', [self::encryptedPdf()]);
+			(new \OCA\OpenRegister\Files\Service\File\PdfInputProbe(logger: new \Psr\Log\NullLogger()))->extractText(content: self::encryptedPdf());
 			$this->fail('An encrypted PDF must be refused.');
 		} catch (PdfAnonymisationException $e) {
 			$this->assertSame(PdfAnonymisationException::REASON_ENCRYPTED_PDF, $e->getReason());
@@ -238,7 +274,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$replacer->method('sanitizeMetadata')->willThrowException($refusal);
 
 		try {
-			$this->call('sanitizePdfMetadata', [$replacer, '%PDF', null]);
+			$this->call('sanitizePdfMetadata', [static fn (): string => $replacer->sanitizeMetadata(pdfBytes: '%PDF', mask: null)]);
 			$this->fail('The refusal must surface.');
 		} catch (PdfAnonymisationException $e) {
 			$this->assertSame($refusal, $e);
@@ -251,7 +287,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$replacer->method('sanitizeMetadata')->willThrowException($cause);
 
 		try {
-			$this->call('sanitizePdfMetadata', [$replacer, '%PDF', null]);
+			$this->call('sanitizePdfMetadata', [static fn (): string => $replacer->sanitizeMetadata(pdfBytes: '%PDF', mask: null)]);
 			$this->fail('The failure must surface.');
 		} catch (PdfAnonymisationException $e) {
 			$this->assertSame(PdfAnonymisationException::REASON_INTERNAL_ERROR, $e->getReason());
@@ -287,7 +323,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		try {
 			$this->expectException(Exception::class);
 			$this->expectExceptionMessage('Failed to copy sanitised source for processing');
-			$this->call('replaceWordsInWordDocument', [$job]);
+			$this->words()->replace(job: $job);
 		} finally {
 			restore_error_handler();
 		}
@@ -327,7 +363,12 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 			nestedEml: null
 		);
 
-		$this->assertNull($this->call('redactAttachmentBytes', [$message, $attachment, ['Jan' => '[PERSON: 1]'], 0]));
+		$redactions = new \OCA\OpenRegister\Files\Service\File\EmlAttachmentRedactions(
+			replaceDocument: fn ($job) => $this->handler->replaceDocument(job: $job),
+			logger: new \Psr\Log\NullLogger()
+		);
+
+		$this->assertNull($redactions->redactBytes(message: $message, attachment: $attachment, replacements: ['Jan' => '[PERSON: 1]'], index: 0));
 	}//end testARedactedAttachmentWithoutReadableOutputYieldsNothing()
 
 	/**
@@ -354,7 +395,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		);
 
 		try {
-			$this->call('replaceWordsInOfficeContainer', [$job]);
+			$this->containers()->replace(job: $job);
 			$this->fail('An unreadable container must not be written.');
 		} catch (Exception $e) {
 			$this->assertSame('Failed to read sanitised Office container', $e->getMessage());
@@ -381,7 +422,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 
 		try {
 			$zip->open($path);
-			$this->call('replaceInContainerParts', [$zip, ['Jan' => '[PERSON: 1]']]);
+			(new \ReflectionMethod(OfficeContainerReplacement::class, 'replaceInContainerParts'))->invoke($this->containers(), $zip, ['Jan' => '[PERSON: 1]']);
 			$zip->close();
 
 			$zip->open($path, ZipArchive::RDONLY);
@@ -407,34 +448,51 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Failed to create temporary file');
-		$this->call('replaceWordsInWordDocument', [$job]);
+		$this->words()->replace(job: $job);
 	}//end testAWordRunWithoutATemporaryFileFails()
+
+	/**
+	 * Put a run's profile on a log row through the writer's private run-records step.
+	 *
+	 * @param AnonymisationLog          $entity  The log row.
+	 * @param array<string, mixed>|null $profile The run's redaction profile.
+	 *
+	 * @return void
+	 */
+	private function setRunRecords(AnonymisationLog $entity, ?array $profile): void {
+		$writer = new AnonymisationLogWriter(
+			redaction: new DocumentRedactionServices(
+				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
+				sanitizer: $this->createMock(OfficeDocumentSanitizer::class)
+			),
+			logger: new NullLogger()
+		);
+
+		(new ReflectionMethod(AnonymisationLogWriter::class, 'setRunRecords'))
+			->invoke($writer, $entity, $profile, null);
+	}//end setRunRecords()
 
 	/**
 	 * The run's profile goes on the log row as JSON, without its mask forms.
 	 */
 	public function testTheRunProfileIsRecordedWithoutItsMaskForms(): void {
-		(new ReflectionProperty(DocumentProcessingHandler::class, 'runProfile'))
-			->setValue($this->handler, ['slug' => 'woo', 'chosenBy' => 'user', 'maskForms' => ['IBAN' => 'last4']]);
 		$entity = new AnonymisationLog();
 
-		$this->call('setRunRecords', [$entity]);
+		$this->setRunRecords(entity: $entity, profile: ['slug' => 'woo', 'chosenBy' => 'user', 'maskForms' => ['IBAN' => 'last4']]);
 
-		$this->assertSame('{"slug":"woo","chosenBy":"user"}', $entity->getProfile());
-		$this->assertNull($entity->getVerification());
+		$this->assertSame(expected: '{"slug":"woo","chosenBy":"user"}', actual: $entity->getProfile());
+		$this->assertNull(actual: $entity->getVerification());
 	}//end testTheRunProfileIsRecordedWithoutItsMaskForms()
 
 	/**
 	 * A profile that cannot be encoded is left off the log row.
 	 */
 	public function testAProfileThatCannotBeEncodedIsLeftOff(): void {
-		(new ReflectionProperty(DocumentProcessingHandler::class, 'runProfile'))
-			->setValue($this->handler, ['slug' => 'woo']);
 		FunctionShadow::override('json_encode', static fn (array $args, callable $real): bool => false);
 		$entity = new AnonymisationLog();
 
-		$this->call('setRunRecords', [$entity]);
+		$this->setRunRecords(entity: $entity, profile: ['slug' => 'woo']);
 
-		$this->assertNull($entity->getProfile());
+		$this->assertNull(actual: $entity->getProfile());
 	}//end testAProfileThatCannotBeEncodedIsLeftOff()
 }//end class

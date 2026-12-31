@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  * EditSource chunk and mount its dialog, and Cancel must take the dialog
  * out of the DOM again.
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 
@@ -39,7 +40,7 @@ test.describe('modal host — modals are built only while open', () => {
 		})
 		const add = page.getByRole('button', { name: /Add source/ })
 		await expect(add).toBeVisible({ timeout: 30_000 })
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 
 		// The requirement: nothing open, nothing built, no modal code fetched.
 		await expect(page.getByRole('dialog')).toHaveCount(0)

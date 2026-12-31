@@ -186,6 +186,7 @@ The SSE endpoint MUST send periodic heartbeat comments to detect stale connectio
 - **WHEN** the server attempts to write the next heartbeat or event
 - **THEN** the server MUST detect the broken connection via `connection_aborted()`
 - **AND** the server MUST terminate the SSE loop and release resources (PHP process, memory)
+- @e2e exclude a server-side loop property with no screen of its own; the one built SSE loop (GraphQLSubscriptionController::pollForEvents) checks connection_aborted() after each heartbeat and leaves the loop; asserted by phpunit:Notifications\Controller\GraphQLSubscriptionControllerTest::testSubscribeEmitsKeepAliveHeartbeats (with the client gone the stream ends after one poll: exactly two heartbeats)
 
 #### Scenario: Connection duration limit for PHP process management
 @e2e exclude a timing property (SSE loop closed after sse_max_duration, EventSource resumes via Last-Event-ID) not observable in a page; the /api/sse endpoint is not built yet (see Current Implementation Status)
@@ -334,6 +335,7 @@ List views, detail views, and dashboard widgets MUST automatically update their 
 - **THEN** the detail view MUST update the status field in place
 - **AND** a brief banner SHOULD appear: `"Dit object is bijgewerkt door [user]"` (translated)
 - **AND** if the user has unsaved local edits, a conflict dialog MUST appear instead of silently overwriting
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/object/ObjectDetails.live.golden.spec.js 'writes a refreshed copy of the open object into the view in place' and 'ignores a refreshed copy once the view follows another object' (the refreshed object is written into the detail view's store item in place; the update banner and unsaved-edit conflict dialog are not built)}
 
 #### Scenario: Handle deleted object in active detail view
 - **GIVEN** the user is viewing the detail of `melding-5`
@@ -671,10 +673,12 @@ store fetch actions and MUST NOT apply event payloads as data.
 #### Scenario: Object list refreshes when another session changes the collection
 - **WHEN** the object list for register `zaken` / schema `meldingen` is open and another session creates, updates, or deletes a `meldingen` object
 - **THEN** the client receives the `or-collection-zaken-meldingen` event and re-runs `fetchCollection` with the last-used params, so the rendered list reflects the change without a manual refresh
+- @e2e exclude {a component contract below the screen; asserted by jest:src/composables/liveCollectionSubscription.spec.js 'subscribes once to the collection in scope and keeps its handle' and 'releases the old collection before following a new one' (the list holds one subscription to its register-schema collection; the refetch on the event is the nextcloud-vue store's)}
 
 #### Scenario: Object detail refreshes when the open object changes
 - **WHEN** the detail view for object `uuid-123` is open and another session updates that object
 - **THEN** the client receives the `or-object-uuid-123` event, re-runs `fetchObject`, and the detail view re-renders with the fresh object data
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/object/ObjectDetails.live.golden.spec.js 'subscribes: selfUuid' (the detail view subscribes to the open object's uuid and writes the store's refreshed object into the view via setObjectItem)}
 
 #### Scenario: Subscriptions are released on scope change
 @e2e exclude a client lifecycle rule (old or-collection or or-object subscription released on a schema or object switch) with nothing rendered; asserted by Jest
@@ -783,6 +787,7 @@ payloads as data.
 #### Scenario: Scoped dashboard refreshes when another session changes the collection
 - **WHEN** the dashboard is scoped to register `zaken` / schema `meldingen` and another session creates or deletes a `meldingen` object
 - **THEN** the client receives the `or-collection-zaken-meldingen` event and, after the trailing debounce, refetches the register totals, the objects-by-* chart data, and the audit-trail statistics, so the Objects KPI, Events KPI, charts, and sidebar totals reflect the change without a manual refresh
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/dashboard/DashboardIndex.methods.spec.js 'schedules a refetch on a live event only while subscribed', 'coalesces a burst of live events into one refetch after the debounce' and 'refetches the live widgets, and only warns when that fails' (a collection event while subscribed schedules one trailing refetch of the totals and every panel)}
 
 #### Scenario: Bulk import burst coalesces into one refetch
 @e2e exclude a timing property (a bulk-import event burst coalesces into one dashboard refetch after the trailing debounce) not observable in a page; asserted by Jest
@@ -792,10 +797,12 @@ payloads as data.
 #### Scenario: Subscription follows the sidebar scope
 - **WHEN** the user switches the sidebar filter to a different register/schema, clears it, or leaves the dashboard
 - **THEN** the previous subscription is released (and any pending debounced refetch cancelled) before a new one is established for the new scope, and no subscription is held while the dashboard is unscoped
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/dashboard/DashboardIndex.live.golden.spec.js 'cancels a pending refetch and releases the old scope before following a new one' (the old handle is unsubscribed and the debounced refetch cancelled before the new scope is subscribed) and 'subscribes: unscoped' (no subscription is held once the scope is cleared)}
 
 #### Scenario: Unscoped dashboard keeps one-shot behaviour
 - **WHEN** the dashboard shows the default "all registers" view (no register+schema selected)
 - **THEN** no live subscription is held and the widgets refresh only via mount fetches or the manual refresh action
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/dashboard/DashboardIndex.live.golden.spec.js 'subscribes: unscoped' (without a register+schema scope the held handle is released and nothing is subscribed)}
 
 
 ### Requirement: A collection hint without reader groups MUST reach the users who can be connected
@@ -834,6 +841,7 @@ that clears `deleted`) as a `create`, so a list or a scoped dashboard follows th
 default delete.
 
 #### Scenario: A soft delete leaves the collection
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/dashboard/DashboardIndex.live.golden.spec.js 'refetches the totals and panels once after a live collection event, so a soft delete shows without a reload' (a collection hint, whatever its action, schedules one debounced refetch of the totals the Objects card reads; the delete hint itself is the broker's)}
 - **GIVEN** a scoped dashboard holds the `or-collection-zaken-meldingen` subscription
 - **WHEN** another session deletes a melding (soft delete)
 - **THEN** the subscribers receive the collection hint with action `delete`

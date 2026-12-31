@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\SipContents;
 use OCA\OpenRegister\Service\Edepot\SipMetsDocument;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\SipMetsDocument
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Edepot\SipContents
- * @uses \OCA\OpenRegister\Service\Edepot\SipLayout
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\SipMetsDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\SipContents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\SipLayout::class)]
 class SipMetsDocumentTest extends TestCase {
 
 	public function testContentAndMetadataFilesShareOneCounter(): void {

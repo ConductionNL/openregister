@@ -20,25 +20,25 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck;
 use OCA\OpenRegister\Service\Relation\RelationDeclarationException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses   \OCA\OpenRegister\Service\Relation\RelationDeclarationException
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses   \OCA\OpenRegister\Service\Relation\LinkExposure
- * @uses   \OCA\OpenRegister\Service\Relation\RelationTypeResolver
- * @uses   \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
- * @uses   \OCA\OpenRegister\Service\Relation\RelationPropertyShape
- * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
- * @uses \OCA\OpenRegister\Service\Relation\DescribeRun
- * @uses \OCA\OpenRegister\Service\Relation\ExposureDeclaration
- * @uses \OCA\OpenRegister\Service\Relation\RelationValueReader
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationDeclarationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\LinkExposure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\DeclaredProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\DescribeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ExposureDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationValueReader::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RelationDeclarationCheckTest extends TestCase {
 
 	/**

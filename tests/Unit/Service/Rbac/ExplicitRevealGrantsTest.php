@@ -21,15 +21,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 final class ExplicitRevealGrantsTest extends TestCase {
 
 	public function testRevealsAreGrantedPerObjectForEachNamedProperty(): void {

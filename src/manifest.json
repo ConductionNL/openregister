@@ -29,6 +29,7 @@
           "required": false,
           "loadAction": "load-example-set",
           "removeAction": "remove-example-set",
+          "runOptions": true,
           "body": "Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install."
         },
         {
@@ -164,10 +165,20 @@
     {
       "id": "objectDetail",
       "route": "/objects/:register/:schema/:id",
-      "type": "custom",
+      "type": "detail",
       "title": "Object",
-      "component": "ObjectsIndex",
-      "_note": "Reuses ObjectsIndex with a {register,schema,id} param-watch that primes objectStore for the deep-link; forcing the built-in detail renderer would change this behaviour."
+      "config": {
+        "register": "@route.register",
+        "schema": "@route.schema",
+        "sidebar": true,
+        "bodyWidgets": [
+          {
+            "id": "flow-runs",
+            "type": "object-flow-runs",
+            "placement": "end"
+          }
+        ]
+      }
     },
     {
       "id": "tables",
@@ -273,6 +284,14 @@
             "label": "App"
           },
           {
+            "key": "lastRunLabel",
+            "label": "Last run"
+          },
+          {
+            "key": "runsThisWeek",
+            "label": "Runs this week"
+          },
+          {
             "key": "statusLabel",
             "label": "Status"
           }
@@ -280,13 +299,28 @@
       }
     },
     {
+      "id": "flow-runs-index",
+      "route": "/flow-runs",
+      "type": "index",
+      "title": "Flows",
+      "_note": "The list behind the Flows page's Runs this week tab: every run of every app's flows since Monday, newest first, over the flowRuns NAMED SOURCE with no `app` filter (the engine's cross-app surface, like `flows` beside it). Before this page the tab linked to /flow-runs, which only existed as /flow-runs/:uuid, so the link landed on the dashboard. The title reuses the Flows key: the page heading comes from the source, and a new key would need all 37 locale catalogues. `rowRoute` names the run page (flow-run-detail, registered in src/main.js); its :uuid param is filled from the row id, which the source sets to the run uuid. The tabs, the Failed filter and the counters come from the source (`counters: true`).",
+      "config": {
+        "entitySource": "flowRuns",
+        "rowRoute": "flow-run-detail",
+        "runsRoute": "/flow-runs",
+        "flowsRoute": "/flows",
+        "counters": true
+      }
+    },
+    {
       "id": "flowDetail",
       "route": "/flows/:id",
       "type": "flow",
       "title": "Flow",
-      "sidebarComponent": "FlowDetailSidebar",
-      "_note": "The shared `flow` page type: a direct-manipulation canvas over a node/edge document is not expressible as a widget grid, and the built-in detail type is record-shaped — but that no longer requires a custom page. CnFlowEditorPage mounts the same CnFlowDetail canvas this app wrapped by hand, including the router.replace that lets a newly created flow pick up its server-assigned id. Controls live in the sidebar so the canvas gets full width, and both halves share useFlowStore.",
+      "_note": "The shared `flow` page type: a direct-manipulation canvas over a node/edge document is not expressible as a widget grid, and the built-in detail type is record-shaped — but that no longer requires a custom page. CnFlowEditorPage mounts the same CnFlowDetail canvas this app wrapped by hand, including the router.replace that lets a newly created flow pick up its server-assigned id. The board look with `layout: \"full\"` lets the canvas fill the page, with the heading, actions and inspector floating over it (design-system boards OrFlow and OrFlowRun), so there is no app sidebar.",
       "config": {
+        "look": "board",
+        "layout": "full",
         "listMode": true,
         "testPayload": true
       }
@@ -489,14 +523,6 @@
       "title": "Features & roadmap",
       "component": "FeaturesRoadmapIndex",
       "_note": "OR's own roadmap surface; the built-in roadmap page is not adopted in this shell-swap change."
-    },
-    {
-      "id": "integrationsView",
-      "route": "/integrations/:register/:schema/:objectId",
-      "type": "custom",
-      "title": "Integrations",
-      "component": "IntegrationsView",
-      "_note": "Standalone integration-registry surface for the per-leaf screenshot harness; bypasses object-detail so sub-resource plugins do not race the render."
     },
     {
       "id": "migration-packs",

@@ -266,6 +266,7 @@ The system MUST enforce organisation-level data isolation so that users only see
 - **WHEN** they query any register
 - **THEN** multi-tenancy filtering MUST be bypassed
 - **AND** objects from all organisations MUST be visible
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-tenant-isolation 'the administrator sees both (adminOverride)' (the admin's list holds anna's and bram's objects from two organisations, where 'anna lists only her organisation's objects'; Newman API Test Suite green on main 51701139)}
 
 ### Requirement: Public endpoints MUST use Nextcloud's annotation framework and enforce mixed visibility
 Specific schemas and API endpoints MUST be configurable to allow unauthenticated read access using Nextcloud's `@PublicPage` annotation, while ensuring that write operations and private schemas remain protected.
@@ -993,6 +994,7 @@ the actor and the new end date.
 - **GIVEN** an issue request with no end date
 - **WHEN** it is submitted
 - **THEN** it is refused, naming the requirement
+- @e2e exclude a validation rule with no screen of its own; asserted by phpunit:Service\Rbac\TokenGrantTest::testATokenWithNoEndDateIsNotIssued (a grant without `expiresAt` is refused, and the reason names the end date)
 
 #### Scenario: an expired token is refused
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
@@ -1027,6 +1029,7 @@ time, and a destination outside it SHALL be refused then, not at delivery.
 - **GIVEN** an administered outbound allowlist
 - **WHEN** a webhook is saved with a destination outside it
 - **THEN** the save is refused, naming the allowlist
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Controller\WebhooksControllerAllowlistTest::testCreatingADestinationOffTheListIsRefusedNamingTheAllowlist (a create to a host off the list answers 422 naming `outboundAllowlist`, and nothing is written) and ::testUpdatingTheDestinationOffTheListIsRefused
 
 ### Requirement: An app's inbound endpoints can authenticate through OpenRegister's AuthorizationService
 

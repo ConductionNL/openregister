@@ -42,8 +42,10 @@ function prepare() {
 			),
 		]).then(
 			([{ ensureIntegrationRegistry }, { registerLibraryTranslations }]) => {
-				registerLibraryTranslations()
+				const libraryTranslationsReady = registerLibraryTranslations()
 				ensureIntegrationRegistry()
+				// The tab draws after the library's strings arrive: t() is not reactive.
+				return Promise.resolve(libraryTranslationsReady).catch(() => {})
 			},
 		)
 	}
@@ -214,6 +216,10 @@ function legacySidebar() {
 	return window.OCA?.Files?.Sidebar
 }
 
+/**
+ *
+ * @param tab
+ */
 function vueTab(tab) {
 	const keys = tabState(tab)
 	return new (legacySidebar().Tab)({
@@ -430,7 +436,7 @@ function mailThreadTabDefinition() {
  * The tab showing a collected mail, remote references held until the reader allows them.
  *
  * @return {object} The Files sidebar tab
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 function mailMessageTab() {
 	return vueTab(mailMessageTabDefinition())

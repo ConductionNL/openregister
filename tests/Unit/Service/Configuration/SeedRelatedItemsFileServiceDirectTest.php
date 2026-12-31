@@ -27,16 +27,16 @@ use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\FileWriterInterface;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\SeedRelatedItems
- * @uses   \OCA\OpenRegister\Service\Configuration\SeedRelatedTarget
- * @uses   \OCA\OpenRegister\Service\File\FileTarget
- * @uses   \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\SeedRelatedItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedRelatedTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class SeedRelatedItemsFileServiceDirectTest extends TestCase {
 
 	/**

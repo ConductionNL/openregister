@@ -35,10 +35,10 @@ final class MapMarkerGeometry {
 	 *
 	 * @return array{id: ?string, label: string}
 	 */
-	public static function markerIdentity(array $row, array $feature): array {
+	public function markerIdentity(array $row, array $feature): array {
 		$self = ($row['@self'] ?? []);
 		$id = ($row['id'] ?? ($self['id'] ?? ($feature['id'] ?? null)));
-		$label = self::deriveLabel(row: $row, id: $id);
+		$label = $this->deriveLabel(row: $row, id: $id);
 
 		$idString = null;
 		if ($id !== null) {
@@ -62,14 +62,14 @@ final class MapMarkerGeometry {
 	 *
 	 * @return array{lat: float, lng: float}|null The representative point, or null.
 	 */
-	public static function representativeLatLng(array $geometry): ?array {
+	public function representativeLatLng(array $geometry): ?array {
 		$coordinates = ($geometry['coordinates'] ?? null);
 		if (is_array($coordinates) === false) {
 			return null;
 		}
 
-		$position = self::firstPosition(coordinates: $coordinates);
-		if (self::isNumericPair(position: $position) === false) {
+		$position = $this->firstPosition(coordinates: $coordinates);
+		if ($this->isNumericPair(position: $position) === false) {
 			return null;
 		}
 
@@ -87,7 +87,7 @@ final class MapMarkerGeometry {
 	 *
 	 * @return array<int|string,mixed> The innermost position reached.
 	 */
-	private static function firstPosition(array $coordinates): array {
+	private function firstPosition(array $coordinates): array {
 		$position = $coordinates;
 		$guard = 0;
 		while (isset($position[0]) === true && is_array($position[0]) === true && $guard < 4) {
@@ -105,7 +105,7 @@ final class MapMarkerGeometry {
 	 *
 	 * @return bool
 	 */
-	private static function isNumericPair(array $position): bool {
+	private function isNumericPair(array $position): bool {
 		return isset($position[0]) === true && isset($position[1]) === true
 			&& is_numeric($position[0]) === true && is_numeric($position[1]) === true;
 	}//end isNumericPair()
@@ -122,9 +122,9 @@ final class MapMarkerGeometry {
 	 *
 	 * @return string The marker label.
 	 */
-	private static function deriveLabel(array $row, mixed $id): string {
-		$label = self::firstFilledScalar(source: ($row['@self'] ?? []), keys: ['name', 'title'])
-			?? self::firstFilledScalar(source: $row, keys: ['name', 'title', 'naam', 'titel']);
+	private function deriveLabel(array $row, mixed $id): string {
+		$label = $this->firstFilledScalar(source: ($row['@self'] ?? []), keys: ['name', 'title'])
+			?? $this->firstFilledScalar(source: $row, keys: ['name', 'title', 'naam', 'titel']);
 		if ($label !== null) {
 			return $label;
 		}
@@ -144,9 +144,9 @@ final class MapMarkerGeometry {
 	 *
 	 * @return string|null The value, or null when no key holds one.
 	 */
-	private static function firstFilledScalar(array $source, array $keys): ?string {
+	private function firstFilledScalar(array $source, array $keys): ?string {
 		foreach ($keys as $key) {
-			if (self::isFilledScalar(value: ($source[$key] ?? null)) === true) {
+			if ($this->isFilledScalar(value: ($source[$key] ?? null)) === true) {
 				return (string)$source[$key];
 			}
 		}
@@ -161,7 +161,7 @@ final class MapMarkerGeometry {
 	 *
 	 * @return bool
 	 */
-	private static function isFilledScalar(mixed $value): bool {
+	private function isFilledScalar(mixed $value): bool {
 		return $value !== null && is_scalar($value) === true && (string)$value !== '';
 	}//end isFilledScalar()
 }//end class

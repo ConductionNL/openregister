@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-29-anonymiser-backend-selection/tasks.md
+ * @spec openspec/specs/anonymiser-backend-selection/spec.md
  */
 
 declare(strict_types=1);
@@ -148,6 +148,9 @@ class AnonymisationBackendServiceTest extends TestCase {
 		$this->assertSame(BackendState::METHOD_OPENANONYMISER, $state->activeMethod);
 		$this->assertSame(BackendState::METHOD_OPENANONYMISER, $state->effectiveMethod);
 		$this->assertTrue($state->backends[BackendState::METHOD_OPENANONYMISER]->available);
+		$this->assertTrue($state->backends[BackendState::METHOD_OPENANONYMISER]->configured);
+		// The regex fallback is always there for an in-process consumer to count on.
+		$this->assertTrue($state->backends[BackendState::METHOD_REGEX]->available);
 	}
 
 	public function testUnreachableBackendFallsThroughToRegex(): void {
@@ -160,6 +163,33 @@ class AnonymisationBackendServiceTest extends TestCase {
 		// Operator intent preserved in activeMethod, but effective falls through.
 		$this->assertSame(BackendState::METHOD_PRESIDIO, $state->activeMethod);
 		$this->assertSame(BackendState::METHOD_REGEX, $state->effectiveMethod);
+	}
+
+	/**
+	 * An endpoint that is set but does not answer reads as configured and unavailable, and the cached probe says why.
+	 *
+	 * @spec openspec/specs/anonymiser-backend-selection/spec.md#scenario-a-configured-but-unreachable-backend-is-distinguished-from-an-unconfigured-one
+	 */
+	public function testAConfiguredButUnreachableBackendIsDistinguishedFromAnUnconfiguredOne(): void {
+		$this->withSettings(['entityRecognitionMethod' => BackendState::METHOD_PRESIDIO, 'presidioApiEndpoint' => 'http://presidio.gone:8080']);
+		$this->exAppEnabled();
+		$client = $this->createMock(\OCP\Http\Client\IClient::class);
+		$client->method('get')->willThrowException(new \RuntimeException('Could not resolve host: presidio.gone'));
+		$this->clientService->method('newClient')->willReturn($client);
+		$cached = [];
+		$this->cache->method('set')->willReturnCallback(
+			static function (string $key, mixed $value) use (&$cached): bool {
+				$cached[$key] = $value;
+				return true;
+			}
+		);
+
+		$state = $this->makeService()->getState();
+
+		$presidio = $state->backends[BackendState::METHOD_PRESIDIO];
+		$this->assertTrue($presidio->configured, 'an endpoint is set');
+		$this->assertFalse($presidio->available, 'but it does not answer');
+		$this->assertStringContainsString(ProbeResult::ERROR_DNS_ERROR, json_encode($cached), 'the cached probe holds the reason');
 	}
 
 	public function testHybridDegradesWhenComposedBackendUnavailable(): void {
@@ -383,7 +413,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 	 *
 	 * @return AnonymisationBackendService
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	private function serviceReportingTo(array &$reports): AnonymisationBackendService {
 		$reporter = $this->getMockBuilder(\OCA\OpenRegister\Service\Connection\ConnectionReporter::class)
@@ -413,7 +443,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function testAnOpenAnonymiserTestThatFindsTheExAppReportsConfigured(): void {
 		$this->withSettings();
@@ -431,7 +461,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function testAnOpenAnonymiserTestWithoutTheExAppReportsUnconfigured(): void {
 		$this->withSettings();
@@ -451,7 +481,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function testOnlyTheOpenAnonymiserTestReports(): void {
 		$this->withSettings();
@@ -471,13 +501,14 @@ class AnonymisationBackendServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function testEveryOpenAnonymiserOutcomeIsReportedWithItsMessage(): void {
 		$this->withSettings();
 		$reports = [];
 		$service = $this->serviceReportingTo(reports: $reports);
-		$report  = new \ReflectionMethod($service, 'reportOpenAnonymiser');
+		$property = new \ReflectionProperty($service, 'openAnonymiserReport');
+		$report   = $property->getValue($service);
 
 		$outcomes = [
 			new ProbeResult(reachable: true, latencyMs: 0, error: null, probedAt: 'now'),
@@ -488,7 +519,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 			new ProbeResult(reachable: false, latencyMs: null, error: null, probedAt: 'now'),
 		];
 		foreach ($outcomes as $outcome) {
-			$report->invoke($service, $outcome);
+			$report->report(result: $outcome);
 		}
 
 		$this->assertSame(

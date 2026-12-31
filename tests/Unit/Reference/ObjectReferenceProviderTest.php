@@ -44,6 +44,8 @@ use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCP\Collaboration\Reference\Reference;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -51,27 +53,18 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Tests for ObjectReferenceProvider.
- *
- * @covers \OCA\OpenRegister\Reference\ObjectReferenceProvider
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[CoversClass(\OCA\OpenRegister\Reference\ObjectReferenceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class ObjectReferenceProviderTest extends TestCase {
 
 	/**
@@ -351,6 +344,7 @@ class ObjectReferenceProviderTest extends TestCase {
 			'category' => 'Test',
 			'priority' => 1,
 		]);
+		$object->setUpdated(new \DateTime('2026-03-25T10:00:00+00:00'));
 
 		$this->objectService->method('find')
 			->willReturn($object);
@@ -380,6 +374,20 @@ class ObjectReferenceProviderTest extends TestCase {
 		$rich = $reference->jsonSerialize()['richObject'];
 		$this->assertSame('Test Object', $rich['title']);
 		$this->assertSame(['id' => 12, 'title' => 'Producten'], $rich['schema']);
+		// The whole rich-object shape the card reads (mail-smart-picker REQ: rich object data structure).
+		$this->assertSame(
+			['id', 'title', 'description', 'schema', 'register', 'url', 'icon_url', 'updated', 'properties'],
+			array_keys($rich)
+		);
+		$this->assertSame($uuid, $rich['id']);
+		$this->assertSame(['id' => 5, 'title' => 'Gemeente'], $rich['register']);
+		$this->assertStringEndsWith('/objects/5/12/' . $uuid, $rich['url']);
+		$this->assertSame('/apps/openregister/img/app-dark.svg', $rich['icon_url']);
+		$this->assertStringStartsWith('2026-03-25T10:00:00', (string) $rich['updated']);
+		$this->assertSame(
+			[['label' => 'Status', 'value' => 'Active'], ['label' => 'Category', 'value' => 'Test'], ['label' => 'Priority', 'value' => '1']],
+			$rich['properties']
+		);
 	}//end testResolveReferenceSuccess()
 
 	/**

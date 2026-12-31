@@ -45,27 +45,28 @@ use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IAttributes;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * A grant's note lands on the share core creates; a grant without one sets none.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectSharingService
- * @covers \OCA\OpenRegister\Service\Rbac\GrantTerms
- * @uses \OCA\OpenRegister\Service\Rbac\GrantCaller
- * @uses \OCA\OpenRegister\Service\Rbac\GrantManageGuard
- * @uses \OCA\OpenRegister\Service\Rbac\GrantRequest
- * @uses \OCA\OpenRegister\Service\Rbac\GrantedPrincipal
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
- * @uses \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectSharingService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantManageGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantedPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectShareSurface::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectSharingContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ObjectSharingServiceGrantNoteTest extends TestCase {
 
 	private IShare&MockObject $share;

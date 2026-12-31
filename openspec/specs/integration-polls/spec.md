@@ -59,4 +59,5 @@ Tab SHALL show each poll's status (draft/open/closed), vote tally, and the curre
 
 - **WHEN** `PollsProvider::requiresPermission()` is evaluated
 - **THEN** it MUST return `null` so that Polls' own ACLs apply
+- @e2e exclude {a provider descriptor with no screen of its own; asserted by phpunit:Service\Integration\Providers\LeafProvidersMetadataTest::testGreenfieldProviderContract (data set polls: requiresPermission() is null; mutation: a non-null default turns it red)}
 

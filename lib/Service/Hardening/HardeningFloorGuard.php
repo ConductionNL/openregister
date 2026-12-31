@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -47,6 +47,13 @@ namespace OCA\OpenRegister\Service\Hardening;
 class HardeningFloorGuard {
 
 	/**
+	 * The declared controls' baselines and comparators.
+	 *
+	 * @var HardeningControlCatalogue
+	 */
+	private readonly HardeningControlCatalogue $catalogue;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param HardeningPolicy $policy Reads the floors in force.
@@ -56,6 +63,7 @@ class HardeningFloorGuard {
 	public function __construct(
 		private readonly HardeningPolicy $policy,
 	) {
+		$this->catalogue = new HardeningControlCatalogue();
 
 	}//end __construct()
 
@@ -69,7 +77,7 @@ class HardeningFloorGuard {
 	 *
 	 * @throws HardeningFloorException When the value would weaken the control.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The catalogue is a constant and its readers are
 	 * pure functions over it. Injecting a stateless lookup would add a constructor argument
@@ -77,7 +85,7 @@ class HardeningFloorGuard {
 	 */
 	public function assertValue(string $control, int $proposed): void {
 		$floor = $this->policy->floor(control: $control);
-		$comparator = HardeningPolicy::comparator(control: $control);
+		$comparator = $this->catalogue->comparator(control: $control);
 
 		if ((new FloorRule(comparator: $comparator, floor: $floor))->admits(value: $proposed) === true) {
 			return;
@@ -98,15 +106,15 @@ class HardeningFloorGuard {
 	 *
 	 * @throws HardeningFloorException When the floor would be weaker than the baseline.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The catalogue is a constant and its readers are
 	 * pure functions over it. Injecting a stateless lookup would add a constructor argument
 	 * to every caller and change nothing about what the lookup can answer.
 	 */
 	public function assertFloor(string $control, int $proposed): void {
-		$baseline = HardeningPolicy::baseline(control: $control);
-		$comparator = HardeningPolicy::comparator(control: $control);
+		$baseline = $this->catalogue->baseline(control: $control);
+		$comparator = $this->catalogue->comparator(control: $control);
 
 		if ((new FloorRule(comparator: $comparator, floor: $baseline))->admits(value: $proposed) === true) {
 			return;

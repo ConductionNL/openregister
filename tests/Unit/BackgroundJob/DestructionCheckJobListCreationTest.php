@@ -35,6 +35,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\ObjectWriteRunState;
+use OCA\OpenRegister\Service\Object\ObjectWriteChecks;
 use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
@@ -228,12 +230,11 @@ class DestructionCheckJobListCreationTest extends TestCase {
 			IAppConfig::class                      => $appConfig,
 			SaveObject::class                      => $saver,
 			ObjectWriterInterface::class           => new ObjectWrites(
-				mapper: $this->createMock(MagicObjectWriterInterface::class),
-				saver: $saver,
-				validator: $this->createMock(ObjectValidatorInterface::class),
-				runLocks: $this->createMock(RunLockReleaseInterface::class),
-				masters: $this->createMock(MasterRecomputeInterface::class)
-			),
+mapper: $this->createMock(MagicObjectWriterInterface::class),
+saver: $saver,
+checks: new ObjectWriteChecks(validator: $this->createMock(ObjectValidatorInterface::class)),
+runState: new ObjectWriteRunState(runLocks: $this->createMock(RunLockReleaseInterface::class), masters: $this->createMock(MasterRecomputeInterface::class))
+),
 			INotificationManager::class            => $this->notifications(),
 			IGroupManager::class                   => $this->archivists(),
 		];

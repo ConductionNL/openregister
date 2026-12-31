@@ -206,12 +206,17 @@ read), the golden record, and webhook health. It SHALL source all server data
 through these APIs — never from DOM data-attributes; any bootstrap value SHALL
 come from `loadState` (`@nextcloud/initial-state`).
 
-#### Scenario: Store is registered and read-only
+#### Scenario: Store is registered and keeps no merge logic client-side
 
 - **WHEN** the app store initialises
 - **THEN** `useQualityStore` MUST be registered in `src/store/store.js`
-- **AND** its actions MUST perform only read (GET) requests against the MDM /
+- **AND** its read actions MUST perform only read (GET) requests against the MDM /
   webhook APIs
+- **AND** its write actions (`previewMerge`, `executeMerge`, `reverseMerge`, the
+  attribute override and trust rule actions) MUST be thin POST/PUT/DELETE wrappers
+  over the server's merge and override endpoints, with no merge or survivorship
+  logic in the store
+- @e2e exclude {a store's request shape has no screen of its own; asserted by jest:src/store/modules/quality.readOnly.spec.js (registered as qualityStore in store.js, every fetch* action GET only, each merge/override/trust write one POST returning the server's answer untouched)}
 
 #### Scenario: No DOM-attribute data reads
 
@@ -219,6 +224,7 @@ come from `loadState` (`@nextcloud/initial-state`).
 - **THEN** it MUST NOT read server-provided data from a DOM data-attribute
   (`document.getElementById(...).dataset.*`)
 - **AND** any bootstrap value MUST be obtained via `loadState`
+- @e2e exclude {a source property with no screen of its own; asserted by jest:src/views/quality/noDomDataReads.spec.js (no .dataset / data-attribute read in any quality view, MDM modal or the quality store)}
 
 ### Requirement: i18n source strings
 

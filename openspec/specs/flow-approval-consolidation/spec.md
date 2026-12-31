@@ -47,7 +47,6 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **THEN** three tasks MUST exist
 - **AND** exactly one of them, at the first position, MUST be enabled
 - **AND** the other two MUST be non-terminal and not enabled
-- @e2e exclude no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testProvisioningCreatesEveryPositionAndEnablesOnlyTheFirst
 
 #### Scenario: An approving decision enables the next position in the same request
 
@@ -55,7 +54,6 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** that task is completed with an approving outcome
 - **THEN** the second position MUST be enabled before the completing request returns
 - **AND** the third position MUST still not be enabled
-- @e2e exclude covered by tests/Unit/Service/Task/TaskSequenceServiceTest.php::testAnApprovingDecisionEnablesTheNextPositionInTheSameCall (phpunit)
 
 #### Scenario: The last approving decision completes the sequence
 
@@ -63,7 +61,6 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** that task is completed with an approving outcome
 - **THEN** the sequence MUST become terminal with an approving outcome
 - **AND** no further position MUST be enabled
-- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testTheLastApprovingDecisionCompletesTheSequenceAndDispatches
 
 #### Scenario: A sequence with no run is first-class
 
@@ -126,6 +123,7 @@ process that worked, and SHALL be reported as such to every caller.
 - **THEN** the sequence MUST become terminal as rejected
 - **AND** the second and third tasks MUST be terminated with a reason naming the first position
 - **AND** none of the three MUST appear as actionable in any inbox
+- @e2e exclude sequence bookkeeping with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testARejectionClosesTheSequenceAndTerminatesEveryRemainingTask (sequence rejected, the enabled and the later task terminated with a reason naming position 1, nothing enabled)
 
 #### Scenario: A rejection without a comment is refused
 
@@ -141,6 +139,7 @@ process that worked, and SHALL be reported as such to every caller.
 - **WHEN** a new sequence is opened for the same object and template
 - **THEN** the rejected sequence and its decisions MUST still be readable
 - **AND** the two sequences MUST be distinguishable by their open time
+- @e2e exclude sequence state with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testANewAttemptDoesNotEraseTheRejectedOne
 
 ### Requirement: The role performer survives as a group performer with single-role routing
 
@@ -172,7 +171,6 @@ system identity, and the sequence SHALL NOT auto-advance past it.
 - **GIVEN** a running sequence whose enabled position names a role group
 - **WHEN** a user is added to that group after the sequence was provisioned
 - **THEN** that user MUST be able to decide the enabled task
-- @e2e exclude a decision guard with no screen of its own; asserted by phpunit:Service\Flow\UserTaskResolutionEvidenceTest::testAMemberAddedAfterTheAskMayDecide (a person removed: testAFormerMemberIsRefusedWhileStillInTheRecord)
 
 #### Scenario: An empty role assigns nobody and advances nothing
 
@@ -180,6 +178,7 @@ system identity, and the sequence SHALL NOT auto-advance past it.
 - **WHEN** the sequence is inspected
 - **THEN** the task MUST be unassigned in the pool
 - **AND** the sequence MUST NOT advance past that position
+- @e2e exclude sequence state with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testAnEmptyRoleAssignsNobodyAndAdvancesNothing
 
 ### Requirement: The chain and step runtime is removed, and a migrated approval cannot be decided twice
 
@@ -408,6 +407,7 @@ suspended run is waiting to be told, without reading a JSON column by hand.
 - **GIVEN** a run suspended on a user-task node, and a correlation key resolving to it
 - **WHEN** a signal is delivered for that key
 - **THEN** the task MUST remain non-terminal and the run MUST remain suspended
+- @e2e exclude engine behaviour with no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testASignalWithADecisionDoesNotAnswerForThePerformer (a signal carrying a decision on an active task leaves the run suspended)
 
 ### Requirement: A human-in-the-loop semantic is not retired until it has a named home
 
@@ -449,6 +449,7 @@ declared approving set onto every position task it provisions.
 - **GIVEN** the retirement inventory for the openconnector approval runner
 - **WHEN** it is checked against the `approval_request` declaration
 - **THEN** every declared property MUST name either a target field or verb, or an explicit decision not to carry it with a reason
+- @e2e exclude covered by tests/Unit/Contract/HitlRetirementInventoryTest.php::testEveryDeclaredPropertyHasAHomeOrARecordedDecision (phpunit; every property of the approval_request snapshot has a home or a decision, plus an owner; the sibling test rejects inventory names the schema lacks)
 
 #### Scenario: The skip outcome skips
 

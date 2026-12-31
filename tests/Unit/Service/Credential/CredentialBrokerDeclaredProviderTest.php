@@ -42,27 +42,27 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService
- * @uses   \OCA\OpenRegister\Service\Credential\CredentialSources
- * @uses   \OCA\OpenRegister\Service\Credential\CredentialPrincipals
- * @uses   \OCA\OpenRegister\Service\Credential\CredentialOutbound
- * @uses   \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException
- * @uses   \OCA\OpenRegister\Service\Credential\ProviderCatalogue
- * @uses   \OCA\OpenRegister\Service\Credential\DeclaredProviderResolver
- * @uses   \OCA\OpenRegister\Service\Credential\InjectableSecretRequest
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class CredentialBrokerDeclaredProviderTest extends TestCase {
 
 	private const TOKEN = 'YOUR_TOKEN_HERE';
@@ -179,6 +179,43 @@ class CredentialBrokerDeclaredProviderTest extends TestCase {
 		$this->expectDenial('no allow-rule matches DELETE /repos/conduction/hydra');
 
 		$this->broker()->request(credentialId: self::CREDENTIAL, appId: 'alpha', method: 'DELETE', path: '/repos/conduction/hydra');
+	}
+
+	/**
+	 * A path that would put the declared call on another host never gets there: the
+	 * single-slash path rule refuses it before any request leaves the instance.
+	 */
+	public function testAPathThatWouldLeaveTheDeclaredHostIsRefused(): void {
+		$this->declaredEntry(['baseUrl' => 'https://codeberg.org', 'allowRules' => [['method' => 'GET', 'pathPattern' => '*']]]);
+		$this->client->expects($this->never())->method('request');
+		$this->logger->expects($this->once())->method('warning')
+			->with('[CredentialBrokerService] request denied: path must be a single-slash-rooted relative path', ['credential' => '']);
+		$this->expectException(CredentialAccessDeniedException::class);
+		$this->expectExceptionMessage('Request not permitted');
+
+		$this->broker()->request(credentialId: self::CREDENTIAL, appId: 'alpha', method: 'GET', path: '.evil.example/repos/x');
+	}
+
+	/**
+	 * The host-lock guard itself runs for a declared provider: a declared baseUrl whose
+	 * host does not resolve is denied with the host-lock reason.
+	 */
+	public function testTheHostLockAppliesToADeclaredBaseUrl(): void {
+		$this->declaredEntry(['baseUrl' => 'codeberg.org/api/v1']);
+		$this->expectDenial('host-lock violation for provider host ""');
+
+		$this->broker()->request(credentialId: self::CREDENTIAL, appId: 'alpha', method: 'GET', path: '/repos/conduction/hydra');
+	}
+
+	/**
+	 * Admit `alpha:codeberg` with the given entry fields overridden.
+	 *
+	 * @param array<string, mixed> $override Entry fields to replace.
+	 */
+	private function declaredEntry(array $override): void {
+		$this->declared->method('resolve')->with('alpha:codeberg')->willReturn(
+			['status' => 'admitted', 'origin' => 'alpha', 'lane' => 'approval', 'entry' => array_merge(self::ENTRY, $override)]
+		);
 	}
 
 	#[DataProvider('unadmittedStatuses')]

@@ -25,6 +25,7 @@ A flow document consists of `nodes[]` and `edges[]`. Each node MUST carry the `t
 - **WHEN** the run reaches the transition named `find-work`
 - **THEN** the dispatcher MUST execute `openregister.object-read` with that node's `config`
 - **AND** the edge MUST contribute only the target place
+- @e2e exclude engine-internal behaviour with no screen of its own; asserted by phpunit:Service\Flow\FlowEngineTest::testAStepIsReadFromTheNodeAndTheEdgeOnlyNamesTheTarget
 
 ### Requirement: A pre-inversion document MUST be refused, never reinterpreted @e2e exclude engine-internal refusal — covered by FlowDefinitionBuilder unit tests
 
@@ -181,6 +182,7 @@ Running MUST be refused. The guard MUST sit in `FlowRunService::queue()`, which 
 The schedule sweep MUST catch the refusal PER FLOW, so one unrunnable flow does not stop later due flows from firing.
 
 #### Scenario: A dead-ended flow is stored, then refused at run time
+<!-- @e2e exclude covered by PHPUnit FlowNodePreflight golden fixtures (save carries node-dead-end), FlowRunVersionPinGoldenTest::testATestRunOfADeadEndedDraftIsRefused (refused before any run is queued, flow set to error naming the node), FlowDeadEndVerdictTest::testDeadEndsMarkTheFlowInError and FlowControllerCrudRefusalsTest::testRunningADeadEndFlowNamesTheNodes (phpunit). -->
 - **GIVEN** a flow whose node `forgotten` is a dead end
 - **WHEN** it is saved
 - **THEN** the save MUST succeed and the response MUST carry a `node-dead-end` warning naming `forgotten`
@@ -624,6 +626,7 @@ disk and is then deleted wholesale, taking the runs that mattered with it.
 - **WHEN** its log entry is inspected
 - **THEN** the input it received, the output it produced (if any) and its log
   lines MUST all be available
+- @e2e exclude a run-log storage rule with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowWalkHopEntriesTest::testAFailedEntryCarriesItsInputAndItsLogLines (the failed entry holds the input sample, no output, and the node's log lines with their levels) and ::testFailedEntrySaysWhatItReceived (a long input is sampled and says so)
 
 #### Scenario: A large item list is sampled, and says so
 - **GIVEN** a node that returns more items than the record's bound
@@ -1081,7 +1084,7 @@ writing anything.
 - **GIVEN** a schedule trigger whose `runAs` names a user that does not resolve
 - **WHEN** its config is validated
 - **THEN** the save MUST be refused, naming the unresolvable user
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testAScheduleTriggerNamingAGhostIsRefusedNamingTheUser
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowTriggerValidatorTest::testAScheduleTriggerNamingAGhostIsRefusedNamingTheUser
 
 #### Scenario: A disabled flow's schedule trigger may wait for its runAs
 - **GIVEN** a flow saved with `enabled` false whose schedule trigger has a valid
@@ -1118,6 +1121,7 @@ with a reason naming it, rather than continuing under any fallback.
 - **AND** C's permission on that schema is removed while the run is suspended
 - **WHEN** the run resumes and reaches a write to that schema
 - **THEN** the write is refused
+- @e2e exclude no screen: the refusal happens when a background resume walks a write step after the acting user's right was removed; asserted by phpunit:Unit\Service\Flow\FlowRunAsResumeRightsTest::testAWriteAfterResumeIsRefusedOnceTheRightIsRevoked and FlowRunAsResumeRightsTest::testTheResumedStepResolvesTheIdentityAgain
 
 #### Scenario: A run whose identity has gone fails closed on resume
 - **GIVEN** a suspended run whose `runAs` names a user since removed
@@ -1245,7 +1249,7 @@ to be present and resolvable; this adds that the author must be entitled to it.
 
 - **WHEN** an author saves a schedule trigger naming themselves
 - **THEN** the save succeeds without consulting the grant store
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testNamingYourselfNeedsNoGrant, testNamingYourselfSavesEvenWhenTheGrantStoreIsDown
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowTriggerValidatorTest::testNamingYourselfSavesEvenWhenTheGrantStoreIsDown
 
 ### Requirement: A run MUST be able to park awaiting consent
 
@@ -1292,7 +1296,6 @@ switch SHALL be recorded in the audit trail with the actor.
 - **WHEN** the rule inventory for that schema is read
 - **THEN** four entries are returned in evaluation order
 - **AND** each names its source annotation and whether it is enabled
-- @e2e exclude rule inventory asserted in unit tests, no screen of its own; asserted by phpunit:Service\Rules\RuleInventoryServiceTest::testAnAdministratorReadsWhatWillRunInEvaluationOrder
 
 #### Scenario: a removed annotation leaves the inventory
 
@@ -1325,7 +1328,7 @@ last run and the last error after the detail rows are pruned.
 - **WHEN** the object is saved and the rule is evaluated
 - **THEN** the run log records verdict `no_match` for that rule and object
 - **AND** the entry names `bedrag` and the value 120
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleRunRecorderTest::testARefusalIsRecordedWithItsDecidingOperand
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rules\RuleRunRecorderTest::testARefusalIsRecordedWithItsDecidingOperand
 
 #### Scenario: a calculation over an absent operand says which one
 
@@ -1433,6 +1436,34 @@ Nested dispatch SHALL restore the enclosing context rather than clearing it: a s
 - **AND** the parent run's subsequent steps are attributed to the parent run
 - @e2e exclude engine-internal execution context with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunContextTest::testNestedPopRestoresTheParentFrame
 
+### Requirement: An object-read step can read one page per repeat pass
+
+An `openregister.object-read` step with `paged: true` SHALL start its read at `iteration.index * limit`
+when the item it runs for carries the repeat step's `iteration.index`. Without `paged`, or without an
+iteration index, it MUST start at the first object. `paged` MUST be a boolean; any other value is
+refused when the flow is validated.
+
+#### Scenario: Pass n reads the n-th page
+
+- **GIVEN** an object-read step with `paged: true` and `limit: 100` inside a repeat step
+- **WHEN** the repeat runs pass 7
+- **THEN** the step reads 100 objects starting at offset 700
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectReadNodeTest.php::testAPagedReadStartsAtItsPass (phpunit)
+
+#### Scenario: A read outside a repeat step is unchanged
+
+- **GIVEN** an object-read step with `paged: true` whose item carries no iteration
+- **WHEN** it runs
+- **THEN** it reads from the first object
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectReadNodeTest.php::testAnUnpagedReadIgnoresThePass (phpunit)
+
+#### Scenario: A reconcile over 50,000 objects holds one page at a time
+
+- **GIVEN** 50,000 stored objects and a paged object-read with `limit: 100` and `fanOut: true`
+- **WHEN** a repeat step runs it pass by pass until a page comes back empty
+- **THEN** each pass reads one page of at most 100 objects, and all 50,000 are read across 501 passes
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectReadNodeTest.php::testFiftyThousandObjectsAreReadOnePageAtATime (phpunit)
+
 ### Requirement: A run's history names what each step touched
 
 The objects a run touched SHALL be readable alongside the run's step history, so that a reader following a run can see, per node, both what the node did and what it did it to. The step history SHALL remain the record of execution; the attribution SHALL be joined to it by run, node and step rather than duplicated into it.
@@ -1445,6 +1476,7 @@ The objects a run touched SHALL be readable alongside the run's step history, so
 #### Scenario: The step history remains authoritative for execution
 - **WHEN** attribution for a step is absent because no write occurred
 - **THEN** the step is still present in the history with its own status and timing
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowStepHistoryTest.php::testAStepThatWroteNothingIsStillRecordedWithItsStatusAndTiming (phpunit)
 
 ### Requirement: A flow step can add or remove a tag on an object
 
@@ -2144,14 +2176,13 @@ when it cannot reach what it needs to decide.
 - **GIVEN** a signed-in user in the same organisation as a flow, who does not own it and is not invited to run it
 - **WHEN** they call any endpoint that runs it
 - **THEN** the run is refused and no run row is created
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunAuthorizationTest::testAColleagueWhoNeitherOwnsItNorMayEditIsRefused (the resolver refuses before any run is queued)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunAuthorizationTest::testAColleagueWhoNeitherOwnsItNorMayEditIsRefused
 
 #### Scenario: the owner may run their own flow
 
 - **GIVEN** the flow's owner, holding only the seeded `flow.run` right
 - **WHEN** they run it
 - **THEN** it runs
-- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunAuthorizationTest.php::testTheOwnerMayRunTheirOwnFlow (phpunit)
 
 #### Scenario: the editing right alone does not run somebody else's flow
 
@@ -2187,26 +2218,25 @@ An owner or an administrator SHALL be able to invite a user or a group to run on
 - **GIVEN** a flow owned by one colleague and a second colleague without `flow.update`
 - **WHEN** the owner invites the second colleague and the second colleague runs the flow
 - **THEN** the run SHALL start
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree (data set 'invited user': the run decision admits the invitee)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree
 
 #### Scenario: An invitation to a group admits its members
 - **GIVEN** a flow owned by one colleague and a group the second colleague is in
 - **WHEN** the owner invites the group and the second colleague runs the flow
 - **THEN** the run SHALL start
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree (data set 'invited group')
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree
 
 #### Scenario: A withdrawn invitation refuses again
 - **GIVEN** the second colleague's invitation is taken back
 - **WHEN** the second colleague runs the flow
 - **THEN** the run SHALL be refused and no run row SHALL be created
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowInvitationTest::testWithdrawingAnInvitationRefusesTheNextRun (the run decision is refused, so nothing is queued)
 - **AND** a caller who can still see the flow (a `read` share) SHALL be told it is not shared with them to run; one who cannot see it SHALL get the same answer as for a flow that does not exist
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowInvitationTest::testWithdrawingAnInvitationRefusesTheNextRun
 
 #### Scenario: Only the owner or an administrator invites
 - **GIVEN** a flow and a colleague who does not own it
 - **WHEN** that colleague tries to invite somebody to run it
 - **THEN** the invitation SHALL be refused and the share list SHALL be unchanged
-- @e2e exclude a share-list rule with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceSharingTest::testARecipientCannotEditDeleteOrReshare (a non-owner's share update is refused and the list stays as it was)
 
 ### Requirement: A manual trigger declares where the person goes next
 
@@ -2419,12 +2449,14 @@ only to the hosts listed in `egress`.
 - **GIVEN** the same flow with `timeoutMs: 1000` and a source that loops forever
 - **WHEN** the flow runs
 - **THEN** the step fails with a timeout after about one second and the edge's `onError` policy decides what happens next
+- @e2e exclude covered by exapps/flow-code-runner/test/run.test.js 'stops code that runs too long' and 'stops an awaited promise that never settles at the timeout' (node --test; the runner ends the isolate at timeoutMs and answers the step as failed)
 
 #### Scenario: code cannot reach an undeclared host
 
 - **GIVEN** a code step with an empty `egress` list whose source calls `fetch("https://example.org")`
 - **WHEN** the flow runs
 - **THEN** the step fails with a message that network access is not declared, and no request leaves the runner
+- @e2e exclude covered by exapps/flow-code-runner/test/run.test.js 'refuses a fetch to a host the step does not declare' (node --test) and exapps/flow-code-runner/test/egress.test.js 'refuses a host outside the egress, comparing in lower case' (node --test)
 
 ### Requirement: Without the runner the code step is hidden and refused
 
@@ -2475,3 +2507,24 @@ route before it is saved into a flow.
 - **WHEN** they post code to `POST /api/flow-code/test`
 - **THEN** the answer is 403 naming `flow.code`, or 503 naming `flow-code-runner`, and nothing runs
 - @e2e exclude {API contract; covered by FlowCodeTestControllerTest in task 2.5}
+
+### Requirement: A flow is found in an organisation without a session
+
+OpenRegister SHALL offer background callers (occ, cron, a scheduled flow) a lookup of one flow by uuid within an organisation the caller names, that needs no session. It SHALL answer the flow only when the flow belongs to that organisation, and SHALL answer "No such flow" for a missing flow and for a flow of another organisation alike.
+
+#### Scenario: a scheduled caller finds its flow
+- **GIVEN** a flow of organisation `org-a` and no session
+- **WHEN** the flow is looked up in `org-a`
+- **THEN** the flow SHALL be answered
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}
+
+#### Scenario: another organisation's flow
+- **GIVEN** the same flow
+- **WHEN** it is looked up in `org-b`
+- **THEN** the answer SHALL be "No such flow"
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}
+
+#### Scenario: a missing flow
+- **WHEN** a uuid that names no flow is looked up
+- **THEN** the answer SHALL be "No such flow"
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}

@@ -59,6 +59,7 @@ Declared values SHALL support `{{cast:<key>.<field>}}` (a dot path into a cast p
 - **GIVEN** fragment `alpha` with object `a1`, and fragment `beta` declaring `"{{object:a1.id}}"`
 - **WHEN** the set is checked
 - **THEN** the placeholder SHALL be refused; `beta` must use a lookup on a business key
+- @e2e exclude set check with no screen of its own; asserted by phpunit:Service\ExampleSet\ExampleSetInstallerTest::testAnObjectReferenceToAnotherFragmentIsRefused
 
 An object MAY be marked `"optional": true`. When a lookup of an optional object finds no row, because the app that holds the row is not installed or the row is not there, the check and the install SHALL leave that object out and name it as skipped (`Skipped (optional)`), instead of refusing the set; the rest of the set SHALL be checked and written as without it, and the install SHALL still prove itself. Every other refusal of an optional object (a lookup that more than one row answers, an unresolvable placeholder, a value its schema refuses) SHALL still refuse the set. An object not marked optional SHALL keep refusing the set when a lookup finds nothing. The same holds for an optional object whose own register and schema the instance does not have, and for a change marked `"optional": true` that names no object of its own fragment and finds no object to change: both SHALL be named as skipped instead of refusing the set; a change that more than one object answers SHALL still refuse it.
 
@@ -122,6 +123,7 @@ The loader SHALL create a Nextcloud account for every cast person with a `uid`, 
 - **GIVEN** a fragment with ten `dossiq case` objects and two changes on `dossiq case`
 - **WHEN** the set is checked and then installed
 - **THEN** the check SHALL report `dossiq case: 10 checked` and `dossiq case: 2 change(s) checked`, and the install `dossiq case: 10 declared`
+- @e2e exclude set check and install counts with no screen of its own; asserted by phpunit:Service\ExampleSet\ExampleSetInstallerTest::testAChangeDoesNotRaiseTheObjectCount
 
 #### Scenario: An account the set creates passes a user format before it exists
 - **GIVEN** a ticket whose `assignee` (format `user`) is `{{cast:daan.uid}}`, and no account `daan.verbeek` on the instance
@@ -499,8 +501,9 @@ A fragment MAY declare `userPreferences`, each entry a `user` (`{{cast:<key>.uid
 
 A fragment MAY declare `tasks`, each entry a `key` unique in the fragment and `data` with the task's fields: `title`,
 `description`, `objectUuid` (usually `{{object:<key>.id}}`), `state` (any state the task engine maps), `assignee`,
-`candidateGroups`, `priority`, `dueAt`, `kind`, and for a finished task `completedAt` and `completedBy`, placeholders
-allowed. The check SHALL refuse, before anything is written, a field outside that list, a task without a title or an
+`candidateGroups`, `priority`, `dueAt`, `kind`, the template it follows (`templateId`, `templateVersion`,
+`templateSnapshot`), its `metadata`, and for a finished task `completedAt`, `completedBy` and what it produced
+(`responses`, `evidence`, `outcome`), placeholders allowed. The check SHALL refuse, before anything is written, a field outside that list, a task without a title or an
 object, an `assignee` or `completedBy` that is not an account the set creates or adopts, a state the engine does not
 map, and a date that is not one. Install SHALL write each task once through the task service's trusted path, keyed
 `example-set:<app>/<key>` with the fragment's app as its app id, SHALL record its uuid, and SHALL report a recorded task
@@ -519,6 +522,13 @@ that is no longer there as missing.
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse it, naming the account, and nothing SHALL be written
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testACheckRefusesAFaultyTaskAndWritesNothing}
+
+#### Scenario: A finished task carries its answers
+- **GIVEN** a fragment task with `kind`, `templateId`, `templateVersion`, `templateSnapshot`, `responses`, `evidence`,
+  `outcome` and `metadata`, and a `completedAt`
+- **WHEN** the set is checked and installed
+- **THEN** the check SHALL accept those fields and the task SHALL be written with them through the trusted path
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksBehaviourTest::testAFinishedTaskMayCarryItsAnswers}
 
 ### Requirement: Remove deletes the tasks a set wrote
 
@@ -581,12 +591,14 @@ the handler of dossiq's jeugdwet example case.
 
 ### Requirement: The cast carries the handler the dossiq boards draw
 
-The Zuiddrecht cast SHALL carry Pieter Jansen (`pieter`, behandelaar, groups medewerkers and Vergunningen), the handler
-dossiq's boards draw as the reader, so a fragment can give him a saved view of his own.
+The Zuiddrecht cast SHALL carry Pieter Jansen (account `pieter`, an employee in the department Vergunningen, member of
+the group medewerkers), the handler dossiq's boards draw as the reader, so a fragment can give him a saved view of his own.
 
 #### Scenario: The shipped set carries the dossiq handler
 - **GIVEN** the shipped Zuiddrecht set
-- **THEN** its cast holds 18 people, Pieter Jansen among them in Vergunningen with the account id `pieter`
+- **THEN** its cast holds Pieter Jansen, an employee in the department Vergunningen with the account id `pieter` and a
+  member of the group medewerkers
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ZuiddrechtStaffFunctionsTest::testTheCastCarriesTheDossiqHandlerPieterJansen}
 
 ### Requirement: A fragment may give a resident a portal task
 
@@ -978,7 +990,8 @@ without refusing the set.
 
 - **GIVEN** a cast person whose account the administrator adopted
 - **WHEN** the set is installed
-- **THEN** their profile, absence and status are not written
+- **THEN** only the profile fields the account lacks are written (see "An adopted account gains the profile fields it lacks"), and absence and status are not written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetProfilesTest::testACreatedAccountGetsItsProfileAndAnAdoptedOneWhatItLacks}
 
 #### Scenario: A colleague at work all day
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetProfilesFromPersonTest::testAStatusIsStampedAtTheStartOfTheDayAfterTomorrow and ExampleSetProfilesBehaviourTest::testAStampedStatusIsWrittenWithItsStamp}
@@ -1983,7 +1996,9 @@ the handler of a case and the list shows their name.
 
 - GIVEN the set `frankendesk` is gathered
 - WHEN its people with an account are listed
-- THEN they are `ines`, `jonas`, `sofia`, `piotr`, `nadia` and `anneli`
+- THEN they are `ines`, `jonas`, `sofia`, `piotr`, `nadia` and `anneli`, followed by the later colleagues `lukas`,
+  `matteo` and `noor`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by FrankendeskCastTest::testTheCastGathers}
 
 ### Requirement: The Wilgenboom set takes its school from learniq's po set
 
@@ -1993,6 +2008,7 @@ OpenRegister SHALL ship a set `wilgenboom` ("Basisschool De Wilgenboom", Europe/
 - **GIVEN** OpenRegister and portaliq are enabled, each shipping a wilgenboom file, and learniq is not
 - **WHEN** the set is gathered
 - **THEN** its cast SHALL hold no entries, the fragments SHALL be openregister then portaliq, and learniq SHALL be named as skipped
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove; asserted by ExampleSetCatalogueTest::testTheShippedWilgenboomSetCreatesNoAccounts}
 
 ### Requirement: An administrator can run an example set over HTTP
 
@@ -2084,3 +2100,156 @@ The occ install (also with `--check`) and remove commands SHALL ask `ExampleSetA
 - **WHEN** someone runs `occ openregister:example-set:list`
 - **THEN** the `kvk` line ends its state with `remove running from the web`
 - @e2e exclude {occ command; covered by ExampleSetCommandsAdminBusyTest}
+
+### Requirement: A date may be anchored to a month (REQ-EXS-027)
+
+`{{date:m<±n><±d>}}` and `{{datetime:m<±n><±d> HH:MM}}` SHALL fill the day `d` days after the first day of the month `n` months from the month the install day falls in (`n` and `d` each carry their sign). A weekday pin (`@<mon..sun>`) SHALL apply after the month day. A month without a signed day SHALL be malformed and refused as REQ-EXS-002 refuses every placeholder that does not resolve.
+
+#### Scenario: A row in each of the last twelve months
+@e2e exclude placeholder resolution has no UI; covered by tests/Unit/Service/ExampleSet/ExampleSetMomentBehaviourTest.php
+
+- **GIVEN** an example set with twelve rows dated `{{date:m-1+14}}` to `{{date:m-12+14}}`
+- **WHEN** it is installed on 13 October 2026
+- **THEN** the rows are dated 15 September 2026 back to 15 October 2025, one in each calendar month
+
+#### Scenario: A month without a day
+@e2e exclude placeholder resolution has no UI; covered by tests/Unit/Service/ExampleSet/ExampleSetMomentBehaviourTest.php
+
+- **GIVEN** an example set with a value `{{date:m-1}}`
+- **WHEN** it is installed
+- **THEN** the placeholder does not resolve and the set is refused
+
+### Requirement: A placeholder may name a month (REQ-EXS-028)
+
+`{{month:m<±n>}}` SHALL fill the month `n` months from the install day's month as `yyyy-mm`. A reference of another shape SHALL not resolve.
+
+#### Scenario: The period of last month's invoice
+@e2e exclude placeholder resolution has no UI; covered by tests/Unit/Service/ExampleSet/ExampleSetMomentBehaviourTest.php
+
+- **GIVEN** an example set whose invoice has `periodId` `{{month:m-1}}`
+- **WHEN** it is installed on 13 October 2026
+- **THEN** the invoice's `periodId` is `2026-09`
+
+### Requirement: System config names the example sets to install
+
+OpenRegister SHALL read the system config value `openregister.example_sets`, a map from set name to options (`daily`, `password`, `hardening`, `adopt`), in a background job, and SHALL queue an install of each named set through the same service the setup wizards call. It SHALL queue a set again only when the fingerprint of its entry differs from the one recorded for its last finished run. A set that leaves the map SHALL NOT be removed. No occ command and no shell SHALL be needed.
+
+#### Scenario: a fresh tenant installs its demo set from config
+
+- **GIVEN** a fresh instance whose `config.php` holds `'openregister.example_sets' => ['zuiddrecht' => ['daily' => true, 'password' => 'Demo-2026!']]`
+- **WHEN** cron has run the trigger job and the queued run
+- **THEN** set `zuiddrecht` is installed, marked for the daily refresh, and `example_set_config_applied` records its fingerprint and outcome
+- @e2e exclude {needs cron between config and result; covered by ExampleSetConfigTriggerJobTest}
+
+#### Scenario: an unchanged line does nothing
+
+- **GIVEN** set `zuiddrecht` installed from an entry whose fingerprint is recorded
+- **WHEN** the trigger job runs again with the same entry
+- **THEN** no run is queued
+- @e2e exclude {background job only; covered by ExampleSetConfigTriggerJobTest}
+
+#### Scenario: a bad entry does not stall cron
+
+- **GIVEN** an entry naming a set that is not in the catalogue
+- **WHEN** the trigger job runs
+- **THEN** it logs the set name once for that fingerprint, queues nothing for it, and still handles the other entries
+- @e2e exclude {background job only; covered by ExampleSetConfigTriggerJobTest}
+
+#### Scenario: a refused set waits for a changed line
+
+- **GIVEN** the last run of a configured set was refused
+- **WHEN** the trigger job runs with the same entry
+- **THEN** no run is queued until the entry changes, unless the set is not installed and the apps that ship it changed
+- @e2e exclude {background job only; covered by ExampleSetConfigTriggerJobTest}
+
+#### Scenario: a refused set is tried again when an app that ships it arrives
+
+- **GIVEN** the first install of a configured set was refused and nothing of it was installed (for example: a dossiq object looks up an opencatalogi publication and opencatalogi is not enabled yet)
+- **WHEN** the platform enables an app that ships a fragment of that set and the trigger job runs with the same entry
+- **THEN** the set is queued again, once per change of the apps that ship it
+- **AND** a set that is installed (a partial run) is not reinstalled; the daily refresh carries it
+- @e2e exclude {background job only; covered by ExampleSetConfigTriggerTest}
+
+### Requirement: The wizard and the config line run one code path
+
+The config trigger and the HTTP install SHALL both call `ExampleSetAdminServiceInterface::start()` with the same run options (password, daily, hardening, adopt). A set installed from config and the same set installed from the wizard with the same options SHALL give the same accounts, groups, app config, objects and record.
+
+#### Scenario: the wizard gives the config result
+
+- **GIVEN** two fresh instances
+- **WHEN** one gets the config line and the other's admin runs the wizard's example-set step with the same password, daily and hardening
+- **THEN** both instances have the same demo accounts, groups, theme and objects
+- @e2e exclude {two fresh instances; proven by the lane's manual run on Nextcloud 35.0.4 and ExampleSetRunOptionsTest}
+
+### Requirement: A run password is given to the set's own accounts and never recorded
+
+A run MAY carry one password. The installer SHALL give it to every new account and SHALL set it on every existing account the set's record says the set created, on install and on refresh. An adopted account and an account the set did not create SHALL keep their own password. The password SHALL be kept sealed with ICrypto while the run is queued, SHALL be dropped from the run record when the run starts, and SHALL never appear in a log, the output or the install record.
+
+#### Scenario: a changed password reaches every demo account
+
+- **GIVEN** set `zuiddrecht` installed with password `A`
+- **WHEN** the config line changes the password to `B`
+- **THEN** after the next run every account the set created logs in with `B`, and no record holds `B`
+- @e2e exclude {needs cron; covered by ExampleSetRunPasswordTest}
+
+### Requirement: An app config value may name the run password
+
+`{{set:password}}` SHALL be filled with the run password in an `appConfig` value. With no run password the set SHALL be refused, naming the key. The record SHALL hold the old value and only a fingerprint of the new one. A later run with another password SHALL rewrite the key while it still holds what the set wrote; a key an administrator changed since SHALL stay.
+
+#### Scenario: the login page names the demo password
+
+- **GIVEN** thematiq's `zuiddrecht` fragment sets `login_copy` with `{{set:password}}` in its footer hint
+- **WHEN** the set is installed with password `Demo-2026!`
+- **THEN** the login page shows `Demo-2026!` in its footer hint
+- @e2e exclude {needs cron; covered by ExampleSetAppConfigPasswordTest}
+
+#### Scenario: the login page follows a changed demo password
+
+- **GIVEN** the set was installed with password `Demo-2026!` and nobody changed `login_copy` since
+- **WHEN** the config line names password `Demo-2027!` and the set runs again
+- **THEN** the login page shows `Demo-2027!`; had an administrator changed `login_copy`, it would keep their text
+- @e2e exclude {needs cron; covered by ExampleSetAppConfigPasswordTest; proven on a fresh Nextcloud 35.0.4 on 23 Dec 2026}
+
+### Requirement: An app's installed version fills a placeholder
+
+`{{app:<id>.version}}` SHALL fill the installed version of the enabled app `<id>`. When the app is not enabled, or reports no version, the placeholder SHALL be refused, never filled with nothing.
+
+#### Scenario: pieter has already seen the walkthrough of the running thematiq
+
+- **GIVEN** thematiq 1.4.0 is enabled and thematiq's `zuiddrecht` fragment sets pieter's `apps_menu_walkthrough_seen_version` to `{{app:thematiq.version}}`
+- **WHEN** the set is installed
+- **THEN** pieter's preference SHALL read `1.4.0`
+- @e2e exclude {no screen: the value is a user preference; covered by ExampleSetAppVersionsTest and ExampleSetValuesBehaviourTest}
+
+### Requirement: Hardening keeps only the platform administrators
+
+Before the first install of any set, the installer SHALL record the members of group `admin` once per instance. A run with hardening SHALL remove from group `admin` every account not in that record and SHALL record whom it removed; remove SHALL put them back. Hardening SHALL be off unless the run asks for it.
+
+#### Scenario: an extra admin is removed and comes back
+
+- **GIVEN** `admin` holds `platform` before the first install, and `beheer` is added to `admin` later by someone else
+- **WHEN** a set is installed with hardening, and later removed
+- **THEN** after the install only `platform` is in `admin`; after the remove `beheer` is in `admin` again
+- @e2e exclude {group membership only; covered by ExampleSetHardeningTest}
+
+### Requirement: A set may route self-registered accounts to its own group
+
+OpenRegister's fragment of a set MAY declare `registration` with a group, a display name, whether e-mail verification is on and whether admin approval is needed. When the registration app is enabled the installer SHALL create the group when missing and write the registration app's `registered_user_group`, `disable_email_verification` and `admin_approval_required`, recording the old values; remove SHALL restore them. With the registration app disabled the block SHALL be skipped and named in the report.
+
+#### Scenario: visitors land in the visitor group
+
+- **GIVEN** the registration app is enabled and set `zuiddrecht` declares registration group `demo-bezoekers`
+- **WHEN** the set is installed
+- **THEN** the registration app's `registered_user_group` is `demo-bezoekers` and e-mail verification is on
+- @e2e exclude {app config only; covered by ExampleSetRegistrationTest}
+
+### Requirement: A fragment may name an app seed hook
+
+A fragment MAY name a seed hook class, a seed and options. The installer SHALL resolve the hook from the server container, call it inside the run with the set's accounts, and record what it returned; remove SHALL call the hook's revert with that record. A hook that cannot be resolved SHALL refuse the set before anything is written.
+
+#### Scenario: launchpad's boards arrive with the set
+
+- **GIVEN** launchpad's `zuiddrecht` fragment names its demo seed hook with seed `zuiddrecht-boards`
+- **WHEN** the set is installed
+- **THEN** pieter's start page shows the zuiddrecht boards, and the record holds what the hook wrote
+- @e2e exclude {needs cron; covered by ExampleSetSeedHookTest and launchpad's DemoSeedHookTest}

@@ -27,14 +27,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\CalculationsControllerServices;
-use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialServiceInterface;
 use OCA\OpenRegister\Service\Calculation\OperatorCatalogueInterface;
-use OCA\OpenRegister\Service\Calculation\TrialObject;
 use OCA\OpenRegister\Service\Calculation\UnresolvedTrialObject;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
@@ -61,18 +56,11 @@ class CalculationsController extends Controller {
 	private readonly CalculationTrialServiceInterface $trials;
 
 	/**
-	 * Register and schema lookups, each scoped to the caller by RBAC and tenancy.
+	 * The calculations services, which also resolve a trial's stored object for the caller.
 	 *
-	 * @var SchemaCatalogInterface
+	 * @var CalculationsControllerServices
 	 */
-	private readonly SchemaCatalogInterface $schemaCatalog;
-
-	/**
-	 * Object lookup, scoped to the caller by RBAC and tenancy.
-	 *
-	 * @var MagicTableRowReaderInterface
-	 */
-	private readonly MagicTableRowReaderInterface $objectMapper;
+	private readonly CalculationsControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -89,8 +77,7 @@ class CalculationsController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->catalogue = $services->catalogue;
 		$this->trials = $services->trials;
-		$this->schemaCatalog = $services->schemaCatalog;
-		$this->objectMapper = $services->objectMapper;
+		$this->services = $services;
 
 	}//end __construct()
 
@@ -125,7 +112,7 @@ class CalculationsController extends Controller {
 	 * Two payload shapes. With `object` the declaration runs against that
 	 * sample payload and no stored data is touched at all. With `register`,
 	 * `schema` and `objectId` it runs against the named object, which
-	 * readableObject() looks up with RBAC and tenancy switched on: a caller
+	 * CalculationsControllerServices::readableTrialObject() looks up with RBAC and tenancy switched on: a caller
 	 * who may not read that object gets a not-found refusal rather than its
 	 * values. That lookup is the per-object authorisation guard for this
 	 * method, and it runs before anything is evaluated.
@@ -140,7 +127,8 @@ class CalculationsController extends Controller {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 *
 	 * @no-admin-idor-exempt Guarded downstream: a trial on an object reads register, schema and object with _rbac and _multitenancy on
-	 *   (readableObject), so an unreadable object answers not found; a trial without an object runs on sample data.
+	 *   (CalculationsControllerServices::readableTrialObject()), so an unreadable object answers not found;
+	 *   a trial without an object runs on sample data.
 	 */
 	public function evaluate(): JSONResponse {
 		$declaration = $this->request->getParam('calculation');
@@ -188,7 +176,7 @@ class CalculationsController extends Controller {
 	 */
 	private function objectTrial(array $declaration, array $target): array {
 		try {
-			$readable = $this->readableObject(target: $target);
+			$readable = $this->services->readableTrialObject(target: $target);
 		} catch (Throwable $e) {
 			return $this->trials->objectNotFound(
 				declaration: $declaration,
@@ -196,10 +184,7 @@ class CalculationsController extends Controller {
 			);
 		}
 
-		return $this->trials->tryObject(
-			declaration: $declaration,
-			target: new TrialObject(object: $readable['object'], schema: $readable['schema'])
-		);
+		return $this->trials->tryObject(declaration: $declaration, target: $readable);
 	}//end objectTrial()
 
 	/**
@@ -255,36 +240,6 @@ class CalculationsController extends Controller {
 		return $target;
 
 	}//end objectTarget()
-
-	/**
-	 * Resolve the named object as the caller is allowed to see it.
-	 *
-	 * Every lookup runs with RBAC and tenancy on. The object mapper adds the
-	 * caller's read-permission and organisation filters to the query itself,
-	 * so an object this caller may not read yields no row and a
-	 * DoesNotExistException, exactly as an absent object does. Refusing with
-	 * the same not-found keeps the trial from becoming an existence oracle.
-	 *
-	 * @param array{register: string, schema: string, objectId: string} $target The addressed object.
-	 *
-	 * @return array{object: ObjectEntity, schema: Schema} The object and its schema.
-	 *
-	 * @throws Throwable When the register, schema or object is absent or not readable by the caller.
-	 */
-	private function readableObject(array $target): array {
-		$register = $this->schemaCatalog->registers()->find($target['register'], _rbac: true, _multitenancy: true);
-		$schema = $this->schemaCatalog->schemas()->find($target['schema'], _rbac: true, _multitenancy: true);
-		$object = $this->objectMapper->findInRegisterSchemaTable(
-			identifier: $target['objectId'],
-			register: $register,
-			schema: $schema,
-			_rbac: true,
-			_multitenancy: true
-		);
-
-		return ['object' => $object, 'schema' => $schema];
-
-	}//end readableObject()
 
 	/**
 	 * Map a trial result onto an HTTP status.

@@ -85,7 +85,9 @@ object-write SHALL accept `lifecycle: validate | import` (default `validate`). U
 - a create SHALL run inside OpenRegister's historic-import scope, so the object keeps the state it carries;
 - an update whose payload changes the schema's lifecycle field SHALL first move the object to that state
   through the off-edge move, recorded with app `openregister` and the reason `Imported by flow <flow>, run <run>`;
-  the rest of the payload is then written as a normal update.
+  the rest of the payload is then written as a normal update. The whole update, the off-edge move and
+  the write after it, SHALL run inside the same historic-import scope as a create, so a consuming app that
+  asks `isKeepingStates()` on the update sees the import and does not stamp the edge as a decision made now.
 
 When the import scope or the off-edge move is not available the step SHALL fail rather than write without it.
 `keep`, `compare` and `lifecycle` SHALL be refused on a delete and in bulk mode.
@@ -96,6 +98,13 @@ When the import scope or the off-edge move is not available the step SHALL fail 
 - **WHEN** the step runs
 - **THEN** the object is moved to `closed` off the transitions, with the flow run as the recorded reason
 - @e2e exclude PHPUnit ObjectWriteNodeSyncTest::testLifecycleImportCreatesInTheImportScopeAndMovesAChangedStateOffTheEdges and testLifecycleImportWithoutTheImportScopeFailsLoudly
+
+#### Scenario: an imported update runs in the historic-import scope
+
+- **GIVEN** a stored object in `draft`, a payload with `status: approved`, `lifecycle: import`, and an app listener that reads `isKeepingStates()`
+- **WHEN** the step updates the object
+- **THEN** the listener sees the scope open during the off-edge move and the write, and closed again afterwards; an update without `lifecycle: import` runs outside it
+- @e2e exclude PHPUnit ObjectWriteNodeSyncTest::testALifecycleImportUpdateRunsInTheImportScopeSoAnAppListenerSeesIt and testAnUpdateWithoutLifecycleImportRunsOutsideTheImportScope
 
 ### Requirement: The semantic compare reads only schema-declared fields (REQ-FESR-014)
 

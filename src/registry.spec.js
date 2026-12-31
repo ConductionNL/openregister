@@ -93,10 +93,6 @@ jest.mock('./views/consumers/ConsumersIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'ConsumersIndex' },
 }))
-jest.mock('./views/flows/FlowDetailSidebar.vue', () => ({
-	__esModule: true,
-	default: { name: 'FlowDetailSidebar' },
-}))
 jest.mock('./views/webhooks/WebhookLogsIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'WebhookLogsIndex' },
@@ -140,10 +136,6 @@ jest.mock('./views/reports/ReportView.vue', () => ({
 jest.mock('./views/roadmap/FeaturesRoadmapIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'FeaturesRoadmapIndex' },
-}))
-jest.mock('./views/integration/IntegrationsView.vue', () => ({
-	__esModule: true,
-	default: { name: 'IntegrationsView' },
 }))
 jest.mock('./views/quality/QualityIndex.vue', () => ({
 	__esModule: true,
@@ -192,7 +184,6 @@ const EXPECTED = [
 	['SearchTrailIndex', 'SearchTrailIndex'],
 	['WebhooksIndex', 'WebhooksIndex'],
 	['ConsumersIndex', 'ConsumersIndex'],
-	['FlowDetailSidebar', 'FlowDetailSidebar'],
 	['WebhookLogsIndex', 'WebhookLogsIndex'],
 	['AgentsIndex', 'AgentsIndex'],
 	['EndpointsIndex', 'EndpointsIndex'],
@@ -204,7 +195,6 @@ const EXPECTED = [
 	['ReportsIndex', 'ReportsIndex'],
 	['ReportView', 'ReportView'],
 	['FeaturesRoadmapIndex', 'FeaturesRoadmapIndex'],
-	['IntegrationsView', 'IntegrationsView'],
 	['QualityIndex', 'QualityIndex'],
 	['DuplicatesIndex', 'DuplicatesIndex'],
 	['MasterEntitiesIndex', 'MasterEntitiesIndex'],

@@ -19,8 +19,6 @@ use PHPUnit\Framework\TestCase;
  * The file_texts table loses `file_texts_solr_idx` and `indexed_in_solr`; registers and schemas lose
  * `published` and `depublished`. Each drop happens only when the index or column exists.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260624000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260624000000Test extends TestCase {

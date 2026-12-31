@@ -33,9 +33,11 @@ final class SearchPaging {
 	/**
 	 * The limit, offset and page of a paginated search.
 	 *
-	 * `_limit=0` is valid for count- or facets-only requests; the limit is
-	 * clamped to MAX_PAGE_SIZE so an oversized `_limit` cannot force an
-	 * unbounded load. A page gives the offset and an offset gives the page.
+	 * The limit is clamped to MAX_PAGE_SIZE so an oversized `_limit` cannot force
+	 * an unbounded load. A count- or facets-only read sends `_limit=1`: on the
+	 * list endpoint `_limit=0` means UNLIMITED (QueryLimit; objects-crud spec
+	 * 'limit supports an explicit unlimited value') and returns every row.
+	 * A page gives the offset and an offset gives the page.
 	 *
 	 * @param array $query The search query
 	 *
@@ -155,20 +157,32 @@ final class SearchPaging {
 	 */
 	public function response(array $searchResult, array $window): array {
 		$total = $searchResult['total'];
-		$pages = 0;
-		if ($window['limit'] > 0) {
-			$pages = max(1, (int) ceil($total / $window['limit']));
-		}
 
 		return [
 			'results' => $searchResult['results'],
 			'total'   => $total,
 			'page'    => $window['page'],
-			'pages'   => $pages,
+			'pages'   => self::pageCount(total: $total, limit: $window['limit']),
 			'limit'   => $window['limit'],
 			'offset'  => $window['offset'],
 			'facets'  => [],
 			'@self'   => ['source' => $searchResult['source'] ?? 'database'],
 		];
 	}//end response()
+
+	/**
+	 * How many pages the total fills: at least one when there is a limit, none without one.
+	 *
+	 * @param int $total The total number of rows.
+	 * @param int $limit The page size; 0 or less means no paging.
+	 *
+	 * @return int The page count.
+	 */
+	private static function pageCount(int $total, int $limit): int {
+		if ($limit <= 0) {
+			return 0;
+		}
+
+		return max(1, (int) ceil($total / $limit));
+	}//end pageCount()
 }//end class

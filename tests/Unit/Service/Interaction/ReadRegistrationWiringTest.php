@@ -40,23 +40,26 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCP\AppFramework\IAppContainer;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @covers \OCA\OpenRegister\Service\Object\GetObject
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Object\GetObjectSources
- * @uses   \OCA\OpenRegister\Service\Object\ObjectFindRequest
- * @uses   \OCA\OpenRegister\Service\Object\ReadScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectReadAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectSourceReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectTableListing::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\GetObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectFindRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
 class ReadRegistrationWiringTest extends TestCase {
 
 	/**
@@ -85,8 +88,10 @@ class ReadRegistrationWiringTest extends TestCase {
 
 		$getObject = new GetObject(
 			$mapper,
-			$this->createMock(AuditTrailMapper::class),
-			$history,
+			new \OCA\OpenRegister\Service\Object\GetObjectReadAudit(
+				$this->createMock(AuditTrailMapper::class),
+				$history
+			),
 			new \OCA\OpenRegister\Service\Object\GetObjectSources(
 				$this->createMock(ObjectSourceRegistry::class),
 				$this->createMock(LoggerInterface::class)

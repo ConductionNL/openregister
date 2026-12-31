@@ -43,4 +43,19 @@ final class ObjectRelationsControllerServices {
 		public readonly ObjectRelationsGuards $guards,
 	) {
 	}//end __construct()
+
+	/**
+	 * The doelbinding scope over the guards and the register lookup this bundle holds.
+	 *
+	 * @return ObjectRelationsPurposeScope The scope.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	public function purposeScope(): ObjectRelationsPurposeScope {
+		return new ObjectRelationsPurposeScope(
+			access: $this->guards->access,
+			purposeGuard: $this->guards->purposeGuard,
+			registerMapper: $this->mappers->registerMapper
+		);
+	}//end purposeScope()
 }//end class

@@ -42,7 +42,6 @@ use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\IntrospectionTools;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
-use OCA\OpenRegister\Service\Schema\SchemaDiffService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -126,7 +125,7 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 		};
 
 		return new DatabaseIntrospectionService(
-			tools: new IntrospectionTools(connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()), typeMapper: new SqlTypeMapper(logger: new NullLogger()), diffService: new SchemaDiffService()),
+			tools: new IntrospectionTools(connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()), typeMapper: new SqlTypeMapper(logger: new NullLogger())),
 			registerMapper: (new ReflectionClass(RegisterMapper::class))->newInstanceWithoutConstructor(),
 			schemaMapper: (new ReflectionClass(SchemaMapper::class))->newInstanceWithoutConstructor(),
 			logger: new NullLogger()
@@ -194,7 +193,9 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 		$this->assertNotNull($applicants);
 		$this->assertSame(['full_name', 'email'], $applicants['required']);
 		$this->assertSame(255, $applicants['properties']['email']['maxLength']);
+		$this->assertSame('string', $applicants['properties']['email']['type']);
 		$this->assertArrayHasKey('kvk_number', $applicants['properties']);
+		$this->assertNotContains('kvk_number', $applicants['required']);
 
 		$annotation = $applicants['configuration']['x-openregister-object-source'];
 		$this->assertSame('dbal-source', $annotation['provider']);

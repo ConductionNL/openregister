@@ -23,6 +23,8 @@ use OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannel;
 use OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler;
 use OCA\OpenRegister\Mcp\Service\ChatService;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,19 +38,19 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 /**
  * Records every collaborator call processMessage() makes, in order, and its result,
  * against fixtures/chat-process-message-golden.json. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Mcp\Service\ChatService
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest
- * @uses   \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses   \OCA\OpenRegister\Notifications\Db\Message
- * @uses   \OCA\OpenRegister\Mcp\Db\Agent
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ChatReply
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ChatServiceHandlers
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ChatServiceStores
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\ChatService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Message::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatReply::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatServiceHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatServiceStores::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannel::class)]
 class ChatServiceProcessMessageGoldenTest extends TestCase {
 
 	/**

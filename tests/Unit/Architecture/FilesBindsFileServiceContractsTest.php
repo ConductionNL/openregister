@@ -97,7 +97,7 @@ final class FilesBindsFileServiceContractsTest extends TestCase {
 
 		$this->assertIsCallable($factory);
 		$this->assertSame($fileService, $factory($container));
-		$this->assertSame(FileServiceInterface::class, FilesRegistrar::BINDINGS[StoredFileWriterInterface::class] ?? null);
+		$this->assertSame(FileServiceInterface::class, FilesRegistrar::bindings()[StoredFileWriterInterface::class] ?? null);
 		$this->assertSame(FileService::class, FilesServiceBindings::BINDINGS[FileServiceInterface::class] ?? null);
 		$this->assertTrue(is_a(FileService::class, ObjectFilesInterface::class, true));
 	}//end testCoreResolvesObjectFilesThroughTheKernelPort()
@@ -109,7 +109,7 @@ final class FilesBindsFileServiceContractsTest extends TestCase {
 	 */
 	public function testFilesRegistrarRegistersTheMap(): void {
 		$source = (string) file_get_contents(__DIR__ . '/../../../lib/Files/FilesRegistrar.php');
-		$this->assertStringContainsString('FilesServiceBindings::register(context: $context);', $source);
+		$this->assertStringContainsString('(new FilesServiceBindings())->register(context: $context);', $source);
 	}//end testFilesRegistrarRegistersTheMap()
 
 	/**
@@ -119,9 +119,9 @@ final class FilesBindsFileServiceContractsTest extends TestCase {
 	 */
 	public function testConfigurationBindsNothingToTheFileService(): void {
 		foreach ([...self::CONTRACTS, ObjectFilesInterface::class] as $contract) {
-			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 
-		$this->assertNotContains(FileService::class, ContractBindings::BINDINGS);
+		$this->assertNotContains(FileService::class, ContractBindings::bindings());
 	}//end testConfigurationBindsNothingToTheFileService()
 }//end class

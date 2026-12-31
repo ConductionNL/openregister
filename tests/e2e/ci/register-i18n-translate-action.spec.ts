@@ -140,7 +140,7 @@ async function openRecordActions(page: Page, path: string): Promise<void> {
 		.getByRole('button', { name: 'Actions' })
 		.filter({ hasText: 'Actions' })
 	await expect(actions).toBeVisible({ timeout: 30_000 })
-	await page.waitForLoadState('networkidle')
+	await page.waitForLoadState('domcontentloaded')
 	await actions.click()
 	await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible()
 }
@@ -169,7 +169,7 @@ async function openEditDialog(
 			has: page.locator(`span[title="Property: ${titleProperty}"]`),
 		}),
 	).toContainText(title, { timeout: 30_000 })
-	await page.waitForLoadState('networkidle')
+	await page.waitForLoadState('domcontentloaded')
 	return dialog
 }
 

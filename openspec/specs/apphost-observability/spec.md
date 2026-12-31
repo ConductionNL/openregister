@@ -129,6 +129,7 @@ The generic health endpoint SHALL be public (`#[PublicPage]` + `#[NoCSRFRequired
 - **GIVEN** any adopting app
 - **WHEN** `GET /apps/{appid}/api/metrics` is called without a session
 - **THEN** the response MUST be 401 (or NC login redirect), never metric data
+- @e2e exclude {a controller refusal with no screen of its own; asserted by phpunit:AppHost\Controller\GenericMetricsControllerTest::testAnAnonymousRefusalIs401WithoutMetricData (401 and no metric data)}
 
 ---
 

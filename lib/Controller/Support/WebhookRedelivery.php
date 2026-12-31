@@ -26,22 +26,22 @@ use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookLog;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
-use OCA\OpenRegister\Service\WebhookService;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
  * Fires a failed delivery again from its logged payload.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 final class WebhookRedelivery {
 
 	/**
 	 * Delivers a webhook.
 	 *
-	 * @var WebhookService
+	 * @var WebhookServiceInterface
 	 */
-	private readonly WebhookService $webhookService;
+	private readonly WebhookServiceInterface $webhookService;
 
 	/**
 	 * The answer of a failed delivery.

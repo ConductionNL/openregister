@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\TwigFunctionsInstallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TwigSandboxFilters;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueGuard;
+use OCA\OpenRegister\Support\NameList;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\UuidV4;
 use Twig\Environment;
@@ -52,6 +53,8 @@ use Twig\Sandbox\SecurityPolicy;
  * @category Handler
  * @package  OCA\OpenRegister\Service\Objects\SaveObject
  *
+ * @spec openspec/specs/computed-fields/spec.md
+ *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Handler requires Twig and mapper dependencies
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
@@ -60,38 +63,9 @@ class ComputedFieldHandler {
 	/**
 	 * Twig keywords and built-in helpers that are not dependencies of a computed expression.
 	 *
-	 * @var list<string>
+	 * The names are in twig-reserved-words.json, beside this class, read through NameList.
 	 */
-	private const TWIG_RESERVED_WORDS = [
-		'and',
-		'or',
-		'not',
-		'in',
-		'is',
-		'as',
-		'with',
-		'true',
-		'false',
-		'null',
-		'if',
-		'else',
-		'elseif',
-		'endif',
-		'for',
-		'endfor',
-		'set',
-		'do',
-		'block',
-		'endblock',
-		'date',
-		'now',
-		'min',
-		'max',
-		'range',
-		'random',
-		'length',
-		'count',
-	];
+	private const TWIG_RESERVED_WORDS_FILE = __DIR__ . '/twig-reserved-words.json';
 
 	/**
 	 * The filters the Twig sandbox allows in computed expressions.
@@ -104,6 +78,8 @@ class ComputedFieldHandler {
 		'zgw_enum',
 		'zgw_enum_reverse',
 		'zgw_extract_uuid',
+		'map',
+		'reduce',
 	];
 
 	/**
@@ -129,6 +105,13 @@ class ComputedFieldHandler {
 	 * @var ArrayLoader|null
 	 */
 	private ?ArrayLoader $loader = null;
+
+	/**
+	 * Tells which schema properties are references.
+	 *
+	 * @var ReferenceShape
+	 */
+	private ReferenceShape $shape;
 
 	/**
 	 * The fields in a dependency cycle, memoised per schema definition.
@@ -163,6 +146,7 @@ class ComputedFieldHandler {
 		// container resolves the real instance by type in production.
 		private readonly ?CodedValueGuard $codedValues = null,
 	) {
+		$this->shape = new ReferenceShape();
 	}//end __construct()
 
 	/**
@@ -291,13 +275,12 @@ class ComputedFieldHandler {
 		if (isset($this->orderBySchema[$key]) === false) {
 			$properties = $schema->getProperties();
 			$graph      = $this->dependencyGraph(properties: $properties, computedNames: $this->computedNames(properties: $properties));
-			$seen       = [];
-			$order      = [];
+			$walk       = ['graph' => $graph, 'seen' => [], 'order' => []];
 			foreach (array_keys($graph) as $node) {
-				self::placeAfterDependencies(node: (string)$node, graph: $graph, seen: $seen, order: $order);
+				self::placeAfterDependencies(node: (string)$node, walk: $walk);
 			}
 
-			$this->orderBySchema[$key] = $order;
+			$this->orderBySchema[$key] = $walk['order'];
 		}
 
 		return $this->orderBySchema[$key];
@@ -306,24 +289,23 @@ class ComputedFieldHandler {
 	/**
 	 * Place a node after every node it depends on.
 	 *
-	 * @param string                       $node  The computed property.
-	 * @param array<string, array<string>> $graph Computed property => the computed properties it references.
-	 * @param array<string, true>          $seen  The nodes already placed or being placed.
-	 * @param array<int, string>           $order The order built so far.
+	 * @param string $node The computed property.
+	 * @param array  $walk The walk: `graph` (computed property => the computed properties it references),
+	 *                     `seen` (the nodes already placed or being placed) and `order` (the order built so far).
 	 *
 	 * @return void
 	 */
-	private static function placeAfterDependencies(string $node, array $graph, array &$seen, array &$order): void {
-		if (isset($seen[$node]) === true) {
+	private static function placeAfterDependencies(string $node, array &$walk): void {
+		if (isset($walk['seen'][$node]) === true) {
 			return;
 		}
 
-		$seen[$node] = true;
-		foreach ($graph[$node] ?? [] as $dependency) {
-			self::placeAfterDependencies(node: $dependency, graph: $graph, seen: $seen, order: $order);
+		$walk['seen'][$node] = true;
+		foreach ($walk['graph'][$node] ?? [] as $dependency) {
+			self::placeAfterDependencies(node: $dependency, walk: $walk);
 		}
 
-		$order[] = $node;
+		$walk['order'][] = $node;
 	}//end placeAfterDependencies()
 
 	/**
@@ -469,7 +451,7 @@ class ComputedFieldHandler {
 	private function evaluateExpression(ComputedExpression $computed, array $data): mixed {
 		try {
 			// Build the Twig context: object data + resolved cross-references.
-			$context = $this->buildTwigContext(data: $data, schema: $computed->schema);
+			$context = $this->buildTwigContext(data: $data, computed: $computed);
 			$result = $this->render(computed: $computed, context: $context);
 
 			// Attempt to cast numeric results to their appropriate types.
@@ -521,21 +503,27 @@ class ComputedFieldHandler {
 	 *
 	 * References are resolved one level deep: a referenced object's own references are not followed.
 	 *
-	 * @param array $data The object data.
-	 * @param Schema $schema The schema for identifying reference properties.
+	 * Arrays of references are resolved into `_ref_list` only for an expression that reads
+	 * `_ref_list`: each item is one lookup, so an expression that does not aggregate never pays
+	 * for the related objects (a read-time field is evaluated for every object of a listing).
+	 *
+	 * @param array              $data     The object data.
+	 * @param ComputedExpression $computed The expression and the schema for identifying reference properties.
 	 *
 	 * @return array The Twig context with data and resolved references.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function buildTwigContext(array $data, Schema $schema): array {
-		$context = $data;
-		$refs = $this->resolveReferences(data: $data, schema: $schema);
-		if (empty($refs) === false) {
-			$context['_ref'] = $refs;
+	private function buildTwigContext(array $data, ComputedExpression $computed): array {
+		$schema = $computed->schema;
+		$lists  = [];
+		if (str_contains($computed->expression, '_ref_list') === true) {
+			$shape = new ReferenceShape(lookup: $this->referencedData(...));
+			$lists = $shape->referenceLists(data: $data, properties: $schema->getProperties());
 		}
 
-		return $context;
+		// An empty `_ref` or `_ref_list` is left out of the context.
+		return array_merge($data, array_filter(['_ref' => $this->resolveReferences(data: $data, schema: $schema), '_ref_list' => $lists]));
 	}//end buildTwigContext()
 
 	/**
@@ -554,25 +542,13 @@ class ComputedFieldHandler {
 	private function resolveReferences(array $data, Schema $schema): array {
 		$refs = [];
 		foreach ($schema->getProperties() as $propertyName => $property) {
-			if ($this->isReferenceProperty(property: $property) === true) {
+			if ($this->shape->isReference(property: $property) === true) {
 				$refs[$propertyName] = $this->referencedData(propertyName: $propertyName, refValue: $data[$propertyName] ?? null);
 			}
 		}
 
 		return $refs;
 	}//end resolveReferences()
-
-	/**
-	 * Whether a property is a reference: it has a `$ref`, or is a string with format 'uuid'.
-	 *
-	 * @param mixed $property The property definition.
-	 *
-	 * @return bool
-	 */
-	private function isReferenceProperty(mixed $property): bool {
-		return isset($property['$ref']) === true
-			|| (($property['type'] ?? '') === 'string' && ($property['format'] ?? '') === 'uuid');
-	}//end isReferenceProperty()
 
 	/**
 	 * The data of the object a reference value names; [] for a value that is no non-blank string or names
@@ -721,7 +697,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<int, array<int, string>> Detected cycles.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-only-dependency-graph-construction
 	 */
 	public function detectCircularDependencies(Schema $schema): array {
 		$properties = $schema->getProperties();
@@ -742,7 +718,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<string, true> The computed property names, as keys.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-only-dependency-graph-construction
 	 */
 	private function computedNames(array $properties): array {
 		$computedNames = [];
@@ -763,7 +739,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<string, array<string>> Computed property => the computed properties it references.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-only-dependency-graph-construction
 	 */
 	private function dependencyGraph(array $properties, array $computedNames): array {
 		$graph = [];
@@ -788,7 +764,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<int, string> The referenced computed properties, in first-reference order.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-only-dependency-graph-construction
 	 */
 	private function computedEdges(mixed $expression, array $computedNames): array {
 		if (is_string($expression) === false || $expression === '') {
@@ -819,7 +795,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<int, string> Distinct top-level identifiers.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-static-identifier-extraction-from-twig-expression-source
 	 */
 	private function extractTwigVariables(string $expression): array {
 		$body = $this->twigCodeBodies(expression: $expression);
@@ -845,13 +821,13 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<string, true> The identifiers, as keys, in first-seen order.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-static-identifier-extraction-from-twig-expression-source
 	 */
 	private function twigIdentifiers(string $body): array {
 		$identifiers = [];
 		if (preg_match_all('/(?<![\\w.])([A-Za-z_][A-Za-z0-9_]*)/', $body, $matches) > 0) {
 			foreach ($matches[1] as $name) {
-				if (in_array($name, self::TWIG_RESERVED_WORDS, true) === false) {
+				if (in_array($name, NameList::read(file: self::TWIG_RESERVED_WORDS_FILE), true) === false) {
 					$identifiers[$name] = true;
 				}
 			}

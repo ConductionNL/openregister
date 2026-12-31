@@ -40,7 +40,9 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\SchemaDeletionService;
+use OCA\OpenRegister\Service\SchemaDefinitionMappers;
 use OCA\OpenRegister\Service\SchemaDeletionStores;
+use OCA\OpenRegister\Service\SchemaObjectPorts;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -111,9 +113,9 @@ class SchemaDeletionServiceTest extends TestCase {
 		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->service = new SchemaDeletionService(
+		$this->service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
-			new SchemaDeletionStores(tables: $this->magicMapper, reader: $this->magicMapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, auditTrailMapper: $this->auditTrailMapper),
+			new SchemaDeletionStores(objects: new SchemaObjectPorts(tables: $this->magicMapper, reader: $this->magicMapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess()), definitions: new SchemaDefinitionMappers(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper), auditTrailMapper: $this->auditTrailMapper),
 			$this->logger
 		);
 
@@ -277,16 +279,42 @@ class SchemaDeletionServiceTest extends TestCase {
 			->method('delete')
 			->willThrowException(new RuntimeException('schema delete blew up'));
 
-		$this->db->expects($this->once())->method('beginTransaction');
-		$this->db->expects($this->once())->method('rollBack');
+		$order = [];
+		$this->db->expects($this->once())->method('beginTransaction')->willReturnCallback(
+			function () use (&$order): bool {
+				$order[] = 'begin';
+				return true;
+			}
+		);
+		$this->db->expects($this->once())->method('rollBack')->willReturnCallback(
+			function () use (&$order): bool {
+				$order[] = 'rollback';
+				return true;
+			}
+		);
 		$this->db->expects($this->never())->method('commit');
+
+		// The audit entry is written, and it is written inside the transaction that rolls back.
+		$this->auditTrailMapper
+			->expects($this->once())
+			->method('writeObjectEvent')
+			->willReturnCallback(AuditTrailEvents::positional(
+				function () use (&$order): void {
+					$order[] = 'audit';
+				}
+			));
 
 		// Nothing is reclaimed: the data is still there, so the table must survive.
 		$this->magicMapper->expects($this->never())->method('dropTable');
 
-		$this->expectException(RuntimeException::class);
+		try {
+			$this->service->cascadeDeleteSchema($this->schema);
+			$this->fail('The failed schema delete was swallowed.');
+		} catch (RuntimeException) {
+			// Expected: the failure surfaces after the rollback.
+		}
 
-		$this->service->cascadeDeleteSchema($this->schema);
+		$this->assertSame(['begin', 'audit', 'rollback'], $order, 'the audit entry lives and dies with the transaction');
 
 	}//end testPhaseOneFailureRollsEverythingBack()
 

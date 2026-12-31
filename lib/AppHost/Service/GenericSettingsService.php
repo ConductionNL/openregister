@@ -60,7 +60,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass Consumed by leaf apps via Bootstrap registration.
  *
- * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
+ * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
  */
 class GenericSettingsService extends AppHostSettingsService {
 	/**
@@ -92,15 +92,12 @@ class GenericSettingsService extends AppHostSettingsService {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `loadConfiguration(bool $force)` is
 	 * the ONE canonical import signature mandated by ADR-066 (no `loadConfigurationForced` drift).
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 *   — Requirement: Generic settings surface (Scenario: Foundation missing is explicit)
 	 */
 	#[\Override]
 	public function loadConfiguration(bool $force = false): array {
-		if ($this->isOpenRegisterAvailable() === false) {
-			throw $this->foundationUnavailable();
-		}
-
+		$this->requireFoundation();
 		$configurationService = $this->configurationService();
 
 		[$data, $version] = $this->resolveRegisterConfiguration();
@@ -120,6 +117,19 @@ class GenericSettingsService extends AppHostSettingsService {
 
 		return $this->registerImportSucceeded(result: $result);
 	}//end loadConfiguration()
+
+	/**
+	 * Refuse when OpenRegister, the foundation the import runs on, is not available.
+	 *
+	 * @return void
+	 *
+	 * @throws FoundationUnavailableException When it is not.
+	 */
+	private function requireFoundation(): void {
+		if ($this->isOpenRegisterAvailable() === false) {
+			throw $this->foundationUnavailable();
+		}
+	}//end requireFoundation()
 
 	/**
 	 * Log, and build, the refusal for a missing OpenRegister.

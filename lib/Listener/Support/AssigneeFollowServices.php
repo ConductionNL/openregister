@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
-use OCA\OpenRegister\Service\Schemas\SemanticRoleHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
 use OCP\IUserManager;
 
 /**

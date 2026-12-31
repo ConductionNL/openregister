@@ -1,4 +1,4 @@
-/**
+/*!
  * OpenRegister v2 component registry (ADR-036).
  *
  * Kind-tagged map passed as the `registry` prop to CnAppRoot. CnPageRenderer
@@ -90,7 +90,6 @@ export default {
 	SearchTrailIndex: page(() => import('./views/logs/SearchTrailIndex.vue')),
 	WebhooksIndex: page(() => import('./views/webhooks/WebhooksIndex.vue')),
 	ConsumersIndex: page(() => import('./views/consumers/ConsumersIndex.vue')),
-	FlowDetailSidebar: page(() => import('./views/flows/FlowDetailSidebar.vue')),
 	WebhookLogsIndex: page(() => import('./views/webhooks/WebhookLogsIndex.vue')),
 	AgentsIndex: page(() => import('./views/agents/AgentsIndex.vue')),
 	EndpointsIndex: page(() => import('./views/Endpoint/EndpointsIndex.vue')),
@@ -104,7 +103,6 @@ export default {
 	FeaturesRoadmapIndex: page(
 		() => import('./views/roadmap/FeaturesRoadmapIndex.vue'),
 	),
-	IntegrationsView: page(() => import('./views/integration/IntegrationsView.vue')),
 	QualityIndex: page(() => import('./views/quality/QualityIndex.vue')),
 	DuplicatesIndex: page(() => import('./views/quality/DuplicatesIndex.vue')),
 	MasterEntitiesIndex: page(

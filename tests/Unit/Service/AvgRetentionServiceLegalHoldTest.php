@@ -26,8 +26,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\AvgRetentionObjects;
 use OCA\OpenRegister\Service\AvgRetentionService;
@@ -100,12 +100,12 @@ class AvgRetentionServiceLegalHoldTest extends TestCase {
 		);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setUuid('activity-1');
 		$activity->setName('Klachtafhandeling');
 		$activity->setRetentionPeriod('P1Y');
 
-		$activityMapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activityMapper = $this->createMock(ProcessingActivityMapper::class);
 		$activityMapper->method('findAll')->willReturn([$activity]);
 
 		$candidate = new ObjectEntity();

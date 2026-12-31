@@ -10,14 +10,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Service\MassValidationRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\MassValidationRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationOutcome::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationLog::class)]
 class MassValidationRunTest extends TestCase {
 
 	/**

@@ -80,6 +80,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -88,14 +89,13 @@ use Psr\Log\LoggerInterface;
 /**
  * Integration tests for additional controllers (batch 2)
  *
- * @group DB
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.TooManyFields)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
+#[Group('DB')]
 class ControllersIntegrationTest2 extends TestCase {
 
 	/**
@@ -1850,7 +1850,7 @@ class ControllersIntegrationTest2 extends TestCase {
 			\OC::$server->get(IUserSession::class),
 			// phpcs:ignore CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- this helper wires the real container services, as every argument above does.
 			\OC::$server->get(IGroupManager::class),
-			$this->createMock(originalClassName: \OCA\OpenRegister\Service\OrganisationUsageService::class)
+			$this->createMock(type: \OCA\OpenRegister\Service\OrganisationUsageService::class)
 		);
 	}//end buildOrganisationController()
 
@@ -1989,7 +1989,7 @@ class ControllersIntegrationTest2 extends TestCase {
 			\OC::$server->get(VectorizationService::class),
 			$this->logger,
 			new \OCA\OpenRegister\Service\Connection\ConnectionReporter(
-				eventDispatcher: $this->createMock(originalClassName: \OCP\EventDispatcher\IEventDispatcher::class),
+				eventDispatcher: $this->createMock(type: \OCP\EventDispatcher\IEventDispatcher::class),
 				logger: $this->logger
 			)
 		);
@@ -2022,10 +2022,10 @@ class ControllersIntegrationTest2 extends TestCase {
 			$this->request,
 			$this->appConfig,
 			\OC::$server->get(SettingsService::class),
-			$this->createMock(originalClassName: \OCP\Http\Client\IClientService::class),
+			$this->createMock(type: \OCP\Http\Client\IClientService::class),
 			$this->logger,
 			new \OCA\OpenRegister\Service\Connection\ConnectionReporter(
-				eventDispatcher: $this->createMock(originalClassName: \OCP\EventDispatcher\IEventDispatcher::class),
+				eventDispatcher: $this->createMock(type: \OCP\EventDispatcher\IEventDispatcher::class),
 				logger: $this->logger
 			)
 		);

@@ -35,13 +35,8 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode;
-use OCA\OpenRegister\Service\WriteCause;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -65,11 +60,18 @@ class FlowLocator implements FlowLocatorInterface {
 	private array $flowMemo = [];
 
 	/**
-	 * The object service, resolved on the first object lookup.
+	 * Loads the object a run is about, resolving the object service on first use.
 	 *
-	 * @var ObjectOperationsInterface|null
+	 * @var FlowSubjectLookup
 	 */
-	private ?ObjectOperationsInterface $objectService = null;
+	private readonly FlowSubjectLookup $subjects;
+
+	/**
+	 * Reads a scheduled flow into the scheduler's candidate shape.
+	 *
+	 * @var FlowScheduleCandidate
+	 */
+	private readonly FlowScheduleCandidate $schedules;
 
 	/**
 	 * Constructor.
@@ -90,19 +92,9 @@ class FlowLocator implements FlowLocatorInterface {
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
-
+		$this->subjects  = new FlowSubjectLookup(container: $this->container);
+		$this->schedules = new FlowScheduleCandidate();
 	}//end __construct()
-
-	/**
-	 * The object service that loads the object a run is about.
-	 *
-	 * @return ObjectOperationsInterface The object service.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function objects(): ObjectOperationsInterface {
-		return $this->objectService ??= $this->container->get(ObjectOperationsInterface::class);
-	}//end objects()
 
 	/**
 	 * Load a flow document by its id.
@@ -139,10 +131,10 @@ class FlowLocator implements FlowLocatorInterface {
 	 *
 	 * @return string|null The uuid, or null when no single flow answers to it.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	public function resolveFlowReference(string $reference, ?string $fromFlowId): ?string {
-		return (new FlowReferences(mapper: $this->stores->mapper))->resolveFrom(reference: $reference, fromFlowId: $fromFlowId);
+		return $this->stores->references()->resolveFrom(reference: $reference, fromFlowId: $fromFlowId);
 	}//end resolveFlowReference()
 
 	/**
@@ -200,43 +192,14 @@ class FlowLocator implements FlowLocatorInterface {
 	 * @return object|null The subject, or null when it cannot be found.
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function resolveObject(ObjectRef $ref): ?object {
 		if ($ref->id === '' || $ref->register === '' || $ref->schema === '') {
 			return null;
 		}
 
-		$object = $this->findSubject(ref: $ref);
-		if (($object instanceof ObjectEntity) === true) {
-			return $object;
-		}
-
-		return null;
+		return $this->subjects->find(ref: $ref);
 	}//end resolveObject()
-
-	/**
-	 * Find the subject with RBAC and multitenancy off (see resolveObject()), or null on failure.
-	 *
-	 * @param ObjectRef $ref The subject's register, schema and uuid.
-	 *
-	 * @return mixed What the object service returned, or null when it threw.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function findSubject(ObjectRef $ref): mixed {
-		try {
-			return (new WriteCause())->asLookup(fn () => $this->objects()->find(
-				id: $ref->id,
-				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
-				_rbac: false,
-				_multitenancy: false
-			));
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end findSubject()
 
 	/**
 	 * The ids of the flows an event fired on one register and schema should start.
@@ -549,7 +512,7 @@ class FlowLocator implements FlowLocatorInterface {
 				continue;
 			}
 
-			$candidates[] = $this->scheduleCandidate(flow: $flow);
+			$candidates[] = $this->schedules->of(flow: $flow);
 		}
 
 		return $candidates;
@@ -588,88 +551,4 @@ class FlowLocator implements FlowLocatorInterface {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $flow->getUuid()]
 		);
 	}//end warnNotDispatched()
-
-	/**
-	 * The scheduler's view of one dispatchable flow.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return array{id: string, enabled: bool, trigger: string, cron: string, owner: string|null, since: string, timezone: string} The candidate.
-	 */
-	private function scheduleCandidate(Flow $flow): array {
-		return [
-			'id' => (string)$flow->getUuid(),
-			'enabled' => (bool)$flow->getEnabled(),
-			'trigger' => (string)($flow->getTrigger() ?? ''),
-			'cron' => (string)($flow->getCron() ?? ''),
-			'owner' => $flow->getOwner(),
-			'since' => $this->savedAt(flow: $flow),
-			'timezone' => $this->scheduleTimezoneOf(flow: $flow),
-		];
-	}//end scheduleCandidate()
-
-	/**
-	 * The timezone the flow's schedule trigger reads its cron in, or ''.
-	 *
-	 * Read from the first schedule trigger node that names one. The cron
-	 * itself is the flow's `cron` column; the timezone has no column and
-	 * lives only in the node's config.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return string The timezone identifier, or '' for the server's timezone.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
-	 */
-	private function scheduleTimezoneOf(Flow $flow): string {
-		$nodes = $flow->getNodes();
-		if (is_array($nodes) === false) {
-			return '';
-		}
-
-		foreach ($nodes as $node) {
-			$timezone = $this->scheduleNodeTimezone(node: $node);
-			if ($timezone !== '') {
-				return $timezone;
-			}
-		}
-
-		return '';
-	}//end scheduleTimezoneOf()
-
-	/**
-	 * The timezone one node names, when it is a schedule trigger node, or ''.
-	 *
-	 * @param mixed $node One entry of the flow's nodes.
-	 *
-	 * @return string The trimmed timezone identifier, or ''.
-	 */
-	private function scheduleNodeTimezone(mixed $node): string {
-		if (is_array($node) === false || (string)($node['type'] ?? '') !== 'openregister.trigger-schedule') {
-			return '';
-		}
-
-		$config = $node['config'] ?? [];
-		if (is_array($config) === false) {
-			return '';
-		}
-
-		return trim((string)($config[TriggerScheduleNode::CONFIG_TIMEZONE] ?? ''));
-	}//end scheduleNodeTimezone()
-
-	/**
-	 * When a flow was last saved, as an ATOM timestamp, or the empty string.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return string The timestamp.
-	 */
-	private function savedAt(Flow $flow): string {
-		$saved = ($flow->getUpdated() ?? $flow->getCreated());
-		if ($saved === null) {
-			return '';
-		}
-
-		return $saved->format(DATE_ATOM);
-	}//end savedAt()
 }//end class

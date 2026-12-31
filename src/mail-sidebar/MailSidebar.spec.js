@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of the client-side mail sidebar shell.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import { ref } from 'vue'
@@ -145,6 +146,10 @@ describe('MailSidebar', () => {
 		axios.get.mockRejectedValue(new Error('down'))
 		const wrapper = await mountSidebar()
 		expect(wrapper.find('.or-mail-panel__subject').exists()).toBe(false)
+		expect(wrapper.find('.or-mail-panel__caption').text()).toBe('Connections')
+		expect(wrapper.findComponent({ name: 'ActionsTab' }).exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'ObjectsTab' }).exists()).toBe(true)
+		expect(wrapper.find('.or-mail-panel__found-toggle').exists()).toBe(true)
 	})
 
 	it('asks for no subject while no email is open', async () => {

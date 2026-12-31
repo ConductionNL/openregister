@@ -27,29 +27,25 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Audit\ObjectTrailReader;
 use OCA\OpenRegister\Service\Rbac\ObjectAccessHistory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Malformed changes, unreadable moments and undated entries never produce an "as of" answer.
  *
  * Every timestamp carries an explicit UTC offset, so nothing depends on the server timezone.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectAccessHistory
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\HoldersRun
- * @uses \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses \OCA\OpenRegister\Service\Rbac\RuleOrigin
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\HoldersRun
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
- * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HoldersRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectTrailReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectAccessHistoryEdgeTest extends TestCase {
 
 	/**

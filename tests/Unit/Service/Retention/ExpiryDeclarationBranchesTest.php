@@ -27,16 +27,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Retention;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Retention\ExpiryDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An empty action field, a schema without configuration, a non-string action
  * value, the fault messages of names that are no property, and a null expiry.
- *
- * @covers \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ExpiryDeclarationBranchesTest extends TestCase {
 
 	/**

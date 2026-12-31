@@ -60,11 +60,14 @@ class PdfReportWriterTest extends TestCase {
 		$this->assertTrue($zip->open($file));
 		$content = (string) $zip->getFromName('content.xml');
 		$styles = (string) $zip->getFromName('styles.xml');
+		$meta = (string) $zip->getFromName('meta.xml');
 		$zip->close();
 		unlink($file);
 
 		$this->assertStringContainsString('Open zaken', $content);
-		$this->assertStringContainsString('style:print-orientation="portrait"', $styles);
+		$this->assertStringContainsString('fo:page-width="21cm" fo:page-height="29.7cm" style:print-orientation="portrait"', $styles);
+		// The dashboard title is the document title.
+		$this->assertStringContainsString('<dc:title>Kwartaal</dc:title>', $meta);
 	}//end testConvertsTheReportAsOdt()
 
 	/**

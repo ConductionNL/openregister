@@ -135,7 +135,25 @@ class FileFormattingHandlerTest extends TestCase {
 		$this->assertSame('exclusive', $result['lock']['scope']);
 		$this->assertSame('alice', $result['lock']['owner']);
 		$this->assertNull($result['lock']['expiresAt']);
+		$this->assertSame((new DateTime())->setTimestamp(1700000000)->format('c'), $result['lock']['createdAt']);
 	}//end testFormatFileAuthenticatedWithUserLockReturnsLockEnvelope()
+
+	public function testAFileLockedByATokenReportsTheTokenType(): void {
+		$this->mockAuthenticatedUser();
+		$this->lockManager->method('isLockProviderAvailable')->willReturn(true);
+
+		$lock = $this->createMock(ILock::class);
+		$lock->method('getType')->willReturn(ILock::TYPE_TOKEN);
+		$lock->method('getScope')->willReturn(ILock::LOCK_EXCLUSIVE);
+		$lock->method('getOwner')->willReturn('webdav');
+		$lock->method('getCreatedAt')->willReturn(1700000000);
+		$lock->method('getTimeout')->willReturn(0);
+		$this->lockManager->method('getLocks')->with(42)->willReturn([$lock]);
+
+		$result = $this->handler->formatFile(file: $this->makeFileNode());
+
+		$this->assertSame('token', $result['lock']['type']);
+	}//end testAFileLockedByATokenReportsTheTokenType()
 
 	public function testFormatFileAuthenticatedAppLockWithTimeoutComputesExpiresAt(): void {
 		$this->mockAuthenticatedUser();

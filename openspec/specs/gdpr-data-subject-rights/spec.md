@@ -24,6 +24,7 @@ Dutch-specific field (no BSN, no AP complaint reference, no FG/DPO naming).
 - **WHEN** a request is created with a `subjectId`, a `type` of `access`, and a `receivedAt`
 - **THEN** its `status` MUST be `received`
 - **AND** its `dueAt` MUST equal `receivedAt` plus one month
+- @e2e exclude covered by tests/Unit/Settings/DsarDeadlineTrackingCalculationsTest.php::testANewDataSubjectRequestStartsInTheReceivedState and tests/Unit/Controller/DsarCaseControllerActionsTest.php::testCreateStampsTheBaseDeadlineOneMonthAfterReceipt (phpunit)
 
 #### Scenario: The lifecycle annotation governs allowed status transitions
 - **GIVEN** a `dataSubjectRequest` in status `received`
@@ -64,6 +65,7 @@ be deterministic and unit-testable without a database or Nextcloud runtime.
 - **WHEN** overdue status is evaluated
 - **THEN** it MUST report overdue
 - **AND** a request whose due date is in the future MUST report not-overdue
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Gdpr\DataSubjectDeadlineTest::testIsOverdueWhenReferenceIsPastDeadline and phpunit:Service\Gdpr\DataSubjectDeadlineTest::testIsNotOverdueWhenDeadlineInFuture
 
 ### Requirement: Consumable RBAC + tenant scoped data-subject-request service
 OpenRegister SHALL expose a `DataSubjectRequestService` that any app can resolve
@@ -215,6 +217,7 @@ archival outcome, so the two cannot treat the same property differently.
 - **GIVEN** an archival anonymisation request naming properties outside the profile
 - **WHEN** it runs
 - **THEN** only the profile's properties are treated
+- @e2e exclude archival planning with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\AnonymisationProfileDrivesTest::testOnlyTheProfilesPropertiesAreTreated (a property list riding in the payload and the annotation is ignored, only the profile's naam and postcode change; seen red with the service removing the properties the request named)
 
 ### Requirement: The trail keeps the act and loses the values (REQ-AAO-006)
 
@@ -305,6 +308,7 @@ A draft holds half-filled form input, and its creation listeners are held until 
 - **GIVEN** a schema that declares `learnerId` as a subject id field, and a draft enrolment whose `learnerId` is the subject
 - **WHEN** the handler requests the subject's data
 - **THEN** the declared-field search asks for drafts too and the draft enrolment is among the hits
+- @e2e exclude discovery runs in PHP and over the API, no screen of its own; asserted by phpunit:Service\Gdpr\DataSubjectRequestServiceDeclaredFieldsTest::testADraftEnrolmentKeyedOnTheSubjectIsFound
 
 ### Requirement: A data-subject request also finds the subject in drafts
 
@@ -322,12 +326,14 @@ The entity index is filled by the detector when an object is created or updated,
 - **GIVEN** drafts named `Janssen` and `Jan de Vries`
 - **WHEN** the handler requests `jan` in `exact` mode
 - **THEN** only `Jan de Vries` is returned; in `ilike` mode both are
+- @e2e exclude discovery runs in PHP and over the API, no screen of its own; asserted by phpunit:Service\Gdpr\Subject\SubjectDraftTextIndexTest::testExactIsAWholeWordAndIlikeASubstring
 
 #### Scenario: a published record that mentions the subject is not a draft hit
 
 - **GIVEN** a published object whose free-text `note` mentions the subject, and no index entry for it
 - **WHEN** the handler previews an erasure for that subject
 - **THEN** the draft pass does not read that object and it is not among the hits, so a whole-object erasure does not destroy it
+- @e2e exclude discovery runs in PHP and over the API, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Gdpr\Subject\SubjectDraftTextIndexTest::testTheSearchAsksTheLensForDraftsAlone (every table search asks the list lens for drafts alone, so a published row is never read or text-scanned; seen red with the `_drafts` filter dropped from the search)
 
 ### Requirement: A removed draft leaves no values in the audit trail
 
@@ -339,3 +345,28 @@ A draft is removed for good and no tombstone of unsent input is kept (form-desti
 - **WHEN** the draft is removed
 - **THEN** both entries carry the redaction marker for `phone` and `name`, an `archival.anonymise` entry names the remover, and the chain is re-sealed
 - @e2e exclude {audit chain internals; pinned by DraftTrailRedactionTest::testEveryValueOfEveryEntryIsRedactedAndTheActNamesTheUser}
+
+### Requirement: A carried-out erasure is announced to the apps
+
+When an erasure request that is not a dry run has been carried out through the erase endpoint, the system SHALL dispatch `DataSubjectErasedEvent` with the trimmed subject, the type filter, the erase mode and the erasure summary, so that an app that keeps personal data outside OpenRegister can erase the same subject. A dry run, and a request whose subject is empty after trimming, SHALL dispatch nothing (openregister#20891).
+
+#### Scenario: A carried-out erasure is announced
+
+- **GIVEN** a data-subject erasure request that is not a dry run
+- **WHEN** the erase endpoint has carried it out
+- **THEN** a `DataSubjectErasedEvent` is dispatched with the subject, the type filter, the erase mode and the summary
+- @e2e exclude covered by DataSubjectRequestControllerRectifyEraseTest::testARealEraseDispatchesTheErasedEventWithTheSummary (phpunit)
+
+#### Scenario: A dry run announces nothing
+
+- **GIVEN** a dry-run erasure request
+- **WHEN** it is answered
+- **THEN** no event is dispatched
+- @e2e exclude covered by DataSubjectRequestControllerRectifyEraseTest::testADryRunEraseDispatchesNoEvent (phpunit)
+
+#### Scenario: A blank subject announces nothing
+
+- **GIVEN** an erasure request whose subject is only whitespace
+- **WHEN** it reaches the erase endpoint
+- **THEN** it is refused as a missing subject, nothing is erased and no event is dispatched
+- @e2e exclude covered by DataSubjectRequestControllerRectifyEraseTest::testEraseRejectsAWhitespaceSubjectWith422AndAnnouncesNothing (phpunit)

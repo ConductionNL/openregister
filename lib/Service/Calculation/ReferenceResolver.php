@@ -59,7 +59,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-1
+ * @spec openspec/specs/computed-fields/spec.md
  */
 class ReferenceResolver implements ReferenceResolverInterface {
 
@@ -73,7 +73,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function __construct(
@@ -97,7 +97,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 *
 	 * @return array<string, mixed> Map of reference name to resolved data (or null).
 	 *
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	#[\Override]
@@ -145,7 +145,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 *
 	 * @return array{data: array<string, mixed>|null, unresolved: bool} Resolved data, and whether it failed to resolve.
 	 *
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-3
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function resolveOne(ReferringObject $referrer, array $spec): array {
 		$query = $this->queryFor(referrer: $referrer, spec: $spec);
@@ -234,8 +234,10 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 *
 	 * @return array{entity: ObjectEntity|null, attempted: bool} The admitted object; attempted, since a key was set.
 	 *
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-3
+	 * The read is not a user-facing read, so it writes no `read` audit entry.
+	 *
 	 * @spec openspec/specs/computed-fields/spec.md
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/audit-trail-immutable/spec.md#requirement-a-read-made-to-compute-a-value-is-not-a-user-facing-read
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
@@ -245,7 +247,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 		// boundary is enforced by the guard below instead of by the session.
 		$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $id,
-			options: new ObjectFindOptions(register: $query->register, schema: $query->schema),
+			options: new ObjectFindOptions(register: $query->register, schema: $query->schema, audit: false),
 			_rbac: false,
 			_multitenancy: false
 		));
@@ -294,7 +296,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 *
 	 * @return array{entity: ObjectEntity|null, attempted: bool} The most-relevant admitted row, and whether rows matched.
 	 *
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-3
+	 * @spec openspec/specs/computed-fields/spec.md
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function resolveLookup(ReferenceQuery $query, array $spec): array {
@@ -396,7 +398,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 *
 	 * @return array<string, mixed> The entity's data, including `@self` metadata.
 	 *
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-3
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function entityToPayload(ObjectEntity $entity): array {
 		$data = $entity->getObject();

@@ -1,0 +1,46 @@
+{
+  "change": "backend-en-catalogue-without-identities",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 16995,
+  "feature_branch": "feature/16995/backend-en-catalogue-without-identities",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Spec delta: i18n-backend-messages names `l10n/source/en.json` as the English key list and adds REQ-I18N-BE-004",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2.1 Drop the duplicate keys from the English backend catalogue (own commit)",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.2 Move the full key list to `l10n/source/en.json`; `scripts/l10n/backend-en.js` generates `l10n/en.json` without identities",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.3 Gate `test:l10n:backend-en` in package.json and code-quality.yml frontend-checks",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "2.4 Unit test of the generator (identity rule, check mode)",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "2.5 Catalogue PHPUnit tests read the English source",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "3.1 Live: rendered English refusals unchanged on a running instance (PR body)",
+      "status": "pending"
+    }
+  ]
+}

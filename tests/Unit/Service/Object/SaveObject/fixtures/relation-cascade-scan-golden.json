@@ -35,40 +35,6 @@
             "threw": "TypeError"
         }
     },
-    "update": {
-        "mixed": {
-            "id": null,
-            "a": "6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7",
-            "b": [
-                "21aab6e0-2177-4920-beb0-391492fed04b",
-                "6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7"
-            ],
-            "c": [
-                "6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7"
-            ]
-        },
-        "missing": {
-            "id": null,
-            "z": 1
-        },
-        "noRelations": {
-            "id": null,
-            "a": "plain"
-        },
-        "unresolvable": {
-            "id": null,
-            "a": "404",
-            "b": "x/objects/a/objects/21aab6e0-2177-4920-beb0-391492fed04b"
-        },
-        "nonStringTarget": {
-            "id": null,
-            "a": 12
-        },
-        "nullIntermediate": {
-            "id": null,
-            "c": null
-        }
-    },
     "cascade": {
         "cascade": {
             "children": [

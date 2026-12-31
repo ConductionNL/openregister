@@ -26,13 +26,13 @@ use OCA\OpenRegister\Db\Flow\FlowTriggerSet;
 use OCA\OpenRegister\Db\FlowTriggerMapper;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowTriggerMapper
- * @uses \OCA\OpenRegister\Db\Flow\FlowTriggerSet
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowTriggerMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowTriggerSet::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 class FlowTriggerMapperTest extends TestCase {
 	use RecordsQueries;
 
@@ -103,6 +103,23 @@ class FlowTriggerMapperTest extends TestCase {
 		$this->assertSame(['f1', 'f2'], $this->mapper()->representedFlowUuids());
 		$this->assertSame(['selectDistinct(flow_uuid)', 'from(openregister_flow_triggers)', 'executeQuery'], $this->queries[0]);
 	}//end testRepresentedFlowUuidsListsEveryIndexedFlowOnce()
+
+	/**
+	 * The sweep deletes only trigger rows whose flow_uuid has no flow row, and reports how many it removed.
+	 *
+	 * @spec openspec/changes/flow-import-hygiene/specs/flow-import-hygiene/spec.md#scenario-live-flows-keep-their-rows
+	 */
+	public function testTheSweepDeletesOnlyRowsWhoseFlowIsGone(): void {
+		$this->statementResults = [88];
+
+		$this->assertSame(88, $this->mapper()->deleteOrphaned());
+
+		$delete = $this->queries[0];
+		$this->assertSame('delete(openregister_flow_triggers)', $delete[0]);
+		$this->assertStringContainsString('notIn(flow_uuid', $delete[1], 'only rows whose flow_uuid is not among the flows are deleted');
+		$this->assertSame(['select(uuid)', 'from(openregister_flows)'], $this->queries[1], 'the keep-list is the flows table');
+		$this->assertSame('executeStatement', end($delete));
+	}//end testTheSweepDeletesOnlyRowsWhoseFlowIsGone()
 
 	public function testReplaceForDeletesTheOldRowsThenInsertsOnePerTrigger(): void {
 		$this->statementResults = [5];

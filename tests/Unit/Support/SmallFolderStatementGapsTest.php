@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
-use OCA\OpenRegister\Support\FilterParams;
+use OCA\OpenRegister\Db\MagicMapper\ComparableFilterValue;
 use OCA\OpenRegister\Support\FleetApp\FleetAppProbe;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -52,17 +52,17 @@ interface SmallFolderIdentifiedSchema extends SchemaInterface {
 final class SmallFolderStatementGapsTest extends TestCase {
 
 	public function testANonBooleanValueOnANonBooleanPropertyIsReturnedAsItCame(): void {
-		self::assertSame('open', FilterParams::comparableValue(value: 'open', propertyType: 'string'));
-		self::assertSame(5, FilterParams::comparableValue(value: 5, propertyType: 'integer'));
-		self::assertNull(FilterParams::comparableValue(value: null, propertyType: 'string'));
+		self::assertSame('open', (new ComparableFilterValue())->of(value: 'open', propertyType: 'string'));
+		self::assertSame(5, (new ComparableFilterValue())->of(value: 5, propertyType: 'integer'));
+		self::assertNull((new ComparableFilterValue())->of(value: null, propertyType: 'string'));
 	}//end testANonBooleanValueOnANonBooleanPropertyIsReturnedAsItCame()
 
 	public function testANumberOnABooleanPropertyIsReturnedAsItCame(): void {
-		self::assertSame(1, FilterParams::comparableValue(value: 1, propertyType: 'boolean'));
-		self::assertSame(0.5, FilterParams::comparableValue(value: 0.5, propertyType: 'boolean'));
+		self::assertSame(1, (new ComparableFilterValue())->of(value: 1, propertyType: 'boolean'));
+		self::assertSame(0.5, (new ComparableFilterValue())->of(value: 0.5, propertyType: 'boolean'));
 		// The two forms beside it, so the passthrough is not the only rule left standing.
-		self::assertSame('0', FilterParams::comparableValue(value: false, propertyType: 'boolean'));
-		self::assertSame('1', FilterParams::comparableValue(value: 'TRUE', propertyType: 'boolean'));
+		self::assertSame('0', (new ComparableFilterValue())->of(value: false, propertyType: 'boolean'));
+		self::assertSame('1', (new ComparableFilterValue())->of(value: 'TRUE', propertyType: 'boolean'));
 	}//end testANumberOnABooleanPropertyIsReturnedAsItCame()
 
 	public function testAnAutoloaderThatThrowsSendsTheProbeToTheNextSpelling(): void {

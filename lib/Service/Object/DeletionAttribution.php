@@ -25,7 +25,6 @@
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Service\WritePhaseProbe;
-use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
@@ -68,20 +67,15 @@ final class DeletionAttribution {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function deletedMetadata(DeletionTarget $target): array {
-		$user = $this->userSession->getUser();
-		$userId = 'system';
-		if ($user !== null) {
-			$userId = $user->getUID();
-		}
-
+		$user               = $this->userSession->getUser();
 		$activeOrganisation = $this->activeOrganisationOrLog(user: $user);
 
 		(new WritePhaseProbe())->stamp('del.org');
 
-		$deletedAt = new DateTime();
+		$deletedAt = new DateTimeImmutable();
 		$deletionData = [
-			'deletedBy' => $userId,
-			'deletedAt' => $deletedAt->format(DateTime::ATOM),
+			'deletedBy' => ($user?->getUID() ?? 'system'),
+			'deletedAt' => $deletedAt->format(DATE_ATOM),
 			'objectId' => $target->object->getUuid(),
 			'organisation' => $activeOrganisation,
 		];
@@ -121,20 +115,20 @@ final class DeletionAttribution {
 	 * The stated recovery window of the delete, or nothing when no window service is wired.
 	 *
 	 * @param DeletionTarget $target    The object being deleted.
-	 * @param DateTime       $deletedAt The moment of the delete.
+	 * @param DateTimeImmutable $deletedAt The moment of the delete.
 	 *
 	 * @return array<string, mixed> The recovery window metadata.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
-	private function recoveryWindow(DeletionTarget $target, DateTime $deletedAt): array {
+	private function recoveryWindow(DeletionTarget $target, DateTimeImmutable $deletedAt): array {
 		if ($this->windowService === null) {
 			return [];
 		}
 
 		return $this->windowService->openWindow(
 			schema: $target->schema,
-			deletedAt: DateTimeImmutable::createFromMutable($deletedAt)
+			deletedAt: $deletedAt
 		);
 	}//end recoveryWindow()
 

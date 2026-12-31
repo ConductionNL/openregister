@@ -27,31 +27,32 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Q9 (Ruben): the check refuses from day one, no report mode. A broken form is unpublished (default) or the save refused, per the owning app.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormDependentsCheck
- * @covers \OCA\OpenRegister\Service\Form\FormDependent
- * @covers \OCA\OpenRegister\Event\FormDestinationDependentsEvent
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses \OCA\OpenRegister\Service\Form\FormFieldRules
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractSchemaEvent
- * @uses \OCA\OpenRegister\Service\Form\FormDependentsSignals
- * @uses \OCA\OpenRegister\Service\Form\FormDestination
- * @uses \OCA\OpenRegister\Service\Form\FormFinding
- * @uses \OCA\OpenRegister\Service\Form\FormUnpublishRun
- * @uses \OCA\OpenRegister\Service\Form\MappedField
- * @uses \OCA\OpenRegister\Service\Form\PublishedForm
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
- * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
- * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
- * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormDependentsCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormDependent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FormDestinationDependentsEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDependentsSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestination::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUnpublishRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\MappedField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\PublishedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ServerFilledProperty::class)]
 class FormDependentsCheckTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;
@@ -235,6 +236,26 @@ class FormDependentsCheckTest extends TestCase {
 		$this->assertSame('form_unpublished', $this->sent[0]['subject']);
 		$this->assertSame('Contact opnemen', $this->sent[0]['parameters']['formTitle']);
 	}//end testANewRequiredPropertyUnpublishesTheFormThatLacksIt()
+
+	/**
+	 * Spec scenario: both owning apps' forms are judged against the proposed definition, and only the one without `priority` gets `required-unmapped`.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-the-owning-apps-forms-are-judged-against-the-proposed-definition
+	 */
+	public function testTheOwningAppsFormsAreJudgedAgainstTheProposedDefinition(): void {
+		$assessment = $this->check->assess(schema: $this->ticketWithRequiredPriority());
+
+		$this->assertSame(['form-a'], array_column($assessment['affected'], 'id'), 'only the form that maps no priority is broken');
+		$codes = array_column($assessment['affected'][0]['findings'], 'code');
+		$this->assertContains('required-unmapped', $codes);
+
+		// The form that maps priority is judged too: against a proposal whose enum drops one of its options it is reported, without required-unmapped.
+		$narrowed = $this->ticketWithRequiredPriority();
+		$narrowed->setProperties(['title' => ['type' => 'string'], 'priority' => ['type' => 'string', 'enum' => ['low']]]);
+		$byId = array_column($this->check->assess(schema: $narrowed)['affected'], 'findings', 'id');
+		$this->assertArrayHasKey('form-b', $byId, 'the form that maps priority was judged against the proposed definition');
+		$this->assertNotContains('required-unmapped', array_column($byId['form-b'], 'code'));
+	}//end testTheOwningAppsFormsAreJudgedAgainstTheProposedDefinition()
 
 	/**
 	 * A form its owning app registered without an unpublish closure is not reported unpublished, and its author is not told so.

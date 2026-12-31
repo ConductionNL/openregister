@@ -17,6 +17,7 @@ use OCA\OpenRegister\Controller\FlowRunController;
 use OCA\OpenRegister\Db\FlowActivityWindow;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
+use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
 use OCA\OpenRegister\Db\FlowRunViewer;
 use OCA\OpenRegister\Db\Organisation;
@@ -184,6 +185,11 @@ class FlowRunControllerTest extends TestCase {
 		);
 	}//end params()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-live-runs-read-is-strictly-scoped-to-one-organisation
+	 */
 	public function testActiveWithNoResolvableOrganisationReturnsNothing(): void {
 		$this->params([]);
 		$this->activeOrganisation(null);
@@ -198,6 +204,11 @@ class FlowRunControllerTest extends TestCase {
 		$this->assertSame(0, $body['total']);
 	}//end testActiveWithNoResolvableOrganisationReturnsNothing()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-live-runs-read-is-strictly-scoped-to-one-organisation
+	 */
 	public function testActiveScopesToTheCallersOrganisation(): void {
 		$this->params([]);
 		$this->activeOrganisation('org-a');
@@ -387,6 +398,11 @@ class FlowRunControllerTest extends TestCase {
 		}
 	}//end testBothReadsShareOneRowShapeAndNeverCarryTheMarkingItemsOrLog()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-live-runs-read-returns-a-bounded-list-and-an-honest-total
+	 */
 	public function testActiveSummarisesEachRunWithItsFlowNameAndStep(): void {
 		$this->params(['limit' => 5]);
 		$this->activeOrganisation('org-a');
@@ -419,6 +435,12 @@ class FlowRunControllerTest extends TestCase {
 		$this->assertSame(42, $body['total']);
 	}//end testActiveSummarisesEachRunWithItsFlowNameAndStep()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-a-live-run-row-identifies-its-flow-by-name
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-a-live-run-row-says-where-the-run-currently-is
+	 */
 	public function testActiveFallsBackToTheFlowIdWhenTheFlowNoLongerResolves(): void {
 		$this->params([]);
 		$this->activeOrganisation('org-a');
@@ -439,6 +461,11 @@ class FlowRunControllerTest extends TestCase {
 		$this->assertNull($row['step']);
 	}//end testActiveFallsBackToTheFlowIdWhenTheFlowNoLongerResolves()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-live-runs-read-returns-a-bounded-list-and-an-honest-total
+	 */
 	public function testActiveCapsTheRequestedLimit(): void {
 		$this->params(['limit' => 5000]);
 		$this->activeOrganisation('org-a');
@@ -462,6 +489,8 @@ class FlowRunControllerTest extends TestCase {
 	 * scoped one that happens to match everything return the same rows.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-run-history-surface-is-unchanged
 	 */
 	public function testTheHistoryReadIsScopedToTheCaller(): void {
 		$this->params([]);
@@ -512,14 +541,16 @@ class FlowRunControllerTest extends TestCase {
 		$this->flowOwnership->method('idsOwnedByCaller')->willReturn(['flow-a']);
 
 		$this->mapper->expects($this->once())
-			->method('summarizeByFlow')
+			->method('countSinceByFlow')
 			->willReturnCallback(function (FlowActivityWindow $window, FlowRunViewer $viewer): array {
-				$this->assertSame(['flow-a', 'flow-b'], $window->flowIds);
+				[$flowIds, $since] = [$window->flowIds, $window->since];
+				$this->assertSame(['flow-a', 'flow-b'], $flowIds);
 				$this->assertSame('alice', $viewer->requesterUid);
 				$this->assertSame(['flow-a'], $viewer->ownedFlowIds);
-				$this->assertEqualsWithDelta((new \DateTime('-7 days'))->getTimestamp(), $window->since->getTimestamp(), 60);
-				return ['flow-a' => ['lastRun' => null, 'runsSince' => 3]];
+				$this->assertEqualsWithDelta((new \DateTime('-7 days'))->getTimestamp(), $since->getTimestamp(), 60);
+				return ['flow-a' => 3];
 			});
+		$this->mapper->method('latestRunsByFlow')->willReturn([]);
 
 		$data = $this->controller->summary()->getData();
 
@@ -541,14 +572,12 @@ class FlowRunControllerTest extends TestCase {
 
 		$seen = [];
 		$this->mapper->expects($this->exactly(2))
-			->method('summarizeByFlow')
+			->method('countSinceByFlow')
 			->willReturnCallback(function (FlowActivityWindow $window, FlowRunViewer $viewer) use (&$seen): array {
 				$seen[] = [$window->flowIds, $window->since->getTimestamp(), $viewer->requesterUid, $viewer->ownedFlowIds];
-				return [
-					'A' => ['lastRun' => '2026-12-07T09:00:00+00:00', 'runsSince' => 3],
-					'B' => ['lastRun' => null, 'runsSince' => 0],
-				];
+				return ['A' => 3];
 			});
+		$this->mapper->method('latestRunsByFlow')->willReturn([]);
 
 		$reader    = new \OCA\OpenRegister\Service\Flow\FlowRunSummaryReader(
 			$this->mapper,
@@ -583,7 +612,7 @@ class FlowRunControllerTest extends TestCase {
 			flowOwnership: $this->flowOwnership
 		);
 
-		$this->mapper->expects($this->never())->method('summarizeByFlow');
+		$this->mapper->expects($this->never())->method('countSinceByFlow');
 
 		$this->assertSame([], (array) $controller->summary()->getData()['results']);
 	}
@@ -591,7 +620,7 @@ class FlowRunControllerTest extends TestCase {
 	public function testAnUnreadableSinceIsRefusedOnTheSummaryAndTheHistory(): void {
 		$this->params(['since' => 'not-a-date', 'flowIds' => 'flow-a']);
 
-		$this->mapper->expects($this->never())->method('summarizeByFlow');
+		$this->mapper->expects($this->never())->method('countSinceByFlow');
 		$this->mapper->expects($this->never())->method('findAllRuns');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller->summary()->getStatus());
@@ -655,6 +684,39 @@ class FlowRunControllerTest extends TestCase {
 	}//end testACrossFlowListServesLightRowsWithAnOutcome()
 
 	/**
+	 * The list of every flow's runs serves light rows: no log and no context.
+	 *
+	 * A backfill's child runs each carry a whole issue in their log, so 25 whole
+	 * runs of the instance exhausted the memory limit and the list answered 500.
+	 *
+	 * @return void
+	 */
+	public function testTheListOfEveryFlowsRunsServesLightRows(): void {
+		$this->params(['limit' => '25', 'offset' => '0']);
+
+		$run = new FlowRun();
+		$run->setId(9);
+		$run->setUuid('run-child');
+		$run->setFlowId('flow-upsert');
+		$run->setStatus('completed');
+
+		$this->mapper->expects($this->once())
+			->method('findAllRuns')
+			->willReturnCallback(function (...$args) use ($run): array {
+				$this->assertSame(FlowRunMapper::LIGHT_COLUMNS, $args[0]->columns);
+				return [$run];
+			});
+		$this->mapper->method('outcomeOf')->willReturn('completed');
+
+		$rows = $this->controller->index()->getData()['results'];
+
+		$this->assertSame('completed', $rows[0]['outcome']);
+		foreach (['context', 'log'] as $heavy) {
+			$this->assertArrayNotHasKey($heavy, $rows[0]);
+		}
+	}//end testTheListOfEveryFlowsRunsServesLightRows()
+
+	/**
 	 * One flow's history keeps whole runs: its canvas reads their logs.
 	 *
 	 * @return void
@@ -680,6 +742,28 @@ class FlowRunControllerTest extends TestCase {
 		$this->assertSame([['transition' => 'end']], $rows[0]['log']);
 		$this->assertSame('completed', $rows[0]['outcome']);
 	}//end testOneFlowsHistoryKeepsWholeRuns()
+
+	/**
+	 * A parent run's uuid narrows the history to the runs it started, as light rows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+	 */
+	public function testAParentRunNarrowsTheHistoryToTheRunsItStarted(): void {
+		$this->params(['parentRunUuid' => 'parent-1']);
+
+		$this->mapper->expects($this->once())
+			->method('findAllRuns')
+			->willReturnCallback(function (...$args): array {
+				$this->assertSame('parent-1', $args[0]->filter->parentRunUuid);
+				$this->assertNull($args[0]->filter->flowId);
+				$this->assertSame(FlowRunMapperInterface::LIGHT_COLUMNS, $args[0]->columns);
+				return [];
+			});
+
+		$this->assertSame([], $this->controller->index()->getData()['results']);
+	}//end testAParentRunNarrowsTheHistoryToTheRunsItStarted()
 
 	/**
 	 * A `since` with a UTC offset is bound as the UTC instant it names.
@@ -712,13 +796,38 @@ class FlowRunControllerTest extends TestCase {
 		$this->flowOwnership->method('idsOwnedByCaller')->willReturn([]);
 
 		$this->mapper->expects($this->once())
-			->method('summarizeByFlow')
+			->method('countSinceByFlow')
 			->willReturnCallback(function (FlowActivityWindow $window): array {
 				$this->assertSame('2026-10-19 10:00:00', $window->since->format('Y-m-d H:i:s'));
 				return [];
 			});
 		$this->controller->summary();
 	}//end testTheSummaryBindsAnOffsetSinceAsUtc()
+
+	/**
+	 * A run read serves the first five items with the exact count; items=full serves every item; the stored run is untouched.
+	 *
+	 * @return void
+	 */
+	public function testARunIsReadAsASampleAndWholeOnDemand(): void {
+		$items = array_map(static fn (int $i): array => ['json' => ['n' => $i]], range(1, 10000));
+		$run = new FlowRun();
+		$run->setUuid('run-1');
+		$run->setFlowId('flow-1');
+		$run->setStatus(FlowRun::STATUS_COMPLETED);
+		$run->setItems($items);
+		$this->mapper->method('findByUuidVisibleTo')->willReturn($run);
+
+		$sampled = $this->controller->show('run-1')->getData();
+		$this->assertSame(array_slice($items, 0, 5), $sampled['items']);
+		$this->assertSame(10000, $sampled['itemCount']);
+		$this->assertTrue($sampled['itemsTruncated']);
+
+		$full = $this->controller->show('run-1', 'full')->getData();
+		$this->assertCount(10000, $full['items']);
+		$this->assertCount(10000, $run->getItems(), 'the stored run is unchanged');
+	}//end testARunIsReadAsASampleAndWholeOnDemand()
+
 
 	public function testResumeSignalsTheSuspendedRunWithTheRequestBody(): void {
 		$run = new FlowRun();

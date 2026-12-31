@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 298;
+	private const LISTENER_COUNT = 304;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -87,8 +87,29 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * registration (flow-engine-sync-readiness: the `object.noteAdded` trigger; 296 -> 297).
 	 * Then FlowTriggerListener on ObjectNoteChangedEvent, right after its ObjectNoteAddedEvent
 	 * registration (synced-notes: the `object.noteEdited` and `object.noteDeleted` triggers; 297 -> 298).
+	 * Then one CredentialSecretPurgeListenerInterface registration on ObjectDeletedEvent, right after
+	 * webhook delivery (credential-delete-purges-secret, 298 -> 299).
+	 * Then the second FlowTimerSubjectTerminalListener registrations on TaskTerminalEvent and
+	 * FlowRunTerminalEvent were removed: they duplicated the first pair, so the listener ran twice
+	 * per event (#17885; 299 -> 297). Every other registration is unchanged and in the same order.
+	 * Then the UniqueConstraintListenerInterface alias moved from ListenerRegistrar's bindings into
+	 * CoreListenerRegistrar's unique-constraints slot, right before that listener's two registrations
+	 * (#16986: only Core names the listener class; count unchanged).
+	 * Then the schema declaration check listeners register on the Kernel port's name
+	 * (SchemaDeclarationChecksInterface) instead of Core's SchemaDeclarationChecksEvent;
+	 * the same listeners, in the same order (count unchanged).
+	 * Then LifecycleScheduleListener on ObjectCreatedEvent and ObjectUpdatedEvent, right after
+	 * AutoTransitionRecordListener (scheduled-lifecycle-transition: `firesAt` timers; 298 -> 300).
+	 * Then GeoFenceCreateListener on ObjectCreatedEvent, right after the threshold evaluator
+	 * (geo-fence-create-events, #17334: a new object fires an event per geo-fence; 300 -> 301),
+	 * and webhook delivery on ObjectCreatedInGeoFenceEvent, right after its ObjectRevertedEvent
+	 * registration (301 -> 302).
+	 * Then LifecycleScheduleListener on ObjectDeletedEvent, right after the two lifecycle registrations on
+	 * ObjectCreatedEvent and ObjectUpdatedEvent (cancels a deleted object's lifecycle timers; 302 -> 303).
+	 * Then one ObjectNotificationDismissListener registration on ObjectDeletedEvent, right after the
+	 * dedupe prune (a deleted object's notifications leave the bell, #20290; 303 -> 304).
 	 */
-	private const SEQUENCE_SHA256 = '2deb6a19d76bec7a4d87957e83d734686513cd46e6a0b898d75f520413e6595a';
+	private const SEQUENCE_SHA256 = 'bea82a1a07643d70e3d08428a0df72dd9aa40b39bf40463a6ce1d94e8fd0198b';
 
 	/**
 	 * The registration calls, in call order, with every argument.

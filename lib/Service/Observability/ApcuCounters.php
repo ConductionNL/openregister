@@ -123,8 +123,21 @@ class ApcuCounters {
 			return [];
 		}
 
+		return $this->positiveEntries(prefix: $prefix);
+	}//end entries()
+
+	/**
+	 * The APCu counters under a prefix that hold a positive count.
+	 *
+	 * @param string $prefix The key prefix.
+	 *
+	 * @return array<string, int> The counts by key.
+	 *
+	 * @spec openspec/specs/production-observability/spec.md
+	 */
+	private function positiveEntries(string $prefix): array {
 		$entries = [];
-		foreach (new APCUIterator('/^'.preg_quote($prefix, '/').'/', APC_ITER_KEY | APC_ITER_VALUE) as $entry) {
+		foreach (new APCUIterator('/^'.preg_quote($prefix, '/').'/') as $entry) {
 			$value = $entry['value'] ?? null;
 			if (is_int($value) === true && $value > 0) {
 				$entries[(string) $entry['key']] = $value;
@@ -132,5 +145,5 @@ class ApcuCounters {
 		}
 
 		return $entries;
-	}//end entries()
+	}//end positiveEntries()
 }//end class

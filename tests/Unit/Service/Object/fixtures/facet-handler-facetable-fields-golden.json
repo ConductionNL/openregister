@@ -90,6 +90,7 @@
                 },
                 "born": {
                     "type": "date_histogram",
+                    "default_interval": "month",
                     "title": null,
                     "facetConfig": {
                         "aggregated": true,
@@ -102,6 +103,7 @@
                 },
                 "stamp": {
                     "type": "date_histogram",
+                    "default_interval": "month",
                     "title": null,
                     "facetConfig": {
                         "aggregated": true,
@@ -114,6 +116,7 @@
                 },
                 "kind": {
                     "type": "date_histogram",
+                    "default_interval": "month",
                     "title": null,
                     "facetConfig": {
                         "aggregated": true,
@@ -378,6 +381,7 @@
                 },
                 "born": {
                     "type": "date_histogram",
+                    "default_interval": "month",
                     "title": null,
                     "facetConfig": {
                         "aggregated": true,
@@ -390,6 +394,7 @@
                 },
                 "stamp": {
                     "type": "date_histogram",
+                    "default_interval": "month",
                     "title": null,
                     "facetConfig": {
                         "aggregated": true,
@@ -402,6 +407,7 @@
                 },
                 "kind": {
                     "type": "date_histogram",
+                    "default_interval": "month",
                     "title": null,
                     "facetConfig": {
                         "aggregated": true,
@@ -612,6 +618,7 @@
                 },
                 "born": {
                     "type": "date_histogram",
+                    "default_interval": "month",
                     "title": null,
                     "facetConfig": {
                         "aggregated": true,
@@ -624,6 +631,7 @@
                 },
                 "stamp": {
                     "type": "date_histogram",
+                    "default_interval": "month",
                     "title": null,
                     "facetConfig": {
                         "aggregated": true,
@@ -636,6 +644,7 @@
                 },
                 "kind": {
                     "type": "date_histogram",
+                    "default_interval": "month",
                     "title": null,
                     "facetConfig": {
                         "aggregated": true,

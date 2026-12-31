@@ -20,6 +20,7 @@ The system SHALL define a `BackendState` value object with the following fields:
 - **THEN** `backends[presidio].configured` is `true`
 - **AND** `backends[presidio].available` is `false`
 - **AND** the failure reason is reflected in the cached probe result (recoverable via the probe endpoint)
+- @e2e exclude covered by tests/Unit/Service/Anonymisation/AnonymisationBackendServiceTest.php::testAConfiguredButUnreachableBackendIsDistinguishedFromAnUnconfiguredOne (phpunit)
 
 #### Scenario: An installed ExApp without operator selection is reported as available but the method is not necessarily effective
 - **GIVEN** the `openanonymiser_light` ExApp is installed and enabled via AppAPI, but the admin has selected `regex` as `entityRecognitionMethod`
@@ -37,6 +38,7 @@ The system SHALL expose a typed PHP service method that returns a fully-resolved
 #### Scenario: An in-process consumer reads state via the service
 - **WHEN** another OpenRegister service calls `AnonymisationBackendService::getState()`
 - **THEN** it receives a `BackendState` populated with the current `activeMethod`, the computed `effectiveMethod`, and per-backend `available` / `configured` flags consistent with the latest probe cache
+- @e2e exclude {a service read with no screen of its own; asserted by phpunit:Service\Anonymisation\AnonymisationBackendServiceTest::testAvailableBackendPassesThrough (getState() returns a BackendState with activeMethod, effectiveMethod and per-backend available/configured flags) and testUnreachableBackendFallsThroughToRegex (the computed effectiveMethod follows availability)}
 
 #### Scenario: The OCS endpoint is a thin wrapper over the service
 - **WHEN** a consumer calls `GET /api/admin/anonymisation/backend-state`
@@ -118,6 +120,7 @@ The system SHALL expose `POST /apps/openregister/api/admin/anonymisation/test-co
 - **GIVEN** `presidioApiEndpoint` is `http://nope.invalid:8080`
 - **WHEN** the admin posts `{method: "presidio"}` to the test-connection endpoint
 - **THEN** the response is `{reachable: false, error: "dns_error", latencyMs: null, probedAt: ...}`
+- @e2e exclude covered by tests/Unit/Service/Anonymisation/AnonymisationBackendProbeTest.php::testPresidioClientErrorsAreMapped (phpunit)
 
 #### Scenario: Test connection for `openanonymiser` queries AppAPI rather than HTTP
 - **GIVEN** the `openanonymiser_light` ExApp is installed and enabled via AppAPI
@@ -218,12 +221,14 @@ When the admin has not yet explicitly chosen an entity recognition method, the s
 The system SHALL store an `openAnonymiserSource` setting with values `internal` (default) or `external`. When `internal`, OpenRegister SHALL reach the OpenAnonymiser ExApp through AppAPI's signed request mechanism (`PublicFunctions::exAppRequest`) resolved by ExApp app id — NOT via a plain HTTP host:port — because ExApps reject unsigned requests. When `external`, OpenRegister SHALL issue a plain HTTP request to the operator-entered `openAnonymiserApiEndpoint`. The AppAPI dependency SHALL be resolved lazily so OpenRegister remains functional (degrading to its fallback) when AppAPI is absent. The admin UI SHALL present the source as a radio choice ("built-in / recommended" vs "external endpoint"), defaulting to internal when an ExApp is detected, with a test-connection action for each.
 
 #### Scenario: Internal source calls the ExApp via AppAPI
+<!-- @e2e exclude covered by PHPUnit EntityRecognitionHandlerBehaviourTest::testInternalOpenAnonymiserAnswerIsUsedWithoutTheEndpoint (the ExApp call is made, the configured endpoint is never reached) and AnonymisationBackendExAppRequestTest::testAJsonAnswerIsDecoded (the call goes through AppAPI exAppRequest to /api/v1/analyze) (phpunit). -->
 - **GIVEN** `openAnonymiserSource` is `internal` and a healthy OpenAnonymiser ExApp is enabled
 - **WHEN** entity recognition runs with the `openanonymiser` method
 - **THEN** the request is issued via AppAPI `exAppRequest` to the resolved ExApp app id
 - **AND** no plain HTTP request to a configured endpoint is made
 
 #### Scenario: External source calls the configured endpoint
+<!-- @e2e exclude covered by PHPUnit EntityRecognitionHandlerBehaviourTest::testExternalOpenAnonymiserSendsBasicAuthAndReadsPiiEntities (a plain HTTP request to the configured endpoint, the ExApp is never asked) (phpunit). -->
 - **GIVEN** `openAnonymiserSource` is `external` and `openAnonymiserApiEndpoint` is set
 - **WHEN** entity recognition runs with the `openanonymiser` method
 - **THEN** a plain HTTP request is issued to `{openAnonymiserApiEndpoint}/api/v1/analyze`

@@ -22,6 +22,8 @@ use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Service\WebhookDeliveryAttempt;
 use OCA\OpenRegister\Service\WebhookDeliveryRecorder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\StreamInterface;
 use Psr\Log\AbstractLogger;
@@ -30,13 +32,12 @@ use RuntimeException;
 /**
  * Golden test for WebhookDeliveryRecorder: pins the log entry, the statistics call,
  * the saved log row and the structured log lines of every delivery outcome.
- *
- * @covers \OCA\OpenRegister\Service\WebhookDeliveryRecorder
- * @uses \OCA\OpenRegister\Db\Webhook
- * @uses \OCA\OpenRegister\Db\WebhookLog
- * @uses \OCA\OpenRegister\Service\WebhookDeliveryAttempt
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\WebhookDeliveryRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDeliveryAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class WebhookDeliveryRecorderGoldenTest extends TestCase {
 
 	/** @var array<int,array{level:string,message:string,context:array}> */
@@ -128,6 +129,7 @@ final class WebhookDeliveryRecorderGoldenTest extends TestCase {
 		$this->assertTrue($this->recorder->recordResponse($delivery, ['status_code' => 204, 'body' => 'ok']));
 
 		$this->assertTrue($delivery->log->getSuccess());
+		$this->assertNull($delivery->log->getNextRetryAt(), 'a delivered webhook schedules no retry');
 		$this->assertSame(204, $delivery->log->getStatusCode());
 		$this->assertSame('ok', $delivery->log->getResponseBody());
 		$this->assertNull($delivery->log->getRequestBody());
@@ -195,6 +197,7 @@ final class WebhookDeliveryRecorderGoldenTest extends TestCase {
 		$this->recorder->recordResponse($delivery, ['status_code' => 199, 'body' => str_repeat('x', 1048577)]);
 
 		$this->assertNull($delivery->log->getNextRetryAt());
+		$this->assertFalse($delivery->log->getSuccess(), 'the last attempt stays failed');
 		$this->assertSame(str_repeat('x', 1048576) . '... [truncated]', $delivery->log->getResponseBody());
 		$this->assertCount(1, $this->logLines);
 		$this->assertSame([$delivery->log], $this->inserted);

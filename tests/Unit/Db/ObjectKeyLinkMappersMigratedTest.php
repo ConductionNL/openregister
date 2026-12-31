@@ -36,34 +36,35 @@ use OCA\OpenRegister\Db\PollLinkMapper;
 use OCA\OpenRegister\Db\TalkLinkMapper;
 use OCA\OpenRegister\Db\XwikiLinkMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\AnalyticsLinkMapper
- * @covers \OCA\OpenRegister\Db\CollectiveLinkMapper
- * @covers \OCA\OpenRegister\Db\FlowLinkMapper
- * @covers \OCA\OpenRegister\Db\FormLinkMapper
- * @covers \OCA\OpenRegister\Db\MapLinkMapper
- * @covers \OCA\OpenRegister\Db\OpenProjectLinkMapper
- * @covers \OCA\OpenRegister\Db\PhotoLinkMapper
- * @covers \OCA\OpenRegister\Db\PollLinkMapper
- * @covers \OCA\OpenRegister\Db\TalkLinkMapper
- * @covers \OCA\OpenRegister\Db\XwikiLinkMapper
- * @uses   \OCA\OpenRegister\Db\LinkColumn
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\AnalyticsLink
- * @uses   \OCA\OpenRegister\Db\FlowLink
- * @uses   \OCA\OpenRegister\Db\MapLink
- * @uses   \OCA\OpenRegister\Db\ObjectLinkTypesTrait
- * @uses   \OCA\OpenRegister\Db\PhotoLink
- * @uses   \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses   \OCA\OpenRegister\Db\TalkLink
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJsonTrait
- * @uses   \OCA\OpenRegister\Db\OpenProjectLink
- * @uses   \OCA\OpenRegister\Db\PollLink
- */
+#[CoversClass(\OCA\OpenRegister\Db\AnalyticsLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CollectiveLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FormLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MapLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OpenProjectLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\PhotoLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\PollLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TalkLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\XwikiLinkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AnalyticsLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapLink::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\ObjectLinkTypesTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PhotoLink::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TalkLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\OpenProjectLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PollLink::class)]
 final class ObjectKeyLinkMappersMigratedTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -25,6 +25,7 @@
  * @e2e avg-verwerkingsregister::legal-basis-outside-the-art-6-grounds-is-rejected
  * @e2e avg-verwerkingsregister::entries-cannot-be-modified-or-deleted-via-the-app
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request as playwrightRequest, test } from '@playwright/test'

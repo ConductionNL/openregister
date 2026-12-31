@@ -301,6 +301,15 @@ export default {
 		this.reloadList(this.currentPage, this.search)
 	},
 
+	/**
+	 * Cancels a pending debounced search reload, so it never fires after the list is gone.
+	 *
+	 * @spec exclude list-view lifecycle; drops the debounced search timer on unmount (object-lifecycle contract)
+	 */
+	beforeUnmount() {
+		clearTimeout(this.searchTimeout)
+	},
+
 	methods: {
 		...liveCollectionMethods({
 			tag: '[ObjectsList]',

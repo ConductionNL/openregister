@@ -20,7 +20,7 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/scheduled-report-jobs/specs/scheduled-report-jobs/spec.md
+ * @spec openspec/specs/scheduled-report-jobs/spec.md
  */
 
 declare(strict_types=1);
@@ -161,6 +161,13 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 		return $folder;
 	}//end mockOwnerFolder()
 
+	/**
+	 * A successful run writes the file into the owner's Reports folder, marks the report a success and notifies the owner.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-successful-run-delivers-file-and-notifies
+	 *
+	 * @return void
+	 */
 	public function testSuccessfulRunSetsSuccessStatusAndNotifies(): void {
 		$report = $this->makeReport('csv');
 		$this->mockOwnerFolder(folderExists: false, fileExists: false);
@@ -308,14 +315,20 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 				}
 			);
 
-		$this->exportService->method('exportToCsv')->willReturn('id,name');
+		$this->exportService->method('exportToCsv')->willReturnCallback(
+			function () use (&$setUserCalls): string {
+				$setUserCalls[] = 'export';
+				return 'id,name';
+			}
+		);
 		$this->notificationManager->method('createNotification')->willReturn($this->createMock(INotification::class));
 
 		$this->service->runOne(report: $report);
 
-		// First swap to the owner (for RBAC-correct export), then restore
-		// the previously-active session user in the finally block.
-		self::assertSame(['owner', 'previous'], $setUserCalls);
+		// First swap to the owner (for RBAC-correct export), export while that
+		// session is active, then restore the previously-active session user
+		// in the finally block.
+		self::assertSame(['owner', 'export', 'previous'], $setUserCalls);
 	}//end testSessionIsSwappedToOwnerAndRestoredAfterRun()
 
 	/**

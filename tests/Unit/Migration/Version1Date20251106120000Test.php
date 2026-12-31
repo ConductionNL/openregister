@@ -22,8 +22,6 @@ use PHPUnit\Framework\TestCase;
  * still an integer; schemas whenever it is not a string; the view, sources and registers
  * tables gain the column and its index when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251106120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251106120000Test extends TestCase {

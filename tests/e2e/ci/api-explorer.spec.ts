@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * @e2e openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'
@@ -117,6 +118,9 @@ test.describe('api-explorer', () => {
 		}
 	})
 
+	/**
+	 * @e2e graphql-api::the-explorer-works-under-a-strict-policy
+	 */
 	test('the GraphQL explorer runs a query without a request leaving the instance', async ({
 		page,
 	}) => {
@@ -165,6 +169,9 @@ test.describe('api-explorer', () => {
 		expect(outside, 'no request left the instance').toEqual([])
 	})
 
+	/**
+	 * @e2e graphql-api::a-developer-tries-a-call
+	 */
 	test('the register API page runs the list call and shows its curl sample', async ({
 		page,
 	}) => {

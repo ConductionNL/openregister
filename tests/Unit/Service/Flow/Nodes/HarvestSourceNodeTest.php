@@ -37,26 +37,28 @@ use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface;
 use OCA\OpenRegister\Service\Sync\SourceHarvester;
+use OCA\OpenRegister\Service\Sync\SourceSyncLedger;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStop
- * @uses   \OCA\OpenRegister\Service\Sync\HarvestRun
- * @covers \OCA\OpenRegister\Service\Sync\SourceHarvester
- * @uses   \OCA\OpenRegister\Kernel\Contracts\SourceHarvestRefused
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceHarvester::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\SourceHarvestRefused::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SourceSyncLedger::class)]
 class HarvestSourceNodeTest extends TestCase {
 
 	/** @var SourceMapperInterface&MockObject */
@@ -87,11 +89,10 @@ class HarvestSourceNodeTest extends TestCase {
 
 		$this->node = new HarvestSourceNode(
 			harvester: new SourceHarvester(
-				sources: $this->sources,
+				ledger: new SourceSyncLedger(sources: $this->sources, logger: $this->logger),
 				fetchers: $this->fetchers,
 				pipeline: $this->pipeline,
-				locks: $this->locks,
-				logger: $this->logger
+				locks: $this->locks
 			),
 			l10n: $l10n,
 			urls: $this->createMock(IURLGenerator::class)
@@ -177,6 +178,13 @@ class HarvestSourceNodeTest extends TestCase {
 		$this->assertSame([$summary], $node->execute(new FlowNodeCall(items: [['trigger' => 'schedule']], config: ['sourceId' => 'src-uuid'], context: $context)));
 	}
 
+	/**
+	 * A manual run emits the harvest summary with its counts as the node's output and stamps the source's last sync.
+	 *
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#scenario-a-manual-run-records-its-summary-in-the-run-log
+	 *
+	 * @return void
+	 */
 	public function testARunHarvestsUnderTheLockAndEmitsTheSummary(): void {
 		$source  = $this->source();
 		$fetcher = $this->createMock(SourceFetcherInterface::class);

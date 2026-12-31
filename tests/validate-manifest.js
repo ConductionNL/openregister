@@ -46,7 +46,10 @@ const path = require('path')
 
 const REPO_ROOT = path.resolve(__dirname, '..')
 
-const MANIFEST_PATH = path.join(REPO_ROOT, 'src', 'manifest.json')
+// APP_MANIFEST_PATH points the gate at another manifest file (its own tests
+// run it against valid and broken copies); CI leaves it unset.
+const MANIFEST_PATH =
+	process.env.APP_MANIFEST_PATH || path.join(REPO_ROOT, 'src', 'manifest.json')
 
 // v1 schema candidates (default).
 const SCHEMA_CANDIDATES_V1 = [
@@ -309,4 +312,8 @@ function main() {
 	process.exit(1)
 }
 
-main()
+if (require.main === module) {
+	main()
+}
+
+module.exports = { structuralLint }

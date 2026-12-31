@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Re-fires a failed webhook delivery from its log.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 final class WebhookRetries {
 	use WebhookRepliesTrait;
@@ -96,7 +96,7 @@ final class WebhookRetries {
 	 *
 	 * @return JSONResponse The outcome of the redelivery, or the refusal.
 	 *
-	 * @spec openspec/specs/webhook-management/spec.md
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
 	public function retry(int $logId): JSONResponse {
 		$isAdmin = $this->access->isCurrentUserAdmin();

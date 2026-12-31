@@ -17,22 +17,23 @@ use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ContactService;
+use OCA\OpenRegister\Service\PersonLinkChanges;
 use OCA\OpenRegister\Service\PersonLinkEvents;
 use OCA\OpenRegister\Service\PersonLinkRef;
 use OCA\OpenRegister\Service\PersonLinkService;
 use OCA\OpenRegister\Service\PersonLinkTargets;
 use OCA\OpenRegister\Service\UserLinkWriter;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\PersonLinkService
- * @uses   \OCA\OpenRegister\Service\PersonLinkTargets
- * @uses   \OCA\OpenRegister\Service\PersonLinkEvents
- * @uses   \OCA\OpenRegister\Service\PersonLinkRef
- * @uses   \OCA\OpenRegister\Db\ContactLink
- */
+#[CoversClass(\OCA\OpenRegister\Service\PersonLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
 final class PersonLinkServicePrivateHelpersTest extends TestCase {
 
 	/**
@@ -86,7 +87,16 @@ final class PersonLinkServicePrivateHelpersTest extends TestCase {
 	 * @return mixed
 	 */
 	private function call(string $method, array $args): mixed {
-		return (new \ReflectionMethod(PersonLinkService::class, $method))->invokeArgs($this->service, $args);
+		// The link lookup and change helpers moved to PersonLinkChanges, which the service builds itself.
+		$owner = $this->service;
+		$class = PersonLinkService::class;
+		if (method_exists(PersonLinkService::class, $method) === false) {
+			$property = new \ReflectionProperty(PersonLinkService::class, 'changes');
+			$owner    = $property->getValue($this->service);
+			$class    = PersonLinkChanges::class;
+		}
+
+		return (new \ReflectionMethod($class, $method))->invokeArgs($owner, $args);
 	}//end call()
 
 	/**

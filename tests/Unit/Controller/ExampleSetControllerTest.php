@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
 class ExampleSetControllerTest extends TestCase {
 	private IRequest&MockObject $request;
@@ -91,5 +91,22 @@ class ExampleSetControllerTest extends TestCase {
 			->willReturn(['outcome' => 'unknown-set', 'message' => 'no', 'run' => null]);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->remove(set: 'nope')->getStatus());
+	}
+
+	/**
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 */
+	public function testInstallPassesThePasswordAndDailyMarkAsRunOptions(): void {
+		$this->request->method('getParam')->willReturnMap([
+			['refresh', false, false],
+			['adopt', [], []],
+			['password', '', 'Demo-2026!'],
+			['daily', false, '1'],
+		]);
+		$this->sets->expects($this->once())->method('start')
+			->with('install', 'zuiddrecht', [], $this->callback(static fn (\OCA\OpenRegister\Service\ExampleSet\ExampleSetRunOptions $options): bool => $options->password === 'Demo-2026!' && $options->daily === true))
+			->willReturn(['outcome' => 'queued', 'message' => 'queued', 'run' => ['state' => 'queued']]);
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller->install(set: 'zuiddrecht')->getStatus());
 	}
 }

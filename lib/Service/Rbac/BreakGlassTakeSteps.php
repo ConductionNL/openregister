@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -246,6 +246,6 @@ trait BreakGlassTakeSteps {
 			return [];
 		}
 
-		return array_map(static fn ($member) => $member->getUID(), $group->getUsers());
+		return array_values(array_map(static fn ($member) => $member->getUID(), $group->getUsers()));
 	}//end groupMembers()
 }//end trait

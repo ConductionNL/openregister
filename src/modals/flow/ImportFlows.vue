@@ -5,7 +5,12 @@
 		@closing="close">
 		<div class="importFlows">
 			<p>
-				{{ t('openregister', 'Choose a flow export file. You see what the import does before anything is written.') }}
+				{{
+					t(
+						'openregister',
+						'Choose a flow export file. You see what the import does before anything is written.',
+					)
+				}}
 			</p>
 
 			<label class="importFlows__file">
@@ -15,7 +20,7 @@
 					accept=".json,application/json"
 					data-test="file"
 					:disabled="loading"
-					@change="onFile">
+					@change="onFile" />
 			</label>
 
 			<NcLoadingIcon v-if="loading" :size="32" />
@@ -28,16 +33,22 @@
 				<p>{{ doneText }}</p>
 			</NcNoteCard>
 
-			<table v-if="report && report.flows.length > 0" class="importFlows__table" data-test="preview">
+			<table
+				v-if="report && report.flows.length > 0"
+				class="importFlows__table"
+				data-test="preview">
 				<thead>
 					<tr>
-						<th>{{ t('openregister', 'Flow') }}</th>
-						<th>{{ t('openregister', 'Status') }}</th>
-						<th>{{ t('openregister', 'Version') }}</th>
+						<th scope="col">{{ t('openregister', 'Flow') }}</th>
+						<th scope="col">{{ t('openregister', 'Status') }}</th>
+						<th scope="col">{{ t('openregister', 'Version') }}</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="flow in report.flows" :key="flow.index" :class="'importFlows__row--' + flow.action">
+					<tr
+						v-for="flow in report.flows"
+						:key="flow.index"
+						:class="'importFlows__row--' + flow.action">
 						<td>
 							<strong>{{ flow.name || flow.slug }}</strong>
 							<div class="importFlows__muted">
@@ -46,7 +57,9 @@
 						</td>
 						<td>
 							{{ actionLabel(flow) }}
-							<div v-if="flow.changes && flow.changes.length > 0" class="importFlows__muted">
+							<div
+								v-if="flow.changes && flow.changes.length > 0"
+								class="importFlows__muted">
 								{{ flow.changes.join(', ') }}
 							</div>
 						</td>
@@ -58,7 +71,9 @@
 
 		<template #actions>
 			<CloseCancelButton
-				:label="done ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+				:label="
+					done ? t('openregister', 'Close') : t('openregister', 'Cancel')
+				"
 				@click="close" />
 			<NcButton
 				v-if="!done"
@@ -97,7 +112,7 @@ import { navigationStore } from '../../store/store.js'
  * @param {Error} error The failure.
  * @param {string} fallback The text when the server sent none.
  * @return {string} The text.
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+ * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
  */
 function failureText(error, fallback) {
 	return error?.response?.data?.error || fallback
@@ -106,11 +121,18 @@ function failureText(error, fallback) {
 /**
  * Import flows from an export file, after a preview of what the import does.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+ * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
  */
 export default {
 	name: 'ImportFlows',
-	components: { CnDialog, CloseCancelButton, NcButton, NcLoadingIcon, NcNoteCard, Upload },
+	components: {
+		CnDialog,
+		CloseCancelButton,
+		NcButton,
+		NcLoadingIcon,
+		NcNoteCard,
+		Upload,
+	},
 
 	data() {
 		return {
@@ -125,7 +147,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} Whether the previewed import would write anything.
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		canImport() {
 			return this.document !== null && hasWork(this.report)
@@ -133,10 +155,13 @@ export default {
 
 		/**
 		 * @return {string} What the import did, in words.
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		doneText() {
-			return t('openregister', 'Imported. Publish the new draft versions to put them to use.')
+			return t(
+				'openregister',
+				'Imported. Publish the new draft versions to put them to use.',
+			)
 		},
 	},
 
@@ -150,7 +175,7 @@ export default {
 		 *
 		 * @param {Event} event The change event of the file input.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		async onFile(event) {
 			const file = event?.target?.files?.[0]
@@ -173,7 +198,7 @@ export default {
 		 * Ask the server what the import would do.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		async runPreview() {
 			this.loading = true
@@ -181,7 +206,10 @@ export default {
 				this.report = await previewFlowImport(this.document)
 			} catch (error) {
 				this.document = null
-				this.error = failureText(error, t('openregister', 'The flows could not be imported.'))
+				this.error = failureText(
+					error,
+					t('openregister', 'The flows could not be imported.'),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -191,7 +219,7 @@ export default {
 		 * Import the previewed document.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		async runImport() {
 			this.loading = true
@@ -200,7 +228,10 @@ export default {
 				this.report = await importFlows(this.document)
 				this.done = true
 			} catch (error) {
-				this.error = failureText(error, t('openregister', 'The flows could not be imported.'))
+				this.error = failureText(
+					error,
+					t('openregister', 'The flows could not be imported.'),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -210,7 +241,7 @@ export default {
 		 * Forget the previous file and its report.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		reset() {
 			this.document = null
@@ -223,7 +254,7 @@ export default {
 		 * Close the dialog.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+		 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 		 */
 		close() {
 			navigationStore.setModal(false)

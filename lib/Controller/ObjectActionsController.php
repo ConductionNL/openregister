@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+ * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
  */
 
 declare(strict_types=1);
@@ -37,8 +37,8 @@ namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\ObjectActionsControllerServices;
+use OCA\OpenRegister\Controller\Support\ObjectActionSelectionAnswers;
 use OCA\OpenRegister\Controller\Support\ObjectActionsSelection;
-use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
@@ -73,7 +73,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The fourteenth type is LifecycleProviderException,
  *   answered as 502 so a provider that could not be asked never reads as "nothing to do".
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+ * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
  */
 class ObjectActionsController extends Controller {
 
@@ -172,7 +172,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $register and $schema are route segments; the object names its own.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -191,7 +191,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $register and $schema are route segments; the object names its own.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -213,7 +213,7 @@ class ObjectActionsController extends Controller {
 	 *   then keeps an entry only when ObjectActionGate::may() grants the caller its right;
 	 *   each object is checked again when the action runs on it. No object data is returned.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -236,7 +236,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return JSONResponse The outcome, or 202 with the run for async and suspended runs.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 *
 	 * @no-admin-idor-exempt Guarded downstream: subjectOf() finds the object through ObjectService (read RBAC + multitenancy), 'no such object'
 	 *   otherwise; ObjectActionRunner runs the action through the object's save path, so its guards, condition, transition
@@ -260,7 +260,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return JSONResponse The summary per object and `next`.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 *
 	 * @no-admin-idor-exempt Guarded per object: each selected id goes through subjectOf() (read RBAC + multitenancy) and ObjectActionRunner (save
 	 *   path: guards, transition authorization, update RBAC); a selection above the limit becomes a bulk job whose executor
@@ -278,7 +278,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return JSONResponse The actions, or the refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
 	private function actionsFor(string $id): JSONResponse {
 		$subject = $this->subjectOf(id: $id);
@@ -304,7 +304,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return JSONResponse The runs, or the refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	private function historyFor(string $id): JSONResponse {
 		$subject = $this->subjectOf(id: $id);
@@ -327,7 +327,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return JSONResponse The run's answer, or the refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	private function invokeOn(ObjectRef $ref, string $action): JSONResponse {
 		$inputs = $this->request->getParam('inputs', []);
@@ -355,7 +355,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return JSONResponse The run's answer, the job, or the refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	private function selectionInvoked(RegisterSchemaRef $table, string $action): JSONResponse {
 		$selection = $this->requestedSelection(table: $table, action: $action);
@@ -379,7 +379,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return ObjectActionsSelection|null The selection, or null for a malformed body.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	private function requestedSelection(RegisterSchemaRef $table, string $action): ?ObjectActionsSelection {
 		$ids = $this->request->getParam('ids', []);
@@ -420,7 +420,7 @@ class ObjectActionsController extends Controller {
 		}
 
 		$definition = $this->findDefinition(schema: $selectionSchema, selection: $selection);
-		if (self::offersBulk(definition: $definition) === false) {
+		if ($this->offersBulk(definition: $definition) === false) {
 			return null;
 		}
 
@@ -434,7 +434,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return bool True for a runnable action offered on the `bulk` surface.
 	 */
-	private static function offersBulk(?ObjectActionDefinition $definition): bool {
+	private function offersBulk(?ObjectActionDefinition $definition): bool {
 		return $definition !== null && $definition->isRunnable() === true && $definition->offersBulk() === true;
 	}//end offersBulk()
 
@@ -453,17 +453,29 @@ class ObjectActionsController extends Controller {
 
 		$definition = $offered['definition'];
 		$results = array_map(fn (string $id): array => $this->runOnSelected(id: $id, selection: $selection), $selection->ids);
-		$succeeded = count(array_filter($results, static fn (array $row): bool => $row['status'] === 'succeeded'));
 
 		return new JSONResponse(
 			[
 				'action' => $selection->action,
-				'summary' => ['succeeded' => $succeeded, 'failed' => (count($results) - $succeeded)],
+				'summary' => $this->summaryOf(results: $results),
 				'results' => $results,
 				'next' => ($definition->next ?? FlowNextHintsInterface::LIST),
 			]
 		);
 	}//end runSelection()
+
+	/**
+	 * Count the succeeded and failed runs of a selection.
+	 *
+	 * @param array<int, array{status: string}> $results One row per selected object.
+	 *
+	 * @return array{succeeded: int, failed: int} The counts.
+	 */
+	private function summaryOf(array $results): array {
+		$succeeded = count(array_filter($results, static fn (array $row): bool => $row['status'] === 'succeeded'));
+
+		return ['succeeded' => $succeeded, 'failed' => (count($results) - $succeeded)];
+	}//end summaryOf()
 
 	/**
 	 * Hand a selection above the limit to a previewed bulk job.
@@ -482,27 +494,10 @@ class ObjectActionsController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return self::jobAccepted(job: $job, action: $selection->action);
-	}//end startJob()
+		$accepted = ['action' => $selection->action, 'id' => $job->getId(), 'job' => $job->jsonSerialize()];
 
-	/**
-	 * The 202 for a selection handed to a bulk job.
-	 *
-	 * @param BulkJob $job    The job.
-	 * @param string  $action The action key.
-	 *
-	 * @return JSONResponse 202 with the job and the link to commit it.
-	 */
-	private static function jobAccepted(BulkJob $job, string $action): JSONResponse {
-		return new JSONResponse(
-			[
-				'action' => $action,
-				'job' => $job->jsonSerialize(),
-				'links' => ['commit' => '/api/bulk-jobs/' . $job->getId() . '/commit'],
-			],
-			Http::STATUS_ACCEPTED
-		);
-	}//end jobAccepted()
+		return (new ObjectActionSelectionAnswers())->jobAccepted(accepted: $accepted);
+	}//end startJob()
 
 	/**
 	 * Run the action on one selected object and summarise the outcome.
@@ -520,29 +515,8 @@ class ObjectActionsController extends Controller {
 
 		$one = $this->runOn(subject: $subject, run: $selection);
 
-		return self::selectedRow(id: $id, one: $one);
+		return (new ObjectActionSelectionAnswers())->selectedRow(id: $id, one: $one);
 	}//end runOnSelected()
-
-	/**
-	 * The summary row of one run on a selected object.
-	 *
-	 * @param string               $id  The object's id.
-	 * @param array<string, mixed> $one The run's status and body.
-	 *
-	 * @return array<string, mixed> The summary row.
-	 */
-	private static function selectedRow(string $id, array $one): array {
-		if ($one['status'] === Http::STATUS_OK || $one['status'] === Http::STATUS_ACCEPTED) {
-			return [
-				'id' => $id,
-				'status' => 'succeeded',
-				'run' => ($one['body']['run'] ?? null),
-				'outcome' => ($one['body']['outcome'] ?? ($one['body']['status'] ?? null)),
-			];
-		}
-
-		return ['id' => $id, 'status' => 'failed', 'reason' => (string)($one['body']['message'] ?? ($one['body']['error'] ?? 'refused'))];
-	}//end selectedRow()
 
 	/**
 	 * Run an action on one resolved object, with the subject as the caller named it.

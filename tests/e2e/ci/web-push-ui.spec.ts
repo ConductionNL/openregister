@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *
  * Read-only: it changes no setting.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -130,7 +131,7 @@ test.describe('web-push-delivery in the browser', () => {
 		]) {
 			await page.goto(url, { waitUntil: 'domcontentloaded' })
 			await page
-				.waitForLoadState('networkidle', { timeout: 30_000 })
+				.waitForLoadState('domcontentloaded', { timeout: 30_000 })
 				.catch(() => {})
 			const calls = await page.evaluate(() => (window as any).__pushCalls)
 			expect(calls, `${url}: the counter is installed`).toBeTruthy()

@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Rbac\HeldRule;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\HeldRule
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\HeldRule::class)]
 class HeldRuleTest extends TestCase {
 
 	public function testARoleLessEntryGivesItsMatch(): void {

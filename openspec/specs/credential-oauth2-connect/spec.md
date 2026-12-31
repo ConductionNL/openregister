@@ -36,7 +36,6 @@ A refused start SHALL answer with the status of its cause: 400 for a request tha
 - **WHEN** a start names a provider for which neither the request nor the instance configures an OAuth2 client
 - **THEN** the request is refused with 409, because the fault is the instance's configuration and not the caller's request
 - **AND** no pending state is left behind
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testStartAnswers409WhenTheProviderHasNoClientConfigured
 
 #### Scenario: A refusing instance server answers 502
 
@@ -67,7 +66,6 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** any field of a `state` value is altered before the callback is reached
 - **THEN** the callback refuses it and mints nothing
-- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2StateServiceTest.php::testATamperedStateIsRefused (phpunit)
 
 #### Scenario: An expired state is refused
 
@@ -79,7 +77,6 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** a valid `state` is presented a second time
 - **THEN** the first presentation is honoured and the second is refused
-- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2StateServiceTest.php::testAReplayedStateIsRefused (phpunit)
 
 #### Scenario: The verifier never leaves the instance
 
@@ -132,6 +129,7 @@ When a verified-shape `state` names a callback URL that is not this instance's o
 
 - **WHEN** a state the relay forwarded was not signed by the receiving instance
 - **THEN** the receiving instance refuses it on signature verification and mints nothing
+- @e2e exclude a forged state can only be sent over the API, no screen of its own; asserted by phpunit:Service\Credential\OAuth2StateServiceTest::testAStateWithADifferentSignatureIsRefused (signature verification refuses it) and phpunit:Controller\CredentialOauth2ControllerTest::testAnUnverifiableStateIsRefusedAndRegistersTheAttempt (nothing reaches the exchange)
 
 ### Requirement: Re-authorisation overrides the same credential
 
@@ -161,6 +159,7 @@ A start that names an existing credential the caller may manage SHALL, on a succ
 
 - **WHEN** a connection for a provider with a revoke endpoint is disconnected
 - **THEN** the revoke request is made and the stored secret is then removed
+- @e2e exclude the order of the upstream revoke and the vault delete has no screen; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testARevokeIsAttemptedBeforeTheLocalDisable (revoke, then disable) and phpunit:Service\Credential\OAuth2ConnectionLookupGoldenTest::testDisableAndDiscardWriteCustodyFirstAndPastAccessControl (the disable deletes the stored secret first)
 
 #### Scenario: An unreachable provider still disables the connection locally
 
@@ -178,6 +177,7 @@ For a provider whose catalogue entry declares client metadata served by the inst
 
 - **WHEN** the client metadata endpoint is fetched
 - **THEN** it returns JSON whose client identifier is that endpoint's own URL and whose redirect target is this instance's callback
+- @e2e exclude a machine-read document with no screen of its own; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testTheClientMetadataIdentifiesItselfByItsOwnUrl (client_id is the metadata URL, redirect_uris is this instance's callback), Service\Credential\OAuth2EndpointsTest (that URL is linkToRouteAbsolute of the clientMetadata route itself) and Platform\RoutePostureTest::testEveryPublicMethodNamesWhatGuardsIt (clientMetadata is a public document)
 
 #### Scenario: A per-instance registration stores no secret on the object
 

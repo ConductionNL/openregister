@@ -18,29 +18,34 @@ OpenRegister SHALL ship a `redaction-policy` register with a `termRule` schema (
 - **GIVEN** an always-redact rule `normalized` "beschermde getuige a" for the organisation
 - **WHEN** a document containing "Beschermde Getuige A" is detected with the Presidio backend, which does not find the name
 - **THEN** a PERSON detection exists for it, pre-set to redact, with `policyMatch` naming the rule
+- @e2e exclude {a matcher decision with no screen of its own; asserted by phpunit:Service\RedactionPolicy\TermRuleMatcherTest::testAMissedAlwaysTermIsFoundInTheText (the always term is found in the text where no detection named it, with its rule and PERSON type) and phpunit:Service\RedactionPolicy\TermRuleMatcherTest::testNormalizedFoldsCaseAndAccents (the normalized rule pre-sets redact for "Beschermde Getuige A")}
 
 #### Scenario: the municipality's own name is never redacted
 - **GIVEN** a never-redact rule `exact` "Gemeente Voorbeeldstad" for ORGANIZATION
 - **WHEN** a document mentioning it is detected
 - **THEN** the detection is pre-set to release with `policyMatch` naming the rule, and the anonymised output keeps the name
+- @e2e exclude {a matcher decision with no screen of its own; asserted by phpunit:Service\RedactionPolicy\TermRuleMatcherTest::testExactDoesNotMatchVariants (the never rule matches "Gemeente Voorbeeldstad" as ORGANIZATION, the match names the rule and its decision is release; variants and other entity types do not match)}
 
 #### Scenario: both lists match and the always list wins
 
 - **GIVEN** an always rule and a never rule matching the same text
 - **WHEN** it is detected
 - **THEN** it is pre-set to redact, `policyMatch` names the always rule, and the audit row names both
+- @e2e exclude {a matcher decision with no screen of its own; asserted by phpunit:Service\RedactionPolicy\TermRuleMatcherTest::testAlwaysWinsAndBothAreAudited (the always rule wins and pre-sets redact, the match names it, and matchedUuids() - the list the audit row records - names both rules)}
 
 #### Scenario: an expired rule does not match
 
 - **GIVEN** an always rule whose `validUntil` passed yesterday
 - **WHEN** a matching document is detected
 - **THEN** the rule does not match
+- @e2e exclude {a matcher decision with no screen of its own; asserted by phpunit:Service\RedactionPolicy\TermRuleMatcherTest::testExpiredAndInactiveRulesAreSkipped (a rule whose validUntil has passed does not match; one inside its window does)}
 
 #### Scenario: overriding an always match needs a supervisor and a reason
 
 - **GIVEN** a detection pre-set to redact by an always rule
 - **WHEN** a reviewer who is not a supervisor or administrator sets it to release
 - **THEN** the change is refused naming the rule; a supervisor with a reason may make it
+- @e2e exclude needs a reviewer, a supervisor and an always rule, which the test stack does not seed; asserted by phpunit:Service\RedactionPolicy\AlwaysMatchOverrideAndKeysDirectTest::testWhoMayReleaseAndWhatTheyNeed (a reviewer is refused naming the rule and needing a supervisor, a supervisor or administrator needs a reason, and with one may release)
 
 ### Requirement: A term list can be scoped to one request (REQ-RPD-002)
 
@@ -50,6 +55,7 @@ A `termRule` with `scope: request` and a `requestRef` SHALL apply only to detect
 - **GIVEN** a request-scoped always rule for "P. de Boer" with `requestRef` `woo-2026-118`
 - **WHEN** a document is detected for request `woo-2026-118` and the same document is detected for request `woo-2026-119`
 - **THEN** the name is pre-set to redact in the first and not matched by that rule in the second
+- @e2e exclude {a matcher decision with no screen of its own; asserted by phpunit:Service\RedactionPolicy\TermRuleMatcherTest::testARequestScopedRuleAppliesToItsRequestOnly (the rule with requestRef woo-2026-118 matches for that request and not for woo-2026-119)}
 
 ### Requirement: Detection rules come in a shipped base layer and an organisation layer (REQ-RPD-003)
 
@@ -59,6 +65,7 @@ Every policy object SHALL carry `layer` `base` or `local`. The repair step SHALL
 - **GIVEN** an organisation's local pattern for its own case numbers and a local override switching off a base rule
 - **WHEN** OpenRegister is upgraded and the base layer changes
 - **THEN** the local pattern still runs, the override still switches the base rule off, and the updated base rules run
+- @e2e exclude {an upgrade of the shipped base layer, which a browser cannot drive; asserted by phpunit:Service\RedactionPolicy\DetectionPatternRunnerTest::testAnUpdateKeepsTheOrganisationsRules (after the base layer changes the local case-number pattern still finds its match, the local override still keeps the widened IBAN rule off, and the new base rule runs)}
 
 ### Requirement: An officer's own pattern runs beside the model (REQ-RPD-004)
 
@@ -94,12 +101,14 @@ A `redactionProfile` SHALL carry `name`, `redact`, `keep`, `termRuleTags`, `meth
 - **GIVEN** a local profile `besluiten-openbaar` bound to document type `besluit`, keeping ORGANIZATION and masking IBAN to its last four characters
 - **WHEN** a new file with document type `besluit` is anonymised without naming a profile
 - **THEN** the run records `besluiten-openbaar`, organisations are kept and IBANs are masked as the profile says
+- @e2e exclude {the profile choice is recorded on the run, which has no screen of its own; asserted by phpunit:Service\RedactionPolicy\ProfileApplierTest::testTheNextBesluitIsHandledLikeTheLast (with no profile named, the profile bound to `besluit` is applied and recorded as chosen by document type, organisations are kept, and IBANs are replaced with the mask form last4)}
 
 #### Scenario: a new request takes the organisation's default
 
 - **GIVEN** an organisation default profile and no profile named or bound
 - **WHEN** a file is anonymised
 - **THEN** the default profile is applied and recorded
+- @e2e exclude the profile choice is recorded on the run, which has no screen of its own; asserted by phpunit:Service\RedactionPolicy\ProfileResolverTest::testTheOrganisationDefaultIsUsedWhenNothingIsNamed and phpunit:Service\RedactionPolicy\ProfileApplierTest::testTheOrganisationDefaultApplies (applied, chosenBy organisationDefault)
 
 ### Requirement: filinq's lists are imported into the engine (REQ-RPD-007)
 

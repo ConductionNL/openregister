@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRules;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -35,12 +37,11 @@ use PHPUnit\Framework\TestCase;
  * the adapter's uuid, schema, name and payload with
  * `fixtures/task-object-adapter-golden.json`. Set `OR_GOLDEN_WRITE=1` to
  * regenerate the fixture.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions::class)]
 final class TaskObjectAdapterGoldenTest extends TestCase {
 
 	/**

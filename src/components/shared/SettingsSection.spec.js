@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of the client-side settings section wrapper.
  */
+
 import { mount } from '@vue/test-utils'
 import SettingsSection from './SettingsSection.vue'
 
@@ -81,6 +82,13 @@ describe('SettingsSection', () => {
 		expect(html).not.toContain('alert')
 		expect(html).not.toContain('onclick')
 		expect(html).not.toContain('img')
+	})
+
+	it('shows a plain-text detailed description verbatim', () => {
+		const text = 'Quotas are enforced per organisation.'
+		const wrapper = mountSection({ detailedDescription: text })
+		expect(wrapper.find('.main-description').text()).toBe(text)
+		expect(wrapper.find('.main-description').html()).toContain(text)
 	})
 
 	it('shows the loading message and hides error and empty while loading', () => {

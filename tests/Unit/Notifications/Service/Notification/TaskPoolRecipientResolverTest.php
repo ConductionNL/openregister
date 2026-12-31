@@ -74,6 +74,15 @@ class TaskPoolRecipientResolverTest extends TestCase {
 		$this->assertSame(['a', 'b', 'c', 'd'], $resolver->resolve($this->pooled(['permits']), ['action' => 'offer']));
 	}
 
+	public function testAnOfferedPoolTaskNamesNoAssigneeAndNotifiesOnlyThePool(): void {
+		$this->groups->method('get')->with('permits')->willReturn($this->group(['a', 'b', 'c', 'd']));
+		$resolver = new TaskPoolRecipientResolver(new PrincipalDirectory($this->users, $this->groups, $this->createMock(IUserSession::class)), $this->createMock(LoggerInterface::class));
+		$adapter = $this->pooled(['permits']);
+
+		$this->assertNull($adapter->getObject()['assignee']);
+		$this->assertSame(['a', 'b', 'c', 'd'], $resolver->resolve($adapter, ['action' => 'offer']));
+	}
+
 	public function testANonMemberIsNotNotified(): void {
 		$this->groups->method('get')->willReturn($this->group(['member']));
 		$resolver = new TaskPoolRecipientResolver(new PrincipalDirectory($this->users, $this->groups, $this->createMock(IUserSession::class)), $this->createMock(LoggerInterface::class));

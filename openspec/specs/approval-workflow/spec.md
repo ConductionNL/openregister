@@ -185,6 +185,7 @@ A sequence with no recorded requester SHALL NOT be refused on these grounds.
 - **GIVEN** a schema declaring `separationOfDuties: false` for the chain
 - **WHEN** the requester, who is in the candidate group, completes the enabled task
 - **THEN** the decision MUST be accepted
+- @e2e exclude covered by tests/Unit/Service/Task/TaskSequenceDecisionGuardTest.php::testAnExplicitOptOutLetsTheRequesterDecide (phpunit; with separationOfDuties false the guard lets the requester decide, where the default refuses)
 
 ### REQ-010: A completed chain MUST auto-advance the gated transition when declared
 
@@ -301,6 +302,7 @@ anyone acting on the submitter's behalf.
 - **WHEN** the clerk approves the task in their inbox
 - **THEN** the approval is refused with the separation-of-duties reason
 - **AND** the pending change stays open
+- @e2e exclude a decision guard with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\ChangeGateListenerDecisionTest::testTheSubmittersOwnDecisionIsRefusedForSeparationOfDuties (the submitter's decision is refused naming separation of duties, a colleague's passes; seen red with the guard emptied)
 
 ### Requirement: Approval applies the change and rejection discards it
 

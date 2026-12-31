@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\DeepLinkResolverInterface;
 
 /**
  * What Core asks of the deep link registry to present an object as the app that owns it.
@@ -33,16 +33,20 @@ use OCA\OpenRegister\Service\DeepLinkResolverInterface;
 interface AppDeepLinksInterface extends DeepLinkResolverInterface {
 
 	/**
-	 * The label of the app that claimed a register/schema pair: its display name, else its app id.
+	 * The registration an app made for a register/schema pair: its app id, label and routes.
+	 *
+	 * A caller that needs the claiming app (`->appId`) or its label (`->label()`) reads
+	 * them from here.
 	 *
 	 * @param int $registerId The register database ID.
 	 * @param int $schemaId   The schema database ID.
 	 *
-	 * @return string|null The label, or null when no app claimed the pair.
+	 * @return \OCA\OpenRegister\Dto\DeepLinkRegistration|null The registration, or null when no app claimed the pair.
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
-	public function resolveDisplayName(int $registerId, int $schemaId): ?string;
+	public function resolve(int $registerId, int $schemaId): ?\OCA\OpenRegister\Dto\DeepLinkRegistration;
+
 
 	/**
 	 * The owning app's own route for a file attached to an object of this register and schema.
@@ -62,21 +66,10 @@ interface AppDeepLinksInterface extends DeepLinkResolverInterface {
 	 *
 	 * @return array<int,\OCA\OpenRegister\Dto\DeepLinkRegistration> One entry per claimed register/schema pair, oldest first.
 	 *
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.1
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function registrations(): array;
 
-	/**
-	 * The app that claimed a register and schema.
-	 *
-	 * @param int $registerId The register's id.
-	 * @param int $schemaId   The schema's id.
-	 *
-	 * @return string|null The claiming app's id, or null when no app claimed the pair.
-	 *
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.2
-	 */
-	public function resolveAppId(int $registerId, int $schemaId): ?string;
 
 	/**
 	 * The owning app's own route for a task about an object of this register and schema.

@@ -5,7 +5,7 @@
  *
  * Drives `OasService::createOas()` against real Postgres-backed register +
  * schema fixtures and asserts the structural invariants defined in
- * `openspec/changes/oas-validation/specs/oas-validation/spec.md`:
+ * `openspec/specs/oas-validation/spec.md`:
  *
  * - operationId uniqueness across the whole document
  * - tag consistency: every used tag exists in the top-level tags array
@@ -35,12 +35,11 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use OCA\OpenRegister\Service\OasService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class OasValidationIntegrationTest extends TestCase {
 
 	private OasService $oasService;
@@ -307,7 +306,7 @@ class OasValidationIntegrationTest extends TestCase {
 		// Inject an invalid server URL after generation by short-circuiting
 		// through reflection — simulates the case where a plugin or future
 		// refactor breaks the absolute-URL invariant. Rather than mutating
-		// shared state, we invoke validateServerUrls via reflection on a
+		// shared state, we invoke validateOasIntegrity via reflection on a
 		// copy of the OAS array.
 		$register = $this->makeRegister();
 		$schema = $this->makeSchema('Module', ['title' => ['type' => 'string']]);
@@ -332,7 +331,7 @@ class OasValidationIntegrationTest extends TestCase {
 		$reportProp->setAccessible(true);
 		$reportProp->setValue($service, new OasValidationReport());
 
-		$validate = $reflection->getMethod('validateServerUrls');
+		$validate = $reflection->getMethod('validateOasIntegrity');
 		$validate->setAccessible(true);
 		$validate->invoke($service);
 

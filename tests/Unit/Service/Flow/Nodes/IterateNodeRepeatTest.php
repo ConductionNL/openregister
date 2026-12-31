@@ -36,21 +36,21 @@ use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\IterateNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\IterateNode
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\IterationRun
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\IterateNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\IterationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation::class)]
 final class IterateNodeRepeatTest extends TestCase {
 
 	/**
@@ -209,4 +209,36 @@ final class IterateNodeRepeatTest extends TestCase {
 		$this->assertSame(['first', 'second', 'third'], $order);
 	}
 
+	/**
+	 * A dispatcher the dry-run hands over runs the source and the body; the container's is not asked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-dry-run-runs-a-loops-body-without-effect
+	 */
+	public function testAHandedDispatcherRunsTheLoop(): void {
+		$node = $this->nodeWith(function (): array {
+			throw new RuntimeException('the container dispatcher must not run in a dry run');
+		});
+		$handed = $this->createMock(FlowStepDispatcher::class);
+		$calls  = [];
+		$handed->method('dispatch')->willReturnCallback(
+			static function (array $step, array $items, array $context) use (&$calls): array {
+				$calls[] = $step['id'];
+				return count($calls) === 1 ? [FlowItems::item(json: ['page' => 1])] : ($step['id'] === 'source' ? [] : $items);
+			}
+		);
+
+		$out = $node->execute(new FlowNodeCall(
+			items: [],
+			config: [
+				'source' => ['id' => 'source', 'type' => 'openconnector.source-call'],
+				'body' => [['id' => 'body', 'type' => 'openregister.object-write']],
+			],
+			context: [FlowStepDispatcher::HANDED_CONTEXT_KEY => $handed]
+		));
+
+		$this->assertSame(['source', 'body', 'source'], $calls);
+		$this->assertCount(1, $out);
+	}
 }//end class

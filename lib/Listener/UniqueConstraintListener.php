@@ -37,14 +37,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Service\Schemas\UniqueConflict;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluatorInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -217,7 +215,7 @@ class UniqueConstraintListener implements IEventListener, UniqueConstraintListen
 		return [
 			'constraint' => $constraint,
 			'conflict' => $conflict,
-			'message' => $this->evaluator->describeBreach(constraint: $constraint, conflict: new UniqueConflict(object: $run->data, conflictingId: $conflict)),
+			'message' => $run->describeBreach(evaluator: $this->evaluator, breach: ['constraint' => $constraint, 'conflict' => $conflict]),
 		];
 	}//end breachOf()
 
@@ -259,7 +257,7 @@ class UniqueConstraintListener implements IEventListener, UniqueConstraintListen
 			'properties' => $breach['constraint']['properties'],
 			'conflictingObject' => $breach['conflict'],
 			'message' => $breach['message'],
-			'reportedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+			'reportedAt' => date(DATE_ATOM),
 		];
 	}//end report()
 

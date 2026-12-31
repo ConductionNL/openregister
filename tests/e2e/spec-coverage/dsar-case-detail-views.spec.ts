@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * guards its asserts on seeded data and is not admitted; this file has no
  * such guard.
  */
+
 import type { Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -418,7 +419,7 @@ test.describe('dsar-case-detail-actions — evidence, export and the seams', () 
 		await expect(detail.locator('.caseDetailHeader h2')).toHaveText(
 			'Inzageverzoek P. Visser',
 		)
-		await page.waitForLoadState('networkidle')
+		await page.waitForLoadState('domcontentloaded')
 		expect(downloads).toHaveLength(1)
 		const bundleCalls = seen.filter((s) =>
 			s.path.startsWith('/gdpr/cases/case-evidence/bundle'),

@@ -31,7 +31,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Refuses a webhook route: a destination off the allowlist, a webhook that is not the caller's, one that does not exist.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 final class WebhookRefusals {
 	use WebhookRepliesTrait;
@@ -113,7 +113,7 @@ final class WebhookRefusals {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	public function ownedRefusal(int $id): ?JSONResponse {
 		if ($this->access->isCurrentUserAdmin() === true) {
@@ -135,7 +135,7 @@ final class WebhookRefusals {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	private function unownedRefusal(int $id): ?JSONResponse {
 		$webhook = $this->webhookOrRefusal(id: $id);

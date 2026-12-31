@@ -94,6 +94,7 @@ assignee-addressed notification.
 - **WHEN** the offer verb succeeds
 - **THEN** all four members MUST receive the offer notification
 - **AND** no notification MUST name an assignee, because there is none
+- @e2e exclude recipient resolution with no screen of its own; asserted by phpunit:Notifications\Service\Notification\TaskPoolRecipientResolverTest::testAllFourMembersAndNobodyElse and Notifications\Service\Notification\TaskNotificationRulesTest::testTheOfferRuleGoesToThePoolAndNamesNoAssignee
 
 #### Scenario: Two outcomes on one state are separately addressable
 
@@ -101,6 +102,7 @@ assignee-addressed notification.
   action, both of which leave the task in the same terminal state
 - **WHEN** each action is performed on a different task
 - **THEN** each task MUST trigger only its own rule
+- @e2e exclude rule selection with no screen of its own; asserted by phpunit:Notifications\Service\Notification\NotificationTriggerMatcherTypeAwareTest::testTwoOutcomesOnOneStateAreSeparatelyAddressable
 
 ### Requirement: A binary decision is decidable from the notification
 
@@ -142,6 +144,7 @@ At most two decision actions SHALL be offered on one notification.
 - **THEN** the call MUST be denied
 - **AND** the task state MUST be unchanged
 - **AND** the denial MUST be recorded in the task audit
+- @e2e exclude a notification action replayed after a pool change, no screen of its own; asserted by phpunit:Service\Task\TaskDecisionActionAuthorityTest::testACallerRemovedFromThePoolIsDeniedAndAudited (control: testAPoolMemberMayStillClaim)
 
 #### Scenario: A rejection collects its mandatory comment
 
@@ -151,6 +154,7 @@ At most two decision actions SHALL be offered on one notification.
 - **THEN** the task MUST NOT be completed by that invocation alone
 - **AND** the recipient MUST be taken to the surface that collects the
   comment
+- @e2e exclude covered by tests/Unit/Service/Notification/TaskVerbActionTest.php::testApproveIsAPostToTheVerbRouteAndRejectAGetToTheForm (phpunit)
 
 ### Requirement: A notification for an answered task is withdrawn
 
@@ -172,6 +176,7 @@ approve and reject buttons standing in anyone's notification list.
 - **WHEN** one member claims it
 - **THEN** the other three members' notifications MUST be withdrawn
 - **AND** the claiming member MUST retain an actionable notification
+- @e2e exclude notification bookkeeping with no screen of its own; asserted by phpunit:Listener\TaskNotificationListenerTest::testAClaimWithdrawsThePoolsNotificationsAndCarriesThePreviousHolder (the claim withdraws the task's notifications, then dispatches the claim) and Notifications\Service\Notification\TaskNotificationRulesTest::testTheAssignedRuleOffersExactlyApproveAndReject (the claim is one of the assigned rule's actions, addressed to the assignee with approve and reject)
 
 #### Scenario: A stale decision button loses to the recorded outcome
 
@@ -284,6 +289,7 @@ reflect it and SHALL NOT remain as outstanding work.
 - **WHEN** the projection runs
 - **THEN** no VTODO MUST be created in any group member's calendar
 - **AND** the task MUST still be listed in every member's inbox
+- @e2e exclude behaviour with no screen of its own, asserted by phpunit:Service\Task\TaskCalendarProjectorTest::testAnUnclaimedPooledTaskIsInNobodysCalendar (no calendar lookup, no VTODO, no projection state for a pooled task) and phpunit:Db\TaskMapperTest::testCandidateMembershipMatchesRolesAndQuotesPerPlatform (the inbox query matches the user, group and role candidate rows)
 
 #### Scenario: Reassignment moves the calendar entry
 
@@ -400,6 +406,7 @@ with the acting identity and the reason, exactly as a refused API call is.
 - **AND** that user MUST receive a notification naming the task and the
   reason
 - @e2e an unauthorized calendar completion is reverted and reported
+- @e2e exclude covered by tests/Unit/Service/Task/TaskVtodoWriteBackGateTest.php::testAStrangersTickIsRefusedRevertedAndTheStrangerTold (phpunit; the lifecycle denies the completion, the VTODO is reverted to the engine's state and the stranger gets a notice naming why)
 
 #### Scenario: A refused write-back is auditable
 
@@ -456,6 +463,7 @@ approval chain.
 - **THEN** the assignment MUST succeed and MUST be recorded in the audit
 - **AND** the task MUST appear in the assignee's inbox
 - **AND** the calendar failure MUST be logged naming the task
+- @e2e exclude needs a CalDAV backend that fails every write, which a browser cannot cause; asserted by phpunit:Service\Task\TaskCalendarOutageTest::testACalendarOutageDoesNotStopTheAssignment
 
 #### Scenario: A user with no task-capable calendar still gets tasks
 
@@ -520,6 +528,7 @@ interface is unreliable, and it leaks who else can act.
 - **WHEN** it is listed
 - **THEN** it MUST be shown with no assignee
 - **AND** a claim action MUST be offered
+- @e2e exclude inbox row shape asserted on the service; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testAPooledTaskIsListedAsClaimableNotAsAssigned
 
 #### Scenario: A verb the user cannot perform is not offered
 

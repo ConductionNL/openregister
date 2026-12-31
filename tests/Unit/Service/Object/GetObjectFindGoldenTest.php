@@ -129,8 +129,10 @@ class GetObjectFindGoldenTest extends TestCase {
 
 		return new GetObject(
 			objectMapper: $mapper,
-			auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
-			readHistory: $readHistory,
+			audit: new \OCA\OpenRegister\Service\Object\GetObjectReadAudit(
+				auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
+				readHistory: $readHistory
+			),
 			sources: new GetObjectSources(objectSourceRegistry: $registry, logger: new NullLogger())
 		);
 	}//end getObject()

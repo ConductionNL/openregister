@@ -77,6 +77,13 @@ class AuditFlowAttributionTest extends TestCase {
 		$this->assertSame([], $mapper->findByRun(runUuid: 'run-1'));
 	}//end testFindByRunLeavesOutHopRows()
 
+	/**
+	 * The executing step's run, node and sequence are stamped onto the row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-a-nodes-own-write-is-attributed
+	 */
 	public function testAnExecutingStepIsStampedOntoTheRow(): void {
 		$context = new FlowRunContext();
 		$context->push(frame: new FlowRunFrame(runUuid: 'run-abc', nodeId: 'node-1', sequence: 7));
@@ -158,4 +165,34 @@ class AuditFlowAttributionTest extends TestCase {
 		$this->assertSame('run-1', $row->getFlowRun());
 		$this->assertSame(3, $row->getFlowStep());
 	}//end testStampingTwiceWritesTheSameValues()
+	/**
+	 * Two runs writing the same object are separately attributed: each write
+	 * of order-1 gets its own row stamped with its own run and node, and the
+	 * second run's stamp leaves the first run's row as it was. That the engine
+	 * gives the second run its own frame, not the first one's, is
+	 * FlowEngineAttributionTest::testASecondRunIsNotAttributedToTheFirst.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-two-runs-writing-the-same-object-are-separately-attributed
+	 */
+	public function testTwoRunsWritingTheSameObjectAreSeparatelyAttributed(): void {
+		$context = new FlowRunContext();
+		$stamper = $this->stamper($context);
+
+		$context->push(frame: new FlowRunFrame(runUuid: 'run-1', nodeId: 'set-status', sequence: 2));
+		$first = new AuditTrail();
+		$first->setObjectUuid('order-1');
+		$stamper->apply(auditTrail: $first);
+		$context->pop();
+
+		$context->push(frame: new FlowRunFrame(runUuid: 'run-2', nodeId: 'assign', sequence: 0));
+		$second = new AuditTrail();
+		$second->setObjectUuid('order-1');
+		$stamper->apply(auditTrail: $second);
+		$context->pop();
+
+		$this->assertSame(['run-1', 'set-status', 2], [$first->getFlowRun(), $first->getFlowNode(), $first->getFlowStep()]);
+		$this->assertSame(['run-2', 'assign', 0], [$second->getFlowRun(), $second->getFlowNode(), $second->getFlowStep()]);
+	}//end testTwoRunsWritingTheSameObjectAreSeparatelyAttributed()
 }//end class

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ProcessDeclarationValidators: the process validators the schema save checks build, behind their interfaces.
+ * ProcessDeclarationValidators: the calculation, lifecycle and dependent-value validators the schema save checks build, behind their interfaces.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,14 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
-use OCA\OpenRegister\Service\BulkJob\ReversibilityAnnotationValidator;
-use OCA\OpenRegister\Service\BulkJob\ReversibilityAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Calculation\PropertyCalculations;
 use OCA\OpenRegister\Service\Calculation\PropertyCalculationsInterface;
-use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator;
-use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Rules\DependentValueValidator;
@@ -37,7 +33,7 @@ use OCA\OpenRegister\Service\Rules\DependentValueValidatorInterface;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations;
 
 /**
- * Builds the lifecycle, calculation, dependent-value, reversibility and review validators.
+ * Builds the lifecycle, calculation and dependent-value validators.
  *
  * The process declaration checks Processes contributes to the schema save live
  * in the Db layer and have no container: each builds its validator with `new`
@@ -81,17 +77,6 @@ final class ProcessDeclarationValidators {
 	}//end lifecycle()
 
 	/**
-	 * A fresh reversibility annotation validator.
-	 *
-	 * @return ReversibilityAnnotationValidatorInterface
-	 *
-	 * @spec openspec/specs/runtime-schema-api/spec.md
-	 */
-	public static function reversibility(): ReversibilityAnnotationValidatorInterface {
-		return new ReversibilityAnnotationValidator();
-	}//end reversibility()
-
-	/**
 	 * A fresh dependent-value validator.
 	 *
 	 * @return DependentValueValidatorInterface
@@ -114,15 +99,4 @@ final class ProcessDeclarationValidators {
 	public static function expressionDefaultRefusals(array $properties): array {
 		return (new ExpressionDefaultDeclarations())->errors(properties: $properties);
 	}//end expressionDefaultRefusals()
-
-	/**
-	 * A fresh review annotation validator.
-	 *
-	 * @return ReviewAnnotationValidatorInterface
-	 *
-	 * @spec openspec/specs/runtime-schema-api/spec.md
-	 */
-	public static function review(): ReviewAnnotationValidatorInterface {
-		return new ReviewAnnotationValidator();
-	}//end review()
 }//end class

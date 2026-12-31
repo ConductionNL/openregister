@@ -2593,6 +2593,19 @@ class ValidateObjectTest extends TestCase {
 		$this->assertSame('', $result);
 	}
 
+	/**
+	 * @spec openspec/specs/object-validation/spec.md
+	 */
+	public function testResolveSchemaExternalAllowedRefusesAPrivateAddress(): void {
+		$this->config->method('getValueBool')
+			->with('openregister', 'allowExternalSchemas')
+			->willReturn(true);
+
+		$this->expectException(\InvalidArgumentException::class);
+
+		$this->handler->resolveSchema(Uri::create('http://10.0.0.7/schemas/person'));
+	}
+
 	public function testResolveSchemaExternalDisallowedReturnsEmpty(): void {
 		$this->config->method('getValueBool')
 			->with('openregister', 'allowExternalSchemas')

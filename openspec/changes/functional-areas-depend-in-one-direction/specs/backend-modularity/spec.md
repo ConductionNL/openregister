@@ -12,11 +12,13 @@ shrink.
 - **GIVEN** a file in Core
 - **WHEN** it names a class of Processes
 - **THEN** the modularity check fails and names both files
+- @e2e exclude a CI tool contract with no screen; covered by tools/sig/test_modularity_check.py::RankTest::test_only_references_to_a_higher_area_are_against_the_order and ::CompareTest::test_a_new_reference_against_the_order_fails (python unittest, run green 2026-12-23)
 
 #### Scenario: a call through a lower contract passes
 - **GIVEN** a file in Processes
 - **WHEN** it names a contract in `lib/Kernel/Contracts/Core/`
 - **THEN** the test passes
+- @e2e exclude a CI tool contract with no screen; covered by tools/sig/test_modularity_check.py::RankTest::test_only_references_to_a_higher_area_are_against_the_order, where the Processes file's references to Core and Kernel are not against the order (python unittest, run green 2026-12-23)
 
 ### Requirement: A contract is called and implemented by the right ranks
 
@@ -29,6 +31,7 @@ areas therefore cannot pass through the Kernel.
 - **GIVEN** Processes calls a contract owned by Integrations
 - **WHEN** Integrations calls a contract owned by Processes
 - **THEN** the modularity check fails on the second call, because Integrations ranks below Processes
+- @e2e exclude a CI tool contract with no screen; covered by tools/sig/test_modularity_check.py::KernelContractOwnerTest::test_a_contract_counts_for_the_area_that_owns_it and ::KernelContractOwnerTest::test_a_hidden_cycle_through_the_kernel_fails_on_the_lower_call (python unittest, run green 2026-12-29)
 
 ### Requirement: The modularity numbers can only go down
 
@@ -42,11 +45,13 @@ gone MUST be reported, and the change that removes it SHOULD lower the baseline.
 - **GIVEN** a concrete Core class that no other area references
 - **WHEN** a change makes another area reference it
 - **THEN** the check fails and names the newly exposed file
+- @e2e exclude a CI tool contract with no screen; covered by tools/sig/test_modularity_check.py::CompareTest::test_a_newly_exposed_file_fails (python unittest, run green 2026-12-23)
 
 #### Scenario: a refactor lowers a number
 - **GIVEN** a change that removes the last outside reference to a concrete class
 - **WHEN** the check runs
 - **THEN** it passes, reports the entry as gone, and `--write-baseline` records the lower numbers
+- @e2e exclude a CI tool contract with no screen; covered by tools/sig/test_modularity_check.py::LowerBaselineTest::test_a_refactor_that_lowers_a_number_passes_and_is_recorded (python unittest, run green 2026-12-29)
 
 ### Requirement: Two readings agree
 

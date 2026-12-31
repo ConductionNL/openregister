@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Event\DeepLinkCollectorInterface;
+use OCA\OpenRegister\Kernel\Contracts\DeepLinkResolverInterface;
 
 /**
  * The deep-link registration and resolution other components call on DeepLinkRegistryService.
@@ -45,7 +46,7 @@ interface DeepLinkRegistryServiceInterface extends DeepLinkResolverInterface, De
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
 	public function requestRegistrations(?IEventDispatcher $dispatcher = null): void;
 
@@ -58,17 +59,6 @@ interface DeepLinkRegistryServiceInterface extends DeepLinkResolverInterface, De
 	 */
 	public function registrations(): array;
 
-	/**
-	 * The app that claimed a register and schema.
-	 *
-	 * @param int $registerId The register's id.
-	 * @param int $schemaId   The schema's id.
-	 *
-	 * @return string|null The claiming app's id, or null when no app claimed the pair.
-	 *
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.2
-	 */
-	public function resolveAppId(int $registerId, int $schemaId): ?string;
 
 	/**
 	 * The owning app's own route for a task about an object of this register and schema.

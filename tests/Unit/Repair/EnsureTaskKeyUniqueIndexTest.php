@@ -16,18 +16,20 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use Doctrine\DBAL\Schema\Schema;
 use OCA\OpenRegister\Repair\EnsureTaskKeyUniqueIndex;
+use OCA\OpenRegister\Repair\Support\RepairStore;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\ITable;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Repair\EnsureTaskKeyUniqueIndex
- */
+#[CoversClass(\OCA\OpenRegister\Repair\EnsureTaskKeyUniqueIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\RepairStore::class)]
 class EnsureTaskKeyUniqueIndexTest extends TestCase {
 
 	private IDBConnection&MockObject $db;
@@ -79,7 +81,7 @@ class EnsureTaskKeyUniqueIndexTest extends TestCase {
 			private array $seen;
 
 			public function __construct(IDBConnection $db, IAppConfig $appConfig, private readonly int $shared, private readonly ISchemaWrapper $wrapper, array &$calls) {
-				parent::__construct(db: $db, appConfig: $appConfig, logger: new NullLogger());
+				parent::__construct(store: new RepairStore(db: $db, config: $appConfig), logger: new NullLogger());
 				$this->seen = &$calls;
 			}
 
@@ -98,6 +100,14 @@ class EnsureTaskKeyUniqueIndexTest extends TestCase {
 		};
 	}//end step()
 
+	/**
+	 * Keys made distinct after an upgrade that left the index out: the next
+	 * run adds the unique index and records that it is done.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-keys-are-made-distinct-after-the-upgrade
+	 */
 	public function testTheIndexIsAddedOnceTheKeysAreDistinct(): void {
 		$this->appConfig->method('getValueBool')->willReturn(false);
 		$this->appConfig->expects($this->once())->method('setValueBool')->with('openregister', EnsureTaskKeyUniqueIndex::DONE_KEY, true);
@@ -133,6 +143,13 @@ class EnsureTaskKeyUniqueIndexTest extends TestCase {
 		$this->assertSame(0, $this->calls['applied']);
 	}//end testAnExistingIndexIsOnlyRecorded()
 
+	/**
+	 * Once recorded as done, later runs do not inspect the table again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-keys-are-made-distinct-after-the-upgrade
+	 */
 	public function testADoneInstanceIsNotIntrospected(): void {
 		$this->appConfig->method('getValueBool')->willReturn(true);
 		$this->appConfig->expects($this->never())->method('setValueBool');

@@ -9,14 +9,17 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/unified-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
@@ -27,6 +30,10 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCP\DB\IPreparedStatement;
+use OCP\DB\IResult;
+use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -192,6 +199,30 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 	}//end testATextSearchTakesTheTotalItsStatementCounted()
 
 	/**
+	 * A text search no table holds answers from its one UNION statement with total 0 and runs no count.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#scenario-a-search-without-hits-runs-no-count-statement
+	 *
+	 * @return void
+	 */
+	public function testASearchWithoutHitsRunsNoCountStatement(): void {
+		$case = [
+			'search'     => ['_search' => 'case', '_limit' => 20],
+			'count'      => ['_search' => 'case'],
+			'pairs'      => [['registerId' => 1, 'schemaId' => 2], ['registerId' => 1, 'schemaId' => 3]],
+			'unionTotal' => 0,
+			'noRows'     => true,
+		];
+		$result = $this->runCase(case: $case);
+
+		$this->assertSame(0, $result['response']['total']);
+		$this->assertSame([], $result['response']['results']);
+		$this->assertCount(1, array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'searchAcross ')));
+		$this->assertSame([], array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'countAcross ')));
+		$this->assertSame([], array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'countTable ')));
+	}//end testASearchWithoutHitsRunsNoCountStatement()
+
+	/**
 	 * A text search that filters on a property is counted per table, before the search, whatever its statement counted.
 	 *
 	 * The per-table count is what refuses a filter on an encrypted property;
@@ -213,6 +244,33 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 		$order = array_values(array_map(static fn (string $call): string => strtok($call, ' '), array_filter($this->calls, static fn (string $call): bool => preg_match('/^(countTable|searchAcross) /', $call) === 1)));
 		$this->assertSame(['countTable', 'countTable', 'searchAcross'], $order);
 	}//end testAFilteredTextSearchIsCountedPerTableFirst()
+
+	/**
+	 * A text search filtering on an encrypted property is refused by the per-table count, before any search runs.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#scenario-a-filter-on-an-encrypted-property-is-still-refused
+	 *
+	 * @return void
+	 */
+	public function testAFilterOnAnEncryptedPropertyIsStillRefusedBeforeTheSearch(): void {
+		$case = [
+			'search'     => ['_search' => 'e', 'title' => 'x', '_limit' => 1],
+			'count'      => ['_search' => 'e', 'title' => 'x'],
+			'pairs'      => [['registerId' => 1, 'schemaId' => 2], ['registerId' => 1, 'schemaId' => 3]],
+			'unionTotal' => 41,
+			'encrypted'  => 'title',
+		];
+
+		try {
+			$this->runCase(case: $case);
+			$this->fail('A filter on an encrypted property was not refused');
+		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException $refusal) {
+			$this->assertSame('title', $refusal->getProperty());
+		}
+
+		$this->assertNotSame([], array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'countTable ')));
+		$this->assertSame([], array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'searchAcross ')));
+	}//end testAFilterOnAnEncryptedPropertyIsStillRefusedBeforeTheSearch()
 
 	/**
 	 * A `_where` tree counts as a property filter; metadata and `_`-prefixed keys do not.
@@ -328,7 +386,14 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 			)
 		);
 		$mapper->method('countObjectsInRegisterSchemaTable')->willReturnCallback(
-			fn (...$args): int => $this->record(name: 'countTable', args: $args, answer: (10 + (int)$args[2]->getId()))
+			function (...$args) use ($case): int {
+				if (isset($case['encrypted']) === true && array_key_exists($case['encrypted'], $args[0]) === true) {
+					$this->record(name: 'countTable', args: $args, answer: 0);
+					throw new \OCA\OpenRegister\Exception\EncryptedFieldFilterException(property: $case['encrypted']);
+				}
+
+				return $this->record(name: 'countTable', args: $args, answer: (10 + (int)$args[2]->getId()));
+			}
 		);
 		$mapper->method('getIgnoredFilters')->willReturnCallback(
 			fn (): array => $this->record(name: 'getIgnoredFilters', args: [], answer: ['colour'])
@@ -343,10 +408,15 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 			function (...$args) use ($mapper, $case, $stored): array {
 				if (array_key_exists('unionTotal', $case) === true) {
 					// The single-statement UNION path records the total it counted.
-					(new \ReflectionProperty(MagicMapper::class, 'unionRowTotal'))->setValue($mapper, $case['unionTotal']);
+					(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->unionRowTotal = ($case['unionTotal']);
 				}
 
-				return $this->record(name: 'searchAcross', args: $args, answer: $this->acrossRows(pairs: $args[1], stored: $stored));
+				$rows = $this->acrossRows(pairs: $args[1], stored: $stored);
+				if (($case['noRows'] ?? false) === true) {
+					$rows = [];
+				}
+
+				return $this->record(name: 'searchAcross', args: $args, answer: $rows);
 			}
 		);
 		$mapper->method('countAcrossMultipleTables')->willReturnCallback(
@@ -362,11 +432,29 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('no database'));
+		// The row probe of a global text search finds a row in every table, so no pair is left out.
+		$db->method('getDatabasePlatform')->willReturn($this->createMock(MySQLPlatform::class));
+		$db->method('prepare')->willReturnCallback(
+			function (): IPreparedStatement {
+				$rows = [['probe_index' => '0'], ['probe_index' => '1']];
+				$stmt = $this->createMock(IPreparedStatement::class);
+				$stmt->method('execute')->willReturn($this->createMock(IResult::class));
+				$stmt->method('fetch')->willReturnCallback(
+					function () use (&$rows) {
+						return (array_shift($rows) ?? false);
+					}
+				);
+				return $stmt;
+			}
+		);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValue')->willReturn('oc_');
 		$rbac = $this->createMock(MagicRbacHandler::class);
 		$rbac->method('isAdmin')->willReturn(true);
 
 		$collaborators = [
 			'db'             => $db,
+			'config'         => $config,
 			'logger'         => $logger,
 			'registerMapper' => $this->registerMapper(),
 			'schemaMapper'   => $this->schemaMapper(),
@@ -374,7 +462,7 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 			'container'      => $this->container(refused: ($case['refused'] ?? [])),
 		];
 		foreach ($collaborators as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;
@@ -454,6 +542,7 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 		foreach ($value as $key => $item) {
 			$value[$key] = $this->withoutTimings(value: $item);
 			if (is_string($key) === true && str_ends_with($key, '_ms') === true) {
+				$this->assertTrue(is_int($item) === true || is_float($item) === true, $key . ' is a measured time');
 				$value[$key] = '<ms>';
 			}
 		}

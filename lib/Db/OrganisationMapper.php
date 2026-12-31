@@ -28,7 +28,7 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Support\ConfigServices;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
-use OCA\OpenRegister\Kernel\Contracts\EntityEvents\AppEntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\OrganisationEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -57,7 +57,6 @@ use Symfony\Component\Uid\Uuid;
  * @template-extends QBMapper<Organisation>
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  */
@@ -120,13 +119,13 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 *
 	 * @param IDBConnection $db Database connection
 	 * @param LoggerInterface $logger Logger interface
-	 * @param AppEntityEventsInterface $entityEvents Announces organisation events
+	 * @param OrganisationEventsInterface $entityEvents Announces organisation events
 	 * @param ConfigServices $configs App configuration (default org), system configuration (DB table prefix) and the shared organisation reads
 	 */
 	public function __construct(
 		IDBConnection $db,
 		private readonly LoggerInterface $logger,
-		private readonly AppEntityEventsInterface $entityEvents,
+		private readonly OrganisationEventsInterface $entityEvents,
 		ConfigServices $configs,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_organisations', entityClass: Organisation::class);
@@ -134,8 +133,25 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 		$this->activeSelection = new OrganisationActiveSelection($logger, $this->config, $this->getDefaultOrganisationFromConfig(...));
 		$this->saveChecks = new OrganisationSaveChecks($this->findBySlug(...), $this->uuidExists(...));
 		$this->mergeChain = new OrganisationMergeChain($logger, $this->findByUuid(...));
-		$this->hierarchy = new OrganisationHierarchy($this->db, $logger, $this->config, $this->reads, $this->tableName, $this);
+		$this->hierarchy = $this->hierarchyOf(logger: $logger);
 	}//end __construct()
+
+	/**
+	 * The hierarchy of this mapper's organisations table.
+	 *
+	 * @param LoggerInterface $logger The logger of hierarchy failures.
+	 *
+	 * @return OrganisationHierarchy
+	 */
+	private function hierarchyOf(LoggerInterface $logger): OrganisationHierarchy {
+		$database = new OrganisationHierarchyDatabase(db: $this->db, config: $this->config);
+		$lookups = new OrganisationHierarchyLookups(mapper: $this, reads: $this->reads);
+
+		return new OrganisationHierarchy(
+			storage: new OrganisationHierarchyStorage(database: $database, table: $this->tableName),
+			reading: new OrganisationHierarchyReading(logger: $logger, lookups: $lookups)
+		);
+	}//end hierarchyOf()
 
 	/**
 	 * Insert a new organisation
@@ -176,19 +192,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 */
 	#[\Override]
 	public function update(Entity $entity): Entity {
-		// The stored row, found by database ID (not UUID) so a changed UUID still resolves.
-		$oldEntity = null;
-		if ($entity->getId() !== null) {
-			try {
-				$qb = $this->db->getQueryBuilder();
-				$qb->select('*')
-					->from($this->getTableName())
-					->where($qb->expr()->eq('id', $qb->createNamedParameter($entity->getId(), IQueryBuilder::PARAM_INT)));
-				$oldEntity = $this->findEntity(query: $qb);
-			} catch (DoesNotExistException $e) {
-				$oldEntity = null;
-			}
-		}
+		$oldEntity = $this->storedById(entity: $entity);
 
 		if ($entity instanceof Organisation) {
 			$entity->setUpdated(new DateTime());
@@ -203,6 +207,31 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 
 		return $entity;
 	}//end update()
+
+	/**
+	 * The stored row of an organisation about to be updated, for the update event.
+	 *
+	 * Found by database ID (not UUID), so a changed UUID still resolves.
+	 *
+	 * @param Entity $entity The organisation being updated.
+	 *
+	 * @return Entity|null The stored organisation, or null when it has no ID or no row.
+	 */
+	private function storedById(Entity $entity): ?Entity {
+		if ($entity->getId() === null) {
+			return null;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($entity->getId(), IQueryBuilder::PARAM_INT)));
+		try {
+			return $this->findEntity(query: $qb);
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+	}//end storedById()
 
 
 	/**
@@ -287,14 +316,24 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 				$qb->expr()->in('uuid', $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY))
 			);
 
+		return self::keyedByUuid(result: $qb->executeQuery());
+	}//end findMultipleByUuid()
+
+	/**
+	 * The organisations of a query result, keyed by UUID.
+	 *
+	 * @param \OCP\DB\IResult $result The query result.
+	 *
+	 * @return array<string, Organisation> The organisations.
+	 */
+	private static function keyedByUuid(\OCP\DB\IResult $result): array {
 		$organisations = [];
-		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
 			$organisations[$row['uuid']] = (new Organisation())->fromRow($row);
 		}
 
 		return $organisations;
-	}//end findMultipleByUuid()
+	}//end keyedByUuid()
 
 
 	/**
@@ -800,7 +839,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 */
 	#[\Override]
 	public function isEntityRbacEnforcementEnabled(): bool {
-		return $this->appConfig->getValueString('openregister', 'rbac_entity_enforcement', '') === 'enabled';
+		return (new OrganisationConfigDefaults(appConfig: $this->appConfig))->entityRbacEnforced();
 	}//end isEntityRbacEnforcementEnabled()
 
 	/**
@@ -810,22 +849,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 */
 	#[\Override]
 	public function getDefaultOrganisationFromConfig(): ?string {
-		// Try direct config key (newer format).
-		$defaultOrg = $this->appConfig->getValueString('openregister', 'defaultOrganisation', '');
-		if (empty($defaultOrg) === false) {
-			return $defaultOrg;
-		}
-
-		// Try nested organisation config (legacy format).
-		$organisationConfig = $this->appConfig->getValueString('openregister', 'organisation', '');
-		if (empty($organisationConfig) === false) {
-			$storedData = json_decode($organisationConfig, true);
-			if (isset($storedData['default_organisation']) === true) {
-				return $storedData['default_organisation'];
-			}
-		}
-
-		return null;
+		return (new OrganisationConfigDefaults(appConfig: $this->appConfig))->defaultOrganisation();
 	}//end getDefaultOrganisationFromConfig()
 
 	/**

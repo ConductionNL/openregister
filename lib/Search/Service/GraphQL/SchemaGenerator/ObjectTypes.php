@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\Schema as RegisterSchema;
 
 /**
  * Builds and caches the object type of each schema, and resolves references between them.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) webonyx exposes its built-in types statically
  */
 class ObjectTypes {
 
@@ -96,7 +98,7 @@ class ObjectTypes {
 
 		$this->scalars = (new GraphQLScalars())->all();
 		$this->names = new GraphQLNames();
-		$this->metadataFields = new ObjectMetadataFields(scalars: $this->scalars, userSession: $this->caller->session);
+		$this->metadataFields = new ObjectMetadataFields(scalars: $this->scalars, userSession: $caller->session);
 		$this->typeMapper = $this->newTypeMapper();
 		$this->compositionHandler = $this->newCompositionHandler();
 		$this->propertyFields = new ObjectPropertyFields(typeMapper: $this->typeMapper, names: $this->names);
@@ -328,4 +330,20 @@ class ObjectTypes {
 
 		return ($this->schemasById[(int)$ref] ?? null);
 	}//end schemaNumbered()
+
+	/**
+	 * The register-scoped query field.
+	 *
+	 * @return array<string, mixed> The field
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
+	 */
+	public function registerField(): array {
+		return [
+			'type' => $this->jsonScalar(),
+			'args' => ['id' => Type::nonNull(Type::id())],
+			'resolve' => fn () => null,
+			'description' => 'Query within a specific register scope',
+		];
+	}//end registerField()
 }//end class

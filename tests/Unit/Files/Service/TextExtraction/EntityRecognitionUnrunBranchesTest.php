@@ -30,13 +30,15 @@ use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Exception\TextDisclosureNotRecordedException;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
+use OCA\OpenRegister\Files\Service\TextExtraction\ChunkDetection;
+use OCA\OpenRegister\Files\Service\TextExtraction\ChunkEntityScan;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureRecorder;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
@@ -91,7 +93,7 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->settings,
-				anonymiser: $this->createMock(AnonymiserRequestInterface::class),
+				anonymiser: $this->createMock(AnonymisationInterface::class),
 				container: $container,
 				clientService: $clientService,
 				disclosureRecorder: $recorder
@@ -115,6 +117,13 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 	/**
 	 * Call one private method of the handler.
 	 */
+	private function scrub(string $value): string {
+		$property = new \ReflectionProperty(EntityRecognitionHandler::class, 'entityStore');
+		$property->setAccessible(true);
+
+		return $property->getValue($this->handler())->scrubUtf8(value: $value);
+	}//end scrub()
+
 	private function call(EntityRecognitionHandler $handler, string $name, array $args): mixed {
 		return (new ReflectionMethod(EntityRecognitionHandler::class, $name))->invokeArgs($handler, $args);
 	}//end call()
@@ -175,19 +184,48 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 		$result = $this->call(
 			$this->handler(policy: $policy),
 			'applyPolicy',
-			[['found'], 'text', ['policyContext' => 'request-7']]
+			[new ChunkDetection(detected: ['found'], scan: new ChunkEntityScan(chunk: new Chunk(), text: 'text', method: 'regex', contextWindow: 5)), ['policyContext' => 'request-7']]
 		);
 
 		$this->assertSame(['kept'], $result);
 	}//end testAPolicyContextThatIsNotAMapScopesNoRequest()
 
-	public function testAChunkFromAnArchiveMemberNamesItsMemberCutToTheColumnLength(): void {
+	public function testADetectionThatCannotBeStoredIsLoggedWithItsChunkAndAShortValue(): void {
+		$logged = [];
+		$this->logger->expects($this->once())
+			->method('error')
+			->willReturnCallback(
+				static function (string $message, array $context) use (&$logged): void {
+					$logged = $context;
+				}
+			);
 		$chunk = new Chunk();
+		$chunk->setId(42);
+		$found = new ChunkDetection(
+			detected: ['type' => 'PERSON', 'value' => str_repeat('a', 60)],
+			scan: new ChunkEntityScan(chunk: $chunk, text: 'text', method: 'regex', contextWindow: 5)
+		);
+
+		$this->call($this->handler(), 'logStoreFailure', [$found, new \RuntimeException('disk full')]);
+
+		$this->assertSame(42, $logged['chunk_id']);
+		$this->assertSame('PERSON', $logged['type']);
+		$this->assertSame(str_repeat('a', 50), $logged['value']);
+		$this->assertSame('disk full', $logged['error']);
+	}//end testADetectionThatCannotBeStoredIsLoggedWithItsChunkAndAShortValue()
+
+	public function testAChunkFromAnArchiveMemberNamesItsMemberCutToTheColumnLength(): void {
+		$source   = new \OCA\OpenRegister\Files\Service\TextExtraction\RelationSource(container: null);
+		$chunk    = new Chunk();
+		$relation = new \OCA\OpenRegister\Db\EntityRelation();
+
 		$chunk->setPositionReference(['member' => 'docs/a.txt']);
-		$this->assertSame('docs/a.txt', $this->call($this->handler(), 'memberOf', [$chunk]));
+		$source->mark(relation: $relation, chunk: $chunk);
+		$this->assertSame('docs/a.txt', $relation->getArchiveMember());
 
 		$chunk->setPositionReference(['member' => str_repeat('é', 1030)]);
-		$this->assertSame(str_repeat('é', 1024), $this->call($this->handler(), 'memberOf', [$chunk]));
+		$source->mark(relation: $relation, chunk: $chunk);
+		$this->assertSame(str_repeat('é', 1024), $relation->getArchiveMember());
 	}//end testAChunkFromAnArchiveMemberNamesItsMemberCutToTheColumnLength()
 
 	public function testAChunkWithoutAnOrganisationTakesTheResolversAnswer(): void {
@@ -200,8 +238,8 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 	}//end testAChunkWithoutAnOrganisationTakesTheResolversAnswer()
 
 	public function testTheEmptyStringIsScrubbedToItself(): void {
-		$this->assertSame('', $this->call($this->handler(), 'sanitizeUtf8', ['']));
-		$this->assertSame('a?b', $this->call($this->handler(), 'sanitizeUtf8', ["a\xC3b"]));
+		$this->assertSame('', $this->scrub(value: ''));
+		$this->assertSame('a?b', $this->scrub(value: "a\xC3b"));
 	}//end testTheEmptyStringIsScrubbedToItself()
 
 	public function testWithoutMbScrubIconvDropsTheIllFormedBytes(): void {
@@ -210,7 +248,7 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 			static fn (array $args, callable $real): bool => $args[0] === 'mb_scrub' ? false : $real(...$args)
 		);
 
-		$this->assertSame('ab', $this->call($this->handler(), 'sanitizeUtf8', ["a\xC3b"]));
+		$this->assertSame('ab', $this->scrub(value: "a\xC3b"));
 	}//end testWithoutMbScrubIconvDropsTheIllFormedBytes()
 
 	public function testWithoutMbScrubAFailedIconvKeepsTheValue(): void {
@@ -220,6 +258,6 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 		);
 		FunctionShadow::override('iconv', static fn (array $args, callable $real): bool => false);
 
-		$this->assertSame("a\xC3b", $this->call($this->handler(), 'sanitizeUtf8', ["a\xC3b"]));
+		$this->assertSame("a\xC3b", $this->scrub(value: "a\xC3b"));
 	}//end testWithoutMbScrubAFailedIconvKeepsTheValue()
 }//end class

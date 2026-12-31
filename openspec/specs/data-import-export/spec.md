@@ -162,6 +162,7 @@ The system MUST detect existing objects based on configurable matching fields (U
 - **WHEN** the import completes
 - **THEN** the summary MUST include `deduplication_efficiency` (e.g., "30.0%") as already supported by `ImportService`
 - **AND** the summary MUST include separate `created`, `updated`, and `unchanged` counts
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceSaveOutcomeGoldenTest::testSaveOutcomeMatchesGolden (the summary carries created, updated and unchanged apart and a deduplication_efficiency percentage, e.g. 'one third unchanged' -> '33.3% operations avoided')
 
 #### Scenario: Skip unchanged duplicates
 - **GIVEN** a CSV row matches an existing object by UUID
@@ -169,6 +170,7 @@ The system MUST detect existing objects based on configurable matching fields (U
 - **WHEN** the import processes this row
 - **THEN** the object MUST NOT be updated (no unnecessary write)
 - **AND** the row MUST be counted in the `unchanged` array
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceDuplicateScenariosTest::testIdenticalRowsAreCountedUnchangedAndNotWritten (rows the save step reports unchanged land in `unchanged` and in neither `created` nor `updated`)
 
 ### Requirement: Import MUST support progress tracking for large datasets
 
@@ -223,7 +225,7 @@ Export MUST generate files in the requested format reflecting the current view s
 - **THEN** the response MUST be a JSON array of 45 objects
 - **AND** each object MUST use the same structure as the API response from `ObjectEntity::jsonSerialize()`
 - **AND** Unicode characters MUST be preserved (JSON_UNESCAPED_UNICODE)
-- @e2e exclude a download payload with no screen of its own; asserted by phpunit:Service\ExportServiceTest::testAJsonExportIsOneArrayOfTheObjectsWithUnicodeKept
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportServiceTest::testAJsonExportIsOneArrayOfTheObjectsWithUnicodeKept
 
 #### Scenario: Export to XML
 - **GIVEN** 45 filtered `meldingen` objects
@@ -231,7 +233,7 @@ Export MUST generate files in the requested format reflecting the current view s
 - **THEN** the response MUST be a valid XML document with root element `<objects>` and child elements `<object>`
 - **AND** each object property MUST be a child element of `<object>` with the property name as element name
 - **AND** array values MUST use repeated child elements
-- @e2e exclude a download payload with no screen of its own; asserted by phpunit:Service\ExportServiceXmlTest::testTheExportScenarioOneObjectElementPerRecord and Service\ExportServiceXmlTest::testArraysNestedObjectsSelfAndAnInvalidNameAreKept
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportServiceXmlTest::testTheExportScenarioOneObjectElementPerRecord and Service\ExportServiceXmlTest::testArraysNestedObjectsSelfAndAnInvalidNameAreKept
 
 #### Scenario: Export entire register to Excel (multi-sheet)
 - **GIVEN** register `gemeente-register` with schemas `personen` and `adressen`
@@ -283,7 +285,7 @@ When exporting objects with relation properties (UUID references to other object
 - **WHEN** the export generates the spreadsheet
 - **THEN** column `toegewezen_aan` MUST contain the UUID
 - **AND** companion column `_toegewezen_aan` MUST contain "Jan de Vries"
-- @e2e exclude spreadsheet columns with no screen of their own; asserted by phpunit:Service\ExportServiceTest::testASingleUuidRelationExportsTheUuidAndItsName
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportServiceTest::testASingleUuidRelationExportsTheUuidAndItsName
 
 #### Scenario: Export with array of UUID relations
 - **GIVEN** schema `projecten` has property `teamleden` with `type: array, items: {format: uuid}`
@@ -291,13 +293,14 @@ When exporting objects with relation properties (UUID references to other object
 - **WHEN** the export resolves names via `CacheHandler::getMultipleObjectNames()`
 - **THEN** the `teamleden` column MUST contain the JSON array of UUIDs
 - **AND** the `_teamleden` column MUST contain a JSON array of resolved names: `["Jan de Vries", "Piet Bakker", "Anna Smit"]`
-- @e2e exclude spreadsheet columns with no screen of their own; asserted by phpunit:Service\ExportServiceTest::testAListOfUuidsExportsTheListAndTheirNames
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportServiceTest::testAListOfUuidsExportsTheListAndTheirNames
 
 #### Scenario: Bulk UUID resolution with pre-seeding
 - **GIVEN** an export of 1000 objects where 200 have self-references (objects referencing other exported objects)
 - **WHEN** `ExportService::resolveUuidNameMap()` runs
 - **THEN** the pre-seeding step SHALL populate the name map from already-loaded objects (avoiding DB lookups for self-references)
 - **AND** only UUIDs not in the pre-seeded map SHALL be resolved via `CacheHandler::getMultipleObjectNames()`
+- @e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testOnlyUuidsOutsideTheExportAreResolvedThroughTheCache (phpunit)
 
 ### Requirement: Export MUST support streaming for large datasets
 
@@ -346,7 +349,7 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** the `ImportService` processes this cell
 - **THEN** the value MUST be parsed as a PHP array (as implemented in the existing array parsing logic)
 - **AND** comma-separated values without JSON syntax (e.g., `tag1, tag2, tag3`) MUST also be parsed as arrays when the schema property type is `array`
-- @e2e exclude covered by tests/Unit/Service/Import/ImportValueCasterTest.php::testAJsonTagCellAndACommaSeparatedTagCellBothBecomeTheSameArray (phpunit)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Import\ImportValueCasterTest::testAJsonTagCellAndACommaSeparatedTagCellBothBecomeTheSameArray
 
 #### Scenario: Metadata column import for admin users
 - **GIVEN** an admin user imports a CSV with `@self.owner` and `@self.organisation` columns
@@ -471,7 +474,7 @@ The `Configuration/ExportHandler` and `Configuration/ImportHandler` SHALL suppor
 #### Scenario: Import configuration into new instance
 - **GIVEN** an OpenAPI 3.0.0 JSON file exported from another instance
 - **WHEN** `ImportHandler` processes the file
-- **THEN** schemas SHALL be created first, then workflows deployed (per `workflow-in-import` spec), then objects imported
+- **THEN** schemas SHALL be created first, then objects imported (a `workflows` component is not deployed, per `workflow-in-import`)
 - **AND** slug-based references SHALL be resolved to new numeric IDs on the target instance
 - **AND** the import MUST be idempotent -- re-importing the same file SHALL update existing entities rather than creating duplicates
 
@@ -825,11 +828,13 @@ the import discards them; the row MUST list them under `discarded`.
 - **GIVEN** an imported object whose remote data carries `notInSchema`, which the schema does not declare, and otherwise matches the stored object
 - **WHEN** the preview is built again with a newer remote version
 - **THEN** its row MUST be `skip` with no changes and MUST list `notInSchema` under `discarded`
+- @e2e exclude covered by tests/Unit/Service/Configuration/PreviewHandlerComesToRestTest.php::testAnUndeclaredPropertyIsDiscardedNotAChange (phpunit; row skip, no changes, notInSchema under discarded)
 
 #### Scenario: The import creates the register and schema too
 - **GIVEN** a configuration whose register and schema do not exist locally yet
 - **WHEN** the preview is built for the first time
 - **THEN** the register and schema MUST be `create` and so MUST their objects
+- @e2e exclude covered by tests/Unit/Service/Configuration/PreviewHandlerComesToRestTest.php::testAnObjectUnderARegisterAndSchemaThisImportCreatesIsACreate (phpunit; register, schema and their object all 'create')
 
 ### Requirement: ConfigurationService MUST track and compare imported-configuration versions
 
@@ -959,12 +964,14 @@ size-guard its input, and any cap applied SHALL be logged, never silent.
 - **WHEN** a large import payload is processed
 - **THEN** objects are persisted in bounded chunks (multiple save operations)
 - **AND** the whole payload is not buffered before a single save
+- @e2e exclude a PHP write path with no screen of its own; asserted by phpunit:Service\Import\ImportPreviewServiceTest::testALargeImportIsSavedInBoundedBatches
 
 #### Scenario: Oversized file skips extraction
 
 - **WHEN** a file exceeds the configured extraction size ceiling
 - **THEN** its content is not loaded into memory
 - **AND** it is skipped with a logged, non-fatal outcome
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/ExtractionCeilingTest.php::testAnOversizedFileIsSkippedWithALoggedNonFatalOutcome (phpunit)
 
 ### Requirement: Raw append for high-volume writers
 
@@ -1200,6 +1207,7 @@ Fetching a configuration from a remote source (github, gitlab or url) SHALL try 
 - **GIVEN** a configuration with sourceType github and sourceUrl on raw.githubusercontent.com, which answers valid JSON as `text/plain; charset=utf-8`
 - **WHEN** an administrator opens its preview
 - **THEN** the preview lists what an import would change instead of answering "Failed to parse response body as JSON or YAML"
+- @e2e exclude covered by tests/Unit/Service/Configuration/FetchHandlerTest.php::testFetchRemoteConfigurationReadsJsonServedAsTextPlain (phpunit; JSON served as text/plain; charset=utf-8 from raw.githubusercontent.com is decoded, so the preview has a configuration to compare)
 
 ### Requirement: An app configuration import MUST run under its own import job id
 
@@ -1426,7 +1434,7 @@ The import SHALL remember, per seed object, the hash of the content it last ship
 - if it equals the remembered hash, the import SHALL keep every value the stored object holds, and SHALL add only the shipped fields it lacks;
 - with no remembered hash, the import SHALL add only the shipped fields the stored object lacks (null or absent), and SHALL keep every value it holds.
 
-A change to the rules an import writes by SHALL invalidate the app-level fast-skip once.
+A change to the rules an import writes by SHALL invalidate the app-level fast-skip once. The hash the fast-skip compares SHALL cover the configuration's `components` and its `x-openregister.seedData`, so a change to the seed data alone is imported.
 
 #### Scenario: a status type gains its phase
 - **GIVEN** a stored status type without `phase`, and no remembered hash
@@ -1444,6 +1452,18 @@ A change to the rules an import writes by SHALL invalidate the app-level fast-sk
 - **GIVEN** a remembered hash equal to the shipped content
 - **WHEN** the app imports again
 - **THEN** the stored object, edits included, is left alone
+
+#### Scenario: only the seed data changed
+- **GIVEN** a configuration imported before, with the same version and the same `components`, whose `x-openregister.seedData` now holds one more object
+- **WHEN** the configuration is imported again without `force`
+- **THEN** the import is not skipped, and the new seed object is created
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerTest::testTheDefinitionHashCoversTheSeedData (the hash differs when the seed data differs, and the unchanged-configuration skip compares that hash)
+
+#### Scenario: nothing changed
+- **GIVEN** the same configuration, unchanged in every part
+- **WHEN** it is imported again without `force`
+- **THEN** the fast skip still fires and no component or seed is written
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerTest::testImportFromJsonStillSkipsWhenComponentsAndSeedDataAreUnchanged
 
 The import SHALL remember a seed's content hash only after the seed is written, so a refused write is tried again on the next import.
 - @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerSeedObjectUpgradeTest::testUnchangedShippedContentIsNotWrittenAgain
@@ -1840,6 +1860,7 @@ An anonymous export SHALL return at most 10,000 rows per response, SHALL honour 
 - **WHEN** a harvester calls `GET /api/objects/publicaties/subsidie/export?format=csv` without a session
 - **THEN** the response holds 10,000 rows with `X-Total-Count: 23500`, `X-Page: 1`, `X-Pages: 3` and a `Link` to `_page=2`
 - **AND** following the links returns the remaining 13,500 rows over two more responses
+- @e2e exclude covered by tests/Unit/Service/Export/PublicExportServiceTest.php::testTheFirstPageOfALargeSetLinksToTheNext (phpunit; anonymous read, 10,000 rows, X-Total-Count 23500, X-Page 1, X-Pages 3, Link to _page=2) and tests/Unit/Service/Export/PublicExportServiceTest.php::testTheLastPageHoldsTheRestAndHasNoNextLink (phpunit)
 
 ### Requirement: An import leaves a durable record with an outcome per row (REQ-RCN-005)
 
@@ -2061,6 +2082,7 @@ The preview SHALL run as a background job with progress.
 - @e2e exclude covered by tests/Unit/Service/Import/ImportPreviewServiceTest.php::testAMigrationIsInspectedBeforeItLands (phpunit)
 
 #### Scenario: a changed file is refused
+@e2e exclude covered by tests/Unit/Service/Import/ImportPreviewServiceTest.php::testAChangedFileIsRefusedAndNothingIsWritten (phpunit)
 
 - **GIVEN** a preview taken of one file
 - **WHEN** the write is requested with a different file
@@ -2171,7 +2193,7 @@ Loading an encrypted set SHALL ask for the same passphrase or export key, SHALL 
 - **WHEN** an administrator loads it with the wrong passphrase
 - **THEN** the load is refused with "This file was changed or the key is wrong"
 - **AND** the receiving instance holds no register, schema or object from the set
-- @e2e exclude an instance-set load job with no screen of its own; asserted by phpunit:Service\Import\InstanceSetJobsTest::testAWrongPassphraseIsRefusedAndLoadsNothing
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Import\InstanceSetJobsTest::testAWrongPassphraseIsRefusedAndLoadsNothing
 
 #### Scenario: a truncated file is not read as a smaller set
 
@@ -2375,7 +2397,7 @@ Each seed run SHALL produce a report: the digest, the moment, and per file the c
 ## Cross-References
 - **mock-registers** -- Mock register JSON files use the same `ConfigurationService -> ImportHandler` pipeline for seed data import. The `components.objects[]` array follows the `@self` envelope format processed by this import pipeline.
 - **data-sync-harvesting** -- The three-stage sync pipeline (gather, fetch, import) uses the import infrastructure for its final stage. Field mapping and transformation requirements overlap significantly with import mapping.
-- **workflow-in-import** -- Workflow definitions in import files are processed between schemas and objects. The `ImportHandler` handles workflow deployment during configuration import.
+- **workflow-in-import** -- A `workflows` component in an import file is not deployed; the result and the export keep an empty `workflows` section for readers of the format.
 - **workflow-engine-abstraction** -- Exported configurations include workflow definitions via `ExportHandler::exportWorkflowsForSchema()`.
 
 ## Specificity Assessment

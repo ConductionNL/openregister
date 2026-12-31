@@ -23,18 +23,12 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use OCA\OpenRegister\Controller\Support\TablesControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -60,75 +54,21 @@ class TablesController extends Controller {
 	];
 
 	/**
-	 * The shared register-scoped schema resolver.
-	 *
-	 * Built here rather than injected: it is a stateless collaborator over the
-	 * `RegisterMapper` + `SchemaMapper` this class already holds, so constructing
-	 * it directly keeps every existing unit test — all of which mock those two
-	 * mappers — exercising the REAL resolution path instead of a mock of the very
-	 * thing under test.
-	 *
-	 * @var RegisterScopedSchemaResolverInterface
-	 */
-	private readonly RegisterScopedSchemaResolverInterface $scopedSchemaResolver;
-
-
-	/**
-	 * Magic mapper for table operations
-	 *
-	 * @var MagicMapperInterface
-	 */
-	private readonly MagicMapperInterface $magicMapper;
-
-	/**
-	 * Register mapper
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	private readonly RegisterMapperInterface $registerMapper;
-
-	/**
 	 * Constructor
 	 *
 	 * @param string $appName Application name
 	 * @param IRequest $request Request object
 	 * @param TablesControllerServices $services The tables controller services.
 	 * @param LoggerInterface $logger Logger
-	 * @param IUserSession $userSession Current user session
-	 * @param IGroupManager $groupManager Group manager for the admin check
 	 */
 	public function __construct(
 		$appName,
 		IRequest $request,
-		TablesControllerServices $services,
+		private readonly TablesControllerServices $services,
 		private readonly LoggerInterface $logger,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->magicMapper = $services->magicMapper;
-		$this->registerMapper = $services->registerMapper;
-		$this->scopedSchemaResolver = RegisterScopedSchemaResolvers::over(
-			registerMapper: $services->registerMapper,
-			schemaMapper: $services->schemaMapper
-		);
 	}//end __construct()
-
-	/**
-	 * Whether the current user is a Nextcloud administrator.
-	 *
-	 * Table sync changes database table structure, so it is admin-only.
-	 *
-	 * @return bool True if a user is signed in and belongs to the admin group.
-	 */
-	private function isCurrentUserAdmin(): bool {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return false;
-		}
-
-		return $this->groupManager->isAdmin($user->getUID());
-	}//end isCurrentUserAdmin()
 
 	/**
 	 * Sync magic table for a register/schema combination.
@@ -150,7 +90,7 @@ class TablesController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-8
 	 */
 	public function sync(int|string $registerId, int|string $schemaId): JSONResponse {
-		if ($this->isCurrentUserAdmin() === false) {
+		if ($this->services->isAdministrator() === false) {
 			return new JSONResponse(['success' => false, 'error' => 'Admin privileges required'], 403);
 		}
 
@@ -177,10 +117,10 @@ class TablesController extends Controller {
 	 */
 	private function registerOf(int|string $registerId): Register {
 		if (is_numeric($registerId) === true) {
-			return $this->registerMapper->find((int)$registerId);
+			return $this->services->registerMapper->find((int)$registerId);
 		}
 
-		return $this->registerMapper->find($registerId);
+		return $this->services->registerMapper->find($registerId);
 	}//end registerOf()
 
 	/**
@@ -196,7 +136,7 @@ class TablesController extends Controller {
 	 */
 	private function syncWithin(Register $register, int|string $schemaId): JSONResponse {
 		try {
-			$schema = $this->scopedSchemaResolver->resolveSchemaWithin(register: $register, schemaRef: $schemaId);
+			$schema = $this->services->scopedSchemaResolver->resolveSchemaWithin(register: $register, schemaRef: $schemaId);
 		} catch (\Throwable $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 404);
 		}
@@ -217,7 +157,7 @@ class TablesController extends Controller {
 	 * @return array The sync result
 	 */
 	private function syncTable(Register $register, Schema $tableSchema): array {
-		$result = $this->magicMapper->syncTableForRegisterSchema(register: $register, schema: $tableSchema);
+		$result = $this->services->magicMapper->syncTableForRegisterSchema(register: $register, schema: $tableSchema);
 		$this->logger->info(
 			message: '[TablesController] Magic table sync completed',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'registerId' => $register->getId(), 'schemaId' => $tableSchema->getId(), 'result' => $result]
@@ -290,17 +230,12 @@ class TablesController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-8
 	 */
 	public function syncAll(): JSONResponse {
-		if ($this->isCurrentUserAdmin() === false) {
+		if ($this->services->isAdministrator() === false) {
 			return new JSONResponse(['success' => false, 'error' => 'Admin privileges required'], 403);
 		}
 
 		try {
-			$outcomes = [];
-			foreach ($this->registerMapper->findAll() as $register) {
-				$outcomes = array_merge($outcomes, $this->syncRegister(register: $register));
-			}
-
-			return $this->syncAllReport(outcomes: $outcomes);
+			return $this->syncAllReport(outcomes: $this->syncEveryRegister());
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[TablesController] Magic table sync of all registers failed',
@@ -310,6 +245,20 @@ class TablesController extends Controller {
 			return $this->failure(error: 'Failed to sync magic tables', exception: $e);
 		}
 	}//end syncAll()
+
+	/**
+	 * Sync the tables of every register.
+	 *
+	 * @return list<array> One outcome per schema reference, across all registers.
+	 */
+	private function syncEveryRegister(): array {
+		$outcomes = [];
+		foreach ($this->services->registerMapper->findAll() as $register) {
+			$outcomes = array_merge($outcomes, $this->syncRegister(register: $register));
+		}
+
+		return $outcomes;
+	}//end syncEveryRegister()
 
 	/**
 	 * Sync the table of every schema a register carries.
@@ -342,8 +291,8 @@ class TablesController extends Controller {
 		}
 
 		try {
-			$schema = $this->scopedSchemaResolver->resolveSchemaWithin(register: $register, schemaRef: $schemaId);
-			$this->magicMapper->syncTableForRegisterSchema(register: $register, schema: $schema);
+			$schema = $this->services->scopedSchemaResolver->resolveSchemaWithin(register: $register, schemaRef: $schemaId);
+			$this->services->magicMapper->syncTableForRegisterSchema(register: $register, schema: $schema);
 			return ['register' => $register->getId(), 'schema' => $schema->getId(), 'status' => 'success'];
 		} catch (Exception $e) {
 			return ['register' => $register->getId(), 'schema' => $schemaId, 'error' => $e->getMessage()];
@@ -385,7 +334,7 @@ class TablesController extends Controller {
 	 *
 	 * @return JSONResponse The error response
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function failure(string $error, Exception $exception): JSONResponse {
 		if ($this->exceptionStatus(e: $exception) !== null) {

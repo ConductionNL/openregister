@@ -174,14 +174,12 @@ or `read`. Sharing with a group that does not exist SHALL be refused.
 - **GIVEN** a view owned by A with `presentation.columns` set and shared `read` with group `handhaving`
 - **WHEN** a member of `handhaving` lists views
 - **THEN** the view is returned with `@self.access` `read` and its columns
-- @e2e exclude covered by tests/Unit/Db/ViewMapperListsOnlyReachableViewsTest.php::testADepartmentSeesItsViewWithItsColumnsAndANonMemberDoesNot (phpunit)
 
 #### Scenario: a non-member does not see it
 
 - **GIVEN** the same view and a user in no shared group
 - **WHEN** the user lists views
 - **THEN** the view is absent
-- @e2e exclude covered by tests/Unit/Db/ViewMapperListsOnlyReachableViewsTest.php::testADepartmentSeesItsViewWithItsColumnsAndANonMemberDoesNot (phpunit)
 
 ### Requirement: Write on a share changes the query, never the audience
 

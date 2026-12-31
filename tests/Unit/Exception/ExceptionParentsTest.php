@@ -66,7 +66,7 @@ final class ExceptionParentsTest extends TestCase {
 			'ExampleSetException'                         => [\OCA\OpenRegister\Service\ExampleSet\ExampleSetException::class, \RuntimeException::class],
 			'IdempotencyConflictException'                => [\OCA\OpenRegister\Service\Integration\IdempotencyConflictException::class, \RuntimeException::class],
 			'ReindexRefusedException'                     => [\OCA\OpenRegister\Service\Operations\ReindexRefusedException::class, \InvalidArgumentException::class],
-			'MatchLookupFailedException'                  => [\OCA\OpenRegister\Service\Import\MatchLookupFailedException::class, \RuntimeException::class],
+			'MatchLookupFailedException'                  => [\OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupFailedException::class, \RuntimeException::class],
 			'ImportPreviewRefusedException'               => [\OCA\OpenRegister\Service\Import\ImportPreviewRefusedException::class, \RuntimeException::class],
 			'ImportCancelledException'                    => [\OCA\OpenRegister\Service\Import\ImportCancelledException::class, \RuntimeException::class],
 			'MaintenanceModeHeldException'                => [\OCA\OpenRegister\Middleware\MaintenanceModeHeldException::class, \Exception::class],
@@ -144,7 +144,7 @@ final class ExceptionParentsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('bareExceptions')]
-	public function testABareExceptionPassesMessageCodeAndCauseOn(string $class): void {
+	public function testABareExceptionPassesMessageCodeAndCauseOn(string $class, string $parent): void {
 		$cause     = new RuntimeException('cause');
 		$exception = new $class('Something was refused.', 12, $cause);
 

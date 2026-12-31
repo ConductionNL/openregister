@@ -297,7 +297,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 		foreach ($batch as $index => $entry) {
 			$consumed++;
 			$row = $readable->row(index: $index);
-			if ($row !== null && $this->shows(run: $run, entry: $entry) === true && $this->matches(run: $run, row: $row) === true) {
+			if ($this->matches(run: $run, row: $row) === true && $this->shows(run: $run, entry: $entry) === true) {
 				$run->results[] = $row;
 				$kept++;
 			}
@@ -323,14 +323,20 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	}//end shows()
 
 	/**
-	 * Whether a redacted row matches the walk's search; every row does when there is none.
+	 * Whether a candidate row is readable and matches the walk's search; every readable row does when there is none.
 	 *
-	 * @param ReadableTrailRun $run The walk.
-	 * @param array            $row The redacted row.
+	 * @param ReadableTrailRun          $run The walk.
+	 * @param array<string, mixed>|null $row The redacted row, or null when the reader may not read it.
 	 *
-	 * @return bool True when the row matches.
+	 * @return bool True when the row is readable and matches.
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $row
 	 */
-	private function matches(ReadableTrailRun $run, array $row): bool {
+	private function matches(ReadableTrailRun $run, array|null $row): bool {
+		if ($row === null) {
+			return false;
+		}
+
 		return $run->search === '' || $this->history->matches(entry: $row, search: $run->search);
 	}//end matches()
 }//end class

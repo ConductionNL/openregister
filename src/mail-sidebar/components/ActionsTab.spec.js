@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of the client-side mail sidebar actions tab.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -237,6 +238,29 @@ describe('ActionsTab schemas', () => {
 		)
 		expect(registerCalls).toHaveLength(1)
 		expect(registerCalls[0][1].params.schema).toEqual([LEADS.id, NOTES.id])
+	})
+
+	it('asks the schema list for the mail-linked schemas only', async () => {
+		await mountTab()
+		const schemaCalls = axios.get.mock.calls.filter(([u]) =>
+			u.endsWith('/api/v1/schemas'),
+		)
+		expect(schemaCalls).toHaveLength(1)
+		expect(schemaCalls[0][1].params.linkedType).toBe('mail')
+	})
+
+	it('reads the empty mail-linked list, no register, and says there is nothing to connect to', async () => {
+		serve([])
+		const wrapper = await mountTab()
+		expect(
+			axios.get.mock.calls.filter(([u]) => u.endsWith('/api/v1/schemas')),
+		).toHaveLength(1)
+		expect(
+			axios.get.mock.calls.filter(([u]) => u.endsWith('/api/v1/registers')),
+		).toHaveLength(0)
+		expect(wrapper.find('.or-tab-empty').text()).toBe(
+			'There is nothing set up to connect this email to yet.',
+		)
 	})
 
 	it('reads no register when no schema is linked to mail', async () => {

@@ -27,17 +27,21 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Service\TimeManagerNewRow;
+use OCA\OpenRegister\Service\TimeManagerOwnedRow;
 use OCA\OpenRegister\Service\TimeManagerRows;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\TimeManagerRows
- */
+#[CoversClass(\OCA\OpenRegister\Service\TimeManagerRows::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TimeManagerNewRow::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TimeManagerOwnedRow::class)]
 class TimeManagerRowsTest extends TestCase {
 
 	private IDBConnection&MockObject $db;
@@ -123,18 +127,18 @@ class TimeManagerRowsTest extends TestCase {
 	public function testALiveRowOfTheUserIsLiveAndTheLookupIsScopedToThem(): void {
 		$this->givenRows([['uuid' => 't-1', 'status' => null]]);
 
-		$this->assertTrue((new TimeManagerRows($this->db))->isLive(TimeManagerRows::TASKS, 't-1', 'anna'));
+		$this->assertTrue((new TimeManagerRows($this->db))->isLive(TimeManagerRows::TASKS, new TimeManagerOwnedRow('t-1', 'anna')));
 		$this->assertSame([['uuid', 't-1'], ['user_id', 'anna']], $this->conditions);
 	}
 
 	public function testADeletedOrMissingRowIsNotLive(): void {
 		$this->givenRows([['uuid' => 't-1', 'status' => 'deleted']]);
-		$this->assertFalse((new TimeManagerRows($this->db))->isLive(TimeManagerRows::TASKS, 't-1', 'anna'));
+		$this->assertFalse((new TimeManagerRows($this->db))->isLive(TimeManagerRows::TASKS, new TimeManagerOwnedRow('t-1', 'anna')));
 
 		$none = $this->createMock(IDBConnection::class);
 		$this->db = $none;
 		$this->givenRows([]);
-		$this->assertFalse((new TimeManagerRows($this->db))->isLive(TimeManagerRows::CLIENTS, 'c-1', 'anna'));
+		$this->assertFalse((new TimeManagerRows($this->db))->isLive(TimeManagerRows::CLIENTS, new TimeManagerOwnedRow('c-1', 'anna')));
 	}
 
 	public function testTheFirstLiveProjectWithTheExactNameIsFound(): void {
@@ -145,20 +149,21 @@ class TimeManagerRowsTest extends TestCase {
 			['uuid' => 'p-2', 'name' => 'Pipelinq', 'status' => null],
 		]);
 
-		$this->assertSame('p-1', (new TimeManagerRows($this->db))->projectNamed('client-1', 'Pipelinq', 'anna'));
+		$this->assertSame('p-1', (new TimeManagerRows($this->db))->projectNamed(new TimeManagerOwnedRow('client-1', 'anna'), 'Pipelinq'));
 		$this->assertSame([['client_uuid', 'client-1'], ['user_id', 'anna']], $this->conditions);
 	}
 
 	public function testNoMatchingProjectIsNull(): void {
 		$this->givenRows([['uuid' => 'p-1', 'name' => 'Sales', 'status' => null]]);
 
-		$this->assertNull((new TimeManagerRows($this->db))->projectNamed('client-1', 'Pipelinq', 'anna'));
+		$this->assertNull((new TimeManagerRows($this->db))->projectNamed(new TimeManagerOwnedRow('client-1', 'anna'), 'Pipelinq'));
 	}
 
 	public function testAnInsertCarriesOwnerUuidTimestampsAndCommit(): void {
 		$this->givenRows([]);
 
-		$uuid = (new TimeManagerRows($this->db))->insert(TimeManagerRows::TASKS, ['name' => 'Zaak 12', 'project_uuid' => 'p-1', 'billable' => true], ['anna', 'commit-1']);
+		$row  = new TimeManagerNewRow(TimeManagerRows::TASKS, ['name' => 'Zaak 12', 'project_uuid' => 'p-1', 'billable' => true]);
+		$uuid = (new TimeManagerRows($this->db))->insert($row, ['anna', 'commit-1']);
 
 		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $uuid);
 		[$table, $values] = $this->inserts[0];
@@ -192,5 +197,25 @@ class TimeManagerRowsTest extends TestCase {
 		$moment = new DateTimeImmutable('2026-11-29 10:15:00', new DateTimeZone('Europe/Amsterdam'));
 
 		$this->assertSame('2026-11-29 09:15:00', TimeManagerRows::stamp($moment));
+	}
+
+	public function testWorkThatReturnsIsCommittedAndItsResultReturned(): void {
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('commit');
+		$this->db->expects($this->never())->method('rollBack');
+
+		$this->assertSame('link-1', (new TimeManagerRows($this->db))->transactional(fn (): string => 'link-1'));
+	}
+
+	public function testWorkThatThrowsIsRolledBackAndTheErrorPassedOn(): void {
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->never())->method('commit');
+		$this->db->expects($this->once())->method('rollBack');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('disk full');
+		(new TimeManagerRows($this->db))->transactional(function (): never {
+			throw new RuntimeException('disk full');
+		});
 	}
 }

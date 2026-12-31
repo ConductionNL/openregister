@@ -35,21 +35,22 @@ use OCA\OpenRegister\Service\GraphQL\AdminQueryRequest;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\GraphQL\AdminQueryAudit
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Service\Audit\AuditEntryWriter
- *
  * @spec openspec/specs/admin-query-console/spec.md
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
- * @uses \OCA\OpenRegister\Service\GraphQL\AdminQueryRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditEntryWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryRequest::class)]
 class AdminQueryAuditTest extends TestCase {
 
 	/** @var AuditTrailMapperInterface&MockObject */
@@ -141,6 +142,27 @@ class AdminQueryAuditTest extends TestCase {
 		$this->assertSame('csv', $changed['format']);
 		$this->assertSame([], $changed['variableNames']);
 	}//end testAnExportRowCarriesTheFormat()
+
+	public function testAnExportRowNamesTheAdministratorTheOrganisationTheQueryAndTheVariableButNotItsValue(): void {
+		$this->signedInAs('alice');
+		$this->activeOrganisation('org-7');
+
+		$this->audit()->record(
+			action: AdminQueryAudit::ACTION_EXPORT,
+			request: new AdminQueryRequest(query: 'query Q($bsn: String) { people(bsn: $bsn) { id } }', variables: ['bsn' => '123456789'], operation: 'Q'),
+			outcome: ['rows' => 1, 'truncated' => false, 'durationMs' => 5, 'outcome' => 'ok', 'format' => 'csv']
+		);
+
+		$row     = $this->inserted[0];
+		$changed = $row->getChanged();
+
+		$this->assertSame('query.export', $row->getAction());
+		$this->assertSame('alice', $row->getUser());
+		$this->assertSame('org-7', $row->getOrganisationId());
+		$this->assertStringContainsString('people(bsn: $bsn)', $changed['query']);
+		$this->assertSame(['bsn'], $changed['variableNames']);
+		$this->assertStringNotContainsString('123456789', json_encode($row->jsonSerialize()));
+	}//end testAnExportRowNamesTheAdministratorTheOrganisationTheQueryAndTheVariableButNotItsValue()
 
 	public function testTheQueryTextIsCappedAtEightKilobytes(): void {
 		$this->signedInAs('alice');

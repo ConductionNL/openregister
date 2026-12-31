@@ -15,11 +15,13 @@ A row written outside any flow run SHALL carry no attribution: the three values 
 #### Scenario: A node's own write is attributed
 - **WHEN** a flow run executes a node that writes an object
 - **THEN** the resulting audit-trail row names the run uuid, that node's id, and that step's sequence number
+- @e2e exclude engine and audit logic with no screen of its own; asserted by phpunit:Service\Flow\FlowEngineAttributionTest::testEachStepSeesItsOwnFrame and phpunit:Db\AuditFlowAttributionTest::testAnExecutingStepIsStampedOntoTheRow
 
 #### Scenario: A write made by another app during the step is attributed
 - **WHEN** a node calls into another app, and that app writes an object during the step
 - **THEN** the resulting audit-trail row carries the same run, node and step as the node's own writes
 - **AND** the writing app is not required to know it is running inside a flow
+- @e2e exclude covered by tests/Unit/Db/AuditTrailEntryFlowAttributionTest.php::testAToolInvocationDuringARunIsAttributed and ::testARetentionEntryWrittenDuringARunIsAttributed (phpunit; an app's tool invocation and a retention entry, written by callers that pass no run, carry the step's run, node and step)
 
 #### Scenario: A write outside any run is unattributed
 - **WHEN** an object is written by a user action, an import, or a background job with no flow run executing
@@ -31,11 +33,13 @@ A row written outside any flow run SHALL carry no attribution: the three values 
 - **AND** any object is subsequently written in the same process
 - **THEN** that write is unattributed
 - **AND** this holds when the step ended by throwing, not only when it ended normally
+- @e2e exclude engine and audit logic with no screen of its own; asserted by phpunit:Service\Flow\FlowEngineAttributionTest::testNothingIsAttributedAfterASuccessfulRun, ::testAThrowingStepStillClearsItsFrame and ::testASuspendedRunClearsItsFrame, with phpunit:Db\AuditFlowAttributionTest::testARowWrittenOutsideAnyRunIsUnattributed
 
 #### Scenario: Two runs writing the same object are separately attributed
 - **WHEN** two different flow runs each write the same object
 - **THEN** each write produces its own audit-trail row naming its own run and node
 - **AND** neither row's attribution is overwritten by the other
+- @e2e exclude engine and audit logic with no screen of its own; asserted by phpunit:Db\AuditFlowAttributionTest::testTwoRunsWritingTheSameObjectAreSeparatelyAttributed and phpunit:Service\Flow\FlowEngineAttributionTest::testASecondRunIsNotAttributedToTheFirst
 
 ### Requirement: A run reports the objects it touched, grouped by node
 
@@ -72,6 +76,7 @@ The audit-trail query SHALL accept a run uuid as a filter, and audit-trail recor
 #### Scenario: An object's history names the responsible node
 - **WHEN** an object's audit history is read after a flow run changed it
 - **THEN** each row caused by the run names that run, the node, and the step
+- @e2e exclude audit read logic with no screen of its own; asserted by phpunit:Db\AuditTrailFlowRunFilterTest::testAnObjectsHistoryNamesTheRunNodeAndStepOfEachChange
 
 #### Scenario: Filtering by run returns only that run's writes
 - **WHEN** the audit trail is queried filtered by a run uuid
@@ -82,6 +87,7 @@ The audit-trail query SHALL accept a run uuid as a filter, and audit-trail recor
 - **WHEN** a caller reads an audit-trail record they are permitted to read
 - **THEN** the run, node and step values are present
 - **AND** no attribution is disclosed for records the caller may not read
+- @e2e exclude an API answer with no screen of its own; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testAReaderSeesTheRunNodeAndStepOfAnEntry (a reader gets the run, node and step) and ::testAUserWhoMayNotReadTheObjectGets404AndNoEntryIsRead (a caller who may not read gets 404 and no entry is read)
 
 ### Requirement: Attribution outlives the run record but never claims more than it knows
 
@@ -91,6 +97,7 @@ The attribution SHALL be stored as a plain identifier stamp rather than a refere
 - **WHEN** flow-run retention deletes a run and its steps
 - **THEN** audit rows attributed to that run keep their run, node and step values
 - **AND** the hash chain over those rows still verifies
+- @e2e exclude audit read logic with no screen of its own; asserted by phpunit:Db\AuditTrailFlowRunFilterTest::testAPrunedRunsRowsStillReadWithTheirStamp and phpunit:Service\AuditHashFlowAttributionTest::testAFreshV2ChainVerifiesEndToEnd
 
 #### Scenario: A dangling run reference reads as history, not as an error
 - **WHEN** an object's history names a run that has since been pruned

@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\Edepot\Transport\SftpTransport;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\EdepotSettingsControllerFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -43,13 +45,12 @@ use Psr\Log\LoggerInterface;
  * The output format (zip default | bagit) is chosen in the e-Depot settings:
  * read back with a zip default, stored when known, refused when not.
  *
- * @covers \OCA\OpenRegister\Controller\Settings\EdepotSettingsController
- * @uses \OCA\OpenRegister\Controller\Support\ConnectionReporting
- * @uses \OCA\OpenRegister\Controller\Support\EdepotSettingsDomain
- * @uses \OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices
- *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+ * @spec openspec/specs/edepot-bagit-output/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Settings\EdepotSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConnectionReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EdepotSettingsDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices::class)]
 class EdepotSettingsPackageFormatTest extends TestCase {
 
 	/** @var IAppConfig&MockObject */

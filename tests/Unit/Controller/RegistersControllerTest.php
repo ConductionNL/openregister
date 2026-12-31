@@ -208,6 +208,11 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousUnpublishedRegisterReturns401(): void {
 		// Anonymous (no user) + register without public read → 401 (RBAC visibility guard).
 		// Use a real Register entity so getAuthorization() (a __call magic) works without mocking.
@@ -223,6 +228,11 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(401, $result->getStatus());
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousPublishedRegisterReturns200(): void {
 		// Anonymous + register with public read authorization → 200.
 		// Use a real Register entity so getAuthorization() (a __call magic) works without mocking.
@@ -250,6 +260,11 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $this->controller->show(1)->getStatus());
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testIndexAnonymousFiltersUnpublishedRegisters(): void {
 		// Anonymous list returns only registers whose authorization grants public read.
 		// Use real Register entities so getAuthorization() (a __call magic) works without mocking.
@@ -327,6 +342,23 @@ class RegistersControllerTest extends TestCase {
 		$result = $this->controller->create();
 
 		$this->assertSame(201, $result->getStatus());
+		$this->assertSame('New Register', $this->dataOf($result)['title']);
+	}
+
+	/**
+	 * The answer's data as an array, whether it is the entity or its serialisation.
+	 *
+	 * @param \OCP\AppFramework\Http\JSONResponse $result The answer.
+	 *
+	 * @return array<string, mixed> The data.
+	 */
+	private function dataOf(\OCP\AppFramework\Http\JSONResponse $result): array {
+		$data = $result->getData();
+		if ($data instanceof \JsonSerializable) {
+			$data = $data->jsonSerialize();
+		}
+
+		return (array)$data;
 	}
 
 	public function testCreateRemovesInternalParamsAndId(): void {
@@ -345,6 +377,16 @@ class RegistersControllerTest extends TestCase {
 			->willReturn($register);
 
 		$this->controller->create();
+	}
+
+	public function testCreateRejectsInvalidLanguageCode(): void {
+		$this->request->method('getParams')->willReturn(['title' => 'Test', 'languages' => ['nl', 'invalid!!']]);
+		$this->registerService->expects($this->never())->method('createFromArray');
+
+		$result = $this->controller->create();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame('Invalid language code: invalid!!', $result->getData()['error']);
 	}
 
 	public function testCreateReturns500OnGenericException(): void {
@@ -368,6 +410,24 @@ class RegistersControllerTest extends TestCase {
 		$result = $this->controller->update(1);
 
 		$this->assertSame(200, $result->getStatus());
+	}
+
+	/**
+	 * A register update whose languages hold an invalid code is refused with 400 and stores nothing.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-validate-language-codes
+	 * @e2e register-i18n::validate-language-codes
+	 *
+	 * @return void
+	 */
+	public function testUpdateRejectsInvalidLanguageCode(): void {
+		$this->request->method('getParams')->willReturn(['languages' => ['nl', 'invalid!!']]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame('Invalid language code: invalid!!', $result->getData()['error']);
 	}
 
 	public function testUpdateRemovesImmutableFields(): void {
@@ -869,7 +929,7 @@ class RegistersControllerTest extends TestCase {
 	 * A constraint failure on delete is a conflict, answered through the
 	 * exception-translation trait (apphost-settings-plane, task 3.2).
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	public function testDestroyReturns409OnDatabaseConstraintException(): void {
 		$register = $this->createRealRegister(1, 'Test');
@@ -888,7 +948,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * An untyped failure on delete answers a generic 500 and leaks no detail.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	public function testDestroyHidesAnUntypedFailure(): void {
 		$register = $this->createRealRegister(1, 'Test');
@@ -2470,7 +2530,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/specs/register-service-extensions/spec.md
 	 *
 	 * @return void
 	 */
@@ -2490,7 +2550,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/specs/register-service-extensions/spec.md
 	 *
 	 * @return void
 	 */
@@ -2508,7 +2568,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/specs/register-service-extensions/spec.md
 	 *
 	 * @return void
 	 */

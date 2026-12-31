@@ -37,7 +37,6 @@ use OCA\OpenRegister\Service\DsarService;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
-use OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex;
@@ -55,6 +54,8 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -62,34 +63,30 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for discovery through schema-declared subject id fields.
  *
- * @covers \OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService
- * @covers \OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex
- * @uses   \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Service\Gdpr\SubjectRecords
- * @uses   \OCA\OpenRegister\Service\Gdpr\SubjectQuery
- * @uses   \OCA\OpenRegister\Service\Gdpr\SubjectMatch
- * @uses   \OCA\OpenRegister\Service\Gdpr\ErasureRequest
- * @uses   \OCA\OpenRegister\Service\Gdpr\ErasureRun
- * @uses   \OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline
- * @uses   \OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex
- * @uses   \OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader
- * @uses   \OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectWriter
- * @uses   \OCA\OpenRegister\Service\Gdpr\Subject\SubjectRetentionGate
- * @uses   \OCA\OpenRegister\Service\Gdpr\Subject\SubjectWriteLabel
- * @uses   \OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard
- * @uses   \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup
- * @uses \OCA\OpenRegister\Service\Archival\DeletionCandidate
- *
- * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\SubjectRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\SubjectQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\SubjectMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\ErasureRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\ErasureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectRetentionGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectWriteLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DeletionCandidate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 
 	/**
@@ -142,6 +139,13 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	private array $searchScopes = [];
 
 	/**
+	 * The query each declared-field search ran with.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $searchQueries = [];
+
+	/**
 	 * Subject under test.
 	 *
 	 * @var DataSubjectRequestService
@@ -189,7 +193,6 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 			schemas: $schemas,
 			registers: $registers,
 			objects: $this->search,
-			reader: new ProcessingAnnotationReader(),
 			logger: $logger
 		);
 		$this->service = new DataSubjectRequestService(
@@ -249,6 +252,7 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 		$this->search->method('searchObjects')->willReturnCallback(
 			function (array $query = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true) use ($found): array {
 				$this->searchScopes[] = [$_rbac, $_multitenancy];
+				$this->searchQueries[] = $query;
 				return $found;
 			}
 		);
@@ -306,6 +310,22 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	}//end testEnrolmentsKeyedOnTheLearnerAreInTheAccessExport()
 
 	/**
+	 * A caller's scoping reaches the declared-field search as given, each flag in its own place.
+	 *
+	 * @return void
+	 */
+	public function testTheCallersScopingReachesTheDeclaredFieldSearch(): void {
+		$this->entityRows([]);
+		$enrolments = [$this->enrolment('e1')];
+		$this->objects(found: $enrolments, readable: $enrolments);
+
+		$this->service->findSubjectData(new SubjectQuery(subjectId: self::LEARNER, type: 'learnerId'), rbac: false, multitenancy: true);
+		$this->service->findSubjectData(new SubjectQuery(subjectId: self::LEARNER, type: 'learnerId'), rbac: true, multitenancy: false);
+
+		$this->assertSame([[false, true], [true, false]], $this->searchScopes);
+	}//end testTheCallersScopingReachesTheDeclaredFieldSearch()
+
+	/**
 	 * An object found by both sources is listed once, with both reasons.
 	 *
 	 * @return void
@@ -348,6 +368,29 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 		$this->assertSame('Over ' . self::LEARNER . ' gebeld', $results[0]['gdprEntities'][0]['value']);
 		$this->assertSame(SubjectDraftTextIndex::CATEGORY, $results[0]['gdprEntities'][0]['category']);
 	}//end testADraftHoldingTheSubjectInItsTextIsFound()
+
+	/**
+	 * The declared-field search asks for drafts too, and a draft enrolment keyed on the subject is among the hits.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
+	 */
+	public function testADraftEnrolmentKeyedOnTheSubjectIsFound(): void {
+		$this->entityRows([]);
+		$draft = $this->enrolment('draft1');
+		$this->objects(found: [$draft], readable: [$draft]);
+
+		$results = $this->service->findSubjectData(new SubjectQuery(subjectId: self::LEARNER));
+
+		$this->assertCount(1, $results);
+		$this->assertSame([['type' => 'learnerId', 'field' => 'learnerId']], $results[0]['subjectFields']);
+		$this->assertNotSame([], $this->searchQueries);
+		foreach ($this->searchQueries as $query) {
+			$this->assertSame('any', $query['_drafts']);
+			$this->assertSame(self::LEARNER, $query['learnerId']);
+		}
+	}//end testADraftEnrolmentKeyedOnTheSubjectIsFound()
 
 	/**
 	 * An enrolment the handler may not read is not returned, even when the field search found it.

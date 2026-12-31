@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
 final class NotificationTriggerMatcherTypeAwareTest extends TestCase {
 
 	/**
@@ -65,4 +65,24 @@ final class NotificationTriggerMatcherTypeAwareTest extends TestCase {
 
 		$this->assertSame($fires, $matcher->matches(['type' => 'created', 'filter' => $filter]));
 	}
-}
+
+	/**
+	 * Spec scenario: a `complete` rule and a `reject` rule both land the task in `completed`; each task fires only its own rule.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-two-outcomes-on-one-state-are-separately-addressable
+	 */
+	public function testTwoOutcomesOnOneStateAreSeparatelyAddressable(): void {
+		$rules = [
+			'onComplete' => ['type' => 'transition', 'action' => 'complete'],
+			'onReject' => ['type' => 'transition', 'action' => 'reject'],
+		];
+		$fired = static function (array $context) use ($rules): array {
+			$matcher = new NotificationTriggerMatcher(trigger: 'transition', context: $context);
+
+			return array_keys(array_filter($rules, static fn (array $spec): bool => $matcher->matches(triggerSpec: $spec)));
+		};
+
+		$this->assertSame(['onComplete'], $fired(['action' => 'complete', 'from' => 'active', 'to' => 'completed']));
+		$this->assertSame(['onReject'], $fired(['action' => 'reject', 'from' => 'active', 'to' => 'completed']));
+	}//end testTwoOutcomesOnOneStateAreSeparatelyAddressable()
+}//end class

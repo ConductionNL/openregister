@@ -301,7 +301,7 @@ class ObjectRelation extends Entity implements JsonSerializable {
 	 * Constructor — registers field types for hydration.
 	 */
 	public function __construct() {
-		foreach (ObjectRelationFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ObjectRelationFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

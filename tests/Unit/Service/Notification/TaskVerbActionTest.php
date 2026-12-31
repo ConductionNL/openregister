@@ -31,6 +31,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
@@ -132,7 +133,7 @@ class TaskVerbActionTest extends TestCase {
 				ncSender: new NcNotificationSender(
 					notificationManager: $notifications,
 					logger: new NullLogger(),
-					userManager: $users
+					webPush: new NcWebPushQueue(userManager: $users)
 				),
 				emailSender: new EmailSender(
 					userManager: $users,
@@ -197,6 +198,14 @@ class TaskVerbActionTest extends TestCase {
 		return $captured['_actions'];
 	}
 
+	/**
+	 * Approve is a one-click POST to the verb route; reject, whose outcome needs a
+	 * comment, is a GET to the task form, so invoking it completes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-a-rejection-collects-its-mandatory-comment
+	 */
 	public function testApproveIsAPostToTheVerbRouteAndRejectAGetToTheForm(): void {
 		$actions = $this->resolvedActionsForAssignment();
 

@@ -119,4 +119,18 @@ final class BrokerCallRun {
 	 * @var boolean
 	 */
 	public bool $freshToken = false;
+
+	/**
+	 * The resolved, host-locked URL the call goes to, set once the call is admitted.
+	 *
+	 * @var string
+	 */
+	public string $url = '';
+
+	/**
+	 * The provider's credential kind, set once the provider is resolved.
+	 *
+	 * @var string
+	 */
+	public string $kind = 'secret';
 }//end class

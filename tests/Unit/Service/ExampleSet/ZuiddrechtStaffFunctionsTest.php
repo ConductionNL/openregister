@@ -45,4 +45,23 @@ class ZuiddrechtStaffFunctionsTest extends TestCase {
 			}
 		}
 	}//end testEveryVergunningenMemberHasAFunction()
+
+	/**
+	 * The cast carries Pieter Jansen, the handler dossiq's boards draw as the reader.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-cast-carries-the-handler-the-dossiq-boards-draw
+	 */
+	public function testTheCastCarriesTheDossiqHandlerPieterJansen(): void {
+		$set    = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/example-sets/zuiddrecht.json'), true);
+		$people = array_column($set['cast']['people'], null, 'key');
+		$pieter = ($people['pieter'] ?? []);
+
+		$this->assertSame('Pieter Jansen', $pieter['displayName'] ?? null);
+		$this->assertSame('pieter', $pieter['uid'] ?? null);
+		$this->assertSame('employee', $pieter['role'] ?? null);
+		$this->assertSame('Vergunningen', $pieter['department'] ?? null);
+		$this->assertContains('medewerkers', (array) ($pieter['groups'] ?? []));
+	}//end testTheCastCarriesTheDossiqHandlerPieterJansen()
 }//end class

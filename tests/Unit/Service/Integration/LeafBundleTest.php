@@ -20,13 +20,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 use OCA\OpenRegister\Service\Integration\LeafBundle;
 use OCP\App\AppPathNotFoundException;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A bundle exists when `js/<app>-leaves.js` is in the app's folder; an app with no path has none.
- *
- * @covers \OCA\OpenRegister\Service\Integration\LeafBundle
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\LeafBundle::class)]
 class LeafBundleTest extends TestCase {
 
 	/**

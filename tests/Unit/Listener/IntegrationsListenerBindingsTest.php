@@ -27,9 +27,6 @@ use OCA\OpenRegister\Listener\WebhookEventListener;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\IntegrationsListenerBindings
- */
 #[CoversClass(IntegrationsListenerBindings::class)]
 class IntegrationsListenerBindingsTest extends TestCase
 {
@@ -50,6 +47,6 @@ class IntegrationsListenerBindingsTest extends TestCase
         $bindings = IntegrationsListenerBindings::BINDINGS;
         $this->assertSame(WebhookEventListener::class, $bindings[AppEventWebhookListenerInterface::class]);
         $this->assertSame(WebhookEventListener::class, $bindings[WebhookDeliveryListenerInterface::class]);
-        $this->assertCount(5, $bindings);
+        $this->assertCount(6, $bindings);
     }
 }

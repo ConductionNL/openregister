@@ -22,6 +22,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\QualityAuditController;
+use OCA\OpenRegister\Controller\Support\QualityAuditActing;
+use OCA\OpenRegister\Controller\Support\QualityAuditControllerServices;
+use OCA\OpenRegister\Controller\Support\QualityAuditReads;
+use OCA\OpenRegister\Controller\Support\QualityAuditActions;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Db\QualityAudit;
 use OCA\OpenRegister\Db\QualityAuditFailure;
@@ -30,6 +34,7 @@ use OCA\OpenRegister\Db\QualityAuditRun;
 use OCA\OpenRegister\Db\QualityAuditRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
+use OCA\OpenRegister\Service\Quality\QualityAuditPassRunner;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
@@ -86,8 +91,7 @@ final class QualityAuditControllerTest extends TestCase {
 		$stores = new QualityAuditStores($this->audits, $this->runs);
 		$service = new QualityAuditService(
 			$stores,
-			new QualityAuditEvaluator(new QualityScorer()),
-			$this->objects,
+			new QualityAuditPassRunner(new QualityAuditEvaluator(new QualityScorer()), $stores, $this->objects),
 			new QualityScopeMappers(
 				$this->createMock(SchemaMapperInterface::class),
 				$this->createMock(RegisterMapperInterface::class)
@@ -96,11 +100,17 @@ final class QualityAuditControllerTest extends TestCase {
 		);
 
 		return new QualityAuditController(
-			$this->request,
-			new AdministratorOnlyGate($this->userSession, $this->groupManager),
-			$service,
-			$stores,
-			$this->userSession
+			request: $this->request,
+			services: new QualityAuditControllerServices(
+				audits: new QualityAuditReads(
+					service: $service,
+					stores: $stores
+				),
+				acting: new QualityAuditActing(
+					gate: new AdministratorOnlyGate($this->userSession, $this->groupManager),
+					actions: new QualityAuditActions($service, $this->userSession)
+				)
+			)
 		);
 	}
 

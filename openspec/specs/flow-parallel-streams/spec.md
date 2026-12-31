@@ -339,6 +339,7 @@ since when — from the streams themselves, not by overloading the run's status.
 - **GIVEN** the same run once its advancing stream also parks
 - **WHEN** the queue's due-run pass runs after the earliest wake time
 - **THEN** the run MUST be picked up exactly as a single-stream parked run is
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunCommitTest.php::testAllParkedReadsSuspendedWithTheEarliestNonNullWake (phpunit; with every stream parked the run is suspended with resumeAt at the earliest non-null wake) and tests/Unit/Db/FlowRunMapperSchedulerReadsTest.php::testTheResumeSweepReadsSuspendedRunsWhoseMomentHasComeSoonestFirst (phpunit; the due-run pass reads suspended runs by resumeAt, as for any parked run)
 
 #### Scenario: A long-waiting branch does not make the run look abandoned
 - **GIVEN** a run with a branch that has been waiting for a signal for days

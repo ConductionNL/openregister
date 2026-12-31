@@ -24,15 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler as Handler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins EntityCategory::forType and that EntityRecognitionHandler::getCategoryForType delegates.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
 final class EntityCategoryTest extends TestCase {
 
 	/**

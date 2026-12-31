@@ -229,30 +229,6 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	}//end mapByObject()
 
 	/**
-	 * How many users watch one object.
-	 *
-	 * @param string $objectUuid The watched object's uuid.
-	 *
-	 * @return integer The number of watchers.
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 */
-	#[\Override]
-	public function countForObject(string $objectUuid): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->selectAlias($qb->createFunction('COUNT(*)'), 'watcher_count')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('object_uuid', $qb->createNamedParameter($objectUuid)));
-
-		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-
-		return (int)($row['watcher_count'] ?? 0);
-
-	}//end countForObject()
-
-	/**
 	 * How many users watch each of these objects, in one grouped query per 1000 uuids.
 	 *
 	 * Uses the object_uuid index, so it reads only the page's rows, where

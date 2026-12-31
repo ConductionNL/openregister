@@ -18,18 +18,19 @@ use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A broken, foreign or failing cache never changes the answer: the mapper reads the table instead.
  *
- * @covers \OCA\OpenRegister\Db\SchemaChangelogMapper
- * @uses   \OCA\OpenRegister\Db\SchemaChangelog
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+ * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaChangelogMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SchemaChangelogNewestBreakingCacheEdgesTest extends TestCase {
 
 	/**

@@ -143,6 +143,18 @@ class SchemaFlowImportListenerTest extends TestCase {
 		$this->assertSame('Triage', $this->inserted[0]->getName());
 		$this->assertSame('case', $this->inserted[0]->getTriggerSchema());
 		$this->assertSame('object.created', $this->inserted[0]->getTrigger());
+		$this->assertSame('openregister', $this->inserted[0]->getApp(), 'a declaration naming no app belongs to openregister');
+	}
+
+	public function testADeclaredFlowBelongsToTheAppThatDeclaresIt(): void {
+		$listener = $this->listener();
+		$this->fire($listener, $this->schema([
+			['name' => 'Sync issues', 'app' => 'integriq', 'trigger' => 'object.updated', 'nodes' => [['id' => 'a']], 'edges' => []],
+		]));
+
+		$this->assertCount(1, $this->inserted);
+		$this->assertSame('integriq', $this->inserted[0]->getApp());
+		$this->assertSame('case', $this->inserted[0]->getTriggerSchema());
 	}
 
 	/**
@@ -361,7 +373,7 @@ class SchemaFlowImportListenerTest extends TestCase {
 	 * shipped graph is published; a first import does not (it publishes
 	 * version 1 itself). Without this call an upgrade's fix never runs.
 	 *
-	 * @spec openspec/changes/shipped-flow-update-is-published/specs/flow-definition-versioning/spec.md#requirement-a-changed-shipped-flow-is-published-as-the-next-version
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-changed-shipped-flow-is-published-as-the-next-version
 	 */
 	public function testAReimportAsksForTheShippedUpdateToBePublished(): void {
 		$existing = new Flow();

@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+ * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
  */
 
 declare(strict_types=1);
@@ -276,13 +276,13 @@ final class ArchiveMemberSearchTest extends TestCase {
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/or/3/5/u-7');
 		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
-		$deepLinks->method('resolveDisplayName')->willReturn('Dossiq');
+		$deepLinks->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 		$deepLinks->method('resolveUrl')->willReturn('/apps/dossiq/cases/c-7');
 		$deepLinks->method('resolveIcon')->willReturn('icon-dossiq');
 		$labels = $this->createMock(RegisterSchemaLabelsInterface::class);
 		$labels->method('resolveRegisterName')->willReturn('Zaken');
 		$labels->method('resolveSchemaName')->willReturn('Zaak');
 
-		return new ObjectSearchResultFormatter($urls, $deepLinks, $labels);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $labels);
 	}//end formatter()
 }//end class

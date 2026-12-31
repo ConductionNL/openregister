@@ -41,13 +41,16 @@ again, and MUST NOT do any extra work when the read succeeds.
 - **THEN** the table MUST be synced, gaining a `catalogus` column
 - **AND** the list MUST answer 200 with its results, not 500
 - **AND** a warning naming the table MUST be logged
+- @e2e exclude {a self-repair with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperColumnDriftReadTest::testASearchMissingAColumnSyncsTheTableAndAnswers (a _search=x read failing on a missing column syncs that register/schema table once and answers the rows) and testACountMissingAColumnSyncsTheTableAndCounts}
 
 #### Scenario: Other failures are unchanged
 - **GIVEN** a read that fails for any reason other than a missing column
 - **WHEN** it runs
 - **THEN** no sync MUST run and the failure MUST reach the caller as before
+- @e2e exclude {a self-repair with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperColumnDriftReadTest::testAnyOtherFailureStillFailsTheSearchWithoutASync (a syntax-error failure is thrown as before and no sync runs)}
 
 #### Scenario: The repair is tried once
 - **GIVEN** a read that still fails after the sync, or a sync that fails
 - **WHEN** it runs
 - **THEN** the failure MUST be thrown and the read MUST NOT be retried again
+- @e2e exclude {a self-repair with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperColumnDriftReadTest::testARepairThatDoesNotHelpFailsTheReadWithoutASecondRepair (a read that still fails after the sync throws that failure; one sync, two reads, no third)}

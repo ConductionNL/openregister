@@ -25,17 +25,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Translation;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the exact rows TranslationCsvCodec produces in both directions,
  * including key order, so a refactor cannot move a column or a fallback.
- *
- * @covers \OCA\OpenRegister\Service\Translation\TranslationCsvCodec
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Translation\TranslationCsvCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class TranslationCsvCodecGoldenTest extends TestCase {
 
 	/**
@@ -196,4 +197,37 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 		$schema = new Schema();
 		$this->assertSame($expected, $this->codec($translatable)->unflattenFromCsv($row, $schema));
 	}//end testUnflattenFromCsv()
+
+	/**
+	 * A translatable omschrijving over nl and en becomes one column per language, each with its own value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-csv-export-flattens-translations-to-columns
+	 */
+	public function testCsvExportFlattensTranslationsToColumns(): void {
+		$row = $this->codec(['omschrijving'])->flattenForCsv(
+			['omschrijving' => ['nl' => 'Paspoort aanvragen', 'en' => 'Passport application']],
+			new Schema()
+		);
+
+		$this->assertSame(['omschrijving_nl' => 'Paspoort aanvragen', 'omschrijving_en' => 'Passport application'], $row);
+		$this->assertArrayNotHasKey('omschrijving', $row);
+	}//end testCsvExportFlattensTranslationsToColumns()
+
+	/**
+	 * Language-suffixed columns rebuild the language-keyed object; the non-translatable code stays a plain value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-csv-import-with-language-columns
+	 */
+	public function testCsvImportWithLanguageColumns(): void {
+		$data = $this->codec(['naam'])->unflattenFromCsv(
+			['naam_nl' => 'Gemeente', 'naam_en' => 'Municipality', 'code' => 'GM0344'],
+			new Schema()
+		);
+
+		$this->assertSame(['naam' => ['nl' => 'Gemeente', 'en' => 'Municipality'], 'code' => 'GM0344'], $data);
+	}//end testCsvImportWithLanguageColumns()
 }//end class

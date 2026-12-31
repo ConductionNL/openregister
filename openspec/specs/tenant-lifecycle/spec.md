@@ -43,6 +43,7 @@ The Organisation entity MUST include a `status` field representing the tenant li
 - **THEN** the Organisation status MUST transition to `active`
 - **AND** the `suspendedAt` field MUST be cleared
 - **AND** all API operations MUST resume normally
+- @e2e exclude covered by tests/Unit/Controller/OrganisationControllerLifecycleDispatchTest.php::testActivatingASuspendedOrganisationReactivatesIt (phpunit; PUT .../activate on a suspended organisation reactivates it), tests/Unit/Service/TenantLifecycleServiceTest.php::testReactivateClearsSuspendedAt (phpunit; status active, suspendedAt null) and tests/Unit/Middleware/AccessMiddlewareGoldenTest.php::testTenantAllowsThese (phpunit; case 'active': requests pass again)
 
 #### Scenario: Organisation deprovisioning initiates graceful teardown
 - **WHEN** an administrator initiates deprovisioning via `PUT /api/organisations/{uuid}/deprovision`

@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Who is calling a webhook route and what they may manage.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 final class WebhookAccess {
 
@@ -118,7 +118,7 @@ final class WebhookAccess {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	public function callerMayOwn(): bool {
 		$user = $this->caller();
@@ -144,7 +144,7 @@ final class WebhookAccess {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	public function mayManage(Webhook $webhook): bool {
 		if ($this->isCurrentUserAdmin() === true) {

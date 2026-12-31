@@ -85,7 +85,7 @@ abstract class FlowHop {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function name(): string {
 		return (string)$this->transition->getName();
@@ -97,7 +97,7 @@ abstract class FlowHop {
 	 *
 	 * @return string The type, or '' when the step has none.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function stepType(): string {
 		return (string)($this->step['type'] ?? '');
@@ -108,7 +108,7 @@ abstract class FlowHop {
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function pinnedEntry(): array {
 		return $this->head(status: 'pinned') + [
@@ -142,17 +142,20 @@ abstract class FlowHop {
 
 	/**
 	 * The log entry of a step that failed, with its own report: a step that
-	 * failed half-way records what it did before the throw.
+	 * failed half-way records what it did before the throw, and what it
+	 * received (count and the same capped sample a completed step keeps).
 	 *
 	 * @param Throwable $error The failure.
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged
-	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
 	 */
 	public function failedEntry(Throwable $error): array {
 		$entry = $this->head(status: 'failed') + [
+			'itemsIn' => count($this->itemsIn),
+			'input' => $this->sample(items: $this->itemsIn),
 			'error' => $error->getMessage(),
 			'durationMs' => $this->elapsedMs(),
 		];
@@ -176,7 +179,7 @@ abstract class FlowHop {
 	 *
 	 * @return array<string, mixed> The details; empty when none carries any.
 	 *
-	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
 	 */
 	private function refusalDetails(Throwable $error): array {
 		$current = $error;
@@ -210,21 +213,22 @@ abstract class FlowHop {
 	}//end stoppedEntry()
 
 	/**
-	 * The log entry of a hop whose step asked to wait.
+	 * The log entry of a hop whose step asked to wait, with what the step reported before it did:
+	 * a repeat step that pauses between slices reports each slice's outcomes and pages there.
 	 *
 	 * @param FlowSuspension $suspension The suspension.
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function suspendedEntry(FlowSuspension $suspension): array {
-		return [
+		return $this->withReport(entry: [
 			'transition' => $this->name(),
 			'startedAt' => $this->moment(),
 			'status' => 'suspended',
 			'reason' => $suspension->getMessage(),
-		];
+		]);
 	}//end suspendedEntry()
 
 	/**

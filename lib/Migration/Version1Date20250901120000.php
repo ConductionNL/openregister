@@ -38,6 +38,17 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20250901120000 extends SimpleMigrationStep {
 	/**
+	 * The options of the summary column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => null,
+		'comment' => 'Summary of the object extracted from configured schema property',
+	];
+
+	/**
 	 * Add summary column to objects table
 	 *
 	 * @param IOutput $output Migration output interface
@@ -59,15 +70,7 @@ class Version1Date20250901120000 extends SimpleMigrationStep {
 
 		// Add summary column if it doesn't exist.
 		if ($table->hasColumn('summary') === false) {
-			$table->addColumn(
-				'summary',
-				'text',
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'Summary of the object extracted from configured schema property',
-				]
-			);
+			$table->addColumn('summary', 'text', self::COLUMN_OPTIONS);
 			$output->info(message: 'Added summary column to openregister_objects table');
 		}
 

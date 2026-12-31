@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -35,6 +35,14 @@ namespace OCA\OpenRegister\Service\Flow;
  * Contract for performing a flow step's side effect.
  */
 interface FlowStepDispatcher {
+	/**
+	 * The context key under which a flow dry-run hands its own dispatcher to a
+	 * step that runs other steps ({@see IFlowStepContainer}).
+	 *
+	 * @var string
+	 */
+	public const HANDED_CONTEXT_KEY = '_stepDispatcher';
+
 	/**
 	 * Perform one step: items in, items out.
 	 *
@@ -62,7 +70,7 @@ interface FlowStepDispatcher {
 	 * @return array The output items. Normalised by the engine, so returning a
 	 *               single item or a bare record is accepted.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function dispatch(array $step, array $items, array $context): array;
 }//end interface

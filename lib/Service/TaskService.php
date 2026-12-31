@@ -375,7 +375,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 */
 	#[\Override]
 	public function getTasksForObject(string $objectUuid): array {
-		$calendar = $this->findUserCalendar();
+		$calendar = $this->sessionCalendar();
 		$calendarId = $calendar['id'];
 
 		$tasks = [];
@@ -752,28 +752,21 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	}//end writableTaskLists()
 
 	/**
-	 * Find a user's first VTODO-supporting calendar.
+	 * The session user's first VTODO-supporting calendar.
 	 *
-	 * Standalone tasks resolve the SESSION user (the default); a projection
-	 * passes the ASSIGNEE's uid, because the reminder belongs in the calendar
-	 * of whoever owes the work, not of whoever triggered the transition.
-	 *
-	 * @param string|null $uid The calendar owner; null means the session user
+	 * A projection that needs the assignee's calendar asks the
+	 * VtodoCalendarLocator for that uid directly.
 	 *
 	 * @return array{id: int, uri: string} Calendar data with 'id' and 'uri' keys
 	 *
-	 * @throws Exception If no user is logged in and none was named
+	 * @throws Exception If no user is logged in
 	 * @throws NoVtodoCalendarException If the user has no suitable calendar
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
 	 */
-	public function findUserCalendar(?string $uid = null): array {
-		if ($uid === null || trim($uid) === '') {
-			$uid = $this->sessionUid();
-		}
-
-		return $this->calendars->forUser(uid: $uid);
-	}//end findUserCalendar()
+	private function sessionCalendar(): array {
+		return $this->calendars->forUser(uid: $this->sessionUid());
+	}//end sessionCalendar()
 
 	/**
 	 * The uid of the session user.

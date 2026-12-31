@@ -91,6 +91,7 @@ as "no rule" would make it default-open.
 - **AND** an agent holds no grant for that tool
 - **WHEN** the agent calls it
 - **THEN** it is refused exactly as an ungranted tool is
+- @e2e exclude covered by tests/Unit/Service/Object/PermissionHandlerMcpScopeTest.php::testAnOfferAdmitsNobodyOnItsOwn (phpunit; read offered to mcp grants nobody on its own) and tests/Unit/Service/Mcp/McpAgentScopeGoldenTest.php::testAToolOutsideTheGrantIsAuditedAsNotGranted (phpunit; an agent without a grant for the tool is refused as not-granted)
 
 #### Scenario: A real group named `mcp` is not the scope
 - **GIVEN** an administrator has created a Nextcloud group named `mcp`
@@ -116,6 +117,7 @@ as "no rule" would make it default-open.
 - **GIVEN** two agents owned by the same user
 - **WHEN** one is granted a tool and the other is not
 - **THEN** only the granted one may call it
+- @e2e exclude {no screen: grants are checked inside McpAgentScope on each MCP tool call; asserted by phpunit:Service\Mcp\McpAgentScopeGoldenTest::testTwoAgentsOfOneOwnerKeepTheirOwnGrants (two agents owned by `bob`, each bound to its own session; the granted one may delete, the other is refused as not-granted)}
 
 ### Requirement: The grantable-rights index is cached and write-invalidated
 
@@ -357,9 +359,11 @@ The action's own authorisation SHALL govern; the flow SHALL NOT widen it.
 - **GIVEN** the same action and a user without its right
 - **WHEN** the user invokes it
 - **THEN** the response is 403 and no run is queued
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionRunnerTest.php::testNoRightIs403BeforeAnythingElse and tests/Unit/Service/ObjectAction/ObjectActionRunnerGoldenTest.php::testRefusalsInOrderWithTheirExactAnswers (403 before the flow is asked to run) (phpunit)
 
 #### Scenario: a bulk macro reports per object
 
 - **GIVEN** a selection of three cases, one of which the flow refuses
 - **WHEN** the action is invoked on the selection
 - **THEN** the summary reads two succeeded, one failed with its reason, and `next` is `list`
+- @e2e exclude covered by tests/Unit/Controller/ObjectActionsControllerTest.php::testASelectionRunsEachObjectThroughTheSinglePath (the summary counts, the refused object's reason and `next` is `list`) (phpunit)

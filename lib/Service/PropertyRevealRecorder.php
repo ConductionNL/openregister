@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\Rbac\PropertyReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCP\IUserSession;
@@ -52,6 +53,47 @@ final class PropertyRevealRecorder {
 		private readonly ?RevealCollector $reveals = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Record the reveal of one governed property the caller may read, when it is audited.
+	 *
+	 * @param SchemaProperty       $property The schema and the property name.
+	 * @param array<string, mixed> $object   The object the value is read from.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
+	 */
+	public function recordRead(SchemaProperty $property, array $object): void {
+		$authorization = (new PropertyAuthorization())->forProperty(properties: $property->schema->getProperties(), propertyName: $property->name);
+		$read = new ProtectedPropertyRead(schema: $property->schema, property: $property->name, authorization: $authorization, object: $object);
+		$this->record(read: $read);
+	}//end recordRead()
+
+	/**
+	 * Count the reveals an administrator's read bypassed the filter for, when a process-wide count is running.
+	 *
+	 * @param array<int|string, mixed> $authorizations The authorization block per governed property name.
+	 * @param array<string, mixed>     $object         The object the values are read from.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-protected-property-can-audit-every-reveal
+	 */
+	public function countBypassed(array $authorizations, array $object): void {
+		if ($this->reveals?->inProcess() !== true) {
+			return;
+		}
+
+		$revealed = 0;
+		foreach ($authorizations as $propertyName => $authorization) {
+			if (array_key_exists($propertyName, $object) === true && $this->isAudited(authorization: $authorization) === true) {
+				$revealed++;
+			}
+		}
+
+		$this->reveals->countProcessReveals(revealed: $revealed);
+	}//end countBypassed()
 
 	/**
 	 * Record a reveal, when the property asked for one.

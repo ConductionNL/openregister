@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRules;
+use OCA\OpenRegister\Notifications\Service\Notification\TaskPoolRecipientResolver;
 use PHPUnit\Framework\TestCase;
 
 class TaskNotificationRulesTest extends TestCase {
@@ -110,6 +111,19 @@ class TaskNotificationRulesTest extends TestCase {
 		$this->assertSame(\OCA\OpenRegister\Notifications\Service\Notification\TaskPoolRecipientResolver::class, $rule['recipients'][0]['resolver']);
 	}
 
+	/**
+	 * Spec scenario (with TaskPoolRecipientResolverTest::testAllFourMembersAndNobodyElse): the offer goes to the pool and names no assignee, because there is none.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-offering-to-a-pool-notifies-the-pool
+	 */
+	public function testTheOfferRuleGoesToThePoolAndNamesNoAssignee(): void {
+		$rule = $this->rules->getRules()['taskOfferedToPool'];
+
+		$this->assertSame(['type' => 'transition', 'action' => 'offer'], $rule['trigger']);
+		$this->assertSame([['kind' => 'expression', 'resolver' => \OCA\OpenRegister\Notifications\Service\Notification\TaskPoolRecipientResolver::class]], $rule['recipients']);
+		$this->assertStringNotContainsString('assignee', strtolower((string)json_encode([$rule['subject'], ($rule['message'] ?? null)])), 'no text names an assignee');
+	}
+
 	public function testTheRefusalRuleAddressesTheActorAndCarriesTheReason(): void {
 		$rule = $this->rules->getRules()['taskWriteBackRefused'];
 
@@ -140,5 +154,41 @@ class TaskNotificationRulesTest extends TestCase {
 		$this->assertSame(TaskNotificationRules::SLUG, $schema->getSlug());
 		$this->assertSame($this->rules->getRules(), $schema->getConfiguration()['x-openregister-notifications']);
 		$this->assertArrayHasKey('assignee', $schema->getProperties());
+	}
+
+	/**
+	 * The rules live in a JSON file, so a resolver is named by its class name
+	 * there: every one it names must still be a class, and the pool rule must
+	 * name TaskPoolRecipientResolver.
+	 */
+	public function testEveryExpressionResolverInTheDataFileIsAClass(): void {
+		$resolvers = [];
+		foreach ($this->rules->getRules() as $name => $rule) {
+			foreach ($rule['recipients'] as $recipient) {
+				if ($recipient['kind'] === 'expression') {
+					$this->assertTrue(class_exists($recipient['resolver']), sprintf('%s names a missing resolver', $name));
+					$resolvers[$name] = $recipient['resolver'];
+				}
+			}
+		}
+
+		$this->assertSame(['taskOfferedToPool' => TaskPoolRecipientResolver::class], $resolvers);
+	}
+
+	/**
+	 * Every navigation action opens the task's own route.
+	 */
+	public function testEveryRouteActionOpensTheTaskRoute(): void {
+		$routes = [];
+		foreach ($this->rules->getRules() as $rule) {
+			foreach (($rule['actions'] ?? []) as $action) {
+				if ($action['target']['kind'] === 'route') {
+					$routes[] = $action['target']['route'];
+				}
+			}
+		}
+
+		$this->assertNotSame([], $routes);
+		$this->assertSame(['flow-tasks/{{taskUuid}}'], array_values(array_unique($routes)));
 	}
 }

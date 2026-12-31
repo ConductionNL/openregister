@@ -29,13 +29,13 @@ use OCA\OpenRegister\Service\Outbound\ProxySettingsInterface;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IPromise;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Direct tests for the async methods and head() of {@see OutboundHttpClient}.
- *
- * @covers \OCA\OpenRegister\Service\Outbound\OutboundHttpClient
  */
+#[CoversClass(\OCA\OpenRegister\Service\Outbound\OutboundHttpClient::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class OutboundHttpClientAsyncDirectTest extends TestCase {
 

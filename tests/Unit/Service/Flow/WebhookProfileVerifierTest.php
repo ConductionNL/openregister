@@ -17,18 +17,21 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerHmacInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacCheck;
 use OCA\OpenRegister\Service\Flow\WebhookCall;
 use OCA\OpenRegister\Service\Flow\WebhookProfileVerifier;
 use OCA\OpenRegister\Service\Flow\WebhookVerificationProfile;
 use OCA\OpenRegister\Tests\Unit\Service\Credential\HmacBrokerFixture;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\WebhookProfileVerifier
- * @covers \OCA\OpenRegister\Service\Flow\WebhookVerificationProfile
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\WebhookProfileVerifier::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\WebhookVerificationProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\WebhookCall::class)]
 class WebhookProfileVerifierTest extends TestCase {
 	private const BODY = '{"event":"synthetic","id":42}';
 
@@ -122,6 +125,66 @@ class WebhookProfileVerifierTest extends TestCase {
 		$this->assertFalse($verifier->admits(config: [], call: new WebhookCall(raw: self::BODY, headers: $signed, actingUserId: 'alice')));
 	}//end testAdmitsReadsTheTriggerConfigAndFailsClosed()
 
+	/**
+	 * An alternative credential admits a call the profile's own credential cannot.
+	 *
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-the-app-credential-admits-a-delivery
+	 */
+	public function testAnAlternativeCredentialAdmitsTheCall(): void {
+		$signed  = ['x-sig' => hash_hmac('sha256', self::BODY, HmacBrokerFixture::SECRET)];
+		$call    = new WebhookCall(raw: self::BODY, headers: $signed, actingUserId: 'alice');
+		$alone   = ['verification' => ['credentialRef' => HmacBrokerFixture::OTHER_APP, 'header' => 'X-Sig']];
+		$withApp = $alone;
+		$withApp['verification']['alternatives'] = [['credentialRef' => HmacBrokerFixture::DOCUMENT, 'secretSelector' => 'jsonMember:webhookSecret', 'header' => 'X-Ignored']];
+
+		$this->assertFalse($this->verifier()->admits(config: $alone, call: $call));
+		$this->assertTrue($this->verifier()->admits(config: $withApp, call: $call));
+		$this->assertFalse($this->verifier()->admits(config: $withApp, call: new WebhookCall(raw: self::BODY, headers: ['x-sig' => hash_hmac('sha256', self::BODY, 'guessed')], actingUserId: 'alice')));
+		$this->assertSecretNeverLogged();
+	}//end testAnAlternativeCredentialAdmitsTheCall()
+
+	/**
+	 * The profile's own credential still admits when alternatives are declared.
+	 *
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-the-plain-secret-still-admits-a-delivery
+	 */
+	public function testTheProfilesOwnCredentialStillAdmits(): void {
+		$signed = ['x-sig' => hash_hmac('sha256', self::BODY, HmacBrokerFixture::SECRET)];
+		$config = ['verification' => ['credentialRef' => HmacBrokerFixture::PLAIN, 'header' => 'X-Sig', 'alternatives' => [['credentialRef' => HmacBrokerFixture::OTHER_APP]]]];
+
+		$this->assertTrue($this->verifier()->admits(config: $config, call: new WebhookCall(raw: self::BODY, headers: $signed, actingUserId: 'alice')));
+	}//end testTheProfilesOwnCredentialStillAdmits()
+
+	/**
+	 * Alternatives that are not a list of objects are refused at save time and fail closed.
+	 *
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#scenario-malformed-alternatives-are-refused
+	 */
+	public function testMalformedAlternativesAreRefused(): void {
+		$signed = ['x-sig' => hash_hmac('sha256', self::BODY, HmacBrokerFixture::SECRET)];
+		foreach ([['credentialRef' => 'x'], ['not-an-object'], 'text', [[]]] as $alternatives) {
+			$config = ['verification' => ['credentialRef' => HmacBrokerFixture::PLAIN, 'header' => 'X-Sig', 'alternatives' => $alternatives]];
+			$this->assertFalse($this->verifier()->admits(config: $config, call: new WebhookCall(raw: self::BODY, headers: $signed, actingUserId: 'alice')));
+			try {
+				WebhookVerificationProfile::allFromConfig(config: $config);
+				$this->fail('Malformed alternatives were accepted.');
+			} catch (\InvalidArgumentException) {
+				$this->addToAssertionCount(1);
+			}
+		}
+	}//end testMalformedAlternativesAreRefused()
+
+	public function testTheBrokerIsAskedAsTheFlowsOwningApp(): void {
+		$this->assertSame('integriq', $this->askedApp(appId: 'integriq'));
+		$this->assertSame('integriq', $this->askedApp(appId: '  integriq '));
+	}//end testTheBrokerIsAskedAsTheFlowsOwningApp()
+
+	public function testAFlowWithoutAnOwningAppIsCheckedAsOpenRegister(): void {
+		$this->assertSame(WebhookProfileVerifier::APP_ID, $this->askedApp(appId: ''));
+		$this->assertSame(WebhookProfileVerifier::APP_ID, $this->askedApp(appId: '   '));
+		$this->assertSame(WebhookProfileVerifier::APP_ID, $this->askedApp(appId: null));
+	}//end testAFlowWithoutAnOwningAppIsCheckedAsOpenRegister()
+
 	public function testTheProfileIsReadFromAJsonString(): void {
 		$profile = WebhookVerificationProfile::fromConfig(
 			config: ['verification' => (string)json_encode(['credentialRef' => HmacBrokerFixture::PLAIN, 'header' => 'X-Sig'])]
@@ -187,7 +250,38 @@ class WebhookProfileVerifierTest extends TestCase {
 	}//end verify()
 
 	/**
-	 * The verifier over the fixture's real broker, at NOW.
+	 * The app id a signed call made with this owning app reaches the broker with.
+	 *
+	 * @param string|null $appId The call's owning app, or null to leave it out.
+	 *
+	 * @return string
+	 */
+	private function askedApp(?string $appId): string {
+		$asked  = [];
+		$broker = $this->createMock(CredentialBrokerHmacInterface::class);
+		$broker->expects($this->once())->method('verifyHmac')->willReturnCallback(
+			static function (HmacCheck $check) use (&$asked): bool {
+				$asked[] = $check->appId;
+				return true;
+			}
+		);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getTime')->willReturn(self::NOW);
+		$headers = ['x-sig' => hash_hmac('sha256', self::BODY, HmacBrokerFixture::SECRET)];
+		$call    = match ($appId) {
+			null => new WebhookCall(raw: self::BODY, headers: $headers, actingUserId: 'alice'),
+			default => new WebhookCall(raw: self::BODY, headers: $headers, actingUserId: 'alice', appId: $appId),
+		};
+
+		$verified = (new WebhookProfileVerifier(broker: $broker, time: $time))->verify(profile: $this->profile(['header' => 'X-Sig']), call: $call);
+
+		$this->assertTrue($verified);
+
+		return $asked[0];
+	}//end askedApp()
+
+	/**
+	 * The verifier over the fixture's real broker and HMAC verifier, at NOW.
 	 *
 	 * @return WebhookProfileVerifier
 	 */
@@ -195,7 +289,7 @@ class WebhookProfileVerifierTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 
-		return new WebhookProfileVerifier(broker: $this->fixture->broker(test: $this), time: $time);
+		return new WebhookProfileVerifier(broker: $this->fixture->verifier(test: $this), time: $time);
 	}//end verifier()
 
 	/**

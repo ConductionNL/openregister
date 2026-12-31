@@ -811,7 +811,6 @@ lists for the current user and state.
 - **GIVEN** a lifecycle whose state `closed` requires `outcome` and an open object without one
 - **WHEN** a user transitions it to `closed`
 - **THEN** the response is 422 naming `outcome` and the object stays `open`
-- @e2e exclude covered by tests/Unit/Listener/StateFieldRuleListenerTest.php::testClosingWithoutAnOutcomeIsRefused (phpunit)
 
 #### Scenario: a closed object's decision is read only for handlers
 
@@ -837,25 +836,25 @@ its condition holds, and `@self.fieldRules` SHALL report the rules that
 apply to this object as it stands, not the rules that could apply.
 
 #### Scenario: a field becomes required because of a value
-@e2e exclude a save-time validation of a conditional lifecycle field rule (422 on the API) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** state `open` requiring `motivering` when `bedrag` is above 50000
 - **WHEN** an object with `bedrag` of 60000 is saved without `motivering`
 - **THEN** the save fails with 422 naming `motivering`
 
 #### Scenario: the same field is not required below the threshold
-@e2e exclude a save-time validation of a conditional lifecycle field rule (422 on the API) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same rule
 - **WHEN** an object with `bedrag` of 400 is saved without `motivering`
 - **THEN** the save succeeds
 - **AND** `@self.fieldRules.required` does not contain `motivering`
+- @e2e exclude a save-time rule the server resolves, with no screen of its own; asserted by phpunit:Service\Lifecycle\StateFieldRuleResolverTest::testTheSameFieldIsNotRequiredBelowTheThreshold (with `bedrag` 400 in state `open` the resolved rules require nothing, and the published `required` list leaves out `motivering`)
 
 #### Scenario: a condition reads a property an extending form declared
 
 - **GIVEN** a rule whose condition reads a property authored through an extending form
 - **WHEN** the object is saved
 - **THEN** the condition is evaluated against that property's value
+- @e2e exclude a save-time rule the server resolves, with no screen of its own; asserted by phpunit:Service\Lifecycle\StateFieldRuleResolverTest::testAConditionReadsAPropertyTheLifecycleDoesNotDeclare (a condition on `betaalwijze`, a property the lifecycle does not declare, makes `iban` read-only for `automatischeIncasso` and not for `overboeking`)
 
 ### Requirement: A rule's `match` key reaches SQL only as a known column of the table
 On every list path, a `match` key MUST reach SQL only as a column resolved from the schema's declared properties, the fixed metadata columns or the schema's linked-type columns, quoted as the platform's identifier. Any other key MUST compile to the fail-closed predicate `1 = 0` for an allow, on the raw SQL path, the QueryBuilder path and the cross-organisation branch, and MUST empty the list for a conditional deny, whose negation would otherwise admit every row. A save that ADDS or CHANGES a condition on a malformed key, or on a key a schema does not declare, MUST be refused with a message that names the key, the rule and the schema, property or register. A register's rule can name any of its schemas' properties, so a register save judges only the key's form. A save that keeps a stored condition, edits around it, removes it, or drops a property a stored rule names MUST NOT be refused for it. `occ openregister:rbac:unknown-metadata-conditions` MUST list stored rules with such keys, without changing them.
@@ -1055,6 +1054,7 @@ SHALL find the full far record, as a direct read shows it to them, in
 - **WHEN** the same record is read through the relation
 - **THEN** the extended property shows the declared properties and marks the rest withheld
 - **AND** `@self.objects` holds every property they could see directly
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectExtendReadCheckTest.php::testAReaderWithTheReadRightFindsTheFullTargetInSelfObjects (phpunit; the objects cache holds the target's full record for a reader who may read it)
 
 ### Requirement: A protected property can audit every reveal
 
@@ -1071,6 +1071,7 @@ process.
 - **GIVEN** property `bsn` with `read: [{group: "bsn-geautoriseerd"}]` and `audit: true`, and a user in that group
 - **WHEN** the user reads one object
 - **THEN** the object's audit trail holds one `property.revealed` entry naming the user and `bsn`
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\PropertyRbacHandlerFilterGoldenTest::testFiltersGolden (case 'g1 open': reading an object whose audited property the user may read records one reveal naming the user, the object and the property), phpunit:Service\Rbac\RevealCollectorTest::testOneLookIsOneEntry (the entry's action is property.revealed) and phpunit:Service\Rbac\RevealFlusherTest::testEveryRevealBecomesOneSealedRow (each reveal is one trail row)
 
 #### Scenario: a list reveals forty times
 @e2e exclude a server-side batching of property.revealed audit writes on list reads with no screen of its own; asserted by PHPUnit
@@ -1084,6 +1085,7 @@ process.
 - **GIVEN** a user not in `bsn-geautoriseerd`
 - **WHEN** the user reads the object
 - **THEN** `bsn` is absent and no reveal entry is written
+- @e2e exclude an audit rule with no screen of its own; asserted by phpunit:Service\PropertyRbacHandlerFilterGoldenTest::testFiltersGolden (case 'anonymous open': the audited property is absent from the read and no reveal is recorded)
 
 #### Scenario: auditing a public field is refused
 @e2e exclude a schema-save validation (422 for audit without a read rule) with no screen of its own; asserted by PHPUnit

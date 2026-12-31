@@ -1,4 +1,4 @@
-/**
+/*!
  * Send every `@nextcloud/axios` request at once, without first asking the
  * browser's Cookie Store for an XSRF cookie Nextcloud never sets.
  *
@@ -12,25 +12,19 @@
  * read. `withXSRFToken: false` skips the read, so `send()` follows `open()`
  * synchronously again.
  *
- * Import this module FIRST in every entry: each webpack runtime (this app's
- * pages and the separately compiled global script) has its own client.
+ * Import this module FIRST in every page entry. The separately compiled
+ * global script has its own client and gets the same setting through its
+ * `@nextcloud/axios` alias (src/shims/nextcloud-axios-global.js), so axios
+ * stays out of the script every Nextcloud page loads.
  *
  * @spec openspec/specs/frontend-store-client-state/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import axios from '@nextcloud/axios'
 
-/**
- * Turn off the XSRF cookie read on an axios client.
- *
- * @spec openspec/specs/frontend-store-client-state/spec.md
- * @param {{defaults: object}} client The axios client
- * @return {{defaults: object}} The same client
- */
-export function withoutXsrfCookieRead(client) {
-	client.defaults.withXSRFToken = false
-	return client
-}
+import axios from '@nextcloud/axios'
+import { withoutXsrfCookieRead } from './xsrfCookieRead.js'
+
+export { withoutXsrfCookieRead }
 
 withoutXsrfCookieRead(axios)

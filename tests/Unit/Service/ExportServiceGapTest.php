@@ -56,7 +56,8 @@ class ExportServiceGapTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
 			)
 		);
 	}
@@ -187,6 +188,33 @@ class ExportServiceGapTest extends TestCase {
 		$this->assertEquals('id', $sheet->getCell('A1')->getValue());
 		$this->assertEquals('name', $sheet->getCell('B1')->getValue());
 		$this->assertNull($sheet->getCell('C1')->getValue());
+	}
+
+	/**
+	 * A withheld relation property loses its column and its `_` name companion; a readable one keeps both.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#scenario-property-level-rbac-on-report-columns
+	 */
+	public function testAWithheldRelationPropertyLosesItsCompanionColumnToo(): void {
+		$schema = $this->createSchemaEntity('test', [
+			'name' => ['type' => 'string'],
+			'bsn' => ['type' => 'string', 'format' => 'uuid'],
+			'owner' => ['type' => 'string', 'format' => 'uuid'],
+		]);
+
+		$this->propertyRbacHandler->method('canReadProperty')
+			->willReturnCallback(function (SchemaProperty $read, PropertyAccessRequest $request) {
+				return $read->name !== 'bsn';
+			});
+		$this->objectService->method('searchObjects')->willReturn([]);
+
+		$sheet = $this->exportService->exportToExcel(request: new ObjectExportRequest(schema: $schema))->getActiveSheet();
+		$headers = [];
+		foreach (['A', 'B', 'C', 'D', 'E', 'F'] as $column) {
+			$headers[] = $sheet->getCell($column . '1')->getValue();
+		}
+
+		$this->assertSame(['id', 'name', 'owner', '_owner', null, null], $headers);
 	}
 
 	/**

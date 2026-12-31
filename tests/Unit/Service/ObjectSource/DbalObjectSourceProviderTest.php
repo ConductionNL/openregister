@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\Register;
@@ -496,6 +497,29 @@ class DbalObjectSourceProviderTest extends TestCase {
 	}//end testFindByIdAndAbsentReturnsNull()
 
 	/**
+	 * A found record is an object of the register and schema it was asked for, with its metadata block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-source-providers/spec.md#scenario-provider-returns-a-virtual-object
+	 */
+	public function testAFoundRecordIsAnObjectOfItsRegisterAndSchema(): void {
+		$object = $this->provider()->find(
+			source: new SourcedTable(new RegisterSchema($this->register(), $this->peopleSchema()), $this->peopleConfig()),
+			id: '7'
+		);
+
+		$this->assertNotNull($object);
+		$this->assertSame('1', (string) $object->getRegister());
+		$this->assertSame('11', (string) $object->getSchema());
+		$self = $object->jsonSerialize()['@self'];
+		$this->assertSame('7', $self['id']);
+		$this->assertSame('1', (string) $self['register']);
+		$this->assertSame('11', (string) $self['schema']);
+		$this->assertNull($object->getId(), 'a virtual object has no magic-table row');
+	}//end testAFoundRecordIsAnObjectOfItsRegisterAndSchema()
+
+	/**
 	 * A composite-PK schema reconstructs the WHERE from the joined id parts,
 	 * and rows carry the joined id.
 	 *
@@ -651,8 +675,7 @@ class DbalObjectSourceProviderTest extends TestCase {
 
 		$updated = $provider->update(
 			source: new SourcedTable(new RegisterSchema($this->register(), $this->peopleSchema()), $this->peopleConfig()),
-			id: $newId,
-			data: ['status' => 'inactive']
+			update: new SourcedObjectUpdate(id: $newId, data: ['status' => 'inactive'])
 		);
 		$this->assertSame('inactive', $updated->getObject()['status']);
 		$this->assertSame('Willem Writes', $updated->getObject()['name']);
@@ -740,8 +763,7 @@ class DbalObjectSourceProviderTest extends TestCase {
 		try {
 			$provider->update(
 				source: new SourcedTable(new RegisterSchema($this->register(), $this->peopleSchema()), $this->peopleConfig(overrides: ['idColumn' => null])),
-				id: '1',
-				data: ['status' => 'x']
+				update: new SourcedObjectUpdate(id: '1', data: ['status' => 'x'])
 			);
 			$this->fail('Expected DbalWriteException was not thrown.');
 		} catch (DbalWriteException $e) {
@@ -758,8 +780,7 @@ class DbalObjectSourceProviderTest extends TestCase {
 		try {
 			$provider->update(
 				source: new SourcedTable(new RegisterSchema($this->register(), $this->peopleSchema()), $this->peopleConfig()),
-				id: '99999',
-				data: ['status' => 'x']
+				update: new SourcedObjectUpdate(id: '99999', data: ['status' => 'x'])
 			);
 			$this->fail('Expected DoesNotExistException was not thrown.');
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
@@ -824,7 +845,7 @@ class DbalObjectSourceProviderTest extends TestCase {
 		);
 		$this->assertSame('3::C', (string)$created->getUuid());
 
-		$updated = $provider->update(source: new SourcedTable(new RegisterSchema($this->register(), $schema), $config), id: '3::C', data: ['label' => 'Third v2']);
+		$updated = $provider->update(source: new SourcedTable(new RegisterSchema($this->register(), $schema), $config), update: new SourcedObjectUpdate(id: '3::C', data: ['label' => 'Third v2']));
 		$this->assertSame('Third v2', $updated->getObject()['label']);
 
 		$this->assertTrue($provider->remove(source: new SourcedTable(new RegisterSchema($this->register(), $schema), $config), id: '3::C'));

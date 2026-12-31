@@ -46,6 +46,7 @@ the generic service.
 - **AND** both segments MUST be `rawurlencode`d
 
 ---
+- @e2e exclude the outbound store URL with no screen of its own; asserted by phpunit:AppHost\Service\GenericStoreServiceTest::testDescriptorDrivesTheRemoteUrl (openconnector/catalog_item reaches its own objects route), phpunit:AppHost\Service\GenericStoreServiceTest::testTheRemoteUrlIsTheObjectsRouteWithBothSegmentsEncoded (base + /index.php/apps/openregister/api/objects/<register>/<schema>, both rawurlencoded) and phpunit:AppHost\Service\GenericStoreServiceResolveEdgesTest::testABlankRegisterSettingFallsBackToTheDefaultRegister
 
 ### Requirement: An unconfigured store MUST make no network call
 
@@ -901,6 +902,7 @@ everything", exactly as it is for schemas.
 - **WHEN** a component's key names another app's namespace
 - **THEN** the key is treated as a plain key of the declaring app, never as a
   cross-app write
+- @e2e exclude the store plane's service contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Store\GenericStoreInstallerTest::testAConfigKeyNamingAnotherAppStaysInTheDeclaringApp
 
 ### Requirement: A config value MUST be a scalar
 

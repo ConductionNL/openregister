@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Object-count / object-sum source via OR's portable aggregation layer.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.2
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class ObjectMetricSource implements MetricSourceInterface {
 
@@ -74,7 +74,7 @@ class ObjectMetricSource implements MetricSourceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	#[\Override]
 	public function kind(): string {
@@ -90,7 +90,7 @@ class ObjectMetricSource implements MetricSourceInterface {
 	 *
 	 * @return MetricSample[]
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	#[\Override]
 	public function collect(string $appId, MetricDescriptor $descriptor): array {
@@ -423,48 +423,6 @@ class ObjectMetricSource implements MetricSourceInterface {
 
 		$facets = $this->objectService->getFacetsForObjects(query: $facetQuery);
 
-		return $this->bucketValues(buckets: $this->bucketsOf(facets: $facets, field: $field));
+		return (new FacetBucketReader())->valuesOf(facets: $facets, field: $field);
 	}//end facetValues()
-
-	/**
-	 * The buckets of one field in a facet answer.
-	 *
-	 * FacetHandler answers { "facets": { "<field>": { data: { buckets: [{value,count}] } } } }
-	 * (a metadata field is listed as "_<field>"). Reading the top level instead found no
-	 * node, so every grouped metric emitted no samples at all (#2308). The top-level
-	 * shapes stay accepted for a facet layer that answers without the envelope.
-	 *
-	 * @param array<string, mixed> $facets The facet answer.
-	 * @param string               $field  The faceted field.
-	 *
-	 * @return array<int, array<string, mixed>> The buckets, empty when the field has none.
-	 */
-	private function bucketsOf(array $facets, string $field): array {
-		$listed = $facets['facets'] ?? [];
-		if (is_array($listed) === false) {
-			$listed = [];
-		}
-
-		$node = $listed[$field] ?? $listed['_' . $field] ?? $facets['_' . $field] ?? $facets[$field] ?? null;
-		return $node['data']['buckets'] ?? $node['buckets'] ?? [];
-	}//end bucketsOf()
-
-	/**
-	 * The non-empty values of facet buckets, as strings.
-	 *
-	 * @param array<int, array<string, mixed>> $buckets The buckets.
-	 *
-	 * @return array<int, string> Distinct values.
-	 */
-	private function bucketValues(array $buckets): array {
-		$values = [];
-		foreach ($buckets as $bucket) {
-			$value = $bucket['value'] ?? $bucket['key'] ?? null;
-			if ($value !== null && $value !== '') {
-				$values[] = (string)$value;
-			}
-		}
-
-		return $values;
-	}//end bucketValues()
 }//end class

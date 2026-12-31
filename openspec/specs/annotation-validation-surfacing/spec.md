@@ -20,6 +20,7 @@ succeeds MUST NOT change: a failing advisory annotation still does not abort it.
 - **THEN** the response MUST include a `warnings` entry with `family: "aggregations"`, the schema
   slug, and the validator's error message(s)
 - **AND** the schema MUST still be saved (the save MUST NOT fail)
+- @e2e exclude a save response field with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testCreateListsTheDiscardedAnnotations (a create answers 201 with the schema and a `warnings` entry of family `aggregations`, the schema slug and the validator's message) and Db\SchemaMapperDiscardedAnnotationsTest::testEachDiscardedFamilyIsListedAndStillLogged (the mapper lists each invalid family with the schema slug and its messages, and the save stands)
 
 #### Scenario: A schema with no annotation problems has an empty warnings list
 - **GIVEN** a schema is saved with valid (or absent) `x-openregister-*` annotations
@@ -33,6 +34,7 @@ succeeds MUST NOT change: a failing advisory annotation still does not abort it.
 - **WHEN** the save completes
 - **THEN** the response MUST include two separate `warnings` entries, one per family, each with its
   own error messages
+- @e2e exclude {a save-time check with no screen of its own; asserted by phpunit:Db\SchemaMapperDiscardedAnnotationsTest::testEachDiscardedFamilyIsListedAndStillLogged (two invalid families on one save give two entries, each with messages)}
 
 #### Scenario: A discarded annotation is still logged, unchanged
 - **GIVEN** a schema save triggers a discarded annotation

@@ -38,20 +38,22 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\EmailLinkServiceInterface;
 use OCA\OpenRegister\Service\LinkedEntityServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The own-mail reverse lookup, the relations object lookup and the sharing endpoint's answers.
- *
- * @covers \OCA\OpenRegister\Controller\Support\OwnMailReverseLookup
- * @covers \OCA\OpenRegister\Controller\Support\RelationsObjectLookup
- * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Controller\Support\HiddenObjectAnswer
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\OwnMailReverseLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RelationsObjectLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HiddenObjectAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class ControllerSupportLookupsDirectTest extends TestCase {
 	public function testOnlyMailTypesAreHandled(): void {
 		$lookup = $this->mailLookup();

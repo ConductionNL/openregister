@@ -33,16 +33,17 @@ use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCP\Files\File;
 use OCP\IServerContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\FileDigest
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\FilePublishingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFilesZip::class)]
 class FilePublishingHandlerTailW12Test extends TestCase {
 	use PassThroughDigestsTrait;
 
@@ -121,8 +122,13 @@ class FilePublishingHandlerTailW12Test extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownZipErrorCodeIsNamed(): void {
-		$handler = $this->handler(file: $this->createMock(File::class));
-		$method  = new ReflectionMethod(FilePublishingHandler::class, 'getZipErrorMessage');
+		$handler = new \OCA\OpenRegister\Service\File\ObjectFilesZip(
+			objectEntityMapper: $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface::class),
+			container: $this->createMock(\OCP\IServerContainer::class),
+			logger: $this->createMock(\Psr\Log\LoggerInterface::class),
+			fileService: $this->createMock(\OCA\OpenRegister\Service\FileHandlerSupportInterface::class)
+		);
+		$method  = new ReflectionMethod($handler, 'getZipErrorMessage');
 
 		$this->assertSame('Unknown error code: 9999', $method->invoke($handler, 9999));
 		$this->assertSame('Can\'t open file', $method->invoke($handler, \ZipArchive::ER_OPEN));

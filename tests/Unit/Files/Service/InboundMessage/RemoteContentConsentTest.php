@@ -23,13 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\InboundMessage;
 use OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent;
 use OCA\OpenRegister\Kernel\Contracts\OperatorActionAuditInterface;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent::class)]
 class RemoteContentConsentTest extends TestCase {
 
 	/**
@@ -70,7 +69,7 @@ class RemoteContentConsentTest extends TestCase {
 		$consent = new RemoteContentConsent($this->config(), $audit, $this->createMock(LoggerInterface::class));
 
 		$this->assertFalse($consent->isAllowed(uid: 'pieter', fileId: 42));
-		$consent->allow(uid: 'pieter', fileId: 42, held: 3);
+		$consent->allow(uid: 'pieter', message: ['fileId' => 42, 'held' => 3]);
 
 		$this->assertTrue($consent->isAllowed(uid: 'pieter', fileId: 42));
 		$this->assertFalse($consent->isAllowed(uid: 'pieter', fileId: 43));
@@ -88,7 +87,7 @@ class RemoteContentConsentTest extends TestCase {
 		$logger->expects($this->once())->method('error');
 		$consent = new RemoteContentConsent($this->config(), $audit, $logger);
 
-		$consent->allow(uid: 'pieter', fileId: 7, held: 1);
+		$consent->allow(uid: 'pieter', message: ['fileId' => 7, 'held' => 1]);
 
 		$this->assertTrue($consent->isAllowed(uid: 'pieter', fileId: 7));
 	}//end testAFailedAuditIsLogged()

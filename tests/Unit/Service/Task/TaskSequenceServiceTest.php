@@ -35,29 +35,31 @@ use OCA\OpenRegister\Service\Task\TaskSequenceServices;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskSequenceService
- * @covers \OCA\OpenRegister\Db\TaskSequence
- * @covers \OCA\OpenRegister\Event\TaskSequenceCompletedEvent
- * @covers \OCA\OpenRegister\Event\TaskSequenceUndecidedEvent
- * @uses \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
- * @uses \OCA\OpenRegister\Service\Task\ChainPosition
- * @uses \OCA\OpenRegister\Service\Task\PositionAdvance
- * @uses \OCA\OpenRegister\Service\Task\ResolvedChain
- * @uses \OCA\OpenRegister\Service\Task\SequenceAnchor
- * @uses \OCA\OpenRegister\Service\Task\SequenceClosure
- * @uses \OCA\OpenRegister\Service\Task\TaskSequenceServices
- * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
- * @uses \OCA\OpenRegister\Event\AbstractTaskSequenceEvent
- * @uses \OCA\OpenRegister\Event\TaskSequenceRejectedEvent
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSequenceService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskSequenceCompletedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskSequenceUndecidedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovingOutcomeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ChainPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\PositionTaskData::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\PositionAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ResolvedChain::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceClosure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractTaskSequenceEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\TaskSequenceRejectedEvent::class)]
 class TaskSequenceServiceTest extends TestCase {
 
 	private TaskSequenceMapper&MockObject $sequences;
@@ -191,6 +193,71 @@ class TaskSequenceServiceTest extends TestCase {
 
 		self::assertSame('managers', $this->imported[1]['templateSnapshot']['role'], 'each task carries its own position snapshot');
 	}//end testProvisioningCreatesEveryPositionAndEnablesOnlyTheFirst()
+
+	/**
+	 * Spec scenario: a new attempt for the same object and template leaves the rejected sequence and its decisions as they were.
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-new-attempt-does-not-erase-the-rejected-one
+	 */
+	public function testANewAttemptDoesNotEraseTheRejectedOne(): void {
+		$rejected = new TaskSequence();
+		$rejected->setUuid('seq-rejected');
+		$rejected->setTemplateId('aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
+		$rejected->setStatus(TaskSequence::STATUS_REJECTED);
+		$rejected->setOpenedAt(new \DateTime('2026-12-01T09:00:00+00:00'));
+		$rejected->setClosedAt(new \DateTime('2026-12-02T09:00:00+00:00'));
+		$before = $rejected->jsonSerialize();
+
+		$this->sequences->expects(self::never())->method('delete');
+		$this->sequences->expects(self::once())->method('insert')->willReturnArgument(0);
+		$this->tasks->expects(self::never())->method('cancel');
+
+		$again = $this->service->provision(chain: new ResolvedChain(template: $this->template()), anchor: new SequenceAnchor(objectUuid: 'obj-1', requesterId: 'alice'));
+
+		self::assertSame($before, $rejected->jsonSerialize(), 'the rejected sequence is left as it was');
+		self::assertNotSame('seq-rejected', $again->getUuid());
+		self::assertSame(TaskSequence::STATUS_RUNNING, $again->getStatus());
+		self::assertGreaterThan($rejected->getOpenedAt(), $again->getOpenedAt(), 'the two attempts are told apart by their open time');
+	}//end testANewAttemptDoesNotEraseTheRejectedOne()
+
+	/**
+	 * Spec scenario: an enabled position whose role group has no members stays an unassigned pool task, and the sequence does not move past it.
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-an-empty-role-assigns-nobody-and-advances-nothing
+	 */
+	public function testAnEmptyRoleAssignsNobodyAndAdvancesNothing(): void {
+		$template = $this->template();
+		$template['positions'][0]['role'] = 'nobody-is-in-this-group';
+
+		$sequence = $this->service->provision(chain: new ResolvedChain(template: $template), anchor: new SequenceAnchor(objectUuid: 'obj-1', requesterId: 'alice'));
+
+		self::assertSame(Task::STATE_ENABLED, $this->imported[0]['state']);
+		self::assertSame(['nobody-is-in-this-group'], $this->imported[0]['candidateGroups']);
+		self::assertNull($this->imported[0]['assignee'] ?? null, 'the position is a pool task nobody holds');
+		self::assertSame(Task::STATE_AVAILABLE, $this->imported[1]['state'], 'the next position is not enabled');
+		self::assertSame(TaskSequence::STATUS_RUNNING, $sequence->getStatus());
+		self::assertSame(1, $sequence->getPositionCursor(), 'the sequence stays on the empty position');
+	}//end testAnEmptyRoleAssignsNobodyAndAdvancesNothing()
+
+	/**
+	 * Spec scenario: a position declared by a role is provisioned as a group
+	 * task offered to that role, with single-role routing and nobody holding it.
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-role-position-is-a-group-task-with-no-assignee
+	 */
+	public function testARolePositionIsAGroupTaskWithNoAssignee(): void {
+		$template = $this->template();
+		$template['positions'][0]['role'] = 'finance-clerks';
+
+		$this->service->provision(chain: new ResolvedChain(template: $template), anchor: new SequenceAnchor(objectUuid: 'obj-1', requesterId: 'alice'));
+
+		$task = $this->imported[0];
+		self::assertSame(Task::PERFORMER_GROUP, $task['performerType']);
+		self::assertSame(['finance-clerks'], $task['candidateGroups']);
+		self::assertSame('single-role', $task['routingStrategy']);
+		self::assertNull($task['assignee'] ?? null, 'nobody holds the task until a member claims it');
+		self::assertNotSame('alice', $task['assignee'] ?? null, 'the requester is not made its performer');
+	}//end testARolePositionIsAGroupTaskWithNoAssignee()
 
 	public function testAResolvedTierIsFrozenOntoTheSequence(): void {
 		$tier = [['order' => 1, 'role' => 'directors', 'minAmount' => 100000]];

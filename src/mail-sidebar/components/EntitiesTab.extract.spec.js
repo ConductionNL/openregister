@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  *
  * @spec exclude Unit coverage of client-side mail sidebar entity extraction.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import EntitiesTab from './EntitiesTab.vue'
@@ -159,6 +160,33 @@ describe('EntitiesTab loading', () => {
 		expect(wrapper.find('.or-tab-empty').text()).toBe(
 			't:No entities detected for this email.',
 		)
+	})
+
+	it('replaces the values of the previous message with those of the next one', async () => {
+		axios.get
+			.mockResolvedValueOnce({
+				data: { data: { body: 'mail old@example.nl' } },
+			})
+			.mockResolvedValueOnce({
+				data: { data: { body: 'mail new@example.nl' } },
+			})
+		const wrapper = mount(EntitiesTab, {
+			props: { accountId: 1, messageId: 42 },
+		})
+		await flushPromises()
+		expect(wrapper.vm.entities.map((entity) => entity.value)).toEqual([
+			'old@example.nl',
+		])
+
+		await wrapper.setProps({ messageId: 43 })
+		await flushPromises()
+
+		expect(axios.get).toHaveBeenCalledTimes(2)
+		expect(axios.get.mock.calls[1][0]).toContain('/messages/43/body')
+		expect(wrapper.vm.entities.map((entity) => entity.value)).toEqual([
+			'new@example.nl',
+		])
+		expect(wrapper.text()).not.toContain('old@example.nl')
 	})
 
 	it('clears the entities without a request when the message closes', async () => {

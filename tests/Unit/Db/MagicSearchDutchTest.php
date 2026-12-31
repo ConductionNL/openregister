@@ -4,7 +4,8 @@
  * `_search` on PostgreSQL also matches the stemmed form; on MySQL it is unchanged.
  *
  * The two inflection cases run the generated condition against a PostgreSQL
- * database named by OPENREGISTER_TEST_PGSQL_DSN (a PDO DSN) and are skipped
+ * database named by OPENREGISTER_TEST_PGSQL_DSN (a PDO DSN), or Nextcloud's own
+ * database when it runs on PostgreSQL ({@see LiveDatabaseDsn}), and are skipped
  * without one; the SQL cases run everywhere.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -38,46 +39,69 @@ use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
+use OCA\OpenRegister\Tests\Unit\Support\LiveDatabaseDsn;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\SearchLeafScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\SearchLeaf
- * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses \OCA\OpenRegister\Db\MagicMapper\SearchTermRun
- * @uses \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
- * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\Service\Search\SearchTermParser
- * @uses \OCA\OpenRegister\Service\Search\SearchTermLiteral
- * @uses \OCA\OpenRegister\Service\Search\SearchTermNode
- * @uses \OCA\OpenRegister\Service\Search\SearchTermSqlCompiler
- * @uses \OCA\OpenRegister\Service\Search\SearchTokenStream
- * @uses \OCA\OpenRegister\Service\Search\TokenizeRun
- *
  * @spec openspec/specs/zoeken-filteren/spec.md
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\Service\Search\TextSearchSql
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeafScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchLeaf::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchTermRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PropertySearchProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermLiteral::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermSqlCompiler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTokenStream::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TokenizeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchSql::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\PatternedTermRun::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchedProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
 final class MagicSearchDutchTest extends TestCase {
+
+	/** @var PDO|null The live database of the running case, for tearDown. */
+	private ?PDO $pdo = null;
+
+	/** @var string The probe table the running case created. */
+	private string $probe = '';
+
+	protected function tearDown(): void {
+		if ($this->pdo !== null && $this->probe !== '') {
+			$this->pdo->exec('DROP TABLE IF EXISTS ' . $this->probe);
+		}
+
+		$this->pdo   = null;
+		$this->probe = '';
+		parent::tearDown();
+	}
 
 	/**
 	 * Predicates the QueryBuilder path added.
@@ -97,15 +121,23 @@ final class MagicSearchDutchTest extends TestCase {
 		}
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: new NullLogger(),
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(new NullLogger()),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
-			searchProfile: new PropertySearchProfile(),
-			textSearch: $textSearch
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: new NullLogger(),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(new NullLogger())
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			),
+			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+				searchProfile: new PropertySearchProfile()
+			),
+			settings: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings(
+				textSearch: $textSearch
+			)
 		);
 	}
 
@@ -163,15 +195,25 @@ final class MagicSearchDutchTest extends TestCase {
 	 * A live PostgreSQL database holding one magic-table-shaped table, or a skip.
 	 */
 	private function liveDatabase(): PDO {
-		$dsn = getenv('OPENREGISTER_TEST_PGSQL_DSN');
-		if (is_string($dsn) === false || $dsn === '') {
-			$this->markTestSkipped('OPENREGISTER_TEST_PGSQL_DSN names no PostgreSQL database.');
+		if ($this->pdo !== null) {
+			return $this->pdo;
 		}
 
-		$pdo = new PDO($dsn);
+		$dsn = LiveDatabaseDsn::pgsql();
+		if ($dsn === null) {
+			$this->markTestSkipped('OPENREGISTER_TEST_PGSQL_DSN names no PostgreSQL database and Nextcloud does not run on one.');
+		}
+
+		[$user, $password] = LiveDatabaseDsn::credentials();
+		$pdo               = new PDO($dsn, $user, $password);
 		$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-		$pdo->exec('CREATE TEMPORARY TABLE probe (_name varchar(255), _description text, _summary text, toelichting text, datum varchar(32))');
-		$pdo->exec("INSERT INTO probe (_name, toelichting) VALUES ('Omgevingsvergunning bouwen Dorpsstraat', NULL), ('Kapmelding', 'Er zijn vergunningen verleend.'), ('Dakkapel', 'Een vergunning is nodig.'), ('Iets anders', 'Niets')");
+		// A plain table under a name of its own, dropped in tearDown: Nextcloud's
+		// own database role, which LiveDatabaseDsn may lend, cannot create
+		// temporary tables.
+		$this->probe = 'or_dutch_probe_' . bin2hex(random_bytes(4));
+		$this->pdo   = $pdo;
+		$pdo->exec('CREATE TABLE ' . $this->probe . ' (_name varchar(255), _description text, _summary text, toelichting text, datum varchar(32))');
+		$pdo->exec('INSERT INTO ' . $this->probe . " (_name, toelichting) VALUES ('Omgevingsvergunning bouwen Dorpsstraat', NULL), ('Kapmelding', 'Er zijn vergunningen verleend.'), ('Dakkapel', 'Een vergunning is nodig.'), ('Iets anders', 'Niets')");
 
 		return $pdo;
 	}
@@ -190,7 +232,7 @@ final class MagicSearchDutchTest extends TestCase {
 			quote: static fn ($value): string => $pdo->quote((string)$value)
 		);
 
-		return $pdo->query('SELECT _name FROM probe WHERE ' . $sql . ' ORDER BY _name')->fetchAll(PDO::FETCH_COLUMN);
+		return $pdo->query('SELECT _name FROM ' . $this->probe . ' WHERE ' . $sql . ' ORDER BY _name')->fetchAll(PDO::FETCH_COLUMN);
 	}
 
 	public function testAnInflectedFormFindsItsBase(): void {

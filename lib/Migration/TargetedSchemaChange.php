@@ -24,13 +24,14 @@ namespace OCA\OpenRegister\Migration;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
+use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\StringType;
 use Doctrine\DBAL\Types\Type;
 use OC\DB\Connection;
+use OC\DB\ConnectionAdapter;
 use OC\DB\SchemaWrapper;
 use OCP\DB\ISchemaWrapper;
-use OCP\Server;
 
 /**
  * One migration step's change to the database, worked out from the tables the step touched.
@@ -60,23 +61,41 @@ final class TargetedSchemaChange {
 	private readonly SchemaWrapper $wrapper;
 
 	/**
-	 * A change on the server's own connection, for a caller outside a migration (a repair step).
+	 * Nextcloud's database connection the change reads and writes through.
 	 *
-	 * @return self
+	 * @var Connection
 	 */
-	public static function onTheServer(): self {
-		return new self(connection: Server::get(Connection::class));
-	}//end onTheServer()
+	private readonly Connection $connection;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param Connection $connection Nextcloud's database connection.
+	 * Anything other than Nextcloud's own connection or its adapter is refused with a TypeError.
+	 *
+	 * @param object $connection Nextcloud's database connection, or the adapter around it that a
+	 *                           repair step is injected with as its database connection.
 	 */
-	public function __construct(private readonly Connection $connection) {
-		$this->schema = new TargetedSchema(manager: $connection->createSchemaManager());
-		$this->wrapper = new SchemaWrapper($connection, $this->schema);
+	public function __construct(object $connection) {
+		$this->connection = $this->serverConnection(connection: $connection);
+		$this->schema = new TargetedSchema(manager: $this->connection->createSchemaManager());
+		$this->wrapper = new SchemaWrapper($this->connection, $this->schema);
 	}//end __construct()
+
+	/**
+	 * Nextcloud's own connection: the one given, or the one behind its adapter.
+	 *
+	 * @param object $connection The connection the caller holds.
+	 *
+	 * @return Connection
+	 */
+	private function serverConnection(object $connection): Connection {
+		if ($connection instanceof ConnectionAdapter) {
+			return $connection->getInner();
+		}
+
+		// Anything that is not Nextcloud's own connection is refused here by the return type (a TypeError).
+		return $connection;
+	}//end serverConnection()
 
 	/**
 	 * The schema wrapper to hand the step.
@@ -112,6 +131,20 @@ final class TargetedSchemaChange {
 			return;
 		}
 
+		$this->runInTransaction(statements: $statements);
+		$this->wrapper->performDropTableCalls();
+	}//end apply()
+
+	/**
+	 * Run the statements in one transaction, rolled back as a whole when one fails.
+	 *
+	 * @param list<string> $statements The statements.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When a statement fails, after the transaction is rolled back.
+	 */
+	private function runInTransaction(array $statements): void {
 		$this->connection->beginTransaction();
 		try {
 			$this->run(statements: $statements);
@@ -120,9 +153,7 @@ final class TargetedSchemaChange {
 			$this->rollBack();
 			throw $refused;
 		}
-
-		$this->wrapper->performDropTableCalls();
-	}//end apply()
+	}//end runInTransaction()
 
 	/**
 	 * Run the statements in order.
@@ -188,21 +219,37 @@ final class TargetedSchemaChange {
 	 * @param bool   $withComments Whether the database stores column comments.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Doctrine's type registry has no other entry
 	 */
 	private function asNextcloudStores(Schema $schema, bool $withComments): void {
 		foreach ($schema->getTables() as $table) {
 			foreach ($table->getColumns() as $column) {
-				if ($column->getType() instanceof StringType && $column->getLength() > 4000) {
-					$column->setType(Type::getType('text'));
-					$column->setLength(null);
-				}
-
-				if ($withComments === false && $column->getComment() !== null) {
-					$column->setComment(null);
-				}
+				$this->asNextcloudStoresColumn(column: $column, withComments: $withComments);
 			}
 		}
 	}//end asNextcloudStores()
+
+	/**
+	 * Adjust one column the way Nextcloud's migrators do: a long string becomes text,
+	 * and its comment goes where the database stores none.
+	 *
+	 * No native type hint on $column: phpmd counts it as one more class this
+	 * class depends on, which would put it over the coupling limit.
+	 *
+	 * @param Column $column       The column the step left.
+	 * @param bool   $withComments Whether the database stores column comments.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Doctrine's type registry has no other entry
+	 */
+	private function asNextcloudStoresColumn($column, bool $withComments): void {
+		if ($column->getType() instanceof StringType && $column->getLength() > 4000) {
+			$column->setType(Type::getType('text'));
+			$column->setLength(null);
+		}
+
+		if ($withComments === false && $column->getComment() !== null) {
+			$column->setComment(null);
+		}
+	}//end asNextcloudStoresColumn()
 }//end class

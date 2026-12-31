@@ -29,9 +29,11 @@ SPDX-License-Identifier: EUPL-1.2
 			<table class="pending-change__delta">
 				<thead>
 					<tr>
-						<th>{{ t('openregister', 'Field') }}</th>
-						<th>{{ t('openregister', 'Now') }}</th>
-						<th>{{ t('openregister', 'After approval') }}</th>
+						<th scope="col">{{ t('openregister', 'Field') }}</th>
+						<th scope="col">{{ t('openregister', 'Now') }}</th>
+						<th scope="col">
+							{{ t('openregister', 'After approval') }}
+						</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -76,7 +78,7 @@ export const PENDING_PREFIX = 'pending-'
 /**
  * The open flow tasks anchored on a record that the caller may see.
  *
- * @spec openspec/changes/records-change-held-for-approval/tasks.md#4.1
+ * @spec openspec/specs/approval-workflow/spec.md
  * @param {string} objectUuid The record id
  * @return {Promise<Array<object>>} The tasks, empty on a failure
  */
@@ -96,7 +98,7 @@ async function fetchOpenTasks(objectUuid) {
 /**
  * Read each held draft with its compared rows.
  *
- * @spec openspec/changes/records-change-held-for-approval/tasks.md#4.1
+ * @spec openspec/specs/approval-workflow/spec.md
  * @param {object} args The target, the published record and the drafts
  * @return {Promise<Array<object>>} The held changes
  */
@@ -165,7 +167,7 @@ export default {
 		 *
 		 * A failure leaves the panel empty: the Drafts tab reports draft errors.
 		 *
-		 * @spec openspec/changes/records-change-held-for-approval/tasks.md#4.1
+		 * @spec openspec/specs/approval-workflow/spec.md
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -186,7 +188,7 @@ export default {
 		/**
 		 * The open flow tasks anchored on this record that the caller may see.
 		 *
-		 * @spec openspec/changes/records-change-held-for-approval/tasks.md#4.1
+		 * @spec openspec/specs/approval-workflow/spec.md
 		 * @return {Promise<Array<object>>} The tasks.
 		 */
 		async openTasks() {

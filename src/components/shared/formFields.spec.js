@@ -1,4 +1,4 @@
-/**
+/*!
  * FormSelectField and FormCheckboxField render the markup EditWebhook and
  * EditConfiguration wrote inline before, and hand every attribute, listener
  * and slot on to the Nextcloud control they wrap.
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of presentational form fields.
  */
+
 import { mount } from '@vue/test-utils'
 import FormCheckboxField from './FormCheckboxField.vue'
 import FormSelectField from './FormSelectField.vue'
@@ -52,6 +53,7 @@ const OLD_SELECT = {
 			label="title"
 			trackBy="id"
 			:labelOutside="true"
+			ariaLabelCombobox="Type"
 			placeholder="Pick">
 			<template #option="{ title, description }">
 				<SelectOption :title="title" :description="description" />

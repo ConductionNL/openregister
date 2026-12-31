@@ -39,6 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
@@ -111,8 +112,8 @@ class AggregationRunnerCumulativeTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->permissionHandler->method('hasPermission')->willReturn(true);
-		$this->cache->method('getAdhoc')->willReturn(null);
-		$this->cache->method('setAdhoc');
+		$this->cache->method('get')->willReturn(null);
+		$this->cache->method('set');
 		$this->magicMapper->method('getTableNameForRegisterSchema')->willReturn('register_1_schema_calllogs');
 
 	}//end setUp()
@@ -415,9 +416,9 @@ class AggregationRunnerCumulativeTest extends TestCase {
 
 	public function testCacheKeyDiffersBetweenCumulativeAndPlainRequests(): void {
 		$captured = [];
-		$this->cache->method('getAdhoc')->willReturnCallback(
-			function (string $registerSlug, string $schemaSlug, AggregationQuery $q) use (&$captured) {
-				$captured[] = $q->toArray();
+		$this->cache->method('get')->willReturnCallback(
+			function (AggregationSlot $slot) use (&$captured) {
+				$captured[] = [$slot->name, $slot->filter];
 				return null;
 			}
 		);

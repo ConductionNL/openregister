@@ -38,12 +38,14 @@ All create, update, and delete operations on register objects MUST generate an a
   - `action`: `update`
   - `changed`: `{"title": {"old": "Overlast", "new": "Geluidsoverlast"}}`
   - `hash`: chained from the previous audit entry's hash
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testAnUpdateRowHoldsOnlyTheChangedFieldWithOldAndNew and tests/Unit/Service/AuditHashSealRowsTest.php::testSealRowsChainsFromGenesisAndUpdatesOnce (phpunit)
 
 #### Scenario: Audit entry for object deletion
 - GIVEN object `melding-1` is deleted
 - THEN the audit entry MUST include:
   - `action`: `delete`
   - `data`: full snapshot of the object before deletion
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testADeleteRowKeepsTheValuesBeforeTheDeletion (phpunit)
 
 ### Requirement: The AuditTrail entity MUST include hash and previousHash fields
 The `AuditTrail` entity MUST be extended with `hash` and `previousHash` string fields for cryptographic chain integrity.
@@ -67,14 +69,12 @@ Each audit trail entry MUST include a hash that chains to the previous entry, ma
 - WHEN an auditor verifies the hash chain
 - THEN each entry's hash MUST equal SHA-256(previous_entry_hash + current_entry_json)
 - AND the first entry's hash MUST use a known genesis hash
-- @e2e exclude covered by tests/Unit/Service/AuditHashChainConsistencyTest.php::testComputeHashMatchesExactFormula and tests/Unit/Service/AuditHashServiceTest.php::testGetGenesisHash (phpunit)
 
 #### Scenario: Detect tampered entry
 - GIVEN an audit trail where entry #50 has been modified after creation
 - WHEN the hash chain is verified
 - THEN verification MUST fail at entry #50
 - AND the verification report MUST identify the exact entry where the chain broke
-- @e2e exclude covered by tests/Unit/Service/AuditHashVerifyPagingTest.php::testTamperedRowAtWindowBoundaryIsDetected (phpunit)
 
 ### Requirement: Audit trail entries MUST NOT be deletable or modifiable
 No user, including administrators, MUST be able to modify or delete audit trail entries through the application.
@@ -114,14 +114,14 @@ Audit trail entries MUST be retained for at least 10 years, with configurable re
 - AND the hash chain MUST remain verifiable across the archive boundary
 
 ### Requirement: The audit trail MUST be exportable for compliance audits
-The audit trail MUST support export in formats suitable for external auditors.
+The audit trail MUST support export in formats suitable for external auditors. Every exported row MUST carry its chain fields, so an auditor can check the exported range against the instance's chain verification.
 
 #### Scenario: Export audit trail for date range
-- GIVEN an auditor requests all audit entries for register `zaken` from 2025-01-01 to 2025-12-31
+- GIVEN an administrator exports the audit trail for a period
 - WHEN the export is generated
-- THEN the export MUST include all entries in the date range
-- AND the export MUST include the hash chain for independent verification
-- AND the export format MUST be JSON or CSV with hash verification instructions
+- THEN the export MUST include every entry inside the period and no entry outside it
+- AND every exported row MUST carry a filled `hash` and `previousHash`
+- AND the chain over the exported id range MUST be verifiable through `GET /api/audit-trails/verify?from={firstId}&to={lastId}`, because the chain is keyed with a tenant key that stays inside the instance
 
 ### Requirement: Sensitive data reads MUST be audited
 Read operations on schemas marked as containing sensitive data MUST also produce audit trail entries.
@@ -131,11 +131,12 @@ Read operations on schemas marked as containing sensitive data MUST also produce
 - WHEN user `medewerker-1` reads object `inwoner-123`
 - THEN an audit entry MUST be created with action `read`
 - AND the entry MUST NOT include the full object data (only the object UUID)
+- @e2e exclude {the entry is built on the server and no page shows what it leaves out; asserted by tests/Unit/Db/AuditTrailMapperReadEntryTest.php (phpunit) and the 'read with differing data' case of AuditTrailMapperBuildGoldenTest; the read itself is written as in "opening a record writes a read entry"}
 
 ### Requirement: Audit-Trail Access, Export, and Administrative Deletion Surface
-The service MUST expose audit-trail retrieval scoped to a single object with register/schema membership validation that still succeeds when the register or schema has been soft-deleted, MUST count and list entries with the same filters/pagination, MUST export entries in CSV, JSON, XML, and TXT formats, and MUST support single and filtered bulk deletion as an administrative retention operation.
+The service MUST expose audit-trail retrieval scoped to a single object with register/schema membership validation that still succeeds when the register or schema has been soft-deleted, MUST count and list entries with the same filters/pagination, and MUST export entries in CSV, JSON, XML, and TXT formats. Deletion of audit entries, single or in bulk, MUST be refused: `DELETE /api/audit-trails/{id}`, the bulk deletion and clearing the trail answer 405, for administrators too, as the requirement "Audit trail entries MUST NOT be deletable or modifiable" asks.
 
-`LogService::getLogs()` and `LogService::count()` MUST resolve the object across all sources including soft-deleted objects, MUST validate the object belongs to the requested register/schema by comparing stored IDs while tolerating a soft-deleted (unresolvable) register or schema, and MUST restrict results to the object's UUID. `LogService::exportLogs()` MUST emit `{ content, filename, contentType }` for each of the `csv`, `json`, `xml`, and `txt` formats and MUST reject an unsupported format with `InvalidArgumentException`. `LogService::deleteLog()` MUST delete one entry by id (or surface a not-found error), and `LogService::deleteLogs()` MUST delete a filter/id-selected set and MUST report `{ deleted, failed, total }`. Deletion is an administrative retention action and does not relax the per-entry immutability guarantee enforced elsewhere in this capability.
+`LogService::getLogs()` and `LogService::count()` MUST resolve the object across all sources including soft-deleted objects, MUST validate the object belongs to the requested register/schema by comparing stored IDs while tolerating a soft-deleted (unresolvable) register or schema, and MUST restrict results to the object's UUID. `LogService::exportLogs()` MUST emit `{ content, filename, contentType }` for each of the `csv`, `json`, `xml`, and `txt` formats and MUST reject an unsupported format with `InvalidArgumentException`. Removing audit content is only possible through a destruction scope that declares `auditContent`.
 
 #### Scenario: Audit trail readable after register soft-delete
 - **GIVEN** an object whose register has been soft-deleted
@@ -149,10 +150,12 @@ The service MUST expose audit-trail retrieval scoped to a single object with reg
 - **THEN** an `InvalidArgumentException` MUST be raised
 - @e2e exclude covered by tests/Unit/Service/LogServiceTest.php::testExportLogsUnsupportedFormat (phpunit)
 
-#### Scenario: Bulk deletion reports per-item outcome
-- **GIVEN** a filter selecting several audit entries
-- **WHEN** the bulk deletion runs
-- **THEN** the result MUST report the deleted, failed, and total counts
+#### Scenario: Bulk deletion is refused
+- **GIVEN** an administrator selects several audit entries, by ids or by a filter
+- **WHEN** the bulk deletion or the clear-all request runs
+- **THEN** the system MUST answer 405 with `{"error": "Audit trail entries cannot be deleted"}`
+- **AND** every selected entry MUST remain unchanged
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailControllerTest.php::testDestroyMultipleAlwaysReturns405Immutable and ::testClearAllIsRefusedWith405 (phpunit)
 
 ### Requirement: File-attachment audit events MUST persist via the same hash-chained AuditTrail entity (REQ-IMMU-001)
 
@@ -490,7 +493,6 @@ An app that writes its own audit rows, such as portaliq's proof records (`portal
 - **GIVEN** the same rows
 - **WHEN** the audit trail is listed with `action=portaliq.*`
 - **THEN** it answers the four `portaliq.` rows only
-- @e2e exclude query building with no screen of its own; asserted by phpunit:Db\AuditTrailActionPrefixTest::testFindAllFiltersOnAnActionPrefix and Controller\AuditTrailActionPrefixTest::testWildcardActionBecomesPrefix
 
 ### Requirement: The audit history of one object is read through an index
 
@@ -640,6 +642,7 @@ Every `read` audit entry written by `ReadHistoryService::registerAuditRead()` SH
 - **AND** the schema's read rule has changed since
 - **WHEN** an auditor takes the schema at version V and computes the digest of the rule that matched
 - **THEN** the result equals D
+- @e2e exclude an audit property with no screen of its own; asserted by phpunit:Db\AuditTrailReadRuleEntryTest::testABuiltReadEntryCarriesTheRuleDigestAndVersion (a read entry stores ruleDigest and ruleVersion) and phpunit:Service\Audit\RuleDigestTest::testKeyOrderDoesNotChangeTheDigest with testAChangedRuleChangesTheDigest (recomputing the digest of the same rule gives the same value, a changed rule a different one)
 
 ### Requirement: The rule digest is part of the hash chain
 
@@ -691,6 +694,7 @@ the grant.
 - **GIVEN** an emergency grant taken with a reason
 - **WHEN** the audit trail is verified
 - **THEN** the entry holding the reason is part of the chain
+- @e2e exclude covered by tests/Unit/Db/AuditTrailRegisterEventTest.php::testAnEmergencyGrantReasonIsSealedInTheChainAndCannotBeEditedLater (phpunit)
 
 #### Scenario: what was looked at is on the record
 
@@ -718,6 +722,7 @@ column is one of the values. Any other operator SHALL be refused, never read as 
 - **WHEN** a reader asks `/api/objects/{register}/{schema}/{id}/audit-trails?limit=10&action[notIn]=read&user[notIn]=System`
 - **THEN** the first page holds the `file.downloaded` row
 - **AND** `total` counts only the rows that are left
+- @e2e exclude covered by tests/Unit/Db/AuditTrailNotInFilterTest.php::testTheExclusionsApplyBeforeTheLimit (phpunit; on a real SQLite table, action[notIn] and user[notIn] apply before the limit, so the first page holds what is left) and tests/Unit/Db/AuditTrailNotInFilterTest.php::testTheTotalCountsOnlyTheRowsThatAreLeft (phpunit; countTrail answers only the remaining rows)
 
 #### Scenario: An unknown operator
 
@@ -796,7 +801,6 @@ Every create, update and delete of a schema or a register SHALL write one audit 
 - **GIVEN** register `archief-oud` with three schemas
 - **WHEN** a functional administrator deletes it
 - **THEN** a row with action `register.deleted` names its slug, title and version and carries the sha256 of its definition
-- @e2e exclude an audit row written on a delete, no screen of its own; asserted by phpunit:Service\Audit\EntityEditAuditorTest::testARegisterDeleteKeepsOnlyTheHashOfItsDefinition
 
 ### Requirement: An edit audit row never carries a credential or a bulk copy
 
@@ -808,6 +812,7 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 - **WHEN** a functional administrator replaces the secret
 - **THEN** the row lists path `hooks.0.configuration.clientSecret` as changed
 - **AND** neither the old nor the new value appears in the row
+- @e2e exclude covered by tests/Unit/Service/Audit/EntityEditAuditorTest.php::testARotatedHookSecretIsRecordedWithoutItsValue (phpunit)
 
 ### Requirement: Administrators read an entity's change history
 

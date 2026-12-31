@@ -80,7 +80,7 @@ final class ClassificationListTerm {
 			return null;
 		}
 
-		$admitted = $this->admittedLabels(scale: $scale, limits: ClassificationLimits::fromBlock(scale: $scale, block: $block), caller: $caller);
+		$admitted = $this->admittedLabels(limits: ClassificationLimits::fromBlock(scale: $scale, block: $block), caller: $caller);
 		if ($admitted === null) {
 			return null;
 		}
@@ -119,14 +119,13 @@ final class ClassificationListTerm {
 	public function bindsAdministrators(Schema $schema): bool {
 		$block = (new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION))->value();
 
-		return is_array($block) === true && ClassificationScale::fromBlock(block: $block)->bindsAdministrators() === true;
+		return is_array($block) === true && ClassificationScale::fromBlock(block: $block)->clearanceRules()->bindsAdministrators() === true;
 	}//end bindsAdministrators()
 
 	/**
 	 * The labels this caller may see, or null when every label is admitted.
 	 *
-	 * @param ClassificationScale  $scale  The declared levels.
-	 * @param ClassificationLimits $limits The declared ceilings.
+	 * @param ClassificationLimits $limits The declared ceilings, on the scale of the declared levels.
 	 * @param ClassificationCaller $caller Who lists.
 	 *
 	 * @return array<int, string>|null
@@ -134,9 +133,9 @@ final class ClassificationListTerm {
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-ceiling-refuses-a-scope-outright
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
-	private function admittedLabels(ClassificationScale $scale, ClassificationLimits $limits, ClassificationCaller $caller): ?array {
-		$levels = $scale->levels();
-		$admitted = $this->clearedLabels(scale: $scale, caller: $caller);
+	private function admittedLabels(ClassificationLimits $limits, ClassificationCaller $caller): ?array {
+		$levels   = $limits->scale->levels();
+		$admitted = $this->clearedLabels(scale: $limits->scale, caller: $caller);
 		if ($caller->userId === null) {
 			$admitted = self::publicLabels(labels: $admitted, limits: $limits);
 		}

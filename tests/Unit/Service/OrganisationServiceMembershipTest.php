@@ -80,6 +80,27 @@ class OrganisationServiceMembershipTest extends TestCase {
 		$this->assertTrue($this->service->joinOrganisation('org-x'));
 	}//end testJoiningAddsTheMembershipAndDropsTheCachedList()
 
+	/**
+	 * Joining an organisation the user is already in keeps one membership.
+	 *
+	 * The mapper's read-modify-write (find the stored row, `addUser()`, update)
+	 * is mirrored here on a real Organisation that already lists alice.
+	 *
+	 * @return void
+	 */
+	public function testJoiningAnAlreadyJoinedOrganisationKeepsOneMembership(): void {
+		$stored = new Organisation();
+		$stored->setUsers(['alice']);
+		$this->mapper->expects($this->exactly(2))->method('addUserToOrganisation')
+			->with('org-x', 'alice')
+			->willReturnCallback(static fn (string $uuid, string $userId): Organisation => $stored->addUser($userId));
+
+		$this->assertTrue($this->service->joinOrganisation('org-x'));
+		$this->assertTrue($this->service->joinOrganisation('org-x'));
+
+		$this->assertSame(['alice'], $stored->getUserIds());
+	}//end testJoiningAnAlreadyJoinedOrganisationKeepsOneMembership()
+
 	public function testJoiningForAnotherUserNeedsThatUserToExist(): void {
 		$this->users->method('get')->with('bob')->willReturn(null);
 		$this->mapper->expects($this->never())->method('addUserToOrganisation');
@@ -132,6 +153,11 @@ class OrganisationServiceMembershipTest extends TestCase {
 
 	private function memberOfTwoWithActive(string $active): void {
 		$orgs = ['org-x' => $this->organisation(uuid: 'org-x'), 'org-y' => $this->organisation(uuid: 'org-y')];
+		// Each organisation keeps a second member, so alice leaving one is not its last member leaving.
+		foreach ($orgs as $organisation) {
+			$organisation->setUsers(['alice', 'bob']);
+		}
+
 		$this->mapper->method('findByUserId')->with('alice')->willReturn(array_values($orgs));
 		$this->mapper->method('findByUuid')->willReturnCallback(static fn (string $uuid): Organisation => $orgs[$uuid]);
 		$this->config->method('getUserValue')->willReturnCallback(
