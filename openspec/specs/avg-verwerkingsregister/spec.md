@@ -971,6 +971,8 @@ result, including the per-subject extract.
 - **THEN** those entries MUST be excluded from the results
 - **AND** an FG-role user running the same query MUST see them
 
+@e2e exclude covered in part by tests/Unit/Db/ProcessingLogMapperScopeGoldenTest.php::testAScopedReadRefusesOtherTenantsAndConfidentialEntries (phpunit: a log read or per-subject extract built without confidential access filters confidential entries out in the query, and ::testAnUnscopedConfidentialReadIsNotNarrowed shows a read with access is not narrowed; tests/Unit/Controller/ProcessingLogControllerA24GoldenTest.php::testAPrivacyOfficerIsScopedToTheirFirstOrganisation shows an FG caller reads with confidential access). Not asserted: the exclusion for an administrator outside the FG group, because the access resolver gives an administrator confidential access too (ProcessingLogAccess returns isFg or isAdmin), which differs from the scenario's wording
+
 ### Requirement: The register MUST support org-level Art. 30 export and a per-subject extract, scoped and PII-safe (OR-PA-7)
 
 The system MUST export the verwerkingsregister (all `active` activities
