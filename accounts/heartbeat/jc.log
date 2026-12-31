@@ -2295,6 +2295,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T18:26:26Z jc-6 run-end 30m reason:other: review queue held by a sibling; one coverage-target slice pushed, Configuration/Archival/Object surveys still open stories:ConductionNL/openregister#23052
 2026-12-31T18:09:12Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T18:16:23Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T18:40:07Z jc-8 end ConductionNL/openregister#21181 PR #23215 (table write reuses the caller's live row); auto-merge refused by auto mode, not set
+- 2026-12-31T18:40:07Z jc-8 run-end 41m reason:other: run time used; review queue held by siblings; built part of #21181 stories:ConductionNL/openregister#21181
 2026-12-31T18:30:18Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T18:34:14Z jc-1 end ConductionNL/openregister#23052 part 13 opened as #23213
 - 2026-12-31T18:34:14Z jc-1 run-end 20m reason:other: queue empty, one slice built; budget remaining but sandbox has no vendor tree for tests stories:ConductionNL/openregister#23052
