@@ -2126,5 +2126,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T12:55:30Z cb-2 end ConductionNL/shillinq#5115 slice inventory-multi-warehouse not built, named; no PR
 - 2026-12-31T12:55:30Z cb-2 run-end 34m reason:other: review queue held by siblings, one coverage slice found not built, no code produced stories:ConductionNL/shillinq#5115
 2026-12-31T12:52:08Z cb-3 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T13:02:23Z cb-3 end ConductionNL/portaliq#5242,ConductionNL/shillinq#5113 no code built: environment page needs stackiq on NC35, coverage slices already covered or not built (progress comments posted)
+- 2026-12-31T13:02:23Z cb-3 run-end 42m reason:other: stories blocked or not buildable, claims released, comments posted stories:ConductionNL/portaliq#5242,ConductionNL/shillinq#5113
 - 2026-12-31T12:57:41Z cb-2 end ConductionNL/shillinq#5115 PR #5375 reorder slice
 - 2026-12-31T12:57:41Z cb-2 run-end 27m reason:other: review queue held by siblings; one coverage slice shipped, one named not built stories:ConductionNL/shillinq#5115
+- 2026-12-31T13:04:51Z cb-7 end reviews: APPROVE openregister#23128 design-system#1661 hermiq#3242 hermiq#3239 pipelinq#6468 openregister#23132 nextcloud-vue#3880 thematiq#4610; CHANGES pipelinq#6540 (stylelint 18 breaks the config); FIXED openregister#21082 (merge conflict resolved 070c58de); decidiq#3640 post refused, unclaimed
+- 2026-12-31T13:04:51Z cb-7 run-end 44m reason:other: review queue down to large conflicts held by other accounts, time used stories:ConductionNL/openregister#21082,ConductionNL/pipelinq#6540
+2026-12-31T13:13:04Z cb-6 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
