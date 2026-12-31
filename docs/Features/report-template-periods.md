@@ -32,3 +32,21 @@ A fiscal year starts on the first day of the template's `fiscalYearStart` month 
 - `years: 5` shows the section for the same days in five years, oldest first, the requested year last. `years` is a whole number from 1 to 20.
 
 Each period is its own block in the report, labelled with its period, so every format (csv, xlsx, ods, html, pdf and json) shows them. A section limited to another section with `within` cannot use these options.
+
+## A template without a date window
+
+Some objects have no date of their own. A ledger line, for example, belongs to a fiscal period through a `periodId`, while its posting date sits on its transaction. Set `dateField` to `none` and the render applies no date window: every object the filters and the reader's rights select is counted, whatever its creation date.
+
+```json
+{
+  "name": "Trial balance",
+  "dateField": "none",
+  "parameters": [{ "name": "periodId", "required": true }],
+  "dataSource": { "register": "books", "schema": "line", "filters": { "periodId": { "$param": "periodId" } } },
+  "sections": [{ "key": "accounts", "type": "grouped", "groupBy": "account", "metric": "sum", "field": "amount" }]
+}
+```
+
+A section can also set `dateField: none` for itself. A render still names a year or a date range, as every render does, and a schedule still stores its period; neither narrows what such a template counts.
+
+Options that need a date are refused before anything is read: `compareWithPreviousPeriod`, `compareWithPreviousYear`, `years`, `interval` and a `series` section.
