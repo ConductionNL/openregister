@@ -410,6 +410,15 @@ notification with an "Open client" button:
 }
 ```
 
+An `object-detail` target can also name a section of the object page, so the link opens
+there instead of at the top. The section is an id of lowercase letters, digits and dashes,
+such as `pub-tables`. The link carries it as the `section` query parameter, and the page
+scrolls to that section once it has loaded:
+
+```jsonc
+"target": { "kind": "object-detail", "section": "pub-tables" }
+```
+
 ### Setup (admin)
 
 Web Push needs a one-time VAPID keypair, generated and stored in app config:

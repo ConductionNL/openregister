@@ -9880,6 +9880,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/ObjectDetailLinks[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/Notification/ObjectDetailSection[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/Notification/OptOutAuthority[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/OptOutAuthorityInterface[.]php$'

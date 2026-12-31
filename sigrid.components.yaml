@@ -4953,6 +4953,7 @@ components:
       - ".*/lib/Notifications/Service/Notification/NotificationTriggerMatcher[.]php"
       - ".*/lib/Notifications/Service/Notification/NotificationTriggerValidator[.]php"
       - ".*/lib/Notifications/Service/Notification/ObjectDetailLinks[.]php"
+      - ".*/lib/Notifications/Service/Notification/ObjectDetailSection[.]php"
       - ".*/lib/Notifications/Service/Notification/OptOutAuthority[.]php"
       - ".*/lib/Notifications/Service/Notification/OptOutAuthorityInterface[.]php"
       - ".*/lib/Notifications/Service/Notification/OutboundTransportInterface[.]php"
