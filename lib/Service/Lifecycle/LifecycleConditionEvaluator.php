@@ -262,25 +262,49 @@ class LifecycleConditionEvaluator implements LifecycleConditionEvaluatorInterfac
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function unresolvedRefusal(TransitionAttempt $attempt, ConditionRefusedException $refused): array {
-		$this->reporting->logger->warning(
-			'[LifecycleConditionEvaluator] A named condition could not be resolved; refusing the transition.',
-			['schema' => $attempt->write->schemaSlug, 'action' => $attempt->move->action, 'condition' => $refused->getConditionName()]
-		);
+		$this->logUnresolved(attempt: $attempt, refused: $refused);
 
 		return [
 			'code' => self::CODE_UNMET,
 			'field' => $attempt->write->field,
 			'action' => $attempt->move->action,
-			'message' => sprintf(
-				'The condition "%s" of "%s" could not be evaluated (%s), so "%s" cannot change.',
-				$refused->getConditionName(),
-				$attempt->move->action,
-				$refused->getWhy(),
-				$attempt->write->field
-			),
+			'message' => $this->unresolvedMessage(attempt: $attempt, refused: $refused),
 			'unresolved' => ['condition' => $refused->getConditionName(), 'reason' => $refused->getWhy()],
 		];
 	}//end unresolvedRefusal()
+
+	/**
+	 * Warn that a named condition could not be resolved, so the transition is refused.
+	 *
+	 * @param TransitionAttempt          $attempt The refused attempt.
+	 * @param ConditionRefusedException $refused The reference that could not be resolved.
+	 *
+	 * @return void
+	 */
+	private function logUnresolved(TransitionAttempt $attempt, ConditionRefusedException $refused): void {
+		$this->reporting->logger->warning(
+			'[LifecycleConditionEvaluator] A named condition could not be resolved; refusing the transition.',
+			['schema' => $attempt->write->schemaSlug, 'action' => $attempt->move->action, 'condition' => $refused->getConditionName()]
+		);
+	}//end logUnresolved()
+
+	/**
+	 * The sentence that says a named condition was never evaluated, and why.
+	 *
+	 * @param TransitionAttempt          $attempt The refused attempt.
+	 * @param ConditionRefusedException $refused The reference that could not be resolved.
+	 *
+	 * @return string The refusal message.
+	 */
+	private function unresolvedMessage(TransitionAttempt $attempt, ConditionRefusedException $refused): string {
+		return sprintf(
+			'The condition "%s" of "%s" could not be evaluated (%s), so "%s" cannot change.',
+			$refused->getConditionName(),
+			$attempt->move->action,
+			$refused->getWhy(),
+			$attempt->write->field
+		);
+	}//end unresolvedMessage()
 
 	/**
 	 * Build the refusal error for a transition.
