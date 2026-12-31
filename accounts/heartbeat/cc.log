@@ -2365,3 +2365,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T13:02:17Z cc-7 run-end 40m reason:other: 45-minute window nearly used; next review in the queue (nextcloud-vue#3806) needs more time than was left stories:ConductionNL/learniq#4529,ConductionNL/learniq#3614
 2026-12-31T13:03:06Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T13:17:00Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T13:42:00Z cc-6 end ConductionNL/nextcloud-vue#3839 conflict fixed, FIXED posted; also thematiq#4047 FIXED, pipelinq#6295 CHANGES (empty PR), launchpad#5361 APPROVE; nextcloud-vue#3873 conflict fixed and pushed but its review post was refused by auto mode, unclaimed
+- 2026-12-31T13:42:30Z cc-6 run-end 26m reason:other: auto mode refused one review post (nextcloud-vue#3873); stopped after unclaim stories:none
