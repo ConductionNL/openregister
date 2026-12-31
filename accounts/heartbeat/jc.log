@@ -2135,11 +2135,21 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T09:02:43Z jc-4 run-end 24m reason:other: stopped early, long gh/queue calls; two stories built and PRs open stories:ConductionNL/thematiq#4518,ConductionNL/shillinq#5335
 2026-12-31T09:07:23Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:15:33Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:56:21Z jc-8 end ConductionNL/openregister#16959 slices PR 23053 23056 23060 23064 23067 23069 23070; reviews: launchpad#5332 APPROVE, learniq#4506 APPROVE, learniq#4505 APPROVE, larpinq#1723 APPROVE (promo), shillinq#5368 APPROVE
+- 2026-12-31T09:56:21Z jc-8 run-end 42m reason:other: 45-minute window used after seven slices and five reviews stories:ConductionNL/openregister#16959,ConductionNL/launchpad#5332,ConductionNL/learniq#4506,ConductionNL/learniq#4505,ConductionNL/larpinq#1723,ConductionNL/shillinq#5368
 2026-12-31T09:25:36Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:42:02Z jc-1 end ConductionNL/thematiq#3757 four spec-link slices (#4559 #4561 #4562 #4564), two reviews (learniq#4503, openregister#23055)
-- 2026-12-31T09:42:02Z jc-1 run-end 22m reason:other: no time reading of the clock beyond tool limits; stopped after four slices stories:ConductionNL/thematiq#3757
 2026-12-31T09:27:18Z jc-5 end ConductionNL/openregister#20760 PR #23041 opened; ConductionNL/thematiq#3757 six slices (#4546 #4547 #4551 #4553 #4554 #4557); reviewed ConductionNL/shillinq#5366 (approved)
 - 2026-12-31T09:27:18Z jc-5 run-end 35m reason:other: review queue empty and remaining open scenarios need browser tests or the gate-122 tool; claimed a stale-looking nextcloud-vue#3849 hand-back could not be accepted by jc-5 (author jc-7) stories:ConductionNL/openregister#20760,ConductionNL/thematiq#3757
 2026-12-31T09:39:26Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:51:22Z jc-7 end ConductionNL/openregister#23052 parts 1-2 opened (#23063, #23066), part 3 pushed; reviews: shillinq#5366, learniq#4499, shillinq#5367 approved, nextcloud-vue#3830 conflict fixed, nextcloud-vue#3849 accepted
+- 2026-12-31T09:51:22Z jc-7 run-end 45m reason:other: time used stories:ConductionNL/openregister#23052
+2026-12-31T09:55:49Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:04:19Z jc-5 end ConductionNL/openregister#23023 progress comment posted, claim released; hermiq#3221 promotion skipped (phpmd, format and schema-l10n red)
+- 2026-12-31T10:04:19Z jc-5 run-end 28m reason:other: review queue held one red promotion; thematiq coverage slices found already covered; openproject-thematiq stories outside this session's repo scope stories:ConductionNL/openregister#23023
+- 2026-12-31T10:00:24Z jc-1 run-end 36m reason:other: queue had two reviews, then coverage slices on thematiq#3757 until the budget; 21 PRs opened stories:ConductionNL/thematiq#3757
+2026-12-31T10:07:05Z jc-7 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
