@@ -2082,9 +2082,14 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T10:44:16Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T10:52:51Z cb-2 run-end 25m reason:other: review post refused by auto mode (learniq#4524 unclaimed); one coverage slice pushed stories:ConductionNL/integriq#5159
 2026-12-31T10:50:50Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:00:09Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:07:47Z cb-4 end ConductionNL/integriq#5159 two coverage slices (MigrationSubject #6185, DatasourceQuery)
+- 2026-12-31T11:07:47Z cb-4 run-end 16m reason:other: coverage slices done, no review/ready story needed me stories:ConductionNL/integriq#5159
 - 2026-12-31T11:02:42Z cb-1 run-end 29m reason:other: review queue empty, portaliq#5242 continued, claim kept stories:ConductionNL/portaliq#5242
 2026-12-31T11:05:29Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T11:22:38Z cb-5 end ConductionNL/pipelinq#6743 PR #6745 open; reviewed thematiq#4595, pipelinq#6740, pipelinq#6744, openregister#23079 (approved)
 2026-12-31T11:26:52Z cb-5 end ConductionNL/pipelinq#6590 slice request-management, PR #6747; thematiq#4317 closed (already on main)
 - 2026-12-31T11:26:52Z cb-5 run-end 28m reason:other: review queue empty, then stories taken until the context budget; stories:ConductionNL/pipelinq#6743,ConductionNL/pipelinq#6590,ConductionNL/thematiq#4317
+2026-12-31T11:19:31Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:26:48Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
