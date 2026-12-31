@@ -4,7 +4,7 @@
  * Reading an object at a draft version through show(): a draft the caller may not see
  * answers like a missing object.
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+ * @spec openspec/specs/content-versioning/spec.md
  *
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Controller
@@ -59,11 +59,10 @@ use Psr\Log\LoggerInterface;
 /**
  * `GET .../{id}?version=<key>` on a draft the caller may not see (records-draft-versions 2.1).
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+ * @spec openspec/specs/content-versioning/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\DraftVersionRead::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]

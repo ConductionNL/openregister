@@ -40,7 +40,7 @@ interface IHealthCheckProvider {
 	 *                                                                             (critical|degraded, default critical) drives the HTTP code; optional
 	 *                                                                             `message` is shown only on failure and MUST NOT leak internals.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.4
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function check(): array;
 }//end interface

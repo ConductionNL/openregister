@@ -1,4 +1,4 @@
-/**
+/*!
  * The initial state of the ImportConfiguration modal, one group per tab.
  * Every call returns fresh objects so no two modals share state.
  *

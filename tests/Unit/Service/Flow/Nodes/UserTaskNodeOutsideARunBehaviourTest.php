@@ -57,6 +57,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class UserTaskNodeOutsideARunBehaviourTest extends TestCase {
 
 	public function testAnAskOutsideAPersistedRunCreatesNothing(): void {

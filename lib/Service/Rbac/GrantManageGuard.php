@@ -78,28 +78,50 @@ class GrantManageGuard {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function admittedAs(GrantCaller $caller, ObjectEntity $object): ?string {
-		if ($this->scopeResolver->admitsUnconditionally(
-			userId: $caller->userId,
-			userGroups: $caller->userGroups,
-			objectOwner: $object->getOwner(),
-			authorization: $object->getAuthorization()
-		) === true
-		) {
+		if ($this->ownerAdmits(caller: $caller, object: $object) === true) {
 			return self::AS_OWNER;
 		}
 
-		if ($caller->userId !== null
-			&& $this->specialRights->holdsOn(
-				right: OrganisationSpecialRights::GRANT_MANAGE,
-				userGroups: $caller->userGroups,
-				object: $object
-			) === true
-		) {
+		if ($this->holdsRight(caller: $caller, object: $object) === true) {
 			return self::AS_HOLDER;
 		}
 
 		return null;
 	}//end admittedAs()
+
+	/**
+	 * Whether the caller is admitted unconditionally: the owner, a member of the owning group or an administrator.
+	 *
+	 * @param GrantCaller  $caller The caller and its group ids.
+	 * @param ObjectEntity $object The record.
+	 *
+	 * @return bool True when the scope resolver admits the caller.
+	 */
+	private function ownerAdmits(GrantCaller $caller, ObjectEntity $object): bool {
+		return $this->scopeResolver->admitsUnconditionally(
+			userId: $caller->userId,
+			userGroups: $caller->userGroups,
+			objectOwner: $object->getOwner(),
+			authorization: $object->getAuthorization()
+		) === true;
+	}//end ownerAdmits()
+
+	/**
+	 * Whether a signed-in caller holds the grant-manage special right on the record's organisation.
+	 *
+	 * @param GrantCaller  $caller The caller and its group ids.
+	 * @param ObjectEntity $object The record.
+	 *
+	 * @return bool True when the caller holds the right.
+	 */
+	private function holdsRight(GrantCaller $caller, ObjectEntity $object): bool {
+		return $caller->userId !== null
+			&& $this->specialRights->holdsOn(
+				right: OrganisationSpecialRights::GRANT_MANAGE,
+				userGroups: $caller->userGroups,
+				object: $object
+			) === true;
+	}//end holdsRight()
 
 	/**
 	 * Whether a holder of the special right is trying to let itself in.

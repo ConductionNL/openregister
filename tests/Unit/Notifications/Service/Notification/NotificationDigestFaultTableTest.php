@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The fault table NotificationDigestValidator reads from notification-digest-faults.json.
+ * The `digest` table NotificationDigestValidator reads through NotificationFaults from notification-faults.json.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,9 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationDigestValidator;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
  * @spec exclude refactor: the table moved out of NotificationDigestValidator unchanged, no capability of its own
@@ -33,14 +31,14 @@ use ReflectionMethod;
 class NotificationDigestFaultTableTest extends TestCase {
 
 	/**
-	 * Read the fault table through the validator's own reader.
+	 * Read the digest table from the shared fault file the validator reads through NotificationFaults.
 	 *
 	 * @return array<string, array{0: string, 1: string}> The table.
 	 */
 	private static function faults(): array {
-		$reader = new ReflectionMethod(NotificationDigestValidator::class, 'faultTable');
+		$file = dirname(__DIR__, 5).'/lib/Notifications/Service/Notification/notification-faults.json';
 
-		return $reader->invoke(null, 'faults');
+		return json_decode((string) file_get_contents($file), true, 4, JSON_THROW_ON_ERROR)['digest'];
 	}
 
 	public function testTheTableNamesEveryDigestFault(): void {

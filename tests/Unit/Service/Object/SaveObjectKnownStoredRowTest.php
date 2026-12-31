@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -68,7 +69,7 @@ class SaveObjectKnownStoredRowTest extends TestCase
         parent::setUp();
 
         $this->mapperRow = $this->row(uuid: self::UUID, register: '3', schema: '7');
-        $mapper          = $this->createMock(originalClassName: MagicMapperInterface::class);
+        $mapper          = $this->createMock(type: MagicMapperInterface::class);
         $mapper->method('find')->willReturnCallback(function () {
             $this->finds++;
             return $this->mapperRow;
@@ -151,6 +152,31 @@ class SaveObjectKnownStoredRowTest extends TestCase
             $this->assertSame(expected: $this->mapperRow, actual: $found, message: $what.' is not used');
         }
     }//end testAnotherRowIsNotReused()
+
+    /**
+     * A miss is remembered on the call, so a second lookup in the same save asks the mapper nothing.
+     *
+     * @return void
+     */
+    public function testAMissIsLookedUpOnce(): void
+    {
+        $mapper = $this->createMock(type: MagicMapperInterface::class);
+        $mapper->expects($this->once())->method('find')->willThrowException(new DoesNotExistException('missing'));
+        $this->handler = (new \ReflectionClass(SaveObject::class))->newInstanceWithoutConstructor();
+        (function (MagicMapperInterface $mapper): void {
+            $this->objectEntityMapper = $mapper;
+        })->call($this->handler, $mapper);
+
+        $call = $this->call(stored: null);
+        foreach ([1, 2] as $attempt) {
+            try {
+                $this->findStored(call: $call);
+                $this->fail(message: 'Attempt '.$attempt.' finds no object.');
+            } catch (DoesNotExistException $miss) {
+                $this->assertSame(expected: 'missing', actual: $miss->getMessage());
+            }
+        }
+    }//end testAMissIsLookedUpOnce()
 
     /**
      * The guards carry the caller's row to the call; a plain write carries none.

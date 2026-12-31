@@ -60,7 +60,7 @@ class ShaclWholePartTest extends TestCase {
 
 		$read = (new GuardedAnnotations())->ofStored(configuration: $stored);
 
-		$this->assertSame(['shacl' => $stored['shacl']], $read);
+		$this->assertSame(expected: ['shacl' => $stored['shacl']], actual: $read);
 	}//end testTheShaclBlockIsAGuardedPart()
 
 	/**
@@ -78,9 +78,9 @@ class ShaclWholePartTest extends TestCase {
 			],
 		]);
 
-		$this->assertSame(['configuration.shacl', 'configuration.x-openregister-card.title'], array_keys($parts));
-		$this->assertSame($block, $parts['configuration.shacl']);
-		$this->assertSame(['configuration' => ['shacl' => $block, 'x-openregister-card' => ['title' => 'naam']]], (new DescriptorParts())->unflatten(parts: $parts));
+		$this->assertSame(expected: ['configuration.shacl', 'configuration.x-openregister-card.title'], actual: array_keys($parts));
+		$this->assertSame(expected: $block, actual: $parts['configuration.shacl']);
+		$this->assertSame(expected: ['configuration' => ['shacl' => $block, 'x-openregister-card' => ['title' => 'naam']]], actual: (new DescriptorParts())->unflatten(parts: $parts));
 	}//end testTheShaclBlockFlattensToOneLeaf()
 
 	/**
@@ -98,10 +98,10 @@ class ShaclWholePartTest extends TestCase {
 
 		$result = $merge->mergeRevisions(revisions: new DescriptorRevisions(baseline: $baseline, live: $live, incoming: $incoming));
 
-		$this->assertCount(1, $result['conflicts']);
-		$this->assertSame('configuration.shacl', $result['conflicts'][0]['path']);
-		$this->assertSame('Zaak v2', $result['conflicts'][0]['shipped']['shapes'][0]['title']);
-		$this->assertSame($live['configuration']['shacl'], $result['conflicts'][0]['live']);
+		$this->assertCount(expectedCount: 1, haystack: $result['conflicts']);
+		$this->assertSame(expected: 'configuration.shacl', actual: $result['conflicts'][0]['path']);
+		$this->assertSame(expected: 'Zaak v2', actual: $result['conflicts'][0]['shipped']['shapes'][0]['title']);
+		$this->assertSame(expected: $live['configuration']['shacl'], actual: $result['conflicts'][0]['live']);
 	}//end testLocalAndUpstreamChangesToTheBlockConflictWhole()
 
 	/**
@@ -118,7 +118,7 @@ class ShaclWholePartTest extends TestCase {
 
 		$result = $merge->mergeRevisions(revisions: new DescriptorRevisions(baseline: $baseline, live: $baseline, incoming: $incoming));
 
-		$this->assertSame([], $result['conflicts']);
-		$this->assertContains('configuration.shacl', $result['applied']);
+		$this->assertSame(expected: [], actual: $result['conflicts']);
+		$this->assertContains(needle: 'configuration.shacl', haystack: $result['applied']);
 	}//end testAnUntouchedBlockTakesTheShippedOneWhole()
 }//end class

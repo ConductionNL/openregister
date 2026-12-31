@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -73,6 +73,7 @@ use UnexpectedValueException;
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowFieldPath::class)]
 final class UserTaskConfigReadingTest extends TestCase {
 
 	/**
@@ -373,8 +374,28 @@ final class UserTaskConfigReadingTest extends TestCase {
 		} catch (UnexpectedValueException $e) {
 			$this->assertStringContainsString('gremium', $e->getMessage());
 			$this->assertStringContainsString('raad', $e->getMessage());
+			$this->assertStringContainsString('"assignee"', $e->getMessage());
 		}
 	}//end testAnUnknownPerformerTypeIsRefusedNamingTypeAndId()
+
+	/**
+	 * The refusal names the field the unknown type was in, not only the type.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownPerformerTypeInAnotherFieldNamesThatField(): void {
+		try {
+			$this->performers(['user', 'group'])->refuseUnknownTypes(
+				['title' => 'Approve it', 'assignee' => 'alice', 'candidates' => [['type' => 'gremium', 'id' => 'raad']]],
+				$this->l10n()
+			);
+			$this->fail('an unknown performer type should be refused');
+		} catch (UnexpectedValueException $e) {
+			$this->assertStringContainsString('gremium', $e->getMessage());
+			$this->assertStringContainsString('"candidates"', $e->getMessage());
+			$this->assertStringNotContainsString('"assignee"', $e->getMessage());
+		}
+	}//end testAnUnknownPerformerTypeInAnotherFieldNamesThatField()
 
 	/**
 	 * 🔑 AN INSTANCE THAT CANNOT SAY WHICH TYPES EXIST REFUSES NONE OF THEM.

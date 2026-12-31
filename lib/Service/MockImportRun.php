@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service;
 /**
  * One import of a mock descriptor under its own configuration identity.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 final class MockImportRun {
 	/**
@@ -35,7 +35,7 @@ final class MockImportRun {
 	 * @param array<string, mixed> $descriptor The mock descriptor (file, data, registers).
 	 * @param string               $configId   The configuration id the mock imports under.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function __construct(
 		public readonly ShippedRegister $register,

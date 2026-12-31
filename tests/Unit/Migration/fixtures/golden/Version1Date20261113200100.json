@@ -1,0 +1,88 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_mail_headers": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "file_id",
+                        "bigint",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "message_id",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 255,
+                            "default": ""
+                        }
+                    ],
+                    [
+                        "in_reply_to",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 255,
+                            "default": ""
+                        }
+                    ],
+                    [
+                        "reference_ids",
+                        "text",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "sent_at",
+                        "datetime",
+                        {
+                            "notnull": false
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "or_mail_headers_file": [
+                        [
+                            "file_id"
+                        ],
+                        true
+                    ],
+                    "or_mail_headers_msgid": [
+                        [
+                            "message_id"
+                        ],
+                        false
+                    ],
+                    "or_mail_headers_reply": [
+                        [
+                            "in_reply_to"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": [
+            "info: Created openregister_mail_headers table"
+        ]
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

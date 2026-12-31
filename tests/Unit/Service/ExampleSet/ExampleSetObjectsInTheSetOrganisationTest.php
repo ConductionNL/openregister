@@ -17,7 +17,7 @@ use OCA\OpenRegister\Service\OrganisationContext;
  * An install writes a set's new objects for the organisation whose slug is the set's id; an instance without one
  * writes them as before (decision 25 Nov 2026).
  *
- * @spec openspec/changes/example-set-objects-in-the-set-organisation/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
  */
 class ExampleSetObjectsInTheSetOrganisationTest extends ExampleSetTestCase {
 	/**
