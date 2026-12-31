@@ -55,8 +55,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ScheduledReportRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\AccessFlags::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
