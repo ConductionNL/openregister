@@ -43,6 +43,8 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarPickerScan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarVeventReader::class)]
 class CalendarLinkServiceUnknownCalendarTest extends TestCase {
 
 	/**

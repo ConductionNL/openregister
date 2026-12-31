@@ -40,6 +40,7 @@ use Throwable;
 #[CoversClass(\OCA\OpenRegister\Service\CalendarPickerScan::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarVeventReader::class)]
 class CalendarLinkServicePickerGoldenTest extends TestCase {
 
 	/**

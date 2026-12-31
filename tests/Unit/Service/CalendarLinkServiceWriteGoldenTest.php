@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\LinkTarget;
 #[UsesClass(\OCA\OpenRegister\Service\CalendarObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarVeventReader::class)]
 class CalendarLinkServiceWriteGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/calendar-link-write-golden.json';
