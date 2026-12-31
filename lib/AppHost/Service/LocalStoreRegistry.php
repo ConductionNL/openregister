@@ -123,23 +123,36 @@ class LocalStoreRegistry {
 	private function found(RegisterSchemaRef $store, array $params): ?array {
 		try {
 			$objects = $this->objects();
-			$found   = $objects?->searchObjectsBySlug(
-				target: new RegisterSchemaSlugs(register: (string)$store->register, schema: (string)$store->schema),
-				filters: $params,
-				_rbac: true,
-				_multitenancy: false
-			);
+			if ($objects === null) {
+				return null;
+			}
+
+			$found = $this->search(objects: $objects, store: $store, params: $params);
 		} catch (Throwable $e) {
 			$this->logger->warning('AppHost store: local registry read failed: '.$e->getMessage());
 			return null;
 		}
 
-		if ($objects === null) {
-			return null;
-		}
-
 		return $this->asArrays(found: $found);
 	}//end found()
+
+	/**
+	 * What the object service answers for the query, with RBAC on and across organisations.
+	 *
+	 * @param ObjectServiceInterface $objects The object service.
+	 * @param RegisterSchemaRef      $store   The register and schema slugs.
+	 * @param array<string, mixed>   $params  The query, without `_limit`.
+	 *
+	 * @return mixed
+	 */
+	private function search(ObjectServiceInterface $objects, RegisterSchemaRef $store, array $params): mixed {
+		return $objects->searchObjectsBySlug(
+			target: new RegisterSchemaSlugs(register: (string)$store->register, schema: (string)$store->schema),
+			filters: $params,
+			_rbac: true,
+			_multitenancy: false
+		);
+	}//end search()
 
 	/**
 	 * The rows whose slug is the requested `slug`, or every row when no slug was asked for.
