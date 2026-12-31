@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\SequenceService;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -45,8 +46,8 @@ use Throwable;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calculation\RateSchedule::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Calculation\PayloadPathWalking::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Calculation\PropNameReading::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Calculation\PayloadPathWalking::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Calculation\PropNameReading::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calculation\SequenceContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calculation\EvaluationException::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]

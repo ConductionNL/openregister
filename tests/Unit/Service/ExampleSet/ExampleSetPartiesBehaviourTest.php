@@ -56,7 +56,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Party\PartyHolding::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PersonLinkRef::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ContactLink\PartyLinkPresence::class)]
 class ExampleSetPartiesBehaviourTest extends TestCase {
 

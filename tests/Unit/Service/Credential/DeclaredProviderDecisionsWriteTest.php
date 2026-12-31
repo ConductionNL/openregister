@@ -36,10 +36,6 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderDecisions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderDecisionRefused::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 class DeclaredProviderDecisionsWriteTest extends TestCase {
 
 	/**
