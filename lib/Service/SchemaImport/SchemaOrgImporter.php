@@ -130,19 +130,29 @@ class SchemaOrgImporter extends SnapshotDialectImporter {
 		$version = $this->snapshot->version();
 		$results = [];
 		foreach ($this->snapshot->searchClasses($query) as $class) {
-			$parent = $this->parentNameOf(class: $class);
-
-			$results[] = [
-				'id' => $class['iri'],
-				'label' => $class['label'],
-				'description' => $class['comment'],
-				'parent' => $parent,
-				'snapshotVersion' => $version,
-			];
+			$results[] = $this->discoveredClass(class: $class, version: $version);
 		}
 
 		return $results;
 	}//end discover()
+
+	/**
+	 * One class as the discovery lists it.
+	 *
+	 * @param array<string, mixed> $class   The snapshot class.
+	 * @param mixed                $version The snapshot version.
+	 *
+	 * @return array<string, mixed> The discovery entry.
+	 */
+	private function discoveredClass(array $class, mixed $version): array {
+		return [
+			'id' => $class['iri'],
+			'label' => $class['label'],
+			'description' => $class['comment'],
+			'parent' => $this->parentNameOf(class: $class),
+			'snapshotVersion' => $version,
+		];
+	}//end discoveredClass()
 
 	/**
 	 * The bare name of a class's parent, or null when it has none.
@@ -367,11 +377,7 @@ class SchemaOrgImporter extends SnapshotDialectImporter {
 	 * @return array<string, mixed> The JSON Schema type fragment.
 	 */
 	private function mapRanges(array $ranges): array {
-		$mapped = [];
-		foreach ($ranges as $range) {
-			$mapped[] = $this->mapSingleRange(range: $range);
-		}
-
+		$mapped = array_map(fn (string $range): array => $this->mapSingleRange(range: $range), array_values($ranges));
 		if ($mapped === []) {
 			// No declared range: default to a free-text string.
 			return ['type' => 'string'];
@@ -413,6 +419,25 @@ class SchemaOrgImporter extends SnapshotDialectImporter {
 	 * @return array<string, mixed> The most permissive fragment.
 	 */
 	private function collapseMostPermissive(array $fragments): array {
+		$best = $this->mostPermissive(fragments: $fragments);
+
+		// When the most permissive choice is a plain string, drop any
+		// format/description carried from a more specific sibling.
+		if ($best['type'] === 'string' && ($best['format'] ?? null) === 'uri') {
+			return ['type' => 'string'];
+		}
+
+		return ['type' => $best['type']];
+	}//end collapseMostPermissive()
+
+	/**
+	 * The first fragment with the highest permissiveness rank.
+	 *
+	 * @param array<int, array<string, mixed>> $fragments The mapped fragments, at least one.
+	 *
+	 * @return array<string, mixed> The most permissive fragment.
+	 */
+	private function mostPermissive(array $fragments): array {
 		$best = $fragments[0];
 		$bestRank = (self::PERMISSIVENESS[$best['type']] ?? 0);
 		foreach ($fragments as $fragment) {
@@ -423,12 +448,6 @@ class SchemaOrgImporter extends SnapshotDialectImporter {
 			}
 		}
 
-		// When the most permissive choice is a plain string, drop any
-		// format/description carried from a more specific sibling.
-		if ($best['type'] === 'string' && ($best['format'] ?? null) === 'uri') {
-			return ['type' => 'string'];
-		}
-
-		return ['type' => $best['type']];
-	}//end collapseMostPermissive()
+		return $best;
+	}//end mostPermissive()
 }//end class

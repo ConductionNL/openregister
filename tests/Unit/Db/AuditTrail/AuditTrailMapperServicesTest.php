@@ -25,13 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
 final class AuditTrailMapperServicesTest extends TestCase {
 	/**
 	 * The bundle hands back exactly the services it was built with.

@@ -43,7 +43,26 @@ interface ObjectHandoffInterface {
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller lacks write-on-source or create-on-target.
 	 * @throws \Exception                                          Underlying write-path errors (surfaced after rollback).
 	 *
+	 * @deprecated Use handoff() with a HandoffRequest; execute() leaves in the next major release.
+	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function execute(string $register, string $schema, string $id, string $handoffId): array;
+
+	/**
+	 * Execute one declared handoff: the typed form of execute().
+	 *
+	 * Without an app it runs for the current user; with an app it is an unattended run,
+	 * refused unless the caller acts as that app for an organisation.
+	 *
+	 * @param HandoffRequest $request The source, the handoff entry, the queue flag, the correlation id and the app.
+	 *
+	 * @return array<string, mixed> `{status: executed, ...}` or `{status: parked, ...}`.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\HandoffException       For not-declared / provider-unavailable (hide mode).
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not run it.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
+	 */
+	public function handoff(HandoffRequest $request): array;
 }//end interface

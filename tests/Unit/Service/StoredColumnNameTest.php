@@ -20,16 +20,16 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\FacetListing;
 use OCA\OpenRegister\Service\Rbac\HierarchyDescender;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Column names on the hierarchy and facet paths.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\HierarchyDescender
- * @covers \OCA\OpenRegister\Service\Object\FacetListing
- * @covers \OCA\OpenRegister\Service\Object\FacetEntry
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\HierarchyDescender::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetListing::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetEntry::class)]
 class StoredColumnNameTest extends TestCase {
 
 	private const NAMES = [

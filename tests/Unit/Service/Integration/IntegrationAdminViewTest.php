@@ -29,14 +29,14 @@ use OCA\OpenRegister\Service\Integration\IntegrationProvider;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * IntegrationAdminView.
- *
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationAdminView
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationAdminView::class)]
 class IntegrationAdminViewTest extends TestCase {
 
 	public function testNoSignedInUserIsNotAnAdmin(): void {

@@ -59,7 +59,7 @@ final class FlowNodeDeclarations {
 			self::assertTyped(node: $node, id: $id);
 			$this->assertExitsCanAlwaysBeTaken(node: $node, id: $id);
 			self::assertRetryWithinCaps(node: $node, id: $id);
-			self::assertErrorBranchLeadsSomewhere(flow: $flow, node: $node, id: $id);
+			self::assertErrorBranchLeadsSomewhere(flow: $flow, node: $node);
 
 			$nodes[$id] = $node;
 		}
@@ -166,7 +166,7 @@ final class FlowNodeDeclarations {
 	 *
 	 * @throws InvalidArgumentException When `retry` is malformed or over a cap, naming the setting and the cap.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private static function assertRetryWithinCaps(array $node, string $id): void {
 		$faults = FlowStepRetry::faults(retry: ($node['retry'] ?? null));
@@ -187,42 +187,64 @@ final class FlowNodeDeclarations {
 	 * So it is refused when the flow is saved or published, not discovered at
 	 * run time.
 	 *
-	 * @param array  $flow The flow document.
-	 * @param array  $node The node.
-	 * @param string $id   Its id, for the message.
+	 * @param array $flow The flow document.
+	 * @param array $node The node, whose trimmed `id` extract() has already checked.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a branching node has no `error` edge.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	private static function assertErrorBranchLeadsSomewhere(array $flow, array $node, string $id): void {
-		if (FlowErrorPolicy::branches(step: $node) === false) {
+	private static function assertErrorBranchLeadsSomewhere(array $flow, array $node): void {
+		$id = trim((string)($node['id'] ?? ''));
+		if (FlowErrorPolicy::branches(step: $node) === false || self::hasErrorEdgeFrom(flow: $flow, id: $id) === true) {
 			return;
 		}
 
+		throw new InvalidArgumentException(
+			message: sprintf(
+				'Flow node "%1$s" sets onError to "branch" but no edge leaves its "error" output (an edge from "%1$s" '
+				. 'with fromExit "error"). Its failed items would have nowhere to go; add that edge or choose '
+				. 'another onError policy.',
+				$id
+			)
+		);
+	}//end assertErrorBranchLeadsSomewhere()
+
+	/**
+	 * Whether an edge leaves the node's "error" output.
+	 *
+	 * @param array  $flow The flow definition.
+	 * @param string $id   The node id.
+	 *
+	 * @return bool
+	 */
+	private static function hasErrorEdgeFrom(array $flow, string $id): bool {
 		foreach (($flow['edges'] ?? []) as $edge) {
-			if (is_array($edge) === false || trim((string)($edge['fromExit'] ?? '')) !== FlowErrorPolicy::ERROR_EXIT) {
+			if (self::isErrorEdge(edge: $edge) === false) {
 				continue;
 			}
 
 			$from = array_map(static fn (mixed $end): string => trim((string)$end), (array)($edge['from'] ?? []));
 			if (in_array($id, $from, true) === true) {
-				return;
+				return true;
 			}
 		}
 
-		throw new InvalidArgumentException(
-			message: sprintf(
-				'Flow node "%s" sets onError to "branch" but no edge leaves its "error" output (an edge from "%s" '
-				. 'with fromExit "error"). Its failed items would have nowhere to go; add that edge or choose '
-				. 'another onError policy.',
-				$id,
-				$id
-			)
-		);
-	}//end assertErrorBranchLeadsSomewhere()
+		return false;
+	}//end hasErrorEdgeFrom()
+
+	/**
+	 * Whether an edge starts at an "error" output.
+	 *
+	 * @param mixed $edge One entry of the flow's edges.
+	 *
+	 * @return bool
+	 */
+	private static function isErrorEdge(mixed $edge): bool {
+		return is_array($edge) === true && trim((string)($edge['fromExit'] ?? '')) === FlowErrorPolicy::ERROR_EXIT;
+	}//end isErrorEdge()
 
 	/**
 	 * The refusal of a node whose exits are all conditional.

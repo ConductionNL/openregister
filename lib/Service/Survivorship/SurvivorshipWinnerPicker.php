@@ -25,7 +25,7 @@ use DateTimeImmutable;
 /**
  * Picks the winning candidate of one attribute and reads a record's freshness anchor.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 class SurvivorshipWinnerPicker {
 	/**
@@ -36,7 +36,7 @@ class SurvivorshipWinnerPicker {
 	 *
 	 * @return DateTimeImmutable|null The anchor.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function anchorOf(array $record, string $anchorField): ?DateTimeImmutable {
 		$anchorValue = null;
@@ -56,7 +56,7 @@ class SurvivorshipWinnerPicker {
 	 *
 	 * @return array<string, mixed>|null The winning candidate, or null when none are eligible.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function pick(array $options, SurvivorshipRun $run): ?array {
 		$winner   = null;
@@ -81,7 +81,7 @@ class SurvivorshipWinnerPicker {
 	 *
 	 * @return CandidateStanding|null The standing.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function standingOf(array $option, SurvivorshipRun $run): ?CandidateStanding {
 		$rank = $run->trust->trustResolver->tierRank(tier: (string)$option['trustTier'], tierOrder: $run->policy->tierOrder);
@@ -102,7 +102,7 @@ class SurvivorshipWinnerPicker {
 	 *
 	 * @return bool True when the candidate becomes the winner.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function displaces(CandidateStanding $candidate, CandidateStanding $winner): bool {
 		return $candidate->rank > $winner->rank
@@ -119,7 +119,7 @@ class SurvivorshipWinnerPicker {
 	 *
 	 * @return bool True when `$candidate` is strictly more recent than `$current`.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function isMoreRecent(?DateTimeImmutable $candidate, ?DateTimeImmutable $current): bool {
 		if ($candidate === null) {

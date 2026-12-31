@@ -18,20 +18,20 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Search\SearchDictionaryProvider;
 use OCA\OpenRegister\Service\Search\SynonymCaps;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\SearchDictionaryProvider
- * @uses   \OCA\OpenRegister\Service\Search\DictionaryStopwords
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Service\Search\SearchDictionary
- * @uses   \OCA\OpenRegister\Service\Search\SynonymCaps
- * @uses   \OCA\OpenRegister\Service\Search\DictionaryExpansion
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchDictionaryProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\DictionaryStopwords::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchDictionary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SynonymCaps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\DictionaryExpansion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class SearchDictionaryProviderCoverageTest extends TestCase {
 
 	/**

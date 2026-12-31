@@ -17,34 +17,31 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Service\MassValidationRun;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The run counts and pages through the objects table by table.
- *
- * @covers \OCA\OpenRegister\Service\MassValidationRun
- * @covers \OCA\OpenRegister\Service\MassValidationOutcome
- * @covers \OCA\OpenRegister\Service\MassValidationLog
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\ValidationChunkResult
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationOutcome::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ValidationChunkResult::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class MassValidationRunTablesTest extends TestCase {
 
 	/**
@@ -55,6 +52,13 @@ class MassValidationRunTablesTest extends TestCase {
 	private const TABLES = ['1_2' => ['a1', 'a2'], '1_3' => ['b1', 'b2', 'b3']];
 
 	/**
+	 * The table of every page the last run read, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $pagedTables = [];
+
+	/**
 	 * Run over the two tables and return the uuids re-saved, in order, and the result.
 	 *
 	 * @param array{mode: string, max_objects: int, batch_size: int, collect_errors: bool} $config The run configuration.
@@ -62,14 +66,16 @@ class MassValidationRunTablesTest extends TestCase {
 	 * @return array{0: list<string>, 1: array<string, mixed>} The re-saved uuids and the result.
 	 */
 	private function validate(array $config): array {
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectTableScanInterface::class);
 		$mapper->method('getAllRegisterSchemaPairs')->willReturn([['registerId' => 1, 'schemaId' => 2], ['registerId' => 1, 'schemaId' => 3]]);
 		// Like the real mapper, a query that names no register and schema counts and finds nothing.
 		$mapper->method('countSearchObjects')->willReturnCallback(
 			static fn (array $query = []): int => count(self::TABLES[self::tableKey($query)] ?? [])
 		);
+		$pagedTables = [];
 		$mapper->method('searchObjects')->willReturnCallback(
-			static function (array $query = []): array {
+			static function (array $query = []) use (&$pagedTables): array {
+				$pagedTables[] = self::tableKey($query);
 				$uuids = array_slice(self::TABLES[self::tableKey($query)] ?? [], (int)($query['_offset'] ?? 0), $query['_limit'] ?? null);
 				return array_map(
 					static function (string $uuid) use ($query): ObjectEntity {
@@ -98,6 +104,8 @@ class MassValidationRunTablesTest extends TestCase {
 
 		$run    = new MassValidationRun($mapper, $this->createMock(AppSettingsInterface::class), $this->createMock(LoggerInterface::class), $container);
 		$result = $run->run($config);
+
+		$this->pagedTables = $pagedTables;
 
 		return [$saved, $result];
 	}//end validate()
@@ -130,6 +138,18 @@ class MassValidationRunTablesTest extends TestCase {
 		$this->assertSame(5, $result['stats']['processed_objects']);
 		$this->assertSame(3, $result['stats']['batches_processed']);
 	}//end testEveryObjectOfEveryTableIsResavedOnce()
+
+	/**
+	 * A batch that the first table fills reads no page of the second.
+	 *
+	 * @return void
+	 */
+	public function testASpentBatchReadsNoFurtherTable(): void {
+		[$saved] = $this->validate(['mode' => 'serial', 'max_objects' => 0, 'batch_size' => 2, 'collect_errors' => true]);
+
+		$this->assertSame(['a1', 'a2', 'b1', 'b2', 'b3'], $saved);
+		$this->assertSame(['1_2', '1_3', '1_3'], $this->pagedTables);
+	}//end testASpentBatchReadsNoFurtherTable()
 
 	/**
 	 * max_objects stops the run part-way through the second table.

@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Service\Credential\CredentialHmacVerifier;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
@@ -68,6 +69,11 @@ final class HmacBrokerFixture {
 	public const BOBS = '66666666-6666-6666-6666-666666666666';
 
 	/**
+	 * A personal inject-only credential owned by alice, allowed for openregister, with no secret stored.
+	 */
+	public const UNSTORED = '77777777-7777-7777-7777-777777777777';
+
+	/**
 	 * The name {@see PLAIN} and {@see BOBS} share.
 	 */
 	public const PLAIN_NAME = 'hook-signing-secret';
@@ -103,14 +109,7 @@ final class HmacBrokerFixture {
 	 * @return CredentialBrokerService
 	 */
 	public function broker(TestCase $test, ?string $sessionUid = null): CredentialBrokerService {
-		$logger = new class($this) extends AbstractLogger {
-			public function __construct(private readonly HmacBrokerFixture $fixture) {
-			}
-
-			public function log($level, string|Stringable $message, array $context = []): void {
-				$this->fixture->logged[] = $message . ' ' . json_encode($context);
-			}
-		};
+		$logger = $this->logger();
 
 		$credentials = [
 			self::PLAIN     => ['name' => self::PLAIN_NAME, 'provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['openregister']],
@@ -119,9 +118,10 @@ final class HmacBrokerFixture {
 			self::OTHER_APP => ['name' => 'other-app-secret', 'provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['another-app']],
 			self::PROXY     => ['name' => 'proxy-secret', 'provider' => 'doffin', 'owner' => 'alice', 'allowedApps' => ['openregister']],
 			self::BOBS      => ['name' => self::PLAIN_NAME, 'provider' => 'generic-apikey', 'owner' => 'bob', 'allowedApps' => ['openregister']],
+			self::UNSTORED  => ['name' => 'unstored-secret', 'provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['openregister']],
 		];
 
-		$objects = $test->getMockBuilder(ObjectService::class)->disableOriginalConstructor()->getMock();
+		$objects = (new \PHPUnit\Framework\MockObject\MockBuilder($test, ObjectService::class))->disableOriginalConstructor()->getMock();
 		$objects->method('find')->willReturnCallback(
 			static function (...$args) use ($credentials): ObjectEntity {
 				$id = (string)($args['id'] ?? $args[0]);
@@ -153,9 +153,10 @@ final class HmacBrokerFixture {
 			}
 		);
 
-		$store = $test->getMockBuilder(CredentialStore::class)->disableOriginalConstructor()->getMock();
+		$store = (new \PHPUnit\Framework\MockObject\MockBuilder($test, CredentialStore::class))->disableOriginalConstructor()->getMock();
 		$store->method('get')->willReturnCallback(
-			static fn (string $id): string => match ($id) {
+			static fn (string $id): ?string => match ($id) {
+				self::UNSTORED => null,
 				self::SEVERAL => (string)json_encode(self::SEVERAL_SECRETS),
 				self::DOCUMENT => (string)json_encode(['appId' => '1', 'privateKeyPem' => 'PEM-KEY-MATERIAL', 'webhookSecret' => self::SECRET]),
 				default => self::SECRET,
@@ -164,14 +165,14 @@ final class HmacBrokerFixture {
 
 		$user = null;
 		if ($sessionUid !== null) {
-			$user = $test->getMockBuilder(IUser::class)->disableOriginalConstructor()->getMock();
+			$user = (new \PHPUnit\Framework\MockObject\MockBuilder($test, IUser::class))->disableOriginalConstructor()->getMock();
 			$user->method('getUID')->willReturn($sessionUid);
 		}
 
-		$session = $test->getMockBuilder(IUserSession::class)->disableOriginalConstructor()->getMock();
+		$session = (new \PHPUnit\Framework\MockObject\MockBuilder($test, IUserSession::class))->disableOriginalConstructor()->getMock();
 		$session->method('getUser')->willReturn($user);
 
-		$appManager = $test->getMockBuilder(IAppManager::class)->disableOriginalConstructor()->getMock();
+		$appManager = (new \PHPUnit\Framework\MockObject\MockBuilder($test, IAppManager::class))->disableOriginalConstructor()->getMock();
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
 
 		return new CredentialBrokerService(
@@ -182,12 +183,40 @@ final class HmacBrokerFixture {
 			),
 			principals: new CredentialPrincipals(
 				userSession: $session,
-				organisationService: $test->getMockBuilder(OrganisationService::class)->disableOriginalConstructor()->getMock()
+				organisationService: (new \PHPUnit\Framework\MockObject\MockBuilder($test, OrganisationService::class))->disableOriginalConstructor()->getMock()
 			),
 			outbound: new CredentialOutbound(
-				clientService: $test->getMockBuilder(IClientService::class)->disableOriginalConstructor()->getMock(),
+				clientService: (new \PHPUnit\Framework\MockObject\MockBuilder($test, IClientService::class))->disableOriginalConstructor()->getMock(),
 				logger: $logger
 			)
 		);
 	}//end broker()
+
+	/**
+	 * Build the HMAC verifier over the fixture's broker, logging into the same lines.
+	 *
+	 * @param TestCase    $test       The test that owns the mocks.
+	 * @param string|null $sessionUid The signed-in user, if any.
+	 *
+	 * @return CredentialHmacVerifier
+	 */
+	public function verifier(TestCase $test, ?string $sessionUid = null): CredentialHmacVerifier {
+		return new CredentialHmacVerifier(broker: $this->broker(test: $test, sessionUid: $sessionUid), logger: $this->logger());
+	}//end verifier()
+
+	/**
+	 * A logger that keeps every line in {@see $logged}.
+	 *
+	 * @return AbstractLogger
+	 */
+	private function logger(): AbstractLogger {
+		return new class($this) extends AbstractLogger {
+			public function __construct(private readonly HmacBrokerFixture $fixture) {
+			}
+
+			public function log($level, string|Stringable $message, array $context = []): void {
+				$this->fixture->logged[] = $message . ' ' . json_encode($context);
+			}
+		};
+	}//end logger()
 }//end class

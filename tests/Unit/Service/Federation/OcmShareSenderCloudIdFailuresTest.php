@@ -26,12 +26,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Federation;
 
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Service\Federation\OcmShareSender;
+use OCA\OpenRegister\Service\Federation\OcmTransport;
 use OCP\Federation\ICloudFederationFactory;
 use OCP\Federation\ICloudFederationProviderManager;
 use OCP\Federation\ICloudFederationShare;
 use OCP\Federation\ICloudIdManager;
 use OCP\Http\Client\IResponse;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +42,12 @@ use RuntimeException;
 
 /**
  * A throwing cloud id manager degrades rather than failing the share.
- *
- * @covers \OCA\OpenRegister\Service\Federation\OcmShareSender
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- * @uses   \OCA\OpenRegister\Service\Federation\ShareCrosses
- * @uses \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\OcmShareSender::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\ShareCrosses::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\OcmTransport::class)]
 final class OcmShareSenderCloudIdFailuresTest extends TestCase {
 
 	private ICloudFederationProviderManager&MockObject $providerManager;
@@ -74,8 +77,7 @@ final class OcmShareSenderCloudIdFailuresTest extends TestCase {
 		$urls->method('getAbsoluteURL')->willReturn('https://here.example/');
 
 		return new OcmShareSender(
-			providerManager: $this->providerManager,
-			factory: $this->factory,
+			transport: new OcmTransport(providerManager: $this->providerManager, factory: $this->factory),
 			cloudIdManager: $this->cloudIds,
 			urlGenerator: $urls,
 			logger: $this->createMock(LoggerInterface::class)

@@ -23,18 +23,19 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary;
 use OCA\OpenRegister\Service\Lifecycle\SystemApproval;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Without a pass the boundary returns the write's own result and applies no action;
  * the system mark is released even when the write throws.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Lifecycle\SystemApproval
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\SystemApproval::class)]
 class LifecycleWriteBoundaryWithoutPassTest extends TestCase {
 
 	/**

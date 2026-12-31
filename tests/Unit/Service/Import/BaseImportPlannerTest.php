@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 
 declare(strict_types=1);
@@ -63,6 +63,10 @@ class BaseImportPlannerTest extends TestCase {
 	public function testTheTwoTableFixtureIsPlanned(): void {
 		$plan = $this->planner()->plan(format: ' Baserow ', filePath: self::FIXTURE);
 
+		self::assertSame(
+			['format', 'proposal', 'tables', 'views', 'attachments', 'order', 'deferredLinks', 'history'],
+			array_keys($plan)
+		);
 		self::assertSame('baserow', $plan['format']);
 		self::assertSame(['Projecten', 'Taken'], array_keys($plan['proposal']['schemas']));
 		self::assertCount(1, $plan['proposal']['relations']);

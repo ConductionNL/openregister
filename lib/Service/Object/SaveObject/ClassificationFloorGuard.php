@@ -97,7 +97,19 @@ final class ClassificationFloorGuard {
 			return ($data[$property] ?? null);
 		}
 
-		$reference = $this->referenceOf(value: ($data[$relation] ?? null));
+		return $this->referencedValue(value: ($data[$relation] ?? null), property: $property);
+	}//end floorValue()
+
+	/**
+	 * A property of the object a relation value points to, or null when it points nowhere readable.
+	 *
+	 * @param mixed  $value    The relation's value on the object being saved.
+	 * @param string $property The property to read on the referenced object.
+	 *
+	 * @return mixed The referenced object's value, or null.
+	 */
+	private function referencedValue(mixed $value, string $property): mixed {
+		$reference = $this->referenceOf(value: $value);
 		if ($reference === null) {
 			return null;
 		}
@@ -108,7 +120,7 @@ final class ClassificationFloorGuard {
 		}
 
 		return ($referenced[$property] ?? null);
-	}//end floorValue()
+	}//end referencedValue()
 
 	/**
 	 * The uuid or uri a reference holds: a string, or an expanded object's id.

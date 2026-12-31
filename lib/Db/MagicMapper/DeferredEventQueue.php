@@ -87,22 +87,32 @@ final class DeferredEventQueue {
 		}
 
 
-		$jobList = $this->jobList;
-		if ($jobList === null) {
+		if ($this->jobList === null) {
 			$inline();
 			return;
 		}
 
-		$uuid = (string)($argument['uuid'] ?? '');
-		(new AfterCommitQueue())->defer(function () use ($jobList, $argument, $inline, $uuid): void {
-			try {
-				$jobList->add(JobHandles::DEFERRED_OBJECT_EVENT, $argument);
-			} catch (Throwable $e) {
-				$this->logFallback(error: $e, uuid: $uuid);
-				$inline();
-			}
+		(new AfterCommitQueue())->defer(function () use ($argument, $inline): void {
+			$this->enqueueOrRunInline(argument: $argument, inline: $inline);
 		});
 	}//end afterCommit()
+
+	/**
+	 * Queue the deferred event job; run the listeners inline when the queue refuses it.
+	 *
+	 * @param array<string, mixed> $argument The job argument, the actor included.
+	 * @param callable $inline Runs the listeners in this request.
+	 *
+	 * @return void
+	 */
+	private function enqueueOrRunInline(array $argument, callable $inline): void {
+		try {
+			$this->jobList?->add(JobHandles::DEFERRED_OBJECT_EVENT, $argument);
+		} catch (Throwable $e) {
+			$this->logFallback(error: $e, uuid: (string)($argument['uuid'] ?? ''));
+			$inline();
+		}
+	}//end enqueueOrRunInline()
 
 	/**
 	 * Log that a deferral falls back to the inline dispatch.

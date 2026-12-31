@@ -33,6 +33,8 @@ use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,16 +43,15 @@ use RuntimeException;
 
 /**
  * PhotoLinkServiceGoldenTest.
- *
- * @covers \OCA\OpenRegister\Service\PhotoLinkService
- * @uses   \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Db\PhotoLink
- * @uses \OCA\OpenRegister\Db\ProcessingLogEntry
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Db\XwikiLink
- * @uses \OCA\OpenRegister\Service\AlbumLinkRun
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\PhotoLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PhotoLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\XwikiLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AlbumLinkRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
 class PhotoLinkServiceGoldenTest extends TestCase {
 
 	private PhotoLinkMapper&MockObject $mapper;

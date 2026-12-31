@@ -14,7 +14,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Repair\CheckFlowTimerInvariants;
+use OCA\OpenRegister\Repair\Support\FlowTimerTables;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -81,7 +82,7 @@ class CheckFlowTimerInvariantsReportTest extends TestCase {
 			);
 		}
 
-		(new CheckFlowTimerInvariants(timers: $timers, tasks: $this->createMock(TaskMapper::class), logger: $logger))->run($output);
+		(new CheckFlowTimerInvariants(pair: new FlowTimerTables(timers: $timers, tasks: $this->createMock(TaskMapper::class)), logger: $logger))->run($output);
 
 		return $this->calls;
 	}//end check()

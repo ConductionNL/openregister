@@ -1,4 +1,4 @@
-/**
+/*!
  * The delete schema property dialog's actions: removing the property and its
  * required entry before saving, showing the outcome, closing two seconds
  * after an answer, and resetting on close. Methods run against a plain
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DeleteSchemaProperty from './DeleteSchemaProperty.vue'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s }))

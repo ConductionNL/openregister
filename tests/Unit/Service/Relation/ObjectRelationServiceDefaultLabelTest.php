@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Relation\ObjectRelationStores;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCA\OpenRegister\Db\TypedFieldsJson;
 use OCA\OpenRegister\Db\TypedFieldsJsonTrait;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -40,7 +41,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(ObjectRelationService::class)]
 #[UsesClass(RelationTypeResolver::class)]
 #[UsesClass(ObjectRelationStores::class)]
-#[UsesClass(TypedFieldsJsonTrait::class)]
+#[UsesTrait(TypedFieldsJsonTrait::class)]
 #[UsesClass(TypedFieldsJson::class)]
 #[UsesClass(ObjectRelation::class)]
 final class ObjectRelationServiceDefaultLabelTest extends TestCase {

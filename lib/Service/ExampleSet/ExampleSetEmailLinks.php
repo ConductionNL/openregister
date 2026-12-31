@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use DateTime;
-use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkDetailKeys;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use Psr\Container\ContainerInterface;
@@ -57,7 +57,7 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 		'senderName',
 		'mailDate',
 		'linkedBy',
-		...EmailLink::DETAIL_KEYS,
+		...EmailLinkDetailKeys::KEYS,
 	];
 
 	/**
@@ -308,7 +308,7 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 	 */
 	private function metadata(string $source, array $data): array {
 		$metadata = ['source' => $source];
-		foreach (EmailLink::DETAIL_KEYS as $detail) {
+		foreach (EmailLinkDetailKeys::KEYS as $detail) {
 			if (isset($data[$detail]) === true) {
 				$metadata[$detail] = $data[$detail];
 			}

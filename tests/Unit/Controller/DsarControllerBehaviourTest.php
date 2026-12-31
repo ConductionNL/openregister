@@ -70,8 +70,12 @@ class DsarControllerBehaviourTest extends TestCase {
 		$this->adminFollowsGroups(groupManager: $groupManager);
 		if ($groups !== null) {
 			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn('caller');
 			$session->method('getUser')->willReturn($user);
-			$groupManager->method('getUserGroupIds')->with($user)->willReturn($groups);
+			// The admin check asks with its own IUser double for the same UID, so match on the UID.
+			$groupManager->method('getUserGroupIds')->with(
+				$this->callback(static fn (IUser $asked): bool => $asked->getUID() === 'caller')
+			)->willReturn($groups);
 		}
 
 		return new DsarController($request, new DsarControllerServices($this->dsar, $this->compliance, $session, $groupManager));

@@ -36,8 +36,6 @@ use RuntimeException;
  * time), and pins every answer, the cache contents, the cache traffic and
  * the log lines. Expected values were recorded from the code before its
  * refactor and live in `fixtures/notification-coalescer-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationCoalescer
  */
 class NotificationCoalescerGoldenTest extends TestCase {
 

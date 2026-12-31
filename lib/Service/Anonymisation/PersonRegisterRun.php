@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Normalizer;
  * `uncertain`. No candidate is dropped, and nothing of the matched record is
  * kept. The run counts its lookups, for the run record.
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 final class PersonRegisterRun {
 
@@ -80,7 +80,7 @@ final class PersonRegisterRun {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public static function notConfigured(array $placeNames=[]): self {
 		return new self(register: null, purpose: null, boost: 0.0, personNames: [], placeNames: $placeNames);
@@ -93,7 +93,7 @@ final class PersonRegisterRun {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public static function normalise(string $name): string {
 		$decomposed = $name;
@@ -114,7 +114,7 @@ final class PersonRegisterRun {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public function apply(array $detected): array {
 		if (($detected['type'] ?? null) !== 'PERSON') {
@@ -126,14 +126,11 @@ final class PersonRegisterRun {
 			return $detected;
 		}
 
-		if ($this->register !== null) {
-			$this->lookups++;
-			if (isset($this->personNames[$name]) === true) {
-				$confidence = (float) ($detected['confidence'] ?? 0.0) + $this->boost;
-				$detected['confidence'] = round(min(PersonRegisterSource::MAX_CONFIDENCE, $confidence), 4);
-				$detected['personMatch'] = ['source' => $this->register];
-				return $detected;
-			}
+		if ($this->registerHolds(name: $name) === true) {
+			$confidence = (float) ($detected['confidence'] ?? 0.0) + $this->boost;
+			$detected['confidence'] = round(min(PersonRegisterSource::MAX_CONFIDENCE, $confidence), 4);
+			$detected['personMatch'] = ['source' => $this->register];
+			return $detected;
 		}
 
 		if ($this->inPlaceName(name: $name) === true) {
@@ -144,11 +141,27 @@ final class PersonRegisterRun {
 	}//end apply()
 
 	/**
+	 * Whether the persons register holds the name; each question to a configured register counts as a lookup.
+	 *
+	 * @param string $name The normalised name.
+	 *
+	 * @return bool False when no register is configured.
+	 */
+	private function registerHolds(string $name): bool {
+		if ($this->register === null) {
+			return false;
+		}
+
+		$this->lookups++;
+		return isset($this->personNames[$name]) === true;
+	}//end registerHolds()
+
+	/**
 	 * What the run records: the persons register or not-configured, its purpose and the number of lookups.
 	 *
 	 * @return array{personRegister: string, purpose: string|null, lookups: int}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public function summary(): array {
 		return [

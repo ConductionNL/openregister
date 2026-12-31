@@ -28,14 +28,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\Service\Observability\CacheMetricsProvider;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\CacheMetricsProvider
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\CacheMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 final class CacheMetricsProviderTest extends TestCase {
 
 	public function testPublishesHitsThenMissesPerCache(): void {

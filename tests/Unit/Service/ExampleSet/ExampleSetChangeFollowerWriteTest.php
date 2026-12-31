@@ -29,15 +29,15 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetHeldChange;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetHeldChange
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetHeldChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue::class)]
 class ExampleSetChangeFollowerWriteTest extends TestCase {
 
 	/**
@@ -72,7 +72,7 @@ class ExampleSetChangeFollowerWriteTest extends TestCase {
 		$fields = $this->createMock(ExampleSetChangeFields::class);
 		$fields->expects($this->never())->method('setRows');
 		$fields->expects($this->never())->method('write');
-		$follower = new ExampleSetChangeFollower(new ExampleSetPaths(), $fields, new ExampleSetWrittenValue());
+		$follower = new ExampleSetChangeFollower($fields);
 
 		$this->assertSame(
 			['error' => 'object "case-1" is gone', 'entry' => self::ENTRY, 'wrote' => false],
@@ -93,7 +93,7 @@ class ExampleSetChangeFollowerWriteTest extends TestCase {
 		$fields->expects($this->once())->method('write')
 			->with(['register' => 'cases', 'schema' => 'case', 'id' => 'c-1'], ['id' => 'c-1', 'status' => 'open', 'priority' => 'high'])
 			->willReturn('the object is locked');
-		$follower = new ExampleSetChangeFollower(new ExampleSetPaths(), $fields, new ExampleSetWrittenValue());
+		$follower = new ExampleSetChangeFollower($fields);
 
 		$this->assertSame(
 			['error' => 'the object is locked', 'entry' => self::ENTRY, 'wrote' => false],

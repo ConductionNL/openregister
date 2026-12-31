@@ -23,12 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\OpenRegisterActionAuthService
- * @uses   \OCA\OpenRegister\AppHost\Service\GenericActionAuthService
- */
+#[CoversClass(\OCA\OpenRegister\Service\OpenRegisterActionAuthService::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\GenericActionAuthService::class)]
 final class OpenRegisterActionAuthServiceTest extends TestCase {
 
 	/**

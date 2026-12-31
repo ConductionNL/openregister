@@ -11,6 +11,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\ImportedSchemaShape;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -19,9 +20,8 @@ use stdClass;
 
 /**
  * What an imported schema must look like, and how its properties are normalised.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ImportedSchemaShape
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaShape::class)]
 class ImportedSchemaShapeTest extends TestCase {
 
 	/**
@@ -192,7 +192,7 @@ class ImportedSchemaShapeTest extends TestCase {
 	#[DataProvider('slugless')]
 	public function testAFragmentWithoutASlugIsLoggedAndRefused(array $data, string $message): void {
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with('[ImportHandler] '.$message, $this->isType('array'));
+		$logger->expects($this->once())->method('error')->with('[ImportHandler] '.$message, $this->isArray());
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage($message);

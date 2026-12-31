@@ -20,17 +20,18 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-RTH-011: the thread is built from the `.eml` files in the asked file's
  * folder that the caller may read; the asked file's place in it is returned.
- *
- * @covers \OCA\OpenRegister\Service\Mail\MailThreadService
- * @uses   \OCA\OpenRegister\Service\Mail\MailThreadAssembler
- * @uses   \OCA\OpenRegister\Files\Db\MailHeader
  */
+#[CoversClass(\OCA\OpenRegister\Service\Mail\MailThreadService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Mail\MailThreadAssembler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\MailHeader::class)]
 final class MailThreadServiceTest extends TestCase {
 
 	private MailHeaderMapper&MockObject $headers;
@@ -47,7 +48,7 @@ final class MailThreadServiceTest extends TestCase {
 	}//end setUp()
 
 	private function service(): MailThreadService {
-		return new MailThreadService(headers: $this->headers, rootFolder: $this->root, assembler: new MailThreadAssembler());
+		return new MailThreadService(headers: $this->headers, rootFolder: $this->root);
 	}//end service()
 
 	private function file(int $id, string $name): File&MockObject {

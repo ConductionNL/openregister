@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSeedService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -38,12 +40,11 @@ use PHPUnit\Framework\TestCase;
  * is passed through as null; a deployment refusal is answered with its own body
  * and status code.
  *
- * @covers \OCA\OpenRegister\Controller\ConfigurationSeedController
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException
- *
  * @spec openspec/specs/settings-management/spec.md
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ConfigurationSeedController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ConfigurationSeedControllerTest extends TestCase {
 
 	/** @var ConfigurationSeedService&MockObject */

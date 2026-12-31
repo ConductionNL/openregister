@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the register and schema pickers of the search sidebar:
  * their labels, select attributes, option slot and selection hints, with
  * nothing and with something selected.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import SearchSideBar from './SearchSideBar.vue'
 

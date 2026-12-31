@@ -1,4 +1,4 @@
-/**
+/*!
  * Requests are sent at once: the shared `@nextcloud/axios` client does not
  * wait for the browser's Cookie Store before `send()`.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { withoutXsrfCookieRead } from './axiosDefaults.js'
 

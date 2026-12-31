@@ -1,4 +1,4 @@
-/**
+/*!
  * EditView carries a view's presentation: the chosen presentation rides the
  * save payload, and a save refusal naming a presentation field is shown under
  * that field's picker without closing the modal (REQ-VIEW-PRES-06, D-4).
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditView from './EditView.vue'
 import { objectStore, viewsStore } from '../../store/store.js'
 

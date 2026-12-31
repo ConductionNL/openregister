@@ -25,14 +25,14 @@ use OCA\OpenRegister\Db\SoftDeletion;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectEntity
- * @covers \OCA\OpenRegister\Db\LockTerms
- * @covers \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Exception\LockedException
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[CoversClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
 final class ObjectEntityLockTermsTest extends TestCase {
 
 	/**

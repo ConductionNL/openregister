@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\NestedMatchPath;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins NestedMatchPath (openregister#1472).
- *
- * @covers \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
 class NestedMatchPathTest extends TestCase {
 
 	/**

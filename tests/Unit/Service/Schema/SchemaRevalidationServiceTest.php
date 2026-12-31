@@ -43,20 +43,20 @@ use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Service\Schema\SchemaRevalidationService;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schema\SchemaRevalidationService
- * @uses   \OCA\OpenRegister\Db\SchemaRun
- * @uses   \OCA\OpenRegister\Db\SchemaRunEntry
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses \OCA\OpenRegister\Service\Schema\RevalidationRequest
- * @uses \OCA\OpenRegister\Service\Schema\SchemaPopulationRuns
- * @uses \OCA\OpenRegister\Service\Schema\SchemaRunBatch
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaRevalidationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaRunEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\RevalidationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaPopulationRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaRunBatch::class)]
 class SchemaRevalidationServiceTest extends TestCase {
 
 	private SchemaRevalidationService $service;

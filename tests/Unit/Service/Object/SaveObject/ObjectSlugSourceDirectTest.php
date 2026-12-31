@@ -24,12 +24,11 @@ use DateTimeZone;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue::class)]
 final class ObjectSlugSourceDirectTest extends TestCase {
 
 	private function source(): ObjectSlugSource {

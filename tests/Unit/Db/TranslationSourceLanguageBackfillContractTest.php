@@ -54,7 +54,7 @@ class TranslationSourceLanguageBackfillContractTest extends TestCase {
 		$contract = new ReflectionClass(TranslationSourceLanguageBackfillInterface::class);
 		$this->assertSame('OCA\\OpenRegister\\Kernel\\Contracts\\Core', $contract->getNamespaceName());
 
-		$source = (string) file_get_contents((string) (new ReflectionClass(DbRegistrar::class))->getFileName());
-		$this->assertStringContainsString('TranslationSourceLanguageBackfillInterface::class => TranslationSourceLanguageBackfill::class', $source);
+		$bindings = json_decode((string) file_get_contents(DbRegistrar::MAP_FILE), true);
+		$this->assertSame(TranslationSourceLanguageBackfill::class, $bindings[TranslationSourceLanguageBackfillInterface::class] ?? null);
 	}//end testTheContractIsACoreContractBoundToTheBackfill()
 }//end class

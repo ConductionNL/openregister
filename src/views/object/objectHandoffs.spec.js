@@ -1,4 +1,4 @@
-/**
+/*!
  * The handoff actions of an object page (semantic-object-handoff-engine 6.2):
  * which entries the availability answer offers, and their URLs.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { handoffsPath, kindName, offeredHandoffs } from './objectHandoffs.js'
 
 describe('objectHandoffs', () => {
