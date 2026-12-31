@@ -224,6 +224,46 @@ class ProcessingLogServiceTest extends TestCase {
 	}//end testReadOnOptedInSchemaIsBuffered()
 
 	/**
+	 * A read names the register and schema it touched next to the actor, action, object and activity.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-log-data-access-with-verwerkingsactiviteit-reference
+	 */
+	public function testAReadEntryNamesTheRegisterAndSchemaItTouched(): void {
+		$this->stubSchemaConfig(
+			[
+				'x-openregister-processing' => [
+					'logReads' => true,
+					'attribution' => ['default' => 'act-wmo'],
+				],
+			]
+		);
+		$this->stubResolvableActivity('act-wmo-uuid');
+
+		$this->service->recordRead(object: $this->makeObject(['bsn' => '123456789']), read: new ProcessingRead(action: 'read'));
+
+		$captured = [];
+		$this->logMapper->expects($this->once())
+			->method('insertBatch')
+			->willReturnCallback(
+				function (array $entries) use (&$captured): int {
+					$captured = $entries;
+					return count($entries);
+				}
+			);
+		$this->service->flush();
+
+		$this->assertCount(1, $captured);
+		$entry = $captured[0];
+		$this->assertSame('3', $entry->getRegisterId());
+		$this->assertSame('5', $entry->getSchemaId());
+		$this->assertSame('act-wmo-uuid', $entry->getActivityId());
+		$this->assertSame('jan', $entry->getActor());
+		$this->assertSame('obj-uuid-1', $entry->getObjectUuid());
+	}//end testAReadEntryNamesTheRegisterAndSchemaItTouched()
+
+	/**
 	 * A schema without the opt-in produces no entry.
 	 *
 	 * @return void
