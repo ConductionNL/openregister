@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\TypedFieldsJsonTrait;
 use OCP\AppFramework\Db\Entity;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
-#[CoversClass(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
 class TypedFieldsJsonTraitTest extends TestCase {
 
 	public function testOnlyTypedFieldsAreSerialisedWithDatesAsIso8601(): void {

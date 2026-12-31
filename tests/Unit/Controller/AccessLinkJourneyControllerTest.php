@@ -49,7 +49,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\LinkJourneyGate::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
