@@ -85,7 +85,6 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectWriteChecks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectWriteRunState::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deletion\ApprovedObjectDeleter::class)]
 class DestructionExecutionJobGoldenTest extends TestCase

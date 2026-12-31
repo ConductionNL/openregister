@@ -40,10 +40,6 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(ImportFilinqPolicyCommand::class)]
 #[CoversClass(FilinqPolicyImporter::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ImportFilinqPolicyCommandTest extends TestCase {
 
 	/**

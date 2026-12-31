@@ -55,10 +55,6 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\ChangeGateListener::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\ChangeGateDeclaration::class)]

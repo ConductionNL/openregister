@@ -46,12 +46,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\Support\WorkingCalendarStore::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class FillCalendarTimeZonesTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;
