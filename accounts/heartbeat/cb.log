@@ -2269,3 +2269,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T21:26:56Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T21:36:48Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T21:52:50Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T22:21:40Z cb-3 end ConductionNL/nextcloud-vue#3903 partial: @self path + |origin tokens pushed on feature/3903/header-link-href-from-record, no PR yet; also approved openregister#23280, shillinq#5418, #5421, #5422, #5423, dossiq#11178
+- 2026-12-31T22:21:40Z cb-3 run-end 45m reason:other: review queue emptied, story continued in next run stories:ConductionNL/nextcloud-vue#3903
