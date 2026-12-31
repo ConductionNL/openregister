@@ -1911,3 +1911,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T23:39:03Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:49:00Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:56:01Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:27:08Z jc-5 end ConductionNL/thematiq#4317 reviews 4 approved (openregister#22825, #22830, #22831, integriq#6049, launchpad#5327); built search panel shell, grouped results and recent items in thematiq#4417 (draft)
+2026-12-31T00:27:08Z jc-5 run-end 36m reason:other: ran the time and left the story claimed with a progress comment stories:ConductionNL/thematiq#4317
