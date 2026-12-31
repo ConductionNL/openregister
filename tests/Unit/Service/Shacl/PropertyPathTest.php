@@ -26,7 +26,9 @@ use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Shacl\PathCompiler;
 use OCA\OpenRegister\Service\Shacl\PathLimitExceededException;
+use OCA\OpenRegister\Service\Shacl\PathWalker;
 use OCA\OpenRegister\Service\Shacl\PropertyPath;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -39,6 +41,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.3
  */
 #[CoversClass(PropertyPath::class)]
+#[CoversClass(PathCompiler::class)]
+#[CoversClass(PathWalker::class)]
 #[CoversClass(PathLimitExceededException::class)]
 final class PropertyPathTest extends TestCase {
 
@@ -86,7 +90,7 @@ TTL;
 
 		return array_map(
 			static fn (Resource|Literal $node): string => $node instanceof Resource ? str_replace('http://example.org/', '', $node->getUri()) : (string)$node->getValue(),
-			$paths->values($graph, $graph->resource('http://example.org/'.$focus), $compiled)
+			$paths->over(data: $graph)->values(focus: $graph->resource('http://example.org/'.$focus), path: $compiled)
 		);
 	}//end reach()
 

@@ -77,7 +77,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]

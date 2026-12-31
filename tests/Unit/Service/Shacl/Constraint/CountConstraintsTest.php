@@ -25,10 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Shacl\Constraint;
 use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
+use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput;
 use OCA\OpenRegister\Service\Shacl\Constraint\MaxCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MinCountConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(MinCountConstraint::class)]
 #[CoversClass(MaxCountConstraint::class)]
+#[UsesClass(ConstraintInput::class)]
+#[UsesClass(ValueNodes::class)]
 final class CountConstraintsTest extends TestCase {
 
 	private const SH = 'http://www.w3.org/ns/shacl#';
@@ -65,7 +70,9 @@ final class CountConstraintsTest extends TestCase {
 			$parameters[$component->parameters()[0]] = [['type' => 'literal', 'value' => $bound]];
 		}
 
-		return $component->validate($graph, $focus, $values, $parameters);
+		$input = new ConstraintInput(data: $graph, nodes: new ValueNodes(focus: $focus, values: $values));
+
+		return $component->validate(input: $input, parameters: $parameters);
 	}//end resultsOf()
 
 	/**
