@@ -81,7 +81,7 @@ final class WordExtractorBodyTextTest extends TestCase {
 	 * @return File The file.
 	 */
 	private function file(string $mime, string $name, string $bytes): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getId')->willReturn(7);
 		$file->method('getMimeType')->willReturn($mime);
 		$file->method('getName')->willReturn($name);
