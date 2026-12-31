@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
  * Each class here is reached from outside its lib/ component only through
  * an interface. A class the container resolves is checked for its binding,
  * since a missing one is a 500 at the first request no other unit test sees.
- *
  */
 #[CoversNothing]
 final class F04RelatedRbacInterfaceBindingsTest extends TestCase {

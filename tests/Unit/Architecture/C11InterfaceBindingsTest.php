@@ -36,7 +36,6 @@ use ReflectionFunction;
  *
  * The bootstrap still registers it exactly once, built by McpProviderDiscovery,
  * and every Mcp interface still resolves to the class it resolved to before.
- *
  */
 #[CoversNothing]
 final class C11InterfaceBindingsTest extends TestCase {

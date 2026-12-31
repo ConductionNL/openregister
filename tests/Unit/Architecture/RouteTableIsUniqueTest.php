@@ -29,7 +29,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Structural: the route table.
- *
  */
 #[CoversNothing]
 class RouteTableIsUniqueTest extends TestCase {

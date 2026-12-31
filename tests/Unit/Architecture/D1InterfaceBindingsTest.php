@@ -40,7 +40,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * A missing binding is a 500 at the first request, which no other unit
  * test catches, so every hidden class is checked for its binding here.
- *
  */
 #[CoversNothing]
 final class D1InterfaceBindingsTest extends TestCase {

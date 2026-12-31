@@ -41,7 +41,6 @@ use RecursiveIteratorIterator;
 
 /**
  * Structural: aggregate paths and the read rule.
- *
  */
 #[CoversNothing]
 class AggregatePathsAskPermissionTest extends TestCase {

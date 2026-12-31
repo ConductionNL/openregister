@@ -27,7 +27,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Structural: the file extract route.
- *
  */
 #[CoversNothing]
 class FileExtractRouteTest extends TestCase {

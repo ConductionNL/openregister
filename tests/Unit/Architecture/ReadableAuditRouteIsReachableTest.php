@@ -41,7 +41,6 @@ use ReflectionClass;
 
 /**
  * Structural: the scoped audit route, its order and its target.
- *
  */
 #[CoversNothing]
 class ReadableAuditRouteIsReachableTest extends TestCase {

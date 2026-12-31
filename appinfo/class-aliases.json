@@ -446,6 +446,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Controller\\Support\\TrimmedRequestParam": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TrimmedRequestParam",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Controller\\TimelineAdminController": {
 			"class": "OCA\\OpenRegister\\Notifications\\Controller\\TimelineAdminController",
 			"eager": false,
@@ -1858,6 +1863,11 @@
 		},
 		"OCA\\OpenRegister\\Controller\\Support\\FileTextPlatform": {
 			"class": "OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Db\\RunObjectLockMapperInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RunObjectLockMapperInterface",
 			"eager": false,
 			"service": true
 		},

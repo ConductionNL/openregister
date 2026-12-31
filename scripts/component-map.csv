@@ -1993,6 +1993,7 @@ Service/Calculation/Query/UntranslatableCalculationException.php,11,Service,Serv
 Service/Calculation/Query/ValueComparison.php,9,Service,Service,Service/Calculation/Query/ValueComparison.php,0,,Core
 Service/Calculation/Query/VirtualCalculationFilters.php,82,Service,Service,Service/Calculation/Query/VirtualCalculationFilters.php,0,,Core
 Service/ConditionMatcherInterface.php,,Service,,,,,Core
+Service/Configuration/ApplicationMagicTables.php,,Service,,,,,Configuration
 Service/Configuration/ApplicationRegisterImport.php,,Service,,,,,Configuration
 Service/Configuration/ApplicationRegisterStore.php,,Service,,,,,Configuration
 Service/Configuration/ExportHandlerMappers.php,15,Service,Configuration,Configuration/Service/Configuration/ExportHandlerMappers.php,0,,Configuration
@@ -4906,7 +4907,7 @@ Db/RuleRunMapperInterface.php,,Db,,,,,Processes
 Db/RuleRunSelection.php,,Db,,,,,Processes
 Db/RuleRunSummary/RuleEvaluation.php,,Db,,,,,Processes
 Db/RuleRunSummaryMapperInterface.php,,Db,,,,,Processes
-Db/RunObjectLockMapperInterface.php,,Db,,,,,Core
+Kernel/Contracts/Core/RunObjectLockMapperInterface.php,,Kernel,,,,,Core
 Db/RunScopedRowsTrait.php,,Db,,,,,Processes
 Db/SchemaCatalog.php,,Db,,,,,Core
 Db/SchemaCatalogInterface.php,,Db,,,,,Core
@@ -6922,6 +6923,7 @@ Kernel/Contracts/Search/PersonalStateSectionInterface.php,,Kernel,,,,,Search
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/TrimmedRequestParam.php,,Kernel,,,,,Core
 Db/SchemaMapper/SchemaAnnotation.php,,Db,,,,,Kernel
 Db/SchemaMapper/AnnotationFaults.php,,Db,,,,,Kernel
 Service/Object/DraftAddress.php,,Service,,,,,Kernel

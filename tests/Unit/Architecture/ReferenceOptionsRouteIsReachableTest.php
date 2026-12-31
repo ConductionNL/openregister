@@ -38,7 +38,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Structural: the route and its target.
- *
  */
 #[CoversNothing]
 class ReferenceOptionsRouteIsReachableTest extends TestCase {

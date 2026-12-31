@@ -28,7 +28,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Structural: which handler answers the object share paths.
- *
  */
 #[CoversNothing]
 class ObjectShareRoutesTest extends TestCase {

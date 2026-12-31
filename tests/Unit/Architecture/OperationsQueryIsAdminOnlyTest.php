@@ -36,7 +36,6 @@ use ReflectionMethod;
 
 /**
  * Structural: the console routes keep the admin-only middleware posture.
- *
  */
 #[CoversNothing]
 class OperationsQueryIsAdminOnlyTest extends TestCase {

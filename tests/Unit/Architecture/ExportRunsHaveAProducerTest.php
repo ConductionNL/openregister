@@ -38,7 +38,6 @@ use ReflectionClass;
 
 /**
  * Structural: the area's route, its producers and its sweep.
- *
  */
 #[CoversNothing]
 class ExportRunsHaveAProducerTest extends TestCase {

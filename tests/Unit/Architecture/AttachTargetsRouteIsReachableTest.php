@@ -29,7 +29,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Structural: the route's place in the table.
- *
  */
 #[CoversNothing]
 class AttachTargetsRouteIsReachableTest extends TestCase {

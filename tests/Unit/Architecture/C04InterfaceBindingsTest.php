@@ -25,7 +25,6 @@ use PHPUnit\Framework\TestCase;
  *
  * The rows are discovered from the interfaces rather than listed, so every
  * change that hides one more mapper carries this same file unchanged.
- *
  */
 #[CoversNothing]
 final class C04InterfaceBindingsTest extends TestCase {

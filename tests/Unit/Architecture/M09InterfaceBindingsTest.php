@@ -35,7 +35,6 @@ use ReflectionClass;
 
 /**
  * Bindings of the M09 interfaces.
- *
  */
 #[CoversNothing]
 final class M09InterfaceBindingsTest extends TestCase {

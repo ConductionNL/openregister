@@ -36,7 +36,6 @@ use Symfony\Component\Console\Command\Command;
 
 /**
  * Structural: the autowire graph against the container's bindings.
- *
  */
 #[CoversNothing]
 class AutowiredInterfacesAreBoundTest extends TestCase

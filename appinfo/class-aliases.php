@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 73590,
+	'jsonSize' => 73969,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -104,6 +104,7 @@ return [
 		'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesControllerServices' => ['class' => 'OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesControllerServices', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesDomain' => ['class' => 'OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesDomain', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesVisibility' => ['class' => 'OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesVisibility', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Controller\\Support\\TrimmedRequestParam' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TrimmedRequestParam', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\TimelineAdminController' => ['class' => 'OCA\\OpenRegister\\Notifications\\Controller\\TimelineAdminController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\TimelineEntriesController' => ['class' => 'OCA\\OpenRegister\\Notifications\\Controller\\TimelineEntriesController', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\WebPushController' => ['class' => 'OCA\\OpenRegister\\Notifications\\Controller\\WebPushController', 'eager' => false, 'service' => true],
@@ -387,6 +388,7 @@ return [
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextDomain' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextDomain', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextMappers' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextMappers', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextPlatform' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Db\\RunObjectLockMapperInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RunObjectLockMapperInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\Verwerkingsactiviteit' => ['class' => 'OCA\\OpenRegister\\Db\\ProcessingActivity', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper' => ['class' => 'OCA\\OpenRegister\\Db\\ProcessingActivityMapper', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Operations\\JobRunStart' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunStart', 'eager' => false, 'service' => true],

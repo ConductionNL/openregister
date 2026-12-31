@@ -21,7 +21,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * A missing binding is a 500 at the first request that resolves the
  * interface, which no other unit test catches.
- *
  */
 #[CoversNothing]
 final class H05InterfaceBindingsTest extends TestCase {

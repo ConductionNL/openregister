@@ -42,7 +42,6 @@ use ReflectionClass;
 
 /**
  * Structural: named-argument factory tables against their constructors.
- *
  */
 #[CoversNothing]
 class FactoryTablesMatchConstructorsTest extends TestCase {

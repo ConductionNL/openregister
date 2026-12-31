@@ -42,7 +42,6 @@ use RecursiveIteratorIterator;
  *    listeners that must see a draft.
  * 3. Doing creation work on ObjectActivatedEvent as well as on
  *    ObjectCreatedEvent, which runs it twice when a draft leaves draft.
- *
  */
 #[CoversNothing]
 class ObjectEventRuleTest extends TestCase {
