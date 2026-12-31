@@ -3162,3 +3162,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T18:22:40Z bb-5 run-end 30m reason:other: story PR opened, then no further budgeted work stories:ConductionNL/pipelinq#6508
 - 2026-12-31T18:21:17Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T18:26:47Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T19:05:56Z bb-7 end ConductionNL/openregister#23080 four gate-122 slices up for review (#23216 ImportHandler, #23217 AutomationRecordWriter, #23219 JourneyRunResume, #23223 ReportTemplateGenerator), all on auto-merge; reviewed stackiq#3725 and thematiq#4620 (APPROVE)
+- 2026-12-31T19:05:56Z bb-7 run-end 40m reason:other: four conflict PRs left in the queue need more time than remained stories:ConductionNL/openregister#23080,ConductionNL/stackiq#3725,ConductionNL/thematiq#4620
