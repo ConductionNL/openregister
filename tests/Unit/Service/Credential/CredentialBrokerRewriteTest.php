@@ -42,7 +42,6 @@ use Psr\Log\NullLogger;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Credential\InjectableSecretWriter::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialLock::class)]
@@ -52,7 +51,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
 class CredentialBrokerRewriteTest extends TestCase {
 
 	/**

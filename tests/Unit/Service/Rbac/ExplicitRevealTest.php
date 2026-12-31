@@ -112,7 +112,6 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
 class ExplicitRevealTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
 

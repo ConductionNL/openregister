@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/field-level-object-encryption/specs/field-level-encryption/spec.md
+ * @spec openspec/specs/field-level-encryption/spec.md
  */
 
 declare(strict_types=1);

@@ -67,7 +67,7 @@ final class SyncConflictResolverStrategyForTest extends TestCase {
 
 		$this->assertSame(
 			SyncConflictResolver::MANUAL,
-			(new SyncConflictResolver($evaluator))->strategyFor($source, SyncConflictResolver::REASON_LOCAL_DELETED, 'x', [])
+			(new SyncConflictResolver($evaluator))->strategyFor($source, ['reason' => SyncConflictResolver::REASON_LOCAL_DELETED, 'externalId' => 'x', 'mapped' => []])
 		);
 	}//end testALocallyDeletedObjectIsAlwaysManual()
 
@@ -80,8 +80,8 @@ final class SyncConflictResolverStrategyForTest extends TestCase {
 
 		$local    = $this->source(SyncConflictResolver::LOCAL_WINS, null);
 
-		$this->assertSame(SyncConflictResolver::LOCAL_WINS, $resolver->strategyFor($local, $edited, 'x', []));
-		$this->assertSame(SyncConflictResolver::SOURCE_WINS, $resolver->strategyFor($this->source(null, []), $edited, 'x', []));
+		$this->assertSame(SyncConflictResolver::LOCAL_WINS, $resolver->strategyFor($local, ['reason' => $edited, 'externalId' => 'x', 'mapped' => []]));
+		$this->assertSame(SyncConflictResolver::SOURCE_WINS, $resolver->strategyFor($this->source(null, []), ['reason' => $edited, 'externalId' => 'x', 'mapped' => []]));
 	}//end testNoRulesFollowTheSourceStrategyOrSourceWins()
 
 	public function testAQuotedTableOutputPicksTheStrategyFromDeclaredInputsOnly(): void {
@@ -96,7 +96,7 @@ final class SyncConflictResolverStrategyForTest extends TestCase {
 		$this->assertSame(
 			SyncConflictResolver::REJECT,
 			(new SyncConflictResolver($evaluator))
-				->strategyFor($source, SyncConflictResolver::REASON_PRE_EXISTING_CLAIM, 'ds-1', ['status' => 'open', 'other' => 1])
+				->strategyFor($source, ['reason' => SyncConflictResolver::REASON_PRE_EXISTING_CLAIM, 'externalId' => 'ds-1', 'mapped' => ['status' => 'open', 'other' => 1]])
 		);
 	}//end testAQuotedTableOutputPicksTheStrategyFromDeclaredInputsOnly()
 
@@ -114,7 +114,7 @@ final class SyncConflictResolverStrategyForTest extends TestCase {
 
 			$this->assertSame(
 				SyncConflictResolver::NEWEST_WINS,
-				(new SyncConflictResolver($evaluator))->strategyFor($source, SyncConflictResolver::REASON_LOCAL_EDITED, 'x', [])
+				(new SyncConflictResolver($evaluator))->strategyFor($source, ['reason' => SyncConflictResolver::REASON_LOCAL_EDITED, 'externalId' => 'x', 'mapped' => []])
 			);
 		}
 	}//end testAnUnknownOutputNoMatchOrErrorFallsBack()

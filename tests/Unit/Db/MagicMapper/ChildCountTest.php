@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-the-tree-loads-one-level-at-a-time-with-child-counts
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tree-loads-one-level-at-a-time-with-child-counts
  */
 
 declare(strict_types=1);
@@ -47,7 +47,6 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableSearch::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander::class)]
-#[UsesClass(\OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]

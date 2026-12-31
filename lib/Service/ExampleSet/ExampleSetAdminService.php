@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * One run record per set in app config; at most one run of a set is queued or running.
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The service joins the catalogue, installer, remover, lock and job list by design.
  */
@@ -156,7 +156,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return array<int, array{id: string, apps: array<int, string>, loaded: bool, run: array<string, mixed>|null}>
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	#[\Override]
 	public function sets(): array {
@@ -188,7 +188,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	#[\Override]
@@ -207,7 +207,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null}
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
 	 */
 	#[\Override]
 	public function startRefreshingInstall(string $set, array $adopt=[]): array {
@@ -351,7 +351,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-new-passwords-are-shown-once
+	 * @spec openspec/specs/example-sets/spec.md#requirement-new-passwords-are-shown-once
 	 */
 	#[\Override]
 	public function status(string $set): ?array {
@@ -377,7 +377,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
 	 */
 	#[\Override]
 	public function activeRun(string $set): ?array {
@@ -396,7 +396,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-finished-run-records-the-memory-it-used
 	 */
 	#[\Override]
@@ -450,9 +450,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		$plan  = $this->catalogue->gather(set: (string) $run['set']);
 		$hooks = ($this->seeds?->refusals(plan: $plan) ?? []);
 		if ($run['action'] === 'check') {
-			$result = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: (array) ($run['adopt'] ?? [])));
-			$result['refusals'] = array_merge($result['refusals'], $hooks);
-			return $this->runRecord->finished(run: $run, result: $result, ok: ($result['refusals'] === []));
+			return $this->performCheck(run: $run, check: ['plan' => $plan, 'hooks' => $hooks]);
 		}
 
 		if ($hooks !== []) {
@@ -461,6 +459,21 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 
 		return $this->performInstall(run: $run, install: ['plan' => $plan, 'password' => $password]);
 	}//end perform()
+
+	/**
+	 * Check whether the set can be installed, adding what the seed hooks refuse.
+	 *
+	 * @param array<string, mixed> $run   The running record.
+	 * @param array<string, mixed> $check The gathered `plan` and the seed hooks' `hooks` refusals.
+	 *
+	 * @return array<string, mixed> The finished record.
+	 */
+	private function performCheck(array $run, array $check): array {
+		$input  = new ExampleSetInstallInput(plan: $check['plan'], adopt: (array) ($run['adopt'] ?? []));
+		$result = $this->installer->check(input: $input);
+		$result['refusals'] = array_merge($result['refusals'], $check['hooks']);
+		return $this->runRecord->finished(run: $run, result: $result, ok: ($result['refusals'] === []));
+	}//end performCheck()
 
 	/**
 	 * Remove the set and undo its hardening, registration and seed hooks.
@@ -501,12 +514,24 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		// A run password is the one the caller chose; only made ones are handed out.
-		if ($password !== '') {
-			$passwords = [];
+		return $this->passwords->withNewAccounts(run: $run, passwords: $this->handedOut(made: $passwords, chosen: $password));
+	}//end performInstall()
+
+	/**
+	 * The made passwords to hand out: none when the caller chose the run password.
+	 *
+	 * @param array<mixed> $made   The made passwords by account name.
+	 * @param string       $chosen The run password the caller chose, '' when none.
+	 *
+	 * @return array<mixed> The passwords to seal in the record.
+	 */
+	private function handedOut(array $made, string $chosen): array {
+		if ($chosen !== '') {
+			return [];
 		}
 
-		return $this->passwords->withNewAccounts(run: $run, passwords: $passwords);
-	}//end performInstall()
+		return $made;
+	}//end handedOut()
 
 	/**
 	 * The daily mark, hardening, registration and seed hooks an install that was not refused asks for.

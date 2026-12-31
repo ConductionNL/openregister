@@ -35,7 +35,7 @@ class DeclaredCommandsAreNamedUnderOpenRegisterTest extends TestCase
      */
     public static function declaredCommands(): array
     {
-        $xml      = simplexml_load_file(__DIR__.'/../../../appinfo/info.xml');
+        $xml      = simplexml_load_string((string) file_get_contents(__DIR__.'/../../../appinfo/info.xml'));
         $commands = [];
         foreach ($xml->xpath('//commands/command') as $command) {
             $class            = trim((string) $command);
@@ -47,7 +47,8 @@ class DeclaredCommandsAreNamedUnderOpenRegisterTest extends TestCase
 
     /**
      * Build the command the way the console does, without its injected services:
-     * Symfony's own constructor runs configure(), which sets the name and description.
+     * Symfony's own constructor runs configure(), which sets the name and description; a command
+     * that passes its NAME constant to that constructor gets the same name here.
      *
      * @param class-string<Command> $class The command class.
      *
@@ -56,7 +57,12 @@ class DeclaredCommandsAreNamedUnderOpenRegisterTest extends TestCase
     private static function configured(string $class): Command
     {
         $command = (new ReflectionClass($class))->newInstanceWithoutConstructor();
-        (new ReflectionMethod(Command::class, '__construct'))->invoke($command, null);
+        $name    = null;
+        if (defined($class.'::NAME') === true) {
+            $name = constant($class.'::NAME');
+        }
+
+        (new ReflectionMethod(Command::class, '__construct'))->invoke($command, $name);
 
         return $command;
     }//end configured()

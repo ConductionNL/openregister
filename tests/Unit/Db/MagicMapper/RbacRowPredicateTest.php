@@ -27,16 +27,17 @@ use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
 use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacQueryInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The RBAC row predicate is null when the caller bypasses RBAC, a false condition when no rule admits a row, and the
  * OR of the admitting conditions otherwise.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate
- * @uses \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate::class)]
 class RbacRowPredicateTest extends TestCase {
 
 	/**

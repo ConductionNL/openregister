@@ -1,4 +1,4 @@
-/**
+/*!
  * The related-records restore dialog: it shows the server's plan grouped by
  * what will happen, refuses to confirm a plan the server would refuse, and
  * restores only on confirmation.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import RestoreWithRelatedDialog, {
 	restoreGroups,

@@ -84,7 +84,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStreamStores::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunWalkServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\RunAttributionQuery::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowCredentialIdentity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWebhookResponse::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\DatabaseErrorChain::class)]

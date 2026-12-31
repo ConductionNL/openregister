@@ -51,10 +51,10 @@ class AuditSessionHashChainTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->service = new AuditHashService(
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			lockingProvider: $this->createMock(originalClassName: ILockingProvider::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class)
+			db: $this->createMock(type: IDBConnection::class),
+			lockingProvider: $this->createMock(type: ILockingProvider::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			appConfig: $this->createMock(type: IAppConfig::class)
 		);
 	}//end setUp()
 
@@ -83,7 +83,7 @@ class AuditSessionHashChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testARawRowFollowedByAHashedRowVerifiesUnbroken(): void {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturnMap([['secret', '', 'instance-secret']]);
 		$hashed = (new AuditSessionDigest(config: $config))->of(sessionId: 'raw-session-id');
 

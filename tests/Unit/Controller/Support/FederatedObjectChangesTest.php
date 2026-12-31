@@ -23,8 +23,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\FederatedObjectChanges;
 use OCA\OpenRegister\Controller\Support\FederationControllerServices;
-use OCA\OpenRegister\Controller\Support\FederationSharePrincipals;
 use OCA\OpenRegister\Controller\Support\FederationShareLimits;
+use OCA\OpenRegister\Controller\Support\FederationSharePrincipals;
 use OCA\OpenRegister\Controller\Support\FederationShareStore;
 use OCA\OpenRegister\Controller\Support\FederationShares;
 use OCA\OpenRegister\Db\FederatedShare;

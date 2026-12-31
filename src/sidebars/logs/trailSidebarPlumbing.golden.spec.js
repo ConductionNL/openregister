@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the plumbing the trail sidebars share: the debounced
  * filter apply, the clear-filters alias, the mount-time list loads and the
  * filtered-count listener.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import AuditTrailSideBar from './AuditTrailSideBar.vue'
 import SearchTrailSideBar from './SearchTrailSideBar.vue'
 import eventBus from '../../eventBus.js'

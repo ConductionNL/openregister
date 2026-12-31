@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -45,7 +46,7 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\RelationDetectionTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Object\RelationDetectionTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\IdentifiedRow::class)]

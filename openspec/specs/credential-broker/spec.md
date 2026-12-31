@@ -7,7 +7,8 @@ status: in-progress
 ## OpenSpec changes
 
 - `credential-broker-webhook-verification` (in-progress): adds the internal
-  `CredentialBrokerService::verifyHmac(HmacCheck)`, which checks an inbound HMAC
+  `verifyHmac(HmacCheck)` (now in `CredentialHmacVerifier`, over the broker's
+  guarded `matchInjectOnlySecret`), which checks an inbound HMAC
   against an inject-only credential's secret without the secret leaving the broker,
   acting as a flow's credential identity. It REMOVES the sessionless
   `SystemOperationCredentials` / `SystemCredentialAccess` facade, its named

@@ -98,13 +98,16 @@ final class ReportRelationGroupsTest extends TestCase
 
     public function testOnlyARelationPathIsGroupedHere(): void
     {
-        $this->assertTrue(ReportRelationGroups::groupsBy('owner.name'));
-        $this->assertTrue(ReportRelationGroups::groupsBy('owner.address.city'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('status'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('@self.owner'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('_created.at'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('.name'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('owner.'));
+        $schema = new Schema();
+        $schema->setProperties(['owner' => ['type' => 'object', '$ref' => '#/components/schemas/person'], 'status' => ['type' => 'string']]);
+
+        $this->assertTrue(ReportRelationGroups::groupsBy('owner.name', $schema));
+        $this->assertTrue(ReportRelationGroups::groupsBy('owner.address.city', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('status', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('@self.owner', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('_created.at', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('.name', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('owner.', $schema));
     }
 
     public function testRowsAreCountedPerRelatedValueWithKeysSorted(): void
@@ -189,11 +192,19 @@ final class ReportRelationGroupsTest extends TestCase
         $this->assertSame([['key' => 'Anna', 'value' => 1]], $data);
     }
 
-    public function testAnotherMetricThanCountIsRefused(): void
+    public function testAFieldMetricWithoutAFieldIsRefused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('its metric must be "count"');
+        $this->expectExceptionMessage('needs a plain "field" of its own objects');
 
         $this->subject(rows: [], filled: [])->groups($this->source(), $this->call(['metric' => 'sum']));
+    }
+
+    public function testAnUnknownMetricIsRefused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('supports the metrics count, sum, avg, min and max');
+
+        $this->subject(rows: [], filled: [])->groups($this->source(), $this->call(['metric' => 'median']));
     }
 }

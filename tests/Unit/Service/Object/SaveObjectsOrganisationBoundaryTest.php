@@ -45,6 +45,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -115,7 +116,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\BulkCreateCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\RelationDetectionTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Object\RelationDetectionTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\BulkSlugCaller::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun::class)]
@@ -134,8 +135,6 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 class SaveObjectsOrganisationBoundaryTest extends TestCase {
 
 	private const FOREIGN = '22222222-2222-2222-2222-222222222222';

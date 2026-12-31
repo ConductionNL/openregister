@@ -87,11 +87,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 class OAuth2RefreshServiceTest extends TestCase {
 	/** @var array<string, string> The fake custody leaf, keyed by credential UUID. */
 	private array $vault = [];

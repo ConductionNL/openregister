@@ -15,6 +15,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveGuard;
 use OCA\OpenRegister\Service\File\DocumentStoreMoving;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -23,10 +25,9 @@ use PHPUnit\Framework\TestCase;
  * register whose flag is '1' holds uploads off. An id an object holds as a
  * digit string counts as that register; any other id is never moving.
  *
- * @covers \OCA\OpenRegister\Service\File\DocumentStoreMoveGuard
- *
  * @spec openspec/specs/file-actions/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveGuard::class)]
 class DocumentStoreMoveGuardTest extends TestCase {
 
 	/**
@@ -111,9 +112,8 @@ class DocumentStoreMoveGuardTest extends TestCase {
 	 * @param string|null $registerId An id that names no register.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider notAnId
 	 */
+	#[DataProvider('notAnId')]
 	public function testAnIdThatIsNotANumberIsNeverMovingAndReadsNoFlag(?string $registerId): void {
 		$this->appConfig->expects($this->never())->method('getValueString');
 

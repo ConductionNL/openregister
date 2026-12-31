@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusal;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetDate;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineReads;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObject;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -88,11 +89,11 @@ final class ExampleSetEngineReadsTest extends TestCase
         $reads = new ExampleSetEngineReads();
         $today = new DateTimeImmutable('2026-12-29');
 
-        $this->assertSame('dueDate "soon" is not a date', $reads->dateRefusal(field: 'dueDate', value: 'soon', notBefore: $today));
+        $this->assertSame('dueDate "soon" is not a date', $reads->dateRefusal(field: 'dueDate', date: new ExampleSetDate(value: 'soon', notBefore: $today)));
         $this->assertSame(
             'dueDate "2026-12-01" lies before the install day',
-            $reads->dateRefusal(field: 'dueDate', value: '2026-12-01', notBefore: $today)
+            $reads->dateRefusal(field: 'dueDate', date: new ExampleSetDate(value: '2026-12-01', notBefore: $today))
         );
-        $this->assertSame('', $reads->dateRefusal(field: 'dueDate', value: '2027-01-15', notBefore: $today));
+        $this->assertSame('', $reads->dateRefusal(field: 'dueDate', date: new ExampleSetDate(value: '2027-01-15', notBefore: $today)));
     }//end testTheDateRefusalIsTheRefusersAnswer()
 }//end class

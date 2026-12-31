@@ -29,6 +29,7 @@ use OCA\OpenRegister\Controller\FederationController;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Federation\RecipientAct;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Service\ObjectService;
@@ -37,6 +38,7 @@ use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -46,7 +48,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Federation\ShareCrosses::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Db\OrganisationFieldTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\OrganisationFieldTrait::class)]
 final class FederationControllerRemoteRecipientTest extends TestCase {
 
 	/**
@@ -62,7 +64,9 @@ final class FederationControllerRemoteRecipientTest extends TestCase {
 			public function __construct(private readonly array $refused, private readonly FederationControllerRemoteRecipientTest $test) {
 			}
 
-			public function refuses(FederatedShare $share, ObjectEntity $object, string $verb): bool {
+			public function refuses(FederatedShare $share, RecipientAct $act): bool {
+				$object = $act->object;
+				$verb   = $act->verb;
 				$this->test->asked[] = $object->getUuid() . '|' . $verb;
 				return in_array($object->getUuid() . '|' . $verb, $this->refused, true);
 			}

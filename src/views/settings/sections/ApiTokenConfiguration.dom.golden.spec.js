@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the API token section: the GitHub and GitLab token cards
  * in each token, save and test state, and the handler each control runs.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 const { normalise, stubModule } = require('../../__mocks__/goldenDom.js')
 

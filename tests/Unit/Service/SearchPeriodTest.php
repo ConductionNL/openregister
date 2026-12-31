@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DateTime;
 use OCA\OpenRegister\Service\SearchPeriod;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins how a search period renders its bounds and counts its days.
- *
- * @covers \OCA\OpenRegister\Service\SearchPeriod
  */
+#[CoversClass(\OCA\OpenRegister\Service\SearchPeriod::class)]
 final class SearchPeriodTest extends TestCase {
 
 	/**

@@ -62,10 +62,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class CredentialBrokerClientCredentialsTest extends TestCase {
 	/** @var array<int, array{method: string, url: string, options: array<string, mixed>}> Every proxied call. */
 	private array $calls = [];
@@ -274,7 +273,8 @@ class CredentialBrokerClientCredentialsTest extends TestCase {
 				userSession: $session,
 				organisationService: $this->createMock(OrganisationService::class),
 				groupManager: null,
-				userManager: null
+				userManager: null,
+				objectGrants: null
 			),
 			outbound: new CredentialOutbound(
 				clientService: $clientService,
@@ -282,8 +282,7 @@ class CredentialBrokerClientCredentialsTest extends TestCase {
 				tokens: new CredentialTokenSources(
 					oauth2: new OAuth2TokenExchanges(clientCredentials: $exchange)
 				)
-			),
-			objectGrants: null
+			)
 		);
 	}
 }

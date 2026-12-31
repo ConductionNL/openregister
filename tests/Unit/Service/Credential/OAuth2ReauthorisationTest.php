@@ -84,7 +84,6 @@ use OCA\OpenRegister\Service\Credential\TokenSetAddress;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class OAuth2ReauthorisationTest extends TestCase {
 	/** @var integer How many brand-new credentials were minted. */
 	private int $mints = 0;

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Support;
 use OCA\OpenRegister\Files\Controller\Support\FileExtractionStatsReader;
 use OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
-use OCA\OpenRegister\Files\Service\TextExtractionService;
+use OCA\OpenRegister\Files\Service\TextExtractionRunsInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -53,7 +53,7 @@ final class FileExtractionStatsReaderTest extends TestCase {
 		$chunks->method('countIndexed')->willReturn(300);
 		$chunks->method('countVectorized')->willReturn(120);
 
-		$extraction = $this->createMock(TextExtractionService::class);
+		$extraction = $this->createMock(TextExtractionRunsInterface::class);
 		$extraction->method('getStats')->willReturn(
 			['untrackedFiles' => 6, 'totalChunks' => 310, 'totalEntities' => 77, 'unused' => 'x']
 		);
@@ -61,7 +61,7 @@ final class FileExtractionStatsReaderTest extends TestCase {
 		$services = [
 			FileMapperInterface::class => $files,
 			ChunkIndexOverviewInterface::class => $chunks,
-			TextExtractionService::class => $extraction,
+			TextExtractionRunsInterface::class => $extraction,
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);

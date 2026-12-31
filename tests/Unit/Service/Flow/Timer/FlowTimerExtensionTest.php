@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerExtension;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A timer extension needs a rationale and a positive amount, and records both in its reason.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerExtension
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerExtension::class)]
 final class FlowTimerExtensionTest extends TestCase {
 
 	/**

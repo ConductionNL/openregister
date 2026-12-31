@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\ProcessingLog;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A processing-log subject is open, matching every subject, only when it names neither a type nor a value.
- *
- * @covers \OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject
  */
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject::class)]
 class ProcessingLogSubjectTest extends TestCase {
 
 	public function testNeitherTypeNorValueIsOpen(): void {

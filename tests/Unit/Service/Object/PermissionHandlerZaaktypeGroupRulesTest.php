@@ -36,6 +36,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -45,6 +46,7 @@ use Psr\Log\NullLogger;
  * groups per action, per-zaaktype roles, a shared group, a union of role groups,
  * clearance by group and the register default.
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
 class PermissionHandlerZaaktypeGroupRulesTest extends TestCase {
 	/** The CRUD verbs a schema's authorization block names. */
 	private const CRUD = ['create', 'read', 'update', 'delete'];

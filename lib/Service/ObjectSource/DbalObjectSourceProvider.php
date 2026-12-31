@@ -649,9 +649,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * columns cannot be changed (400). Zero affected rows surfaces as the same
 	 * 404 an absent native object produces.
 	 *
-	 * @param SourcedTable $source The register, the sourced schema and its object-source `config` block.
-	 * @param string $id The object id (external key).
-	 * @param array<string, mixed> $data The validated object data.
+	 * @param SourcedTable        $source The register, the sourced schema and its object-source `config` block.
+	 * @param SourcedObjectUpdate $update The object id (external key) and the validated object data.
 	 *
 	 * @return ObjectEntity The updated virtual object as re-read.
 	 *
@@ -660,8 +659,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	#[\Override]
-	public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
-		return $this->updateObject(ref: $this->ref(source: $source, id: $id), data: $data);
+	public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
+		return $this->updateObject(ref: $this->ref(source: $source, id: $update->id), data: $update->data);
 	}//end update()
 
 	/**

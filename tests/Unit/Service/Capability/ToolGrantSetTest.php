@@ -390,7 +390,7 @@ class ToolGrantSetTest extends TestCase {
 		foreach (['legacy' => $legacy, 'structured' => $structured] as $shape => $set) {
 			$written = $set->toGrantStrings();
 			$this->assertTrue(array_is_list($written), "$shape grants must be written as a list");
-			$this->assertContainsOnly('string', $written, true, "$shape grants must be written as strings");
+			$this->assertContainsOnlyString($written, "$shape grants must be written as strings");
 			sort($written);
 			$this->assertSame(['hermiq.listFiles', 'pipelinq.lead.search?status=open'], $written, "$shape grants");
 		}

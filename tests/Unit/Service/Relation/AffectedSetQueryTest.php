@@ -14,14 +14,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Relation\AffectedSetQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The affected-set query: which relation types it follows and prunes, which
  * schemas count as parties, and that an empty type list is refused.
- *
- * @covers \OCA\OpenRegister\Service\Relation\AffectedSetQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Relation\AffectedSetQuery::class)]
 class AffectedSetQueryTest extends TestCase {
 
 	public function testWithoutATypeListEveryTypeIsFollowed(): void {

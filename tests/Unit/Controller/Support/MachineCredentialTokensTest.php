@@ -38,21 +38,24 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Controller\Support\MachineCredentialTokens
- * @uses   \OCA\OpenRegister\Controller\Support\MachineCredentialsServices
- * @uses   \OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices
- * @uses   \OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices
- * @uses   \OCA\OpenRegister\Service\Rbac\PersonalTokenRef
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantIssue
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantWrite
  *
  * @spec openspec/specs/auth-system/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\MachineCredentialsServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PersonalTokenRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantWrite::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\MachineCredentialTokens::class)]
 final class MachineCredentialTokensTest extends TestCase {
 
 	/**

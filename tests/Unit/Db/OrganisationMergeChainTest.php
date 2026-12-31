@@ -15,14 +15,14 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMergeChain;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\OrganisationMergeChain
- * @uses   \OCA\OpenRegister\Db\Organisation
- */
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationMergeChain::class)]
 final class OrganisationMergeChainTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */
@@ -96,8 +96,8 @@ final class OrganisationMergeChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnloadableLinkStopsOnTheLastVerifiedUuid(): void {
-		$this->assertSame('gone', $this->chain(['a' => 'gone'])->resolve('a'));
-		$this->assertSame('dup', $this->chain(['a' => 'dup'])->resolve('a'));
+		$this->assertSame('a', $this->chain(['a' => 'gone'])->resolve('a'));
+		$this->assertSame('a', $this->chain(['a' => 'dup'])->resolve('a'));
 		$this->assertSame('x', $this->chain([])->resolve('x'));
 	}//end testAnUnloadableLinkStopsOnTheLastVerifiedUuid()
 
@@ -130,7 +130,7 @@ final class OrganisationMergeChainTest extends TestCase {
 	}//end testACycleDownTheChainIsCaught()
 
 	/**
-	 * A chain longer than sixteen hops stops at the limit and is logged; fifteen hops still reach the end.
+	 * A chain longer than sixteen hops stops on the last uuid it loaded and is logged; fifteen hops still reach the end.
 	 *
 	 * @return void
 	 */
@@ -143,10 +143,10 @@ final class OrganisationMergeChainTest extends TestCase {
 		$links['o20'] = null;
 		$this->logger->expects($this->once())->method('warning')->with(
 			'Organisation merge chain exceeded the hop limit; stopping resolution',
-			['organisation' => 'o0', 'at' => 'o16']
+			['organisation' => 'o0', 'at' => 'o15']
 		);
 
-		$this->assertSame('o16', $this->chain($links)->resolve('o0'));
+		$this->assertSame('o15', $this->chain($links)->resolve('o0'));
 		$this->assertSame('o20', $this->chain($links)->resolve('o5'));
 	}//end testAChainBeyondTheHopLimitStops()
 }//end class

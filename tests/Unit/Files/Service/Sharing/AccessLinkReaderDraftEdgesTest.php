@@ -57,7 +57,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class AccessLinkReaderDraftEdgesTest extends TestCase {
 
 	private const DRAFT_UUID = 'd4af7000-0000-4000-8000-000000000041';

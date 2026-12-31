@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\LinkedEntityEnricher;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Relation\LinkExposure;
@@ -300,7 +302,7 @@ class RenderObjectExtendPreloadScopeTest extends TestCase {
 	}
 
 	public function testASingleRenderScopesItsOwnPreload(): void {
-		$this->renderer()->renderEntity(entity: $this->parent(), _extend: ['status']);
+		$this->renderer()->render(entity: $this->parent(), request: RenderRequest::nested(extend: ['status'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame([[7]], $this->scopes);
 	}

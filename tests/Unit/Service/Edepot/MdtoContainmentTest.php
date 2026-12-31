@@ -26,7 +26,7 @@ use RuntimeException;
 /**
  * The records a record contains and the records it is part of.
  *
- * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+ * @spec openspec/specs/edepot-transfer/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoContainment::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

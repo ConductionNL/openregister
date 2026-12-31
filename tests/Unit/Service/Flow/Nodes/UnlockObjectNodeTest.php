@@ -43,7 +43,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockStepContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UnlockActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\UnlockRequest::class)]
 final class UnlockObjectNodeTest extends TestCase {
 
 	private const RUN = 'run-aaaaaaaa-0000-0000-0000-000000000001';
@@ -163,6 +162,7 @@ final class UnlockObjectNodeTest extends TestCase {
 	 */
 	public function testAnUnresolvableTargetThrows(): void {
 		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('An unlock step could not work out which object to release from the item it received.');
 		$this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['name' => 'no uuid'])], config: [], context: $this->context()));
 	}//end testAnUnresolvableTargetThrows()
 

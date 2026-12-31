@@ -28,11 +28,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\IntegrationProvider;
 use OCA\OpenRegister\Service\ObjectSource\ConfiguredSourceUpstream;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectSource\ConfiguredSourceUpstream
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\ConfiguredSourceUpstream::class)]
 class ConfiguredSourceUpstreamTest extends TestCase
 {
     public function testTheIdAndLabelNameTheSource(): void
