@@ -2002,3 +2002,10 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T03:35:36Z jc-5 end reviews hermiq#3178, thematiq#4467, thematiq#4473 approved; thematiq#4466 slice PR opened
 - 2026-12-31T03:35:36Z jc-5 run-end 42m reason:other: 45-minute budget used; review queue emptied, story 4317 sections 6 to 8.1 pushed with claim kept stories:ConductionNL/thematiq#4317,ConductionNL/thematiq#3757
 2026-12-31T03:32:17Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:55:07Z jc-8 end ConductionNL/openregister#16959 7 unit-size slices up for review (#22906 #22907 #22910 #22911 #22913 #22914 #22918); 1 review approved (learniq#4457); openregister#22702 unclaimed because it carries a commit by this account
+- 2026-12-31T03:55:07Z jc-8 run-end 44m reason:other: 45-minute run used stories:ConductionNL/openregister#16959,ConductionNL/learniq#4457
+2026-12-31T03:51:38Z jc-7 end ConductionNL/openregister#16959 PR #22909 (5 service units under the size bound); reviews: portaliq#6007 CHANGES (l10n 4 peer conflict, waits on nextcloud-vue#3713), shillinq#5271 FIXED, pipelinq#6713 APPROVE, integriq#6113 FIXED, thematiq#4473 APPROVE (opened thematiq#4476), thematiq#4477 APPROVE
+- 2026-12-31T03:51:38Z jc-7 run-end 43m reason:other: 45-minute run used stories:ConductionNL/openregister#16959,ConductionNL/openregister#22205
+- 2026-12-31T03:56:57Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:00:14Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
