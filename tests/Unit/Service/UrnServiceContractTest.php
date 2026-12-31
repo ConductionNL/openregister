@@ -23,13 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\UrnService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @coversNothing
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversNothing]
 class UrnServiceContractTest extends TestCase {
 
 	/**
