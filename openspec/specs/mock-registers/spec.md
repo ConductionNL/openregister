@@ -476,6 +476,7 @@ that name, not by the object's uuid.
 - **GIVEN** a `vestiging` object with `eersteHandelsnaam` "Bakkerij De Gouden Korst"
 - **WHEN** a user searches "Gouden Korst" in the top bar
 - **THEN** the Open Register hit is titled "Bakkerij De Gouden Korst"
+- @e2e exclude a computed name and the search hit's title, with no screen of its own; asserted by phpunit:Settings\BaseRegisterSearchNamesTest::testTheNamesReadAsAPersonAnAddressAndABranch (the KVK `vestiging` schema names the branch "Bakkerij De Gouden Korst" from `eersteHandelsnaam`) and phpunit:Search\ObjectsProviderTest::testSearchResultWithNameFallback (a hit without a title is titled by its object name)
 
 #### Scenario: A person is titled by their full name
 @e2e exclude a computation (objectNameField template renders "Sem de Bruijn" without a double space) on save, with no screen of its own; asserted by PHPUnit
