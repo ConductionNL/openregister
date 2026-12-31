@@ -39,39 +39,41 @@ use OCA\OpenRegister\Service\Task\TaskIntake;
 use OCA\OpenRegister\Service\Task\TaskLifecycleServices;
 use OCA\OpenRegister\Service\Task\TaskPerformerResolver;
 use OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard;
+use OCA\OpenRegister\Service\Task\TaskDecisionGuards;
 use OCA\OpenRegister\Service\Task\TaskGuards;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskService
- * @covers \OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskAudit
- * @uses \OCA\OpenRegister\Db\TaskSequence
- * @uses \OCA\OpenRegister\Service\Task\TaskBuilder
- * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
- * @uses \OCA\OpenRegister\Exception\TaskConflictException
- * @uses \OCA\OpenRegister\Exception\TaskSeparationOfDutiesException
- * @uses \OCA\OpenRegister\Exception\TaskValidationException
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswer
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswerPayload
- * @uses \OCA\OpenRegister\Service\Task\TaskCommit
- * @uses \OCA\OpenRegister\Service\Task\TaskCompletion
- * @uses \OCA\OpenRegister\Service\Task\TaskIntake
- * @uses \OCA\OpenRegister\Service\Task\TaskLifecycleServices
- * @uses \OCA\OpenRegister\Service\Task\TaskTables
- * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
- * @uses \OCA\OpenRegister\Service\Task\TaskGuards
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovingOutcomeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskSeparationOfDutiesException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswerPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCompletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskLifecycleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskDecisionGuards::class)]
 class TaskSequenceLifecycleVerbsTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;
@@ -110,7 +112,7 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 				),
 				resolver: $this->createMock(TaskPerformerResolver::class)
 			),
-			guards: new TaskGuards(sequenceGuard: new TaskSequenceDecisionGuard(sequences: $this->sequences))
+			guards: new TaskGuards(decisions: new TaskDecisionGuards(sequenceGuard: new TaskSequenceDecisionGuard(sequences: $this->sequences)))
 		);
 	}//end service()
 

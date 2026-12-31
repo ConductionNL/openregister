@@ -27,6 +27,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface;
 use OCP\Constants;
 use OCP\Files\Folder;
+use OCP\Files\Node;
 use OCP\Share\Exceptions\AlreadySharedException;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
@@ -107,39 +108,40 @@ class SharerFolderAccess implements SharerViewsEndingInterface {
 			return;
 		}
 
-		$held = $this->rights->heldByCaller(object: $object);
-		self::refuseBeyondHeld(held: $held, permissions: $permissions);
+		$viewRights = self::viewRightsWithin(held: $this->rights->heldByCaller(object: $object), permissions: $permissions);
 
 		$views = $this->viewsOn(folder: $folder, owner: $owner);
 		$this->endStaleViews(object: $object, views: $views);
 
-		$viewRights = self::viewRights(held: $held);
-		$own        = self::viewOf(views: $views, uid: $uid);
+		$own = self::viewOf(views: $views, uid: $uid);
 		if ($own !== null) {
 			$this->keepRights(view: $own, held: $viewRights);
 			return;
 		}
 
-		$this->openView(folder: $folder, owner: $owner, uid: $uid, held: $viewRights);
+		$this->openView(folder: $folder, owner: $owner, grantee: ['uid' => $uid, 'held' => $viewRights]);
 	}//end ensureFor()
 
 	/**
-	 * Refuse a share asking for rights the user does not hold, or made by a user who cannot read the files.
+	 * The rights a user's view carries, after refusing a share asking for rights the user does not hold,
+	 * or made by a user who cannot read the files.
 	 *
 	 * @param int $held        The rights the user holds on the object's files.
 	 * @param int $permissions The core permissions the share will carry.
 	 *
 	 * @throws NotAuthorizedException When the share asks for more than the user holds.
 	 *
-	 * @return void
+	 * @return int The view's rights: what the user holds, plus share.
 	 */
-	private static function refuseBeyondHeld(int $held, int $permissions): void {
+	private static function viewRightsWithin(int $held, int $permissions): int {
 		if (($held & Constants::PERMISSION_READ) === 0 || ($permissions & ~$held) !== 0) {
 			throw new NotAuthorizedException(
 				message: 'A share cannot carry more than you may do with this object'
 			);
 		}
-	}//end refuseBeyondHeld()
+
+		return self::viewRights(held: $held);
+	}//end viewRightsWithin()
 
 	/**
 	 * The view a user already holds among the views, or null.
@@ -308,16 +310,7 @@ class SharerFolderAccess implements SharerViewsEndingInterface {
 	private function revokeGrantsOf(IShare $view): void {
 		$holder = (string)$view->getSharedWith();
 		try {
-			$folder = $view->getNode();
-			foreach (self::GRANT_TYPES as $type) {
-				if ($this->shareManager->shareProviderExists($type) === false) {
-					continue;
-				}
-
-				foreach ($this->shareManager->getSharesBy($holder, $type, $folder, false, -1) as $grant) {
-					$this->shareManager->deleteShare($grant);
-				}
-			}
+			$this->deleteGrantsBy(holder: $holder, folder: $view->getNode());
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[SharerFolderAccess] Could not revoke every grant of a former sharer; the view still ends',
@@ -325,6 +318,26 @@ class SharerFolderAccess implements SharerViewsEndingInterface {
 			);
 		}
 	}//end revokeGrantsOf()
+
+	/**
+	 * Delete every grant a user made on a folder, of each grant type a provider exists for.
+	 *
+	 * @param string $holder The user whose grants end.
+	 * @param Node   $folder The folder the grants are on.
+	 *
+	 * @return void
+	 */
+	private function deleteGrantsBy(string $holder, Node $folder): void {
+		foreach (self::GRANT_TYPES as $type) {
+			if ($this->shareManager->shareProviderExists($type) === false) {
+				continue;
+			}
+
+			foreach ($this->shareManager->getSharesBy($holder, $type, $folder, false, -1) as $grant) {
+				$this->shareManager->deleteShare($grant);
+			}
+		}
+	}//end deleteGrantsBy()
 
 	/**
 	 * The sharer views on one folder.
@@ -383,38 +396,63 @@ class SharerFolderAccess implements SharerViewsEndingInterface {
 	/**
 	 * Share the folder from the openregister account with the user, as a marked sharer view.
 	 *
-	 * @param Folder $folder The object's folder.
-	 * @param string $owner  The openregister account's uid.
-	 * @param string $uid    The user.
-	 * @param int    $held   The rights the user holds on the object's files.
+	 * @param Folder                        $folder  The object's folder.
+	 * @param string                        $owner   The openregister account's uid.
+	 * @param array{uid: string, held: int} $grantee The user, and the rights they hold on the object's files.
 	 *
 	 * @return void
 	 */
-	private function openView(Folder $folder, string $owner, string $uid, int $held): void {
+	private function openView(Folder $folder, string $owner, array $grantee): void {
+		['uid' => $uid, 'held' => $held] = $grantee;
 		$view = $this->shareManager->newShare();
 		$view->setNode($folder);
-		$view->setShareType(IShare::TYPE_USER);
 		$view->setSharedBy($owner);
 		$view->setSharedWith($uid);
 		$view->setPermissions($held);
+		self::markAsSharerView(view: $view);
+		if ($this->createAccepted(view: $view, uid: $uid) === false) {
+			return;
+		}
 
-		$attributes = $view->newAttributes();
-		$attributes->setAttribute(ShareGrantAttributes::VERB_ATTRIBUTE_SCOPE, ShareGrantAttributes::SHARER_ACCESS_KEY, true);
-		$view->setAttributes($attributes);
+		$this->viewMount->mountFor(uid: $uid, folder: $folder);
+	}//end openView()
 
+	/**
+	 * Create a sharer view and accept it for the user.
+	 *
+	 * @param IShare $view The new share.
+	 * @param string $uid  The user it is shared with.
+	 *
+	 * @return bool False when the user already reaches the folder, so no view was created.
+	 */
+	private function createAccepted(IShare $view, string $uid): bool {
 		try {
 			$created = $this->shareManager->createShare($view);
 		} catch (AlreadySharedException $e) {
 			// The user already reaches the folder through a grant of their own,
 			// which core weighs when the share is created.
-			return;
+			return false;
 		}
 
 		// A view is not an offer for the user to accept: without it they cannot share.
 		$this->shareManager->acceptShare($created, $uid);
 
-		$this->viewMount->mountFor(uid: $uid, folder: $folder);
-	}//end openView()
+		return true;
+	}//end createAccepted()
+
+	/**
+	 * Make a new share a sharer view: a user share carrying the sharer-access attribute.
+	 *
+	 * @param IShare $view The new share.
+	 *
+	 * @return void
+	 */
+	private static function markAsSharerView(IShare $view): void {
+		$view->setShareType(IShare::TYPE_USER);
+		$attributes = $view->newAttributes();
+		$attributes->setAttribute(ShareGrantAttributes::VERB_ATTRIBUTE_SCOPE, ShareGrantAttributes::SHARER_ACCESS_KEY, true);
+		$view->setAttributes($attributes);
+	}//end markAsSharerView()
 
 	/**
 	 * The share attribute reader.

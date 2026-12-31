@@ -14,12 +14,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorPath
- */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorPath::class)]
 final class DescriptorPartsUnflattenTest extends TestCase {
 
 	/**

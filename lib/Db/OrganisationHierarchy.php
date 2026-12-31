@@ -37,60 +37,58 @@ use RuntimeException;
 class OrganisationHierarchy {
 
 	/**
-	 * The recursive hierarchy queries, per chain: the SQL (`{table}` is the
-	 * prefixed organisations table), the debug log key, and the log noun.
-	 * Each walks at most ten levels to prevent infinite loops.
+	 * Database connection
 	 *
-	 * @var array<string, array{sql: string, key: string, noun: string}>
+	 * @var IDBConnection
+	 */
+	private readonly IDBConnection $db;
+
+	/**
+	 * System configuration (DB table prefix)
+	 *
+	 * @var IConfig
+	 */
+	private readonly IConfig $config;
+
+	/**
+	 * The unprefixed organisations table
+	 *
+	 * @var string
+	 */
+	private readonly string $table;
+
+	/**
+	 * Logger interface
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * The mapper this hierarchy belongs to
+	 *
+	 * @var OrganisationMapperInterface
+	 */
+	private readonly OrganisationMapperInterface $mapper;
+
+	/**
+	 * Chains shared across requests, or null to read every time
+	 *
+	 * @var OrganisationReadCache|null
+	 */
+	private readonly ?OrganisationReadCache $reads;
+
+	/**
+	 * The recursive hierarchy queries, per chain: the debug log key and the log
+	 * noun. The SQL of each is organisation-hierarchy-<chain>.sql beside this
+	 * class (`{table}` is the prefixed organisations table); each walks at most
+	 * ten levels to prevent infinite loops.
+	 *
+	 * @var array<string, array{key: string, noun: string}>
 	 */
 	private const HIERARCHY_CHAINS = [
-		'parent' => [
-			'sql' => '
-            WITH RECURSIVE org_hierarchy AS (
-                -- Base case: the organisation itself
-                SELECT uuid, parent, 0 as level
-                FROM {table}
-                WHERE uuid = :org_uuid
-
-                UNION ALL
-
-                -- Recursive case: get parent organisations
-                SELECT o.uuid, o.parent, oh.level + 1
-                FROM {table} o
-                INNER JOIN org_hierarchy oh ON o.uuid = oh.parent
-                WHERE oh.level < 10  -- Prevent infinite loops, max 10 levels
-            )
-            SELECT uuid
-            FROM org_hierarchy
-            WHERE level > 0
-            ORDER BY level ASC
-        ',
-			'key' => 'parents',
-			'noun' => 'parent chain',
-		],
-		'children' => [
-			'sql' => '
-            WITH RECURSIVE org_hierarchy AS (
-                -- Base case: direct children
-                SELECT uuid, parent, 0 as level
-                FROM {table}
-                WHERE parent = :org_uuid
-
-                UNION ALL
-
-                -- Recursive case: children of children
-                SELECT o.uuid, o.parent, oh.level + 1
-                FROM {table} o
-                INNER JOIN org_hierarchy oh ON o.parent = oh.uuid
-                WHERE oh.level < 10  -- Prevent infinite loops, max 10 levels
-            )
-            SELECT uuid
-            FROM org_hierarchy
-            ORDER BY level ASC
-        ',
-			'key' => 'children',
-			'noun' => 'children chain',
-		],
+		'parent' => ['key' => 'parents', 'noun' => 'parent chain'],
+		'children' => ['key' => 'children', 'noun' => 'children chain'],
 	];
 
 	/**
@@ -105,23 +103,20 @@ class OrganisationHierarchy {
 	private array $parentChainCache = [];
 
 	/**
-	 * OrganisationHierarchy constructor
+	 * Bundle the services.
 	 *
-	 * @param IDBConnection              $db         Database connection
-	 * @param LoggerInterface            $logger     Logger interface
-	 * @param IConfig                    $config     System configuration (DB table prefix)
-	 * @param OrganisationReadCache|null $reads      Chains shared across requests, or null to read every time
-	 * @param string                     $table      The unprefixed organisations table
-	 * @param OrganisationMapperInterface $mapper    The mapper this hierarchy belongs to
+	 * @param OrganisationHierarchyStorage $storage The connection, the configuration and the table.
+	 * @param OrganisationHierarchyReading $reading The mapper, the cache and the logger.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md
 	 */
-	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly LoggerInterface $logger,
-		private readonly IConfig $config,
-		private readonly ?OrganisationReadCache $reads,
-		private readonly string $table,
-		private readonly OrganisationMapperInterface $mapper,
-	) {
+	public function __construct(OrganisationHierarchyStorage $storage, OrganisationHierarchyReading $reading) {
+		$this->db     = $storage->database->db;
+		$this->config = $storage->database->config;
+		$this->table  = $storage->table;
+		$this->logger = $reading->logger;
+		$this->mapper = $reading->lookups->mapper;
+		$this->reads  = $reading->lookups->reads;
 	}//end __construct()
 
 	/**
@@ -225,7 +220,7 @@ class OrganisationHierarchy {
 	 * @return list<string>|null The chain's UUIDs nearest first, or null when the query failed (fail gracefully).
 	 */
 	private function hierarchyChain(string $chain, string $organisationUuid): ?array {
-		$query = self::HIERARCHY_CHAINS[$chain];
+		$query = self::HIERARCHY_CHAINS[$chain] + ['sql' => self::chainSql(chain: $chain)];
 		$uuids = $this->tryReadHierarchyUuids(query: $query, organisationUuid: $organisationUuid);
 		if ($uuids === null) {
 			return null;
@@ -467,4 +462,21 @@ class OrganisationHierarchy {
 	private function getTablePrefix(): string {
 		return $this->config->getSystemValue('dbtableprefix', 'oc_');
 	}//end getTablePrefix()
+
+	/**
+	 * The SQL of one hierarchy chain, read once per process from
+	 * organisation-hierarchy-<chain>.sql beside this class.
+	 *
+	 * @param string $chain 'parent' or 'children' (a HIERARCHY_CHAINS key).
+	 *
+	 * @return string The SQL, with `{table}` for the organisations table.
+	 */
+	private static function chainSql(string $chain): string {
+		static $sql = [];
+		if (isset($sql[$chain]) === false) {
+			$sql[$chain] = (string) file_get_contents(__DIR__.'/organisation-hierarchy-'.$chain.'.sql');
+		}
+
+		return $sql[$chain];
+	}//end chainSql()
 }//end class

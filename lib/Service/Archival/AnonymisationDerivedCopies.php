@@ -63,7 +63,7 @@ class AnonymisationDerivedCopies {
 	 * @return list<AnonymisationTarget> The targets.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	public function targetsFor(?int $objectId): array {
 		return [

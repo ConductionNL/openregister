@@ -42,9 +42,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- */
 class TransitionEngineGraphTest extends TestCase {
 	private const PARENT = '00000000-0000-0000-0000-000000000000';
 

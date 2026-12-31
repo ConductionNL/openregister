@@ -122,21 +122,31 @@ final class MagicDroppedProperties {
 			return;
 		}
 
-		$data    = $entity->getObject();
-		$dropped = self::undeclaredIn(data: $data, declared: $declared);
-		if ($dropped === []) {
-			return;
+		$dropped = self::undeclaredIn(data: $entity->getObject(), declared: $declared);
+		if ($dropped !== []) {
+			self::strip(entity: $entity, dropped: $dropped);
 		}
+	}//end forgetOn()
 
+	/**
+	 * Mark the dropped keys on the entity and take them out of its data.
+	 *
+	 * @param ObjectEntity  $entity  The entity just written.
+	 * @param array<string> $dropped The undeclared keys.
+	 *
+	 * @return void
+	 */
+	private static function strip(ObjectEntity $entity, array $dropped): void {
 		$entity->markDroppedProperties(names: $dropped);
 
 		// The getter puts the uuid in front as `id`; it does so again on every read.
+		$data = $entity->getObject();
 		if (($data['id'] ?? null) === $entity->getUuid()) {
 			unset($data['id']);
 		}
 
 		$entity->setObject(array_diff_key($data, array_flip($dropped)));
-	}//end forgetOn()
+	}//end strip()
 
 	/**
 	 * The user data keys the schema does not declare.
@@ -146,7 +156,7 @@ final class MagicDroppedProperties {
 	 *
 	 * @return array<string>
 	 *
-	 * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
+	 * @spec openspec/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
 	 */
 	public static function undeclaredIn(array $data, array $declared): array {
 		$dropped = [];

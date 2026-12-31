@@ -21,6 +21,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -34,20 +36,19 @@ use PHPUnit\Framework\TestCase;
  * links, the statistics shapes, cleanup's date handling, the export rows
  * and the clear-all outcomes. Export filenames carry a timestamp and are
  * only checked for their prefix and extension.
- *
- * @covers \OCA\OpenRegister\Controller\SearchTrailController
- * @uses \OCA\OpenRegister\Controller\Support\AdministratorOnlyGate
- * @uses \OCA\OpenRegister\Controller\Support\ResultWindow
- * @uses \OCA\OpenRegister\Controller\Support\SearchTrailControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\SearchTrailPageLinks
- * @uses \OCA\OpenRegister\Controller\Support\SessionPrincipal
- * @uses \OCA\OpenRegister\Db\SearchTrail
- * @uses \OCA\OpenRegister\Service\SearchPeriod
- * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
- * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
- * @uses \OCA\OpenRegister\Controller\Support\AuditorOrAdminGate
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\SearchTrailController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AdministratorOnlyGate::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ResultWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SearchTrailControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SearchTrailPageLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditorOrAdminGate::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SearchTrailControllerA24GoldenTest extends TestCase {
 	/** @var SearchTrailService&MockObject */
 	private SearchTrailService $service;

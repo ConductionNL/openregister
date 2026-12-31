@@ -23,6 +23,7 @@
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Contract\ObjectDeletion;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IUser;
 
 /**
@@ -73,6 +74,23 @@ final class ObjectDeleteRequest {
 	 * @var \Closure|null
 	 */
 	public readonly ?\Closure $reach;
+
+	/**
+	 * The row this delete found in its register and schema, deleted or not; null on a miss.
+	 *
+	 * The transfer check, the draft check and the target lookup of one delete
+	 * share this row instead of each finding it (openregister#21028).
+	 *
+	 * @var ObjectEntity|null
+	 */
+	public ?ObjectEntity $row = null;
+
+	/**
+	 * The register and schema ids the row was looked up in, or null before the lookup.
+	 *
+	 * @var string|null
+	 */
+	public ?string $rowScope = null;
 
 	/**
 	 * Constructor.

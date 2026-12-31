@@ -29,15 +29,15 @@ use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Config\FederatedConfigService
- * @uses   \OCA\OpenRegister\Service\Config\FederatedConfigTransport
- * @uses \OCA\OpenRegister\Service\Config\FederatedConfigRuntime
- */
+#[CoversClass(\OCA\OpenRegister\Service\Config\FederatedConfigService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
 class FederatedConfigServiceKeysTest extends TestCase {
 
 	private IAppConfig&MockObject $config;

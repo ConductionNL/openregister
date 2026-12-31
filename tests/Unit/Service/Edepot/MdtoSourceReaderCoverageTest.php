@@ -28,15 +28,15 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\ObjectArchivalAnnotation;
 use OCA\OpenRegister\Service\Edepot\MdtoSourceReader;
 use OCA\OpenRegister\Service\Edepot\MdtoValueReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\MdtoSourceReader
- * @uses   \OCA\OpenRegister\Service\Edepot\MdtoValueReader
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Edepot\ArchivalFactKey
- * @uses \OCA\OpenRegister\Service\Edepot\ArchivalSource
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoSourceReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoValueReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\ArchivalFactKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\ArchivalSource::class)]
 class MdtoSourceReaderCoverageTest extends TestCase {
 
 	/**

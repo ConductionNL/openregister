@@ -92,14 +92,26 @@ class ExportKeyDirectory {
 			}
 		}
 
-		// ATOM timestamps sort as strings; a key that does not say when it was made sorts last.
+		return self::newestFirst(keys: $keys);
+	}//end list()
+
+	/**
+	 * Sort key rows newest first.
+	 *
+	 * ATOM timestamps sort as strings; a key that does not say when it was made sorts last.
+	 *
+	 * @param array<int, array<string, mixed>> $keys The key rows.
+	 *
+	 * @return array<int, array<string, mixed>> The rows, newest first.
+	 */
+	private static function newestFirst(array $keys): array {
 		usort(
 			$keys,
 			static fn (array $left, array $right): int => strcmp((string) $right['createdAt'], (string) $left['createdAt'])
 		);
 
 		return $keys;
-	}//end list()
+	}//end newestFirst()
 
 	/**
 	 * Every credential object of the export provider, read past RBAC and multitenancy:

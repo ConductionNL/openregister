@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * Prove that test:l10n:parity actually FAILS when a locale loses a key.
  *
  *   node scripts/l10n/gate-negative-test.js <loc> [key]

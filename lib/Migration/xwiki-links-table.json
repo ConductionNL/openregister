@@ -1,0 +1,149 @@
+{
+    "table": "openregister_xwiki_links",
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "register_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            }
+        ],
+        "page_reference": [
+            "string",
+            {
+                "notnull": true,
+                "length": 512
+            }
+        ],
+        "space": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "title": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "url": [
+            "string",
+            {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            }
+        ],
+        "cached_at": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "linked_by": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "linked_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "idx_xwiki_object_page": [
+            [
+                "object_uuid",
+                "page_reference"
+            ],
+            true
+        ],
+        "idx_xwiki_object": [
+            [
+                "object_uuid"
+            ],
+            false
+        ],
+        "idx_xwiki_register": [
+            [
+                "register_id"
+            ],
+            false
+        ],
+        "idx_xwiki_schema": [
+            [
+                "schema_id"
+            ],
+            false
+        ]
+    },
+    "added": {
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            },
+            "idx_xwiki_schema"
+        ],
+        "space": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            },
+            null
+        ],
+        "url": [
+            "string",
+            {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            },
+            null
+        ],
+        "cached_at": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            },
+            null
+        ]
+    }
+}

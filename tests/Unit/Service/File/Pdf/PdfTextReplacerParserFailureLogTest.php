@@ -25,15 +25,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File\Pdf;
 
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck;
 use OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
 class PdfTextReplacerParserFailureLogTest extends TestCase {
 
 	public function testTheParserFailureIsLoggedWithoutItsMessage(): void {

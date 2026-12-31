@@ -15,11 +15,10 @@ use OCA\OpenRegister\Service\Merge\MergeAnnotationValidator;
 use OCA\OpenRegister\Service\Quality\DedupAnnotationValidator;
 use OCA\OpenRegister\Service\Quality\MasterDataAnnotationValidators;
 use OCA\OpenRegister\Service\Quality\QualityAnnotationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Quality\MasterDataAnnotationValidators
- */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\MasterDataAnnotationValidators::class)]
 final class MasterDataAnnotationValidatorsTest extends TestCase {
 
 	/**

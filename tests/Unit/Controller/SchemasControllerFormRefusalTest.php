@@ -30,6 +30,8 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\Notification\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -38,25 +40,24 @@ use ReflectionMethod;
 
 /**
  * Q7: an owning app set to `refuse` blocks the save with 409 listing its forms; nothing is unpublished and the schema is not written.
- *
- * @covers \OCA\OpenRegister\Controller\SchemasController
- * @uses \OCA\OpenRegister\Service\Form\FormDependentsCheck
- * @uses \OCA\OpenRegister\Service\Form\FormDependent
- * @uses \OCA\OpenRegister\Service\Form\FormDependentsSignals
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses \OCA\OpenRegister\Service\Form\FormFieldRules
- * @uses \OCA\OpenRegister\Service\Form\FormDestination
- * @uses \OCA\OpenRegister\Service\Form\FormFinding
- * @uses \OCA\OpenRegister\Service\Form\MappedField
- * @uses \OCA\OpenRegister\Service\Form\PublishedForm
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
- * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
- * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
- * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
- * @uses \OCA\OpenRegister\Event\FormDestinationDependentsEvent
- * @uses \OCA\OpenRegister\Event\AbstractSchemaEvent
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Controller\SchemasController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDependentsCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDependent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDependentsSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestination::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\MappedField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\PublishedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ServerFilledProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FormDestinationDependentsEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class SchemasControllerFormRefusalTest extends TestCase {
 
 	/**

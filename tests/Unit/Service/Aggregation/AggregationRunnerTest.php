@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/aggregation-runner-multitenancy-policy/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -157,7 +157,7 @@ class AggregationRunnerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-runner-multitenancy-policy/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function testLoadSchemaPassesMultitenancyFalseToTheMapper(): void {
 		$schema = new Schema();
@@ -185,7 +185,7 @@ class AggregationRunnerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-runner-multitenancy-policy/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function testRegisterLoadPassesMultitenancyFalse(): void {
 		// The standalone `loadRegister()` is gone — the register is now loaded as
@@ -235,7 +235,7 @@ class AggregationRunnerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-runner-multitenancy-policy/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function testLoadSchemaUnknownRefRethrowsAsNotFoundRuntimeException(): void {
 		$this->schemaMapper->expects($this->once())

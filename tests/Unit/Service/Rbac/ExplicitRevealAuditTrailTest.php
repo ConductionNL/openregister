@@ -49,6 +49,8 @@ use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Tests\Support\BuildsAuditCursors;
 use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
 use OCA\OpenRegister\Db\Register;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -60,89 +62,65 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\LogService
- * @covers \OCA\OpenRegister\Controller\AuditTrailController
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailMappers
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailLog
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailReaders
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailPlatform
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailControllerServices
- * @covers \OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister
- * @covers \OCA\OpenRegister\Service\Audit\ReadableTrailBatchReader
- * @covers \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealChangeMask
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver
- * @uses \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders
- * @uses \OCA\OpenRegister\Service\Audit\HistoryEntryRedactor
- * @uses \OCA\OpenRegister\Service\PropertyRbacHandler
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\Audit\ReadableAuditCursor
- * @uses \OCA\OpenRegister\Controller\Support\AdministratorOnlyGate
- * @uses \OCA\OpenRegister\Controller\Support\AuditObjectRef
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailQuery
- * @uses \OCA\OpenRegister\Service\Audit\TrailPageOptions
- * @uses \OCA\OpenRegister\Service\LogExportFormatter
- * @uses \OCA\OpenRegister\Service\LogObjectInTable
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
- * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
- * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose
- * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
- * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailPageRequest
- * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailRun
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
- * @uses \OCA\OpenRegister\Service\PropertyRbacRules
- * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
- * @uses   \OCA\OpenRegister\Service\PropertyRevealRecorder
- * @uses \OCA\OpenRegister\Service\ProtectedPropertyRead
- * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
- * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses   \OCA\OpenRegister\Controller\Support\AdministratorOnlyGate
- * @uses   \OCA\OpenRegister\Controller\Support\AuditObjectRef
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailQuery
- * @uses   \OCA\OpenRegister\Service\Audit\TrailPageOptions
- * @uses   \OCA\OpenRegister\Service\LogExportFormatter
- * @uses   \OCA\OpenRegister\Service\LogObjectInTable
- * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
- * @uses   \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
- * @uses   \OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose
- * @uses   \OCA\OpenRegister\Service\Audit\ReadableObject
- * @uses   \OCA\OpenRegister\Service\Audit\ReadableTrailPageRequest
- * @uses   \OCA\OpenRegister\Service\Audit\ReadableTrailRun
- * @uses   \OCA\OpenRegister\Service\Export\SpreadsheetCell
- * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- * @uses   \OCA\OpenRegister\Service\PropertyRbacCaller
- * @uses   \OCA\OpenRegister\Service\PropertyRbacRules
- * @uses   \OCA\OpenRegister\Service\ProtectedPropertyRead
- * @uses   \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
- * @uses   \OCA\OpenRegister\Service\SchemaProperty
- * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailBatch
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
- * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
- * @uses \OCA\OpenRegister\Controller\Support\AuditorOrAdminGate
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\LogService::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\AuditTrailController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailLog::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadableTrailBatchReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealChangeMask::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\HistoryEntryRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableAuditCursor::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AdministratorOnlyGate::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TrailPageOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LogExportFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LogObjectInTable::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\HistoryRedactionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectHistoryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableTrailPageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableTrailRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRevealRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProtectedPropertyRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableTrailBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditorOrAdminGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExplicitRevealAuditTrailTest extends TestCase {
 
 	use BuildsStateFieldRuleResolver;

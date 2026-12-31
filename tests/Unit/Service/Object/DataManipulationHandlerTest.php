@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\DataManipulationHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the mapping keeps and drops.
- *
- * @covers \OCA\OpenRegister\Service\Object\DataManipulationHandler
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DataManipulationHandler::class)]
 class DataManipulationHandlerTest extends TestCase {
 
 	/**

@@ -80,7 +80,8 @@ final class ReportRollUp {
 	 * The roll-up rows for a tree and the amounts booked on it.
 	 *
 	 * @param array<string, mixed> $tree    `nodes` (list of {key, parent?, label?}) and `amounts` (amount by node key).
-	 * @param array<string, mixed> $options `signs` (node key to 1 or -1) and `depth` (levels shown, null for all).
+	 * @param array<string, mixed> $options `sign` (1 or -1 for the whole tree, default 1), `signs` (node key to 1 or -1),
+	 *                             and `depth` (levels shown, null for all).
 	 *
 	 * @return list<array{key: string, label: string, level: int, value: float}> The node rows in depth-first order, then the total at level 0.
 	 *
@@ -92,7 +93,7 @@ final class ReportRollUp {
 		$rows  = [];
 		$total = 0.0;
 		foreach ($rollUp->children[self::ROOTS] ?? [] as $root) {
-			$total += $rollUp->walk(node: ['key' => $root, 'level' => 1, 'sign' => 1], rows: $rows);
+			$total += $rollUp->walk(node: ['key' => $root, 'level' => 1, 'sign' => ($options['sign'] ?? 1)], rows: $rows);
 		}
 
 		$rows[] = ['key' => self::TOTAL, 'label' => self::TOTAL, 'level' => 0, 'value' => $total];

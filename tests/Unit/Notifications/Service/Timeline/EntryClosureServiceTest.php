@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Timeline;
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\EntriesClosedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Notifications\Db\EntryClosure;
 use OCA\OpenRegister\Notifications\Db\EntryClosureMapper;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntryClosureService;
@@ -31,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  * A record closed to new entries (object-archive-state C29.4, REQ-OAS-006): closing needs the manage
  * right and a reason and is audited; a closed record refuses a new entry naming the closure.
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 #[CoversClass(EntryClosureService::class)]
 #[CoversClass(EntriesClosedException::class)]
@@ -69,8 +70,8 @@ final class EntryClosureServiceTest extends TestCase {
 		$visibility = $this->createMock(TimelineVisibilityService::class);
 		$visibility->method('mayManage')->willReturnCallback(fn (): bool => $this->mayManage);
 		$visibility->method('auditTimelineEvent')->willReturnCallback(
-			function (ObjectEntity $object, string $action, array $context): bool {
-				$this->audits[] = [$action, $context];
+			function (ObjectAuditEntry $event): bool {
+				$this->audits[] = [$event->action, $event->context];
 				return true;
 			}
 		);

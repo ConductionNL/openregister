@@ -35,6 +35,13 @@ use Psr\Log\LoggerInterface;
  */
 final class PropertyRbacRules {
 	/**
+	 * The prefix of every log line the property RBAC classes write.
+	 *
+	 * @var string
+	 */
+	public const LOG_TAG = '[PropertyRbacHandler]';
+
+	/**
 	 * Reads the property authorization declarations of a schema.
 	 *
 	 * @var PropertyAuthorization
@@ -58,11 +65,11 @@ final class PropertyRbacRules {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ConditionMatcher          $conditionMatcher Condition matcher for match expressions.
+	 * @param ConditionMatcherInterface $conditionMatcher Condition matcher for match expressions.
 	 * @param FieldRulesSourceInterface $stateFieldRules  Resolver for the lifecycle state's field rules.
 	 */
 	public function __construct(
-		public readonly ConditionMatcher $conditionMatcher,
+		public readonly ConditionMatcherInterface $conditionMatcher,
 		public readonly FieldRulesSourceInterface $stateFieldRules,
 	) {
 		$this->authorizations = new PropertyAuthorization();

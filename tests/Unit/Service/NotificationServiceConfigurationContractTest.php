@@ -32,6 +32,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -39,11 +41,10 @@ use ReflectionNamedType;
 
 /**
  * The Notifications interface names only Kernel types; the entity still passes and renders the same notice.
- *
- * @covers \OCA\OpenRegister\Service\NotificationService
- * @uses \OCA\OpenRegister\Service\ConfigurationUpdateNotice
- * @uses \OCA\OpenRegister\Db\Configuration
  */
+#[CoversClass(\OCA\OpenRegister\Service\NotificationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationUpdateNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 final class NotificationServiceConfigurationContractTest extends TestCase {
 
 	public function testBothMethodsTakeTheKernelContract(): void {

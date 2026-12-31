@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Sharing;
 
 use OCA\OpenRegister\Service\Sharing\ObjectShareLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sharing\ObjectShareLookup
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\ObjectShareLookup::class)]
 class ObjectShareLookupServerContainerTest extends TestCase {
 
 	private const UNKNOWN = 'OCA\\OpenRegister\\Tests\\NoSuchService';

@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * Build the enriched payload materialised calculations evaluate against.
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
  */
 class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
@@ -83,7 +83,7 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 	 *
 	 * @return array<string, mixed> The enriched evaluation payload.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
 	#[\Override]
@@ -111,11 +111,7 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 		}
 
 		$outcome = $this->references->resolveReferences(
-			referrer: new ReferringObject(
-				payload: $data,
-				register: $run->object->getRegister(),
-				organisation: $run->object->getOrganisation()
-			),
+			referrer: self::referrer(data: $data, run: $run),
 			references: $references
 		);
 		$data['@ref'] = $outcome['refs'];
@@ -123,6 +119,22 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 
 		return $data;
 	}//end withReferences()
+
+	/**
+	 * The object being calculated, as the referrer its references resolve from.
+	 *
+	 * @param array<string, mixed> $data The payload so far.
+	 * @param PayloadBuildRun      $run  The build run.
+	 *
+	 * @return ReferringObject The referrer.
+	 */
+	private static function referrer(array $data, PayloadBuildRun $run): ReferringObject {
+		return new ReferringObject(
+			payload: $data,
+			register: $run->object->getRegister(),
+			organisation: $run->object->getOrganisation()
+		);
+	}//end referrer()
 
 	/**
 	 * Add the pre-resolved aggregate references (`@aggregate`).
@@ -149,7 +161,7 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 	 *
 	 * @return array<string, mixed> The payload without `@self` / `@ref` / `@aggregate` / the unresolved list.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
 	#[\Override]
