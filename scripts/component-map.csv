@@ -7592,6 +7592,15 @@ Search/Service/Reporting/ReportGroupShares.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonCache.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonSection.php,,Search,,,,,Search
 Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
+Db/MagicMapper/Plan/ExpandTarget.php,,Db,,,,,Core
+Db/MagicMapper/Plan/ExpandElement.php,,Db,,,,,Core
+Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel
+Db/AuditTrail/OwnAuditActivity.php,,Db,,,,,Compliance
+Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
+Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
+Kernel/Contracts/Configuration/DescriptorConfigIdsInterface.php,,Kernel,,,,,Configuration
 Service/Archival/ArchivistRole.php,,Service,,,,,Compliance
 Service/Aggregation/AggregationPeriod.php,,Service,,,,,Core
 Service/BugReport/,,Service,,,,,Platform

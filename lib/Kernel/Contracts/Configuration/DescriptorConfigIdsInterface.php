@@ -9,7 +9,7 @@
  * (`openregister.merge-operation`, ...): a gate shared with another descriptor
  * would skip whichever imports second. The repair steps that import them at
  * install and upgrade, and the administrator's re-import of the real
- * configuration ({@see RegisterDescriptorService::reimport()}), read this one
+ * configuration (`RegisterDescriptorService::reimport()`), read this one
  * map, so a re-import is "the same configuration an install or upgrade
  * imports" (REQ-RDA-010) and does not move the version gate the other
  * descriptors share under `openregister`.
@@ -17,8 +17,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Configuration
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Configuration
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -31,7 +31,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Configuration;
+namespace OCA\OpenRegister\Kernel\Contracts\Configuration;
 
 /**
  * The configuration ids OpenRegister's own descriptors import under, as constants.
