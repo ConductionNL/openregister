@@ -62,6 +62,7 @@ legacy notification dialect (singular `channel`/`recipient`, `idempotencyKey`,
 #### Scenario: Advance reminder fires as the deadline approaches
 - **WHEN** a case crosses the advance-reminder tier before its effective deadline
 - **THEN** a reminder notification MUST be dispatched to the case handler exactly once for that tier
+- @e2e exclude a scheduler pass with no screen of its own; asserted by phpunit:Settings\DsarAdvanceReminderTriggerTest::testACaseCrossingIntoTheReminderTierFiresTheReminder (the declared rule fires on entering the tier), ::testALaterTickInTheSameTierDoesNotFireAgain (a later tick in the tier does not) and ::testTheReminderGoesToTheCaseHandler (it goes to the case handler)
 
 #### Scenario: Breach detection fires once when the deadline passes
 - **WHEN** a case's effective deadline passes without the case being closed
