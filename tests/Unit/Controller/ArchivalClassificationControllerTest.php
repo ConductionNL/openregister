@@ -192,6 +192,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 	private function controller(bool $archivist = true, bool $admin = false): ArchivalClassificationController {
 		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($this->params[$key] ?? $default));
+		$request->method('getParams')->willReturnCallback(fn () => $this->params);
 
 		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('rm');

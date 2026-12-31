@@ -7,7 +7,7 @@
  *
  * PUT /api/archival/objects/{id}/classification: archivists and admins only,
  * a reason is required, the category must be text or null, an unknown record
- * is 404, an unknown category is 400 with nothing written, a schema that does
+ * is 404, an unknown category is 422 with nothing written, a schema that does
  * not archive is 409 with nothing written, and a change is persisted and
  * audited with the actor's reason.
  *
@@ -120,6 +120,7 @@ class ArchivalClassifyTest extends TestCase {
 		$this->request->method('getParam')->willReturnCallback(
 			fn (string $key, $default = null) => ($this->params[$key] ?? $default)
 		);
+		$this->request->method('getParams')->willReturnCallback(fn () => $this->params);
 
 		$args = ArchivalControllerFactory::args(
 			'openregister',
@@ -168,6 +169,20 @@ class ArchivalClassifyTest extends TestCase {
 		$this->groupManager->method('isInGroup')->with($uid, 'archivaris')->willReturn($isArchivist);
 		$this->groupManager->method('isAdmin')->with($uid)->willReturn(false);
 	}
+
+	/**
+	 * A body without a classification key is refused; it does not remove the assignment.
+	 *
+	 * @return void
+	 */
+	public function testAMissingClassificationIsRefused(): void {
+		$this->signIn('els', true);
+		$this->params = ['reason' => 'besluit'];
+		$this->nominations->expects($this->never())->method($this->anything());
+		$this->objectMapper->expects($this->never())->method('update');
+
+		$this->assertSame(400, $this->controller->update('o-1')->getStatus());
+	}//end testAMissingClassificationIsRefused()
 
 	/**
 	 * A stored record of schema 5, found by the mapper.

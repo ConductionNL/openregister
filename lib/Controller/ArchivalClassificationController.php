@@ -86,7 +86,7 @@ class ArchivalClassificationController extends Controller {
 	 *
 	 * PUT /api/archival/objects/{id}/classification with `classification` (a
 	 * category, or null to remove an earlier assignment) and a required `reason`.
-	 * 400 without a reason, for an empty classification or one that is not text,
+	 * 400 without a reason, without a classification key, for an empty classification or one that is not text,
 	 * 401 when nobody is signed in, 403 for a caller who is neither archivist nor
 	 * administrator, 404 for an unknown record, 409 when the record is already
 	 * nominated or its schema declares no archiving, 422 for a category no
@@ -105,9 +105,10 @@ class ArchivalClassificationController extends Controller {
 			return $refusal;
 		}
 
+		$sent           = array_key_exists('classification', $this->request->getParams());
 		$classification = $this->request->getParam('classification');
 		$reason         = $this->textParam(name: 'reason');
-		if ($reason === '' || (is_string($classification) === true && trim($classification) === '')) {
+		if ($sent === false || $reason === '' || (is_string($classification) === true && trim($classification) === '')) {
 			return $this->answer(error: 'Setting a category is recorded, so a classification and a reason are required', status: Http::STATUS_BAD_REQUEST);
 		}
 
