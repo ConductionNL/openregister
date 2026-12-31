@@ -1887,14 +1887,35 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T02:47:51Z cb-5 run-end 41m reason:other: auto mode refused the FIXED review post on openregister#22702, claim released stories:ConductionNL/.github#1423,ConductionNL/design-system#1643,ConductionNL/design-system#1642,ConductionNL/integriq#5608
 2026-12-31T02:45:18Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:19:12Z cb-2 end ConductionNL/pipelinq#6562 progress comment: test merged, pin fix workspace-demo#455 approved and waiting for merge round
+- 2026-12-31T03:19:12Z cb-2 run-end 37m reason:other: review queue emptied (7 reviews approved: stackiq#3700, hermiq#3172, hermiq#3173, dossiq#11121, portaliq#6003-6005), remaining PRs claimed by siblings, no story started stories:ConductionNL/pipelinq#6562
 2026-12-31T02:52:01Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T03:18:56Z cb-3 end ConductionNL/design-system#1637 op-twin.js grep hits 53 to 15, branch pushed (47e8333); reviewed thematiq#4452, #4460, learniq#4452, decidiq#3637, launchpad#5329; pipelinq#6562 waits on workspace-demo#455 merge
-- 2026-12-31T03:18:56Z cb-3 run-end 30m reason:other: end of session budget after 5 reviews and one story slice stories:ConductionNL/design-system#1637,ConductionNL/pipelinq#6562
 2026-12-31T02:59:28Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:26:13Z cb-4 end ConductionNL/integriq#5159 checked directory-sync and integration-leaves scenarios, none provable by a unit test, findings commented; reviewed decidiq#3634, decidiq#3633, keepiq#3177, thematiq#4462 (all APPROVE)
+- 2026-12-31T03:26:13Z cb-4 run-end 26m reason:other: review queue emptied, no free story slice was buildable (scenarios checked were not built in code) stories:ConductionNL/integriq#5159
 2026-12-31T03:05:11Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:37:24Z cb-5 end ConductionNL/integriq#5159 three coverage slices (PRs 6112, 6113, 6115); 7 reviews posted (portaliq#6012, thematiq#4459/4458/4460, keepiq#3177, hermiq#3180/3181, learniq#4455/4456, openregister#22909)
+- 2026-12-31T03:37:24Z cb-5 run-end 34m reason:other: queue and slices worked until the time I judged used; remaining flow-orchestration scenarios need a Playwright stack stories:ConductionNL/integriq#5159,ConductionNL/pipelinq#6562
+2026-12-31T03:35:57Z cb-3 end ConductionNL/design-system#1637 acceptance grep empty, runtime output rebuilt, full board build pending, no PR yet (204fa10)
+- 2026-12-31T03:35:57Z cb-3 run-end 45m reason:other: time used (5 reviews, 1 story slice) stories:ConductionNL/design-system#1637,ConductionNL/pipelinq#6562
 2026-12-31T03:13:42Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T03:21:52Z cb-7 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:02:04Z cb-7 end ConductionNL/integriq#5159 three coverage slices as PRs #6114 #6116 #6119; reviews approved thematiq#4477 learniq#4457; dossiq#11019 moved to in-review; opened integriq#6118
+- 2026-12-31T04:02:04Z cb-7 run-end 40m reason:other: 45-minute budget nearly used; started a review of thematiq#4487 (4,000 lines) and gave it back stories:ConductionNL/integriq#5159,ConductionNL/dossiq#11019
+- 2026-12-31T03:27:01Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:13:42Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T03:41:27Z cb-5 run-end 37m reason:other: review queue empty and no further slice buildable without a Playwright stack stories:ConductionNL/integriq#5159 (PR 6117 added after the earlier run-end line)
+2026-12-31T03:39:23Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T04:02:04Z cb-1 end ConductionNL/shillinq#5111 six coverage slices as PRs 5272-5277 into feature/test-coverage; reviewed openregister#22912 (approve)
+- 2026-12-31T04:02:04Z cb-1 run-end 28m reason:other: review queue listing timed out twice, story pipelinq#6562 waits on workspace-demo#455 merge, portaliq#5229 released (signed-in render impossible in sandbox); coverage slices done stories:ConductionNL/shillinq#5111,ConductionNL/pipelinq#6562
+2026-12-31T03:52:06Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T03:58:29Z cb-8 end ConductionNL/portaliq#5229 first signed-in renders at 1440/390 posted; team page answers 403 for a client admin without an organisation, next run links a pipelinq contact. Reviews: thematiq#4470 #4473 #4472 approve, #4475 changes (wrong base), shillinq#5271, pipelinq#6713, openregister#22912 #22913 approve
+- 2026-12-31T03:58:29Z cb-8 run-end 31m reason:other: 45 minutes used stories:ConductionNL/portaliq#5229
+2026-12-31T04:01:15Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
