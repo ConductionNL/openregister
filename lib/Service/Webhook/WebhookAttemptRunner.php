@@ -62,12 +62,24 @@ class WebhookAttemptRunner {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function run(WebhookDeliveryAttempt $attempt, Closure $send): bool {
-		$key     = $this->breaker->key(webhook: $attempt->webhook);
-		$refusal = $this->breaker->refusal(key: $key);
+		$refusal = $this->breaker->refusal(key: $this->breaker->key(webhook: $attempt->webhook));
 		if ($refusal !== null) {
 			return $this->breaker->defer(delivery: $attempt, refusal: $refusal);
 		}
 
+		return $this->sent(attempt: $attempt, send: $send);
+	}//end run()
+
+	/**
+	 * Send the attempt, count the outcome against the receiver's breaker and record it.
+	 *
+	 * @param WebhookDeliveryAttempt $attempt The webhook and the log entry of this attempt.
+	 * @param Closure                $send    (): array{status_code: int, body: string}, performs the request.
+	 *
+	 * @return bool Success status
+	 */
+	private function sent(WebhookDeliveryAttempt $attempt, Closure $send): bool {
+		$key = $this->breaker->key(webhook: $attempt->webhook);
 		try {
 			$response = $send();
 			$this->breaker->count(key: $key, statusCode: (int) $response['status_code']);
@@ -80,5 +92,5 @@ class WebhookAttemptRunner {
 		} catch (\Exception $e) {
 			return $this->recorder->recordUnexpectedFailure(delivery: $attempt, exception: $e);
 		}
-	}//end run()
+	}//end sent()
 }//end class

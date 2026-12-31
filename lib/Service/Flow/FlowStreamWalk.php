@@ -102,7 +102,7 @@ class FlowStreamWalk {
 		private readonly FlowStreamWalkParts $parts,
 		private readonly FlowStreamWalkLimits $limits,
 	) {
-		$this->entries = new FlowStreamEntries(runUuid: (string)$run->getUuid());
+		$this->entries = new FlowStreamEntries(runUuid: (string)$run->getUuid(), owner: $limits->owner);
 		$this->visits  = new FlowStreamVisits(onlyStream: $limits->onlyStream);
 	}//end __construct()
 
@@ -423,7 +423,7 @@ class FlowStreamWalk {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function park(FlowStreamHalt $halt, ?DateTime $resumeAt): void {
-		$closure = $this->entries->closure(entries: $this->streams, halt: $halt, owner: $this->limits->owner, status: FlowRun::STATUS_SUSPENDED);
+		$closure = $this->entries->closure(entries: $this->streams, halt: $halt->ending(status: FlowRun::STATUS_SUSPENDED));
 		$this->parts->commit->closeStream(run: $this->run, closure: $closure->wakingAt(resumeAt: $resumeAt));
 		$id = $halt->streamId;
 		$this->visits->park(id: $id);
@@ -443,7 +443,7 @@ class FlowStreamWalk {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	public function endStream(FlowStreamHalt $halt, string $status): void {
-		$closure = $this->entries->closure(entries: $this->streams, halt: $halt, owner: $this->limits->owner, status: $status);
+		$closure = $this->entries->closure(entries: $this->streams, halt: $halt->ending(status: $status));
 		$this->parts->commit->closeStream(run: $this->run, closure: $closure);
 		unset($this->streams[$halt->streamId]);
 	}//end endStream()

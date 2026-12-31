@@ -27,7 +27,7 @@ final class FlowStreamEntriesClosureTest extends TestCase {
 		$entries = ['s1' => ['path' => '0.1', 'parent' => 's0', 'place' => 'review']];
 		$halt    = (new FlowStreamHalt(streamId: 's1', claimed: ['review'], enabled: true))->because(reason: 'step failed');
 
-		$closure = (new FlowStreamEntries(runUuid: 'r1'))->closure(entries: $entries, halt: $halt, owner: 'pass-7', status: FlowRun::STATUS_FAILED);
+		$closure = (new FlowStreamEntries(runUuid: 'r1', owner: 'pass-7'))->closure(entries: $entries, halt: $halt->ending(status: FlowRun::STATUS_FAILED));
 
 		self::assertSame(expected: 's1', actual: $closure->stream->streamId);
 		self::assertSame(expected: '0.1', actual: $closure->stream->path);
@@ -43,7 +43,7 @@ final class FlowStreamEntriesClosureTest extends TestCase {
 	public function testAStreamTheEntriesDoNotHoldClosesOnTheRootPathWithoutAReason(): void {
 		$halt = new FlowStreamHalt(streamId: 'gone', claimed: [], enabled: false);
 
-		$closure = (new FlowStreamEntries(runUuid: 'r1'))->closure(entries: [], halt: $halt, owner: 'pass-1', status: FlowRun::STATUS_SUSPENDED);
+		$closure = (new FlowStreamEntries(runUuid: 'r1', owner: 'pass-1'))->closure(entries: [], halt: $halt);
 
 		self::assertSame(expected: FlowStream::ROOT_PATH, actual: $closure->stream->path);
 		self::assertNull(actual: $closure->stream->place);

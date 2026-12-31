@@ -41,7 +41,7 @@ use OCP\IUserSession;
 class ShippedConflictService implements ShippedConflictServiceInterface {
 
 	/**
-	 * Moves the baseline to an accepted shipped part and drops the conflict from the pending list.
+	 * Moves the baseline to an accepted shipped part.
 	 *
 	 * @var ShippedConflictSettlement
 	 */
@@ -112,12 +112,7 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 
 		$leaf = new LeafReset(segments: explode(DescriptorParts::SEPARATOR, $path), to: ($conflict['shipped'] ?? null));
 		$from = $this->applyLeaf(entity: $entity, leaf: $leaf);
-		$this->settlement->settle(
-			slug: $outcome['schema'],
-			record: (array) $record,
-			remaining: self::remainingConflicts(record: (array) $record, path: $path),
-			leaf: $leaf
-		);
+		$this->settle(pending: new PendingConflictRecord(slug: $outcome['schema'], record: (array)$record), leaf: $leaf);
 		$this->trail->recordAcceptedConflict(slug: $outcome['schema'], accepted: new PartReset(path: $path, from: $from, to: $leaf->to));
 
 		return array_merge($outcome, ['applied' => true, 'from' => $from, 'to' => $leaf->to]);
@@ -166,6 +161,23 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 
 		return $from;
 	}//end applyLeaf()
+
+	/**
+	 * Move the baseline at the accepted path to the shipped definition and drop the conflict from the pending list.
+	 *
+	 * @param PendingConflictRecord $pending The schema slug and its pending conflicts record.
+	 * @param LeafReset             $leaf    The accepted path and shipped definition.
+	 *
+	 * @return void
+	 */
+	private function settle(PendingConflictRecord $pending, LeafReset $leaf): void {
+		$path = implode(DescriptorParts::SEPARATOR, $leaf->segments);
+		$this->settlement->moveBaseline(slug: $pending->slug, leaf: $leaf);
+		$this->baselines->recordConflicts(
+			slug: $pending->slug,
+			conflicts: $pending->keeping(remaining: self::remainingConflicts(record: $pending->record, path: $path))
+		);
+	}//end settle()
 
 	/**
 	 * The conflicts of a record other than the one at a path.
