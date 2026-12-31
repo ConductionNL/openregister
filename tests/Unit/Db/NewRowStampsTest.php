@@ -97,6 +97,6 @@ final class NewRowStampsTest extends TestCase {
 		$this->assertSame(expected: 'kept-uuid', actual: $row->getUuid());
 		$this->assertSame(expected: $created, actual: $row->getCreated());
 		$this->assertNotSame(expected: $stale, actual: $row->getUpdated());
-		$this->assertGreaterThan(expected: $stale, actual: $row->getUpdated());
+		$this->assertGreaterThan(minimum: $stale, actual: $row->getUpdated());
 	}//end testAnExistingUuidAndCreatedAreKeptAndUpdatedIsRenewed()
 }//end class

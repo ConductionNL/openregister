@@ -17,11 +17,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
 use OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite::class)]
 class MetricEntrySiteTest extends TestCase {
 
 	/**

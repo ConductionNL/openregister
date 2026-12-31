@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use LogicException;
 use OCA\OpenRegister\Exception\SchemaImportException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Exception\SchemaImportException
- */
+#[CoversClass(\OCA\OpenRegister\Exception\SchemaImportException::class)]
 final class SchemaImportExceptionTest extends TestCase {
 
 	/**

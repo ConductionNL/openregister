@@ -16,11 +16,10 @@ use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\AuditorOrAdminGate
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\AuditorOrAdminGate::class)]
 final class AuditorOrAdminGateTest extends TestCase {
 
 	public function testWithoutAUserTheGateAsksForAuthentication(): void {

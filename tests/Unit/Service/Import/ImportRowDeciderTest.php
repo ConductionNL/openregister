@@ -35,11 +35,11 @@ use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Import\ImportRowDecider
  * @uses   \OCA\OpenRegister\Service\Import\ImportRun
  * @uses   \OCA\OpenRegister\Service\Import\ImportDestination
  * @uses   \OCA\OpenRegister\Service\Import\ImportPreviewMatching
@@ -56,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\RegisterSchema
  * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\ImportRowDecider::class)]
 class ImportRowDeciderTest extends TestCase {
 
 	/**

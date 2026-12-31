@@ -31,15 +31,15 @@ final class FacetRunTest extends TestCase {
 
 		$elapsed = $run->elapsedMs();
 
-		$this->assertGreaterThanOrEqual(expected: 2500.0, actual: $elapsed);
-		$this->assertLessThan(expected: 2600.0, actual: $elapsed);
+		$this->assertGreaterThanOrEqual(minimum: 2500.0, actual: $elapsed);
+		$this->assertLessThan(maximum: 2600.0, actual: $elapsed);
 		$this->assertSame(expected: round($elapsed, 2), actual: $elapsed);
 	}
 
 	public function testARunThatStartedNowHasElapsedAlmostNothing(): void {
 		$run = new FacetRun(query: [], startTime: microtime(true));
 
-		$this->assertGreaterThanOrEqual(expected: 0.0, actual: $run->elapsedMs());
-		$this->assertLessThan(expected: 500.0, actual: $run->elapsedMs());
+		$this->assertGreaterThanOrEqual(minimum: 0.0, actual: $run->elapsedMs());
+		$this->assertLessThan(maximum: 500.0, actual: $run->elapsedMs());
 	}
 }

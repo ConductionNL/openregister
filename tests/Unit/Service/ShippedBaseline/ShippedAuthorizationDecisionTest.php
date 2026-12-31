@@ -17,12 +17,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision
- */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision::class)]
 final class ShippedAuthorizationDecisionTest extends TestCase {
 
 	public function testOutsideARunThereIsNoRouteAndNothingReplaced(): void {

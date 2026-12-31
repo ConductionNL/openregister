@@ -39,13 +39,14 @@ use OCA\OpenRegister\Service\Rbac\OwnershipTransferLink;
 use OCA\OpenRegister\Service\Rbac\PrincipalDirectory;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Rbac\OwnershipCascader
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectLookup
  * @uses   \OCA\OpenRegister\Service\Rbac\OwnedRecord
  * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipCascade
@@ -58,6 +59,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/object-ownership/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\OwnershipCascader::class)]
 class OwnershipCascaderTest extends TestCase {
 
 	/**
@@ -175,9 +177,8 @@ class OwnershipCascaderTest extends TestCase {
 	 * @param string|null $owner The parent's owner before the handover.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider parentsThatSeedNothing
 	 */
+	#[DataProvider('parentsThatSeedNothing')]
 	public function testAParentWithoutUuidOrOwnerSeedsNoCascade(?string $uuid, ?string $owner): void {
 		$this->magic->expects($this->never())->method('findByRelationUsingRelationsColumn');
 

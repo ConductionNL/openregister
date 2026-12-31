@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
 class LifecycleActionContextTest extends TestCase {
 
 	/**

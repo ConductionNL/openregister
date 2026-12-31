@@ -218,11 +218,11 @@ class FilesRegistrarTest extends TestCase
             EntryClosureCheckInterface::class,
             AudienceGroupCheckInterface::class,
         ] as $id) {
-            $wanted[$id] = $this->createMock(originalClassName: $id);
+            $wanted[$id] = $this->createMock(type: $id);
         }
 
         $asked = [];
-        $container = $this->createMock(originalClassName: ContainerInterface::class);
+        $container = $this->createMock(type: ContainerInterface::class);
         $container->method('get')->willReturnCallback(
             static function (string $id) use ($wanted, &$asked): object {
                 $asked[] = $id;

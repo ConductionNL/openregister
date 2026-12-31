@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords::class)]
 final class LifecycleActionWordsTest extends TestCase {
 	public function testTheLanguageComesFromTheFactory(): void {
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->expects($this->once())->method('findLanguage')->with('openregister')->willReturn('nl');
 
 		self::assertSame(expected: 'nl', actual: (new LifecycleActionWords(l10nFactory: $factory))->language());

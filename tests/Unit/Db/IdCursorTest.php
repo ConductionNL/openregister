@@ -26,13 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\IdCursor;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An id cursor reads the rows after the last id it has seen, with the id bound as an integer parameter.
- *
- * @covers \OCA\OpenRegister\Db\IdCursor
  */
+#[CoversClass(\OCA\OpenRegister\Db\IdCursor::class)]
 class IdCursorTest extends TestCase {
 
 	public function testItSelectsTheRowsAfterItsIdAsAnIntegerParameter(): void {

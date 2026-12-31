@@ -24,11 +24,11 @@ use OCA\OpenRegister\Service\Party\PartyMergeRules;
 use OCA\OpenRegister\Service\Party\PartyPropertyNames;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
 use OCA\OpenRegister\Service\PersonLinkRef;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Party\PartyMergeCarry
  * @uses   \OCA\OpenRegister\Service\Party\PartyAddressUnion
  * @uses   \OCA\OpenRegister\Service\Party\PartyDefinition
  * @uses   \OCA\OpenRegister\Service\Party\PartyMergeRules
@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\ContactLink
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyMergeCarry::class)]
 final class PartyMergeCarryTest extends TestCase {
 
 	/** @var ContactLinkMapperInterface&MockObject */

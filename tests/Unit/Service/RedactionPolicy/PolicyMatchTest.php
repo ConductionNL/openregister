@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyMatch;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRule;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\PolicyMatch
- */
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\PolicyMatch::class)]
 final class PolicyMatchTest extends TestCase {
 
 	/**
