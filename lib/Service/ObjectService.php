@@ -3961,23 +3961,36 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function restoreMaskedReveals(array $object, ?string $uuid, ?ObjectEntity $stored=null): array
     {
         $schema = $this->explicitRevealSchema();
-        if ($uuid === null || $schema === null) {
+        if ($schema === null) {
             return $object;
         }
 
-        $existing = $this->storedInContextOrNull(uuid: $uuid, stored: $stored);
+        $existing = $this->revealBaseline(uuid: $uuid, stored: $stored);
         if ($existing === null) {
             return $object;
         }
 
-        $write = new MaskedWrite(
-            schema: $schema,
-            incoming: $object,
-            stored: $existing->getObject()
-        );
+        $write = new MaskedWrite(schema: $schema, incoming: $object, stored: $existing->getObject());
 
         return ExplicitRevealRules::restoreMasked(write: $write);
     }//end restoreMaskedReveals()
+
+    /**
+     * The stored row a masked update is compared with, or null for a create.
+     *
+     * @param string|null       $uuid   The object's uuid, null on a create.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     *
+     * @return ObjectEntity|null The stored row.
+     */
+    private function revealBaseline(?string $uuid, ?ObjectEntity $stored): ?ObjectEntity
+    {
+        if ($uuid === null) {
+            return null;
+        }
+
+        return $this->storedInContextOrNull(uuid: $uuid, stored: $stored);
+    }//end revealBaseline()
 
     /**
      * The current schema when it has explicit-reveal properties, else null.
