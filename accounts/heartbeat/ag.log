@@ -1175,3 +1175,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T00:34:36Z ag-2 end ConductionNL/portaliq#5264 analysed the Alles count, no code, claim released
 2026-12-31T00:34:36Z ag-2 run-end 28m reason:remaining ready stories need repos outside this session's GitHub scope or a sandbox stack stories:ConductionNL/openregister#21505,ConductionNL/pipelinq#5660,ConductionNL/portaliq#5264
 2026-12-31T00:38:20Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:43:22Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T01:24:30Z ag-4 end ConductionNL/openregister#22279 PR #22859 index report test and a link for database-backed search; more PRs #22862 #22866 #22867 #22869 #22870 #22871 #22872 into feature/test-coverage
+- 2026-12-31T01:24:30Z ag-4 end ConductionNL/portaliq#5264 progress comment, claim kept (needs a stack render with thematiq and an open invoice)
+- 2026-12-31T01:24:30Z ag-4 end ConductionNL/openregister#22861 new draft story: the synonym expansion response says when a group was capped
+- 2026-12-31T01:24:30Z ag-4 run-end 42m reason:other: used the time, 8 reviews approved (integriq#6075 #6078, openregister#22854 #22868 #22875, versioniq#1574, design-system#1647) and 8 coverage PRs opened stories:ConductionNL/openregister#22270,ConductionNL/openregister#22274,ConductionNL/openregister#22275,ConductionNL/openregister#22276,ConductionNL/openregister#22277,ConductionNL/openregister#22278,ConductionNL/openregister#22279,ConductionNL/portaliq#5264
