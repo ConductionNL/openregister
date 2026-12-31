@@ -30,6 +30,7 @@ All CRUD SHALL route through `ExternalIntegrationRouter`. Auth MAY be Basic or O
 - **WHEN** the provider issues a `GET /pages` call
 - **THEN** `ExternalIntegrationRouter` MUST dispatch through the `xwiki` source
 - **AND** the request MUST carry the configured Basic-auth header
+- @e2e exclude covered in part by tests/Unit/Service/Integration/Providers/XwikiProviderRoutedThroughSourceTest.php::testAListCallIsDispatchedAsAGetThroughTheXwikiSource (phpunit): the real router reads the `xwiki` source the provider declares and sends the list as a GET call to it. Not asserted here: the Basic-auth header, which OpenConnector adds from the source configuration
 
 ### Requirement: Flexible Link Input
 
