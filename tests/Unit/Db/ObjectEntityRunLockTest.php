@@ -39,15 +39,15 @@ use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\EmptyJsonHydration
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\HydrationKey
- * @uses \OCA\OpenRegister\Exception\LockedException
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmptyJsonHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
 final class ObjectEntityRunLockTest extends TestCase {
 
 	private const RUN_A = 'run-aaaaaaaa-0000-0000-0000-000000000001';

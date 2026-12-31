@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * its progress and outcome like any other bulk job, and a cancel asked there
  * stops the import at its next flush.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class ImportJobTracker {
 
@@ -86,7 +86,7 @@ class ImportJobTracker {
 	 *
 	 * @return array<string, mixed> The running job.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function open(ImportPreview $preview, bool $commit): array {
 		$action = self::ACTION_PREVIEW;
@@ -94,29 +94,50 @@ class ImportJobTracker {
 			$action = self::ACTION_COMMIT;
 		}
 
-		$job = $this->records->open(
-			[
-				'action'        => $action,
-				'parameters'    => ['policy' => $preview->getPolicy(), 'matchKey' => $preview->getMatchKey()],
-				'selectionType' => RunRecordsInterface::SELECTION_FILE_ROWS,
-				'selection'     => [
-					'preview'    => $preview->getUuid(),
-					'sourceName' => $preview->getSourceName(),
-					'sourceHash' => $preview->getSourceHash(),
-				],
-				'registerId'    => $preview->getRegisterId(),
-				'schemaId'      => $preview->getSchemaId(),
-				'state'         => RunRecordsInterface::STATE_RUNNING,
-				'total'         => $preview->getTotal(),
-				'startedBy'     => $preview->getCreatedBy(),
-			]
-		);
+		$job = $this->records->open(self::jobFields(preview: $preview, action: $action));
 
 		$this->jobId  = (int)$job['id'];
 		$this->commit = $commit;
 
 		return $job;
 	}//end open()
+
+	/**
+	 * The fields of a new bulk job for a phase of the preview.
+	 *
+	 * @param ImportPreview $preview The preview about to run a phase.
+	 * @param string        $action  The phase: preview or commit.
+	 *
+	 * @return array<string, mixed> The job fields.
+	 */
+	private static function jobFields(ImportPreview $preview, string $action): array {
+		return [
+			'action'        => $action,
+			'parameters'    => ['policy' => $preview->getPolicy(), 'matchKey' => $preview->getMatchKey()],
+			'selectionType' => RunRecordsInterface::SELECTION_FILE_ROWS,
+			'selection'     => self::selectionOf(preview: $preview),
+			'registerId'    => $preview->getRegisterId(),
+			'schemaId'      => $preview->getSchemaId(),
+			'state'         => RunRecordsInterface::STATE_RUNNING,
+			'total'         => $preview->getTotal(),
+			'startedBy'     => $preview->getCreatedBy(),
+		];
+	}//end jobFields()
+
+	/**
+	 * The job's selection: the preview and the source it reads.
+	 *
+	 * @param ImportPreview $preview The preview.
+	 *
+	 * @return array<string, mixed> The selection.
+	 */
+	private static function selectionOf(ImportPreview $preview): array {
+		return [
+			'preview'    => $preview->getUuid(),
+			'sourceName' => $preview->getSourceName(),
+			'sourceHash' => $preview->getSourceHash(),
+		];
+	}//end selectionOf()
 
 	/**
 	 * Copy the preview's counters onto the tracked job.
@@ -131,7 +152,7 @@ class ImportJobTracker {
 	 *
 	 * @throws ImportCancelledException When the job was asked to stop.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function progress(ImportPreview $preview): void {
 		if ($this->jobId === null) {
@@ -153,7 +174,7 @@ class ImportJobTracker {
 	 *
 	 * @return array<string, mixed>|null The closed job, or null when no phase was tracked.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function close(ImportPreview $preview, ?Throwable $failure=null): ?array {
 		if ($this->jobId === null) {
@@ -165,15 +186,27 @@ class ImportJobTracker {
 		$this->jobId = null;
 
 		$fields['state']  = self::closingState(failure: $failure);
-		$fields['report'] = [
+		$fields['report'] = self::closingReport(preview: $preview, failure: $failure);
+
+		return $this->records->save($jobId, $fields);
+	}//end close()
+
+	/**
+	 * The report a phase leaves on the job: the preview, its state, the error and its report.
+	 *
+	 * @param ImportPreview  $preview The preview after the phase.
+	 * @param Throwable|null $failure Why the phase stopped, or null.
+	 *
+	 * @return array<string, mixed> The report.
+	 */
+	private static function closingReport(ImportPreview $preview, ?Throwable $failure): array {
+		return [
 			'preview' => $preview->getUuid(),
 			'state'   => $preview->getState(),
 			'error'   => $failure?->getMessage(),
 			'report'  => $preview->getReport(),
 		];
-
-		return $this->records->save($jobId, $fields);
-	}//end close()
+	}//end closingReport()
 
 	/**
 	 * The state a phase ends the job in.
@@ -212,11 +245,7 @@ class ImportJobTracker {
 		];
 
 		if ($this->commit === true) {
-			return $counts + [
-				'applied'   => $preview->getApplied(),
-				'failed'    => $preview->getFailed(),
-				'processed' => $preview->getApplied() + $preview->getFailed() + $preview->getToSkip() + $preview->getToRefuse(),
-			];
+			return $counts + self::writtenCounts(preview: $preview);
 		}
 
 		return $counts + [
@@ -224,4 +253,19 @@ class ImportJobTracker {
 			'processed' => $preview->getProcessed(),
 		];
 	}//end counts()
+
+	/**
+	 * The writing phase's counters: applied and failed are the writes.
+	 *
+	 * @param ImportPreview $preview The preview.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function writtenCounts(ImportPreview $preview): array {
+		return [
+			'applied'   => $preview->getApplied(),
+			'failed'    => $preview->getFailed(),
+			'processed' => $preview->getApplied() + $preview->getFailed() + $preview->getToSkip() + $preview->getToRefuse(),
+		];
+	}//end writtenCounts()
 }//end class

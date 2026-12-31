@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -30,22 +31,22 @@ use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 class MagicMapperDeleteBySchemaGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -127,9 +128,7 @@ class MagicMapperDeleteBySchemaGoldenTest extends TestCase {
 		$reflection = new ReflectionClass(MagicMapper::class);
 		$mapper = $reflection->newInstanceWithoutConstructor();
 		foreach (['db' => $db, 'logger' => $logger, 'userSession' => $session, 'tableHandler' => $tables] as $prop => $value) {
-			$property = $reflection->getProperty($prop);
-			$property->setAccessible(true);
-			$property->setValue($mapper, $value);
+			MagicMapperFields::set($prop, $mapper, $value);
 		}
 
 		return $mapper;

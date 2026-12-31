@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\SchemaMapper\PropertyMerge;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A child schema's properties laid over its parent's.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\PropertyMerge
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyMerge::class)]
 final class PropertyMergeTest extends TestCase {
 	/**
 	 * Child keys win, parent-only properties stay, and a property's nested properties and items merge one level deep.

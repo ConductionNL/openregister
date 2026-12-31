@@ -126,6 +126,17 @@ class SealAuditBacklogJob extends TimedJob {
 			return;
 		}
 
+		$this->report(result: $result);
+	}//end drainAndReport()
+
+	/**
+	 * Log what one drain sealed, where it stopped and how much lies before the chain.
+	 *
+	 * @param array{rowsSealed: int, windowsProcessed: int, stoppedBy: string, unsealedBehindChain: int} $result The drain's result.
+	 *
+	 * @return void
+	 */
+	private function report(array $result): void {
 		$this->logger->info(
 			message: sprintf(
 				'[SealAuditBacklogJob] Sealed %d audit row(s) in %d window(s); stopped: %s; '
@@ -137,5 +148,5 @@ class SealAuditBacklogJob extends TimedJob {
 			),
 			context: ['file' => __FILE__, 'line' => __LINE__, 'app' => 'openregister']
 		);
-	}//end drainAndReport()
+	}//end report()
 }//end class

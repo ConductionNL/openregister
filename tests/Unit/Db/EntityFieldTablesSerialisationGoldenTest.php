@@ -24,17 +24,18 @@ use OCA\OpenRegister\Db\EndpointLog;
 use OCA\OpenRegister\Db\ExportProfile;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden field types and serialisation.
- *
- * @covers \OCA\OpenRegister\Files\Db\Chunk
- * @covers \OCA\OpenRegister\Db\ExportProfile
- * @covers \OCA\OpenRegister\Db\EndpointLog
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ExportProfile::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EndpointLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class EntityFieldTablesSerialisationGoldenTest extends TestCase {
 
 	/**

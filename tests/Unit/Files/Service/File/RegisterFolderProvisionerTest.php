@@ -26,16 +26,16 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Files\Service\File\RegisterFolderProvisioner;
 use OCA\OpenRegister\Service\FileService;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\RegisterFolderProvisioner
- * @uses \OCA\OpenRegister\Db\Register
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\RegisterFolderProvisioner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 class RegisterFolderProvisionerTest extends TestCase {
 
 	/**

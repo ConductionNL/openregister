@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ interface OrganisationHaltServiceInterface {
 	 *
 	 * @throws InvalidArgumentException Without an actor, organisation, app or reason, or when one is already engaged.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function engage(HaltRequest $request): array;
 
@@ -57,7 +57,7 @@ interface OrganisationHaltServiceInterface {
 	 *
 	 * @throws InvalidArgumentException Without an actor.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function release(string $id): bool;
 
@@ -68,7 +68,7 @@ interface OrganisationHaltServiceInterface {
 	 *
 	 * @return array<int, array<string, string>> The halts.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function list(?string $organisation=null): array;
 }//end interface

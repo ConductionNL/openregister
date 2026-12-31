@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
  * one that isolates item failures ({@see FlowItemsFailed}) fails only for
  * the items it names, and its succeeded items keep going untagged.
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowErrorBranch {
 	/**
@@ -59,7 +59,7 @@ final class FlowErrorBranch {
 	 *
 	 * @return array{items: list<mixed>, failed: int} The items, and how many of them took the error output.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function itemsAfter(array $itemsIn, Throwable $error): array {
 		if ($error instanceof FlowItemsFailed) {
@@ -86,27 +86,51 @@ final class FlowErrorBranch {
 	 * @return array<string, mixed> The item.
 	 */
 	private function failedItem(mixed $item, Throwable $error): array {
-		$member = [FlowItems::JSON => ['value' => $item]];
-		if (is_array($item) === true && array_key_exists(FlowItems::JSON, $item) === true) {
-			$member = $item;
-		} else if (is_array($item) === true) {
-			$member = [FlowItems::JSON => $item];
-		}
-
-		$json = $member[FlowItems::JSON];
+		$member = self::memberOf(item: $item);
+		$json   = $member[FlowItems::JSON];
 		if (is_array($json) === false) {
 			$json = ['value' => $json];
 		}
 
-		$json['error'] = [
-			'message' => $error->getMessage(),
-			'step'    => $this->step,
-			'attempt' => $this->attempt,
-			'at'      => $this->at->format(DATE_ATOM),
-		];
+		$json['error'] = $this->errorOf(error: $error);
 		$member[FlowItems::JSON]   = $json;
 		$member[FlowItems::OUTPUT] = FlowErrorPolicy::ERROR_EXIT;
 
 		return $member;
 	}//end failedItem()
+
+	/**
+	 * What an item on the error exit records about the failure.
+	 *
+	 * @param Throwable $error The failure.
+	 *
+	 * @return array{message: string, step: string, attempt: int, at: string} The error record.
+	 */
+	private function errorOf(Throwable $error): array {
+		return [
+			'message' => $error->getMessage(),
+			'step'    => $this->step,
+			'attempt' => $this->attempt,
+			'at'      => $this->at->format(DATE_ATOM),
+		];
+	}//end errorOf()
+
+	/**
+	 * An input as an item: an item stays, a bare array becomes its JSON, anything else its `value`.
+	 *
+	 * @param mixed $item The input.
+	 *
+	 * @return array<string, mixed> The item.
+	 */
+	private static function memberOf(mixed $item): array {
+		if (is_array($item) === false) {
+			return [FlowItems::JSON => ['value' => $item]];
+		}
+
+		if (array_key_exists(FlowItems::JSON, $item) === true) {
+			return $item;
+		}
+
+		return [FlowItems::JSON => $item];
+	}//end memberOf()
 }//end class

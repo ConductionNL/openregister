@@ -49,6 +49,7 @@ express a required-field precondition natively, as declarative config.
 #### Scenario: Finalise denial succeeds once the reference is recorded
 - **WHEN** a handler records a `regulatorReference` and then attempts `finaliseDenial`
 - **THEN** the transition MUST succeed and the case MUST reach the `refused` final state with the ground and reference persisted
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Gdpr\Lifecycle\DenialFinaliseGuardTest::testFinaliseAllowedWithRegulatorReference (the guard allows finalise once the reference is present) and phpunit:Settings\DsarRegisterJsonTest::testFinaliseDenialReachesRefusedBehindTheDenialGuard (the shipped lifecycle takes finaliseDenial from denial-drafted to the final refused state through that guard)
 
 #### Scenario: Drafting a denial does not require the reference
 - **WHEN** a handler runs `draftDenial` recording a `denialGround` but no `regulatorReference`

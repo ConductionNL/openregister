@@ -30,25 +30,26 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * A hidden sheet, row or column, a comment or a revision does not go out.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts
- * @covers \OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses \OCA\OpenRegister\Exception\SanitizationException
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SanitizationException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames::class)]
 class XlsxSanitizerTest extends TestCase {
 
 	private const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';

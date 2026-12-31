@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Merge;
  * @category Service
  * @package  OCA\OpenRegister\Service\Merge
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
  */
 final class RoundTripDates {
@@ -53,7 +53,7 @@ final class RoundTripDates {
 	 *
 	 * @return array<string, mixed> Payload with space-format dates converted to ISO.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normalise(array $data): array {

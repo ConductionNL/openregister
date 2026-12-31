@@ -22,7 +22,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A calendar placement reads the date value its trigger names, and FlowCalendarDue counts when it comes due.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class FlowCalendarPlacementTest extends TestCase {
 
@@ -70,6 +70,18 @@ class FlowCalendarPlacementTest extends TestCase {
 		$this->assertSame('2027-03-31', $moment->getDateValue());
 		$this->assertSame($due, $moment->getDueAt());
 	}//end testANewMomentCarriesThePlacement()
+
+	/**
+	 * The moment key names the placement's flow and trigger node, which the moment index looks it up by.
+	 *
+	 * @return void
+	 */
+	public function testTheMomentKeyIsTheFlowAndTheTriggerNode(): void {
+		$key = self::placement([], [])->momentKey();
+
+		$this->assertSame('flow-1', $key->flowUuid);
+		$this->assertSame('reminder', $key->nodeId);
+	}//end testTheMomentKeyIsTheFlowAndTheTriggerNode()
 
 	/**
 	 * No date value is never due, and a plain date with an offset is due that much earlier.

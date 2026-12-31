@@ -71,12 +71,7 @@ class Version1Date20260913190000 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->createTable(self::TABLE);
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
-		$table->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('schema', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('created', Types::DATETIME_MUTABLE, ['notnull' => true]);
+		$this->addColumns(table: $table);
 
 		$table->setPrimaryKey(['id']);
 		// One subscription per (user, object): watching twice is watching once.
@@ -88,4 +83,20 @@ class Version1Date20260913190000 extends TargetedMigrationStep {
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add the columns of the watchers table.
+	 *
+	 * @param mixed $table The new table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 *
+	 * @return void
+	 */
+	private function addColumns($table): void {
+		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
+		$table->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 64]);
+		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
+		$table->addColumn('register', Types::STRING, ['notnull' => false, 'length' => 64]);
+		$table->addColumn('schema', Types::STRING, ['notnull' => false, 'length' => 64]);
+		$table->addColumn('created', Types::DATETIME_MUTABLE, ['notnull' => true]);
+	}//end addColumns()
 }//end class

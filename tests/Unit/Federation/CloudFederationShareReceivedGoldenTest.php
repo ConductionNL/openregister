@@ -25,16 +25,17 @@ use OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCP\Federation\Exceptions\ProviderCouldNotAddShareException;
 use OCP\Federation\ICloudFederationShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden recording of inbound federated shares.
- *
- * @covers \OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider
- * @uses \OCA\OpenRegister\Db\FederatedShare
  */
+#[CoversClass(\OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CloudFederationShareReceivedGoldenTest extends TestCase {
 

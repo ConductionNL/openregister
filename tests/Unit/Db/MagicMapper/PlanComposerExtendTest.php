@@ -35,16 +35,26 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
 use OCA\OpenRegister\Db\MagicMapper\PlanComposer;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The scan compiles to a derived table that keeps tenant A only, as ScanCompiler does with the
  * organisation boundary. A computed column must not bring in a row of tenant B.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanComposer
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanExtend
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanUnion
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanComposer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanExtend::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanUnion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\CompiledScan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Binding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Extend::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Filter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Project::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Scan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanTable::class)]
 class PlanComposerExtendTest extends TestCase {
 
 	/**

@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Exception\TokenRateLimitExceededException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsumerTokenGrantBinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
 use OCP\ICacheFactory;
 
@@ -45,7 +46,7 @@ use OCP\ICacheFactory;
  *
  * @spec openspec/specs/auth-system/spec.md
  */
-class TokenGrantSource implements CurrentTokenGrantInterface {
+class TokenGrantSource implements CurrentTokenGrantInterface, ConsumerTokenGrantBinderInterface {
 
 	/**
 	 * The grant in force, when one is.
@@ -76,6 +77,26 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 	}//end bind()
 
 	/**
+	 * Bind a Consumer's grant and count it against its own rate limit.
+	 *
+	 * @param array<string, mixed>|null $storedAuthorization The Consumer's configuration.
+	 * @param string                    $tokenId             Which Consumer this is.
+	 * @param ICacheFactory|null        $cacheFactory        Distributed cache, null to skip the rate limit.
+	 * @param int                       $now                 Current Unix time.
+	 *
+	 * @return void
+	 *
+	 * @throws TokenRateLimitExceededException When the grant's rate limit is spent.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
+	 */
+	#[\Override]
+	public function bindConsumerGrant(?array $storedAuthorization, string $tokenId, ?ICacheFactory $cacheFactory, int $now): void {
+		$grant = $this->bindFromConsumer(storedAuthorization: $storedAuthorization, tokenId: $tokenId);
+		$this->refuseOverGrantLimit(grant: $grant, cacheFactory: $cacheFactory, now: $now);
+	}//end bindConsumerGrant()
+
+	/**
 	 * Bind from a Consumer's stored authorization configuration.
 	 *
 	 * @param array<string, mixed>|null $storedAuthorization The Consumer's configuration.
@@ -91,7 +112,7 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 			$stored = ($storedAuthorization[TokenGrant::KEY] ?? null);
 		}
 
-		$grant = TokenGrant::fromStored(stored: $stored, tokenId: $tokenId);
+		$grant = StoredTokenGrant::read(stored: $stored, tokenId: $tokenId);
 		$this->bind(grant: $grant);
 
 		return $grant;
@@ -143,13 +164,13 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
 	 */
-	public function refuseOverGrantLimit(?TokenGrant $grant, ?ICacheFactory $cacheFactory, int $now): void {
+	public function refuseOverGrantLimit(TokenGrant|null $grant, ICacheFactory|null $cacheFactory, int $now): void {
 		if ($grant === null || $grant->rateLimit === null || $cacheFactory === null) {
 			return;
 		}
 
 		$outcome = (new TokenGrantRateLimiter(cacheFactory: $cacheFactory))->consume(grant: $grant, now: $now);
-		if ($outcome === null || $outcome['allowed'] === true) {
+		if (self::isOverLimit(outcome: $outcome) === false) {
 			return;
 		}
 
@@ -159,6 +180,21 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 			retryAfter: ($outcome['resetAt'] - $now)
 		);
 	}//end refuseOverGrantLimit()
+
+	/**
+	 * Whether a counted call is over its grant's limit.
+	 *
+	 * @param array{allowed: bool, limit: int, remaining: int, resetAt: int}|null $outcome The count, or null when nothing was counted.
+	 *
+	 * @return bool True when the call was counted and is not allowed.
+	 *
+	 * @psalm-assert-if-true array{allowed: bool, limit: int, remaining: int, resetAt: int} $outcome
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
+	 */
+	private static function isOverLimit(array|null $outcome): bool {
+		return $outcome !== null && $outcome['allowed'] === false;
+	}//end isOverLimit()
 
 	/**
 	 * Whether a machine principal was bound for this request.

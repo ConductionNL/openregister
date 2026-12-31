@@ -12,7 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Oas\OasRbacAnnotator;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\AggregateVisibility;
 use PHPUnit\Framework\TestCase;
 

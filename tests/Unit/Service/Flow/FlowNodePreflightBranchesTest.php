@@ -32,21 +32,21 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowTriggerNode;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
- * @uses   \OCA\OpenRegister\Service\Flow\FlowPreflightStep
- * @uses   \OCA\OpenRegister\Service\Flow\FlowConnectivity
- * @uses   \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPreflightStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowConnectivity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEdgeConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepConditionReader::class)]
 class FlowNodePreflightBranchesTest extends TestCase {
 	use FiltersFlowLevelFindings;
 

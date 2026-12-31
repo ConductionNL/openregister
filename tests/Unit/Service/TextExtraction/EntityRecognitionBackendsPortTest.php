@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use PHPUnit\Framework\TestCase;
@@ -44,7 +44,7 @@ class EntityRecognitionBackendsPortTest extends TestCase {
 
 		$reader = $this->createMock(FileSettingsReaderInterface::class);
 		$reader->method('getOpenAnonymiserPassword')->willReturn('secret');
-		$backends = new EntityRecognitionBackends(settingsService: $reader, anonymiser: $this->createMock(AnonymiserRequestInterface::class));
+		$backends = new EntityRecognitionBackends(settingsService: $reader, anonymiser: $this->createMock(AnonymisationInterface::class));
 
 		$this->assertSame('secret', $backends->settingsService->getOpenAnonymiserPassword());
 	}//end testTheSettingsServiceStillFits()

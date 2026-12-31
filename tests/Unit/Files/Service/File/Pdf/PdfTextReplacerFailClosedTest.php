@@ -32,22 +32,23 @@ use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
- * @uses \OCA\OpenRegister\Exception\PdfAnonymisationException
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\PdfAnonymisationException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\StructurePreservation::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
 class PdfTextReplacerFailClosedTest extends TestCase {
 
 	/**

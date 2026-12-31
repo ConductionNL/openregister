@@ -266,7 +266,10 @@ class PersonalTokenGrantsEditorTest extends TestCase {
 			->willReturn($object);
 		$this->schemas->expects($this->once())->method('find')->with('12')->willReturn($schema);
 		$this->preview->expects($this->once())->method('preview')
-			->with($this->callback(fn (TokenGrant $grant): bool => $grant->verbs === ['read']), $schema, $object)
+			->with(
+				$this->callback(fn (TokenGrant $grant): bool => $grant->verbs === ['read']),
+				$this->callback(fn (array $on): bool => $on['schema'] === $schema && $on['object'] === $object)
+			)
 			->willReturn($answer);
 
 		$response = $this->controller('alice', ['grant' => self::validGrant(), 'register' => 'zaken', 'schema' => 'case', 'object' => 'abc'])->preview();

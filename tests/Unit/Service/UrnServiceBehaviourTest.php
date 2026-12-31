@@ -37,20 +37,23 @@ use OCA\OpenRegister\Service\UrnService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\UrnService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\UrnService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnCatalogLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnInstanceSlug::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnMoveTrail::class)]
 class UrnServiceBehaviourTest extends TestCase {
 
 	private const UUID = '1c1c970f-d50c-4943-8128-78999e240eec';
@@ -93,12 +96,17 @@ class UrnServiceBehaviourTest extends TestCase {
 	}
 
 	private function service(?IURLGenerator $urls = null, ?IAppConfig $config = null): UrnService {
+		$logger = $this->logger;
+		$urls   = $urls ?? $this->urls;
+
 		return new UrnService(
-			new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registers, schemas: $this->schemas, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
-			$urls ?? $this->urls,
-			$config ?? $this->config,
-			$this->logger,
-			$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapperInterface::class)
+			lookup: new \OCA\OpenRegister\Service\Urn\UrnCatalogLookup(
+				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registers, schemas: $this->schemas, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
+				logger: $logger
+			),
+			urlGenerator: $urls,
+			moves: new \OCA\OpenRegister\Service\Urn\UrnMoveTrail(trail: $this->createMock(\OCA\OpenRegister\Db\AuditTrailMapperInterface::class), logger: $logger),
+			instance: new \OCA\OpenRegister\Service\Urn\UrnInstanceSlug(appConfig: $config ?? $this->config, urlGenerator: $urls)
 		);
 	}
 
@@ -225,7 +233,7 @@ class UrnServiceBehaviourTest extends TestCase {
 	/**
 	 * The versioned API path OpenRegister now hands out resolves like the unversioned one.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	public function testUrnFromUrlAcceptsTheVersionedApiShape(): void {
 		$service = $this->service();

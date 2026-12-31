@@ -18,14 +18,11 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\ObjectVectorizer;
 use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\ObjectVectorizer
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\ObjectVectorizer::class)]
 class ObjectVectorizerTest extends TestCase {
 
 	private VectorizationServiceInterface&MockObject $vectorization;
@@ -49,7 +46,7 @@ class ObjectVectorizerTest extends TestCase {
 
 		$this->assertSame(
 			['processed' => 10, 'vectorized' => 8, 'failed' => 2, 'errors' => [['entity_id' => 7]]],
-			$this->vectorizer->vectorizeObjects([2], 10, 30)
+			$this->vectorizer->vectorizeObjects([2], ['batchSize' => 10, 'offset' => 30])
 		);
 	}
 
@@ -61,7 +58,7 @@ class ObjectVectorizerTest extends TestCase {
 
 		$this->assertSame(
 			['processed' => 0, 'vectorized' => 0, 'failed' => 0, 'errors' => []],
-			$this->vectorizer->vectorizeObjects(null, 0, -4)
+			$this->vectorizer->vectorizeObjects(null, ['batchSize' => 0, 'offset' => -4])
 		);
 	}
 

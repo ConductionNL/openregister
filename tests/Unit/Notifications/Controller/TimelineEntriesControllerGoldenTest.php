@@ -24,7 +24,9 @@ use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\TimelineEntriesControllerFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,18 +35,18 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 /**
  * Golden: status, body and collaborator call order of the per-object timeline routes,
  * for every allowed and refused path.
- *
- * @covers \OCA\OpenRegister\Notifications\Controller\TimelineEntriesController
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\ReadableObject
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\TimelineEntriesControllerServices
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\TimelineEntriesDomain
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\TimelineEntriesVisibility
- * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\EntryPin
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\TimelineEntriesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\ReadableObject::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\TimelineEntriesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\TimelineEntriesDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\TimelineEntriesVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\EntryPin::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelinePermissionException::class)]
 class TimelineEntriesControllerGoldenTest extends TestCase
 {
 

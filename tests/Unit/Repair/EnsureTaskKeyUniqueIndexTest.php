@@ -16,18 +16,20 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use Doctrine\DBAL\Schema\Schema;
 use OCA\OpenRegister\Repair\EnsureTaskKeyUniqueIndex;
+use OCA\OpenRegister\Repair\Support\RepairStore;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\ITable;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Repair\EnsureTaskKeyUniqueIndex
- */
+#[CoversClass(\OCA\OpenRegister\Repair\EnsureTaskKeyUniqueIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\RepairStore::class)]
 class EnsureTaskKeyUniqueIndexTest extends TestCase {
 
 	private IDBConnection&MockObject $db;
@@ -79,7 +81,7 @@ class EnsureTaskKeyUniqueIndexTest extends TestCase {
 			private array $seen;
 
 			public function __construct(IDBConnection $db, IAppConfig $appConfig, private readonly int $shared, private readonly ISchemaWrapper $wrapper, array &$calls) {
-				parent::__construct(db: $db, appConfig: $appConfig, logger: new NullLogger());
+				parent::__construct(store: new RepairStore(db: $db, config: $appConfig), logger: new NullLogger());
 				$this->seen = &$calls;
 			}
 

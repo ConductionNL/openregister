@@ -25,15 +25,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A value that names no identifier is dropped without a condition; when both keys are
  * given, the first lifted (`uuid`) wins and both leave the object-field filters.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift::class)]
 class IdentifierFilterLiftValueTest extends TestCase {
 
 	/**

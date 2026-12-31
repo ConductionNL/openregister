@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Geo;
 use OCA\OpenRegister\Search\Service\Geo\FeatureShape;
 use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder;
 use OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -31,11 +33,10 @@ use PHPUnit\Framework\TestCase;
  * Each case calls one public builder method and records its result plus any
  * PHP warnings raised. Compared with fixtures/geo-feature-collection-golden.json;
  * set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder
- * @uses \OCA\OpenRegister\Search\Service\Geo\FeatureShape
- * @uses \OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\FeatureShape::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest::class)]
 class GeoFeatureCollectionBuilderGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/geo-feature-collection-golden.json';
 

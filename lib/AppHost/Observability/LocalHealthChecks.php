@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
 /**
  * Routes the `database`, `filesystem`, `appEnabled` and `appConfig` checks.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class LocalHealthChecks {
 	/**
@@ -50,7 +50,7 @@ class LocalHealthChecks {
 	 *
 	 * @return array{0: bool, 1: string}|null [ok, generic failure message], or null for a type that is not local.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function run(string $appId, HealthCheckDescriptor $descriptor): ?array {
 		return match ($descriptor->type) {

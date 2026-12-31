@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  * Seeds one register and one schema (title, array `tags`), uploads the CSV
  * and reads the stored objects back. Everything is removed in afterAll.
  */
+
 import type { SeededTarget } from '../_fixtures.ts'
 
 import { expect, test } from '@playwright/test'

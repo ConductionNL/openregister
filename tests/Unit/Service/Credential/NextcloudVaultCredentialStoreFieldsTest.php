@@ -28,11 +28,10 @@ use OCA\OpenRegister\Service\Credential\CredentialFieldReader;
 use OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore;
 use OCP\IUserSession;
 use OCP\Security\ICredentialsManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class NextcloudVaultCredentialStoreFieldsTest extends TestCase {
 

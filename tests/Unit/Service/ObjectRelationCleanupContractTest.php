@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ObjectRelationCleanupService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -55,6 +55,6 @@ class ObjectRelationCleanupContractTest extends TestCase {
 
 		$this->assertSame('OCA\\OpenRegister\\Kernel\\Contracts\\Core', $contract->getNamespaceName());
 		$this->assertSame(['cleanup'], array_map(static fn ($method): string => $method->getName(), $contract->getMethods()));
-		$this->assertSame(ObjectRelationCleanupService::class, ContractBindings::BINDINGS[ObjectRelationCleanupServiceInterface::class] ?? null);
+		$this->assertSame(ObjectRelationCleanupService::class, IntegrationWiring::bindings()[ObjectRelationCleanupServiceInterface::class] ?? null);
 	}//end testTheContractIsACoreContractBoundToTheService()
 }//end class

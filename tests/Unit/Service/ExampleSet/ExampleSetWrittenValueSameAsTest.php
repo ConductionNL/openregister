@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProof::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace::class)]
 class ExampleSetWrittenValueSameAsTest extends TestCase {
 
 	/**

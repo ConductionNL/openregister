@@ -1,0 +1,27 @@
+{
+    "added_columns": {
+        "openregister_tasks": {
+            "required_mandate": [
+                "string",
+                {
+                    "notnull": false,
+                    "length": 128
+                }
+            ],
+            "mandate_evidence": [
+                "json",
+                {
+                    "notnull": false
+                }
+            ]
+        },
+        "openregister_task_audit": {
+            "mandate_evidence": [
+                "json",
+                {
+                    "notnull": false
+                }
+            ]
+        }
+    }
+}

@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
 final class OpenAnonymiserPasswordStoreTest extends TestCase {
 
 	/**
