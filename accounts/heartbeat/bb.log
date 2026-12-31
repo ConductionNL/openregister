@@ -3070,5 +3070,20 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T11:36:29Z bb-6 end ConductionNL/larpinq#1453 three coverage slices opened as PRs 1732, 1733, 1734 into feature/test-coverage
 - 2026-12-31T11:36:29Z bb-6 run-end 25m reason:other: auto mode refused review post on pipelinq#6746 twice (APPROVE, whole lockfile diff read), coverage queue otherwise covered stories:ConductionNL/larpinq#1453
 2026-12-31T11:26:04Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T12:06:49Z bb-7 end ConductionNL/openregister#23080 reviewed pipelinq#6747 openregister#23085 #23084 keepiq#3212 (approve), portaliq#6016 openregister#20893 (fixed), portaliq#5499 (changes, superseded by #5021); slice PRs openregister#23109 #23114 #23118
+- 2026-12-31T12:06:49Z bb-7 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#23080
 2026-12-31T11:33:26Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T12:11:00Z bb-8 end ConductionNL/openregister#23080 two slices up for review (#23112, #23116); reviews: shillinq#5372, integriq#6203, openregister#23093, openregister#23091, portaliq#6038 approved; openregister#23113 fix pushed (d67940ba) but review post refused, unclaimed
+- 2026-12-31T12:11:00Z bb-8 run-end 44m reason:other: run time used stories:ConductionNL/openregister#23080
 2026-12-31T11:44:45Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T12:08:37Z bb-1 end ConductionNL/portaliq#5264 PR #6039 counts filinq signing requests in Alles and Contracten; claim kept, render still open
+- 2026-12-31T12:08:37Z bb-1 run-end 48m reason:other: auto mode refused one review post (openregister#23111, claim released); stack render not feasible in time stories:ConductionNL/portaliq#5264
+2026-12-31T11:58:37Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T12:29:38Z bb-3 end ConductionNL/launchpad#4750 PR #5354 open; reviewed openregister#23113,#23123,#23122, launchpad#5352, design-system#1661 (approved), launchpad#5353 unclaimed after a refused post
+2026-12-31T12:29:38Z bb-3 run-end 39m reason:other: queue and assigned story worked, next slice not started stories:ConductionNL/launchpad#4750
+- 2026-12-31T12:08:13Z bb-7 note: ratchet red on main (modularity, lib/Service/Form, since e2907ea2); opened ConductionNL/openregister#23119 (kind:fix priority:1); commented #23109 #23114 #23118
+2026-12-31T12:12:33Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T12:28:47Z bb-5 end ConductionNL/hermiq#2604 slice remote-agents, PR #3248; reviewed openregister#23125 and keepiq#3213 (approved); versioniq#1207 checked, nothing left to build
+- 2026-12-31T12:28:47Z bb-5 run-end 50m reason:other: queue empty, one coverage slice built; learniq#3997 red waits on nextcloud-vue#3713 release stories:ConductionNL/hermiq#2604,ConductionNL/versioniq#1207
+2026-12-31T12:19:44Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T12:26:38Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
