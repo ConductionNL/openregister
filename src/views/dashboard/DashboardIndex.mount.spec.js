@@ -1,4 +1,4 @@
-/**
+/*!
  * DashboardIndex mounted as shipped, with its own setup bindings: what mounting
  * fetches, what the KPI cards and widgets show, and the refresh button.
  *
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import DashboardIndex from './DashboardIndex.vue'
 import {

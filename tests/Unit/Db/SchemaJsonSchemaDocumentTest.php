@@ -55,6 +55,13 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\DutchStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\FormattedProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\WebStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft06::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft07::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft201909::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft202012::class)]
 class SchemaJsonSchemaDocumentTest extends TestCase {
 
 	/**

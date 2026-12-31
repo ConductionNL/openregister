@@ -46,6 +46,7 @@ use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
 use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
 use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
 use OCA\OpenRegister\AppHost\Store\StoreInstallLedger;
+use OCA\OpenRegister\AppHost\Store\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
 use OCP\AppFramework\Http;
@@ -88,7 +89,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallChoice::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallChoice::class)]
 class GenericStoreControllerTest extends TestCase {
 	/** @var ManifestLoader&MockObject */
 	private $manifestLoader;
@@ -1052,7 +1053,7 @@ class GenericStoreControllerTest extends TestCase {
 		$this->storeService->method('resolve')->willReturn(['components' => []]);
 		$this->installer->expects($this->once())
 			->method('install')
-			->with($this->identicalTo($store), $this->equalTo(['components' => []]))
+			->with($this->callback(static fn (StoreInstallPlan $plan): bool => $plan->store === $store), $this->equalTo(['components' => []]))
 			->willReturn(['success' => true, 'components' => []]);
 
 		$response = $this->controller()->install(slug: 'vth');
@@ -1104,7 +1105,7 @@ class GenericStoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function testAFederatedInstallCarriesTheChosenTarget(): void {
 		$this->signIn(isAdmin: true);
@@ -1134,7 +1135,7 @@ class GenericStoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function testAnUndeclaredTargetIsRefused(): void {
 		$this->signIn(isAdmin: true);
@@ -1151,7 +1152,7 @@ class GenericStoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function testAMalformedTargetIsRefused(): void {
 		$this->signIn(isAdmin: true);
@@ -1180,7 +1181,7 @@ class GenericStoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	public function testSearchReportsWhereEachItemIsInstalled(): void {
 		$this->signIn();
@@ -1202,7 +1203,7 @@ class GenericStoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	public function testAWholeInstallIsRecordedWithItsTarget(): void {
 		$this->signIn(isAdmin: true);
@@ -1222,7 +1223,7 @@ class GenericStoreControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	public function testAPartialInstallIsNotRecorded(): void {
 		$this->signIn(isAdmin: true);

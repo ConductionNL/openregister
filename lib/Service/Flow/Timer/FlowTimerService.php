@@ -746,6 +746,29 @@ class FlowTimerService implements FlowTimerControlInterface {
 	}//end cancellation()
 
 	/**
+	 * Cancel one open timer with a recorded reason; a timer that is no longer open is left as it is.
+	 *
+	 * @param TimerDecision $decision The timer and why it is cancelled.
+	 * @param TimerChange   $change   The acting identity and the clock; its reason is used when the decision has none.
+	 *
+	 * @return bool True when the timer was open and is now cancelled.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
+	 */
+	public function cancelTimer(TimerDecision $decision, TimerChange $change): bool {
+		$timer = $this->storage->timers->findByUuid($decision->uuid);
+		if ($timer->isOpen() === false) {
+			return false;
+		}
+
+		$reason = ($decision->reason ?? $change->reason);
+		$cancellation = $this->cancellation(change: new TimerChange(reason: $reason, actor: $change->actor, now: $change->now));
+		$this->cancelAll(timers: [$timer], cancellation: $cancellation);
+
+		return true;
+	}//end cancelTimer()
+
+	/**
 	 * Cancel every open timer a run reaches; nothing for an empty run uuid.
 	 *
 	 * @param string               $runUuid      The run uuid.
@@ -1370,6 +1393,26 @@ class FlowTimerService implements FlowTimerControlInterface {
 	}//end cancelOne()
 
 	/**
+	 * Apply a fired expiry timer's outcome to its subject: a lifecycle timer's transition to its
+	 * object ({@see LifecycleTimerOutcome}), or the outcome to a task subject.
+	 *
+	 * @param FlowTimer $timer The fired timer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/flow-business-timers/spec.md#requirement-a-deadline-declares-its-legal-effect-and-only-a-legal-one-enforces
+	 */
+	private function applyOutcome(FlowTimer $timer): void {
+		$objects = $this->subjects->objects;
+		if ($objects !== null && $objects->appliesTo(timer: $timer) === true) {
+			$objects->apply(timer: $timer);
+			return;
+		}
+
+		$this->applyTaskExpiry(timer: $timer);
+	}//end applyOutcome()
+
+	/**
 	 * Apply a fired expiry timer's outcome to a task subject.
 	 *
 	 * An enforcing timer applies its own validated `onExpiry`. A
@@ -1384,7 +1427,7 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 *
 	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-non-enforcing-expiry-timer-falls-back-to-the-tasks-declared-behaviour
 	 */
-	private function applyOutcome(FlowTimer $timer): void {
+	private function applyTaskExpiry(FlowTimer $timer): void {
 		if ($timer->getSubjectType() !== 'task') {
 			return;
 		}
@@ -1399,7 +1442,7 @@ class FlowTimerService implements FlowTimerControlInterface {
 		}
 
 		$this->applyTaskOutcome(timer: $timer, outcome: $this->expiryOutcome(timer: $timer, outcome: $outcome));
-	}//end applyOutcome()
+	}//end applyTaskExpiry()
 
 	/**
 	 * The outcome an expired timer applies to its task, with the trigger naming its basis.

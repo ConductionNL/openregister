@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 /**
- * What {@see NotificationPreferenceService::resolve()} merges into one effective preference.
+ * What the notification preference service merges into one effective preference.
  *
  * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
  */

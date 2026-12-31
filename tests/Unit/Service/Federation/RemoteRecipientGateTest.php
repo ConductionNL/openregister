@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\Federation\RecipientAct;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
@@ -47,6 +48,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -54,35 +57,35 @@ use RuntimeException;
 
 /**
  * The gate over the real evaluator.
- *
- * @covers \OCA\OpenRegister\Service\Federation\RemoteRecipientGate
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
- * @uses \OCA\OpenRegister\Service\Object\DenialQuestion
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
- * @uses \OCA\OpenRegister\Service\Rbac\StagedDenial
- * @uses \OCA\OpenRegister\Db\FederatedShare
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\RemoteRecipientGate::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StagedDenial::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\RecipientAct::class)]
 class RemoteRecipientGateTest extends TestCase {
 
 	/**
@@ -244,7 +247,7 @@ class RemoteRecipientGateTest extends TestCase {
 	public function testWithoutADenyNothingIsRefused(): void {
 		$this->schemaWith(authorization: ['read' => ['medewerkers']]);
 
-		$this->assertFalse($this->gate()->refuses(share: self::share(), object: $this->object(), verb: 'read'));
+		$this->assertFalse($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
 	}//end testWithoutADenyNothingIsRefused()
 
 	/**
@@ -255,9 +258,9 @@ class RemoteRecipientGateTest extends TestCase {
 	public function testADenyNamingTheRecipientRefusesIt(): void {
 		$this->schemaWith(authorization: ['read' => ['medewerkers'], 'deny' => ['read' => ['remote:' . self::CLOUD_ID]]]);
 
-		$this->assertTrue($this->gate()->refuses(share: self::share(), object: $this->object(), verb: 'read'));
-		$this->assertFalse($this->gate()->refuses(share: self::share(), object: $this->object(), verb: 'update'));
-		$this->assertFalse($this->gate()->refuses(share: self::share(sharedWith: 'bob@other.example'), object: $this->object(), verb: 'read'));
+		$this->assertTrue($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
+		$this->assertFalse($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'update')));
+		$this->assertFalse($this->gate()->refuses(share: self::share(sharedWith: 'bob@other.example'), act: new RecipientAct(object: $this->object(), verb: 'read')));
 	}//end testADenyNamingTheRecipientRefusesIt()
 
 	/**
@@ -268,8 +271,8 @@ class RemoteRecipientGateTest extends TestCase {
 	public function testADenyOnEveryRemoteReachesATokenShareToo(): void {
 		$this->schemaWith(authorization: ['deny' => ['update' => ['remote:*']]]);
 
-		$this->assertTrue($this->gate()->refuses(share: self::share(), object: $this->object(), verb: 'update'));
-		$this->assertTrue($this->gate()->refuses(share: self::share(sharedWith: null), object: $this->object(), verb: 'update'));
+		$this->assertTrue($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'update')));
+		$this->assertTrue($this->gate()->refuses(share: self::share(sharedWith: null), act: new RecipientAct(object: $this->object(), verb: 'update')));
 	}//end testADenyOnEveryRemoteReachesATokenShareToo()
 
 	/**
@@ -282,7 +285,7 @@ class RemoteRecipientGateTest extends TestCase {
 
 		$object = $this->object(authorization: ['deny' => ['read' => ['remote:' . self::CLOUD_ID]]]);
 
-		$this->assertTrue($this->gate()->refuses(share: self::share(), object: $object, verb: 'read'));
+		$this->assertTrue($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $object, verb: 'read')));
 	}//end testTheObjectsOwnDenyIsCascaded()
 
 	/**
@@ -293,7 +296,7 @@ class RemoteRecipientGateTest extends TestCase {
 	public function testLocalPrincipalsDoNotReachTheRecipient(): void {
 		$this->schemaWith(authorization: ['deny' => ['read' => ['user:alice', 'public', 'authenticated']]]);
 
-		$this->assertFalse($this->gate()->refuses(share: self::share(), object: $this->object(), verb: 'read'));
+		$this->assertFalse($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
 	}//end testLocalPrincipalsDoNotReachTheRecipient()
 
 	/**
@@ -304,8 +307,8 @@ class RemoteRecipientGateTest extends TestCase {
 	public function testTheEnforcementSwitchIsHonoured(): void {
 		$this->schemaWith(authorization: ['deny' => ['read' => ['remote:*']]]);
 
-		$this->assertFalse($this->gate(mode: DenyEnforcementMode::MODE_STAGING)->refuses(share: self::share(), object: $this->object(), verb: 'read'));
-		$this->assertFalse($this->gate(mode: DenyEnforcementMode::MODE_OFF)->refuses(share: self::share(), object: $this->object(), verb: 'read'));
+		$this->assertFalse($this->gate(mode: DenyEnforcementMode::MODE_STAGING)->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
+		$this->assertFalse($this->gate(mode: DenyEnforcementMode::MODE_OFF)->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
 	}//end testTheEnforcementSwitchIsHonoured()
 
 	/**
@@ -316,6 +319,6 @@ class RemoteRecipientGateTest extends TestCase {
 	public function testAnUnreadableSchemaRefuses(): void {
 		$this->schema = null;
 
-		$this->assertTrue($this->gate()->refuses(share: self::share(), object: $this->object(), verb: 'read'));
+		$this->assertTrue($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
 	}//end testAnUnreadableSchemaRefuses()
 }//end class

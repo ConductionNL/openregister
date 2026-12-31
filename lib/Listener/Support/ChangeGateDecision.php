@@ -27,7 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 /**
  * What decides a held change and applies it: the chain's task sequence and the object write path.
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
  */
 final readonly class ChangeGateDecision {
 	/**
@@ -36,7 +36,7 @@ final readonly class ChangeGateDecision {
 	 * @param ApprovalChainSequences|null    $sequences The chain's task sequence, started for each held change.
 	 * @param ObjectOperationsInterface|null $objects   The object write path an approved change is applied through.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	public function __construct(
 		public ?ApprovalChainSequences $sequences = null,

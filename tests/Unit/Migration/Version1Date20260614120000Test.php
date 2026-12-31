@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The schema changelog, schema runs and schema run entries tables.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260614120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260614120000Test extends TestCase {

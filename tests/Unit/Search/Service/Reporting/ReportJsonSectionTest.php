@@ -73,4 +73,39 @@ final class ReportJsonSectionTest extends TestCase {
 	public function testAReportWithoutSectionsHasNone(): void {
 		$this->assertNull((new ReportJsonSection())->pick(document: ['title' => 'Empty'], wanted: '0'));
 	}
+
+	private function comparedDocument(): array {
+		return [
+			'sections' => [
+				['key' => 'result', 'title' => 'Result 2023', 'comparison' => 'earlier-year'],
+				['key' => 'result', 'title' => 'Result 2024'],
+				['key' => 'result', 'title' => 'Result 2023 Q4', 'comparison' => 'previous-period'],
+				['key' => 'result', 'title' => 'Result 2023 same days', 'comparison' => 'previous-year'],
+				['key' => 'plain', 'title' => 'Plain'],
+			],
+		];
+	}
+
+	public function testWithoutAPeriodTheRequestedBlockIsPickedEvenAfterAnEarlierYear(): void {
+		$section = (new ReportJsonSection())->pick(document: $this->comparedDocument(), wanted: 'result');
+
+		$this->assertSame('Result 2024', $section['title'] ?? null);
+	}
+
+	public function testAPeriodPicksThatComparisonBlock(): void {
+		$document  = $this->comparedDocument();
+		$lastYear  = (new ReportJsonSection(period: 'previous-year'))->pick(document: $document, wanted: 'result');
+		$lastBlock = (new ReportJsonSection(period: 'previous-period'))->pick(document: $document, wanted: 'result');
+
+		$this->assertSame('Result 2023 same days', $lastYear['title'] ?? null);
+		$this->assertSame('Result 2023 Q4', $lastBlock['title'] ?? null);
+	}
+
+	public function testAPeriodTheSectionDoesNotHaveIsNull(): void {
+		$this->assertNull((new ReportJsonSection(period: 'previous-period'))->pick(document: $this->comparedDocument(), wanted: 'plain'));
+	}
+
+	public function testAPositionWithAPeriodIsNull(): void {
+		$this->assertNull((new ReportJsonSection(period: 'previous-year'))->pick(document: $this->comparedDocument(), wanted: '1'));
+	}
 }

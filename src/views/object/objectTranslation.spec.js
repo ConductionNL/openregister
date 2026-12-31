@@ -1,11 +1,12 @@
-/**
+/*!
  * The Translate action's rules (ai-translation-with-a-glossary task 3.2):
  * when it is offered, and how a bulk-translate answer lands on the object.
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	canTranslate,
 	draftedAndSkipped,

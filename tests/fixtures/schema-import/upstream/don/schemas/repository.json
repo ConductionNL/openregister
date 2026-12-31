@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.developer.overheid.nl/schemas/don/repository.json",
+  "title": "Repository",
+  "description": "A source code repository.",
+  "type": "object",
+  "properties": {
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "title": "URL",
+      "description": "The address of the repository."
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "link.json"
+      },
+      "title": "Links",
+      "description": "Related links."
+    }
+  }
+}

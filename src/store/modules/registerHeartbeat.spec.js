@@ -1,9 +1,10 @@
-/**
+/*!
  * The register store's import heartbeat, getters, setters and refusals.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { Register } from '../../entities/index.js'
 import { useRegisterStore } from './register.js'

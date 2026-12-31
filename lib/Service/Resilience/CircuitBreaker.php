@@ -165,19 +165,18 @@ class CircuitBreaker {
 	/**
 	 * Tell the listener of a transition; a failing listener never fails the call.
 	 *
-	 * @param string $key      The breaker key.
-	 * @param bool   $open     True when it opened, false when it closed.
-	 * @param int    $coolDown The cool-down it opened for, 0 when it closed.
+	 * @param string   $key       The breaker key.
+	 * @param int|null $openedFor The cool-down in seconds it opened for, or null when it closed.
 	 *
 	 * @return void
 	 */
-	private function changed(string $key, bool $open, int $coolDown): void {
+	private function changed(string $key, ?int $openedFor): void {
 		if ($this->onChange === null) {
 			return;
 		}
 
 		try {
-			($this->onChange)($key, $open, $coolDown);
+			($this->onChange)($key, $openedFor !== null, ($openedFor ?? 0));
 		} catch (Throwable $e) {
 			$this->logger->warning(sprintf('[CircuitBreaker] %s: transition not reported: %s', $key, $e->getMessage()));
 		}
@@ -307,7 +306,7 @@ class CircuitBreaker {
 
 		if ($wasOpen === true) {
 			$this->logger->info(sprintf('[CircuitBreaker] %s closed', $key));
-			$this->changed(key: $key, open: false, coolDown: 0);
+			$this->changed(key: $key, openedFor: null);
 		}
 	}//end reset()
 
@@ -462,7 +461,7 @@ class CircuitBreaker {
 		});
 		$this->logger->warning(sprintf('[CircuitBreaker] %s opened for %d seconds', $key, $coolDown));
 		$this->remember(key: $key);
-		$this->changed(key: $key, open: true, coolDown: $coolDown);
+		$this->changed(key: $key, openedFor: $coolDown);
 	}//end open()
 
 	/**

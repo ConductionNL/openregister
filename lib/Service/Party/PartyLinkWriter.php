@@ -71,7 +71,7 @@ class PartyLinkWriter {
 	 * @throws Exception 404 when no party has that uuid, 400 when the object is not a party, 401 when nobody is signed in and no linker is named.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
-	 * @spec openspec/changes/example-set-install-agrees-with-the-store/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md
 	 */
 	public function write(PartyLinkRequest $request): PartyLinkRecordInterface {
 		$signedIn   = $this->session->getUser();

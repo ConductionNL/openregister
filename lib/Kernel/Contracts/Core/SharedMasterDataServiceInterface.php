@@ -50,7 +50,7 @@ interface SharedMasterDataServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function clearCache(): void;
 
@@ -66,7 +66,7 @@ interface SharedMasterDataServiceInterface {
 	 *
 	 * @return array<int, int> The row ids.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function sharedIds(string $table, array $consumerOrgUuids): array;
 
@@ -89,7 +89,7 @@ interface SharedMasterDataServiceInterface {
 	 *
 	 * @return array<int, string> The holder organisation UUIDs to widen by.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function holdersForResource(DeclaredPair $pair, array $consumerOrgUuids): array;
 
@@ -110,7 +110,7 @@ interface SharedMasterDataServiceInterface {
 	 *
 	 * @throws SharedMasterDataWriteException When the acting organisation only consumes the row.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function assertWritable(DeclaredRow $row, array $activeOrgUuids): void;
 }//end interface
