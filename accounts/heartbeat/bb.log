@@ -3018,9 +3018,18 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:51:09Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:33:43Z bb-2 end ConductionNL/hermiq#2604 3 coverage slices (PRs hermiq#3222, #3223, #3225); reviews: nextcloud-vue#3796, learniq#4508 #4510 #4519, integriq#6167 #6168, openregister#23063 approved
+- 2026-12-31T10:33:43Z bb-2 run-end 46m reason:other: review queue emptied and three coverage slices opened, 45 minutes used stories:ConductionNL/hermiq#2604
 2026-12-31T10:05:52Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:12:37Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T10:24:38Z bb-5 end ConductionNL/nextcloud-vue#3877 PR #3879 opened
+- 2026-12-31T10:24:38Z bb-5 run-end 12m reason:other: one story built (nextcloud-vue#3877), no further buildable item found (coverage slices exhausted, learniq#3997 waits on nextcloud-vue#3713) stories:ConductionNL/nextcloud-vue#3877
 2026-12-31T10:19:19Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:19:01Z bb-1 end ConductionNL/larpinq#1453 slice skill-requirement-enforcement: PR larpinq#1724 (3 spec links); reviewed larpinq#1723, thematiq#4570-4572,4577-4583, learniq#4510 (all approved)
+- 2026-12-31T10:19:01Z bb-1 run-end 47m reason:other: review queue emptied (siblings held the rest), one coverage slice built; stories:ConductionNL/larpinq#1453
+2026-12-31T10:31:16Z bb-6 end ConductionNL/versioniq#1207 slice multi-instance, PR #1584
+- 2026-12-31T10:31:16Z bb-6 run-end 38m reason:context-full stories:ConductionNL/versioniq#1207
 - 2026-12-31T10:19:01Z bb-1 run-end 38m reason:other: GitHub secondary rate limit after review queue emptied (siblings held the rest) and one coverage slice built; stories:ConductionNL/larpinq#1453
+2026-12-31T10:26:02Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:32:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
