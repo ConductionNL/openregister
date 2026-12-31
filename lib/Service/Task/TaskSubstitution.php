@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * effect, and it must name a replacement who is a different, enabled user.
  * The absence message is never read: it is the user's personal text.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
  */
 class TaskSubstitution {
 
@@ -82,7 +82,7 @@ class TaskSubstitution {
 	 * @param IConfig|null                  $config       The absent person's timezone, for the period's dates.
 	 * @param LoggerInterface|null          $logger       Where an absence read that broke is recorded.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function __construct(
 		private readonly IAvailabilityCoordinator|null $availability = null,
@@ -105,7 +105,7 @@ class TaskSubstitution {
 	 *
 	 * @return TaskAct|null The act to audit, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function routeIfAbsent(Task $task): ?TaskAct {
 		$absence = $this->substitutableAbsence(task: $task);
@@ -213,7 +213,7 @@ class TaskSubstitution {
 	 *
 	 * @return bool True when away.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function isAbsent(string $uid): bool {
 		return $this->absenceOf(uid: $uid) !== null;
@@ -227,7 +227,7 @@ class TaskSubstitution {
 	 *
 	 * @return array{id: string, start: string, end: string, replacement: string|null}|null The absence, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function absenceOf(string $uid): ?array {
 		if ($uid === '') {

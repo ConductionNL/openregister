@@ -153,17 +153,6 @@ class ObjectTaskRecord {
 		$this->isTerminal = $fields->isTerminal;
 		$this->outcome = $fields->outcome;
 		$this->assignee = $fields->assignee;
-		$this->copyDecisionAndTiming(fields: $fields);
-	}//end __construct()
-
-	/**
-	 * Copy who decided and on whose behalf, the times, kind and metadata.
-	 *
-	 * @param ObjectTaskFields $fields The task's fields.
-	 *
-	 * @return void
-	 */
-	private function copyDecisionAndTiming(ObjectTaskFields $fields): void {
 		$this->decidedBy = $fields->decidedBy;
 		$this->onBehalfOf = $fields->onBehalfOf;
 		$this->mandate = $fields->mandate;
@@ -172,5 +161,5 @@ class ObjectTaskRecord {
 		$this->kind = $fields->kind;
 		$this->dueAt = $fields->dueAt;
 		$this->metadata = $fields->metadata;
-	}//end copyDecisionAndTiming()
+	}//end __construct()
 }//end class

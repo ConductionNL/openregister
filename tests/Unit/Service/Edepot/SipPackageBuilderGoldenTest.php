@@ -51,6 +51,11 @@ use OCA\OpenRegister\Service\Edepot\TransferPackageRequest;
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\SipPart::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\SipPremisDocument::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferPackageRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\NumericValue::class)]
 class SipPackageBuilderGoldenTest extends TestCase {
 
 	/**

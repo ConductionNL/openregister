@@ -43,7 +43,8 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFireState::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFire::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationDelivery::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
 final class ScheduledFireStateTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */

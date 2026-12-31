@@ -25,20 +25,22 @@ use OCA\OpenRegister\Db\Schema\DeclarationChecks;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The bundle carries both checks to the configuration rules, and a rule
  * without a bundle checks the blocks' shape only.
  *
- * @covers \OCA\OpenRegister\Db\Schema\DeclarationChecks
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationRule
- * @uses \OCA\OpenRegister\Db\Schema\ShaclValuePath
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\DeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclValuePath::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
 class DeclarationChecksTest extends TestCase
 {
 
@@ -48,15 +50,15 @@ class DeclarationChecksTest extends TestCase
 	 * @return void
 	 */
 	public function testTheBundleCarriesBothChecks(): void {
-		$dates  = $this->createMock(CalendarDateDeclarationCheckInterface::class);
-		$bodies = $this->createMock(ShaclShapesBodyCheckInterface::class);
+		$dates  = $this->createMock(type: CalendarDateDeclarationCheckInterface::class);
+		$bodies = $this->createMock(type: ShaclShapesBodyCheckInterface::class);
 
 		$checks = new DeclarationChecks(calendarDates: $dates, shapesBodies: $bodies);
 
-		$this->assertSame($dates, $checks->calendarDates());
-		$this->assertSame($bodies, $checks->shapesBodies());
-		$this->assertNull((new DeclarationChecks())->calendarDates());
-		$this->assertNull((new DeclarationChecks())->shapesBodies());
+		$this->assertSame(expected: $dates, actual: $checks->calendarDates());
+		$this->assertSame(expected: $bodies, actual: $checks->shapesBodies());
+		$this->assertNull(actual: (new DeclarationChecks())->calendarDates());
+		$this->assertNull(actual: (new DeclarationChecks())->shapesBodies());
 	}//end testTheBundleCarriesBothChecks()
 
 	/**
@@ -65,14 +67,14 @@ class DeclarationChecksTest extends TestCase
 	 * @return void
 	 */
 	public function testTheBodyCheckReachesTheShaclRule(): void {
-		$bodies = $this->createMock(ShaclShapesBodyCheckInterface::class);
+		$bodies = $this->createMock(type: ShaclShapesBodyCheckInterface::class);
 		$bodies->expects($this->once())->method('refuseUnparseable')
 			->with(['uuid' => 'a', 'title' => 'T', 'format' => 'turtle', 'body' => 'x', 'sha256' => str_repeat('a', 64), 'shapeCount' => 1, 'targetIris' => ['https://e.org/C'], 'source' => ['kind' => 'upload']], 'shapes.0')
 			->willThrowException(new ShaclConfigurationException(errorCode: 'shapes_parse_failed', why: ['message' => 'no']));
 
 		$rules = new ConfigurationEntryRules(properties: [], checks: new DeclarationChecks(shapesBodies: $bodies));
 
-		$this->expectException(ShaclConfigurationException::class);
+		$this->expectException(exception: ShaclConfigurationException::class);
 		$rules->validateConfigurationEntry(key: 'shacl', value: ['shapes' => [['uuid' => 'a', 'title' => 'T', 'format' => 'turtle', 'body' => 'x', 'sha256' => str_repeat('a', 64), 'shapeCount' => 1, 'targetIris' => ['https://e.org/C'], 'source' => ['kind' => 'upload']]]]);
 	}//end testTheBodyCheckReachesTheShaclRule()
 }//end class

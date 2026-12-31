@@ -29,6 +29,7 @@ use ReflectionNamedType;
 #[CoversClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SaveBoundaryAndRecentLensPortsTest extends TestCase {
 
 	/**

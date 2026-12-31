@@ -61,25 +61,22 @@ final class SmsMessage {
 	/**
 	 * Build the request for one SMS, or null when it cannot be sent.
 	 *
-	 * @param string               $source        The SMS source slug (one of SOURCES).
+	 * @param SmsRequest           $sms           The source, number and text.
 	 * @param array<string, mixed> $configuration The source's configuration.
-	 * @param string               $phone         The recipient's number.
-	 * @param string               $text          The message text.
 	 *
 	 * @return OutboundMessage|null The request, or null for an unknown source, an empty number or text,
 	 *                              or a source configuration without a send path or a sender.
 	 *
 	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
 	 */
-	public function build(string $source, array $configuration, string $phone, string $text): ?OutboundMessage {
-		$phone  = trim($phone);
+	public function build(SmsRequest $sms, array $configuration): ?OutboundMessage {
 		$path   = self::configured(configuration: $configuration, key: self::PATH_KEY);
 		$sender = self::configured(configuration: $configuration, key: self::SENDER_KEY);
-		if ($phone === '' || trim($text) === '' || $path === null || $sender === null) {
+		if ($sms->isEmpty() === true || $path === null || $sender === null) {
 			return null;
 		}
 
-		$body = self::body(source: $source, sender: $sender, phone: $phone, text: $text);
+		$body = self::body(sms: $sms, sender: $sender);
 		if ($body === null) {
 			return null;
 		}
@@ -88,26 +85,24 @@ final class SmsMessage {
 	}//end build()
 
 	/**
-	 * The body shape of one source.
+	 * The body shape of the SMS's source.
 	 *
-	 * @param string $source The SMS source slug.
-	 * @param string $sender The sender id or number.
-	 * @param string $phone  The recipient's number.
-	 * @param string $text   The message text.
+	 * @param SmsRequest $sms    The source, number and text.
+	 * @param string     $sender The sender id or number.
 	 *
 	 * @return array<string, mixed>|null The body, or null for a source that is not an SMS source.
 	 */
-	private static function body(string $source, string $sender, string $phone, string $text): ?array {
-		return match ($source) {
+	private static function body(SmsRequest $sms, string $sender): ?array {
+		return match ($sms->source) {
 			'cmcom-sms' => [
 				'messages' => [
 					'msg' => [
-						['from' => $sender, 'to' => [['number' => $phone]], 'body' => ['type' => 'auto', 'content' => $text]],
+						['from' => $sender, 'to' => [['number' => $sms->phone]], 'body' => ['type' => 'auto', 'content' => $sms->text]],
 					],
 				],
 			],
-			'messagebird-sms' => ['originator' => $sender, 'recipients' => [$phone], 'body' => $text],
-			'twilio-sms' => ['From' => $sender, 'To' => $phone, 'Body' => $text],
+			'messagebird-sms' => ['originator' => $sender, 'recipients' => [$sms->phone], 'body' => $sms->text],
+			'twilio-sms' => ['From' => $sender, 'To' => $sms->phone, 'Body' => $sms->text],
 			default => null,
 		};
 	}//end body()

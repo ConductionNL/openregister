@@ -35,7 +35,7 @@ class FileExtractionListingShapedTest extends TestCase {
 	 * @return FileExtractionListing
 	 */
 	private function listing(array $params): FileExtractionListing {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default=null): mixed => $params[$key] ?? $default
 		);

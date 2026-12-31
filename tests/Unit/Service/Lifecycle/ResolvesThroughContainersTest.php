@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Service\Lifecycle\ContainerLookup;
 use OCA\OpenRegister\Service\Lifecycle\ResolvesThroughContainers;
 use OCP\IServerContainer;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -51,7 +51,7 @@ final class ContainerLookupHost {
 	}//end find()
 }//end class
 
-#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\ResolvesThroughContainers::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\Lifecycle\ResolvesThroughContainers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\ContainerLookup::class)]
 class ResolvesThroughContainersTest extends TestCase {
 

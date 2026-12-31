@@ -168,7 +168,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return array{name:string,properties:array<int,string>,action:string}|null The identity, or null when none is declared.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[\Override]
 	public function identity(?array $configuration): ?array {
@@ -236,7 +236,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return array<int,array{code:string,message:string}> The refusals, empty when the declaration is sound.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[\Override]
 	public function identityRefusals(?array $configuration): array {
@@ -305,7 +305,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return string|null The key, or null when one of the values is absent, empty or not scalar.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[\Override]
 	public function keyOf(array $identity, array $object): ?string {

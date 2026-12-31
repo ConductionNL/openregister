@@ -23,6 +23,7 @@ A property the schema does not declare is still not stored. The single save SHAL
 
 - **WHEN** an object is saved with `bogus` on a schema that declares `title` only
 - **THEN** the response's `@self.droppedProperties` is `["bogus"]` and `bogus` is not stored
+- @e2e exclude the response of a save with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\DroppedPropertiesReportedTest::testSingleSaveListsDroppedPropertiesInSelf and ::testAnUndeclaredPropertyIsReportedAndNotStored (seen red with the undeclared key left on the object)
 
 #### Scenario: Bulk save
 

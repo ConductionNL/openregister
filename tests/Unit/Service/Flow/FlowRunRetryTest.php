@@ -87,6 +87,8 @@ class FlowRunRetryTest extends TestCase {
 	/**
 	 * Retry queues a NEW run — same flow, subject and user — and leaves the
 	 * original exactly as it ended.
+	 *
+	 * @spec openspec/specs/flow-tooling/spec.md#scenario-retry-queues-a-fresh-run
 	 */
 	public function testRetryQueuesAFreshRunAgainstTheSameFlow(): void {
 		$source = $this->terminalRun();
