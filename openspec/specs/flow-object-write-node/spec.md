@@ -509,6 +509,7 @@ the match rather than narrow it (REQ-OWN-014).
 - **WHEN** the payload is built
 - **THEN** the key is absent from the payload
 - **AND** neither `{}` nor `null` is sent for it
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNestedFieldsBehaviourTest::testAnUnresolvedNestedValueIsAbsentNotEmptyAndNotNull (the key is absent from the payload, and neither an empty array nor null stands in for it)
 
 #### Scenario: A validation error reaches the run log
 
