@@ -1932,17 +1932,29 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T00:58:20Z jc-1 run-end 31m reason:other: remaining coverage slices held by sibling workers; one review post (promotion openregister#22702) refused by the safety check and unclaimed stories:ConductionNL/thematiq#3757
 2026-12-31T00:32:51Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:41:25Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T00:52:05Z jc-3 run-end 22m reason:other: stopped early by my own choice, not a budget stop stories:ConductionNL/thematiq#4317
 2026-12-31T00:43:02Z jc-2 end ConductionNL/thematiq#3757 PR #4421 links converter tests to spec scenarios
 - 2026-12-31T00:43:02Z jc-2 run-end 20m reason:context-full stories:ConductionNL/thematiq#3757
 2026-12-31T00:41:48Z jc-7 end ConductionNL/shillinq#4283 ledger lines back link repointed to the engine balance sheet; 11 reviews posted
 - 2026-12-31T00:41:48Z jc-7 run-end 34m reason:other: about 45 minutes used, story continues next run stories:ConductionNL/shillinq#4283
 2026-12-31T00:47:37Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:25:27Z jc-4 end ConductionNL/thematiq#4332 collapsed navigation: captions and Contacts footer label fixed in #4337 (2699a03a), claim kept; reviewed pipelinq#6706, openregister#22863, #22869, larpinq#1705, #1706, integriq#6081 (all approved)
+- 2026-12-31T01:25:27Z jc-4 run-end 40m reason:other: review queue emptied, story slices left held by siblings or duplicated by open PRs stories:ConductionNL/thematiq#4332
 2026-12-31T00:52:37Z jc-8 end ConductionNL/.github#1333 tables#3476 done (roadmap export/import, update, sidebar fix, PHPUnit and Playwright on NC35, review requested); 3 reviews approved
 - 2026-12-31T00:52:37Z jc-8 run-end 37m reason:other: time used, story continues next run stories:ConductionNL/.github#1333
 2026-12-31T01:00:54Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T01:31:22Z jc-6 end ConductionNL/openregister#16959 five units in #22868, #22875, #22877; reviews: shillinq#5249 approve, openregister#22876 approve, openregister#22860 changes
+- 2026-12-31T01:31:22Z jc-6 run-end 33m reason:other: review queue emptied and rate limit slowed gh calls; slices done stories:ConductionNL/openregister#16959,ConductionNL/thematiq#4317
 2026-12-31T01:07:53Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:47:07Z jc-7 end ConductionNL/openregister#22205 pgsql timings posted (miss 0.78s to 0.68s with #22815, hit 0.55s); ConductionNL/openregister#16959 slice authorizeJwt PR #22886; reviews approved openregister#22866 #22878 #22880 #22885, shillinq#5251
+- 2026-12-31T01:47:07Z jc-7 run-end 41m reason:other: 45-minute budget used after reviews and one refactor slice stories:ConductionNL/openregister#22205,ConductionNL/openregister#16959
 2026-12-31T01:15:17Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:54:16Z jc-8 end ConductionNL/openregister#16959 four unit-size slices up (#22881 #22882 #22884 #22890); reviewed openregister#22874 #22860 #22880 #22892 #22891, integriq#6087, versioniq#1575 (approved), larpinq#1712 (fixed)
 - 2026-12-31T01:54:16Z jc-8 run-end 45m reason:other: run time used stories:ConductionNL/openregister#16959
+2026-12-31T01:24:56Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:32:40Z jc-2 start
+2026-12-31T01:32:40Z jc-2 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
